@@ -72,6 +72,33 @@ test('a prioridade vale na Lista e continua depois de navegar', async ({page}, i
   );
 });
 
+// No celular (390 px) a linha de prioridade não pode abrir rolagem horizontal, nem depois de reordenar.
+test('a linha de prioridade cabe na tela, antes e depois de reordenar', async ({page}, info) => {
+  test.skip(info.project.name !== 'celular', 'só o celular tem 390 px');
+  const cabe = async (rota: string, quando: string) => {
+    const [rolagem, janela] = await page.evaluate(() => [
+      document.documentElement.scrollWidth,
+      window.innerWidth,
+    ]);
+    expect(rolagem, `${rota} ${quando}`).toBeLessThanOrEqual(janela);
+  };
+
+  await page.goto('/#/');
+  await expect(botaoPor(page, 'Local')).toBeVisible();
+  await cabe('painel', 'com os botões');
+  await botaoPor(page, 'Local').click();
+  await expect(page.getByText('1 Local', {exact: true})).toBeVisible();
+  await cabe('painel', 'depois de reordenar');
+
+  await page.goto('/#/editais');
+  await expect(page.getByText('1 Local', {exact: true})).toBeVisible();
+  await expect(botaoPor(page, 'Prazo')).toBeVisible();
+  await cabe('lista', 'com os botões');
+  await botaoPor(page, 'Prazo').click();
+  await expect(page.getByText('1 Prazo', {exact: true})).toBeVisible();
+  await cabe('lista', 'depois de reordenar');
+});
+
 // Tamanho aceito, como em triagem.spec.ts: size="lg" do Astryx, 36 px visíveis (não 44 px).
 test.describe('botões de prioridade no celular, com toque', () => {
   test.use({hasTouch: true, isMobile: true});
