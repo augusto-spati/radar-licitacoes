@@ -12,23 +12,27 @@ export type Carga<T> =
  * `chave` precisa codificar TODA entrada de `carregar` (filtros, id...): o efeito
  * só repete a chamada quando a chave muda, então uma entrada fora dela deixa
  * a tela mostrando dados velhos.
+ *
+ * Com `ativo` falso fica em `carregando` e não chama `carregar`; ao virar verdadeiro, carrega.
  */
-export function useCarga<T>(carregar: () => Promise<T>, chave: string) {
+export function useCarga<T>(carregar: () => Promise<T>, chave: string, ativo = true) {
   const [carga, setCarga] = useState<Carga<T>>({estado: 'carregando'});
   const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
     let vale = true;
     setCarga({estado: 'carregando'});
-    carregar().then(
-      dados => vale && setCarga({estado: 'pronto', dados}),
-      () => vale && setCarga({estado: 'erro'}),
-    );
+    if (ativo) {
+      carregar().then(
+        dados => vale && setCarga({estado: 'pronto', dados}),
+        () => vale && setCarga({estado: 'erro'}),
+      );
+    }
     return () => {
       vale = false;
     };
     // `carregar` muda a cada render; quem decide recarregar é a chave.
-  }, [chave, tentativa]);
+  }, [chave, tentativa, ativo]);
 
   const tentarDeNovo = useCallback(() => setTentativa(n => n + 1), []);
   return {carga, tentarDeNovo};

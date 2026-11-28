@@ -1,10 +1,8 @@
 // @vitest-environment jsdom
-import type {ReactNode} from 'react';
-import {act, renderHook} from '@testing-library/react';
+import {act} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
-import {edital, fonteFalsa} from '../testes/apoio';
+import {edital, pendente, renderizarHook} from '../testes/apoio';
 import type {Fonte} from './fonte';
-import {FonteContext} from './FonteContext';
 import {ErroFonte} from './fonteApi';
 import type {Triagem} from './tipos';
 import {useTriagem} from './useTriagem';
@@ -17,24 +15,7 @@ const servidor = (estado: Triagem['estado']): Triagem => ({
   alterado_em: '2026-11-28T10:15:00-03:00',
 });
 
-function montar(parcial: Partial<Fonte>) {
-  const fonte = fonteFalsa(parcial);
-  const wrapper = ({children}: {children: ReactNode}) => (
-    <FonteContext value={fonte}>{children}</FonteContext>
-  );
-  return renderHook(() => useTriagem(), {wrapper});
-}
-
-// Promessa que o teste resolve ou rejeita quando quiser.
-function pendente<T>() {
-  let resolver!: (v: T) => void;
-  let rejeitar!: (e: unknown) => void;
-  const promessa = new Promise<T>((ok, no) => {
-    resolver = ok;
-    rejeitar = no;
-  });
-  return {promessa, resolver, rejeitar};
-}
+const montar = (parcial: Partial<Fonte>) => renderizarHook(() => useTriagem(), parcial);
 
 describe('useTriagem', () => {
   it('mudar aplica na hora e fica com o que o servidor devolveu', async () => {

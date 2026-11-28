@@ -1,6 +1,6 @@
 import type {Fonte, Filtros} from './fonte';
 import {obterToken, sair} from './sessao';
-import type {Analise, EditalDetalhe, Historico, Precos, Triagem} from './tipos';
+import type {Analise, EditalDetalhe, Historico, Precos, Preferencias, Triagem} from './tipos';
 
 export class ErroFonte extends Error {
   status?: number;
@@ -47,6 +47,7 @@ function consulta({
   vereditos,
   triagens,
   naoVamos,
+  ordem,
 }: Filtros): string {
   const params = new URLSearchParams();
   if (linha !== undefined) params.set('linha', linha);
@@ -57,6 +58,7 @@ function consulta({
   for (const v of vereditos ?? []) params.append('veredito', v);
   for (const t of triagens ?? []) params.append('triagem', t);
   if (naoVamos === true) params.set('nao_vamos', 'true');
+  for (const c of ordem ?? []) params.append('ordem', c);
   const texto = params.toString();
   return texto === '' ? '' : `?${texto}`;
 }
@@ -82,7 +84,16 @@ async function escrever(caminho: string, init: RequestInit): Promise<Response> {
 export const fonteApi: Fonte = {
   listar: f => lerJson(`/api/editais${consulta(f)}`),
   status: () => lerJson('/api/status'),
-  painel: () => lerJson('/api/painel'),
+  painel: ordem => lerJson(`/api/painel${consulta({ordem})}`),
+  preferencias: () => lerJson('/api/preferencias'),
+  salvarPrioridade: async prioridade => {
+    const resposta = await escrever('/api/preferencias', {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({prioridade}),
+    });
+    return (await resposta.json()) as Preferencias;
+  },
   obter: id => lerOuNulo<EditalDetalhe>(`/api/editais/${caminhoDoId(id)}`),
   // 404: edital ainda não analisado; 503: a API está sem modelo de IA configurado.
   analise: id => lerOuNulo<Analise>(`/api/analises/${caminhoDoId(id)}`, [404, 503]),
