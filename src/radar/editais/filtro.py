@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy import (
     ColumnElement,
+    FromClause,
     Select,
     and_,
     column,
@@ -26,11 +27,13 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.selectable import LateralFromClause
 
-from radar.editais.modelos import Edital, Fonte, Situacao
+from radar.editais.modelos import Edital, Fonte, Situacao, Triagem
+from radar.editais.triagem import TriagemResumo
 
 FUSO = ZoneInfo("America/Sao_Paulo")
 
 FiltroVeredito = Literal["apto", "verificar", "inapto", "sem_analise"]
+FiltroTriagem = Literal["avaliando", "participar", "nao_vamos", "sem"]
 DIAS_NOVO = 3
 
 # `editais` não importa `analise`: lê a tabela só pelo nome e pelas colunas usadas.
@@ -50,11 +53,17 @@ _CAMINHO_VERIFICAR: Any = literal_column("""'$.itens[*] ? (@.situacao == "verifi
 
 @dataclass(frozen=True)
 class Recorte:
-    """Recorte da Lista: prazo em dias de calendário, novos e vereditos (vazio = todos)."""
+    """Recorte da Lista: prazo em dias de calendário, novos, vereditos e triagem.
+
+    `vereditos` e `triagens` vazios = todos, mas o padrão esconde "Não vamos"
+    (`incluir_nao_vamos` traz de volta quando não há `triagens`).
+    """
 
     encerra_em_dias: int | None = None
     novos: bool = False
     vereditos: frozenset[str] = frozenset()
+    triagens: frozenset[str] = frozenset()
+    incluir_nao_vamos: bool = False
 
 
 @dataclass(frozen=True)
@@ -97,6 +106,7 @@ class EditalResumo:
     veredito: str | None
     motivo_verificar: str | None
     primeiro_visto_em: datetime | None
+    triagem: TriagemResumo | None
 
     @property
     def id_publico(self) -> str:
@@ -179,10 +189,21 @@ def _colunas_analise(modelo: str | None) -> tuple[list[Any], LateralFromClause |
     return [ultima.c.veredito.label("veredito"), motivo.label("motivo_verificar")], ultima
 
 
-def _com_analise(consulta: Select[Any], lateral: LateralFromClause | None) -> Select[Any]:
-    if lateral is None:
-        return consulta
-    return consulta.select_from(Edital.__table__.outerjoin(lateral, true()))
+_COLUNAS_TRIAGEM: list[Any] = [
+    Triagem.estado.label("triagem_estado"),
+    Triagem.motivo.label("triagem_motivo"),
+    Triagem.alterado_por.label("triagem_alterado_por"),
+    Triagem.alterado_em.label("triagem_alterado_em"),
+]
+
+
+def _origem(lateral: LateralFromClause | None) -> FromClause:
+    """`edital` com a triagem (LEFT JOIN pela chave) e, se houver, o lateral da análise."""
+    origem: FromClause = Edital.__table__.outerjoin(
+        Triagem.__table__,
+        and_(Triagem.fonte == Edital.fonte, Triagem.id_na_fonte == Edital.id_na_fonte),
+    )
+    return origem if lateral is None else origem.outerjoin(lateral, true())
 
 
 def limite_encerra_em(agora: datetime, dias: int) -> datetime:
@@ -210,6 +231,14 @@ def _condicoes_recorte(
         if "sem_analise" in recorte.vereditos:
             opcoes.append(veredito.is_(None))
         condicoes.append(or_(*opcoes))
+    if recorte.triagens:
+        estados = [t for t in recorte.triagens if t != "sem"]
+        escolhas: list[ColumnElement[bool]] = [Triagem.estado.in_(estados)] if estados else []
+        if "sem" in recorte.triagens:
+            escolhas.append(Triagem.estado.is_(None))
+        condicoes.append(or_(*escolhas))
+    elif not recorte.incluir_nao_vamos:
+        condicoes.append(Triagem.estado.is_distinct_from("nao_vamos"))
     return condicoes
 
 
@@ -217,6 +246,17 @@ def _campos_resumo(linha: Any, criterios: Criterios) -> dict[str, Any]:
     campos = {coluna.key: linha._mapping[coluna.key] for coluna in _COLUNAS_RESUMO}
     campos["veredito"] = linha._mapping["veredito"]
     campos["motivo_verificar"] = linha._mapping["motivo_verificar"]
+    mapa = linha._mapping
+    campos["triagem"] = (
+        None
+        if mapa["triagem_estado"] is None
+        else TriagemResumo(
+            mapa["triagem_estado"],
+            mapa["triagem_motivo"],
+            mapa["triagem_alterado_por"],
+            mapa["triagem_alterado_em"],
+        )
+    )
     campos["linhas"] = [
         nome for i, nome in enumerate(criterios.linhas) if linha._mapping[f"linha_{i}"]
     ]
@@ -248,9 +288,10 @@ def _montar_consulta(
     colunas, lateral = _colunas_analise(modelo_analise)
     veredito = null() if lateral is None else lateral.c.veredito
     # Só as colunas do EditalResumo: `bruto` e `busca` são pesados e não são lidos aqui.
-    consulta = _com_analise(select(*_COLUNAS_RESUMO, *colunas, *_rotulos(casamentos)), lateral)
     consulta = (
-        consulta.where(or_(*casamentos) if casamentos else false())
+        select(*_COLUNAS_RESUMO, *_COLUNAS_TRIAGEM, *colunas, *_rotulos(casamentos))
+        .select_from(_origem(lateral))
+        .where(or_(*casamentos) if casamentos else false())
         .where(Edital.uf.in_(criterios.ufs))
         .where(_modalidade_aceita(criterios))
         .where(*_condicoes_recorte(recorte, agora, veredito))
@@ -305,10 +346,17 @@ def obter_edital(
     Não aplica UF, modalidade nem prazo: quem pede um edital pela chave o recebe.
     """
     colunas, lateral = _colunas_analise(modelo_analise)
-    consulta = _com_analise(
-        select(*_COLUNAS_RESUMO, *colunas, *_COLUNAS_DETALHE, *_rotulos(_casamentos(criterios))),
-        lateral,
-    ).where(Edital.fonte == fonte, Edital.id_na_fonte == id_na_fonte)
+    consulta = (
+        select(
+            *_COLUNAS_RESUMO,
+            *_COLUNAS_TRIAGEM,
+            *colunas,
+            *_COLUNAS_DETALHE,
+            *_rotulos(_casamentos(criterios)),
+        )
+        .select_from(_origem(lateral))
+        .where(Edital.fonte == fonte, Edital.id_na_fonte == id_na_fonte)
+    )
     linha = sessao.execute(consulta).first()
     return None if linha is None else _detalhe(linha, criterios)
 
@@ -358,12 +406,14 @@ def listar_abertos(
     """
     colunas, lateral = _colunas_analise(modelo_analise)
     consulta = (
-        _com_analise(
-            select(
-                *_COLUNAS_RESUMO, *colunas, *_COLUNAS_DETALHE, *_rotulos(_casamentos(criterios))
-            ),
-            lateral,
+        select(
+            *_COLUNAS_RESUMO,
+            *_COLUNAS_TRIAGEM,
+            *colunas,
+            *_COLUNAS_DETALHE,
+            *_rotulos(_casamentos(criterios)),
         )
+        .select_from(_origem(lateral))
         .where(Edital.uf.in_(criterios.ufs))
         .where(_modalidade_aceita(criterios))
         .where(_aberto(agora))

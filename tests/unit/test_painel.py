@@ -30,6 +30,7 @@ def _edital(
         veredito=veredito,
         motivo_verificar=None,
         primeiro_visto_em=visto,
+        triagem=None,
     )
 
 
@@ -119,6 +120,6 @@ def test_contador_e_recorte_da_lista_concordam_na_fronteira():
     assert _ids(painel.secoes[0]) == pela_lista == ["0", "2"]
     assert painel.decidir == len(pela_lista)
     # O recorte da Lista usa a mesma função de limite.
-    condicoes = _condicoes_recorte(Recorte(encerra_em_dias=20), AGORA, None)  # type: ignore[arg-type]
+    condicoes = _condicoes_recorte(Recorte(encerra_em_dias=20, incluir_nao_vamos=True), AGORA, None)  # type: ignore[arg-type]
     assert len(condicoes) == 1
     assert limite in condicoes[0].compile().params.values()

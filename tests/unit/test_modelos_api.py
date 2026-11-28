@@ -31,6 +31,7 @@ def _edital(
         veredito=None,
         motivo_verificar=None,
         primeiro_visto_em=None,
+        triagem=None,
         orgao_cnpj="13127340000120",
         situacao_nome="Divulgada no PNCP",
         situacao_normalizada="aberta",

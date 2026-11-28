@@ -13,8 +13,10 @@ from radar.analise.modelos import AnaliseEdital
 from radar.editais import (
     Criterios,
     Recorte,
+    TriagemResumo,
     carregar_criterios,
     filtrar,
+    gravar_triagem,
     listar_abertos,
     obter_edital,
     registrar,
@@ -288,3 +290,71 @@ def test_obter_edital_traz_veredito_e_primeiro_visto_em(sessao: Session) -> None
     assert detalhe.veredito == "apto"
     assert detalhe.primeiro_visto_em == visto
     assert listar_abertos(sessao, CRITERIOS, AGORA, 10, modelo_analise="m")[0].veredito == "apto"
+
+
+def _triar(sessao: Session, numero: str, estado: str) -> None:
+    gravar_triagem(sessao, "pncp", numero, estado, None, "a@exemplo.com", AGORA)
+
+
+def _tres_triagens(sessao: Session) -> None:
+    registrar(
+        sessao,
+        [
+            _registro("sem/2026", "Conserto de vazamento", encerramento="2026-12-01T10:00:00"),
+            _registro(
+                "participar/2026", "Conserto de vazamento", encerramento="2026-12-02T10:00:00"
+            ),
+            _registro("nao/2026", "Conserto de vazamento", encerramento="2026-12-03T10:00:00"),
+        ],
+    )
+    _triar(sessao, "participar/2026", "participar")
+    _triar(sessao, "nao/2026", "nao_vamos")
+
+
+def test_resumo_traz_a_triagem(sessao: Session) -> None:
+    _tres_triagens(sessao)
+
+    por_id = {
+        r.id_na_fonte: r
+        for r in filtrar(sessao, CRITERIOS, AGORA, recorte=Recorte(incluir_nao_vamos=True))
+    }
+
+    assert por_id["participar/2026"].triagem == TriagemResumo(
+        "participar", None, "a@exemplo.com", AGORA
+    )
+    assert por_id["sem/2026"].triagem is None
+
+
+def test_lista_esconde_nao_vamos_por_padrao(sessao: Session) -> None:
+    _tres_triagens(sessao)
+
+    assert _ids(sessao, Recorte()) == ["sem/2026", "participar/2026"]
+    assert _ids(sessao, Recorte(incluir_nao_vamos=True)) == [
+        "sem/2026",
+        "participar/2026",
+        "nao/2026",
+    ]
+
+
+def test_recorte_por_triagem_e_sem(sessao: Session) -> None:
+    _tres_triagens(sessao)
+
+    assert _ids(sessao, Recorte(triagens=frozenset({"sem"}))) == ["sem/2026"]
+    assert _ids(sessao, Recorte(triagens=frozenset({"nao_vamos"}))) == ["nao/2026"]
+    assert _ids(sessao, Recorte(triagens=frozenset({"sem", "participar"}))) == [
+        "sem/2026",
+        "participar/2026",
+    ]
+
+
+def test_obter_edital_e_listar_abertos_trazem_a_triagem(sessao: Session) -> None:
+    _tres_triagens(sessao)
+
+    detalhe = obter_edital(sessao, "pncp", "nao/2026", CRITERIOS)
+
+    assert detalhe is not None
+    assert detalhe.triagem is not None
+    assert detalhe.triagem.estado == "nao_vamos"
+    estados = {d.id_na_fonte: d.triagem for d in listar_abertos(sessao, CRITERIOS, AGORA, 10)}
+    assert estados["sem/2026"] is None
+    assert estados["nao/2026"] is not None
