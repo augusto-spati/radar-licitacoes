@@ -4,956 +4,956 @@
  */
 
 export interface paths {
-  '/api/analises/{id_publico}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/analises/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Analise
+         * @description Exigências extraídas por IA e comparadas com o perfil (modelo padrão).
+         */
+        get: operations["analise_api_analises__id_publico__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Analise
-     * @description Exigências extraídas por IA e comparadas com o perfil (modelo padrão).
-     */
-    get: operations['analise_api_analises__id_publico__get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/editais': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/editais": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar
+         * @description Sem `triagem`, esconde "Não vamos" (`nao_vamos=true` traz de volta).
+         *
+         *     `ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os
+         *     critérios disponíveis na ordem padrão.
+         */
+        get: operations["listar_api_editais_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Listar
-     * @description Sem `triagem`, esconde "Não vamos" (`nao_vamos=true` traz de volta).
-     *
-     *     `ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os
-     *     critérios disponíveis na ordem padrão.
-     */
-    get: operations['listar_api_editais_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/editais/{id_publico}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/editais/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Detalhe
+         * @description `id_publico` é `<fonte>~<id_na_fonte>`; o id da fonte pode ter `/` (ou `%2F`).
+         */
+        get: operations["detalhe_api_editais__id_publico__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Detalhe
-     * @description `id_publico` é `<fonte>~<id_na_fonte>`; o id da fonte pode ter `/` (ou `%2F`).
-     */
-    get: operations['detalhe_api_editais__id_publico__get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/historicos/{id_publico}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/historicos/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Historico
+         * @description Histórico do órgão do edital e régua de desconto; vazio (não 404) sem contratações.
+         */
+        get: operations["historico_api_historicos__id_publico__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Historico
-     * @description Histórico do órgão do edital e régua de desconto; vazio (não 404) sem contratações.
-     */
-    get: operations['historico_api_historicos__id_publico__get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/painel': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/painel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Painel
+         * @description Home em cinco seções; contadores da base inteira, nunca de lista cortada.
+         *
+         *     A base traz os "Não vamos" (a Lista os esconde por padrão): a seção deles precisa.
+         *     `ordem` só ordena dentro de cada seção: a base não tem corte, os contadores não mudam.
+         */
+        get: operations["painel_api_painel_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Painel
-     * @description Home em cinco seções; contadores da base inteira, nunca de lista cortada.
-     *
-     *     A base traz os "Não vamos" (a Lista os esconde por padrão): a seção deles precisa.
-     *     `ordem` só ordena dentro de cada seção: a base não tem corte, os contadores não mudam.
-     */
-    get: operations['painel_api_painel_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/precos/{id_publico}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/precos/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Precos
+         * @description Preços de referência dos serviços das linhas do edital; vazio (não 404) sem dados.
+         */
+        get: operations["precos_api_precos__id_publico__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Precos
-     * @description Preços de referência dos serviços das linhas do edital; vazio (não 404) sem dados.
-     */
-    get: operations['precos_api_precos__id_publico__get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/preferencias': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/preferencias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preferencias
+         * @description A prioridade de quem pede (padrão se nunca escolheu) e os critérios que valem.
+         */
+        get: operations["preferencias_api_preferencias_get"];
+        /**
+         * Gravar Preferencias
+         * @description Grava a ordem dos quatro critérios (mesmo os indisponíveis agora); o último vence.
+         */
+        put: operations["gravar_preferencias_api_preferencias_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Preferencias
-     * @description A prioridade de quem pede (padrão se nunca escolheu) e os critérios que valem.
-     */
-    get: operations['preferencias_api_preferencias_get'];
-    /**
-     * Gravar Preferencias
-     * @description Grava a ordem dos quatro critérios (mesmo os indisponíveis agora); o último vence.
-     */
-    put: operations['gravar_preferencias_api_preferencias_put'];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/status': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Status */
+        get: operations["status_api_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Status */
-    get: operations['status_api_status_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/triagem/{id_publico}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/triagem/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Marcar Triagem
+         * @description Grava (ou troca) a triagem; o último a gravar vence. Quem vem só do token.
+         */
+        put: operations["marcar_triagem_api_triagem__id_publico__put"];
+        post?: never;
+        /**
+         * Desmarcar Triagem
+         * @description Volta o edital a "sem triagem" (idempotente para edital existente).
+         */
+        delete: operations["desmarcar_triagem_api_triagem__id_publico__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    /**
-     * Marcar Triagem
-     * @description Grava (ou troca) a triagem; o último a gravar vence. Quem vem só do token.
-     */
-    put: operations['marcar_triagem_api_triagem__id_publico__put'];
-    post?: never;
-    /**
-     * Desmarcar Triagem
-     * @description Volta o edital a "sem triagem" (idempotente para edital existente).
-     */
-    delete: operations['desmarcar_triagem_api_triagem__id_publico__delete'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    /** AnaliseOut */
-    AnaliseOut: {
-      /** Aviso */
-      aviso: string;
-      /** Criada Em */
-      criada_em: string | null;
-      /** Documentos */
-      documentos: components['schemas']['DocumentoAnaliseOut'][];
-      /** Id Publico */
-      id_publico: string;
-      /** Incompleta */
-      incompleta: boolean;
-      /** Itens */
-      itens: components['schemas']['ItemAnaliseOut'][];
-      /** Modelo */
-      modelo: string;
-      /**
-       * Veredito
-       * @enum {string}
-       */
-      veredito: 'apto' | 'inapto' | 'verificar';
-      /** Versao Prompt */
-      versao_prompt: string;
+    schemas: {
+        /** AnaliseOut */
+        AnaliseOut: {
+            /** Aviso */
+            aviso: string;
+            /** Criada Em */
+            criada_em: string | null;
+            /** Documentos */
+            documentos: components["schemas"]["DocumentoAnaliseOut"][];
+            /** Id Publico */
+            id_publico: string;
+            /** Incompleta */
+            incompleta: boolean;
+            /** Itens */
+            itens: components["schemas"]["ItemAnaliseOut"][];
+            /** Modelo */
+            modelo: string;
+            /**
+             * Veredito
+             * @enum {string}
+             */
+            veredito: "apto" | "inapto" | "verificar";
+            /** Versao Prompt */
+            versao_prompt: string;
+        };
+        /** ContadoresOut */
+        ContadoresOut: {
+            /** Abertos */
+            abertos: number;
+            /** Decidir */
+            decidir: number;
+            /** Novos */
+            novos: number;
+            /** Reta Final */
+            reta_final: number;
+        };
+        /** ContratacaoPassadaOut */
+        ContratacaoPassadaOut: {
+            /** Data */
+            data: string | null;
+            /** Desconto */
+            desconto: string | null;
+            /** Id Publico */
+            id_publico: string;
+            /** Objeto */
+            objeto: string;
+            /**
+             * Origem
+             * @enum {string}
+             */
+            origem: "PNCP" | "TCE-PE";
+            /** Parcial */
+            parcial: boolean;
+            /** Situacao */
+            situacao: string;
+            /** Valor Estimado */
+            valor_estimado: string | null;
+            /** Valor Homologado */
+            valor_homologado: string | null;
+            /** Vencedor Nome */
+            vencedor_nome: string | null;
+            /** Vencedor Porte */
+            vencedor_porte: string | null;
+        };
+        /**
+         * Criterio
+         * @description Critérios da prioridade (8c), na ordem padrão.
+         * @enum {string}
+         */
+        Criterio: "prazo" | "aderencia" | "valor" | "local";
+        /** DocumentoAnaliseOut */
+        DocumentoAnaliseOut: {
+            /** Paginas */
+            paginas: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "extraido" | "sem_texto" | "nao_pdf" | "grande_demais" | "falha";
+            /** Titulo */
+            titulo: string;
+            /** Url */
+            url: string;
+        };
+        /** EditalDetalheOut */
+        EditalDetalheOut: {
+            /** Data Abertura Proposta */
+            data_abertura_proposta: string | null;
+            /** Data Encerramento Proposta */
+            data_encerramento_proposta: string | null;
+            /** Data Publicacao */
+            data_publicacao: string | null;
+            fonte: components["schemas"]["Fonte"];
+            /** Id Publico */
+            id_publico: string;
+            /** Linhas */
+            linhas: string[];
+            /** Link Origem */
+            link_origem: string | null;
+            /** Modalidade Id */
+            modalidade_id: number | null;
+            /** Modalidade Nome */
+            modalidade_nome: string;
+            /** Motivo Verificar */
+            motivo_verificar: string | null;
+            /** Municipio */
+            municipio: string | null;
+            /** Objeto */
+            objeto: string;
+            /** Orgao Cnpj */
+            orgao_cnpj: string | null;
+            /** Orgao Nome */
+            orgao_nome: string;
+            /** Primeiro Visto Em */
+            primeiro_visto_em: string | null;
+            /** Situacao Nome */
+            situacao_nome: string;
+            /**
+             * Situacao Normalizada
+             * @enum {string}
+             */
+            situacao_normalizada: "aberta" | "em_julgamento" | "encerrada" | "outra";
+            triagem: components["schemas"]["TriagemOut"] | null;
+            /** Uf */
+            uf: string | null;
+            /** Valor Estimado */
+            valor_estimado: string | null;
+            /** Veredito */
+            veredito: ("apto" | "inapto" | "verificar") | null;
+        };
+        /** EditalResumoOut */
+        EditalResumoOut: {
+            /** Data Encerramento Proposta */
+            data_encerramento_proposta: string | null;
+            fonte: components["schemas"]["Fonte"];
+            /** Id Publico */
+            id_publico: string;
+            /** Linhas */
+            linhas: string[];
+            /** Link Origem */
+            link_origem: string | null;
+            /** Modalidade Id */
+            modalidade_id: number | null;
+            /** Modalidade Nome */
+            modalidade_nome: string;
+            /** Motivo Verificar */
+            motivo_verificar: string | null;
+            /** Municipio */
+            municipio: string | null;
+            /** Objeto */
+            objeto: string;
+            /** Orgao Nome */
+            orgao_nome: string;
+            /** Primeiro Visto Em */
+            primeiro_visto_em: string | null;
+            triagem: components["schemas"]["TriagemOut"] | null;
+            /** Uf */
+            uf: string | null;
+            /** Valor Estimado */
+            valor_estimado: string | null;
+            /** Veredito */
+            veredito: ("apto" | "inapto" | "verificar") | null;
+        };
+        /**
+         * EstadoTriagem
+         * @enum {string}
+         */
+        EstadoTriagem: "avaliando" | "participar" | "nao_vamos";
+        /** FalhaColetaOut */
+        FalhaColetaOut: {
+            /** Dados De */
+            dados_de: string | null;
+            fonte: components["schemas"]["Fonte"];
+            /**
+             * Motivo
+             * @enum {string}
+             */
+            motivo: "atrasado" | "falha";
+        };
+        /**
+         * FiltroTriagem
+         * @enum {string}
+         */
+        FiltroTriagem: "avaliando" | "participar" | "nao_vamos" | "sem";
+        /**
+         * FiltroVeredito
+         * @enum {string}
+         */
+        FiltroVeredito: "apto" | "verificar" | "inapto" | "sem_analise";
+        /**
+         * Fonte
+         * @description Fonte do edital. Vira o enum `Fonte` do OpenAPI (uma união no TypeScript).
+         * @enum {string}
+         */
+        Fonte: "pncp" | "sanepar" | "compesa" | "dae_jundiai";
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HistoricoOut */
+        HistoricoOut: {
+            /** Contagens */
+            contagens: {
+                [key: string]: number;
+            };
+            /** Limite Inexequivel */
+            limite_inexequivel: string;
+            /** Orgao Cnpj */
+            orgao_cnpj: string | null;
+            /** Orgao Nome */
+            orgao_nome: string;
+            /** Reguas */
+            reguas: components["schemas"]["ReguaOut"][];
+            /** Total */
+            total: number;
+            /** Ultimas */
+            ultimas: components["schemas"]["ContratacaoPassadaOut"][];
+            /** Vencedores */
+            vencedores: components["schemas"]["VencedorOut"][];
+        };
+        /** ItemAnaliseOut */
+        ItemAnaliseOut: {
+            /** Campo */
+            campo: string;
+            /** Documento */
+            documento: string | null;
+            /** Exigido */
+            exigido: string;
+            /** Motivo */
+            motivo: string;
+            /** Pagina */
+            pagina: number | null;
+            /** Perfil */
+            perfil: string;
+            /**
+             * Situacao
+             * @enum {string}
+             */
+            situacao: "atende" | "nao_atende" | "verificar" | "informativo";
+            /** Trecho */
+            trecho: string | null;
+        };
+        /**
+         * Linha
+         * @enum {string}
+         */
+        Linha: "redes" | "perdas" | "comercial" | "consultoria";
+        /** ListaOut */
+        ListaOut: {
+            /** Atualizado Em */
+            atualizado_em: string | null;
+            /** Editais */
+            editais: components["schemas"]["EditalResumoOut"][];
+            /** Perfil Exemplo */
+            perfil_exemplo: boolean;
+        };
+        /** PainelOut */
+        PainelOut: {
+            /** Atualizado Em */
+            atualizado_em: string | null;
+            /** Coleta */
+            coleta: components["schemas"]["FalhaColetaOut"][];
+            contadores: components["schemas"]["ContadoresOut"];
+            /** Perfil Exemplo */
+            perfil_exemplo: boolean;
+            /** Secoes */
+            secoes: components["schemas"]["SecaoPainelOut"][];
+        };
+        /** PrecosOut */
+        PrecosOut: {
+            /** Referencias */
+            referencias: components["schemas"]["ReferenciaOut"][];
+            /** Uf */
+            uf: string | null;
+        };
+        /** PreferenciasIn */
+        PreferenciasIn: {
+            /** Prioridade */
+            prioridade: components["schemas"]["Criterio"][];
+        };
+        /** PreferenciasOut */
+        PreferenciasOut: {
+            /** Disponiveis */
+            disponiveis: components["schemas"]["Criterio"][];
+            /** Prioridade */
+            prioridade: components["schemas"]["Criterio"][];
+        };
+        /** ReferenciaOut */
+        ReferenciaOut: {
+            /**
+             * Abrangencia
+             * @enum {string}
+             */
+            abrangencia: "uf" | "outras_ufs";
+            /** Data Base Fim */
+            data_base_fim: string | null;
+            /** Data Base Inicio */
+            data_base_inicio: string | null;
+            /** Dn */
+            dn: number | null;
+            /** Escopo */
+            escopo: string | null;
+            /** Faixa */
+            faixa: string | null;
+            /** Itens Contratado */
+            itens_contratado: number;
+            /** Itens Estimado */
+            itens_estimado: number;
+            /** Linha */
+            linha: string;
+            /** Material */
+            material: string | null;
+            /** Mediana Contratado */
+            mediana_contratado: string | null;
+            /** Mediana Estimado */
+            mediana_estimado: string | null;
+            /** Mediana Estimado Contratados */
+            mediana_estimado_contratados: string | null;
+            /** Origens */
+            origens: ("tce_pe" | "pncp_planilha")[];
+            /** Poucos Casos */
+            poucos_casos: boolean;
+            /** Processos Contratado */
+            processos_contratado: number;
+            /** Processos Estimado */
+            processos_estimado: number;
+            /** Rotulo */
+            rotulo: string;
+            /** Servico */
+            servico: string;
+            /** Ufs */
+            ufs: string[];
+            /** Unidade */
+            unidade: string;
+        };
+        /** ReguaOut */
+        ReguaOut: {
+            /** Casos */
+            casos: number;
+            /** Faixa */
+            faixa: string | null;
+            /** Linha */
+            linha: string | null;
+            /** Mediana */
+            mediana: string | null;
+            /** P25 */
+            p25: string | null;
+            /** P75 */
+            p75: string | null;
+            /** Poucos Casos */
+            poucos_casos: boolean;
+            /** Uf */
+            uf: string | null;
+        };
+        /** SecaoPainelOut */
+        SecaoPainelOut: {
+            /**
+             * Chave
+             * @enum {string}
+             */
+            chave: "reta_final" | "decidir" | "acompanhando" | "mais_adiante" | "nao_vamos";
+            /** Editais */
+            editais: components["schemas"]["EditalResumoOut"][];
+            /** Total */
+            total: number;
+        };
+        /** StatusOut */
+        StatusOut: {
+            /** Atualizado Em */
+            atualizado_em: string | null;
+        };
+        /** TriagemIn */
+        TriagemIn: {
+            estado: components["schemas"]["EstadoTriagem"];
+            /** Motivo */
+            motivo?: string | null;
+        };
+        /** TriagemOut */
+        TriagemOut: {
+            /** Alterado Em */
+            alterado_em: string;
+            /** Alterado Por */
+            alterado_por: string;
+            estado: components["schemas"]["EstadoTriagem"];
+            /** Motivo */
+            motivo: string | null;
+        };
+        /**
+         * UF
+         * @enum {string}
+         */
+        UF: "SP" | "PR" | "PE" | "MG";
+        /** ValidationError */
+        ValidationError: {
+            /** Context */
+            ctx?: Record<string, never>;
+            /** Input */
+            input?: unknown;
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+        };
+        /** VencedorOut */
+        VencedorOut: {
+            /** Desconto Mediano */
+            desconto_mediano: string | null;
+            /** Nome */
+            nome: string;
+            /** Porte */
+            porte: string | null;
+            /** Vitorias */
+            vitorias: number;
+        };
     };
-    /** ContadoresOut */
-    ContadoresOut: {
-      /** Abertos */
-      abertos: number;
-      /** Decidir */
-      decidir: number;
-      /** Novos */
-      novos: number;
-      /** Reta Final */
-      reta_final: number;
-    };
-    /** ContratacaoPassadaOut */
-    ContratacaoPassadaOut: {
-      /** Data */
-      data: string | null;
-      /** Desconto */
-      desconto: string | null;
-      /** Id Publico */
-      id_publico: string;
-      /** Objeto */
-      objeto: string;
-      /**
-       * Origem
-       * @enum {string}
-       */
-      origem: 'PNCP' | 'TCE-PE';
-      /** Parcial */
-      parcial: boolean;
-      /** Situacao */
-      situacao: string;
-      /** Valor Estimado */
-      valor_estimado: string | null;
-      /** Valor Homologado */
-      valor_homologado: string | null;
-      /** Vencedor Nome */
-      vencedor_nome: string | null;
-      /** Vencedor Porte */
-      vencedor_porte: string | null;
-    };
-    /**
-     * Criterio
-     * @description Critérios da prioridade (8c), na ordem padrão.
-     * @enum {string}
-     */
-    Criterio: 'prazo' | 'aderencia' | 'valor' | 'local';
-    /** DocumentoAnaliseOut */
-    DocumentoAnaliseOut: {
-      /** Paginas */
-      paginas: number | null;
-      /**
-       * Status
-       * @enum {string}
-       */
-      status: 'extraido' | 'sem_texto' | 'nao_pdf' | 'grande_demais' | 'falha';
-      /** Titulo */
-      titulo: string;
-      /** Url */
-      url: string;
-    };
-    /** EditalDetalheOut */
-    EditalDetalheOut: {
-      /** Data Abertura Proposta */
-      data_abertura_proposta: string | null;
-      /** Data Encerramento Proposta */
-      data_encerramento_proposta: string | null;
-      /** Data Publicacao */
-      data_publicacao: string | null;
-      fonte: components['schemas']['Fonte'];
-      /** Id Publico */
-      id_publico: string;
-      /** Linhas */
-      linhas: string[];
-      /** Link Origem */
-      link_origem: string | null;
-      /** Modalidade Id */
-      modalidade_id: number | null;
-      /** Modalidade Nome */
-      modalidade_nome: string;
-      /** Motivo Verificar */
-      motivo_verificar: string | null;
-      /** Municipio */
-      municipio: string | null;
-      /** Objeto */
-      objeto: string;
-      /** Orgao Cnpj */
-      orgao_cnpj: string | null;
-      /** Orgao Nome */
-      orgao_nome: string;
-      /** Primeiro Visto Em */
-      primeiro_visto_em: string | null;
-      /** Situacao Nome */
-      situacao_nome: string;
-      /**
-       * Situacao Normalizada
-       * @enum {string}
-       */
-      situacao_normalizada: 'aberta' | 'em_julgamento' | 'encerrada' | 'outra';
-      triagem: components['schemas']['TriagemOut'] | null;
-      /** Uf */
-      uf: string | null;
-      /** Valor Estimado */
-      valor_estimado: string | null;
-      /** Veredito */
-      veredito: ('apto' | 'inapto' | 'verificar') | null;
-    };
-    /** EditalResumoOut */
-    EditalResumoOut: {
-      /** Data Encerramento Proposta */
-      data_encerramento_proposta: string | null;
-      fonte: components['schemas']['Fonte'];
-      /** Id Publico */
-      id_publico: string;
-      /** Linhas */
-      linhas: string[];
-      /** Link Origem */
-      link_origem: string | null;
-      /** Modalidade Id */
-      modalidade_id: number | null;
-      /** Modalidade Nome */
-      modalidade_nome: string;
-      /** Motivo Verificar */
-      motivo_verificar: string | null;
-      /** Municipio */
-      municipio: string | null;
-      /** Objeto */
-      objeto: string;
-      /** Orgao Nome */
-      orgao_nome: string;
-      /** Primeiro Visto Em */
-      primeiro_visto_em: string | null;
-      triagem: components['schemas']['TriagemOut'] | null;
-      /** Uf */
-      uf: string | null;
-      /** Valor Estimado */
-      valor_estimado: string | null;
-      /** Veredito */
-      veredito: ('apto' | 'inapto' | 'verificar') | null;
-    };
-    /**
-     * EstadoTriagem
-     * @enum {string}
-     */
-    EstadoTriagem: 'avaliando' | 'participar' | 'nao_vamos';
-    /** FalhaColetaOut */
-    FalhaColetaOut: {
-      /** Dados De */
-      dados_de: string | null;
-      fonte: components['schemas']['Fonte'];
-      /**
-       * Motivo
-       * @enum {string}
-       */
-      motivo: 'atrasado' | 'falha';
-    };
-    /**
-     * FiltroTriagem
-     * @enum {string}
-     */
-    FiltroTriagem: 'avaliando' | 'participar' | 'nao_vamos' | 'sem';
-    /**
-     * FiltroVeredito
-     * @enum {string}
-     */
-    FiltroVeredito: 'apto' | 'verificar' | 'inapto' | 'sem_analise';
-    /**
-     * Fonte
-     * @description Fonte do edital. Vira o enum `Fonte` do OpenAPI (uma união no TypeScript).
-     * @enum {string}
-     */
-    Fonte: 'pncp' | 'sanepar' | 'compesa' | 'dae_jundiai';
-    /** HTTPValidationError */
-    HTTPValidationError: {
-      /** Detail */
-      detail?: components['schemas']['ValidationError'][];
-    };
-    /** HistoricoOut */
-    HistoricoOut: {
-      /** Contagens */
-      contagens: {
-        [key: string]: number;
-      };
-      /** Limite Inexequivel */
-      limite_inexequivel: string;
-      /** Orgao Cnpj */
-      orgao_cnpj: string | null;
-      /** Orgao Nome */
-      orgao_nome: string;
-      /** Reguas */
-      reguas: components['schemas']['ReguaOut'][];
-      /** Total */
-      total: number;
-      /** Ultimas */
-      ultimas: components['schemas']['ContratacaoPassadaOut'][];
-      /** Vencedores */
-      vencedores: components['schemas']['VencedorOut'][];
-    };
-    /** ItemAnaliseOut */
-    ItemAnaliseOut: {
-      /** Campo */
-      campo: string;
-      /** Documento */
-      documento: string | null;
-      /** Exigido */
-      exigido: string;
-      /** Motivo */
-      motivo: string;
-      /** Pagina */
-      pagina: number | null;
-      /** Perfil */
-      perfil: string;
-      /**
-       * Situacao
-       * @enum {string}
-       */
-      situacao: 'atende' | 'nao_atende' | 'verificar' | 'informativo';
-      /** Trecho */
-      trecho: string | null;
-    };
-    /**
-     * Linha
-     * @enum {string}
-     */
-    Linha: 'redes' | 'perdas' | 'comercial' | 'consultoria';
-    /** ListaOut */
-    ListaOut: {
-      /** Atualizado Em */
-      atualizado_em: string | null;
-      /** Editais */
-      editais: components['schemas']['EditalResumoOut'][];
-      /** Perfil Exemplo */
-      perfil_exemplo: boolean;
-    };
-    /** PainelOut */
-    PainelOut: {
-      /** Atualizado Em */
-      atualizado_em: string | null;
-      /** Coleta */
-      coleta: components['schemas']['FalhaColetaOut'][];
-      contadores: components['schemas']['ContadoresOut'];
-      /** Perfil Exemplo */
-      perfil_exemplo: boolean;
-      /** Secoes */
-      secoes: components['schemas']['SecaoPainelOut'][];
-    };
-    /** PrecosOut */
-    PrecosOut: {
-      /** Referencias */
-      referencias: components['schemas']['ReferenciaOut'][];
-      /** Uf */
-      uf: string | null;
-    };
-    /** PreferenciasIn */
-    PreferenciasIn: {
-      /** Prioridade */
-      prioridade: components['schemas']['Criterio'][];
-    };
-    /** PreferenciasOut */
-    PreferenciasOut: {
-      /** Disponiveis */
-      disponiveis: components['schemas']['Criterio'][];
-      /** Prioridade */
-      prioridade: components['schemas']['Criterio'][];
-    };
-    /** ReferenciaOut */
-    ReferenciaOut: {
-      /**
-       * Abrangencia
-       * @enum {string}
-       */
-      abrangencia: 'uf' | 'outras_ufs';
-      /** Data Base Fim */
-      data_base_fim: string | null;
-      /** Data Base Inicio */
-      data_base_inicio: string | null;
-      /** Dn */
-      dn: number | null;
-      /** Escopo */
-      escopo: string | null;
-      /** Faixa */
-      faixa: string | null;
-      /** Itens Contratado */
-      itens_contratado: number;
-      /** Itens Estimado */
-      itens_estimado: number;
-      /** Linha */
-      linha: string;
-      /** Material */
-      material: string | null;
-      /** Mediana Contratado */
-      mediana_contratado: string | null;
-      /** Mediana Estimado */
-      mediana_estimado: string | null;
-      /** Mediana Estimado Contratados */
-      mediana_estimado_contratados: string | null;
-      /** Origens */
-      origens: ('tce_pe' | 'pncp_planilha')[];
-      /** Poucos Casos */
-      poucos_casos: boolean;
-      /** Processos Contratado */
-      processos_contratado: number;
-      /** Processos Estimado */
-      processos_estimado: number;
-      /** Rotulo */
-      rotulo: string;
-      /** Servico */
-      servico: string;
-      /** Ufs */
-      ufs: string[];
-      /** Unidade */
-      unidade: string;
-    };
-    /** ReguaOut */
-    ReguaOut: {
-      /** Casos */
-      casos: number;
-      /** Faixa */
-      faixa: string | null;
-      /** Linha */
-      linha: string | null;
-      /** Mediana */
-      mediana: string | null;
-      /** P25 */
-      p25: string | null;
-      /** P75 */
-      p75: string | null;
-      /** Poucos Casos */
-      poucos_casos: boolean;
-      /** Uf */
-      uf: string | null;
-    };
-    /** SecaoPainelOut */
-    SecaoPainelOut: {
-      /**
-       * Chave
-       * @enum {string}
-       */
-      chave: 'reta_final' | 'decidir' | 'acompanhando' | 'mais_adiante' | 'nao_vamos';
-      /** Editais */
-      editais: components['schemas']['EditalResumoOut'][];
-      /** Total */
-      total: number;
-    };
-    /** StatusOut */
-    StatusOut: {
-      /** Atualizado Em */
-      atualizado_em: string | null;
-    };
-    /** TriagemIn */
-    TriagemIn: {
-      estado: components['schemas']['EstadoTriagem'];
-      /** Motivo */
-      motivo?: string | null;
-    };
-    /** TriagemOut */
-    TriagemOut: {
-      /** Alterado Em */
-      alterado_em: string;
-      /** Alterado Por */
-      alterado_por: string;
-      estado: components['schemas']['EstadoTriagem'];
-      /** Motivo */
-      motivo: string | null;
-    };
-    /**
-     * UF
-     * @enum {string}
-     */
-    UF: 'SP' | 'PR' | 'PE' | 'MG';
-    /** ValidationError */
-    ValidationError: {
-      /** Context */
-      ctx?: Record<string, never>;
-      /** Input */
-      input?: unknown;
-      /** Location */
-      loc: (string | number)[];
-      /** Message */
-      msg: string;
-      /** Error Type */
-      type: string;
-    };
-    /** VencedorOut */
-    VencedorOut: {
-      /** Desconto Mediano */
-      desconto_mediano: string | null;
-      /** Nome */
-      nome: string;
-      /** Porte */
-      porte: string | null;
-      /** Vitorias */
-      vitorias: number;
-    };
-  };
-  responses: never;
-  parameters: never;
-  requestBodies: never;
-  headers: never;
-  pathItems: never;
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  analise_api_analises__id_publico__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id_publico: string;
-      };
-      cookie?: never;
+    analise_api_analises__id_publico__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnaliseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    listar_api_editais_get: {
+        parameters: {
+            query?: {
+                linha?: components["schemas"]["Linha"] | null;
+                uf?: components["schemas"]["UF"][] | null;
+                todos?: boolean;
+                limite?: number;
+                encerra_em_dias?: number | null;
+                novos?: boolean;
+                veredito?: components["schemas"]["FiltroVeredito"][] | null;
+                triagem?: components["schemas"]["FiltroTriagem"][] | null;
+                nao_vamos?: boolean;
+                ordem?: components["schemas"]["Criterio"][] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          'application/json': components['schemas']['AnaliseOut'];
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
     };
-  };
-  listar_api_editais_get: {
-    parameters: {
-      query?: {
-        linha?: components['schemas']['Linha'] | null;
-        uf?: components['schemas']['UF'][] | null;
-        todos?: boolean;
-        limite?: number;
-        encerra_em_dias?: number | null;
-        novos?: boolean;
-        veredito?: components['schemas']['FiltroVeredito'][] | null;
-        triagem?: components['schemas']['FiltroTriagem'][] | null;
-        nao_vamos?: boolean;
-        ordem?: components['schemas']['Criterio'][] | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
+    detalhe_api_editais__id_publico__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditalDetalheOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    historico_api_historicos__id_publico__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
         };
-        content: {
-          'application/json': components['schemas']['ListaOut'];
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoricoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
     };
-  };
-  detalhe_api_editais__id_publico__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id_publico: string;
-      };
-      cookie?: never;
+    painel_api_painel_get: {
+        parameters: {
+            query?: {
+                ordem?: components["schemas"]["Criterio"][] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PainelOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    precos_api_precos__id_publico__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
         };
-        content: {
-          'application/json': components['schemas']['EditalDetalheOut'];
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrecosOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
     };
-  };
-  historico_api_historicos__id_publico__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id_publico: string;
-      };
-      cookie?: never;
+    preferencias_api_preferencias_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferenciasOut"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    gravar_preferencias_api_preferencias_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          'application/json': components['schemas']['HistoricoOut'];
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreferenciasIn"];
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferenciasOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
     };
-  };
-  painel_api_painel_get: {
-    parameters: {
-      query?: {
-        ordem?: components['schemas']['Criterio'][] | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
+    status_api_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatusOut"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    marcar_triagem_api_triagem__id_publico__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
         };
-        content: {
-          'application/json': components['schemas']['PainelOut'];
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TriagemIn"];
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TriagemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
     };
-  };
-  precos_api_precos__id_publico__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id_publico: string;
-      };
-      cookie?: never;
+    desmarcar_triagem_api_triagem__id_publico__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['PrecosOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  preferencias_api_preferencias_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['PreferenciasOut'];
-        };
-      };
-    };
-  };
-  gravar_preferencias_api_preferencias_put: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['PreferenciasIn'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['PreferenciasOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  status_api_status_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['StatusOut'];
-        };
-      };
-    };
-  };
-  marcar_triagem_api_triagem__id_publico__put: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id_publico: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['TriagemIn'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['TriagemOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  desmarcar_triagem_api_triagem__id_publico__delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id_publico: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
 }
