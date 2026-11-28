@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 
 export type Carga<T> =
   | {estado: 'carregando'}
@@ -14,26 +14,51 @@ export type Carga<T> =
  * a tela mostrando dados velhos.
  *
  * Com `ativo` falso fica em `carregando` e não chama `carregar`; ao virar verdadeiro, carrega.
+ *
+ * `suave` é uma entrada de `carregar` (a ordem da prioridade) cuja mudança recarrega SEM
+ * voltar a `carregando`: os dados atuais ficam na tela, com `atualizando` verdadeiro, até a
+ * resposta nova chegar. Assim a página não pisca, não perde a rolagem e não desmonta o
+ * que está nela (avisos e "Desfazer" da triagem).
  */
-export function useCarga<T>(carregar: () => Promise<T>, chave: string, ativo = true) {
+export function useCarga<T>(
+  carregar: () => Promise<T>,
+  chave: string,
+  ativo = true,
+  suave = '',
+) {
   const [carga, setCarga] = useState<Carga<T>>({estado: 'carregando'});
+  const [atualizando, setAtualizando] = useState(false);
   const [tentativa, setTentativa] = useState(0);
+  // As chaves da última carga: só `suave` mudando, com a mesma `chave`, mantém os dados.
+  const anterior = useRef<{chave: string; suave: string} | null>(null);
 
   useEffect(() => {
     let vale = true;
-    setCarga({estado: 'carregando'});
+    const manter = anterior.current?.chave === chave && anterior.current.suave !== suave;
+    anterior.current = {chave, suave};
+    // Sem dados na tela (carregando ou erro), mostra o carregando como sempre.
+    setCarga(c => (manter && c.estado === 'pronto' ? c : {estado: 'carregando'}));
+    setAtualizando(manter);
     if (ativo) {
       carregar().then(
-        dados => vale && setCarga({estado: 'pronto', dados}),
-        () => vale && setCarga({estado: 'erro'}),
+        dados => {
+          if (!vale) return;
+          setCarga({estado: 'pronto', dados});
+          setAtualizando(false);
+        },
+        () => {
+          if (!vale) return;
+          setCarga({estado: 'erro'});
+          setAtualizando(false);
+        },
       );
     }
     return () => {
       vale = false;
     };
-    // `carregar` muda a cada render; quem decide recarregar é a chave.
-  }, [chave, tentativa, ativo]);
+    // `carregar` muda a cada render; quem decide recarregar são as chaves.
+  }, [chave, suave, tentativa, ativo]);
 
   const tentarDeNovo = useCallback(() => setTentativa(n => n + 1), []);
-  return {carga, tentarDeNovo};
+  return {carga, atualizando, tentarDeNovo};
 }

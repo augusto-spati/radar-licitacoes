@@ -88,10 +88,13 @@ function Conteudo({
   dados,
   triagem,
   prioridade,
+  atualizando,
 }: {
   dados: DadosPainel;
   triagem: UsoTriagem;
   prioridade: UsoPrioridade;
+  /** Recarregando com a ordem nova: o conteúdo atual fica na tela, marcado como ocupado. */
+  atualizando: boolean;
 }) {
   const agora = new Date();
   const comAderencia = !dados.perfil_exemplo;
@@ -100,7 +103,7 @@ function Conteudo({
     dados.secoes.find(s => s.chave === chave) ?? {chave, total: 0, editais: []};
   const {contadores} = dados;
   return (
-    <VStack gap={6}>
+    <VStack gap={6} aria-busy={atualizando}>
       <AvisoColeta falhas={dados.coleta} />
       <Grid columns={COLUNAS_CONTADORES} gap={4}>
         <ContadorPainel
@@ -149,10 +152,12 @@ function PainelCarregado() {
   // Sem preferência carregada, o servidor usa a ordem padrão. Espera a preferência para não
   // carregar duas vezes.
   const ordem = prioridade.ordem.length > 0 ? prioridade.ordem : undefined;
-  const {carga, tentarDeNovo} = useCarga(
+  // Trocar a prioridade recarrega sem tirar o painel da tela (`suave`): nada pisca nem rola.
+  const {carga, atualizando, tentarDeNovo} = useCarga(
     () => fonte.painel(ordem),
-    `painel|${ordem?.join(',') ?? ''}`,
+    'painel',
     prioridade.estado !== 'carregando',
+    ordem?.join(',') ?? '',
   );
   // Um só para a página: o "Desfazer" de um cartão que já sumiu ainda passa por aqui.
   const triagem = useTriagem();
@@ -176,7 +181,12 @@ function PainelCarregado() {
             />
           )}
           {carga.estado === 'pronto' && (
-            <Conteudo dados={carga.dados} triagem={triagem} prioridade={prioridade} />
+            <Conteudo
+              dados={carga.dados}
+              triagem={triagem}
+              prioridade={prioridade}
+              atualizando={atualizando}
+            />
           )}
         </LayoutContent>
       }

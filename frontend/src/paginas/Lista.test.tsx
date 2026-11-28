@@ -102,6 +102,25 @@ describe('Lista', () => {
     expect(endereco()).toBe('/editais?uf=SP');
   });
 
+  it('trocar a prioridade recarrega sem esqueleto; trocar filtro mostra o esqueleto', async () => {
+    const pendentes: (() => void)[] = [];
+    const listar = vi.fn<Fonte['listar']>(async () => {
+      if (listar.mock.calls.length > 1) await new Promise<void>(ok => pendentes.push(ok));
+      return {atualizado_em: recente, perfil_exemplo: false, editais: [edital()]};
+    });
+    renderizar(<Lista />, {fonte: fonteFalsa({listar}), endereco: '/editais', padrao: '/editais'});
+    const [cartao] = await screen.findAllByRole('link', {name: /^Abrir edital/});
+    fireEvent.click(screen.getByRole('button', {name: 'Pôr Local em primeiro'}));
+    await vi.waitFor(() => expect(listar).toHaveBeenCalledTimes(2));
+    expect(cartao!.isConnected).toBe(true);
+    expect(cartao!.closest('[aria-busy]')?.getAttribute('aria-busy')).toBe('true');
+    expect(screen.queryByLabelText('Carregando editais')).toBeNull();
+    await act(async () => pendentes.shift()!());
+    fireEvent.click(screen.getByRole('button', {name: /Redes/}));
+    expect(await screen.findByLabelText('Carregando editais')).toBeTruthy();
+    await act(async () => pendentes.shift()!());
+  });
+
   it('lista_vazia_mostra_estado_vazio', async () => {
     renderizar(<Lista />, {
       fonte: fonteFalsa({listar: async () => ({atualizado_em: recente, perfil_exemplo: false, editais: []})}),

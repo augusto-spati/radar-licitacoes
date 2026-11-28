@@ -424,6 +424,32 @@ describe('Painel', () => {
       expect(salvar).toHaveBeenCalledWith(['valor', 'local', 'prazo', 'aderencia']);
     });
 
+    it('painel_trocar_prioridade_mantem_o_conteudo_na_tela_ate_a_ordem_nova_chegar', async () => {
+      const pendentes: (() => void)[] = [];
+      const chamada = vi.fn<Fonte['painel']>(async ordem => {
+        if (ordem?.[0] === 'valor') await new Promise<void>(ok => pendentes.push(ok));
+        return painel();
+      });
+      const fonte = fonteFalsa({
+        painel: chamada,
+        preferencias: async () => prefs,
+        salvarPrioridade: async prioridade => ({...prefs, prioridade}),
+      });
+      renderizar(<Painel />, {fonte});
+      const contador = await screen.findByRole('link', {name: '3 para decidir'});
+      const ocupado = () => contador.closest('[aria-busy]')?.getAttribute('aria-busy');
+      expect(ocupado()).toBe('false');
+      fireEvent.click(screen.getByRole('button', {name: 'Pôr Valor em primeiro'}));
+      await vi.waitFor(() => expect(chamada).toHaveBeenLastCalledWith(['valor', 'local', 'prazo']));
+      // O mesmo nó segue na tela (não desmontou) e nada de esqueleto: só marcado como ocupado.
+      expect(contador.isConnected).toBe(true);
+      expect(screen.queryByRole('status', {name: 'Carregando o painel'})).toBeNull();
+      expect(ocupado()).toBe('true');
+      await act(async () => pendentes.forEach(liberar => liberar()));
+      await vi.waitFor(() => expect(ocupado()).toBe('false'));
+      expect(contador.isConnected).toBe(true);
+    });
+
     it('painel_erro_ao_salvar_volta_a_ordem_e_avisa', async () => {
       const chamada = vi.fn<Fonte['painel']>(async () => painel());
       renderizar(<Painel />, {
