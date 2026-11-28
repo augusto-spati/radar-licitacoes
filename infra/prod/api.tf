@@ -34,6 +34,26 @@ data "aws_kms_alias" "ssm" {
   name = "alias/aws/ssm"
 }
 
+# Lambdas que nao sao a API (coletora, planejador, processador) leem sempre a URL do dono:
+# so a API segue api_papel_proprio.
+data "aws_iam_policy_document" "dono_banco" {
+  statement {
+    actions   = ["ssm:GetParameter"]
+    resources = [local.parametro_db]
+  }
+
+  statement {
+    actions   = ["kms:Decrypt"]
+    resources = [data.aws_kms_alias.ssm.target_key_arn]
+
+    condition {
+      test     = "StringEquals"
+      variable = "kms:ViaService"
+      values   = ["ssm.${var.regiao}.amazonaws.com"]
+    }
+  }
+}
+
 data "aws_iam_policy_document" "api_banco" {
   statement {
     actions   = ["ssm:GetParameter"]
