@@ -70,8 +70,8 @@ export function CartaoEdital({edital, href, agora, comAderencia = false, triagem
     </ClickableCard>
   );
   if (!triagem) return cartao;
-  // Os botões ficam fora do ClickableCard: nada interativo dentro do link. O gap 3 (12 px)
-  // deixa à faixa de toque invisível do Astryx (só sob ponteiro grosso) 6 px acima dos botões.
+  // Os botões ficam fora do ClickableCard: nada interativo dentro do link. Com 44 px eles já
+  // são o alvo inteiro; o gap 3 (12 px) separa a linha de ações do cartão.
   return (
     <VStack gap={3}>
       {cartao}
