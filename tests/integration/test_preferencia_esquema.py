@@ -1,0 +1,95 @@
+"""Esquema 0017: preferencia_usuario e grants exatos de radar_api."""
+
+import pytest
+from alembic import command
+from alembic.config import Config as AlembicConfig
+from sqlalchemy import Engine, inspect, text
+from sqlalchemy.exc import IntegrityError, ProgrammingError
+from sqlalchemy.orm import Session
+
+# Cópia literal de LEITURA_API da migração 0016 (testes não importam migração).
+LEITURA_API = (
+    "edital",
+    "analise_edital",
+    "documento_edital",
+    "perfil_resumo",
+    "coleta_janela",
+    "coleta_retrato",
+    "pagina_bruta",
+    "resultado_item",
+    "resultado_busca",
+    "resultado_externo",
+    "preco_item",
+    "planilha_edital",
+)
+ESCRITA_API = {
+    "triagem": {"SELECT", "INSERT", "UPDATE", "DELETE"},
+    "preferencia_usuario": {"SELECT", "INSERT", "UPDATE"},
+}
+
+_INSERIR = text(
+    "INSERT INTO preferencia_usuario (sub, prioridade, atualizado_em) "
+    "VALUES (:sub, :prioridade, now())"
+)
+_PADRAO = ["prazo", "aderencia", "valor", "local"]
+
+
+@pytest.mark.parametrize(
+    "prioridade",
+    [
+        ["prazo", "aderencia", "valor"],
+        ["prazo", "prazo", "valor", "local"],
+        ["prazo", "aderencia", "valor", "local", "prazo"],
+        ["prazo", "aderencia", "valor", "peso"],
+    ],
+)
+def test_preferencia_so_aceita_permutacao(sessao: Session, prioridade: list[str]) -> None:
+    with pytest.raises(IntegrityError), sessao.begin_nested():
+        sessao.execute(_INSERIR, {"sub": "a", "prioridade": prioridade})
+
+
+def test_preferencia_aceita_permutacao(sessao: Session) -> None:
+    sessao.execute(_INSERIR, {"sub": "a", "prioridade": ["local", "valor", "prazo", "aderencia"]})
+
+
+def test_grants_do_radar_api_sao_exatamente_estes(sessao: Session) -> None:
+    linhas = sessao.execute(
+        text(
+            "SELECT table_name, privilege_type FROM information_schema.role_table_grants "
+            "WHERE grantee = 'radar_api'"
+        )
+    ).all()
+    grants: dict[str, set[str]] = {}
+    for tabela, privilegio in linhas:
+        grants.setdefault(tabela, set()).add(privilegio)
+    assert grants == {t: {"SELECT"} for t in LEITURA_API} | ESCRITA_API
+
+
+def test_radar_api_le_e_grava_preferencia_mas_nao_apaga(sessao: Session) -> None:
+    sessao.execute(text("SET LOCAL ROLE radar_api"))
+    sessao.execute(_INSERIR, {"sub": "a", "prioridade": _PADRAO})
+    sessao.execute(
+        text(
+            "INSERT INTO preferencia_usuario (sub, prioridade, atualizado_em) "
+            "VALUES ('a', ARRAY['local','valor','aderencia','prazo'], now()) "
+            "ON CONFLICT (sub) DO UPDATE SET prioridade = EXCLUDED.prioridade, "
+            "atualizado_em = EXCLUDED.atualizado_em"
+        )
+    )
+    sessao.execute(text("UPDATE preferencia_usuario SET atualizado_em = now()"))
+    assert sessao.scalar(text("SELECT count(*) FROM preferencia_usuario")) == 1
+    with pytest.raises(ProgrammingError, match="permission denied"), sessao.begin_nested():
+        sessao.execute(text("DELETE FROM preferencia_usuario"))
+
+
+def test_downgrade_0017_volta_e_sobe_de_novo(
+    banco_migracao: tuple[AlembicConfig, Engine],
+) -> None:
+    config, alvo = banco_migracao
+    command.upgrade(config, "head")
+    assert "preferencia_usuario" in inspect(alvo).get_table_names()
+    command.downgrade(config, "0016")
+    assert "preferencia_usuario" not in inspect(alvo).get_table_names()
+    assert "triagem" in inspect(alvo).get_table_names()
+    command.upgrade(config, "head")
+    assert "preferencia_usuario" in inspect(alvo).get_table_names()

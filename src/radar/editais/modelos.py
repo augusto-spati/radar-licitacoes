@@ -237,3 +237,22 @@ class Triagem(Base):
     motivo: Mapped[str | None] = mapped_column(Text)
     alterado_por: Mapped[str] = mapped_column(Text)
     alterado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+CRITERIOS = ("prazo", "aderencia", "valor", "local")
+
+
+class PreferenciaUsuario(Base):
+    """Ordem dos critérios de prioridade de um usuário, chaveada pelo `sub` do JWT (etapa 8c)."""
+
+    __tablename__ = "preferencia_usuario"
+    __table_args__ = (
+        CheckConstraint(
+            f"prioridade @> ARRAY[{_lista_sql(CRITERIOS)}]::text[] AND cardinality(prioridade) = 4",
+            name="ck_preferencia_permutacao",
+        ),
+    )
+
+    sub: Mapped[str] = mapped_column(Text, primary_key=True)
+    prioridade: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))

@@ -45,7 +45,9 @@ from radar.editais.historico import (
     limite_inexequivel,
 )
 from radar.editais.modelos import (
+    CRITERIOS,
     Fonte,
+    PreferenciaUsuario,
     ResultadoBusca,
     ResultadoExterno,
     ResultadoItem,
@@ -66,6 +68,7 @@ from radar.editais.painel import (
 )
 from radar.editais.planilhas import UFS_FORA as UFS_FORA_PLANILHAS
 from radar.editais.planilhas import AlvoPlanilha, alvo_planilha, alvos_planilha
+from radar.editais.preferencia import gravar_prioridade, ler_prioridade
 from radar.editais.registro import (
     ResultadoRegistro,
     reconciliar_retrato,
@@ -84,6 +87,10 @@ from radar.editais.resultados import (
 from radar.editais.triagem import EstadoTriagem, TriagemResumo, apagar_triagem, gravar_triagem
 
 __all__ = [
+    "CRITERIOS",
+    "PreferenciaUsuario",
+    "gravar_prioridade",
+    "ler_prioridade",
     "FONTE_TCEPE",
     "ORGAOS_TCEPE",
     "ROTULOS_FONTE",
