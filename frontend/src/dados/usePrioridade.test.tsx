@@ -22,25 +22,35 @@ async function montar(parcial: Partial<Fonte>) {
 const inicial: Criterio[] = ['local', 'prazo', 'aderencia', 'valor'];
 const final: Criterio[] = ['local', 'valor', 'prazo', 'aderencia'];
 
-/** Dois toques seguidos (Valor, depois Local); o PUT do segundo já respondeu, o do primeiro não. */
+/**
+ * Dois toques seguidos (Valor, depois Local) com o PUT do primeiro ainda no ar. O servidor
+ * falso guarda o que cada PUT mandou, na ordem em que ele RESPONDE.
+ */
 async function doisToques() {
-  const a = pendente<Preferencias>();
-  const b = pendente<Preferencias>();
-  const tela = await montar({
-    preferencias: async () => guardada(TODOS),
-    salvarPrioridade: vi.fn().mockReturnValueOnce(a.promessa).mockReturnValueOnce(b.promessa),
+  const respostas = [pendente<void>(), pendente<void>()];
+  const noServidor: Criterio[][] = [];
+  const salvar = vi.fn(async (prioridade: Criterio[]) => {
+    await respostas[salvar.mock.calls.length - 1]!.promessa;
+    noServidor.push(prioridade);
+    return guardada(prioridade);
   });
+  const tela = await montar({preferencias: async () => guardada(TODOS), salvarPrioridade: salvar});
   let ra!: Promise<string>;
   let rb!: Promise<string>;
   act(() => {
     ra = tela.result.current.porEmPrimeiro('valor');
     rb = tela.result.current.porEmPrimeiro('local');
   });
+  return {...tela, respostas, noServidor, salvar, ra, rb};
+}
+
+/** Libera (ou derruba) uma resposta do servidor falso e devolve o resultado do toque. */
+async function responder(acao: () => void, toque: Promise<string>) {
   await act(async () => {
-    b.resolver(guardada(final));
-    await rb;
+    acao();
+    await toque;
   });
-  return {...tela, a, ra};
+  return toque;
 }
 
 describe('usePrioridade', () => {
@@ -95,24 +105,63 @@ describe('usePrioridade', () => {
     expect(result.current.ordem).toEqual(inicial);
   });
 
-  it('resposta fora de ordem não sobrescreve o último toque', async () => {
-    const {result, a, ra} = await doisToques();
+  it('dois toques: o segundo PUT só sai depois do primeiro e manda a última ordem', async () => {
+    const {result, respostas, noServidor, salvar, ra, rb} = await doisToques();
+    expect(result.current.ordem).toEqual(final);
     await act(async () => {
-      a.resolver(guardada(['valor', 'prazo', 'aderencia', 'local']));
-      await ra;
+      await Promise.resolve();
     });
+    expect(salvar).toHaveBeenCalledTimes(1);
+    expect(salvar).toHaveBeenLastCalledWith(['valor', 'prazo', 'aderencia', 'local']);
+    await responder(() => respostas[0]!.resolver(), ra);
     expect(await ra).toBe('obsoleto');
+    expect(result.current.ordem).toEqual(final);
+    expect(salvar).toHaveBeenCalledTimes(2);
+    expect(salvar).toHaveBeenLastCalledWith(final);
+    await responder(() => respostas[1]!.resolver(), rb);
+    expect(await rb).toBe('ok');
+    expect(noServidor).toEqual([['valor', 'prazo', 'aderencia', 'local'], final]);
+    expect(noServidor.at(-1)).toEqual(final);
     expect(result.current.ordem).toEqual(final);
   });
 
-  it('falha da chamada antiga não reverte o último toque', async () => {
-    const {result, a, ra} = await doisToques();
+  it('dois toques com a resposta do segundo liberada antes: o servidor ainda termina com a última', async () => {
+    const {result, respostas, noServidor, salvar, ra, rb} = await doisToques();
+    // A "resposta" do segundo fica pronta antes da do primeiro: como ele só sai depois,
+    // não ultrapassa o primeiro no servidor.
+    respostas[1]!.resolver();
     await act(async () => {
-      a.rejeitar(new ErroFonte('A API respondeu 500', 500));
-      await ra;
+      await Promise.resolve();
+    });
+    expect(salvar).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      respostas[0]!.resolver();
+      await Promise.all([ra, rb]);
     });
     expect(await ra).toBe('obsoleto');
+    expect(await rb).toBe('ok');
+    expect(noServidor.at(-1)).toEqual(final);
     expect(result.current.ordem).toEqual(final);
+  });
+
+  it('falha do PUT antigo não reverte o último toque, e o último ainda é enviado', async () => {
+    const {result, respostas, noServidor, salvar, ra, rb} = await doisToques();
+    await responder(() => respostas[0]!.rejeitar(new ErroFonte('A API respondeu 500', 500)), ra);
+    expect(await ra).toBe('obsoleto');
+    expect(result.current.ordem).toEqual(final);
+    expect(salvar).toHaveBeenLastCalledWith(final);
+    await responder(() => respostas[1]!.resolver(), rb);
+    expect(await rb).toBe('ok');
+    expect(noServidor).toEqual([final]);
+  });
+
+  it('falha do último PUT volta à ordem que o servidor guardou e avisa "limite" no 429', async () => {
+    const {result, respostas, ra, rb} = await doisToques();
+    await responder(() => respostas[0]!.resolver(), ra);
+    await responder(() => respostas[1]!.rejeitar(new ErroFonte('A API respondeu 429', 429)), rb);
+    expect(await rb).toBe('limite');
+    // O primeiro PUT deu certo: é a ordem dele que o servidor tem.
+    expect(result.current.ordem).toEqual(['valor', 'prazo', 'aderencia', 'local']);
   });
 
   it('o primeiro devolve "nada" sem chamar salvarPrioridade', async () => {
