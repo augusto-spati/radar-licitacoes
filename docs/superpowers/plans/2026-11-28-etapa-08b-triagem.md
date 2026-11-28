@@ -651,21 +651,27 @@ O código novo junta `triagem` em toda consulta de edital: a 0016 tem de estar n
 
 1. `terraform fmt -check -recursive infra` na branch (formatação das tasks; o `validate` roda no CI).
 2. Aplicar a 0016 no Neon com a URL do dono (`alembic upgrade head`). Cria `triagem`, o grupo `radar_api` (NOLOGIN) e os grants. Se o `CREATE ROLE` for recusado por falta de `CREATEROLE`, criar à mão `CREATE ROLE radar_api NOLOGIN;` como dono e rodar de novo (o `DO` pula o que já existe).
-3. Criar o login, com senha gerada na hora e sem passar por arquivo do repositório nem pelo histórico do shell (ler de variável de ambiente; `psql` com `\set senha` a partir dela):
-   - senha: `python -c "import secrets; print(secrets.token_urlsafe(32))"` (43 caracteres, acima do mínimo de entropia do Neon);
-   - `CREATE ROLE radar_api_lambda LOGIN PASSWORD :'senha' IN ROLE radar_api;`
+3. Criar o login, com senha gerada na hora e que nunca aparece no texto de um comando SQL (o Neon tem `pg_stat_statements`, que guarda comandos utilitários, e log de comando ou de erro também pegaria o texto):
+   - senha: `python -c "import secrets; print(secrets.token_urlsafe(32))"` (43 caracteres, acima do mínimo de entropia do Neon), copiada para o gerenciador de senhas, nunca para arquivo do repositório nem para o histórico do shell;
+   - no `psql` como dono: `CREATE ROLE radar_api_lambda LOGIN IN ROLE radar_api;` (sem `PASSWORD`);
+   - em seguida, no mesmo `psql`: `\password radar_api_lambda` e colar a senha no prompt. O `psql` calcula o verificador SCRAM no cliente e só ele vai ao servidor; a senha em texto não entra em comando, estatística nem log.
 4. Conferir como `radar_api_lambda`, pela URL do pooler: `SELECT count(*) FROM edital` funciona; `INSERT INTO edital ...` e `SELECT 1 FROM outbox` dão `permission denied`; `BEGIN; INSERT INTO triagem ...; ROLLBACK;` funciona.
 5. Conferir a API antiga: `/api/editais` 200.
 
 ### Merge e deploy
 
-6. Merge do PR; o workflow troca a imagem. A imagem nova, sem as variáveis novas na Lambda, lê o parâmetro antigo e, sem claims exigidas nem identidade fixa, responde 401 a toda escrita: seguro.
+6. Merge do PR; o workflow troca a imagem. A imagem nova, sem as variáveis novas na Lambda, lê o parâmetro antigo (papel do dono). Com `exigir_login=true` o API Gateway já manda as claims do JWT, então **a escrita funciona logo depois do merge**, ainda como dono e antes do apply 1. É seguro: a identidade continua validada pelo autorizador, e a Lambda nunca usa identidade fixa, então escrita sem claims é 401 com ou sem `RADAR_EXIGIR_IDENTIDADE`.
 7. Conferir `/api/painel` 200 (cinco seções) no site com login.
 
 ### Terraform em dois passos (a Lambda nunca aponta para parâmetro sem valor nem para papel inexistente)
 
 8. **Apply 1** (main, `api_papel_proprio = false`): cria `/radar/prod/database_url_api` com `preencher` e põe na Lambda `RADAR_EXIGIR_IDENTIDADE=true` e `RADAR_PARAMETRO_URL_BANCO=/radar/prod/database_url` (o de sempre). Conferir no `plan` que só mudam o parâmetro novo, o ambiente da Lambda e nada mais. Depois, a triagem já funciona pelo papel antigo; testar um toque no site e conferir `alterado_por` no banco.
-9. Gravar o valor real: a URL do pooler com `radar_api_lambda` e a senha do passo 3, por `aws ssm put-parameter --name /radar/prod/database_url_api --type SecureString --overwrite --value file://<arquivo temporário fora do repo>` e apagar o arquivo em seguida. O `value_wo_version` não muda: o Terraform não sobrescreve.
+9. Gravar o valor real: a URL do pooler com `radar_api_lambda` e a senha do passo 3, **sem quebra de linha no fim** (com `\n` no fim, todo cold start falha ao conectar e toda rota dá 500 depois do apply 2). Num bash, com a URL numa variável lida sem eco (`read -rs URL`):
+   - `printf %s "$URL" > "$ARQ"` (`$ARQ` num diretório temporário fora do repo; nunca `echo`, que acrescenta `\n`);
+   - `aws ssm put-parameter --name /radar/prod/database_url_api --type SecureString --overwrite --value "file://$ARQ"` e `rm "$ARQ"` em seguida;
+   - conferir sem imprimir o valor: `aws ssm get-parameter --name /radar/prod/database_url_api --with-decryption --query Parameter.Value --output json | python -c "import json,sys; v=json.load(sys.stdin); print(len(v), v.startswith('postgresql://radar_api_lambda:'), v != v.strip())"`. Esperado: o mesmo comprimento de `printf %s "$URL" | wc -c`, `True` e `False` (nada de espaço ou `\n` nas pontas);
+   - testar a conexão do notebook com esse mesmo valor (`psql "$URL" -c "select count(*) from edital"`) antes do apply 2.
+   O `value_wo_version` não muda: o Terraform não sobrescreve.
 10. **Apply 2**: `api_papel_proprio = true` no `terraform.tfvars` local (não versionado). Troca o `RADAR_PARAMETRO_URL_BANCO` da Lambda e a política para o parâmetro novo. Fazer fora de horário de uso: um cold start nos segundos entre a política e o ambiente pode falhar uma vez.
 11. Conferir: `/api/status`, `/api/editais`, `/api/painel`, detalhe, histórico, preços e análise 200; um toque de triagem e o desfazer funcionam; nos logs da `radar-api`, nenhum `permission denied`.
 12. Volta atrás, se algo der errado: `api_papel_proprio = false` e apply (a Lambda volta ao papel do dono). Depois de uma semana estável, um commit pequeno (pode ir com a 08c) troca o padrão de `api_papel_proprio` para `true`.
