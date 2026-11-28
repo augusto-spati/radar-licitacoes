@@ -18,6 +18,8 @@ def _capa(nome: str) -> str:
 
 CAPA_MDF_012 = _capa("dae-jundiai-edital-mdf-012-2026-capa.txt")
 CAPA_MDA_01 = _capa("dae-jundiai-edital-mda-01-2026-capa.txt")
+# Baixado do Compra Eletrônica pelo "Fazer download sem cadastro" (rodada de 28/11/2026).
+CAPA_MDF_017 = _capa("dae-jundiai-edital-mdf-017-2026-capa.txt")
 
 
 def test_capa_real_mdf():
@@ -26,6 +28,11 @@ def test_capa_real_mdf():
 
 def test_capa_real_mda():
     assert data_sessao_no_edital(CAPA_MDA_01) == datetime(2026, 4, 14, 14, 30, tzinfo=FUSO)
+
+
+def test_capa_real_do_compra_eletronica():
+    # Recebimento "Até as 09:30" e abertura "Às 09:30" dos envelopes, mesma data: sem ambiguidade.
+    assert data_sessao_no_edital(CAPA_MDF_017) == datetime(2026, 12, 11, 9, 30, tzinfo=FUSO)
 
 
 def test_capa_no_meio_do_edital():

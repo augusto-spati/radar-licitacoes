@@ -698,7 +698,7 @@ def test_primeira_pagina_fora_do_lugar_falha() -> None:
 
 
 # --- PDF do edital: postback de download (aprovado em 28/11/2026, até 5 por rodada) -----------
-# Desligado por padrão (`BAIXAR_EDITAIS_PDF`): o site real pede identificação. Os testes ligam.
+# No site real o arquivo passa pela identificação do requerente ("Fazer download sem cadastro").
 
 CAPA = [
     "RECEBIMENTO DOS ENVELOPES",
@@ -859,9 +859,9 @@ def test_estado_do_formulario_nao_manda_campo_desabilitado() -> None:
     assert estado["__VIEWSTATE"] == "viewstate-det-846"
 
 
-def test_desligado_por_padrao_nao_baixa_nada() -> None:
-    assert dae.BAIXAR_EDITAIS_PDF is False
-    assert FonteDaeJundiai().baixar_editais is False
+def test_ligado_por_padrao_e_desligado_nao_baixa_nada() -> None:
+    assert dae.BAIXAR_EDITAIS_PDF is True  # validado no site real em 28/11/2026
+    assert FonteDaeJundiai().baixar_editais is True
     chamadas: list[httpx.Request] = []
     _, paginas = _coletar_pdf(_servidor_pdf(), chamadas=chamadas, baixar=False)
     assert _downloads(chamadas) == [] and _editais(paginas) == {}
@@ -1101,26 +1101,219 @@ def test_redirecionamento_vira_outro_get_com_pausa() -> None:
     assert _editais(paginas)["906"] == _entrada("906")
 
 
-def test_identificacao_do_requerente_para_os_downloads_da_rodada(
-    caplog: pytest.LogCaptureFixture,
-) -> None:
-    # O que o site real respondeu em 28/11/2026: 302 para a identificação (facultativa, botão
-    # "Pular"). Não segue, não tenta outro edital na mesma rodada e não guarda nada.
-    def identificacao(cd: str) -> httpx.Response:
-        destino = f"/dae/aberto/CompraNEIdentificacao.aspx?cdcompra={cd}&sq=1"
-        return httpx.Response(302, headers={"location": destino}, text="Object moved")
+# A página real de 28/11/2026 (cdcompra 846): rádio Profissional/Empresa, CPF/CNPJ vazio e os
+# botões "Voltar", "Cadastrar" (`btnPesquisar`) e "Fazer donwload sem cadastro" (`btnPular`,
+# com o erro de digitação do site).
+IDENTIFICACAO_846 = _html("dae-jundiai-identificacao-846.html")
+ARQUIVO = f"{dae.SITE}Janelas/MostrarContent.aspx"
 
+
+def _identificacao(cd: str) -> str:
+    return IDENTIFICACAO_846.replace("cdcompra=846", f"cdcompra={cd}").replace(
+        'value="846"', f'value="{cd}"'
+    )
+
+
+def _para_a_identificacao(cd: str) -> httpx.Response:
+    destino = f"/dae/aberto/CompraNEIdentificacao.aspx?cdcompra={cd}&sq=1"
+    return httpx.Response(302, headers={"location": destino}, text="Object moved")
+
+
+def _servidor_real(
+    sem_cadastro: Callable[[str, dict[str, list[str]]], httpx.Response] | None = None,
+    pagina: Callable[[str], str] = _identificacao,
+) -> Resposta:
+    """Como o site real: 302 para a identificação, o "sem cadastro" dá 302 para o arquivo."""
+    lista = _servidor_pdf(_para_a_identificacao)
+    ultimo: list[str] = []  # o MostrarContent.aspx serve o arquivo da sessão (último pedido)
+
+    def pular(cd: str, corpo: dict[str, list[str]]) -> httpx.Response:
+        assert corpo["btnPular"] == ["Fazer donwload sem cadastro"]
+        return httpx.Response(302, headers={"location": "/dae/Janelas/MostrarContent.aspx"})
+
+    def responder(requisicao: httpx.Request) -> httpx.Response:
+        caminho = requisicao.url.path
+        if caminho.endswith("CompraNEIdentificacao.aspx"):
+            cd = requisicao.url.params["cdcompra"]
+            if requisicao.method == "GET":
+                return httpx.Response(200, text=pagina(cd))
+            ultimo.append(cd)
+            corpo = parse_qs(requisicao.content.decode(), keep_blank_values=True)
+            return (sem_cadastro or pular)(cd, corpo)
+        if caminho.endswith("MostrarContent.aspx"):
+            assert requisicao.method == "GET"
+            resposta = _pdf_ok(ultimo[-1])
+            resposta.headers["content-type"] = ".pdf"  # o que o site real manda
+            return resposta
+        return lista(requisicao)
+
+    return responder
+
+
+def _pulos(chamadas: list[httpx.Request]) -> list[httpx.Request]:
+    return [c for c in chamadas if c.method == "POST" and "Identificacao" in str(c.url)]
+
+
+def test_dados_sem_cadastro_da_pagina_real() -> None:
+    url = f"{BASE}CompraNEIdentificacao.aspx?cdcompra=846&sq=1"
+    acao, dados = dae.dados_sem_cadastro(IDENTIFICACAO_846, url)
+    assert acao == url  # o action do form2, relativo
+    assert dados["btnPular"] == "Fazer donwload sem cadastro"
+    assert dados["txtCpf"] == "" and dados["rblTipo"] == "P"  # como vêm, nada preenchido
+    assert dados["hdfCdCompraNE"] == "846" and dados["hdfSqAnexo"] == "1"
+    assert dados["__VIEWSTATE"] and dados["__EVENTVALIDATION"]
+    for outro in ("btnPesquisar", "btnVoltar", "AjaxAlertMod1$btnAjaxAlertOk", "__EVENTTARGET"):
+        assert outro not in dados  # nem "Cadastrar", nem "Voltar", nem evento
+    assert set(dados) == {
+        "__VIEWSTATE",
+        "__VIEWSTATEGENERATOR",
+        "__EVENTVALIDATION",
+        "CheckJavaScript1$hfdVerificaJs",
+        "rblTipo",
+        "txtCpf",
+        "hdfCdCompraNE",
+        "hdfSqAnexo",
+        "meeCPF_ClientState",
+        "meeCNPJ_ClientState",
+        "btnPular",
+    }  # os 11 campos que a rodada supervisionada de 28/11/2026 mandou
+
+
+def test_dados_sem_cadastro_de_linkbutton() -> None:
+    html = (
+        "<form id='f' action='./CompraNEIdentificacao.aspx?cdcompra=9&amp;sq=1'>"
+        "<input type='hidden' name='__VIEWSTATE' value='vs'>"
+        "<a href=\"javascript:__doPostBack('lnkCadastrar','')\">Cadastrar</a>"
+        "<a href=\"javascript:__doPostBack('lnkSem','')\">Fazer download sem cadastro</a></form>"
+    )
+    _, dados = dae.dados_sem_cadastro(html, f"{BASE}CompraNEIdentificacao.aspx?cdcompra=9&sq=1")
+    assert dados == {"__VIEWSTATE": "vs", "__EVENTTARGET": "lnkSem", "__EVENTARGUMENT": ""}
+
+
+@pytest.mark.parametrize(
+    ("pagina", "motivo"),
+    [
+        (
+            lambda cd: (
+                _identificacao(cd)
+                .replace('name="btnPular"', 'name="btnOutro"')
+                .replace("sem cadastro", "agora")
+            ),
+            "sem o botão",
+        ),
+        (lambda cd: _identificacao(cd).replace('name="__VIEWSTATE"', 'name="x"'), "__VIEWSTATE"),
+        (lambda cd: _identificacao(cd).replace('id="txtCpf"', 'id="txtCpf" value="1"'), "CPF"),
+        (lambda _cd: "<html><body>sem formulário</body></html>", "sem formulário"),
+    ],
+)
+def test_identificacao_sem_como_pular_para_os_downloads_da_rodada(
+    pagina: Callable[[str], str], motivo: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    # Sem o botão aprovado (ou com algo preenchido): nada é enviado, não tenta outro edital na
+    # rodada e não guarda nada.
     chamadas: list[httpx.Request] = []
     datas = {("900", "EDITAL 900.pdf"): _entrada("900", None, "2026-01-01")}  # vencida
     with caplog.at_level(logging.INFO):
-        fonte, paginas = _coletar_pdf(_servidor_pdf(identificacao), datas=datas, chamadas=chamadas)
-    assert _downloads(chamadas) == ["906"]
-    assert not any("Identificacao" in str(c.url) for c in chamadas)
-    assert "identificação" in _falhas(caplog)[0].__dict__["motivo"]
+        fonte, paginas = _coletar_pdf(_servidor_real(pagina=pagina), datas=datas, chamadas=chamadas)
+    assert _downloads(chamadas) == ["906"] and _pulos(chamadas) == []
+    falha = _falhas(caplog)[0].__dict__["motivo"]
+    assert "identificação" in falha and motivo in falha
     assert _editais(paginas) == {"900": datas[("900", "EDITAL 900.pdf")]}  # a anterior segue
     resumo = next(r for r in caplog.records if r.message == "dae_jundiai_editais_pdf")
     assert resumo.__dict__["identificacao"] is True
     assert len(fonte.extrair(paginas)) == 8
+
+
+def test_download_sem_cadastro_como_no_site_real() -> None:
+    # A rodada supervisionada de 28/11/2026: postback do arquivo → 302 identificação → GET dela
+    # → postback "Fazer download sem cadastro" → 302 MostrarContent.aspx → GET do PDF.
+    chamadas: list[httpx.Request] = []
+    pausas: list[float] = []
+    fonte, paginas = _coletar_pdf(_servidor_real(), chamadas=chamadas, pausas=pausas)
+    novos = [cd for cd, _, _ in reversed(ABERTOS)]
+    assert _downloads(chamadas) == novos[:5]
+    i = next(i for i, c in enumerate(chamadas) if _e_download(c))
+    passos = [(c.method, str(c.url)) for c in chamadas[i - 1 : i + 4]]
+    identificacao = f"{BASE}CompraNEIdentificacao.aspx?cdcompra=906&sq=1"
+    assert passos == [
+        ("GET", f"{BASE}CompraNEWeb.aspx?cdcompra=906"),
+        ("POST", f"{BASE}CompraNEWeb.aspx?cdcompra=906"),
+        ("GET", identificacao),
+        ("POST", identificacao),
+        ("GET", ARQUIVO),
+    ]
+    corpo = parse_qs(chamadas[i + 2].content.decode(), keep_blank_values=True)
+    assert corpo["btnPular"] == ["Fazer donwload sem cadastro"] and corpo["txtCpf"] == [""]
+    assert "btnPesquisar" not in corpo and corpo["hdfCdCompraNE"] == ["906"]
+    assert len(_pulos(chamadas)) == 5  # um por edital
+    assert pausas == [3.0] * (len(chamadas) - 1)  # cortesia em cada passo
+    assert all(c.headers["User-Agent"].startswith("radar-licitacoes-estudo") for c in chamadas)
+    assert _editais(paginas) == {cd: _entrada(cd) for cd in novos[:5]}
+    assert _por_cdcompra(fonte.extrair(paginas))["906"]["data_encerramento_proposta"] == SESSAO
+
+
+def test_sem_cadastro_que_responde_o_pdf_direto_vale() -> None:
+    def direto(cd: str, _corpo: dict[str, list[str]]) -> httpx.Response:
+        return _pdf_ok(cd)
+
+    chamadas: list[httpx.Request] = []
+    _, paginas = _coletar_pdf(_servidor_real(direto), chamadas=chamadas)
+    assert _editais(paginas)["906"] == _entrada("906")
+    assert not any(c.url.path.endswith("MostrarContent.aspx") for c in chamadas)
+
+
+def test_de_volta_a_identificacao_depois_de_pular_para_a_rodada(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    def de_volta(cd: str, _corpo: dict[str, list[str]]) -> httpx.Response:
+        return httpx.Response(200, text=_identificacao(cd))
+
+    chamadas: list[httpx.Request] = []
+    with caplog.at_level(logging.WARNING):
+        fonte, paginas = _coletar_pdf(_servidor_real(de_volta), chamadas=chamadas)
+    assert _downloads(chamadas) == ["906"] and len(_pulos(chamadas)) == 1  # não insiste
+    assert "de volta à identificação" in _falhas(caplog)[0].__dict__["motivo"]
+    assert _editais(paginas) == {} and len(fonte.extrair(paginas)) == 8
+
+
+@pytest.mark.parametrize(
+    ("destino", "motivo"),
+    [
+        ("https://outro.example/edital.pdf", "fora do site"),
+        ("/dae/aberto/Volta.aspx", "passos"),  # redireciona para si mesmo sem fim
+    ],
+)
+def test_redirecionamento_estranho_e_falha_sem_cache(
+    destino: str, motivo: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    def estranho(_cd: str, _corpo: dict[str, list[str]]) -> httpx.Response:
+        return httpx.Response(302, headers={"location": destino})
+
+    servidor = _servidor_real(estranho)
+
+    def responder(requisicao: httpx.Request) -> httpx.Response:
+        if requisicao.url.path.endswith("Volta.aspx"):
+            return httpx.Response(302, headers={"location": destino})
+        return servidor(requisicao)
+
+    chamadas: list[httpx.Request] = []
+    with caplog.at_level(logging.WARNING):
+        _, paginas = _coletar_pdf(responder, chamadas=chamadas)
+    assert motivo in _falhas(caplog)[0].__dict__["motivo"]
+    assert all(c.url.host == "compraeletronica.jundiai.sp.gov.br" for c in chamadas)
+    assert "906" not in _editais(paginas)  # não se guarda: tenta de novo na próxima rodada
+    if motivo == "passos":  # 302 identificação, GET, pulo, e mais 2 GET até o teto de 4 passos
+        assert sum(c.url.path.endswith("Volta.aspx") for c in chamadas) == 5 * 2
+
+
+@pytest.mark.parametrize("status", [403, 429])
+def test_403_ou_429_na_identificacao_derruba_o_retrato(status: int) -> None:
+    def recusa(_cd: str, _corpo: dict[str, list[str]]) -> httpx.Response:
+        return httpx.Response(status, text="no")
+
+    with pytest.raises(ErroFonte) as erro:
+        _coletar_pdf(_servidor_real(recusa))
+    assert erro.value.status == status
 
 
 def test_content_length_acima_do_teto_para_antes_de_ler(monkeypatch: pytest.MonkeyPatch) -> None:
