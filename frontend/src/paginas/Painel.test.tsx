@@ -40,7 +40,7 @@ function painel(parcial: Partial<DadosPainel> = {}): DadosPainel {
     atualizado_em: '2026-11-26T09:00:00-03:00',
     perfil_exemplo: false,
     coleta: [],
-    contadores: {abertos: 5, decidir: 3, novos: 1},
+    contadores: {abertos: 5, decidir: 3, novos: 1, reta_final: 0},
     secoes: [
       {chave: 'decidir', total: 1, editais: [proximo]},
       {chave: 'mais_adiante', total: 1, editais: [distante]},

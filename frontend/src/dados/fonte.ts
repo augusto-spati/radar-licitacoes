@@ -1,6 +1,8 @@
 import type {
   Analise,
   EditalDetalhe,
+  EstadoTriagem,
+  FiltroTriagem,
   FiltroVeredito,
   Historico,
   Linha,
@@ -8,6 +10,7 @@ import type {
   Painel,
   Precos,
   Status,
+  Triagem,
   UF,
 } from './tipos';
 import {fonteApi} from './fonteApi';
@@ -22,6 +25,9 @@ export type Filtros = {
   /** Só os vistos pela primeira vez nos últimos dias. */
   novos?: boolean;
   vereditos?: FiltroVeredito[];
+  triagens?: FiltroTriagem[];
+  /** Sem `triagens`, traz de volta os "Não vamos" (a Lista os esconde). */
+  naoVamos?: boolean;
 };
 
 export interface Fonte {
@@ -34,6 +40,10 @@ export interface Fonte {
   /** Preços de referência das linhas do edital (lista vazia sem casos); null se o edital não existe. */
   precos(id: string): Promise<Precos | null>;
   status(): Promise<Status>;
+  /** Grava (ou troca) a triagem do edital; devolve o que ficou gravado. */
+  triar(id: string, estado: EstadoTriagem, motivo?: string | null): Promise<Triagem>;
+  /** Volta o edital a "sem triagem". */
+  limparTriagem(id: string): Promise<void>;
   /** Home: Decidir e Mais adiante, contadores da base e falhas da coleta. */
   painel(): Promise<Painel>;
 }

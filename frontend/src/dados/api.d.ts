@@ -31,7 +31,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Listar */
+        /**
+         * Listar
+         * @description Sem `triagem`, esconde "Não vamos" (`nao_vamos=true` traz de volta).
+         */
         get: operations["listar_api_editais_get"];
         put?: never;
         post?: never;
@@ -90,7 +93,9 @@ export interface paths {
         };
         /**
          * Painel
-         * @description Home: Decidir e Mais adiante; contadores da base inteira, nunca de lista cortada.
+         * @description Home em cinco seções; contadores da base inteira, nunca de lista cortada.
+         *
+         *     A base traz os "Não vamos" (a Lista os esconde por padrão): a seção deles precisa.
          */
         get: operations["painel_api_painel_get"];
         put?: never;
@@ -138,6 +143,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/triagem/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Marcar Triagem
+         * @description Grava (ou troca) a triagem; o último a gravar vence. Quem vem só do token.
+         */
+        put: operations["marcar_triagem_api_triagem__id_publico__put"];
+        post?: never;
+        /**
+         * Desmarcar Triagem
+         * @description Volta o edital a "sem triagem" (idempotente para edital existente).
+         */
+        delete: operations["desmarcar_triagem_api_triagem__id_publico__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -174,6 +203,8 @@ export interface components {
             decidir: number;
             /** Novos */
             novos: number;
+            /** Reta Final */
+            reta_final: number;
         };
         /** ContratacaoPassadaOut */
         ContratacaoPassadaOut: {
@@ -255,6 +286,7 @@ export interface components {
              * @enum {string}
              */
             situacao_normalizada: "aberta" | "em_julgamento" | "encerrada" | "outra";
+            triagem: components["schemas"]["TriagemOut"] | null;
             /** Uf */
             uf: string | null;
             /** Valor Estimado */
@@ -287,6 +319,7 @@ export interface components {
             orgao_nome: string;
             /** Primeiro Visto Em */
             primeiro_visto_em: string | null;
+            triagem: components["schemas"]["TriagemOut"] | null;
             /** Uf */
             uf: string | null;
             /** Valor Estimado */
@@ -294,6 +327,11 @@ export interface components {
             /** Veredito */
             veredito: ("apto" | "inapto" | "verificar") | null;
         };
+        /**
+         * EstadoTriagem
+         * @enum {string}
+         */
+        EstadoTriagem: "avaliando" | "participar" | "nao_vamos";
         /** FalhaColetaOut */
         FalhaColetaOut: {
             /** Dados De */
@@ -305,6 +343,11 @@ export interface components {
              */
             motivo: "atrasado" | "falha";
         };
+        /**
+         * FiltroTriagem
+         * @enum {string}
+         */
+        FiltroTriagem: "avaliando" | "participar" | "nao_vamos" | "sem";
         /**
          * FiltroVeredito
          * @enum {string}
@@ -470,7 +513,7 @@ export interface components {
              * Chave
              * @enum {string}
              */
-            chave: "decidir" | "mais_adiante";
+            chave: "reta_final" | "decidir" | "acompanhando" | "mais_adiante" | "nao_vamos";
             /** Editais */
             editais: components["schemas"]["EditalResumoOut"][];
             /** Total */
@@ -480,6 +523,22 @@ export interface components {
         StatusOut: {
             /** Atualizado Em */
             atualizado_em: string | null;
+        };
+        /** TriagemIn */
+        TriagemIn: {
+            estado: components["schemas"]["EstadoTriagem"];
+            /** Motivo */
+            motivo?: string | null;
+        };
+        /** TriagemOut */
+        TriagemOut: {
+            /** Alterado Em */
+            alterado_em: string;
+            /** Alterado Por */
+            alterado_por: string;
+            estado: components["schemas"]["EstadoTriagem"];
+            /** Motivo */
+            motivo: string | null;
         };
         /**
          * UF
@@ -560,6 +619,8 @@ export interface operations {
                 encerra_em_dias?: number | null;
                 novos?: boolean;
                 veredito?: components["schemas"]["FiltroVeredito"][] | null;
+                triagem?: components["schemas"]["FiltroTriagem"][] | null;
+                nao_vamos?: boolean;
             };
             header?: never;
             path?: never;
@@ -716,6 +777,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StatusOut"];
+                };
+            };
+        };
+    };
+    marcar_triagem_api_triagem__id_publico__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TriagemIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TriagemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    desmarcar_triagem_api_triagem__id_publico__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

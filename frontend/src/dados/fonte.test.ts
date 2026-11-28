@@ -1,8 +1,13 @@
+// @vitest-environment jsdom
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {ErroFonte, fonteApi} from './fonteApi';
 import {criarFonteExemplo} from './fonteExemplo';
 import {edital} from '../testes/apoio';
 import type {EditalDetalhe, Linha} from './tipos';
+
+// Sem sessão por padrão; os testes da escrita põem um token.
+const sessao = vi.hoisted(() => ({token: null as string | null, sair: vi.fn()}));
+vi.mock('./sessao', () => ({obterToken: async () => sessao.token, sair: sessao.sair}));
 
 const agora = new Date('2026-11-26T12:00:00-03:00');
 const fonteExemplo = criarFonteExemplo(() => agora);
@@ -82,17 +87,70 @@ describe('fonteExemplo: recorte e painel', () => {
   });
   it('painel separa Decidir e Mais adiante, um edital numa seção só e contadores da base', async () => {
     const painel = await fonte.painel();
-    const [decidir, adiante] = painel.secoes;
+    const [reta, decidir, acompanhando, adiante, naoVamos] = painel.secoes;
+    expect(painel.secoes.map(x => x.chave)).toEqual([
+      'reta_final',
+      'decidir',
+      'acompanhando',
+      'mais_adiante',
+      'nao_vamos',
+    ]);
+    expect([ids(reta), ids(acompanhando), ids(naoVamos)]).toEqual([[], [], []]);
     expect([decidir.chave, ids(decidir)]).toEqual(['decidir', ['pncp~perto', 'pncp~limite']]);
     expect([adiante.chave, ids(adiante)]).toEqual(['mais_adiante', ['pncp~longe']]);
-    expect(painel.contadores).toEqual({abertos: 3, decidir: 2, novos: 1});
+    expect(painel.contadores).toEqual({abertos: 3, decidir: 2, novos: 1, reta_final: 0});
     expect(painel.contadores.abertos).toBe((await fonte.listar({})).editais.length);
     expect(painel.perfil_exemplo).toBe(true);
     expect(painel.coleta).toEqual([]);
   });
+  it('triar guarda em memória e a lista esconde o Não vamos', async () => {
+    const f = criarFonteExemplo(() => agora, dados);
+    const gravada = await f.triar('pncp~longe', 'nao_vamos', 'fora do perfil');
+    expect(gravada).toMatchObject({
+      estado: 'nao_vamos',
+      motivo: 'fora do perfil',
+      alterado_por: 'local',
+    });
+    expect(ids(await f.listar({}))).toEqual(['pncp~perto', 'pncp~limite']);
+    expect(ids(await f.listar({naoVamos: true}))).toContain('pncp~longe');
+    expect(ids(await f.listar({triagens: ['nao_vamos']}))).toEqual(['pncp~longe']);
+    expect((await f.obter('pncp~longe'))?.triagem).toEqual(gravada);
+    await f.limparTriagem('pncp~longe');
+    expect(ids(await f.listar({}))).toContain('pncp~longe');
+    expect(ids(await f.listar({triagens: ['sem']}))).toHaveLength(3);
+  });
+  it('triar e limparTriagem de id inexistente rejeitam com 404', async () => {
+    const f = criarFonteExemplo(() => agora, dados);
+    await expect(f.triar('pncp~nada', 'avaliando')).rejects.toMatchObject({status: 404});
+    await expect(f.limparTriagem('pncp~nada')).rejects.toMatchObject({status: 404});
+  });
+  it('painel põe o triado na Reta final e o Não vamos nos recentes', async () => {
+    const f = criarFonteExemplo(() => agora, {
+      ...dados,
+      editais: [
+        pronto('perto', {data_encerramento_proposta: '2026-12-03T08:00:00'}),
+        ...dados.editais.slice(1),
+      ],
+    });
+    await f.triar('pncp~perto', 'participar');
+    await f.triar('pncp~longe', 'avaliando');
+    await f.triar('pncp~limite', 'nao_vamos');
+    const painel = await f.painel();
+    const [reta, decidir, acompanhando, adiante, naoVamos] = painel.secoes;
+    expect([ids(reta), ids(decidir), ids(acompanhando), ids(adiante)]).toEqual([
+      ['pncp~perto'],
+      [],
+      ['pncp~longe'],
+      [],
+    ]);
+    expect([naoVamos.total, ids(naoVamos)]).toEqual([1, ['pncp~limite']]);
+    expect(painel.contadores).toEqual({abertos: 2, decidir: 0, novos: 0, reta_final: 1});
+  });
   it('o exemplo.json ganha veredito nulo e primeiro_visto_em = data_publicacao', async () => {
     const {editais} = await fonteExemplo.listar({todos: true});
-    expect(editais.every(e => e.veredito === null && e.motivo_verificar === null)).toBe(true);
+    expect(
+      editais.every(e => e.veredito === null && e.motivo_verificar === null && e.triagem === null),
+    ).toBe(true);
     const detalhes = await Promise.all(editais.map(e => fonteExemplo.obter(e.id_publico)));
     expect(detalhes.every(e => e !== null && e.primeiro_visto_em === e.data_publicacao)).toBe(true);
   });
@@ -263,6 +321,53 @@ describe('fonteApi', () => {
     const mock = simular(resposta({atualizado_em: '2026-11-26T13:09:37-03:00'}));
     expect((await fonteApi.status()).atualizado_em).toBe('2026-11-26T13:09:37-03:00');
     expect(mock).toHaveBeenCalledWith('/api/status');
+  });
+  it('listar manda triagem repetido e nao_vamos=true', async () => {
+    const mock = simular(resposta({atualizado_em: null, editais: [], perfil_exemplo: false}));
+    mock.mockImplementation(async () => resposta({atualizado_em: null, editais: []}));
+    await fonteApi.listar({triagens: ['participar', 'avaliando'], naoVamos: true});
+    expect(mock).toHaveBeenCalledWith(
+      '/api/editais?triagem=participar&triagem=avaliando&nao_vamos=true',
+    );
+    mock.mockClear();
+    await fonteApi.listar({naoVamos: false});
+    expect(mock).toHaveBeenCalledWith('/api/editais');
+  });
+  it('triar faz PUT com o token, corpo JSON e a barra do id preservada', async () => {
+    sessao.token = 'tok';
+    const gravada = {estado: 'participar', motivo: null, alterado_por: 'ana', alterado_em: 'x'};
+    const mock = simular(resposta(gravada));
+    mock.mockImplementation(async () => resposta(gravada));
+    expect(await fonteApi.triar('sanepar~OE-345/26', 'participar')).toEqual(gravada);
+    expect(mock).toHaveBeenCalledWith('/api/triagem/sanepar~OE-345/26', {
+      method: 'PUT',
+      headers: {Authorization: 'Bearer tok', 'Content-Type': 'application/json'},
+      body: '{"estado":"participar"}',
+    });
+    await fonteApi.triar('sanepar~OE-345/26', 'nao_vamos', 'fora do perfil');
+    expect((mock.mock.calls[1][1] as RequestInit).body).toBe(
+      '{"estado":"nao_vamos","motivo":"fora do perfil"}',
+    );
+    sessao.token = null;
+  });
+  it('limparTriagem faz DELETE e aceita 204', async () => {
+    const mock = simular(new Response(null, {status: 204}));
+    await expect(fonteApi.limparTriagem('sanepar~OE-345/26')).resolves.toBeUndefined();
+    expect(mock).toHaveBeenCalledWith('/api/triagem/sanepar~OE-345/26', {method: 'DELETE'});
+  });
+  it('401 na escrita encerra a sessão e vai para #/entrar', async () => {
+    sessao.sair.mockClear();
+    simular(resposta({detail: 'não autorizado'}, 401));
+    const erro = await fonteApi.triar('pncp~1-1-1/2025', 'avaliando').catch((e: unknown) => e);
+    expect((erro as ErroFonte).status).toBe(401);
+    expect(sessao.sair).toHaveBeenCalledOnce();
+    expect(window.location.hash).toBe('#/entrar');
+  });
+  it('429 na escrita vira ErroFonte com status 429', async () => {
+    simular(resposta({detail: 'limite'}, 429));
+    const erro = await fonteApi.limparTriagem('pncp~1-1-1/2025').catch((e: unknown) => e);
+    expect(erro).toBeInstanceOf(ErroFonte);
+    expect((erro as ErroFonte).status).toBe(429);
   });
   it('falha de rede vira ErroFonte sem status', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));

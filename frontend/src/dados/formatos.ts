@@ -1,4 +1,12 @@
-import type {FiltroVeredito, FonteEdital, Linha, UF} from './tipos';
+import type {
+  EstadoTriagem,
+  FiltroTriagem,
+  FiltroVeredito,
+  FonteEdital,
+  Linha,
+  Triagem,
+  UF,
+} from './tipos';
 
 // Datas da API sem fuso (ex.: "2026-11-27T08:00:00") são horário de Brasília.
 // O Brasil não tem horário de verão desde 2019, então Brasília é UTC-3 fixo.
@@ -23,6 +31,8 @@ export const diasAteEncerrar = (iso: string, agora: Date): number =>
 
 /** Janela do bloco Decidir do painel (a mesma do `encerra_em_dias` da Lista). */
 export const DIAS_DECIDIR = 20;
+/** Janela da Reta final do painel (a mesma do `encerra_em_dias` da Lista). */
+export const DIAS_RETA_FINAL = 7;
 /** Um edital é novo até esta quantidade de dias depois de visto pela primeira vez. */
 export const DIAS_NOVO = 3;
 
@@ -154,6 +164,23 @@ const FILTROS_VEREDITO = {apto: 0, verificar: 1, inapto: 2, sem_analise: 3} sati
 >;
 export const ehFiltroVeredito = (v: string): v is FiltroVeredito =>
   Object.hasOwn(FILTROS_VEREDITO, v);
+
+export const ROTULOS_TRIAGEM: Record<EstadoTriagem, string> = {
+  avaliando: 'Avaliando',
+  participar: 'Vamos participar',
+  nao_vamos: 'Não vamos',
+};
+const FILTROS_TRIAGEM = {avaliando: 0, participar: 1, nao_vamos: 2, sem: 3} satisfies Record<
+  FiltroTriagem,
+  number
+>;
+export const ehFiltroTriagem = (v: string): v is FiltroTriagem => Object.hasOwn(FILTROS_TRIAGEM, v);
+
+/** "Vamos participar (ana) · 28/11/2026 10:15"; sem `alterado_por`, só o rótulo. */
+export const quemTriou = (t: Triagem): string =>
+  t.alterado_por === ''
+    ? ROTULOS_TRIAGEM[t.estado]
+    : `${ROTULOS_TRIAGEM[t.estado]} (${t.alterado_por}) · ${formatarDataHora(t.alterado_em)}`;
 
 export const ehUF = (v: string): v is UF => Object.hasOwn(ORDEM_UFS, v);
 
