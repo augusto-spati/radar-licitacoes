@@ -68,12 +68,12 @@ Desenho: `docs/superpowers/specs/2026-11-28-painel-design.md`; plano: `docs/supe
 
 - **Tabela `preferencia_usuario`** (`migrations/versions/0017_preferencia.py`): uma linha por `sub` do JWT, com a ordem dos quatro critérios. A 0017 só cria a tabela e dá `SELECT, INSERT, UPDATE` a `radar_api` (os grants da 0016 e o login `radar_api_lambda` não mudam).
 - **`GET` e `PUT /api/preferencias`** (`src/radar/api/app.py`): devolvem a ordem e `disponiveis` (os critérios que o perfil sustenta). A gravação é curta, com `commit` na mesma requisição.
-- **`ordem=` validada**: a Lista e o Painel aceitam `ordem=` repetido; critério fora da lista fechada ou repetido dá 422. O `ORDER BY` sai de um dicionário fixo de expressões (`src/radar/editais/prioridade.py`), aplicado antes do `LIMIT`; UF e valor do perfil entram como parâmetros ligados.
+- **`ordem=` validada**: a Lista e o Painel aceitam `ordem=` repetido; critério fora da lista fechada ou repetido dá 422. O `ORDER BY` sai de um dicionário fixo de expressões (`_FAIXAS` em `src/radar/editais/filtro.py`), aplicado antes do `LIMIT`; UF e valor do perfil entram como parâmetros ligados.
 - **Faixas em vez de valor exato**: Prazo (até 7 dias, até 20, depois), Aderência (apto, verificar, sem análise, inapto), Valor (cabe, acima, sem valor) e Local (UF da sede, outras). Desempate: prazo exato, `fonte`, `id_na_fonte`.
 - **`PrioridadeCriterios` e `usePrioridade`** (`frontend/src/componentes/PrioridadeCriterios.tsx`): a linha "Prioridade:" no Painel e na Lista; tocar num critério o põe em primeiro. O hook é otimista: aplica na hora, a resposta velha não sobrescreve um toque mais novo e a falha devolve a ordem anterior com aviso.
 - **Casos compartilhados**: o `fonteExemplo` e o back leem o mesmo arquivo de casos, então o exemplo ordena como a API.
 - **`api_papel_proprio`** é `true` por padrão, já que a 08b está em produção.
-- **E2E** (`frontend/e2e/prioridade.spec.ts`): o Painel mostra Prazo, Valor e Local (sem Aderência no perfil de exemplo); Local em primeiro reordena botões e cartões de Decidir; tocar no primeiro não muda nada; a ordem vale na Lista depois de navegar; no celular, com toque emulado, cada botão tem pelo menos 36 px. A linha cabe em 390 px pelo teste de largura da 08a. Rodado no container Linux do CI, sem regerar screenshot.
+- **E2E** (`frontend/e2e/prioridade.spec.ts`): o Painel mostra Prazo, Valor e Local (sem Aderência no perfil de exemplo); Local em primeiro reordena botões e cartões de Decidir; tocar no primeiro não muda nada; a ordem vale na Lista depois de navegar; no celular, com toque emulado, cada botão tem pelo menos 36 px. A linha cabe em 390 px: no celular, o e2e confere `document.documentElement.scrollWidth <= window.innerWidth` no Painel e na Lista, com os botões de prioridade visíveis e de novo depois de reordenar. Rodado no container Linux do CI, sem regerar screenshot.
 
 ## Decisões da 08c
 
