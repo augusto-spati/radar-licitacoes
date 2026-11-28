@@ -1,6 +1,7 @@
 import {type ComponentProps, Suspense, useEffect} from 'react';
 import {HashRouter, Link, matchPath, Route, Routes, useLocation} from 'react-router';
 import {InternationalizationProvider} from '@astryxdesign/core/i18n';
+import {LayerProvider} from '@astryxdesign/core/Layer';
 import {LinkProvider} from '@astryxdesign/core/Link';
 import ptBR from '@astryxdesign/core/locales/pt-BR.generated.js';
 import {Theme} from '@astryxdesign/core/theme';
@@ -38,21 +39,24 @@ export function App() {
   return (
     <InternationalizationProvider locale="pt-BR" messages={{'pt-BR': ptBR}}>
       <Theme theme={neutralTheme}>
-        <HashRouter>
-          <TituloDaAba />
-          <LinkProvider component={LinkDoRoteador}>
-            <Shell>
-              {/* As páginas chegam sob demanda (lazy em rotas.tsx); o Shell fica na tela. */}
-              <Suspense fallback={<Carregando rotulo="Carregando página" alturas={[48, 320]} />}>
-                <Routes>
-                  {rotas.map(({caminho, elemento: Elemento}) => (
-                    <Route key={caminho} path={caminho} element={<Elemento />} />
-                  ))}
-                </Routes>
-              </Suspense>
-            </Shell>
-          </LinkProvider>
-        </HashRouter>
+        {/* Os avisos (useToast) saem no viewport deste provedor, não no de reserva. */}
+        <LayerProvider>
+          <HashRouter>
+            <TituloDaAba />
+            <LinkProvider component={LinkDoRoteador}>
+              <Shell>
+                {/* As páginas chegam sob demanda (lazy em rotas.tsx); o Shell fica na tela. */}
+                <Suspense fallback={<Carregando rotulo="Carregando página" alturas={[48, 320]} />}>
+                  <Routes>
+                    {rotas.map(({caminho, elemento: Elemento}) => (
+                      <Route key={caminho} path={caminho} element={<Elemento />} />
+                    ))}
+                  </Routes>
+                </Suspense>
+              </Shell>
+            </LinkProvider>
+          </HashRouter>
+        </LayerProvider>
       </Theme>
     </InternationalizationProvider>
   );

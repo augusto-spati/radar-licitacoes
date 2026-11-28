@@ -4,16 +4,20 @@ from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 import pytest
+from pydantic import ValidationError
 
-from radar.api.modelos import detalhe_out, link_reserva, resumo_out
-from radar.editais import EditalDetalhe, separar_id_publico
+from radar.api.modelos import TriagemIn, detalhe_out, link_reserva, resumo_out, triagem_out
+from radar.editais import EditalDetalhe, TriagemResumo, separar_id_publico
 
 NUMERO_PNCP = "13127340000120-1-000036/2025"
 LINK_PNCP = "https://pncp.gov.br/app/editais/13127340000120/2025/36"
 
 
 def _edital(
-    link_origem: str | None, fonte: str = "pncp", id_na_fonte: str = NUMERO_PNCP
+    link_origem: str | None,
+    fonte: str = "pncp",
+    id_na_fonte: str = NUMERO_PNCP,
+    triagem: TriagemResumo | None = None,
 ) -> EditalDetalhe:
     return EditalDetalhe(
         fonte=fonte,
@@ -31,6 +35,7 @@ def _edital(
         veredito=None,
         motivo_verificar=None,
         primeiro_visto_em=None,
+        triagem=triagem,
         orgao_cnpj="13127340000120",
         situacao_nome="Divulgada no PNCP",
         situacao_normalizada="aberta",
@@ -111,3 +116,34 @@ def test_resumo_out_traz_primeiro_visto_em_com_fuso() -> None:
 
     assert saida.primeiro_visto_em == "2026-11-28T12:00:00-03:00"
     assert saida.veredito == "apto"
+
+
+TRIAGEM = TriagemResumo(
+    "nao_vamos", "caro", "ana@exemplo.com", datetime(2026, 11, 28, 15, 0, tzinfo=ZoneInfo("UTC"))
+)
+
+
+def test_triagem_out_mostra_so_a_parte_antes_do_arroba() -> None:
+    saida = triagem_out(TRIAGEM)
+
+    assert saida.model_dump() == {
+        "estado": "nao_vamos",
+        "motivo": "caro",
+        "alterado_por": "ana",
+        "alterado_em": "2026-11-28T12:00:00-03:00",
+    }
+    assert resumo_out(_edital(None, triagem=TRIAGEM)).triagem == saida
+    assert resumo_out(_edital(None)).triagem is None
+    assert "exemplo.com" not in detalhe_out(_edital(None, triagem=TRIAGEM)).model_dump_json()
+
+
+def test_triagem_in_apara_o_motivo_e_recusa_motivo_fora_de_nao_vamos() -> None:
+    assert TriagemIn.model_validate({"estado": "nao_vamos", "motivo": "  caro "}).motivo == "caro"
+    assert TriagemIn.model_validate({"estado": "nao_vamos", "motivo": "   "}).motivo is None
+    assert TriagemIn.model_validate({"estado": "participar"}).motivo is None
+    with pytest.raises(ValidationError):
+        TriagemIn.model_validate({"estado": "participar", "motivo": "caro"})
+    with pytest.raises(ValidationError):
+        TriagemIn.model_validate({"estado": "nao_vamos", "motivo": "x" * 201})
+    with pytest.raises(ValidationError):
+        TriagemIn.model_validate({"estado": "talvez"})

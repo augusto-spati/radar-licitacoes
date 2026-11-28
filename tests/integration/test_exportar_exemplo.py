@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from radar.api.exemplo import exportar_exemplo
 from radar.api.modelos import EditalDetalheOut
-from radar.editais import Criterios, registrar
+from radar.editais import Criterios, gravar_triagem, registrar
 
 RAIZ = Path(__file__).resolve().parent.parent.parent
 AMOSTRA: dict[str, Any] = json.loads(
@@ -38,7 +38,13 @@ def test_exemplo_valida_contra_modelos() -> None:
     for item in dados["editais"]:
         # O exemplo.json não é regerado; o front completa estes campos ao carregar.
         EditalDetalheOut.model_validate(
-            {"veredito": None, "motivo_verificar": None, "primeiro_visto_em": None, **item}
+            {
+                "veredito": None,
+                "motivo_verificar": None,
+                "primeiro_visto_em": None,
+                "triagem": None,
+                **item,
+            }
         )
 
 
@@ -79,3 +85,29 @@ def test_respeita_o_maximo_priorizando_os_casados(sessao: Session) -> None:
     dados = exportar_exemplo(sessao, CRITERIOS, AGORA, maximo=1)
 
     assert [e["id_publico"] for e in dados["editais"]] == ["pncp~casa/2026"]
+
+
+def test_nunca_exporta_triagem_e_mantem_os_nao_vamos(sessao: Session) -> None:
+    registrar(
+        sessao,
+        [
+            _registro("casa/2026", "Conserto de vazamento", "2026-12-10T10:00:00"),
+            _registro("recusado/2026", "Reparo de vazamento", "2026-12-05T10:00:00"),
+        ],
+    )
+    gravar_triagem(sessao, "pncp", "casa/2026", "participar", None, "triadora@exemplo.com", AGORA)
+    gravar_triagem(
+        sessao, "pncp", "recusado/2026", "nao_vamos", "Fora do porte", "triadora@exemplo.com", AGORA
+    )
+
+    dados = exportar_exemplo(sessao, CRITERIOS, AGORA, maximo=2)
+
+    assert [e["id_publico"] for e in dados["editais"]] == [
+        "pncp~recusado/2026",
+        "pncp~casa/2026",
+    ]
+    assert all(e["triagem"] is None for e in dados["editais"])
+    texto = json.dumps(dados, ensure_ascii=False)
+    assert "triadora" not in texto
+    assert "Fora do porte" not in texto
+    assert "nao_vamos" not in texto

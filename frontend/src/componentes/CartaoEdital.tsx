@@ -4,10 +4,19 @@ import {Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
 import {ehNovo, formatarPrazo, formatarValor, localidade, nomeCampo} from '../dados/formatos';
 import type {EditalResumo} from '../dados/tipos';
+import type {UsoTriagem} from '../dados/useTriagem';
 import {SeloFonte} from './SeloFonte';
 import {TokensLinhas} from './TokensLinhas';
+import {TriagemEdital} from './TriagemEdital';
 
-type Props = {edital: EditalResumo; href: string; agora: Date; comAderencia?: boolean};
+type Props = {
+  edital: EditalResumo;
+  href: string;
+  agora: Date;
+  comAderencia?: boolean;
+  /** Com ela, a linha de triagem aparece abaixo do cartão, fora do link. */
+  triagem?: UsoTriagem;
+};
 
 /** Selo de aderência do resumo: veredito da análise ou, sem ela, "conferir edital". */
 type PropsAderencia = {veredito: EditalResumo['veredito']; motivo: string | null};
@@ -24,8 +33,10 @@ function SeloAderencia({veredito, motivo}: PropsAderencia) {
 
 // Cartão do template `library` (LibraryCard), sem a miniatura: prazo em
 // destaque, onde e como, o objeto em até 3 linhas, valor e linhas.
-export function CartaoEdital({edital, href, agora, comAderencia = false}: Props) {
-  return (
+export function CartaoEdital({edital, href, agora, comAderencia = false, triagem}: Props) {
+  // A do último toque, se houver; senão a que veio do edital. Triado não é mais "novo".
+  const atual = triagem ? triagem.de(edital) : edital.triagem;
+  const cartao = (
     <ClickableCard label={`Abrir edital: ${edital.objeto}`} href={href} padding={4}>
       <VStack gap={2}>
         <Text type="label" weight="semibold">
@@ -47,7 +58,9 @@ export function CartaoEdital({edital, href, agora, comAderencia = false}: Props)
             {formatarValor(edital.valor_estimado)}
           </Text>
           <SeloFonte fonte={edital.fonte} />
-          {ehNovo(edital.primeiro_visto_em, agora) && <Token label="novo" size="sm" color="blue" />}
+          {atual === null && ehNovo(edital.primeiro_visto_em, agora) && (
+            <Token label="novo" size="sm" color="blue" />
+          )}
           {comAderencia && (
             <SeloAderencia veredito={edital.veredito} motivo={edital.motivo_verificar} />
           )}
@@ -55,5 +68,18 @@ export function CartaoEdital({edital, href, agora, comAderencia = false}: Props)
         </HStack>
       </VStack>
     </ClickableCard>
+  );
+  if (!triagem) return cartao;
+  // Os botões ficam fora do ClickableCard: nada interativo dentro do link. O gap 3 (12 px)
+  // deixa à faixa de toque invisível do Astryx (só sob ponteiro grosso) 6 px acima dos botões.
+  return (
+    <VStack gap={3}>
+      {cartao}
+      <TriagemEdital
+        idPublico={edital.id_publico}
+        triagem={atual}
+        aoMudar={(estado, motivo) => triagem.mudar(edital, estado, motivo)}
+      />
+    </VStack>
   );
 }

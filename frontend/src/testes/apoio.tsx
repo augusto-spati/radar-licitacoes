@@ -4,6 +4,7 @@ import type {ReactElement} from 'react';
 import {cleanup, render} from '@testing-library/react';
 import {afterEach, beforeEach, vi} from 'vitest';
 import {MemoryRouter, Route, Routes, useLocation} from 'react-router';
+import {LayerProvider} from '@astryxdesign/core/Layer';
 import {LinkProvider} from '@astryxdesign/core/Link';
 import {Theme} from '@astryxdesign/core/theme';
 import {neutralTheme} from '@astryxdesign/theme-neutral/built';
@@ -36,14 +37,24 @@ export function fonteFalsa(parcial: Partial<Fonte> = {}): Fonte {
     historico: async () => null,
     precos: async () => null,
     status: async () => ({atualizado_em: null}),
+    triar: async (_id, estado, motivo) => ({
+      estado,
+      motivo: motivo ?? null,
+      alterado_por: 'ana',
+      alterado_em: '2026-11-26T12:00:00-03:00',
+    }),
+    limparTriagem: async () => undefined,
     painel: async () => ({
       atualizado_em: null,
       perfil_exemplo: false,
       coleta: [],
-      contadores: {abertos: 0, decidir: 0, novos: 0},
+      contadores: {abertos: 0, decidir: 0, novos: 0, reta_final: 0},
       secoes: [
+        {chave: 'reta_final', total: 0, editais: []},
         {chave: 'decidir', total: 0, editais: []},
+        {chave: 'acompanhando', total: 0, editais: []},
         {chave: 'mais_adiante', total: 0, editais: []},
+        {chave: 'nao_vamos', total: 0, editais: []},
       ],
     }),
     ...parcial,
@@ -70,6 +81,7 @@ export function edital(parcial: Partial<EditalDetalhe> = {}): EditalDetalhe {
     link_origem: 'https://compras.exemplo.gov.br/edital/36',
     linhas: ['redes'],
     veredito: null,
+    triagem: null,
     motivo_verificar: null,
     primeiro_visto_em: '2026-11-01T10:00:00-03:00',
     ...parcial,
@@ -96,19 +108,21 @@ export function renderizar(
 ) {
   return render(
     <Theme theme={neutralTheme}>
-      <FonteContext value={fonte}>
-        <MemoryRouter initialEntries={[endereco]}>
-          <LinkProvider component={LinkDoRoteador}>
-            <Routes>
-              <Route path={padrao} element={tela} />
-              {Object.entries(outras).map(([caminho, elemento]) => (
-                <Route key={caminho} path={caminho} element={elemento} />
-              ))}
-            </Routes>
-            <Endereco />
-          </LinkProvider>
-        </MemoryRouter>
-      </FonteContext>
+      <LayerProvider>
+        <FonteContext value={fonte}>
+          <MemoryRouter initialEntries={[endereco]}>
+            <LinkProvider component={LinkDoRoteador}>
+              <Routes>
+                <Route path={padrao} element={tela} />
+                {Object.entries(outras).map(([caminho, elemento]) => (
+                  <Route key={caminho} path={caminho} element={elemento} />
+                ))}
+              </Routes>
+              <Endereco />
+            </LinkProvider>
+          </MemoryRouter>
+        </FonteContext>
+      </LayerProvider>
     </Theme>,
   );
 }

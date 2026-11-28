@@ -20,6 +20,7 @@ import {
   nomeLinha,
   NOMES_FONTE,
   idNaFonte,
+  quemTriou,
 } from './formatos';
 
 // 26/11/2026 12:00 em Brasília.
@@ -208,4 +209,20 @@ describe('nomeCampo', () => {
     expect(nomeCampo('atestados')).toBe('Atestado técnico');
     expect(nomeCampo('novo_campo')).toBe('novo_campo');
   });
+});
+
+describe('quemTriou', () => {
+  it('mostra rótulo, quem e quando', () =>
+    expect(
+      quemTriou({
+        estado: 'participar',
+        motivo: null,
+        alterado_por: 'ana',
+        alterado_em: '2026-11-28T10:15:00-03:00',
+      }),
+    ).toBe('Vamos participar (ana) · 28/11/2026 10:15'));
+  it('sem alterado_por, só o rótulo', () =>
+    expect(quemTriou({estado: 'avaliando', motivo: null, alterado_por: '', alterado_em: 'x'})).toBe(
+      'Avaliando',
+    ));
 });

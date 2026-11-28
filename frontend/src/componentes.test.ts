@@ -30,6 +30,7 @@ const COMPONENTES = [
   'SeloFonte.tsx',
   'Shell.tsx',
   'TokensLinhas.tsx',
+  'TriagemEdital.tsx',
   'base/README.md',
 ];
 

@@ -36,4 +36,36 @@ Roteiro em tópicos. Material de apoio: `docs/etapas/08-painel.md`.
 
 ## Fechamento (30 s)
 
-- Próximo: triagem compartilhada (08b), a primeira escrita da API, e a prioridade configurável (08c).
+- Próximo: a triagem compartilhada (abaixo, 08b) e a prioridade configurável (08c).
+
+# Triagem (08b)
+
+## Gancho (30 s)
+
+- Pergunta: "Um toque errado esconde um edital dos dois sócios?"
+- Promessa: a primeira escrita da API, quem pode fazê-la e como desfazer.
+
+## A primeira escrita da API e a decisão 0008 (3 min)
+
+- Até aqui a API só lia. `PUT` e `DELETE /api/triagem` mudam o estado compartilhado.
+- `docs/decisoes/0008-api-com-escrita.md`: o que muda com escrita (identidade, papel, gravação curta com `commit` na mesma requisição por causa do Neon).
+
+## Papel `radar_api` (3 min)
+
+- Mostrar com `SET ROLE radar_api` num banco local: `SELECT` em `edital` funciona, `INSERT` em `edital` dá "permission denied".
+- A migração cria só o grupo NOLOGIN; o login e a senha ficam fora do repositório.
+
+## Identidade do token e o 401 (2 min)
+
+- A identidade vem das claims do JWT validado pelo API Gateway, nunca de cabeçalho. Mostrar a escrita sem claims devolvendo 401.
+- A API devolve só a parte antes do `@`.
+
+## Desfazer e resposta fora de ordem (3 min)
+
+- Toque em "Não vamos": o cartão some na hora, o aviso oferece "Desfazer" por 10 s.
+- Dois toques rápidos com respostas fora de ordem: a resposta velha é descartada, vale o último toque. Mostrar o teste.
+- API falha ou 429: o cartão volta e o aviso diz o que houve.
+
+## Fechamento (30 s)
+
+- Os contadores batem com a Lista filtrada depois de triar. Próximo: prioridade configurável (08c).

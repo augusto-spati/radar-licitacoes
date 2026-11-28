@@ -1,1 +1,1 @@
-"""Módulo api: API JSON só leitura sobre os editais."""
+"""Módulo api: API JSON sobre os editais; escreve só a triagem."""

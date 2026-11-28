@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import {cleanup, fireEvent, screen, within} from '@testing-library/react';
+import {act, cleanup, fireEvent, screen, within} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 import type {Fonte} from '../dados/fonte';
 import {edital, fixarRelogio, fonteFalsa, renderizar} from '../testes/apoio';
@@ -243,5 +243,71 @@ describe('Lista', () => {
 
     await screen.findByText('Execução de rede de esgoto no bairro Centro');
     expect(listar).toHaveBeenLastCalledWith({ufs: []});
+  });
+
+  const OBJETO = 'Execução de rede de esgoto no bairro Centro';
+  const abrirNa = (consulta: string, listar = umEdital(), parcial: Partial<Fonte> = {}) => {
+    renderizar(<Lista />, {
+      fonte: fonteFalsa({listar, ...parcial}),
+      endereco: `/editais${consulta}`,
+      padrao: '/editais',
+    });
+    return listar;
+  };
+  const mostrarNaoVamos = () => screen.getByRole('button', {name: 'Mostrar os que não vamos'});
+
+  it('lista_le_triagem_e_nao_vamos_da_url', async () => {
+    const listar = abrirNa('?triagem=sem&nao_vamos=true');
+    await screen.findByText(OBJETO);
+    expect(listar).toHaveBeenLastCalledWith({ufs: [], triagens: ['sem'], naoVamos: true});
+    expect(screen.getByText('triagem: sem triagem')).toBeTruthy();
+    expect(mostrarNaoVamos().getAttribute('aria-pressed')).toBe('true');
+    cleanup();
+
+    abrirNa('?triagem=participar&triagem=avaliando');
+    expect(await screen.findByText('triagem: vamos participar, avaliando')).toBeTruthy();
+    expect(mostrarNaoVamos().getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('lista_mostrar_os_que_nao_vamos_liga_o_parametro', async () => {
+    const listar = abrirNa('?uf=SP');
+    await screen.findByText(OBJETO);
+
+    fireEvent.click(mostrarNaoVamos());
+    await vi.waitFor(() => expect(endereco()).toBe('/editais?uf=SP&nao_vamos=true'));
+    expect(listar).toHaveBeenLastCalledWith({ufs: ['SP'], naoVamos: true});
+
+    fireEvent.click(mostrarNaoVamos());
+    await vi.waitFor(() => expect(endereco()).toBe('/editais?uf=SP'));
+  });
+
+  it('lista_ignora_triagem_invalida_na_url', async () => {
+    const listar = abrirNa('?triagem=talvez&nao_vamos=sim');
+    await screen.findByText(OBJETO);
+    expect(listar).toHaveBeenLastCalledWith({ufs: []});
+    expect(screen.queryByRole('button', {name: 'Mostrar todos'})).toBeNull();
+  });
+
+  it('lista_mostrar_todos_tira_triagem_e_mantem_nao_vamos', async () => {
+    const listar = abrirNa('?triagem=avaliando&nao_vamos=true');
+    await screen.findByText(OBJETO);
+
+    fireEvent.click(screen.getByRole('button', {name: 'Mostrar todos'}));
+
+    await vi.waitFor(() => expect(endereco()).toBe('/editais?nao_vamos=true'));
+    expect(listar).toHaveBeenLastCalledWith({ufs: [], naoVamos: true});
+  });
+
+  it('lista_nao_vamos_some_na_hora_e_fica_com_o_parametro', async () => {
+    abrirNa('');
+    await screen.findByText(OBJETO);
+    await act(async () => fireEvent.click(screen.getByRole('button', {name: 'Não vamos'})));
+    expect(screen.queryByText(OBJETO)).toBeNull();
+    cleanup();
+
+    abrirNa('?nao_vamos=true');
+    await screen.findByText(OBJETO);
+    await act(async () => fireEvent.click(screen.getByRole('button', {name: 'Não vamos'})));
+    expect(screen.getByText(OBJETO)).toBeTruthy();
   });
 });

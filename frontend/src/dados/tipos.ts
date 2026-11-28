@@ -8,6 +8,10 @@ export type Painel = components['schemas']['PainelOut'];
 export type SecaoDoPainel = components['schemas']['SecaoPainelOut'];
 export type FalhaColeta = components['schemas']['FalhaColetaOut'];
 export type FiltroVeredito = components['schemas']['FiltroVeredito'];
+// Triagem do edital (etapa 8b): estado, motivo opcional e quem/quando alterou.
+export type Triagem = components['schemas']['TriagemOut'];
+export type EstadoTriagem = components['schemas']['EstadoTriagem'];
+export type FiltroTriagem = components['schemas']['FiltroTriagem'];
 export type Status = components['schemas']['StatusOut'];
 // Linhas de serviço e UFs do config/filtro.toml, via OpenAPI (enums da API).
 export type Linha = components['schemas']['Linha'];

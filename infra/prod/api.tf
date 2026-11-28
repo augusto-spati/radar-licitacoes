@@ -1,7 +1,12 @@
 locals {
-  imagem_api   = coalesce(var.imagem_api, "${aws_ecr_repository.api.repository_url}:bootstrap")
-  com_cognito  = var.exigir_login && local.cognito != null
+  imagem_api  = coalesce(var.imagem_api, "${aws_ecr_repository.api.repository_url}:bootstrap")
+  com_cognito = var.exigir_login && local.cognito != null
+  # URL do dono: coletor, analisar e planilhas (coletor.tf) seguem nela.
   parametro_db = aws_ssm_parameter.database_url.arn
+
+  # So a API troca para o papel proprio (radar_api); le um parametro so.
+  parametro_db_api_escolhido = var.api_papel_proprio ? aws_ssm_parameter.database_url_api : aws_ssm_parameter.database_url
+  parametro_db_api           = local.parametro_db_api_escolhido.arn
 }
 
 data "aws_iam_policy_document" "lambda_assume" {
@@ -32,7 +37,7 @@ data "aws_kms_alias" "ssm" {
 data "aws_iam_policy_document" "api_banco" {
   statement {
     actions   = ["ssm:GetParameter"]
-    resources = [local.parametro_db]
+    resources = [local.parametro_db_api]
   }
 
   statement {
@@ -69,9 +74,11 @@ resource "aws_lambda_function" "api" {
 
   environment {
     variables = {
-      RADAR_DB_NULLPOOL   = "true"
-      RADAR_CONFIG_FILTRO = "/var/task/config/filtro.toml"
-      RADAR_CONFIG_IA     = "/var/task/config/ia.toml"
+      RADAR_DB_NULLPOOL         = "true"
+      RADAR_CONFIG_FILTRO       = "/var/task/config/filtro.toml"
+      RADAR_CONFIG_IA           = "/var/task/config/ia.toml"
+      RADAR_PARAMETRO_URL_BANCO = local.parametro_db_api_escolhido.name
+      RADAR_EXIGIR_IDENTIDADE   = "true"
     }
   }
 

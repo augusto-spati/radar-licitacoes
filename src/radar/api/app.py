@@ -1,4 +1,4 @@
-"""Aplicação FastAPI: rotas de leitura sob /api."""
+"""Aplicação FastAPI sob /api: leitura dos editais e escrita só da triagem."""
 
 import logging
 import tomllib
@@ -10,19 +10,23 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Annotated
 from zoneinfo import ZoneInfo
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from sqlalchemy.orm import Session
 
 from radar.analise import carregar_config_ia, ler_perfil_resumo, obter_analise
+from radar.api.identidade import Identidade, identidade_do_evento
 from radar.api.modelos import (
     AnaliseOut,
     EditalDetalheOut,
+    FiltroTriagem,
     FiltroVeredito,
     HistoricoOut,
     ListaOut,
     PainelOut,
     PrecosOut,
     StatusOut,
+    TriagemIn,
+    TriagemOut,
     analise_out,
     detalhe_out,
     historico_out,
@@ -30,14 +34,17 @@ from radar.api.modelos import (
     painel_out,
     precos_out,
     resumo_out,
+    triagem_out,
 )
 from radar.coleta import falhas_de_coleta, ultima_atualizacao
 from radar.comum import criar_engine, fabrica_sessao, obter_config
 from radar.editais import (
     Fonte,
     Recorte,
+    apagar_triagem,
     carregar_criterios,
     filtrar,
+    gravar_triagem,
     historico_do_edital,
     obter_edital,
     separar_id_publico,
@@ -57,10 +64,13 @@ def criar_app(
     fabrica: Callable[[], Session] | None = None,
     config_filtro: Path | None = None,
     relogio: Callable[[], datetime] | None = None,
+    identidade_fixa: Identidade | None = None,
 ) -> FastAPI:
     """`fabrica` devolve uma Session, usada como context manager (uma por requisição).
 
     Sem `config_filtro`, usa `RADAR_CONFIG_FILTRO` (padrão: config/filtro.toml da raiz).
+    `identidade_fixa` é quem escreve quando não há claims do JWT (só o `radar api` local);
+    com `RADAR_EXIGIR_IDENTIDADE=true` ela é ignorada e escrita sem claims é 401.
     """
     config = obter_config()
     fabrica = fabrica or fabrica_sessao(criar_engine(config))
@@ -95,6 +105,17 @@ def criar_app(
 
     SessaoDep = Annotated[Session, Depends(sessao_da_requisicao)]
 
+    def identidade_da_requisicao(request: Request) -> Identidade:
+        """Só das claims validadas pelo API Gateway (o Mangum põe o evento no scope)."""
+        identidade = identidade_do_evento(request.scope.get("aws.event"))
+        if identidade is not None:
+            return identidade
+        if identidade_fixa is not None and not config.exigir_identidade:
+            return identidade_fixa
+        raise HTTPException(status_code=401, detail="identidade ausente")
+
+    IdentidadeDep = Annotated[Identidade, Depends(identidade_da_requisicao)]
+
     @app.get("/api/status")
     def status(sessao: SessaoDep) -> StatusOut:
         return StatusOut(atualizado_em=iso_com_fuso(ultima_atualizacao(sessao)))
@@ -109,7 +130,10 @@ def criar_app(
         encerra_em_dias: Annotated[int | None, Query(ge=0, le=365)] = None,
         novos: bool = False,
         veredito: Annotated[list[FiltroVeredito] | None, Query()] = None,
+        triagem: Annotated[list[FiltroTriagem] | None, Query()] = None,
+        nao_vamos: bool = False,
     ) -> ListaOut:
+        """Sem `triagem`, esconde "Não vamos" (`nao_vamos=true` traz de volta)."""
         escolhidos = criterios
         if linha is not None:
             escolhidos = replace(escolhidos, linhas={str(linha): criterios.linhas[linha]})
@@ -120,6 +144,8 @@ def criar_app(
             encerra_em_dias=encerra_em_dias,
             novos=novos,
             vereditos=frozenset(v.value for v in veredito or []),
+            triagens=frozenset(t.value for t in triagem or []),
+            incluir_nao_vamos=nao_vamos,
         )
         editais = filtrar(
             sessao,
@@ -139,9 +165,19 @@ def criar_app(
 
     @app.get("/api/painel")
     def painel(sessao: SessaoDep) -> PainelOut:
-        """Home: Decidir e Mais adiante; contadores da base inteira, nunca de lista cortada."""
+        """Home em cinco seções; contadores da base inteira, nunca de lista cortada.
+
+        A base traz os "Não vamos" (a Lista os esconde por padrão): a seção deles precisa.
+        """
         agora = relogio()
-        editais = filtrar(sessao, criterios, agora, limite=None, modelo_analise=modelo_padrao)
+        editais = filtrar(
+            sessao,
+            criterios,
+            agora,
+            limite=None,
+            modelo_analise=modelo_padrao,
+            recorte=Recorte(incluir_nao_vamos=True),
+        )
         resumo = ler_perfil_resumo(sessao)
         perfil_exemplo = resumo is None or resumo.exemplo
         separado = separar_painel(editais, agora, considerar_veredito=not perfil_exemplo)
@@ -191,4 +227,40 @@ def criar_app(
             raise HTTPException(status_code=404, detail="análise não encontrada")
         return analise_out(lida)
 
+    @app.put("/api/triagem/{id_publico:path}")
+    def marcar_triagem(
+        id_publico: str, corpo: TriagemIn, sessao: SessaoDep, identidade: IdentidadeDep
+    ) -> TriagemOut:
+        """Grava (ou troca) a triagem; o último a gravar vence. Quem vem só do token."""
+        chave = separar_id_publico(id_publico)
+        gravada = (
+            None
+            if chave is None
+            else gravar_triagem(
+                sessao, *chave, corpo.estado.value, corpo.motivo, identidade.email, relogio()
+            )
+        )
+        if gravada is None:
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        sessao.commit()
+        _log_triagem(id_publico, gravada.estado, identidade)
+        return triagem_out(gravada)
+
+    @app.delete("/api/triagem/{id_publico:path}", status_code=204, response_class=Response)
+    def desmarcar_triagem(id_publico: str, sessao: SessaoDep, identidade: IdentidadeDep) -> None:
+        """Volta o edital a "sem triagem" (idempotente para edital existente)."""
+        chave = separar_id_publico(id_publico)
+        if chave is None or not apagar_triagem(sessao, *chave):
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        sessao.commit()
+        _log_triagem(id_publico, None, identidade)
+
     return app
+
+
+def _log_triagem(id_publico: str, estado: str | None, identidade: Identidade) -> None:
+    # `sub`, nunca o e-mail: o log não guarda dado pessoal de quem triou.
+    logger.info(
+        "triagem_alterada",
+        extra={"id_publico": id_publico, "estado": estado, "sub": identidade.sub},
+    )

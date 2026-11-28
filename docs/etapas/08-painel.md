@@ -1,12 +1,12 @@
-# Etapa 8a: painel de leitura (tela inicial)
+# Etapa 8: painel (08a leitura, 08b triagem)
 
-A Lista de editais é exaustiva e não responde "o que eu preciso decidir hoje?". A 08a põe na frente dela um **Painel** só de leitura: o que ainda dá tempo de decidir, o que vem mais adiante e se a coleta está em dia. Desenho (revisado por três revisões adversariais): `docs/superpowers/specs/2026-11-28-painel-design.md`; plano: `docs/superpowers/plans/2026-11-28-etapa-08a-painel.md`. A triagem (08b) e a prioridade configurável (08c) vêm depois.
+A Lista de editais é exaustiva e não responde "o que eu preciso decidir hoje?". A 08a põe na frente dela um **Painel** só de leitura: o que ainda dá tempo de decidir, o que vem mais adiante e se a coleta está em dia. Desenho (revisado por três revisões adversariais): `docs/superpowers/specs/2026-11-28-painel-design.md`; plano: `docs/superpowers/plans/2026-11-28-etapa-08a-painel.md`. A 08b acrescenta a triagem compartilhada (Avaliando, Vamos participar, Não vamos), com escrita autenticada; a prioridade configurável (08c) vem depois.
 
 ## Por que
 
 - É a tela que o Augusto mostra ao tio: o que ainda dá tempo de decidir, sem repetir o que já foi descartado.
 - Pela Lei 14.133 (art. 55) a obra tem de 10 a 60 dias úteis até a proposta, e atestado, CAT, garantia e visita técnica levam semanas. Decidir "na reta final de 7 dias" é tarde; a janela de decisão é de **20 dias**.
-- Sem triagem ainda, todo edital conta como "sem triagem": a 08a separa só por prazo.
+- Na 08a, sem triagem, o painel separava só por prazo; a partir da 08b o que já foi triado sai de Decidir e o "Não vamos" sai dos abertos.
 
 ## O que foi feito (08a)
 
@@ -30,11 +30,45 @@ A Lista de editais é exaustiva e não responde "o que eu preciso decidir hoje?"
 - **Índice ascendente** em `analise_edital`: o Postgres o percorre de trás para frente para `criada_em desc, id desc`.
 - Cada edital aparece numa seção só; seção vazia vira uma linha de texto; "Mais adiante" vem recolhida.
 
-## O que fica para 08b e 08c
+## O que foi feito (08b)
 
-- **08b**: triagem compartilhada (Avaliando, Vamos participar, Não vamos), a primeira escrita da API, papel `radar_api` no banco, identidade do token, desfazer, seções Reta final, Acompanhando e Não vamos, e `docs/decisoes/0008-api-com-escrita.md`.
-- **08c**: prioridade configurável por usuário (Prazo, Aderência, Valor, Local), `preferencia_usuario`, `ordem=` na API, uso de `uf_sede` e `valor_maximo_obra` (já no perfil desde a 08a) na prioridade.
-- Migração 0015 no Neon e deploy da 08a, com o Augusto, nesta ordem:
+Desenho: `docs/superpowers/specs/2026-11-28-painel-design.md`; plano: `docs/superpowers/plans/2026-11-28-etapa-08b-triagem.md`.
+
+- **Tabela `triagem`** (`migrations/versions/0016_triagem.py`, `src/radar/editais/triagem.py`): uma linha por edital, sem FK para `edital` (a triagem sobrevive a uma reimportação do edital). Guarda estado, motivo, quem e quando.
+- **Papel `radar_api` no banco**: a 0016 cria só o grupo `radar_api` (NOLOGIN) e os grants mínimos. O login e a senha ficam fora do repositório.
+- **Login e SSM pelo controlador**: o login `radar_api_lambda` e o parâmetro `database_url_api` são criados no Runbook, com a senha gerada na hora.
+- **Identidade pelas claims**: a identidade vem de `requestContext.authorizer.jwt.claims` (`sub`, `email`), lida via Mangum, nunca de cabeçalho. Com `RADAR_EXIGIR_IDENTIDADE=true`, escrita sem claims é 401. A identidade fixa `local` só existe no `radar api` (127.0.0.1).
+- **`PUT` e `DELETE /api/triagem`** (`src/radar/api/app.py`, `src/radar/api/identidade.py`): gravação curta e `commit` na mesma requisição (o Neon derruba sessão ociosa em transação). Decisão em `docs/decisoes/0008-api-com-escrita.md`.
+- **Cinco seções no painel**: Reta final, Decidir, Acompanhando, Mais adiante e Não vamos. Filtros `triagem` e `nao_vamos` na Lista e na API; os contadores levam à Lista com o mesmo recorte.
+- **`TriagemEdital`** (`frontend/src/componentes/TriagemEdital.tsx`): fica fora do link do cartão. Os botões são `size="lg"` (36 px visíveis), o maior do Astryx 0.7.17; ver "Alvo de toque" nas decisões.
+- **`useTriagem` otimista**: aplica o toque na hora e descarta a resposta velha quando um toque mais novo já saiu (respostas fora de ordem não revertem o estado).
+- **`Toast` com Desfazer**: aviso de 10 s por edital; falha ou 429 devolve o cartão ao estado anterior e avisa.
+- **E2E** (`frontend/e2e/triagem.spec.ts`): marcar e ver quem, Não vamos some e Desfazer volta, Lista com "Mostrar os que não vamos", botões fora do link, aviso em português e, depois de triar (Avaliando num cartão, Não vamos em outro), cada contador com o mesmo número da Lista. No projeto celular, com toque emulado (`hasTouch`, `isMobile`), o teste confere que `(pointer: coarse)` vale e que Avaliando, Vamos participar e Não vamos têm pelo menos 36 px de altura visível. Ele **não** verifica 44 px: nem a faixa de toque invisível do Astryx nem a largura são medidas. Rodado no container Linux do CI.
+
+## Decisões da 08b
+
+- **`alterado_por` só antes do `@`**: a API nunca devolve o e-mail inteiro; sem identidade, `local`. O log leva `sub`, nunca o e-mail.
+- **Motivo só em "Não vamos" e só no Detalhe**: o toque no cartão não pede texto.
+- **Cartão triado não muda de seção até recarregar**: só o "Não vamos" some na hora (fora da seção Não vamos).
+- **Não vamos recentes só dos abertos**: a seção mostra os últimos 5 descartados que ainda estão abertos.
+- **Abertos sem "Não vamos"**: o contador de abertos e a Lista escondem os descartados, salvo "Mostrar os que não vamos".
+- **Novos só sem triagem**: quem já foi triado deixou de ser novidade.
+- **Mesmas janelas de dias**: Reta final = `encerra_em_dias=7&triagem=participar&triagem=avaliando`; seção, contador e Lista usam `limite_encerra_em` (dias de calendário de Brasília) e dão o mesmo número.
+- **Sem `DROP ROLE` no downgrade**: o papel pode ser dono de objetos fora da migração; o downgrade tira só a tabela e os grants.
+- **Alvo de toque: 36 px visíveis (`size="lg"`), aceito no lugar de 44 px**: o Astryx 0.7.17 não tem botão de 44 px, e forçar altura por `xstyle` sairia da escala do tema. Sob `(pointer: coarse)` o `Button` e o `ToggleButtonGroup` desenham uma faixa invisível que cresce cada lado até 44 px, parando na metade do vão até o vizinho interativo; o cartão fica a `gap={3}` (12 px) da linha de triagem para essa faixa ter espaço em cima. Medido no container com `size="md"` (32 px): a faixa cresceu 6 px em cima e 4 px embaixo no grupo, e só 4 px em cima do "Não vamos", que a 390 px quebra para a linha de baixo, a 8 px do grupo; um toque 5 px acima dele não caía nele. Por isso ficou `size="lg"`: 36 px precisam só de 4 px por lado, o que esses vãos dão, mas o e2e não prova os 44 px efetivos, só os 36 px visíveis. Com mouse a faixa não existe.
+- **Papel próprio com Terraform em dois passos**: a Lambda nunca aponta para parâmetro sem valor nem para papel inexistente.
+
+## Deploy da 08b
+
+Ordem e conferências no Runbook do plano (`docs/superpowers/plans/2026-11-28-etapa-08b-triagem.md`): 0016 no Neon antes do merge, login `radar_api_lambda`, SSM `database_url_api`, merge e `terraform apply` em dois passos (`api_papel_proprio`).
+
+## O que fica para 08c
+
+- Prioridade configurável por usuário (Prazo, Aderência, Valor, Local), `preferencia_usuario`, `ordem=` na API, uso de `uf_sede` e `valor_maximo_obra` (já no perfil desde a 08a). A 08c dá os grants de `preferencia_usuario` a `radar_api` na própria migração; o login não muda.
+
+## Deploy da 08a (histórico)
+
+Migração 0015 no Neon e deploy da 08a, com o Augusto, nesta ordem:
   1. Aplicar a 0015 no Neon (`alembic upgrade head`) ANTES do merge e com nenhuma tarefa da coletora rodando: o backfill trava `edital`. O código antigo funciona com a 0015 aplicada.
   2. Conferir que a API antiga segue respondendo (`/api/editais` 200).
   3. Fazer o merge, para o deploy trocar as imagens, e conferir `/api/painel`.
@@ -47,3 +81,11 @@ A Lista de editais é exaustiva e não responde "o que eu preciso decidir hoje?"
 3. Por que o contador e a Lista filtrada dão sempre o mesmo número, e que erro de fuso quebraria isso?
 4. Por que o veredito entra por junção lateral com índice, e não por subconsulta por linha ou por uma cópia na tabela `edital`?
 5. Por que, com perfil de exemplo, o Painel esconde a aderência em vez de mostrá-la com um aviso?
+
+## Perguntas de entrevista (08b)
+
+1. Por que um papel próprio no banco para a API, em vez de usar o do dono?
+2. Por que a identidade de quem triou vem das claims do JWT e não de um cabeçalho?
+3. Como o estado otimista não se perde quando as respostas chegam fora de ordem?
+4. Por que a tabela `triagem` não tem chave estrangeira para `edital`?
+5. Por que a migração cria só o grupo NOLOGIN e a senha do login fica fora do repositório?

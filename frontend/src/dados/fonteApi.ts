@@ -1,6 +1,6 @@
 import type {Fonte, Filtros} from './fonte';
 import {obterToken, sair} from './sessao';
-import type {Analise, EditalDetalhe, Historico, Precos} from './tipos';
+import type {Analise, EditalDetalhe, Historico, Precos, Triagem} from './tipos';
 
 export class ErroFonte extends Error {
   status?: number;
@@ -12,14 +12,15 @@ export class ErroFonte extends Error {
 }
 
 // Com sessão, manda o id token; um 401 encerra a sessão e leva para a tela de entrar.
-async function buscar(caminho: string): Promise<Response> {
+async function buscar(caminho: string, init?: RequestInit): Promise<Response> {
   let resposta: Response;
   try {
     // Falha ao renovar o token (rede) aparece como falha de conexão; a sessão fica.
     const token = await obterToken();
-    resposta = token
-      ? await fetch(caminho, {headers: {Authorization: `Bearer ${token}`}})
-      : await fetch(caminho);
+    const opcoes = token
+      ? {...init, headers: {...init?.headers, Authorization: `Bearer ${token}`}}
+      : init;
+    resposta = opcoes ? await fetch(caminho, opcoes) : await fetch(caminho);
   } catch (erro) {
     throw new ErroFonte(`Sem conexão com a API: ${String(erro)}`);
   }
@@ -37,7 +38,16 @@ async function lerJson<T>(caminho: string): Promise<T> {
   return (await resposta.json()) as T;
 }
 
-function consulta({linha, ufs, todos, encerraEmDias, novos, vereditos}: Filtros): string {
+function consulta({
+  linha,
+  ufs,
+  todos,
+  encerraEmDias,
+  novos,
+  vereditos,
+  triagens,
+  naoVamos,
+}: Filtros): string {
   const params = new URLSearchParams();
   if (linha !== undefined) params.set('linha', linha);
   for (const uf of ufs ?? []) params.append('uf', uf);
@@ -45,6 +55,8 @@ function consulta({linha, ufs, todos, encerraEmDias, novos, vereditos}: Filtros)
   if (encerraEmDias !== undefined) params.set('encerra_em_dias', String(encerraEmDias));
   if (novos === true) params.set('novos', 'true');
   for (const v of vereditos ?? []) params.append('veredito', v);
+  for (const t of triagens ?? []) params.append('triagem', t);
+  if (naoVamos === true) params.set('nao_vamos', 'true');
   const texto = params.toString();
   return texto === '' ? '' : `?${texto}`;
 }
@@ -61,6 +73,12 @@ async function lerOuNulo<T>(caminho: string, vazios: number[] = [404]): Promise<
   return (await resposta.json()) as T;
 }
 
+async function escrever(caminho: string, init: RequestInit): Promise<Response> {
+  const resposta = await buscar(caminho, init);
+  if (!resposta.ok) throw new ErroFonte(`A API respondeu ${resposta.status}`, resposta.status);
+  return resposta;
+}
+
 export const fonteApi: Fonte = {
   listar: f => lerJson(`/api/editais${consulta(f)}`),
   status: () => lerJson('/api/status'),
@@ -72,4 +90,16 @@ export const fonteApi: Fonte = {
   historico: id => lerOuNulo<Historico>(`/api/historicos/${caminhoDoId(id)}`),
   // 404: edital não encontrado; sem preços para as linhas vem lista vazia (200).
   precos: id => lerOuNulo<Precos>(`/api/precos/${caminhoDoId(id)}`),
+  triar: async (id, estado, motivo) => {
+    const corpo = motivo ? {estado, motivo} : {estado};
+    const resposta = await escrever(`/api/triagem/${caminhoDoId(id)}`, {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(corpo),
+    });
+    return (await resposta.json()) as Triagem;
+  },
+  limparTriagem: async id => {
+    await escrever(`/api/triagem/${caminhoDoId(id)}`, {method: 'DELETE'});
+  },
 };

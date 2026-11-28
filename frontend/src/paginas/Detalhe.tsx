@@ -1,3 +1,4 @@
+import {useState} from 'react';
 import {useLocation, useParams} from 'react-router';
 import {ArrowLeft, ExternalLink} from 'lucide-react';
 import {Button} from '@astryxdesign/core/Button';
@@ -9,12 +10,14 @@ import {MetadataList, MetadataListItem} from '@astryxdesign/core/MetadataList';
 import {Section} from '@astryxdesign/core/Section';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Heading, Text} from '@astryxdesign/core/Text';
+import {TextArea} from '@astryxdesign/core/TextArea';
 import {rtlStyles} from '@astryxdesign/core/utils';
 import {Aderencia} from '../componentes/Aderencia';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {HistoricoOrgao} from '../componentes/HistoricoOrgao';
 import {PrecosReferencia} from '../componentes/PrecosReferencia';
 import {TokensLinhas} from '../componentes/TokensLinhas';
+import {TriagemEdital} from '../componentes/TriagemEdital';
 import {useFonte} from '../dados/FonteContext';
 import {
   formatarCnpj,
@@ -28,6 +31,7 @@ import {
 } from '../dados/formatos';
 import type {EditalDetalhe} from '../dados/tipos';
 import {useCarga} from '../dados/useCarga';
+import {type ResultadoTriagem, useTriagem} from '../dados/useTriagem';
 
 // A lista navega com o id num segmento só (a barra vira %2F); o roteador já
 // devolve o parâmetro decodificado, com a barra de volta.
@@ -109,9 +113,81 @@ function PrecosDoEdital({id}: {id: string}) {
   return <PrecosReferencia carga={carga} onTentarDeNovo={tentarDeNovo} />;
 }
 
+// O mesmo limite do back (o `htmlMaxLength` conta em UTF-16, então nunca passa dele).
+const MAX_MOTIVO = 200;
+const FALHA_MOTIVO: Partial<Record<ResultadoTriagem, string>> = {
+  erro: 'Não foi possível salvar o motivo. Tente de novo.',
+  limite: 'Muitas alterações seguidas. Espere alguns segundos e tente de novo.',
+};
+
+// Triagem do edital e, só em "Não vamos", o motivo opcional.
+function TriagemDoDetalhe({edital}: {edital: EditalDetalhe}) {
+  const triagem = useTriagem();
+  const atual = triagem.de(edital);
+  return (
+    <VStack gap={3}>
+      <Heading level={2}>Triagem</Heading>
+      <TriagemEdital
+        idPublico={edital.id_publico}
+        triagem={atual}
+        aoMudar={(estado, m) => triagem.mudar(edital, estado, m)}
+      />
+      {atual?.estado === 'nao_vamos' && (
+        <MotivoNaoVamos
+          motivoAtual={atual.motivo}
+          salvar={texto => triagem.mudar(edital, 'nao_vamos', texto)}
+        />
+      )}
+    </VStack>
+  );
+}
+
+type PropsMotivo = {
+  motivoAtual: string | null;
+  salvar: (texto: string | null) => Promise<ResultadoTriagem>;
+};
+
+// Desmonta quando o estado sai de "Não vamos": ao voltar, o campo começa do motivo
+// gravado, sem o texto de antes. Uma falha ao salvar mantém o estado e o texto digitado.
+function MotivoNaoVamos({motivoAtual, salvar}: PropsMotivo) {
+  const [motivo, setMotivo] = useState(motivoAtual ?? '');
+  const [falha, setFalha] = useState<string | null>(null);
+  const aoSalvar = async () => {
+    const texto = motivo.trim();
+    const resultado = await salvar(texto === '' ? null : texto);
+    setFalha(FALHA_MOTIVO[resultado] ?? null);
+  };
+  return (
+    <VStack gap={2}>
+      {motivoAtual !== null && <Text type="body">{`Motivo: ${motivoAtual}`}</Text>}
+      <TextArea
+        label="Motivo (opcional)"
+        value={motivo}
+        onChange={setMotivo}
+        maxLength={MAX_MOTIVO}
+        htmlMaxLength={MAX_MOTIVO}
+        rows={2}
+        width="100%"
+        status={falha === null ? undefined : {type: 'error', message: falha}}
+      />
+      <HStack gap={2}>
+        <Button
+          label="Salvar motivo"
+          variant="secondary"
+          size="lg"
+          onClick={() => void aoSalvar()}
+        />
+      </HStack>
+    </VStack>
+  );
+}
+
 function Conteudo({edital}: {edital: EditalDetalhe}) {
   return (
     <VStack gap={4}>
+      <Section>
+        <TriagemDoDetalhe edital={edital} />
+      </Section>
       <Section>
         <VStack gap={2}>
           <Heading level={2}>Objeto</Heading>

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import {cleanup, fireEvent, screen} from '@testing-library/react';
+import {act, cleanup, fireEvent, screen} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import type {Fonte} from '../dados/fonte';
 import type {Analise, Historico, ReferenciaPreco} from '../dados/tipos';
@@ -19,6 +19,35 @@ const abrir = (obter: (id: string) => Promise<ReturnType<typeof edital> | null>,
 
 const valorDe = (rotulo: string) =>
   screen.getByText(rotulo, {selector: 'dt'}).nextElementSibling?.textContent;
+
+// Fonte que grava e devolve a triagem pedida.
+const ecoar = () =>
+  vi.fn<Fonte['triar']>(async (_id, estado, motivo) => ({
+    estado,
+    motivo: motivo ?? null,
+    alterado_por: 'ana',
+    alterado_em: '2026-11-28T10:15:00-03:00',
+  }));
+
+// Detalhe de um edital já em "Não vamos", com o motivo dado.
+const abrirDescartado = (motivo: string | null, triar: Fonte['triar']) => {
+  const descartado = edital({
+    triagem: {
+      estado: 'nao_vamos',
+      motivo,
+      alterado_por: 'ana',
+      alterado_em: '2026-11-28T10:00:00-03:00',
+    },
+  });
+  renderizar(<Detalhe />, {
+    fonte: fonteFalsa({obter: async () => descartado, triar}),
+    endereco: `/edital/${encodeURIComponent(ID)}`,
+    padrao: '/edital/:id',
+  });
+};
+
+const valorDoMotivo = async () =>
+  ((await screen.findByLabelText('Motivo (opcional)')) as HTMLTextAreaElement).value;
 
 describe('Detalhe', () => {
   it('detalhe_com_barra_no_id_abre', async () => {
@@ -142,6 +171,48 @@ describe('Detalhe', () => {
   it('mostra o esqueleto enquanto carrega', () => {
     abrir(() => new Promise(() => {}));
     expect(screen.getByRole('status', {name: 'Carregando edital'})).toBeTruthy();
+  });
+
+  it('detalhe_triagem_e_motivo_so_em_nao_vamos', async () => {
+    abrir(async () => edital());
+    expect(await screen.findByRole('heading', {level: 2, name: 'Triagem'})).toBeTruthy();
+    expect(screen.getByRole('group', {name: 'Triagem'})).toBeTruthy();
+    expect(screen.queryByLabelText('Motivo (opcional)')).toBeNull();
+    cleanup();
+
+    const triar = ecoar();
+    abrirDescartado(null, triar);
+    const campo = await screen.findByLabelText('Motivo (opcional)');
+    expect(campo.getAttribute('maxlength')).toBe('200');
+    fireEvent.change(campo, {target: {value: '  Fora da capacidade '}});
+    await act(async () => fireEvent.click(screen.getByRole('button', {name: 'Salvar motivo'})));
+    expect(triar).toHaveBeenCalledWith(ID, 'nao_vamos', 'Fora da capacidade');
+    // O motivo gravado aparece no lugar.
+    expect(await screen.findByText('Motivo: Fora da capacidade')).toBeTruthy();
+  });
+
+  it('detalhe_motivo_nao_volta_velho_depois_de_sair_de_nao_vamos', async () => {
+    abrirDescartado('Prazo curto', ecoar());
+    expect(await valorDoMotivo()).toBe('Prazo curto');
+    await act(async () => fireEvent.click(screen.getByRole('button', {name: 'Avaliando'})));
+    expect(screen.queryByLabelText('Motivo (opcional)')).toBeNull();
+    await act(async () => fireEvent.click(screen.getByRole('button', {name: 'Não vamos'})));
+    // O toque grava "Não vamos" sem motivo: o campo começa vazio, não com o texto de antes.
+    expect(await valorDoMotivo()).toBe('');
+    expect(screen.queryByText('Motivo: Prazo curto')).toBeNull();
+  });
+
+  it('detalhe_motivo_que_falha_avisa', async () => {
+    abrirDescartado('Prazo curto', async () => {
+      throw new Error('rede');
+    });
+    expect(await valorDoMotivo()).toBe('Prazo curto');
+    await act(async () => fireEvent.click(screen.getByRole('button', {name: 'Salvar motivo'})));
+    expect(
+      await screen.findByText('Não foi possível salvar o motivo. Tente de novo.'),
+    ).toBeTruthy();
+    // Voltou ao que estava gravado.
+    expect(screen.getByText('Motivo: Prazo curto')).toBeTruthy();
   });
 });
 

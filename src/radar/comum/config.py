@@ -14,6 +14,8 @@ class Config(BaseSettings):
 
     database_url: str = "postgresql+psycopg://radar:radar@localhost:5432/radar"
     log_sql: bool = False
+    # Na Lambda: escrita sem claims do JWT é 401 e a identidade fixa local é ignorada.
+    exigir_identidade: bool = False
     # Critérios do filtro (linhas, UFs, modalidades). Na Lambda, aponte para o arquivo do pacote.
     config_filtro: Path = RAIZ_REPOSITORIO / "config" / "filtro.toml"
     # Serverless + Neon: sem pool no processo (o pooler do Neon cuida das conexões).

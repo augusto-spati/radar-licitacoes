@@ -1995,8 +1995,10 @@ def api(
     porta: Annotated[int, typer.Option(min=1, max=65535, help="Porta local da API.")] = 8000,
     config: OpcaoConfig = ARQUIVO_CONFIG,
 ) -> None:
-    """Sobe a API JSON local (só leitura) em 127.0.0.1."""
+    """Sobe a API JSON local em 127.0.0.1; a triagem gravada aqui fica como `local`."""
     from radar.api.app import criar_app
+    from radar.api.identidade import IDENTIDADE_LOCAL
 
     configurar_logs()
-    uvicorn.run(criar_app(config_filtro=config), host="127.0.0.1", port=porta)
+    app_local = criar_app(config_filtro=config, identidade_fixa=IDENTIDADE_LOCAL)
+    uvicorn.run(app_local, host="127.0.0.1", port=porta)

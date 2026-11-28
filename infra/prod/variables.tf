@@ -52,6 +52,12 @@ variable "imagem_api" {
   default     = ""
 }
 
+variable "api_papel_proprio" {
+  description = "A API conecta como o papel radar_api, pelo parametro database_url_api. So ligar depois de o controlador gravar o valor."
+  type        = bool
+  default     = false
+}
+
 variable "exigir_login" {
   description = "Exige JWT do Cognito em /api/* (exceto /api/status)."
   type        = bool

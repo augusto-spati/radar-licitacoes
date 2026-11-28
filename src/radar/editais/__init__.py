@@ -22,6 +22,7 @@ from radar.editais.filtro import (
     Criterios,
     EditalDetalhe,
     EditalResumo,
+    FiltroTriagem,
     FiltroVeredito,
     Recorte,
     bruto_do_edital,
@@ -49,9 +50,12 @@ from radar.editais.modelos import (
     ResultadoExterno,
     ResultadoItem,
     Situacao,
+    Triagem,
 )
 from radar.editais.painel import (
     DIAS_DECIDIR,
+    DIAS_RETA_FINAL,
+    LIMITE_NAO_VAMOS,
     LIMITE_SECAO,
     ChaveSecao,
     Painel,
@@ -77,6 +81,7 @@ from radar.editais.resultados import (
     interpretar_itens,
     resumir,
 )
+from radar.editais.triagem import EstadoTriagem, TriagemResumo, apagar_triagem, gravar_triagem
 
 __all__ = [
     "FONTE_TCEPE",
@@ -116,6 +121,8 @@ __all__ = [
     "bruto_do_edital",
     "DIAS_NOVO",
     "DIAS_DECIDIR",
+    "DIAS_RETA_FINAL",
+    "LIMITE_NAO_VAMOS",
     "LIMITE_SECAO",
     "ChaveSecao",
     "Painel",
@@ -125,6 +132,8 @@ __all__ = [
     "limite_encerra_em",
     "separar_painel",
     "Criterios",
+    "EstadoTriagem",
+    "FiltroTriagem",
     "FiltroVeredito",
     "Recorte",
     "EditalDetalhe",
@@ -134,9 +143,13 @@ __all__ = [
     "ResultadoItem",
     "ResultadoRegistro",
     "Situacao",
+    "Triagem",
+    "TriagemResumo",
+    "apagar_triagem",
     "carregar_criterios",
     "datas_sessao_dae_jundiai",
     "filtrar",
+    "gravar_triagem",
     "id_publico",
     "listar_abertos",
     "obter_edital",

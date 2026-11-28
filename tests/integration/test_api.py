@@ -14,8 +14,9 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from radar.api.app import criar_app
+from radar.api.identidade import IDENTIDADE_LOCAL, Identidade
 from radar.coleta.modelos import ColetaJanela, ColetaRetrato
-from radar.editais import registrar
+from radar.editais import Triagem, registrar, registrar_normalizados
 from radar.precos import PrecoItem
 
 RAIZ = Path(__file__).resolve().parent.parent.parent
@@ -58,6 +59,15 @@ def config_filtro(tmp_path: Path) -> Path:
 def cliente(sessao: Session, config_filtro: Path) -> TestClient:
     fabrica = cast(Callable[[], Session], lambda: _SessaoEmprestada(sessao))
     return TestClient(criar_app(fabrica, config_filtro, relogio=lambda: AGORA))
+
+
+@pytest.fixture
+def cliente_escrita(sessao: Session, config_filtro: Path) -> TestClient:
+    fabrica = cast(Callable[[], Session], lambda: _SessaoEmprestada(sessao))
+    identidade = Identidade("sub-teste", "ana@exemplo.com")
+    return TestClient(
+        criar_app(fabrica, config_filtro, relogio=lambda: AGORA, identidade_fixa=identidade)
+    )
 
 
 def _registro(
@@ -698,9 +708,15 @@ def test_painel_separa_e_conta_da_mesma_base(cliente: TestClient, sessao: Sessio
 
     corpo = cliente.get("/api/painel").json()
 
-    assert corpo["contadores"] == {"decidir": 3, "novos": 1, "abertos": 5}
-    assert [s["chave"] for s in corpo["secoes"]] == ["decidir", "mais_adiante"]
-    assert [s["total"] for s in corpo["secoes"]] == [3, 2]
+    assert corpo["contadores"] == {"reta_final": 0, "decidir": 3, "novos": 1, "abertos": 5}
+    assert [s["chave"] for s in corpo["secoes"]] == [
+        "reta_final",
+        "decidir",
+        "acompanhando",
+        "mais_adiante",
+        "nao_vamos",
+    ]
+    assert [s["total"] for s in corpo["secoes"]] == [0, 3, 0, 2, 0]
 
 
 def test_painel_contador_decidir_bate_com_a_lista_filtrada(
@@ -725,7 +741,7 @@ def test_painel_sem_perfil_resumo_e_exemplo_e_ignora_veredito(
 
     corpo = cliente.get("/api/painel").json()
 
-    ids_decidir = [e["id_publico"] for e in corpo["secoes"][0]["editais"]]
+    ids_decidir = [e["id_publico"] for e in corpo["secoes"][1]["editais"]]
     assert corpo["perfil_exemplo"] is True and "pncp~a2/2026" in ids_decidir
 
 
@@ -766,3 +782,246 @@ def test_lista_traz_perfil_exemplo(cliente: TestClient, sessao: Session) -> None
     assert cliente.get("/api/editais").json()["perfil_exemplo"] is True
     _perfil_real(sessao)
     assert cliente.get("/api/editais").json()["perfil_exemplo"] is False
+
+
+ID_PUB = "pncp~alvo/2026"
+
+
+def _lista_triagem(sessao: Session, id_publico: str) -> Triagem | None:
+    fonte, _, id_na_fonte = id_publico.partition("~")
+    sessao.expire_all()
+    return sessao.get(Triagem, (fonte, id_na_fonte))
+
+
+@pytest.fixture
+def _alvo(sessao: Session) -> None:
+    registrar(sessao, [_registro("alvo/2026", "Conserto de vazamento")])
+
+
+@pytest.mark.usefixtures("_alvo")
+def test_put_triagem_grava_e_devolve_quem(cliente_escrita: TestClient, sessao: Session) -> None:
+    r = cliente_escrita.put(f"/api/triagem/{ID_PUB}", json={"estado": "participar"})
+
+    assert r.status_code == 200
+    assert r.json() == {
+        "estado": "participar",
+        "motivo": None,
+        "alterado_por": "ana",
+        "alterado_em": AGORA.isoformat(),
+    }
+    gravada = _lista_triagem(sessao, ID_PUB)
+    assert gravada is not None
+    assert (gravada.estado, gravada.alterado_por) == ("participar", "ana@exemplo.com")
+
+
+@pytest.mark.usefixtures("_alvo")
+def test_put_triagem_troca_e_apara_o_motivo(cliente_escrita: TestClient) -> None:
+    cliente_escrita.put(f"/api/triagem/{ID_PUB}", json={"estado": "avaliando"})
+    r = cliente_escrita.put(
+        f"/api/triagem/{ID_PUB}", json={"estado": "nao_vamos", "motivo": "  caro  "}
+    )
+
+    assert r.status_code == 200
+    assert (r.json()["estado"], r.json()["motivo"]) == ("nao_vamos", "caro")
+
+
+def test_put_com_barra_no_id(cliente_escrita: TestClient, sessao: Session) -> None:
+    registrar_normalizados(
+        sessao,
+        [
+            {
+                "fonte": "sanepar",
+                "id_na_fonte": "OE-345/26",
+                "objeto": "Pesquisa de vazamentos",
+                "orgao_nome": "Companhia de Saneamento",
+                "orgao_cnpj": None,
+                "uf": "PR",
+                "municipio": None,
+                "modalidade_nome": "Licitação Eletrônica",
+                "situacao_original": "Abertura",
+                "situacao_normalizada": "aberta",
+                "valor_estimado": None,
+                "data_publicacao": "2026-11-20T00:00:00",
+                "data_abertura_proposta": None,
+                "data_encerramento_proposta": "2026-12-10T09:00:00",
+                "link_origem": None,
+                "anexos": [],
+                "bruto": {},
+            }
+        ],
+    )
+
+    r = cliente_escrita.put("/api/triagem/sanepar~OE-345/26", json={"estado": "avaliando"})
+    codificado = cliente_escrita.put(
+        "/api/triagem/sanepar~OE-345%2F26", json={"estado": "participar"}
+    )
+
+    assert (r.status_code, codificado.status_code) == (200, 200)
+    gravada = _lista_triagem(sessao, "sanepar~OE-345/26")
+    assert gravada is not None and gravada.estado == "participar"
+
+
+@pytest.mark.usefixtures("_alvo")
+def test_delete_volta_a_sem_triagem(cliente_escrita: TestClient, sessao: Session) -> None:
+    cliente_escrita.put(f"/api/triagem/{ID_PUB}", json={"estado": "avaliando"})
+
+    r = cliente_escrita.delete(f"/api/triagem/{ID_PUB}")
+
+    assert r.status_code == 204
+    assert r.content == b""
+    assert _lista_triagem(sessao, ID_PUB) is None
+    assert cliente_escrita.get(f"/api/editais/{ID_PUB}").json()["triagem"] is None
+
+
+@pytest.mark.parametrize("metodo", ["put", "delete"])
+@pytest.mark.parametrize("id_publico", ["pncp~nao/existe", "sem-fonte", "sabesp~1", "pncp~"])
+def test_triagem_de_edital_inexistente_404(
+    cliente_escrita: TestClient, metodo: str, id_publico: str
+) -> None:
+    if metodo == "put":
+        r = cliente_escrita.put(f"/api/triagem/{id_publico}", json={"estado": "avaliando"})
+    else:
+        r = cliente_escrita.delete(f"/api/triagem/{id_publico}")
+
+    assert r.status_code == 404
+    assert r.json() == {"detail": "edital não encontrado"}
+
+
+@pytest.mark.usefixtures("_alvo")
+@pytest.mark.parametrize(
+    "corpo",
+    [
+        {"estado": "talvez"},
+        {"estado": "nao_vamos", "motivo": "x" * 201},
+        {"estado": "participar", "motivo": "caro"},
+        {},
+    ],
+)
+def test_triagem_invalida_422(
+    cliente_escrita: TestClient, sessao: Session, corpo: dict[str, Any]
+) -> None:
+    assert cliente_escrita.put(f"/api/triagem/{ID_PUB}", json=corpo).status_code == 422
+    assert _lista_triagem(sessao, ID_PUB) is None
+
+
+@pytest.mark.usefixtures("_alvo")
+def test_escrita_sem_identidade_401_e_leitura_continua(
+    cliente: TestClient, sessao: Session
+) -> None:
+    r = cliente.put(f"/api/triagem/{ID_PUB}", json={"estado": "avaliando"})
+
+    assert r.status_code == 401
+    assert r.json() == {"detail": "identidade ausente"}
+    assert cliente.delete(f"/api/triagem/{ID_PUB}").status_code == 401
+    assert cliente.get("/api/painel").status_code == 200
+    assert _lista_triagem(sessao, ID_PUB) is None
+
+
+@pytest.mark.usefixtures("_alvo")
+def test_exigir_identidade_ignora_a_identidade_fixa(
+    sessao: Session, config_filtro: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("RADAR_EXIGIR_IDENTIDADE", "true")
+    fabrica = cast(Callable[[], Session], lambda: _SessaoEmprestada(sessao))
+    cliente = TestClient(
+        criar_app(fabrica, config_filtro, relogio=lambda: AGORA, identidade_fixa=IDENTIDADE_LOCAL)
+    )
+
+    assert cliente.put(f"/api/triagem/{ID_PUB}", json={"estado": "avaliando"}).status_code == 401
+    assert cliente.delete(f"/api/triagem/{ID_PUB}").status_code == 401
+    assert cliente.get("/api/editais").status_code == 200
+
+
+def _ids(cliente: TestClient, **params: Any) -> list[str]:
+    corpo = cliente.get("/api/editais", params=params).json()
+    return [e["id_publico"] for e in corpo["editais"]]
+
+
+def test_lista_esconde_nao_vamos_e_filtra_por_triagem(
+    cliente_escrita: TestClient, sessao: Session
+) -> None:
+    registrar(
+        sessao,
+        [
+            _registro("n/2026", "Conserto de vazamento", encerramento="2026-12-01T10:00:00"),
+            _registro("a/2026", "Conserto de vazamento", encerramento="2026-12-02T10:00:00"),
+            _registro("s/2026", "Conserto de vazamento", encerramento="2026-12-03T10:00:00"),
+        ],
+    )
+    cliente_escrita.put("/api/triagem/pncp~n/2026", json={"estado": "nao_vamos"})
+    cliente_escrita.put("/api/triagem/pncp~a/2026", json={"estado": "avaliando"})
+
+    assert _ids(cliente_escrita) == ["pncp~a/2026", "pncp~s/2026"]
+    assert _ids(cliente_escrita, nao_vamos="true") == [
+        "pncp~n/2026",
+        "pncp~a/2026",
+        "pncp~s/2026",
+    ]
+    assert _ids(cliente_escrita, triagem="sem") == ["pncp~s/2026"]
+    assert _ids(cliente_escrita, triagem=["nao_vamos", "avaliando"]) == [
+        "pncp~n/2026",
+        "pncp~a/2026",
+    ]
+    primeiro = cliente_escrita.get("/api/editais").json()["editais"][0]
+    assert primeiro["triagem"] == {
+        "estado": "avaliando",
+        "motivo": None,
+        "alterado_por": "ana",
+        "alterado_em": AGORA.isoformat(),
+    }
+    assert cliente_escrita.get("/api/editais", params={"triagem": "talvez"}).status_code == 422
+
+
+def _base_triada(cliente: TestClient, sessao: Session) -> None:
+    """1 participar em 3 dias, 1 avaliando em 15, 2 sem triagem em 10 (s1 novo), 1 não vamos."""
+    registrar(
+        sessao,
+        [
+            _registro("p/2026", "Conserto de vazamento", encerramento="2026-11-29T10:00:00"),
+            _registro("av/2026", "Conserto de vazamento", encerramento="2026-12-11T10:00:00"),
+            _registro("s1/2026", "Conserto de vazamento", encerramento="2026-12-06T10:00:00"),
+            _registro("s2/2026", "Conserto de vazamento", encerramento="2026-12-06T11:00:00"),
+            _registro("n/2026", "Conserto de vazamento", encerramento="2026-12-08T10:00:00"),
+        ],
+    )
+    antigo = datetime(2026, 11, 1, tzinfo=UTC)
+    for i in ("p/2026", "av/2026", "s2/2026", "n/2026"):
+        _fixar_primeiro_visto(sessao, i, antigo)
+    _fixar_primeiro_visto(sessao, "s1/2026", AGORA - timedelta(hours=2))
+    for numero, estado in (("p", "participar"), ("av", "avaliando"), ("n", "nao_vamos")):
+        r = cliente.put(f"/api/triagem/pncp~{numero}/2026", json={"estado": estado})
+        assert r.status_code == 200
+
+
+def test_painel_reta_final_e_contadores_batem_com_a_lista(
+    cliente_escrita: TestClient, sessao: Session
+) -> None:
+    _base_triada(cliente_escrita, sessao)
+
+    painel = cliente_escrita.get("/api/painel").json()
+
+    contadores = painel["contadores"]
+    assert contadores == {"reta_final": 1, "decidir": 2, "novos": 1, "abertos": 4}
+    secoes = {s["chave"]: [e["id_publico"] for e in s["editais"]] for s in painel["secoes"]}
+    assert secoes == {
+        "reta_final": ["pncp~p/2026"],
+        "decidir": ["pncp~s1/2026", "pncp~s2/2026"],
+        "acompanhando": ["pncp~av/2026"],
+        "mais_adiante": [],
+        "nao_vamos": ["pncp~n/2026"],
+    }
+    reta = _ids(cliente_escrita, encerra_em_dias=7, triagem=["participar", "avaliando"])
+    assert len(reta) == contadores["reta_final"]
+    assert len(_ids(cliente_escrita, encerra_em_dias=20, triagem="sem")) == contadores["decidir"]
+    assert len(_ids(cliente_escrita, novos="true", triagem="sem")) == contadores["novos"]
+    assert len(_ids(cliente_escrita)) == contadores["abertos"]
+
+
+def test_painel_nao_vamos_recentes_com_quem(cliente_escrita: TestClient, sessao: Session) -> None:
+    _base_triada(cliente_escrita, sessao)
+
+    secoes = {s["chave"]: s for s in cliente_escrita.get("/api/painel").json()["secoes"]}
+
+    triagem = secoes["nao_vamos"]["editais"][0]["triagem"]
+    assert secoes["nao_vamos"]["total"] == 1
+    assert (triagem["estado"], triagem["alterado_por"]) == ("nao_vamos", "ana")
