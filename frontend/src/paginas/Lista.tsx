@@ -72,10 +72,12 @@ export function Lista() {
     triagens.length === 0 ? null : `triagem: ${triagens.map(rotuloFiltroTriagem).join(', ')}`,
   ].filter(parte => parte !== null);
   const texto = consulta.toString();
-  const {carga, tentarDeNovo} = useCarga(
+  // Trocar a prioridade recarrega sem tirar os cartões da tela (`suave`); filtro novo, não.
+  const {carga, atualizando, tentarDeNovo} = useCarga(
     () => fonte.listar(filtros),
-    `${texto}|${prioridade.ordem}`,
+    texto,
     prioridade.estado !== 'carregando',
+    prioridade.ordem.join(','),
   );
   const agora = new Date();
   const visiveis =
@@ -155,7 +157,7 @@ export function Lista() {
                   description="Troque a linha de serviço ou as UFs para ver mais editais."
                 />
               ) : (
-                <Grid columns={COLUNAS} gap={4}>
+                <Grid columns={COLUNAS} gap={4} aria-busy={atualizando}>
                   {visiveis.map(e => (
                     <CartaoEdital
                       key={e.id_publico}

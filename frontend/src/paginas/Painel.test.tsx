@@ -424,6 +424,36 @@ describe('Painel', () => {
       expect(salvar).toHaveBeenCalledWith(['valor', 'local', 'prazo', 'aderencia']);
     });
 
+    it('painel_trocar_prioridade_mantem_o_conteudo_na_tela_ate_a_ordem_nova_chegar', async () => {
+      const pendentes: (() => void)[] = [];
+      const chamada = vi.fn<Fonte['painel']>(async ordem => {
+        if (ordem?.[0] === 'valor') await new Promise<void>(ok => pendentes.push(ok));
+        return painel();
+      });
+      const fonte = fonteFalsa({
+        painel: chamada,
+        preferencias: async () => prefs,
+        salvarPrioridade: async prioridade => ({...prefs, prioridade}),
+      });
+      renderizar(<Painel />, {fonte});
+      const contador = await screen.findByRole('link', {name: '3 para decidir'});
+      const [cartao] = screen.getAllByRole('link', {name: /^Abrir edital/});
+      const ocupado = () => cartao!.closest('[aria-busy]')?.getAttribute('aria-busy');
+      expect(ocupado()).toBe('false');
+      const botao = screen.getByRole('button', {name: 'Pôr Valor em primeiro'});
+      fireEvent.click(botao);
+      await vi.waitFor(() => expect(chamada).toHaveBeenLastCalledWith(['valor', 'local', 'prazo']));
+      // O mesmo nó segue na tela (não desmontou) e nada de esqueleto: só marcado como ocupado.
+      expect(contador.isConnected && cartao!.isConnected).toBe(true);
+      expect(screen.queryByRole('status', {name: 'Carregando o painel'})).toBeNull();
+      expect(ocupado()).toBe('true');
+      // O controle que o usuário acabou de tocar fica fora da área ocupada.
+      expect(botao.closest('[aria-busy="true"]')).toBeNull();
+      await act(async () => pendentes.forEach(liberar => liberar()));
+      await vi.waitFor(() => expect(ocupado()).toBe('false'));
+      expect(contador.isConnected).toBe(true);
+    });
+
     it('painel_erro_ao_salvar_volta_a_ordem_e_avisa', async () => {
       const chamada = vi.fn<Fonte['painel']>(async () => painel());
       renderizar(<Painel />, {

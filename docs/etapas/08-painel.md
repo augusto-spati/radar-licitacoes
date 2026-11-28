@@ -95,6 +95,10 @@ Desenho: `docs/superpowers/specs/2026-11-28-painel-design.md`; plano: `docs/supe
     - O vão até "Não vamos" é `gap={3}` (12 px), maior que os 4 px entre as opções do grupo.
     - Medido: 109 x 44 px cada uma a 390 px e 98 x 44 px a 360 px.
     - Num cartão da grade do desktop mais estreito que a soma dos rótulos (mínimo de 280 px), "Não vamos" desce de linha em vez de rolar.
+- **Ajustes pendentes das revisões da 08c**:
+  - **Trocar a prioridade não esvazia a tela**: o `useCarga` ganhou a entrada `suave` (a ordem). Quando só ela muda, os dados atuais ficam na tela e a página marca `aria-busy` até a resposta nova chegar, no Painel (as seções, fora o controle de prioridade) e na Lista (a grade). Antes, cada toque voltava ao esqueleto: a página pulava, perdia a rolagem e desmontava os cartões. Filtro novo na Lista continua mostrando o esqueleto.
+  - **Dois toques rápidos terminam na ordem do último**: os PUTs da prioridade saem um de cada vez. Com um PUT no ar, o toque seguinte espera ele terminar e manda a ordem mais nova; um toque superado nem sai (`obsoleto`). Antes, dois PUTs juntos podiam chegar fora de ordem no servidor e deixar gravada a ordem mais velha. A tela continua otimista; se o último PUT falha, ela volta à última ordem que o servidor confirmou (429 vira `limite`). O PUT tem prazo de 15 s (`PRAZO_PRIORIDADE_MS`, AbortController no `fonteApi`): pendurado, ele vira erro, a tela volta e avisa, e a fila anda.
+  - **Opção marcada da triagem visível no modo escuro**: Avaliando ou Participar marcados ficam cheios em `--color-accent`, com texto em `--color-on-accent`, como o botão primário da prioridade. O `--color-accent-muted` de antes era, no escuro, um cinza quase igual ao da opção desmarcada. "Não vamos" segue no tom de erro e, marcado, cheio em `--color-error`. Conferido a 390 px no claro e no escuro, com 109 x 44 px por botão e sem rolagem lateral.
 
 ## Deploy da 08c
 

@@ -45,12 +45,18 @@ const estilos = stylex.create({
   opcao: {flexGrow: 1, flexBasis: 0, minWidth: 'fit-content'},
   // Padding lateral de 8 px (o lg usa 12 px): é o que deixa as três caberem em 360 px.
   compacto: {paddingInline: spacingVars['--spacing-2']},
-  // O fundo marcado repete a regra do ToggleButton para cores forçadas (Highlight e
-  // HighlightText): o xstyle troca a propriedade inteira, inclusive a condição.
+  // Marcada, a opção fica cheia na cor de destaque, com o texto na cor feita para ela (como o
+  // botão primário da prioridade). O --color-accent-muted de antes, no modo escuro, era um
+  // cinza quase igual ao da opção desmarcada. Cores forçadas repetem a regra do ToggleButton
+  // (Highlight e HighlightText): o xstyle troca a propriedade inteira, inclusive a condição.
   opcaoMarcada: {
     backgroundColor: {
-      default: colorVars['--color-accent-muted'],
+      default: colorVars['--color-accent'],
       '@media (forced-colors: active)': 'Highlight',
+    },
+    color: {
+      default: colorVars['--color-on-accent'],
+      '@media (forced-colors: active)': 'HighlightText',
     },
     borderColor: colorVars['--color-accent'],
   },

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {ErroFonte, fonteApi} from './fonteApi';
+import {ErroFonte, PRAZO_PRIORIDADE_MS, fonteApi} from './fonteApi';
 import casosPrioridade from './casos-prioridade.json';
 import {
   PERFIL_EXEMPLO,
@@ -443,8 +443,31 @@ describe('fonteApi: prioridade', () => {
       method: 'PUT',
       headers: {Authorization: 'Bearer tok', 'Content-Type': 'application/json'},
       body: '{"prioridade":["valor","prazo","aderencia","local"]}',
+      signal: expect.any(AbortSignal),
     });
     sessao.token = null;
+  });
+  it('PUT da prioridade pendurado é abortado no prazo e vira ErroFonte', async () => {
+    vi.useFakeTimers();
+    try {
+      // O fetch só termina quando o sinal aborta, como um fetch de verdade.
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(
+          (_: string, init: RequestInit) =>
+            new Promise((_ok, falhar) =>
+              init.signal?.addEventListener('abort', () => falhar(init.signal?.reason)),
+            ),
+        ),
+      );
+      const erro = fonteApi.salvarPrioridade(ORDEM).catch((e: unknown) => e);
+      await vi.advanceTimersByTimeAsync(PRAZO_PRIORIDADE_MS - 1);
+      expect(vi.mocked(fetch).mock.calls[0]?.[1]?.signal?.aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await erro).toBeInstanceOf(ErroFonte);
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it('429 ao salvar vira ErroFonte com status 429', async () => {
     simular(resposta({detail: 'limite'}, 429));

@@ -88,10 +88,13 @@ function Conteudo({
   dados,
   triagem,
   prioridade,
+  atualizando,
 }: {
   dados: DadosPainel;
   triagem: UsoTriagem;
   prioridade: UsoPrioridade;
+  /** Recarregando com a ordem nova: as seções atuais ficam na tela, marcadas como ocupadas. */
+  atualizando: boolean;
 }) {
   const agora = new Date();
   const comAderencia = !dados.perfil_exemplo;
@@ -118,16 +121,19 @@ function Conteudo({
         </Text>
       )}
       <PrioridadeCriterios ordem={prioridade.ordem} aoPorEmPrimeiro={prioridade.porEmPrimeiro} />
-      {definicoes(decidir).map(d => (
-        <SecaoPainel
-          key={d.chave}
-          {...d}
-          secao={secao(d.chave)}
-          agora={agora}
-          comAderencia={comAderencia}
-          triagem={triagem}
-        />
-      ))}
+      {/* Só as seções esperam a ordem nova: o controle de prioridade fica fora da área ocupada. */}
+      <VStack gap={6} aria-busy={atualizando}>
+        {definicoes(decidir).map(d => (
+          <SecaoPainel
+            key={d.chave}
+            {...d}
+            secao={secao(d.chave)}
+            agora={agora}
+            comAderencia={comAderencia}
+            triagem={triagem}
+          />
+        ))}
+      </VStack>
     </VStack>
   );
 }
@@ -149,10 +155,12 @@ function PainelCarregado() {
   // Sem preferência carregada, o servidor usa a ordem padrão. Espera a preferência para não
   // carregar duas vezes.
   const ordem = prioridade.ordem.length > 0 ? prioridade.ordem : undefined;
-  const {carga, tentarDeNovo} = useCarga(
+  // Trocar a prioridade recarrega sem tirar o painel da tela (`suave`): nada pisca nem rola.
+  const {carga, atualizando, tentarDeNovo} = useCarga(
     () => fonte.painel(ordem),
-    `painel|${ordem?.join(',') ?? ''}`,
+    'painel',
     prioridade.estado !== 'carregando',
+    ordem?.join(',') ?? '',
   );
   // Um só para a página: o "Desfazer" de um cartão que já sumiu ainda passa por aqui.
   const triagem = useTriagem();
@@ -176,7 +184,12 @@ function PainelCarregado() {
             />
           )}
           {carga.estado === 'pronto' && (
-            <Conteudo dados={carga.dados} triagem={triagem} prioridade={prioridade} />
+            <Conteudo
+              dados={carga.dados}
+              triagem={triagem}
+              prioridade={prioridade}
+              atualizando={atualizando}
+            />
           )}
         </LayoutContent>
       }
