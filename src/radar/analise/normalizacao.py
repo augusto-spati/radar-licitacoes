@@ -210,8 +210,13 @@ def _juntar_categorias(
     if not candidatos:
         return None
     ordem = _PRECEDENCIA[campo]
-    vencedor = min(candidatos, key=lambda c: ordem.index(c.valor))
     distintos = {c.valor for c in candidatos}
+    if campo == "me_epp" and {"exclusiva", "cota"} <= distintos:
+        # Itens exclusivos num trecho e cota reservada em outro: edital misto, que é `cota`
+        # (critério 8 de evals/revisao). Não pode virar `exclusiva`: afastaria quem não é ME/EPP
+        # dos itens abertos.
+        ordem = ("cota", "exclusiva", "ampla")
+    vencedor = min(candidatos, key=lambda c: ordem.index(c.valor))
     return vencedor.model_copy(update={"conflito": len(distintos) > 1})
 
 

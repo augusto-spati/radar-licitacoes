@@ -180,3 +180,10 @@ def test_fechamento_da_tag_no_texto_nao_escapa_do_delimitador() -> None:
 def test_prompt_trata_o_edital_como_dado() -> None:
     assert "<edital>" in SISTEMA
     assert "ignore" in SISTEMA.lower()
+
+
+def test_prompt_segue_os_criterios_do_gabarito() -> None:
+    # Critérios 1 e 8 de evals/revisao/README.md: o prompt diz o mesmo que o gabarito.
+    assert "Nunca a vigência" in SISTEMA
+    assert "cada pedido" in SISTEMA
+    assert "vale para a licitação inteira" in SISTEMA

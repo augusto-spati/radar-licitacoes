@@ -131,7 +131,10 @@ def test_precedencia_visita() -> None:
     ("campo", "valores", "esperado"),
     [
         ("consorcio", ["permitido", "vedado"], "vedado"),
-        ("me_epp", ["ampla", "exclusiva", "cota"], "exclusiva"),
+        # Exclusivos + cota = edital misto: `cota` (critério 8 de evals/revisao).
+        ("me_epp", ["ampla", "exclusiva", "cota"], "cota"),
+        ("me_epp", ["exclusiva", "cota"], "cota"),
+        ("me_epp", ["ampla", "exclusiva"], "exclusiva"),
         ("me_epp", ["ampla", "cota"], "cota"),
         ("visita_tecnica", ["Não exigida", "facultativa"], "facultativa"),
     ],
