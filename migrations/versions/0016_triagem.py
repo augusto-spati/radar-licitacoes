@@ -21,7 +21,7 @@ down_revision: str | None = "0015"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
-# O que a API lê hoje. Ficam de fora de propósito: outbox, pagina_bruta, trava_fonte,
+# O que a API lê hoje. Ficam de fora de propósito: outbox, trava_fonte,
 # historico_carga, resposta_llm, gasto_planilha, alembic_version.
 LEITURA_API = (
     "edital",
@@ -30,6 +30,8 @@ LEITURA_API = (
     "perfil_resumo",
     "coleta_janela",
     "coleta_retrato",
+    # O frescor do PNCP (avisos de coleta do /api/painel) checa página pendente da janela.
+    "pagina_bruta",
     "resultado_item",
     "resultado_busca",
     "resultado_externo",

@@ -4,10 +4,10 @@ import re
 from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
-from typing import Literal
+from typing import Annotated, Literal, Self
 from zoneinfo import ZoneInfo
 
-from pydantic import BaseModel
+from pydantic import BaseModel, StringConstraints, model_validator
 
 from radar.analise import (
     AnaliseLida,
@@ -16,6 +16,7 @@ from radar.analise import (
     Veredito,
     pagina_no_documento,
 )
+from radar.api.identidade import nome_de_exibicao
 from radar.coleta import FalhaColeta
 from radar.editais import (
     EditalDetalhe,
@@ -25,11 +26,57 @@ from radar.editais import (
     OrigemHistorico,
     Painel,
     Situacao,
+    TriagemResumo,
     id_publico,
 )
 from radar.precos import Abrangencia, Origem, Referencia
 
 FUSO = ZoneInfo("America/Sao_Paulo")
+
+
+class EstadoTriagem(StrEnum):
+    avaliando = "avaliando"
+    participar = "participar"
+    nao_vamos = "nao_vamos"
+
+
+class FiltroTriagem(StrEnum):
+    avaliando = "avaliando"
+    participar = "participar"
+    nao_vamos = "nao_vamos"
+    sem = "sem"
+
+
+class TriagemOut(BaseModel):
+    estado: EstadoTriagem
+    motivo: str | None
+    # Só a parte antes do `@`: a API nunca devolve o e-mail de quem triou.
+    alterado_por: str
+    alterado_em: str
+
+
+class TriagemIn(BaseModel):
+    estado: EstadoTriagem
+    motivo: Annotated[str | None, StringConstraints(strip_whitespace=True, max_length=200)] = None
+
+    @model_validator(mode="after")
+    def _motivo_so_em_nao_vamos(self) -> Self:
+        if not self.motivo:
+            self.motivo = None
+        elif self.estado != EstadoTriagem.nao_vamos:
+            raise ValueError("motivo só vale para nao_vamos")
+        return self
+
+
+def triagem_out(triagem: TriagemResumo) -> TriagemOut:
+    alterado_em = iso_com_fuso(triagem.alterado_em)
+    assert alterado_em is not None
+    return TriagemOut(
+        estado=EstadoTriagem(triagem.estado),
+        motivo=triagem.motivo,
+        alterado_por=nome_de_exibicao(triagem.alterado_por),
+        alterado_em=alterado_em,
+    )
 
 
 class EditalResumoOut(BaseModel):
@@ -48,6 +95,7 @@ class EditalResumoOut(BaseModel):
     veredito: Veredito | None
     motivo_verificar: str | None
     primeiro_visto_em: str | None
+    triagem: TriagemOut | None
 
 
 class EditalDetalheOut(EditalResumoOut):
@@ -136,6 +184,7 @@ def resumo_out(edital: EditalResumo) -> EditalResumoOut:
         veredito=edital.veredito,  # type: ignore[arg-type]
         motivo_verificar=edital.motivo_verificar,
         primeiro_visto_em=iso_com_fuso(edital.primeiro_visto_em),
+        triagem=None if edital.triagem is None else triagem_out(edital.triagem),
     )
 
 
@@ -392,6 +441,7 @@ class SecaoPainelOut(BaseModel):
 
 
 class ContadoresOut(BaseModel):
+    reta_final: int
     decidir: int
     novos: int
     abertos: int
@@ -421,7 +471,10 @@ def painel_out(
         atualizado_em=iso_com_fuso(atualizado_em),
         perfil_exemplo=perfil_exemplo,
         contadores=ContadoresOut(
-            decidir=painel.decidir, novos=painel.novos, abertos=painel.abertos
+            reta_final=painel.reta_final,
+            decidir=painel.decidir,
+            novos=painel.novos,
+            abertos=painel.abertos,
         ),
         secoes=[
             SecaoPainelOut(chave=s.chave, total=s.total, editais=[resumo_out(e) for e in s.editais])

@@ -85,9 +85,14 @@
           "novos": {
             "title": "Novos",
             "type": "integer"
+          },
+          "reta_final": {
+            "title": "Reta Final",
+            "type": "integer"
           }
         },
         "required": [
+          "reta_final",
           "decidir",
           "novos",
           "abertos"
@@ -387,6 +392,16 @@
             "title": "Situacao Normalizada",
             "type": "string"
           },
+          "triagem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TriagemOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "uf": {
             "anyOf": [
               {
@@ -442,6 +457,7 @@
           "veredito",
           "motivo_verificar",
           "primeiro_visto_em",
+          "triagem",
           "orgao_cnpj",
           "situacao_nome",
           "situacao_normalizada",
@@ -545,6 +561,16 @@
             ],
             "title": "Primeiro Visto Em"
           },
+          "triagem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TriagemOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "uf": {
             "anyOf": [
               {
@@ -599,10 +625,20 @@
           "linhas",
           "veredito",
           "motivo_verificar",
-          "primeiro_visto_em"
+          "primeiro_visto_em",
+          "triagem"
         ],
         "title": "EditalResumoOut",
         "type": "object"
+      },
+      "EstadoTriagem": {
+        "enum": [
+          "avaliando",
+          "participar",
+          "nao_vamos"
+        ],
+        "title": "EstadoTriagem",
+        "type": "string"
       },
       "FalhaColetaOut": {
         "properties": {
@@ -636,6 +672,16 @@
         ],
         "title": "FalhaColetaOut",
         "type": "object"
+      },
+      "FiltroTriagem": {
+        "enum": [
+          "avaliando",
+          "participar",
+          "nao_vamos",
+          "sem"
+        ],
+        "title": "FiltroTriagem",
+        "type": "string"
       },
       "FiltroVeredito": {
         "enum": [
@@ -1262,6 +1308,64 @@
         "title": "StatusOut",
         "type": "object"
       },
+      "TriagemIn": {
+        "properties": {
+          "estado": {
+            "$ref": "#/components/schemas/EstadoTriagem"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          }
+        },
+        "required": [
+          "estado"
+        ],
+        "title": "TriagemIn",
+        "type": "object"
+      },
+      "TriagemOut": {
+        "properties": {
+          "alterado_em": {
+            "title": "Alterado Em",
+            "type": "string"
+          },
+          "alterado_por": {
+            "title": "Alterado Por",
+            "type": "string"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoTriagem"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          }
+        },
+        "required": [
+          "estado",
+          "motivo",
+          "alterado_por",
+          "alterado_em"
+        ],
+        "title": "TriagemOut",
+        "type": "object"
+      },
       "UF": {
         "enum": [
           "SP",
@@ -1404,6 +1508,7 @@
     },
     "/api/editais": {
       "get": {
+        "description": "Sem `triagem`, esconde \"Não vamos\" (`nao_vamos=true` traz de volta).",
         "operationId": "listar_api_editais_get",
         "parameters": [
           {
@@ -1508,6 +1613,35 @@
                 }
               ],
               "title": "Veredito"
+            }
+          },
+          {
+            "in": "query",
+            "name": "triagem",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/FiltroTriagem"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Triagem"
+            }
+          },
+          {
+            "in": "query",
+            "name": "nao_vamos",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Nao Vamos",
+              "type": "boolean"
             }
           }
         ],
@@ -1618,7 +1752,7 @@
     },
     "/api/painel": {
       "get": {
-        "description": "Home: Decidir e Mais adiante; contadores da base inteira, nunca de lista cortada.",
+        "description": "Home em cinco seções; contadores da base inteira, nunca de lista cortada.\n\nA base traz os \"Não vamos\" (a Lista os esconde por padrão): a seção deles precisa.",
         "operationId": "painel_api_painel_get",
         "responses": {
           "200": {
@@ -1691,6 +1825,87 @@
           }
         },
         "summary": "Status"
+      }
+    },
+    "/api/triagem/{id_publico}": {
+      "delete": {
+        "description": "Volta o edital a \"sem triagem\" (idempotente para edital existente).",
+        "operationId": "desmarcar_triagem_api_triagem__id_publico__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_publico",
+            "required": true,
+            "schema": {
+              "title": "Id Publico",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Desmarcar Triagem"
+      },
+      "put": {
+        "description": "Grava (ou troca) a triagem; o último a gravar vence. Quem vem só do token.",
+        "operationId": "marcar_triagem_api_triagem__id_publico__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_publico",
+            "required": true,
+            "schema": {
+              "title": "Id Publico",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriagemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TriagemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Marcar Triagem"
       }
     }
   }

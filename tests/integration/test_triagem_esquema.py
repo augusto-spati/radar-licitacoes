@@ -15,6 +15,7 @@ LEITURA_API = (
     "perfil_resumo",
     "coleta_janela",
     "coleta_retrato",
+    "pagina_bruta",
     "resultado_item",
     "resultado_busca",
     "resultado_externo",
@@ -59,7 +60,8 @@ def test_radar_api_le_o_que_a_api_le(sessao: Session) -> None:
         "INSERT INTO edital (fonte) VALUES ('x')",
         "UPDATE perfil_resumo SET exemplo = true",
         "SELECT 1 FROM outbox",
-        "SELECT 1 FROM pagina_bruta",
+        "SELECT 1 FROM trava_fonte",
+        "UPDATE pagina_bruta SET processada_em = now()",
         "DELETE FROM analise_edital",
     ],
 )

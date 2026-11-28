@@ -12,8 +12,13 @@ from radar.comum import segredos
 from radar.comum.config import RAIZ_REPOSITORIO
 
 
-def _evento(raw_path: str, metodo: str = "GET") -> dict[str, Any]:
-    return {
+def _evento(
+    raw_path: str,
+    metodo: str = "GET",
+    corpo: dict[str, Any] | None = None,
+    claims: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    evento: dict[str, Any] = {
         "version": "2.0",
         "routeKey": "$default",
         "rawPath": raw_path,
@@ -37,6 +42,12 @@ def _evento(raw_path: str, metodo: str = "GET") -> dict[str, Any]:
         },
         "isBase64Encoded": False,
     }
+    if corpo is not None:
+        evento["body"] = json.dumps(corpo)
+        evento["headers"]["content-type"] = "application/json"
+    if claims is not None:
+        evento["requestContext"]["authorizer"] = {"jwt": {"claims": claims, "scopes": None}}
+    return evento
 
 
 @pytest.fixture
@@ -154,3 +165,69 @@ def test_le_o_parametro_da_env_quando_definido(
     monkeypatch.setattr(segredos, "_cliente_ssm", lambda: falso)
     segredos.garantir_url_do_banco()
     assert falso.pedidos == [{"Name": "/radar/prod/database_url_api", "WithDecryption": True}]
+
+
+def _gravar_falso(registro: list[tuple[str, str, str]]) -> Any:
+    from radar.editais import TriagemResumo
+
+    def falso(
+        sessao: object,
+        fonte: str,
+        id_na_fonte: str,
+        estado: str,
+        motivo: str | None,
+        alterado_por: str,
+        agora: datetime,
+    ) -> TriagemResumo:
+        registro.append((fonte, id_na_fonte, alterado_por))
+        return TriagemResumo(estado, motivo, alterado_por, agora)
+
+    return falso
+
+
+CLAIMS = {"sub": "s", "email": "ana@exemplo.com"}
+
+
+def test_handler_put_triagem_le_as_claims(
+    modulo: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("RADAR_EXIGIR_IDENTIDADE", "true")
+    m = importlib.reload(modulo)
+    registro: list[tuple[str, str, str]] = []
+    monkeypatch.setattr("radar.api.app.gravar_triagem", _gravar_falso(registro))
+
+    evento = _evento("/api/triagem/pncp~a/2026", "PUT", {"estado": "participar"}, CLAIMS)
+    resposta = m.handler(evento, None)
+
+    assert resposta["statusCode"] == 200
+    assert [r[2] for r in registro] == ["ana@exemplo.com"]
+    assert json.loads(resposta["body"])["alterado_por"] == "ana"
+
+
+def test_handler_put_sem_claims_401(modulo: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("RADAR_EXIGIR_IDENTIDADE", "true")
+    m = importlib.reload(modulo)
+    registro: list[tuple[str, str, str]] = []
+    monkeypatch.setattr("radar.api.app.gravar_triagem", _gravar_falso(registro))
+
+    resposta = m.handler(_evento("/api/triagem/pncp~a/2026", "PUT", {"estado": "participar"}), None)
+
+    assert resposta["statusCode"] == 401
+    assert registro == []
+
+
+@pytest.mark.parametrize(
+    "raw_path", ["/api/triagem/sanepar~OE-345%2F26", "/api/triagem/sanepar~OE-345/26"]
+)
+def test_handler_put_triagem_id_com_barra(
+    modulo: ModuleType, monkeypatch: pytest.MonkeyPatch, raw_path: str
+) -> None:
+    monkeypatch.setenv("RADAR_EXIGIR_IDENTIDADE", "true")
+    m = importlib.reload(modulo)
+    registro: list[tuple[str, str, str]] = []
+    monkeypatch.setattr("radar.api.app.gravar_triagem", _gravar_falso(registro))
+
+    resposta = m.handler(_evento(raw_path, "PUT", {"estado": "avaliando"}, CLAIMS), None)
+
+    assert resposta["statusCode"] == 200
+    assert [r[:2] for r in registro] == [("sanepar", "OE-345/26")]

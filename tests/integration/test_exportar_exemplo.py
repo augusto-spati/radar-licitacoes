@@ -38,7 +38,13 @@ def test_exemplo_valida_contra_modelos() -> None:
     for item in dados["editais"]:
         # O exemplo.json não é regerado; o front completa estes campos ao carregar.
         EditalDetalheOut.model_validate(
-            {"veredito": None, "motivo_verificar": None, "primeiro_visto_em": None, **item}
+            {
+                "veredito": None,
+                "motivo_verificar": None,
+                "primeiro_visto_em": None,
+                "triagem": None,
+                **item,
+            }
         )
 
 
