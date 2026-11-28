@@ -93,7 +93,7 @@ function Conteudo({
   dados: DadosPainel;
   triagem: UsoTriagem;
   prioridade: UsoPrioridade;
-  /** Recarregando com a ordem nova: o conteúdo atual fica na tela, marcado como ocupado. */
+  /** Recarregando com a ordem nova: as seções atuais ficam na tela, marcadas como ocupadas. */
   atualizando: boolean;
 }) {
   const agora = new Date();
@@ -103,7 +103,7 @@ function Conteudo({
     dados.secoes.find(s => s.chave === chave) ?? {chave, total: 0, editais: []};
   const {contadores} = dados;
   return (
-    <VStack gap={6} aria-busy={atualizando}>
+    <VStack gap={6}>
       <AvisoColeta falhas={dados.coleta} />
       <Grid columns={COLUNAS_CONTADORES} gap={4}>
         <ContadorPainel
@@ -121,16 +121,19 @@ function Conteudo({
         </Text>
       )}
       <PrioridadeCriterios ordem={prioridade.ordem} aoPorEmPrimeiro={prioridade.porEmPrimeiro} />
-      {definicoes(decidir).map(d => (
-        <SecaoPainel
-          key={d.chave}
-          {...d}
-          secao={secao(d.chave)}
-          agora={agora}
-          comAderencia={comAderencia}
-          triagem={triagem}
-        />
-      ))}
+      {/* Só as seções esperam a ordem nova: o controle de prioridade fica fora da área ocupada. */}
+      <VStack gap={6} aria-busy={atualizando}>
+        {definicoes(decidir).map(d => (
+          <SecaoPainel
+            key={d.chave}
+            {...d}
+            secao={secao(d.chave)}
+            agora={agora}
+            comAderencia={comAderencia}
+            triagem={triagem}
+          />
+        ))}
+      </VStack>
     </VStack>
   );
 }

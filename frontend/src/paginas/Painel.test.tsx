@@ -437,14 +437,18 @@ describe('Painel', () => {
       });
       renderizar(<Painel />, {fonte});
       const contador = await screen.findByRole('link', {name: '3 para decidir'});
-      const ocupado = () => contador.closest('[aria-busy]')?.getAttribute('aria-busy');
+      const [cartao] = screen.getAllByRole('link', {name: /^Abrir edital/});
+      const ocupado = () => cartao!.closest('[aria-busy]')?.getAttribute('aria-busy');
       expect(ocupado()).toBe('false');
-      fireEvent.click(screen.getByRole('button', {name: 'Pôr Valor em primeiro'}));
+      const botao = screen.getByRole('button', {name: 'Pôr Valor em primeiro'});
+      fireEvent.click(botao);
       await vi.waitFor(() => expect(chamada).toHaveBeenLastCalledWith(['valor', 'local', 'prazo']));
       // O mesmo nó segue na tela (não desmontou) e nada de esqueleto: só marcado como ocupado.
-      expect(contador.isConnected).toBe(true);
+      expect(contador.isConnected && cartao!.isConnected).toBe(true);
       expect(screen.queryByRole('status', {name: 'Carregando o painel'})).toBeNull();
       expect(ocupado()).toBe('true');
+      // O controle que o usuário acabou de tocar fica fora da área ocupada.
+      expect(botao.closest('[aria-busy="true"]')).toBeNull();
       await act(async () => pendentes.forEach(liberar => liberar()));
       await vi.waitFor(() => expect(ocupado()).toBe('false'));
       expect(contador.isConnected).toBe(true);

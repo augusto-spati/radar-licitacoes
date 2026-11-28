@@ -164,6 +164,36 @@ describe('usePrioridade', () => {
     expect(result.current.ordem).toEqual(['valor', 'prazo', 'aderencia', 'local']);
   });
 
+  it('PUT abortado no prazo vira "erro", volta à ordem guardada e a fila segue', async () => {
+    const pendurado = pendente<Preferencias>();
+    const salvar = vi
+      .fn()
+      .mockReturnValueOnce(pendurado.promessa)
+      .mockImplementationOnce(async (p: Criterio[]) => guardada(p));
+    const {result} = await montar({
+      preferencias: async () => guardada(inicial),
+      salvarPrioridade: salvar,
+    });
+    let primeiro!: Promise<string>;
+    act(() => {
+      primeiro = result.current.porEmPrimeiro('valor');
+    });
+    // O que o fonteApi faz quando o prazo do PUT estoura.
+    const r = await responder(
+      () => pendurado.rejeitar(new ErroFonte('Sem conexão com a API: TimeoutError')),
+      primeiro,
+    );
+    expect(await r).toBe('erro');
+    expect(result.current.ordem).toEqual(inicial);
+    let segundo = '';
+    await act(async () => {
+      segundo = await result.current.porEmPrimeiro('prazo');
+    });
+    expect(segundo).toBe('ok');
+    expect(salvar).toHaveBeenCalledTimes(2);
+    expect(result.current.ordem).toEqual(['prazo', 'local', 'aderencia', 'valor']);
+  });
+
   it('o primeiro devolve "nada" sem chamar salvarPrioridade', async () => {
     const salvar = vi.fn();
     const {result} = await montar({

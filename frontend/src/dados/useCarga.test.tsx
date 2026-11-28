@@ -36,4 +36,29 @@ describe('useCarga', () => {
     rerender({chave: 'outra', suave: '2'});
     expect(result.current.carga).toEqual({estado: 'carregando'});
   });
+
+  it('resposta suave atrasada não aparece depois de trocar a chave nem de outra ordem', async () => {
+    const respostas: ((v: string) => void)[] = [];
+    const carregar = vi.fn(() => new Promise<string>(ok => respostas.push(ok)));
+    const {result, rerender} = renderHook(
+      ({chave, suave, ativo}) => useCarga(carregar, chave, ativo, suave),
+      {initialProps: {chave: 'k', suave: '', ativo: false}},
+    );
+    // Ativa junto com a ordem: sem dados ainda, é carregando e não atualizando.
+    rerender({chave: 'k', suave: 'A', ativo: true});
+    expect(result.current).toMatchObject({carga: {estado: 'carregando'}, atualizando: false});
+    await act(async () => respostas[0]!('a'));
+    rerender({chave: 'k', suave: 'B', ativo: true});
+    rerender({chave: 'k', suave: 'C', ativo: true});
+    await act(async () => respostas[2]!('c'));
+    await act(async () => respostas[1]!('b'));
+    expect(result.current).toMatchObject({carga: {estado: 'pronto', dados: 'c'}, atualizando: false});
+    rerender({chave: 'k', suave: 'D', ativo: true});
+    rerender({chave: 'outra', suave: 'D', ativo: true});
+    expect(result.current.carga).toEqual({estado: 'carregando'});
+    await act(async () => respostas[3]!('d'));
+    expect(result.current.carga).toEqual({estado: 'carregando'});
+    await act(async () => respostas[4]!('outra'));
+    expect(result.current.carga).toEqual({estado: 'pronto', dados: 'outra'});
+  });
 });

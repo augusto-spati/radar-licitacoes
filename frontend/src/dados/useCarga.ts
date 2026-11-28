@@ -31,23 +31,31 @@ export function useCarga<T>(
   const [tentativa, setTentativa] = useState(0);
   // As chaves da última carga: só `suave` mudando, com a mesma `chave`, mantém os dados.
   const anterior = useRef<{chave: string; suave: string} | null>(null);
+  // Há dados na tela (a última carga deu certo): sem eles não há o que manter.
+  const comDados = useRef(false);
 
   useEffect(() => {
     let vale = true;
-    const manter = anterior.current?.chave === chave && anterior.current.suave !== suave;
+    const manter =
+      comDados.current && anterior.current?.chave === chave && anterior.current.suave !== suave;
     anterior.current = {chave, suave};
     // Sem dados na tela (carregando ou erro), mostra o carregando como sempre.
-    setCarga(c => (manter && c.estado === 'pronto' ? c : {estado: 'carregando'}));
+    if (!manter) {
+      comDados.current = false;
+      setCarga({estado: 'carregando'});
+    }
     setAtualizando(manter);
     if (ativo) {
       carregar().then(
         dados => {
           if (!vale) return;
+          comDados.current = true;
           setCarga({estado: 'pronto', dados});
           setAtualizando(false);
         },
         () => {
           if (!vale) return;
+          comDados.current = false;
           setCarga({estado: 'erro'});
           setAtualizando(false);
         },

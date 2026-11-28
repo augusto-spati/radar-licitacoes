@@ -81,18 +81,32 @@ async function escrever(caminho: string, init: RequestInit): Promise<Response> {
   return resposta;
 }
 
+/**
+ * Prazo do PUT da prioridade. Os PUTs dela saem um de cada vez (usePrioridade): um pendurado
+ * travaria todos os toques seguintes. Passado o prazo, o fetch é abortado e vira erro; a tela
+ * volta à última ordem confirmada, avisa, e a fila anda.
+ */
+export const PRAZO_PRIORIDADE_MS = 15_000;
+
 export const fonteApi: Fonte = {
   listar: f => lerJson(`/api/editais${consulta(f)}`),
   status: () => lerJson('/api/status'),
   painel: ordem => lerJson(`/api/painel${consulta({ordem})}`),
   preferencias: () => lerJson('/api/preferencias'),
   salvarPrioridade: async prioridade => {
-    const resposta = await escrever('/api/preferencias', {
-      method: 'PUT',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({prioridade}),
-    });
-    return (await resposta.json()) as Preferencias;
+    const controle = new AbortController();
+    const prazo = setTimeout(() => controle.abort(), PRAZO_PRIORIDADE_MS);
+    try {
+      const resposta = await escrever('/api/preferencias', {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({prioridade}),
+        signal: controle.signal,
+      });
+      return (await resposta.json()) as Preferencias;
+    } finally {
+      clearTimeout(prazo);
+    }
   },
   obter: id => lerOuNulo<EditalDetalhe>(`/api/editais/${caminhoDoId(id)}`),
   // 404: edital ainda não analisado; 503: a API está sem modelo de IA configurado.
