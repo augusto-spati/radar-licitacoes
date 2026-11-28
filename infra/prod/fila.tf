@@ -49,7 +49,7 @@ resource "aws_iam_role_policy_attachment" "processador_basico" {
 resource "aws_iam_role_policy" "processador_banco" {
   name   = "ler-url-do-banco"
   role   = aws_iam_role.processador.id
-  policy = data.aws_iam_policy_document.api_banco.json
+  policy = data.aws_iam_policy_document.dono_banco.json
 }
 
 data "aws_iam_policy_document" "processador_fila" {

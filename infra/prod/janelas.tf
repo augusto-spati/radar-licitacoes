@@ -69,7 +69,7 @@ resource "aws_iam_role_policy_attachment" "coletora_basico" {
 resource "aws_iam_role_policy" "coletora_banco" {
   name   = "ler-url-do-banco"
   role   = aws_iam_role.coletora.id
-  policy = data.aws_iam_policy_document.api_banco.json
+  policy = data.aws_iam_policy_document.dono_banco.json
 }
 
 data "aws_iam_policy_document" "coletora_fila" {
@@ -156,7 +156,7 @@ resource "aws_iam_role_policy_attachment" "planejador_basico" {
 resource "aws_iam_role_policy" "planejador_banco" {
   name   = "ler-url-do-banco"
   role   = aws_iam_role.planejador.id
-  policy = data.aws_iam_policy_document.api_banco.json
+  policy = data.aws_iam_policy_document.dono_banco.json
 }
 
 resource "aws_iam_role_policy" "planejador_enviar" {

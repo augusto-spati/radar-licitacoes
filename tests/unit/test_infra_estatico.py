@@ -540,3 +540,18 @@ def test_so_a_api_usa_o_parametro_do_papel_proprio() -> None:
     for arquivo in (RAIZ / "infra").rglob("*.tf"):
         if arquivo.name not in ("api.tf", "ssm.tf", "variables.tf"):
             assert "database_url_api" not in arquivo.read_text(encoding="utf-8"), arquivo.name
+
+
+def test_lambdas_que_nao_sao_a_api_leem_a_url_do_dono() -> None:
+    # coletora, planejador e processador: nunca seguem api_papel_proprio.
+    for nome in ("fila.tf", "janelas.tf"):
+        texto = _tf(nome)
+        assert "aws_iam_policy_document.api_banco" not in texto, nome
+        assert "aws_iam_policy_document.dono_banco" in texto, nome
+    dono = re.search(r'data "aws_iam_policy_document" "dono_banco" \{.*?\n\}', _tf("api.tf"), re.S)
+    assert dono and "resources = [local.parametro_db]" in dono.group(0)
+    usos_api = re.findall(
+        r"aws_iam_policy_document\.api_banco\.json",
+        "".join(p.read_text(encoding="utf-8") for p in (RAIZ / "infra").rglob("*.tf")),
+    )
+    assert len(usos_api) == 1
