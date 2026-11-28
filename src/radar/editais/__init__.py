@@ -54,6 +54,8 @@ from radar.editais.modelos import (
 )
 from radar.editais.painel import (
     DIAS_DECIDIR,
+    DIAS_RETA_FINAL,
+    LIMITE_NAO_VAMOS,
     LIMITE_SECAO,
     ChaveSecao,
     Painel,
@@ -119,6 +121,8 @@ __all__ = [
     "bruto_do_edital",
     "DIAS_NOVO",
     "DIAS_DECIDIR",
+    "DIAS_RETA_FINAL",
+    "LIMITE_NAO_VAMOS",
     "LIMITE_SECAO",
     "ChaveSecao",
     "Painel",

@@ -699,8 +699,14 @@ def test_painel_separa_e_conta_da_mesma_base(cliente: TestClient, sessao: Sessio
     corpo = cliente.get("/api/painel").json()
 
     assert corpo["contadores"] == {"decidir": 3, "novos": 1, "abertos": 5}
-    assert [s["chave"] for s in corpo["secoes"]] == ["decidir", "mais_adiante"]
-    assert [s["total"] for s in corpo["secoes"]] == [3, 2]
+    assert [s["chave"] for s in corpo["secoes"]] == [
+        "reta_final",
+        "decidir",
+        "acompanhando",
+        "mais_adiante",
+        "nao_vamos",
+    ]
+    assert [s["total"] for s in corpo["secoes"]] == [0, 3, 0, 2, 0]
 
 
 def test_painel_contador_decidir_bate_com_a_lista_filtrada(
@@ -725,7 +731,7 @@ def test_painel_sem_perfil_resumo_e_exemplo_e_ignora_veredito(
 
     corpo = cliente.get("/api/painel").json()
 
-    ids_decidir = [e["id_publico"] for e in corpo["secoes"][0]["editais"]]
+    ids_decidir = [e["id_publico"] for e in corpo["secoes"][1]["editais"]]
     assert corpo["perfil_exemplo"] is True and "pncp~a2/2026" in ids_decidir
 
 

@@ -386,7 +386,7 @@ def precos_out(uf: str | None, referencias: list[Referencia]) -> PrecosOut:
 
 
 class SecaoPainelOut(BaseModel):
-    chave: Literal["decidir", "mais_adiante"]
+    chave: Literal["reta_final", "decidir", "acompanhando", "mais_adiante", "nao_vamos"]
     total: int
     editais: list[EditalResumoOut]
 

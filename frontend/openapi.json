@@ -1213,8 +1213,11 @@
         "properties": {
           "chave": {
             "enum": [
+              "reta_final",
               "decidir",
-              "mais_adiante"
+              "acompanhando",
+              "mais_adiante",
+              "nao_vamos"
             ],
             "title": "Chave",
             "type": "string"
