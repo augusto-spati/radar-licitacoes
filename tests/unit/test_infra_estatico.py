@@ -526,7 +526,17 @@ def test_parametro_da_api_e_write_only() -> None:
 
 
 def test_api_le_um_parametro_so_e_comeca_no_antigo() -> None:
-    assert "resources = [local.parametro_db]" in _tf("api.tf")
+    assert "resources = [local.parametro_db_api]" in _tf("api.tf")
     assert re.search(
         r'variable "api_papel_proprio"[^}]*default\s*=\s*false', _tf("variables.tf"), re.S
     )
+
+
+def test_so_a_api_usa_o_parametro_do_papel_proprio() -> None:
+    assert "database_url_api" not in _tf("coletor.tf")
+    assert "local.parametro_db_api" not in _tf("coletor.tf")
+    assert "local.parametro_db}" in _tf("coletor.tf") or "local.parametro_db]" in _tf("coletor.tf")
+    assert re.search(r"parametro_db\s+= aws_ssm_parameter\.database_url\.arn", _tf("api.tf"))
+    for arquivo in (RAIZ / "infra").rglob("*.tf"):
+        if arquivo.name not in ("api.tf", "ssm.tf", "variables.tf"):
+            assert "database_url_api" not in arquivo.read_text(encoding="utf-8"), arquivo.name
