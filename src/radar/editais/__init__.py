@@ -49,6 +49,7 @@ from radar.editais.modelos import (
     ResultadoExterno,
     ResultadoItem,
     Situacao,
+    Triagem,
 )
 from radar.editais.painel import (
     DIAS_DECIDIR,
@@ -134,6 +135,7 @@ __all__ = [
     "ResultadoItem",
     "ResultadoRegistro",
     "Situacao",
+    "Triagem",
     "carregar_criterios",
     "datas_sessao_dae_jundiai",
     "filtrar",

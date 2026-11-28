@@ -207,3 +207,33 @@ class ResultadoExterno(Base):
     vencedor_nome: Mapped[str | None] = mapped_column(Text)
     vencedor_porte: Mapped[str | None] = mapped_column(Text)
     gravado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+ESTADOS_TRIAGEM = ("avaliando", "participar", "nao_vamos")
+MOTIVO_MAX = 200
+
+
+class Triagem(Base):
+    """Decisão do Augusto sobre um edital (etapa 8b).
+
+    Sem FK para `edital`: a triagem de um edital que sumiu da fonte continua guardada.
+    """
+
+    __tablename__ = "triagem"
+    __table_args__ = (
+        CheckConstraint(f"estado IN ({_lista_sql(ESTADOS_TRIAGEM)})", name="ck_triagem_estado"),
+        CheckConstraint(
+            f"motivo IS NULL OR char_length(motivo) <= {MOTIVO_MAX}",
+            name="ck_triagem_motivo_curto",
+        ),
+        CheckConstraint(
+            "motivo IS NULL OR estado = 'nao_vamos'", name="ck_triagem_motivo_so_nao_vamos"
+        ),
+    )
+
+    fonte: Mapped[str] = mapped_column(Text, primary_key=True)
+    id_na_fonte: Mapped[str] = mapped_column(Text, primary_key=True)
+    estado: Mapped[str] = mapped_column(Text)
+    motivo: Mapped[str | None] = mapped_column(Text)
+    alterado_por: Mapped[str] = mapped_column(Text)
+    alterado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
