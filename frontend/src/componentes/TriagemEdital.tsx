@@ -24,11 +24,12 @@ const FALHAS: Record<'erro' | 'limite', string> = {
 const estilos = stylex.create({
   // Alvo de toque de 44 px: --spacing-11 (2,75rem). O maior botão do Astryx (lg) tem 36 px.
   alvo: {minHeight: spacingVars['--spacing-11']},
-  // Contorno: sem ele o ToggleButton (sempre ghost) parece texto solto.
+  // Contorno: sem ele o ToggleButton (sempre ghost) parece texto solto. A cor do texto
+  // secundário dá ao contorno contraste acima de 3:1 (o --color-border-emphasized fica em 1,5:1).
   contorno: {
     borderWidth: borderVars['--border-width'],
     borderStyle: 'solid',
-    borderColor: colorVars['--color-border-emphasized'],
+    borderColor: colorVars['--color-text-secondary'],
   },
   // O grupo ocupa a linha e as duas opções dividem a largura por igual, sem encolher
   // abaixo do rótulo (num cartão estreito, cada uma fica com a largura do texto).
@@ -43,20 +44,21 @@ const estilos = stylex.create({
     },
     borderColor: colorVars['--color-accent'],
   },
-  // "Não vamos" fica à direita, no tom de erro, longe das outras duas.
+  // "Não vamos" fica à direita, no tom de erro, na linha de baixo (16 px abaixo do grupo).
   naoVamos: {
     flexShrink: 0,
     marginInlineStart: 'auto',
     color: colorVars['--color-text-error'],
     borderColor: colorVars['--color-border-error'],
   },
+  // Marcado, "Não vamos" fica cheio, na cor de erro: a diferença não é só um tom claro.
   naoVamosMarcado: {
     backgroundColor: {
-      default: colorVars['--color-error-muted'],
+      default: colorVars['--color-error'],
       '@media (forced-colors: active)': 'Highlight',
     },
     color: {
-      default: colorVars['--color-on-error-muted'],
+      default: colorVars['--color-on-error'],
       '@media (forced-colors: active)': 'HighlightText',
     },
   },
@@ -111,9 +113,10 @@ export function TriagemEdital({idPublico, triagem, aoMudar}: Props) {
     />
   );
 
-  // Linha 1: o grupo, de ponta a ponta. Linha 2: quem triou à esquerda e "Não vamos" à direita.
+  // Linha 1: o grupo, de ponta a ponta. Linha 2: quem triou à esquerda e "Não vamos" à direita,
+  // a 16 px (gap 4) do grupo, para um toque no grupo não cair nele.
   return (
-    <VStack gap={2}>
+    <VStack gap={4}>
       <ToggleButtonGroup
         type="single"
         label="Triagem"
