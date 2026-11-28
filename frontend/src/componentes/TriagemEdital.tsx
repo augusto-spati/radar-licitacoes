@@ -31,10 +31,20 @@ const estilos = stylex.create({
     borderStyle: 'solid',
     borderColor: colorVars['--color-text-secondary'],
   },
-  // O grupo ocupa a linha e as duas opções dividem a largura por igual, sem encolher
-  // abaixo do rótulo (num cartão estreito, cada uma fica com a largura do texto).
-  grupo: {width: '100%'},
+  // Uma linha só, em três colunas iguais: o grupo cresce o dobro do "Não vamos". A base do
+  // grupo (40 px = --spacing-10) é a parte fixa das duas opções, 2 x (8 + 8 de padding + 2 de
+  // borda) + 4 de vão; a do "Não vamos" (18 px) o navegador já conta. Nada encolhe abaixo do
+  // rótulo; só num cartão mais estreito que a soma deles (grade de 280 px no desktop) o
+  // "Não vamos" desce de linha.
+  grupo: {
+    flexGrow: 2,
+    flexBasis: spacingVars['--spacing-10'],
+    minWidth: 'fit-content',
+    flexWrap: 'nowrap',
+  },
   opcao: {flexGrow: 1, flexBasis: 0, minWidth: 'fit-content'},
+  // Padding lateral de 8 px (o lg usa 12 px): é o que deixa as três caberem em 360 px.
+  compacto: {paddingInline: spacingVars['--spacing-2']},
   // O fundo marcado repete a regra do ToggleButton para cores forçadas (Highlight e
   // HighlightText): o xstyle troca a propriedade inteira, inclusive a condição.
   opcaoMarcada: {
@@ -44,10 +54,11 @@ const estilos = stylex.create({
     },
     borderColor: colorVars['--color-accent'],
   },
-  // "Não vamos" fica à direita, no tom de erro, na linha de baixo (16 px abaixo do grupo).
+  // "Não vamos" fica na ponta, no tom de erro, a 12 px do grupo (as opções do grupo ficam a 4 px).
   naoVamos: {
-    flexShrink: 0,
-    marginInlineStart: 'auto',
+    flexGrow: 1,
+    flexBasis: 0,
+    minWidth: 'fit-content',
     color: colorVars['--color-text-error'],
     borderColor: colorVars['--color-border-error'],
   },
@@ -63,6 +74,10 @@ const estilos = stylex.create({
     },
   },
 });
+
+// Rótulo visível curto onde o nome inteiro não cabe na linha de 360 px; o nome acessível
+// (`label`) continua o de ROTULOS_TRIAGEM e contém o visível.
+const VISIVEL: Partial<Record<EstadoTriagem, string>> = {participar: 'Participar'};
 
 // Os dois estados de "seguir olhando" ficam no grupo; "Não vamos" fica à parte.
 const ehDoGrupo = (v: unknown): v is 'avaliando' | 'participar' =>
@@ -107,38 +122,35 @@ export function TriagemEdital({idPublico, triagem, aoMudar}: Props) {
       xstyle={[
         estilos.alvo,
         estilos.contorno,
+        estilos.compacto,
         estilos.opcao,
         estado === valor && estilos.opcaoMarcada,
-      ]}
-    />
+      ]}>
+      {VISIVEL[valor]}
+    </ToggleButton>
   );
 
-  // Linha 1: o grupo, de ponta a ponta. Linha 2: quem triou à esquerda e "Não vamos" à direita,
-  // a 16 px (gap 4) do grupo, para um toque no grupo não cair nele.
+  // Linha 1: Avaliando, Participar e "Não vamos". Linha 2: quem triou.
   return (
-    <VStack gap={4}>
-      <ToggleButtonGroup
-        type="single"
-        label="Triagem"
-        size="lg"
-        xstyle={estilos.grupo}
-        value={ehDoGrupo(estado) ? estado : null}
-        onChange={v => mudar(ehDoGrupo(v) ? v : null)}>
-        {opcao('avaliando')}
-        {opcao('participar')}
-      </ToggleButtonGroup>
-      <HStack gap={2} vAlign="center">
-        {triagem !== null && (
-          <Text type="supporting" color="secondary">
-            {quemTriou(triagem)}
-          </Text>
-        )}
+    <VStack gap={2}>
+      <HStack gap={3} vAlign="center" wrap="wrap">
+        <ToggleButtonGroup
+          type="single"
+          label="Triagem"
+          size="lg"
+          xstyle={estilos.grupo}
+          value={ehDoGrupo(estado) ? estado : null}
+          onChange={v => mudar(ehDoGrupo(v) ? v : null)}>
+          {opcao('avaliando')}
+          {opcao('participar')}
+        </ToggleButtonGroup>
         <ToggleButton
           label={ROTULOS_TRIAGEM.nao_vamos}
           size="lg"
           xstyle={[
             estilos.alvo,
             estilos.contorno,
+            estilos.compacto,
             estilos.naoVamos,
             estado === 'nao_vamos' && estilos.naoVamosMarcado,
           ]}
@@ -146,6 +158,11 @@ export function TriagemEdital({idPublico, triagem, aoMudar}: Props) {
           onPressedChange={marcado => mudar(marcado ? 'nao_vamos' : null)}
         />
       </HStack>
+      {triagem !== null && (
+        <Text type="supporting" color="secondary">
+          {quemTriou(triagem)}
+        </Text>
+      )}
     </VStack>
   );
 }
