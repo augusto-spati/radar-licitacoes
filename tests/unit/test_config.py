@@ -88,3 +88,10 @@ def test_config_le_urls_da_fila_de_janelas(monkeypatch: pytest.MonkeyPatch) -> N
 
     assert config.fila_janelas_url == _URL_JANELAS
     assert config.fila_janelas_falhas_url == _URL_JANELAS + "-falhas"
+
+
+def test_exigir_identidade_vem_da_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("RADAR_EXIGIR_IDENTIDADE", raising=False)
+    assert obter_config().exigir_identidade is False
+    monkeypatch.setenv("RADAR_EXIGIR_IDENTIDADE", "true")
+    assert obter_config().exigir_identidade is True

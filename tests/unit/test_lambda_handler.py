@@ -143,3 +143,14 @@ def test_falha_do_ssm_nao_vaza_valor(modulo: ModuleType, monkeypatch: pytest.Mon
     with pytest.raises(RuntimeError, match="/radar/prod/database_url") as info:
         segredos.garantir_url_do_banco()
     assert "segredo" not in str(info.value)
+
+
+def test_le_o_parametro_da_env_quando_definido(
+    modulo: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    falso = _SsmFalso()
+    monkeypatch.delenv("RADAR_DATABASE_URL", raising=False)
+    monkeypatch.setenv("RADAR_PARAMETRO_URL_BANCO", "/radar/prod/database_url_api")
+    monkeypatch.setattr(segredos, "_cliente_ssm", lambda: falso)
+    segredos.garantir_url_do_banco()
+    assert falso.pedidos == [{"Name": "/radar/prod/database_url_api", "WithDecryption": True}]

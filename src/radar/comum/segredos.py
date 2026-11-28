@@ -19,9 +19,10 @@ def garantir_url_do_banco() -> None:
     """Põe a URL do SSM em `RADAR_DATABASE_URL`. A mensagem de erro não leva o valor."""
     if os.environ.get("RADAR_DATABASE_URL"):
         return
+    parametro = os.environ.get("RADAR_PARAMETRO_URL_BANCO") or PARAMETRO_URL_BANCO
     try:
-        resposta = _cliente_ssm().get_parameter(Name=PARAMETRO_URL_BANCO, WithDecryption=True)
+        resposta = _cliente_ssm().get_parameter(Name=parametro, WithDecryption=True)
         valor: str = resposta["Parameter"]["Value"]
     except Exception as exc:
-        raise RuntimeError(f"não foi possível ler {PARAMETRO_URL_BANCO} do SSM") from exc
+        raise RuntimeError(f"não foi possível ler {parametro} do SSM") from exc
     os.environ["RADAR_DATABASE_URL"] = valor

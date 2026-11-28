@@ -1,7 +1,10 @@
 locals {
-  imagem_api   = coalesce(var.imagem_api, "${aws_ecr_repository.api.repository_url}:bootstrap")
-  com_cognito  = var.exigir_login && local.cognito != null
-  parametro_db = aws_ssm_parameter.database_url.arn
+  imagem_api  = coalesce(var.imagem_api, "${aws_ecr_repository.api.repository_url}:bootstrap")
+  com_cognito = var.exigir_login && local.cognito != null
+
+  # A API le um parametro so: o do papel proprio (radar_api) ou, no comeco, o antigo.
+  parametro_db_escolhido = var.api_papel_proprio ? aws_ssm_parameter.database_url_api : aws_ssm_parameter.database_url
+  parametro_db           = local.parametro_db_escolhido.arn
 }
 
 data "aws_iam_policy_document" "lambda_assume" {
@@ -69,9 +72,11 @@ resource "aws_lambda_function" "api" {
 
   environment {
     variables = {
-      RADAR_DB_NULLPOOL   = "true"
-      RADAR_CONFIG_FILTRO = "/var/task/config/filtro.toml"
-      RADAR_CONFIG_IA     = "/var/task/config/ia.toml"
+      RADAR_DB_NULLPOOL         = "true"
+      RADAR_CONFIG_FILTRO       = "/var/task/config/filtro.toml"
+      RADAR_CONFIG_IA           = "/var/task/config/ia.toml"
+      RADAR_PARAMETRO_URL_BANCO = local.parametro_db_escolhido.name
+      RADAR_EXIGIR_IDENTIDADE   = "true"
     }
   }
 

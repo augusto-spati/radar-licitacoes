@@ -6,3 +6,12 @@ resource "aws_ssm_parameter" "database_url" {
   value_wo         = "preencher"
   value_wo_version = 1
 }
+
+# URL do Neon para o papel radar_api (so a API usa). O valor real e posto pelo controlador.
+resource "aws_ssm_parameter" "database_url_api" {
+  name = "/radar/prod/database_url_api"
+  type = "SecureString"
+  # Write-only: o valor nao vai para o estado. O valor real e posto pelo controlador.
+  value_wo         = "preencher"
+  value_wo_version = 1
+}

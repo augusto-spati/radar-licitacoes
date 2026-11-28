@@ -161,7 +161,7 @@ def test_analise_sem_alarme_novo() -> None:
 
 def test_api_lambda_le_config_ia() -> None:
     api = (RAIZ / "infra" / "prod" / "api.tf").read_text(encoding="utf-8")
-    assert 'RADAR_CONFIG_IA     = "/var/task/config/ia.toml"' in api
+    assert re.search(r'RADAR_CONFIG_IA\s+= "/var/task/config/ia.toml"', api)
 
 
 def _tf(nome: str) -> str:
@@ -508,3 +508,25 @@ def test_planilhas_tem_agenda_diaria_1000_depois_do_analisar() -> None:
     assert "TaskRoleArn = aws_iam_role.analisador_task.arn" in trecho
     assert "role_arn = aws_iam_role.scheduler_coletor.arn" in trecho
     assert 'Name = "RADAR_IA_PROVEDOR", Value = "bedrock"' in trecho
+
+
+def _bloco(texto: str, cabecalho: str) -> str:
+    inicio = texto.index(cabecalho)
+    fim = texto.index("\n}", inicio)
+    return texto[inicio : fim + 2]
+
+
+def test_api_exige_identidade_na_escrita() -> None:
+    assert re.search(r'RADAR_EXIGIR_IDENTIDADE\s*=\s*"true"', _tf("api.tf"))
+
+
+def test_parametro_da_api_e_write_only() -> None:
+    bloco = _bloco(_tf("ssm.tf"), 'resource "aws_ssm_parameter" "database_url_api"')
+    assert "value_wo" in bloco and not re.search(r"^\s*value\s*=", bloco, re.MULTILINE)
+
+
+def test_api_le_um_parametro_so_e_comeca_no_antigo() -> None:
+    assert "resources = [local.parametro_db]" in _tf("api.tf")
+    assert re.search(
+        r'variable "api_papel_proprio"[^}]*default\s*=\s*false', _tf("variables.tf"), re.S
+    )
