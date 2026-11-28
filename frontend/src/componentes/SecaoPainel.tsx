@@ -4,6 +4,7 @@ import {Link} from '@astryxdesign/core/Link';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import type {SecaoDoPainel} from '../dados/tipos';
+import type {UsoTriagem} from '../dados/useTriagem';
 import {CartaoEdital} from './CartaoEdital';
 
 // A mesma grade da Lista: uma coluna no celular (390 px), mais conforme a tela abre.
@@ -20,25 +21,34 @@ type Props = {
   hrefLista: string;
   /** Texto do link quando o destino não tem o mesmo recorte da seção (sem número). */
   rotuloLista?: string;
+  /** Com ela, cada cartão ganha a linha de triagem. */
+  triagem?: UsoTriagem;
+  /** Esconde o cartão marcado como "Não vamos" (padrão); a seção Não vamos desliga. */
+  ocultarNaoVamos?: boolean;
 };
 
 /** Uma seção do painel: título, o que entra nela e os cartões (ou uma linha, se vazia). */
 export function SecaoPainel(props: Props) {
   const {titulo, descricao, vazio, secao, agora, comAderencia, recolhida = false} = props;
+  const {triagem, ocultarNaoVamos = true} = props;
+  const editais = secao.editais.filter(
+    e => !(ocultarNaoVamos && triagem?.de(e)?.estado === 'nao_vamos'),
+  );
   const conteudo =
-    secao.editais.length === 0 ? (
+    editais.length === 0 ? (
       <Text type="body" color="secondary">
         {vazio}
       </Text>
     ) : (
       <VStack gap={4}>
         <Grid columns={COLUNAS} gap={4}>
-          {secao.editais.map(e => (
+          {editais.map(e => (
             <CartaoEdital
               key={e.id_publico}
               edital={e}
               agora={agora}
               comAderencia={comAderencia}
+              triagem={triagem}
               href={`/edital/${encodeURIComponent(e.id_publico)}`}
             />
           ))}

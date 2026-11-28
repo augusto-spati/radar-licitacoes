@@ -4,6 +4,7 @@ import type {ReactElement} from 'react';
 import {cleanup, render} from '@testing-library/react';
 import {afterEach, beforeEach, vi} from 'vitest';
 import {MemoryRouter, Route, Routes, useLocation} from 'react-router';
+import {LayerProvider} from '@astryxdesign/core/Layer';
 import {LinkProvider} from '@astryxdesign/core/Link';
 import {Theme} from '@astryxdesign/core/theme';
 import {neutralTheme} from '@astryxdesign/theme-neutral/built';
@@ -107,19 +108,21 @@ export function renderizar(
 ) {
   return render(
     <Theme theme={neutralTheme}>
-      <FonteContext value={fonte}>
-        <MemoryRouter initialEntries={[endereco]}>
-          <LinkProvider component={LinkDoRoteador}>
-            <Routes>
-              <Route path={padrao} element={tela} />
-              {Object.entries(outras).map(([caminho, elemento]) => (
-                <Route key={caminho} path={caminho} element={elemento} />
-              ))}
-            </Routes>
-            <Endereco />
-          </LinkProvider>
-        </MemoryRouter>
-      </FonteContext>
+      <LayerProvider>
+        <FonteContext value={fonte}>
+          <MemoryRouter initialEntries={[endereco]}>
+            <LinkProvider component={LinkDoRoteador}>
+              <Routes>
+                <Route path={padrao} element={tela} />
+                {Object.entries(outras).map(([caminho, elemento]) => (
+                  <Route key={caminho} path={caminho} element={elemento} />
+                ))}
+              </Routes>
+              <Endereco />
+            </LinkProvider>
+          </MemoryRouter>
+        </FonteContext>
+      </LayerProvider>
     </Theme>,
   );
 }
