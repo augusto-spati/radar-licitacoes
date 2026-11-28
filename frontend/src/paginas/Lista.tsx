@@ -10,11 +10,13 @@ import {AvisoDesatualizado} from '../componentes/AvisoDesatualizado';
 import {CartaoEdital} from '../componentes/CartaoEdital';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {FiltrosEditais} from '../componentes/FiltrosEditais';
+import {PrioridadeCriterios} from '../componentes/PrioridadeCriterios';
 import type {Filtros} from '../dados/fonte';
 import {useFonte} from '../dados/FonteContext';
 import {ROTULOS_TRIAGEM, ehFiltroTriagem, ehFiltroVeredito, ehLinha, ehUF} from '../dados/formatos';
 import type {FiltroTriagem} from '../dados/tipos';
 import {useCarga} from '../dados/useCarga';
+import {usePrioridade} from '../dados/usePrioridade';
 import {useTriagem} from '../dados/useTriagem';
 
 // Uma coluna no celular (390 px), mais colunas conforme a tela abre.
@@ -58,6 +60,9 @@ export function Lista() {
   // Marcado agora como "Não vamos" some da tela, a menos que o recorte peça os descartados.
   const mostraDescartados = naoVamos || triagens.includes('nao_vamos');
   const triagem = useTriagem();
+  // Preferência, não filtro: não vai para a URL. Sem ela, a ordem padrão do servidor.
+  const prioridade = usePrioridade();
+  if (prioridade.ordem.length > 0) filtros.ordem = prioridade.ordem;
   const recorte = [
     dias === null ? null : `Só os que encerram em até ${dias} dias`,
     novos ? 'só os novos' : null,
@@ -67,7 +72,11 @@ export function Lista() {
     triagens.length === 0 ? null : `triagem: ${triagens.map(rotuloFiltroTriagem).join(', ')}`,
   ].filter(parte => parte !== null);
   const texto = consulta.toString();
-  const {carga, tentarDeNovo} = useCarga(() => fonte.listar(filtros), texto);
+  const {carga, tentarDeNovo} = useCarga(
+    () => fonte.listar(filtros),
+    `${texto}|${prioridade.ordem}`,
+    prioridade.estado !== 'carregando',
+  );
   const agora = new Date();
   const visiveis =
     carga.estado === 'pronto'
@@ -125,6 +134,10 @@ export function Lista() {
                 onPressedChange={marcado => mudar('nao_vamos', marcado ? ['true'] : [])}
               />
             </HStack>
+            <PrioridadeCriterios
+              ordem={prioridade.ordem}
+              aoPorEmPrimeiro={prioridade.porEmPrimeiro}
+            />
             {carga.estado === 'carregando' && (
               <Carregando rotulo="Carregando editais" alturas={[160, 160, 160]} />
             )}

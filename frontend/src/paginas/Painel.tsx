@@ -6,11 +6,13 @@ import {Heading, Text} from '@astryxdesign/core/Text';
 import {AvisoColeta} from '../componentes/AvisoColeta';
 import {ContadorPainel} from '../componentes/ContadorPainel';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
+import {PrioridadeCriterios} from '../componentes/PrioridadeCriterios';
 import {SecaoPainel} from '../componentes/SecaoPainel';
 import {useFonte} from '../dados/FonteContext';
 import {DIAS_DECIDIR, DIAS_RETA_FINAL} from '../dados/formatos';
 import type {Painel as DadosPainel, SecaoDoPainel} from '../dados/tipos';
 import {useCarga} from '../dados/useCarga';
+import {type UsoPrioridade, usePrioridade} from '../dados/usePrioridade';
 import {type UsoTriagem, useTriagem} from '../dados/useTriagem';
 
 // Contadores lado a lado no desktop; no celular (390 px) dois por linha.
@@ -82,7 +84,15 @@ const definicoes = (decidir: string): DefinicaoSecao[] => [
   },
 ];
 
-function Conteudo({dados, triagem}: {dados: DadosPainel; triagem: UsoTriagem}) {
+function Conteudo({
+  dados,
+  triagem,
+  prioridade,
+}: {
+  dados: DadosPainel;
+  triagem: UsoTriagem;
+  prioridade: UsoPrioridade;
+}) {
   const agora = new Date();
   const comAderencia = !dados.perfil_exemplo;
   const decidir = hrefDecidir(dados.perfil_exemplo);
@@ -107,6 +117,7 @@ function Conteudo({dados, triagem}: {dados: DadosPainel; triagem: UsoTriagem}) {
           Aderência indisponível: perfil não carregado.
         </Text>
       )}
+      <PrioridadeCriterios ordem={prioridade.ordem} aoPorEmPrimeiro={prioridade.porEmPrimeiro} />
       {definicoes(decidir).map(d => (
         <SecaoPainel
           key={d.chave}
@@ -134,7 +145,15 @@ export function Painel() {
 
 function PainelCarregado() {
   const fonte = useFonte();
-  const {carga, tentarDeNovo} = useCarga(() => fonte.painel(), 'painel');
+  const prioridade = usePrioridade();
+  // Sem preferência carregada, o servidor usa a ordem padrão. Espera a preferência para não
+  // carregar duas vezes.
+  const ordem = prioridade.ordem.length > 0 ? prioridade.ordem : undefined;
+  const {carga, tentarDeNovo} = useCarga(
+    () => fonte.painel(ordem),
+    `painel|${ordem?.join(',') ?? ''}`,
+    prioridade.estado !== 'carregando',
+  );
   // Um só para a página: o "Desfazer" de um cartão que já sumiu ainda passa por aqui.
   const triagem = useTriagem();
   return (
@@ -156,7 +175,9 @@ function PainelCarregado() {
               onTentarDeNovo={tentarDeNovo}
             />
           )}
-          {carga.estado === 'pronto' && <Conteudo dados={carga.dados} triagem={triagem} />}
+          {carga.estado === 'pronto' && (
+            <Conteudo dados={carga.dados} triagem={triagem} prioridade={prioridade} />
+          )}
         </LayoutContent>
       }
     />

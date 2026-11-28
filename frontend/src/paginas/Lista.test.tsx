@@ -11,6 +11,7 @@ const AGORA = new Date('2026-11-26T12:00:00-03:00');
 fixarRelogio(AGORA);
 
 const recente = '2026-11-26T09:00:00-03:00';
+const ORDEM = ['prazo', 'aderencia', 'valor', 'local'];
 const cartoes = () => screen.getAllByRole('link', {name: /^Abrir edital/});
 const endereco = () => screen.getByRole('status', {name: 'endereço'}).textContent;
 
@@ -70,7 +71,7 @@ describe('Lista', () => {
     renderizar(<Lista />, {fonte: fonteFalsa({listar}), endereco: '/editais?linha=redes&uf=SP&uf=PR', padrao: '/editais'});
 
     await screen.findByText('Execução de rede de esgoto no bairro Centro');
-    expect(listar).toHaveBeenLastCalledWith({linha: 'redes', ufs: ['SP', 'PR']});
+    expect(listar).toHaveBeenLastCalledWith({ordem: ORDEM, linha: 'redes', ufs: ['SP', 'PR']});
     expect(cartoes()[0].getAttribute('href')).toBe(
       '/edital/pncp~13127340000120-1-000036%2F2025?linha=redes&uf=SP&uf=PR',
     );
@@ -82,7 +83,7 @@ describe('Lista', () => {
     renderizar(<Lista />, {fonte: fonteFalsa({listar}), endereco: '/editais?linha=inexistente&uf=BA&uf=SP', padrao: '/editais'});
 
     await screen.findByText('Execução de rede de esgoto no bairro Centro');
-    expect(listar).toHaveBeenLastCalledWith({ufs: ['SP']});
+    expect(listar).toHaveBeenLastCalledWith({ordem: ORDEM, ufs: ['SP']});
   });
 
   it('trocar a linha atualiza a URL e recarrega', async () => {
@@ -93,11 +94,11 @@ describe('Lista', () => {
     const grupo = screen.getByRole('group', {name: 'Linha de serviço'});
     fireEvent.click(within(grupo).getByRole('button', {name: 'Perdas'}));
 
-    await vi.waitFor(() => expect(listar).toHaveBeenLastCalledWith({linha: 'perdas', ufs: ['SP']}));
+    await vi.waitFor(() => expect(listar).toHaveBeenLastCalledWith({ordem: ORDEM, linha: 'perdas', ufs: ['SP']}));
     expect(endereco()).toBe('/editais?uf=SP&linha=perdas');
 
     fireEvent.click(within(grupo).getByRole('button', {name: 'Todas'}));
-    await vi.waitFor(() => expect(listar).toHaveBeenLastCalledWith({ufs: ['SP']}));
+    await vi.waitFor(() => expect(listar).toHaveBeenLastCalledWith({ordem: ORDEM, ufs: ['SP']}));
     expect(endereco()).toBe('/editais?uf=SP');
   });
 
@@ -183,7 +184,7 @@ describe('Lista', () => {
     });
 
     await screen.findByText('Execução de rede de esgoto no bairro Centro');
-    expect(listar).toHaveBeenLastCalledWith({ufs: [], encerraEmDias: 20, novos: true});
+    expect(listar).toHaveBeenLastCalledWith({ordem: ORDEM, ufs: [], encerraEmDias: 20, novos: true});
     expect(screen.getByText('Só os que encerram em até 20 dias · só os novos')).toBeTruthy();
     expect(cartoes()[0].getAttribute('href')).toContain('?encerra_em_dias=20&novos=true');
   });
@@ -198,6 +199,7 @@ describe('Lista', () => {
 
     await screen.findByText('Execução de rede de esgoto no bairro Centro');
     expect(listar).toHaveBeenLastCalledWith({
+      ordem: ORDEM,
       ufs: [],
       vereditos: ['apto', 'verificar', 'sem_analise'],
     });
@@ -216,7 +218,7 @@ describe('Lista', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Mostrar todos'}));
 
     await vi.waitFor(() => expect(endereco()).toBe('/editais?linha=redes'));
-    expect(listar).toHaveBeenLastCalledWith({linha: 'redes', ufs: []});
+    expect(listar).toHaveBeenLastCalledWith({ordem: ORDEM, linha: 'redes', ufs: []});
     expect(screen.queryByRole('button', {name: 'Mostrar todos'})).toBeNull();
   });
 
@@ -229,7 +231,7 @@ describe('Lista', () => {
     });
 
     await screen.findByText('Execução de rede de esgoto no bairro Centro');
-    expect(listar).toHaveBeenLastCalledWith({ufs: []});
+    expect(listar).toHaveBeenLastCalledWith({ordem: ORDEM, ufs: []});
     expect(screen.queryByRole('button', {name: 'Mostrar todos'})).toBeNull();
   });
 
@@ -242,7 +244,7 @@ describe('Lista', () => {
     });
 
     await screen.findByText('Execução de rede de esgoto no bairro Centro');
-    expect(listar).toHaveBeenLastCalledWith({ufs: []});
+    expect(listar).toHaveBeenLastCalledWith({ordem: ORDEM, ufs: []});
   });
 
   const OBJETO = 'Execução de rede de esgoto no bairro Centro';
@@ -259,7 +261,7 @@ describe('Lista', () => {
   it('lista_le_triagem_e_nao_vamos_da_url', async () => {
     const listar = abrirNa('?triagem=sem&nao_vamos=true');
     await screen.findByText(OBJETO);
-    expect(listar).toHaveBeenLastCalledWith({ufs: [], triagens: ['sem'], naoVamos: true});
+    expect(listar).toHaveBeenLastCalledWith({ordem: ORDEM, ufs: [], triagens: ['sem'], naoVamos: true});
     expect(screen.getByText('triagem: sem triagem')).toBeTruthy();
     expect(mostrarNaoVamos().getAttribute('aria-pressed')).toBe('true');
     cleanup();
@@ -275,7 +277,7 @@ describe('Lista', () => {
 
     fireEvent.click(mostrarNaoVamos());
     await vi.waitFor(() => expect(endereco()).toBe('/editais?uf=SP&nao_vamos=true'));
-    expect(listar).toHaveBeenLastCalledWith({ufs: ['SP'], naoVamos: true});
+    expect(listar).toHaveBeenLastCalledWith({ordem: ORDEM, ufs: ['SP'], naoVamos: true});
 
     fireEvent.click(mostrarNaoVamos());
     await vi.waitFor(() => expect(endereco()).toBe('/editais?uf=SP'));
@@ -284,7 +286,7 @@ describe('Lista', () => {
   it('lista_ignora_triagem_invalida_na_url', async () => {
     const listar = abrirNa('?triagem=talvez&nao_vamos=sim');
     await screen.findByText(OBJETO);
-    expect(listar).toHaveBeenLastCalledWith({ufs: []});
+    expect(listar).toHaveBeenLastCalledWith({ordem: ORDEM, ufs: []});
     expect(screen.queryByRole('button', {name: 'Mostrar todos'})).toBeNull();
   });
 
@@ -295,7 +297,7 @@ describe('Lista', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Mostrar todos'}));
 
     await vi.waitFor(() => expect(endereco()).toBe('/editais?nao_vamos=true'));
-    expect(listar).toHaveBeenLastCalledWith({ufs: [], naoVamos: true});
+    expect(listar).toHaveBeenLastCalledWith({ordem: ORDEM, ufs: [], naoVamos: true});
   });
 
   it('lista_nao_vamos_some_na_hora_e_fica_com_o_parametro', async () => {
@@ -309,5 +311,26 @@ describe('Lista', () => {
     await screen.findByText(OBJETO);
     await act(async () => fireEvent.click(screen.getByRole('button', {name: 'Não vamos'})));
     expect(screen.getByText(OBJETO)).toBeTruthy();
+  });
+
+  it('lista_manda_a_ordem_junto_com_os_filtros', async () => {
+    const listar = abrirNa('?uf=SP');
+    await screen.findByText(OBJETO);
+    expect(listar).toHaveBeenLastCalledWith({ordem: ORDEM, ufs: ['SP']});
+    expect(screen.getByRole('button', {name: 'Pôr Valor em primeiro'})).toBeTruthy();
+  });
+
+  it('lista_ordem_nao_entra_na_url', async () => {
+    const listar = abrirNa('?uf=SP');
+    await screen.findByText(OBJETO);
+    fireEvent.click(screen.getByRole('button', {name: 'Pôr Valor em primeiro'}));
+    await vi.waitFor(() =>
+      expect(listar).toHaveBeenLastCalledWith({
+        ordem: ['valor', 'prazo', 'aderencia', 'local'],
+        ufs: ['SP'],
+      }),
+    );
+    expect(endereco()).toBe('/editais?uf=SP');
+    expect(endereco()).not.toContain('ordem');
   });
 });

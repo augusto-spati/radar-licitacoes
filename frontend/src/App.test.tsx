@@ -43,7 +43,11 @@ describe('rotas reais', () => {
     expect(screen.getByRole('status', {name: 'endereço'}).textContent).toBe(
       '/editais?linha=redes&uf=SP',
     );
-    expect(listar).toHaveBeenLastCalledWith({linha: 'redes', ufs: ['SP']});
+    expect(listar).toHaveBeenLastCalledWith({
+      ordem: ['prazo', 'aderencia', 'valor', 'local'],
+      linha: 'redes',
+      ufs: ['SP'],
+    });
 
     fireEvent.click(screen.getAllByRole('link', {name: /^Abrir edital/})[0]);
     const voltar = await screen.findByRole('link', {name: /Voltar/});
