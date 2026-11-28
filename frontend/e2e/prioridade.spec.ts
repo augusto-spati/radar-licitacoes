@@ -99,18 +99,19 @@ test('a linha de prioridade cabe na tela, antes e depois de reordenar', async ({
   await cabe('lista', 'depois de reordenar');
 });
 
-// Tamanho aceito, como em triagem.spec.ts: size="lg" do Astryx, 36 px visíveis (não 44 px).
+// Alvo de toque de 44 px, como em triagem.spec.ts: a caixa do botão, não a faixa invisível.
 test.describe('botões de prioridade no celular, com toque', () => {
   test.use({hasTouch: true, isMobile: true});
 
-  test('cada botão de prioridade tem pelo menos 36 px de altura', async ({page}, info) => {
+  test('cada botão de prioridade tem pelo menos 44 x 44 px', async ({page}, info) => {
     test.skip(info.project.name !== 'celular', 'só o celular emula toque');
     await page.goto('/');
     await expect(botaoPor(page, 'Local')).toBeVisible();
     expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
     for (const c of ['Prazo', 'Valor', 'Local']) {
       const caixa = await botaoPor(page, c).boundingBox();
-      expect(caixa?.height ?? 0, c).toBeGreaterThanOrEqual(36);
+      expect(caixa?.height ?? 0, c).toBeGreaterThanOrEqual(44);
+      expect(caixa?.width ?? 0, c).toBeGreaterThanOrEqual(44);
     }
   });
 });

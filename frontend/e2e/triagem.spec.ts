@@ -73,19 +73,33 @@ test('botões de triagem ficam fora do link do cartão', async ({page}) => {
   await expect(page.getByRole('link', {name: /^Abrir edital:/}).locator('button')).toHaveCount(0);
 });
 
-// Tamanho aceito dos botões de triagem: size="lg" do Astryx 0.7.17, 36 px visíveis (o tema não
-// tem botão de 44 px). Com toque emulado, o teste confere o ponteiro grosso e que cada botão
-// tem pelo menos 36 px de altura; a faixa de toque invisível do Astryx não é medida aqui.
+// Alvo de toque de 44 px: o botão desenhado (a caixa do elemento) tem pelo menos 44 x 44 px,
+// sem depender da faixa invisível do Astryx. Medido no Painel e na Lista, com toque emulado,
+// e a linha de triagem cabe em 390 px sem rolagem lateral.
 test.describe('botões de triagem no celular, com toque', () => {
   test.use({hasTouch: true, isMobile: true});
 
-  test('cada botão de triagem tem pelo menos 36 px de altura', async ({page}, info) => {
+  test('cada botão de triagem tem pelo menos 44 x 44 px', async ({page}, info) => {
     test.skip(info.project.name !== 'celular', 'só o celular emula toque');
     const {decidir} = await abrirDecidir(page);
     expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
-    for (const nome of ['Avaliando', 'Vamos participar', 'Não vamos']) {
-      const caixa = await decidir.getByRole('button', {name: nome, exact: true}).first().boundingBox();
-      expect(caixa?.height ?? 0, nome).toBeGreaterThanOrEqual(36);
+    for (const [tela, onde] of [
+      ['painel', decidir],
+      ['lista', null],
+    ] as const) {
+      if (onde === null) await page.goto('/#/editais');
+      const raiz = onde ?? page;
+      for (const nome of ['Avaliando', 'Vamos participar', 'Não vamos']) {
+        const botao = raiz.getByRole('button', {name: nome, exact: true}).first();
+        await expect(botao).toBeVisible();
+        const caixa = await botao.boundingBox();
+        expect(caixa?.height ?? 0, `${tela}: ${nome}`).toBeGreaterThanOrEqual(44);
+        expect(caixa?.width ?? 0, `${tela}: ${nome}`).toBeGreaterThanOrEqual(44);
+      }
+      const cabe = await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      );
+      expect(cabe, `${tela}: sem rolagem lateral`).toBe(true);
     }
   });
 });
