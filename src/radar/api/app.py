@@ -13,10 +13,11 @@ from zoneinfo import ZoneInfo
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from sqlalchemy.orm import Session
 
-from radar.analise import carregar_config_ia, ler_perfil_resumo, obter_analise
+from radar.analise import ResumoDoPerfil, carregar_config_ia, ler_perfil_resumo, obter_analise
 from radar.api.identidade import Identidade, identidade_do_evento
 from radar.api.modelos import (
     AnaliseOut,
+    Criterio,
     EditalDetalheOut,
     FiltroTriagem,
     FiltroVeredito,
@@ -24,6 +25,8 @@ from radar.api.modelos import (
     ListaOut,
     PainelOut,
     PrecosOut,
+    PreferenciasIn,
+    PreferenciasOut,
     StatusOut,
     TriagemIn,
     TriagemOut,
@@ -40,13 +43,18 @@ from radar.coleta import falhas_de_coleta, ultima_atualizacao
 from radar.comum import criar_engine, fabrica_sessao, obter_config
 from radar.editais import (
     Fonte,
+    Prioridade,
     Recorte,
     apagar_triagem,
     carregar_criterios,
+    criterios_disponiveis,
     filtrar,
+    gravar_prioridade,
     gravar_triagem,
     historico_do_edital,
+    ler_prioridade,
     obter_edital,
+    resolver_prioridade,
     separar_id_publico,
     separar_painel,
 )
@@ -58,6 +66,39 @@ logger = logging.getLogger(__name__)
 
 def _agora() -> datetime:
     return datetime.now(FUSO)
+
+
+def _considerar_veredito(resumo: ResumoDoPerfil | None) -> bool:
+    return resumo is not None and not resumo.exemplo
+
+
+def prioridade_da_requisicao(
+    resumo: ResumoDoPerfil | None, ordem: list[Criterio] | None
+) -> Prioridade:
+    """A prioridade de `ordem=` com os valores do perfil; critério inválido é 422."""
+    try:
+        return resolver_prioridade(
+            None if ordem is None else [c.value for c in ordem],
+            considerar_veredito=_considerar_veredito(resumo),
+            uf_sede=None if resumo is None else resumo.uf_sede,
+            valor_maximo_obra=None if resumo is None else resumo.valor_maximo_obra,
+        )
+    except ValueError as erro:
+        raise HTTPException(status_code=422, detail=str(erro)) from erro
+
+
+def _preferencias_out(
+    prioridade: tuple[str, ...], resumo: ResumoDoPerfil | None
+) -> PreferenciasOut:
+    disponiveis = criterios_disponiveis(
+        _considerar_veredito(resumo),
+        None if resumo is None else resumo.uf_sede,
+        None if resumo is None else resumo.valor_maximo_obra,
+    )
+    return PreferenciasOut(
+        prioridade=[Criterio(c) for c in prioridade],
+        disponiveis=[Criterio(c) for c in disponiveis],
+    )
 
 
 def criar_app(
@@ -132,8 +173,15 @@ def criar_app(
         veredito: Annotated[list[FiltroVeredito] | None, Query()] = None,
         triagem: Annotated[list[FiltroTriagem] | None, Query()] = None,
         nao_vamos: bool = False,
+        ordem: Annotated[list[Criterio] | None, Query()] = None,
     ) -> ListaOut:
-        """Sem `triagem`, esconde "Não vamos" (`nao_vamos=true` traz de volta)."""
+        """Sem `triagem`, esconde "Não vamos" (`nao_vamos=true` traz de volta).
+
+        `ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os
+        critérios disponíveis na ordem padrão.
+        """
+        resumo = ler_perfil_resumo(sessao)
+        prioridade = prioridade_da_requisicao(resumo, ordem)
         escolhidos = criterios
         if linha is not None:
             escolhidos = replace(escolhidos, linhas={str(linha): criterios.linhas[linha]})
@@ -155,8 +203,8 @@ def criar_app(
             limite=limite,
             modelo_analise=modelo_padrao,
             recorte=recorte,
+            prioridade=prioridade,
         )
-        resumo = ler_perfil_resumo(sessao)
         return ListaOut(
             atualizado_em=iso_com_fuso(ultima_atualizacao(sessao)),
             perfil_exemplo=resumo is None or resumo.exemplo,
@@ -164,12 +212,17 @@ def criar_app(
         )
 
     @app.get("/api/painel")
-    def painel(sessao: SessaoDep) -> PainelOut:
+    def painel(
+        sessao: SessaoDep, ordem: Annotated[list[Criterio] | None, Query()] = None
+    ) -> PainelOut:
         """Home em cinco seções; contadores da base inteira, nunca de lista cortada.
 
         A base traz os "Não vamos" (a Lista os esconde por padrão): a seção deles precisa.
+        `ordem` só ordena dentro de cada seção: a base não tem corte, os contadores não mudam.
         """
         agora = relogio()
+        resumo = ler_perfil_resumo(sessao)
+        prioridade = prioridade_da_requisicao(resumo, ordem)
         editais = filtrar(
             sessao,
             criterios,
@@ -177,9 +230,9 @@ def criar_app(
             limite=None,
             modelo_analise=modelo_padrao,
             recorte=Recorte(incluir_nao_vamos=True),
+            prioridade=prioridade,
         )
-        resumo = ler_perfil_resumo(sessao)
-        perfil_exemplo = resumo is None or resumo.exemplo
+        perfil_exemplo = not _considerar_veredito(resumo)
         separado = separar_painel(editais, agora, considerar_veredito=not perfil_exemplo)
         falhas = falhas_de_coleta(sessao, agora, [f.value for f in Fonte])
         return painel_out(separado, ultima_atualizacao(sessao), perfil_exemplo, falhas)
@@ -254,6 +307,26 @@ def criar_app(
             raise HTTPException(status_code=404, detail="edital não encontrado")
         sessao.commit()
         _log_triagem(id_publico, None, identidade)
+
+    @app.get("/api/preferencias")
+    def preferencias(sessao: SessaoDep, identidade: IdentidadeDep) -> PreferenciasOut:
+        """A prioridade de quem pede (padrão se nunca escolheu) e os critérios que valem."""
+        return _preferencias_out(ler_prioridade(sessao, identidade.sub), ler_perfil_resumo(sessao))
+
+    @app.put("/api/preferencias")
+    def gravar_preferencias(
+        corpo: PreferenciasIn, sessao: SessaoDep, identidade: IdentidadeDep
+    ) -> PreferenciasOut:
+        """Grava a ordem dos quatro critérios (mesmo os indisponíveis agora); o último vence."""
+        gravada = gravar_prioridade(
+            sessao, identidade.sub, [c.value for c in corpo.prioridade], relogio()
+        )
+        sessao.commit()
+        # `sub`, nunca o e-mail.
+        logger.info(
+            "preferencia_alterada", extra={"sub": identidade.sub, "prioridade": list(gravada)}
+        )
+        return _preferencias_out(gravada, ler_perfil_resumo(sessao))
 
     return app
 

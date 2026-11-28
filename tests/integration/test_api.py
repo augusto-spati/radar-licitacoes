@@ -70,6 +70,15 @@ def cliente_escrita(sessao: Session, config_filtro: Path) -> TestClient:
     )
 
 
+@pytest.fixture
+def outro_cliente(sessao: Session, config_filtro: Path) -> TestClient:
+    fabrica = cast(Callable[[], Session], lambda: _SessaoEmprestada(sessao))
+    identidade = Identidade("sub-outro", "bia@exemplo.com")
+    return TestClient(
+        criar_app(fabrica, config_filtro, relogio=lambda: AGORA, identidade_fixa=identidade)
+    )
+
+
 def _registro(
     numero: str,
     objeto: str,
@@ -660,10 +669,12 @@ def _base_do_painel(sessao: Session) -> None:
     _fixar_primeiro_visto(sessao, "a1/2026", AGORA - timedelta(hours=2))
 
 
-def _perfil_real(sessao: Session) -> None:
+def _perfil_real(sessao: Session, uf_sede: str = "SP", valor: str = "5000000") -> None:
     from radar.analise import carregar_perfil, gravar_perfil_resumo
 
-    perfil = carregar_perfil(RAIZ / "config" / "perfil.toml").model_copy(update={"exemplo": False})
+    perfil = carregar_perfil(RAIZ / "config" / "perfil.toml").model_copy(
+        update={"exemplo": False, "uf_sede": uf_sede, "valor_maximo_obra": Decimal(valor)}
+    )
     gravar_perfil_resumo(sessao, perfil, AGORA)
     sessao.flush()
 
@@ -1025,3 +1036,117 @@ def test_painel_nao_vamos_recentes_com_quem(cliente_escrita: TestClient, sessao:
     triagem = secoes["nao_vamos"]["editais"][0]["triagem"]
     assert secoes["nao_vamos"]["total"] == 1
     assert (triagem["estado"], triagem["alterado_por"]) == ("nao_vamos", "ana")
+
+
+TODOS_CRITERIOS = ["prazo", "aderencia", "valor", "local"]
+
+
+def test_preferencias_padrao_e_disponiveis(cliente_escrita: TestClient, sessao: Session) -> None:
+    assert cliente_escrita.get("/api/preferencias").json() == {
+        "prioridade": TODOS_CRITERIOS,
+        "disponiveis": ["prazo"],
+    }
+    _perfil_real(sessao)
+    assert cliente_escrita.get("/api/preferencias").json()["disponiveis"] == TODOS_CRITERIOS
+
+
+def test_put_preferencias_grava_por_usuario(
+    cliente_escrita: TestClient, outro_cliente: TestClient
+) -> None:
+    r = cliente_escrita.put(
+        "/api/preferencias", json={"prioridade": ["local", "prazo", "aderencia", "valor"]}
+    )
+
+    assert r.status_code == 200 and r.json()["prioridade"][0] == "local"
+    assert r.json()["disponiveis"] == ["prazo"]
+    assert cliente_escrita.get("/api/preferencias").json()["prioridade"][0] == "local"
+    assert outro_cliente.get("/api/preferencias").json()["prioridade"][0] == "prazo"
+
+
+@pytest.mark.parametrize(
+    "prioridade",
+    [[], ["prazo"], ["prazo", "prazo", "valor", "local"], ["peso", "aderencia", "valor", "local"]],
+)
+def test_put_preferencias_invalida_422(cliente_escrita: TestClient, prioridade: list[str]) -> None:
+    r = cliente_escrita.put("/api/preferencias", json={"prioridade": prioridade})
+
+    assert r.status_code == 422
+    assert cliente_escrita.get("/api/preferencias").json()["prioridade"] == TODOS_CRITERIOS
+
+
+@pytest.mark.parametrize("metodo", ["get", "put"])
+def test_preferencias_sem_identidade_401(cliente: TestClient, metodo: str) -> None:
+    r = cliente.request(metodo.upper(), "/api/preferencias", json={"prioridade": TODOS_CRITERIOS})
+
+    assert (r.status_code, r.json()) == (401, {"detail": "identidade ausente"})
+
+
+def test_lista_com_ordem_local_primeiro(cliente_escrita: TestClient, sessao: Session) -> None:
+    registrar(
+        sessao,
+        [
+            _registro("sp/2026", "Conserto de vazamento", uf="SP"),
+            _registro(
+                "pr/2026", "Conserto de vazamento", uf="PR", encerramento="2026-11-28T10:00:00"
+            ),
+        ],
+    )
+    _perfil_real(sessao, uf_sede="SP")
+
+    r = cliente_escrita.get("/api/editais", params={"ordem": ["local", "prazo"], "limite": 1})
+    padrao = cliente_escrita.get("/api/editais", params={"limite": 1})
+
+    assert r.status_code == 200
+    assert [e["uf"] for e in r.json()["editais"]] == ["SP"]
+    assert [e["uf"] for e in padrao.json()["editais"]] == ["PR"]
+
+
+@pytest.mark.parametrize("rota", ["/api/editais", "/api/painel"])
+@pytest.mark.parametrize(
+    ("ordem", "detalhe"),
+    [
+        (["prazo", "prazo"], "critério repetido: prazo"),
+        (["aderencia"], "critério indisponível: aderencia"),  # sem perfil real
+    ],
+)
+def test_ordem_invalida_422(
+    cliente_escrita: TestClient, rota: str, ordem: list[str], detalhe: str
+) -> None:
+    r = cliente_escrita.get(rota, params={"ordem": ordem})
+
+    assert (r.status_code, r.json()["detail"]) == (422, detalhe)
+
+
+@pytest.mark.parametrize("rota", ["/api/editais", "/api/painel"])
+def test_ordem_fora_do_enum_422(cliente_escrita: TestClient, rota: str) -> None:
+    r = cliente_escrita.get(rota, params={"ordem": "peso"})
+
+    assert r.status_code == 422
+    assert r.json()["detail"][0]["loc"] == ["query", "ordem", 0]
+
+
+def test_painel_ordena_dentro_de_cada_secao(cliente_escrita: TestClient, sessao: Session) -> None:
+    registrar(
+        sessao,
+        [
+            _registro(
+                "pr/2026", "Conserto de vazamento", uf="PR", encerramento="2026-11-29T10:00:00"
+            ),
+            _registro(
+                "sp/2026", "Conserto de vazamento", uf="SP", encerramento="2026-12-08T10:00:00"
+            ),
+        ],
+    )
+    _perfil_real(sessao, uf_sede="SP")
+
+    def decidir(**params: Any) -> tuple[list[str], dict[str, int]]:
+        corpo = cliente_escrita.get("/api/painel", params=params).json()
+        secoes = {s["chave"]: s for s in corpo["secoes"]}
+        return [e["id_publico"] for e in secoes["decidir"]["editais"]], corpo["contadores"]
+
+    por_local, contadores_local = decidir(ordem="local")
+    por_prazo, contadores_prazo = decidir()
+
+    assert por_local == ["pncp~sp/2026", "pncp~pr/2026"]
+    assert por_prazo == ["pncp~pr/2026", "pncp~sp/2026"]
+    assert contadores_local == contadores_prazo

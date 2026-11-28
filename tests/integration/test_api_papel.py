@@ -3,8 +3,9 @@
 from collections.abc import Callable
 from datetime import timedelta
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
+from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -13,6 +14,7 @@ from test_api import (
     _gravar_analise,
     _gravar_preco,
     _gravar_resultado,
+    _perfil_real,
     _registro,
     _SessaoEmprestada,
     config_filtro,  # noqa: F401 (fixture)
@@ -25,6 +27,33 @@ from radar.editais import registrar
 
 ALVO = "00394460000141-1-000123/2026"
 ID_PUB = f"pncp~{ALVO}"
+ORDEM = {"ordem": ["local", "valor", "aderencia", "prazo"]}
+PRIORIDADE = {"prioridade": ["local", "prazo", "aderencia", "valor"]}
+
+# (nome, método, rota do app, url, argumentos do TestClient): a tabela que o teste do
+# papel percorre. Rota nova no app sem linha aqui quebra test_papel_cobre_todas_as_rotas.
+CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
+    ("status", "GET", "/api/status", "/api/status", {}),
+    ("lista", "GET", "/api/editais", "/api/editais", {"params": {"todos": "true"}}),
+    ("lista_ordem", "GET", "/api/editais", "/api/editais", {"params": ORDEM}),
+    ("painel", "GET", "/api/painel", "/api/painel", {}),
+    ("painel_ordem", "GET", "/api/painel", "/api/painel", {"params": ORDEM}),
+    ("detalhe", "GET", "/api/editais/{id_publico:path}", f"/api/editais/{ID_PUB}", {}),
+    ("historico", "GET", "/api/historicos/{id_publico:path}", f"/api/historicos/{ID_PUB}", {}),
+    ("precos", "GET", "/api/precos/{id_publico:path}", f"/api/precos/{ID_PUB}", {}),
+    ("analise", "GET", "/api/analises/{id_publico:path}", f"/api/analises/{ID_PUB}", {}),
+    (
+        "put",
+        "PUT",
+        "/api/triagem/{id_publico:path}",
+        f"/api/triagem/{ID_PUB}",
+        {"json": {"estado": "participar"}},
+    ),
+    ("delete", "DELETE", "/api/triagem/{id_publico:path}", f"/api/triagem/{ID_PUB}", {}),
+    ("preferencias", "GET", "/api/preferencias", "/api/preferencias", {}),
+    ("preferencias_put", "PUT", "/api/preferencias", "/api/preferencias", {"json": PRIORIDADE}),
+]
+EXERCITADAS = {(metodo, rota) for _, metodo, rota, _, _ in CHAMADAS}
 
 
 def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -> None:  # noqa: F811
@@ -38,6 +67,7 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     _gravar_analise(sessao, ALVO)
     _gravar_resultado(sessao, "velho/2026")
     _gravar_preco(sessao, "h0", "100")
+    _perfil_real(sessao)
     sessao.add(
         ColetaRetrato(fonte="sanepar", status="falha", iniciado_em=AGORA - timedelta(hours=1))
     )
@@ -57,15 +87,8 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
 
     # Permissão negada estoura no TestClient (raise_server_exceptions): nunca vira status.
     respostas = {
-        "status": cliente.get("/api/status"),
-        "lista": cliente.get("/api/editais", params={"todos": "true"}),
-        "painel": cliente.get("/api/painel"),
-        "detalhe": cliente.get(f"/api/editais/{ID_PUB}"),
-        "historico": cliente.get(f"/api/historicos/{ID_PUB}"),
-        "precos": cliente.get(f"/api/precos/{ID_PUB}"),
-        "analise": cliente.get(f"/api/analises/{ID_PUB}"),
-        "put": cliente.put(f"/api/triagem/{ID_PUB}", json={"estado": "participar"}),
-        "delete": cliente.delete(f"/api/triagem/{ID_PUB}"),
+        nome: cliente.request(metodo, url, **argumentos)
+        for nome, metodo, _, url, argumentos in CHAMADAS
     }
 
     status = {nome: r.status_code for nome, r in respostas.items()}
@@ -73,3 +96,21 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     assert sessao.scalar(text("SELECT current_user")) == "radar_api"
     assert respostas["historico"].json()["total"] >= 1
     assert respostas["precos"].json()["referencias"]
+    assert respostas["preferencias_put"].json()["prioridade"][0] == "local"
+    assert respostas["preferencias"].json()["disponiveis"] == [
+        "prazo",
+        "aderencia",
+        "valor",
+        "local",
+    ]
+
+
+def test_papel_cobre_todas_as_rotas(config_filtro: Path) -> None:  # noqa: F811
+    fabrica = cast(Callable[[], Session], lambda: None)
+    app = criar_app(fabrica, config_filtro)
+
+    rotas = {
+        (metodo, r.path) for r in app.routes if isinstance(r, APIRoute) for metodo in r.methods
+    }
+
+    assert rotas == EXERCITADAS
