@@ -59,6 +59,10 @@ describe('formatarPrazo', () => {
   it('nulo vira travessão', () => {
     expect(formatarPrazo(null, agora)).toBe('—');
   });
+  it('nulo adiado sem data nova vira "data a confirmar"', () => {
+    expect(formatarPrazo(null, agora, true)).toBe('data a confirmar');
+    expect(formatarPrazo('2026-11-27T08:00:00', agora, true)).toBe('encerra amanhã · 27/11');
+  });
   it('hoje mostra a hora', () => {
     expect(formatarPrazo('2026-11-26T14:30:00', agora)).toBe('encerra hoje · 14:30');
   });

@@ -31,6 +31,7 @@ from sqlalchemy.dialects.postgresql import JSONB, NUMERIC
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.selectable import LateralFromClause
 
+from radar.comum.prazos import SITUACAO_DATA_A_CONFIRMAR
 from radar.editais.modelos import Edital, Fonte, Situacao, Triagem
 from radar.editais.prioridade import Prioridade
 from radar.editais.triagem import TriagemResumo
@@ -117,6 +118,7 @@ class EditalResumo:
     motivo_verificar: str | None
     primeiro_visto_em: datetime | None
     triagem: TriagemResumo | None
+    prazo_a_confirmar: bool
 
     @property
     def id_publico(self) -> str:
@@ -153,6 +155,14 @@ def _casa_termos(termos: list[str]) -> ColumnElement[bool]:
     return Edital.busca.op("@@")(consulta)
 
 
+# Prazo nulo que a fonte sabe ter mudado (adiamento sem a data nova): o sinal é a situação
+# original (`radar.comum.prazos`), sem coluna nova. Só de edital aberto.
+_PRAZO_A_CONFIRMAR = and_(
+    Edital.situacao_normalizada == "aberta",
+    Edital.data_encerramento_proposta.is_(None),
+    Edital.situacao_original == SITUACAO_DATA_A_CONFIRMAR,
+)
+
 _COLUNAS_RESUMO: list[Any] = [
     Edital.fonte,
     Edital.id_na_fonte,
@@ -166,6 +176,7 @@ _COLUNAS_RESUMO: list[Any] = [
     Edital.data_encerramento_proposta,
     Edital.link_origem,
     Edital.primeiro_visto_em,
+    _PRAZO_A_CONFIRMAR.label("prazo_a_confirmar"),
 ]
 
 
@@ -339,10 +350,18 @@ def _modalidade_aceita(criterios: Criterios) -> ColumnElement[bool]:
 
 
 def _aberto(agora: datetime) -> ColumnElement[bool]:
-    """Aberto = situação normalizada `aberta` e prazo no futuro (Brasília). Prazo nulo não é."""
+    """Aberto = situação normalizada `aberta` e prazo no futuro (Brasília).
+
+    Prazo nulo não é, salvo o "data a confirmar" (`_PRAZO_A_CONFIRMAR`): adiado sem a data nova
+    continua na lista (ordenado por último), em vez de sumir.
+    """
     agora_brasilia = agora.astimezone(FUSO).replace(tzinfo=None)
-    return and_(
-        Edital.situacao_normalizada == "aberta", Edital.data_encerramento_proposta > agora_brasilia
+    return or_(
+        and_(
+            Edital.situacao_normalizada == "aberta",
+            Edital.data_encerramento_proposta > agora_brasilia,
+        ),
+        _PRAZO_A_CONFIRMAR,
     )
 
 
@@ -492,7 +511,7 @@ def listar_abertos(
         .where(Edital.uf.in_(criterios.ufs))
         .where(_modalidade_aceita(criterios))
         .where(_aberto(agora))
-        .order_by(Edital.data_encerramento_proposta.asc())
+        .order_by(Edital.data_encerramento_proposta.asc().nulls_last())
         .limit(limite)
     )
     return [_detalhe(linha, criterios) for linha in sessao.execute(consulta)]

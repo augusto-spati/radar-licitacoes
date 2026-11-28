@@ -121,6 +121,9 @@ class EditalResumoOut(BaseModel):
     motivo_verificar: str | None
     primeiro_visto_em: str | None
     triagem: TriagemOut | None
+    # Prazo nulo de edital aberto cuja data a fonte sabe ter mudado (adiado sem a data nova):
+    # o front mostra "data a confirmar".
+    prazo_a_confirmar: bool = False
 
 
 class EditalDetalheOut(EditalResumoOut):
@@ -210,6 +213,7 @@ def resumo_out(edital: EditalResumo) -> EditalResumoOut:
         motivo_verificar=edital.motivo_verificar,
         primeiro_visto_em=iso_com_fuso(edital.primeiro_visto_em),
         triagem=None if edital.triagem is None else triagem_out(edital.triagem),
+        prazo_a_confirmar=edital.prazo_a_confirmar,
     )
 
 

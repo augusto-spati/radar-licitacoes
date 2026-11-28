@@ -41,8 +41,9 @@ export const DIAS_NOVO = 3;
 export const ehNovo = (primeiroVistoEm: string | null, agora: Date): boolean =>
   primeiroVistoEm !== null && instante(primeiroVistoEm) >= agora.getTime() - DIAS_NOVO * UM_DIA_MS;
 
-export function formatarPrazo(iso: string | null, agora: Date): string {
-  if (iso === null) return '—';
+/** O prazo do cartão; sem prazo, "data a confirmar" se o edital foi adiado sem data nova. */
+export function formatarPrazo(iso: string | null, agora: Date, aConfirmar = false): string {
+  if (iso === null) return aConfirmar ? 'data a confirmar' : '—';
   const alvo = instante(iso);
   const parede = paredeBrasilia(alvo);
   if (alvo < agora.getTime()) return `encerrado · ${diaMes(parede)}`;

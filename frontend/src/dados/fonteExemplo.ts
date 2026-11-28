@@ -22,9 +22,15 @@ import type {
 
 type Dados = {atualizado_em: string | null; editais: EditalDetalhe[]};
 
-// O exemplo.json é anterior aos campos de veredito, triagem e primeira visita: quando faltam,
-// sem análise, sem triagem e "visto" na data de publicação.
-type Opcionais = 'veredito' | 'triagem' | 'motivo_verificar' | 'primeiro_visto_em';
+// O exemplo.json é anterior aos campos de veredito, triagem, primeira visita e prazo a
+// confirmar: quando faltam, sem análise, sem triagem, "visto" na data de publicação e prazo
+// conhecido.
+type Opcionais =
+  | 'veredito'
+  | 'triagem'
+  | 'motivo_verificar'
+  | 'primeiro_visto_em'
+  | 'prazo_a_confirmar';
 type Bruto = Omit<EditalDetalhe, Opcionais> & Partial<Pick<EditalDetalhe, Opcionais>>;
 const completar = (e: Bruto): EditalDetalhe => ({
   ...e,
@@ -32,6 +38,7 @@ const completar = (e: Bruto): EditalDetalhe => ({
   triagem: e.triagem ?? null,
   motivo_verificar: e.motivo_verificar ?? null,
   primeiro_visto_em: e.primeiro_visto_em ?? e.data_publicacao,
+  prazo_a_confirmar: e.prazo_a_confirmar ?? false,
 });
 const dadosExemplo: Dados = {
   ...(exemplo as {atualizado_em: string | null; editais: Bruto[]}),
@@ -47,14 +54,15 @@ const MOTIVO_MAX = 200;
 
 // Mesma semântica de GET /api/editais: linha pelos itens de `linhas`, UFs por
 // pertencimento (sem diferenciar caixa), sem `todos` só os abertos (situação
-// "aberta" e prazo futuro; sem prazo não é aberto), ordenado por encerramento
+// "aberta" e prazo futuro; sem prazo só o "data a confirmar"), ordenado por encerramento
 // crescente com nulos por último. O recorte (encerra em N dias, novos, vereditos) segue as
 // regras do back: dias de calendário de Brasília, 3 dias de novo, sem_analise = veredito nulo,
 // `triagens` (com "sem" = sem triagem) ou, sem elas, "Não vamos" escondido salvo `naoVamos`.
 const estaAberto = (e: EditalDetalhe, agora: Date) =>
   e.situacao_normalizada === 'aberta' &&
-  e.data_encerramento_proposta !== null &&
-  instante(e.data_encerramento_proposta) > agora.getTime();
+  (e.data_encerramento_proposta === null
+    ? e.prazo_a_confirmar
+    : instante(e.data_encerramento_proposta) > agora.getTime());
 
 function selecionar(
   editais: EditalDetalhe[],

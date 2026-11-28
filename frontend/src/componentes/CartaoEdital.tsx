@@ -40,7 +40,7 @@ export function CartaoEdital({edital, href, agora, comAderencia = false, triagem
     <ClickableCard label={`Abrir edital: ${edital.objeto}`} href={href} padding={4}>
       <VStack gap={2}>
         <Text type="label" weight="semibold">
-          {formatarPrazo(edital.data_encerramento_proposta, agora)}
+          {formatarPrazo(edital.data_encerramento_proposta, agora, edital.prazo_a_confirmar)}
         </Text>
         <HStack gap={2} wrap="wrap">
           <Text type="supporting" color="secondary">

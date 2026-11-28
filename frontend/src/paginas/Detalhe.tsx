@@ -67,7 +67,11 @@ function Cabecalho({edital}: {edital?: EditalDetalhe}) {
                 {edital.orgao_nome}
               </Heading>
               <HStack gap={2} vAlign="center" wrap="wrap">
-                <Text type="body">{formatarPrazo(edital.data_encerramento_proposta, new Date())}</Text>
+                <Text type="body">{formatarPrazo(
+                    edital.data_encerramento_proposta,
+                    new Date(),
+                    edital.prazo_a_confirmar,
+                  )}</Text>
                 <Text type="body" color="secondary">
                   {localidade(edital.municipio, edital.uf)}
                 </Text>
