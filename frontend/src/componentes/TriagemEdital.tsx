@@ -14,7 +14,7 @@ type Props = {
 };
 
 const DESFAZER_MS = 10_000;
-const FALHAS: Record<Exclude<ResultadoTriagem, 'ok'>, string> = {
+const FALHAS: Record<'erro' | 'limite', string> = {
   erro: 'Não foi possível salvar a triagem. Ela voltou ao que era.',
   limite: 'Muitas alterações seguidas. Espere alguns segundos e tente de novo.',
 };
@@ -30,7 +30,9 @@ export function TriagemEdital({idPublico, triagem, aoMudar}: Props) {
   // Um aviso por edital: o novo (inclusive o de falha) troca o anterior no lugar.
   const avisar = (opcoes: ToastOptions) => mostrar({...opcoes, uniqueID: `triagem-${idPublico}`});
   const conferir = (resultado: ResultadoTriagem) => {
-    if (resultado !== 'ok') avisar({type: 'error', body: FALHAS[resultado]});
+    // 'obsoleto' (resposta superada por um toque mais novo) não avisa: quem manda é o último.
+    if (resultado === 'erro' || resultado === 'limite')
+      avisar({type: 'error', body: FALHAS[resultado]});
   };
 
   const mudar = (novo: EstadoTriagem | null) => {
@@ -42,6 +44,7 @@ export function TriagemEdital({idPublico, triagem, aoMudar}: Props) {
         <Button
           label="Desfazer"
           variant="ghost"
+          size="md"
           onClick={() => {
             fechar();
             void aoMudar(anterior?.estado ?? null, anterior?.motivo ?? null).then(conferir);

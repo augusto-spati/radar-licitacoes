@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import {act, cleanup, fireEvent, screen, within} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
+import {ErroFonte} from '../dados/fonteApi';
 import {useTriagem} from '../dados/useTriagem';
 import type {ResultadoTriagem} from '../dados/useTriagem';
 import type {EditalResumo, Triagem} from '../dados/tipos';
@@ -8,6 +9,7 @@ import {edital, fixarRelogio, fonteFalsa, renderizar} from '../testes/apoio';
 import {CartaoEdital} from './CartaoEdital';
 import {TriagemEdital} from './TriagemEdital';
 
+const FALHA = 'Não foi possível salvar a triagem. Ela voltou ao que era.';
 const ID = 'pncp~13127340000120-1-000036/2025';
 const triagem = (estado: Triagem['estado']): Triagem => ({
   estado,
@@ -116,11 +118,16 @@ describe('TriagemEdital', () => {
   it('erro troca o aviso por "Não foi possível salvar a triagem. Ela voltou ao que era."', async () => {
     montar(null, 'erro');
     await act(async () => fireEvent.click(botao('Vamos participar')));
-    expect(
-      await aviso().findByText('Não foi possível salvar a triagem. Ela voltou ao que era.'),
-    ).toBeTruthy();
+    expect(await aviso().findByText(FALHA)).toBeTruthy();
     expect(aviso().queryByText('Marcado como Vamos participar.')).toBeNull();
     expect(semDesfazer()).toBe(true);
+  });
+
+  it('resultado obsoleto não avisa nada', async () => {
+    montar(null, 'obsoleto');
+    await act(async () => fireEvent.click(botao('Avaliando')));
+    expect(aviso().getByText('Marcado como Avaliando.')).toBeTruthy();
+    expect(desfazer()).toBeTruthy();
   });
 
   it('429 avisa para esperar', async () => {
@@ -138,9 +145,7 @@ describe('TriagemEdital', () => {
     await act(async () => fireEvent.click(botao('Avaliando')));
     aoMudar.mockResolvedValueOnce('erro');
     await act(async () => fireEvent.click(desfazer()));
-    expect(
-      await aviso().findByText('Não foi possível salvar a triagem. Ela voltou ao que era.'),
-    ).toBeTruthy();
+    expect(await aviso().findByText(FALHA)).toBeTruthy();
   });
 });
 
@@ -167,6 +172,42 @@ describe('CartaoEdital com triagem', () => {
     await act(async () => fireEvent.click(screen.getByRole('button', {name: 'Avaliando'})));
     expect(screen.queryByText('novo')).toBeNull();
     expect(screen.getByText(/^Avaliando \(ana\)/)).toBeTruthy();
+  });
+
+  it('dois toques: a falha do toque antigo, depois do novo, não troca o aviso do novo', async () => {
+    let falhar!: (e: unknown) => void;
+    const triar = vi
+      .fn()
+      .mockReturnValueOnce(new Promise<Triagem>((_ok, no) => (falhar = no)))
+      .mockResolvedValueOnce(triagem('participar'));
+    renderizar(<CartaoTriado e={edital(recente)} />, {fonte: fonteFalsa({triar})});
+    await act(async () => fireEvent.click(screen.getByRole('button', {name: 'Avaliando'})));
+    await act(async () => fireEvent.click(screen.getByRole('button', {name: 'Vamos participar'})));
+    await act(async () => falhar(new ErroFonte('falhou', 500)));
+    expect(aviso().getByText('Marcado como Vamos participar.')).toBeTruthy();
+    expect(desfazer()).toBeTruthy();
+    expect(aviso().queryByText(FALHA)).toBeNull();
+    expect(screen.getByText(/^Vamos participar \(ana\)/)).toBeTruthy();
+  });
+
+  it('dois toques: o novo falha antes, o antigo dá certo depois e a tela fica com o antigo', async () => {
+    let gravar!: (t: Triagem) => void;
+    const triar = vi
+      .fn()
+      .mockReturnValueOnce(new Promise<Triagem>(ok => (gravar = ok)))
+      .mockRejectedValueOnce(new ErroFonte('falhou', 500));
+    renderizar(<CartaoTriado e={edital(recente)} />, {fonte: fonteFalsa({triar})});
+    await act(async () => fireEvent.click(screen.getByRole('button', {name: 'Avaliando'})));
+    await act(async () => fireEvent.click(screen.getByRole('button', {name: 'Vamos participar'})));
+    expect(await aviso().findByText(FALHA)).toBeTruthy();
+    expect(screen.getByRole('button', {name: 'Avaliando'}).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    await act(async () => gravar(triagem('avaliando')));
+    expect(screen.getByText(/^Avaliando \(ana\)/)).toBeTruthy();
+    expect(
+      screen.getByRole('button', {name: 'Vamos participar'}).getAttribute('aria-pressed'),
+    ).toBe('false');
   });
 
   it('cartão sem triagem: sem botões, e edital já triado não leva o selo novo', () => {

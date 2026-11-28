@@ -74,14 +74,10 @@ describe('useTriagem', () => {
     expect(result.current.de(comTriagem)).toEqual(anterior);
   });
 
-  // Dois toques seguidos no mesmo edital; o segundo responde antes e o primeiro por último.
-  async function doisToques(primeiraResposta: (p: ReturnType<typeof pendente<Triagem>>) => void) {
-    const primeira = pendente<Triagem>();
-    const segunda = pendente<Triagem>();
-    const triar = vi
-      .fn()
-      .mockReturnValueOnce(primeira.promessa)
-      .mockReturnValueOnce(segunda.promessa);
+  // Dois toques seguidos no mesmo edital (Avaliando e logo Vamos participar), com as
+  // respostas de triar na ordem dada.
+  function tocarDuasVezes(primeira: Promise<Triagem>, segunda: Promise<Triagem>) {
+    const triar = vi.fn().mockReturnValueOnce(primeira).mockReturnValueOnce(segunda);
     const {result} = montar({triar});
     let a!: Promise<string>;
     let b!: Promise<string>;
@@ -89,12 +85,23 @@ describe('useTriagem', () => {
       a = result.current.mudar(base, 'avaliando');
       b = result.current.mudar(base, 'participar');
     });
+    return {result, a, b};
+  }
+
+  // O segundo responde antes e o primeiro por último.
+  async function doisToques(primeiraResposta: (p: ReturnType<typeof pendente<Triagem>>) => void) {
+    const primeira = pendente<Triagem>();
+    const segunda = pendente<Triagem>();
+    const {result, a, b} = tocarDuasVezes(primeira.promessa, segunda.promessa);
+    const resultados: string[] = [];
     await act(async () => {
       segunda.resolver(servidor('participar'));
-      await b;
+      resultados.push(await b);
       primeiraResposta(primeira);
-      await a;
+      resultados.push(await a);
     });
+    // A chamada antiga, já superada, volta 'obsoleto' (quem chama não avisa nada).
+    expect(resultados).toEqual(['ok', 'obsoleto']);
     return result.current.de(base)?.estado;
   }
 
@@ -104,6 +111,37 @@ describe('useTriagem', () => {
 
   it('falha da chamada antiga não reverte o último toque', async () => {
     expect(await doisToques(p => p.rejeitar(new ErroFonte('falhou', 500)))).toBe('participar');
+  });
+
+  it('o novo falha antes e o antigo dá certo depois: fica o que o servidor gravou', async () => {
+    const primeira = pendente<Triagem>();
+    const {result, a, b} = tocarDuasVezes(
+      primeira.promessa,
+      Promise.reject(new ErroFonte('falhou', 500)),
+    );
+    const resultados: string[] = [];
+    await act(async () => {
+      resultados.push(await b);
+    });
+    // A falha do novo volta ao que estava antes dele: o toque antigo, ainda no ar.
+    expect(result.current.de(base)?.estado).toBe('avaliando');
+    await act(async () => {
+      primeira.resolver(servidor('avaliando'));
+      resultados.push(await a);
+    });
+    expect(resultados).toEqual(['erro', 'ok']);
+    expect(result.current.de(base)).toEqual(servidor('avaliando'));
+  });
+
+  it('o antigo dá certo enquanto o novo está no ar: obsoleto, a tela fica no novo', async () => {
+    const {result, a} = tocarDuasVezes(
+      Promise.resolve(servidor('avaliando')),
+      pendente<Triagem>().promessa,
+    );
+    await act(async () => {
+      expect(await a).toBe('obsoleto');
+    });
+    expect(result.current.de(base)?.estado).toBe('participar');
   });
 
   it('falha ao limpar volta à triagem anterior; 429 vira "limite"', async () => {
