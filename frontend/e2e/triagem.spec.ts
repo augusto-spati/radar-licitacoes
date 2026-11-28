@@ -9,12 +9,18 @@ test.beforeEach(async ({page}) => {
 const secao = (page: Page, titulo: string) =>
   page.locator(`xpath=//h2[normalize-space()="${titulo}"]/ancestor::*[.//a][1]`);
 
-test('Vamos participar mostra o estado e quem, e o cartão segue no painel', async ({page}) => {
+// Abre o Painel e devolve a seção Decidir e o nome do primeiro cartão dela (nunca vazio).
+const abrirDecidir = async (page: Page) => {
   await page.goto('/');
-  const cartao = secao(page, 'Decidir')
-    .getByRole('link', {name: /^Abrir edital:/})
-    .first();
-  const nome = await cartao.getAttribute('aria-label');
+  const decidir = secao(page, 'Decidir');
+  const link = decidir.getByRole('link', {name: /^Abrir edital:/}).first();
+  const nome = (await link.getAttribute('aria-label')) ?? '';
+  expect(nome).not.toBe('');
+  return {decidir, nome};
+};
+
+test('Vamos participar mostra o estado e quem, e o cartão segue no painel', async ({page}) => {
+  const {nome} = await abrirDecidir(page);
   const botao = secao(page, 'Decidir').getByRole('button', {name: 'Vamos participar'}).first();
   await botao.click();
   await expect(botao).toHaveAttribute('aria-pressed', 'true');
@@ -26,17 +32,13 @@ test('Vamos participar mostra o estado e quem, e o cartão segue no painel', asy
   // O cartão triado fica onde estava até a próxima carga.
   await expect(
     secao(page, 'Decidir')
-      .getByRole('link', {name: nome ?? ''})
+      .getByRole('link', {name: nome, exact: true})
       .first(),
   ).toBeVisible();
 });
 
 test('Não vamos some do painel, Desfazer traz de volta', async ({page}) => {
-  await page.goto('/');
-  const decidir = secao(page, 'Decidir');
-  const link = decidir.getByRole('link', {name: /^Abrir edital:/}).first();
-  const nome = (await link.getAttribute('aria-label')) ?? '';
-  expect(nome).not.toBe('');
+  const {decidir, nome} = await abrirDecidir(page);
   await decidir.getByRole('button', {name: 'Não vamos', exact: true}).first().click();
   await expect(decidir.getByRole('link', {name: nome, exact: true})).toHaveCount(0);
 
@@ -71,42 +73,80 @@ test('botões de triagem ficam fora do link do cartão', async ({page}) => {
   await expect(page.getByRole('link', {name: /^Abrir edital:/}).locator('button')).toHaveCount(0);
 });
 
-// PENDENTE (reportado ao Augusto): o Astryx 0.7.17 não tem tamanho de 44 px. Medido no
-// celular: Avaliando e Vamos participar têm 32 px com size="md" e 36 px com "lg", também com
-// toque emulado. O contrato pede 44 px; sem prop nem token para isso, o teste fica marcado até
-// haver decisão (e a regra não é afrouxada por aqui).
-test.fixme('botões de triagem com alvo de pelo menos 44 px no celular', async ({page}, info) => {
-  test.skip(info.project.name !== 'celular');
-  await page.goto('/');
-  const cartao = secao(page, 'Decidir');
-  for (const nome of ['Avaliando', 'Vamos participar', 'Não vamos']) {
-    const caixa = await cartao.getByRole('button', {name: nome, exact: true}).first().boundingBox();
-    expect(caixa?.height ?? 0, nome).toBeGreaterThanOrEqual(44);
-  }
+// Tamanho aceito dos botões de triagem: size="lg" do Astryx 0.7.17, 36 px visíveis (o tema não
+// tem botão de 44 px). Com toque emulado, o teste confere o ponteiro grosso e que cada botão
+// tem pelo menos 36 px de altura; a faixa de toque invisível do Astryx não é medida aqui.
+test.describe('botões de triagem no celular, com toque', () => {
+  test.use({hasTouch: true, isMobile: true});
+
+  test('cada botão de triagem tem pelo menos 36 px de altura', async ({page}, info) => {
+    test.skip(info.project.name !== 'celular', 'só o celular emula toque');
+    const {decidir} = await abrirDecidir(page);
+    expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
+    for (const nome of ['Avaliando', 'Vamos participar', 'Não vamos']) {
+      const caixa = await decidir.getByRole('button', {name: nome, exact: true}).first().boundingBox();
+      expect(caixa?.height ?? 0, nome).toBeGreaterThanOrEqual(36);
+    }
+  });
 });
 
-test('cada contador do painel leva a uma Lista com o mesmo número', async ({page}) => {
-  await page.goto('/');
+// Troca só o hash: a fonte de exemplo fica na memória, com as triagens feitas no teste.
+const irPorHash = async (page: Page, hash: string) => {
+  await page.evaluate(h => {
+    window.location.hash = h;
+  }, hash);
+};
+
+const lerContadores = async (page: Page) => {
   const contadores = page.getByRole('link', {
     name: /^\d+ (na reta final|para decidir|novos|abertos ao todo)$/,
   });
-  const quantos = await contadores.count();
-  expect(quantos).toBe(4);
-  const alvos: {rotulo: string; href: string}[] = [];
-  for (let i = 0; i < quantos; i++) {
+  await expect(contadores).toHaveCount(4);
+  const alvos: {rotulo: string; numero: number; href: string}[] = [];
+  for (let i = 0; i < 4; i++) {
     const c = contadores.nth(i);
+    const rotulo = (await c.getAttribute('aria-label')) ?? (await c.innerText());
     alvos.push({
-      rotulo: (await c.getAttribute('aria-label')) ?? (await c.innerText()),
+      rotulo,
+      numero: Number(rotulo.match(/^\d+/)?.[0]),
       href: (await c.getAttribute('href')) ?? '',
     });
   }
-  for (const {rotulo, href} of alvos) {
-    const numero = Number(rotulo.match(/^\d+/)?.[0]);
-    await page.goto(`/${href}`);
+  return alvos;
+};
+
+test('cada contador do painel, depois de triar, leva a uma Lista com o mesmo número', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const antes = await lerContadores(page);
+  const abertosAntes = antes.find(a => a.rotulo.endsWith('abertos ao todo'))!.numero;
+
+  // Avaliando num cartão de Decidir e Não vamos em outro; depois o Painel carrega de novo.
+  const decidir = secao(page, 'Decidir');
+  await decidir.getByRole('button', {name: 'Avaliando', exact: true}).first().click();
+  await expect(
+    decidir.getByRole('button', {name: 'Avaliando', exact: true}).first(),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await decidir.getByRole('button', {name: 'Não vamos', exact: true}).nth(1).click();
+  await expect(
+    page.getByRole('region', {name: 'Notificações'}).getByText('Marcado como Não vamos.'),
+  ).toBeVisible();
+  await irPorHash(page, '#/editais');
+  await expect(page.getByRole('heading', {level: 1, name: 'Editais abertos'})).toBeVisible();
+  await irPorHash(page, '#/');
+
+  const alvos = await lerContadores(page);
+  // O descartado saiu dos abertos: a triagem está valendo nesta carga.
+  expect(alvos.find(a => a.rotulo.endsWith('abertos ao todo'))!.numero).toBe(abertosAntes - 1);
+  for (const {rotulo, numero, href} of alvos) {
+    await irPorHash(page, href.replace(/^#?/, '#'));
     await expect(page.getByRole('heading', {level: 1, name: 'Editais abertos'})).toBeVisible();
     if (numero > 0) {
       await expect(page.getByRole('link', {name: /^Abrir edital:/}).first()).toBeVisible();
     }
     await expect(page.getByRole('link', {name: /^Abrir edital:/}), rotulo).toHaveCount(numero);
+    await irPorHash(page, '#/');
+    await expect(page.getByRole('link', {name: /abertos ao todo$/})).toBeVisible();
   }
 });

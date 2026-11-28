@@ -61,17 +61,17 @@ export function TriagemEdital({idPublico, triagem, aoMudar}: Props) {
         <ToggleButtonGroup
           type="single"
           label="Triagem"
-          size="md"
+          size="lg"
           value={ehDoGrupo(estado) ? estado : null}
           onChange={v => mudar(ehDoGrupo(v) ? v : null)}>
           <HStack gap={1} wrap="wrap">
-            <ToggleButton label={ROTULOS_TRIAGEM.avaliando} value="avaliando" size="md" />
-            <ToggleButton label={ROTULOS_TRIAGEM.participar} value="participar" size="md" />
+            <ToggleButton label={ROTULOS_TRIAGEM.avaliando} value="avaliando" size="lg" />
+            <ToggleButton label={ROTULOS_TRIAGEM.participar} value="participar" size="lg" />
           </HStack>
         </ToggleButtonGroup>
         <ToggleButton
           label={ROTULOS_TRIAGEM.nao_vamos}
-          size="md"
+          size="lg"
           isPressed={estado === 'nao_vamos'}
           onPressedChange={marcado => mudar(marcado ? 'nao_vamos' : null)}
         />

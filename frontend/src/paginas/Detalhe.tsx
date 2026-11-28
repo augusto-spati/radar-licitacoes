@@ -124,13 +124,6 @@ const FALHA_MOTIVO: Partial<Record<ResultadoTriagem, string>> = {
 function TriagemDoDetalhe({edital}: {edital: EditalDetalhe}) {
   const triagem = useTriagem();
   const atual = triagem.de(edital);
-  const [motivo, setMotivo] = useState(atual?.motivo ?? '');
-  const [falha, setFalha] = useState<string | null>(null);
-  const salvar = async () => {
-    const texto = motivo.trim();
-    const resultado = await triagem.mudar(edital, 'nao_vamos', texto === '' ? null : texto);
-    setFalha(FALHA_MOTIVO[resultado] ?? null);
-  };
   return (
     <VStack gap={3}>
       <Heading level={2}>Triagem</Heading>
@@ -140,28 +133,51 @@ function TriagemDoDetalhe({edital}: {edital: EditalDetalhe}) {
         aoMudar={(estado, m) => triagem.mudar(edital, estado, m)}
       />
       {atual?.estado === 'nao_vamos' && (
-        <VStack gap={2}>
-          {atual.motivo !== null && <Text type="body">{`Motivo: ${atual.motivo}`}</Text>}
-          <TextArea
-            label="Motivo (opcional)"
-            value={motivo}
-            onChange={setMotivo}
-            maxLength={MAX_MOTIVO}
-            htmlMaxLength={MAX_MOTIVO}
-            rows={2}
-            width="100%"
-            status={falha === null ? undefined : {type: 'error', message: falha}}
-          />
-          <HStack gap={2}>
-            <Button
-              label="Salvar motivo"
-              variant="secondary"
-              size="lg"
-              onClick={() => void salvar()}
-            />
-          </HStack>
-        </VStack>
+        <MotivoNaoVamos
+          motivoAtual={atual.motivo}
+          salvar={texto => triagem.mudar(edital, 'nao_vamos', texto)}
+        />
       )}
+    </VStack>
+  );
+}
+
+type PropsMotivo = {
+  motivoAtual: string | null;
+  salvar: (texto: string | null) => Promise<ResultadoTriagem>;
+};
+
+// Desmonta quando o estado sai de "Não vamos": ao voltar, o campo começa do motivo
+// gravado, sem o texto de antes. Uma falha ao salvar mantém o estado e o texto digitado.
+function MotivoNaoVamos({motivoAtual, salvar}: PropsMotivo) {
+  const [motivo, setMotivo] = useState(motivoAtual ?? '');
+  const [falha, setFalha] = useState<string | null>(null);
+  const aoSalvar = async () => {
+    const texto = motivo.trim();
+    const resultado = await salvar(texto === '' ? null : texto);
+    setFalha(FALHA_MOTIVO[resultado] ?? null);
+  };
+  return (
+    <VStack gap={2}>
+      {motivoAtual !== null && <Text type="body">{`Motivo: ${motivoAtual}`}</Text>}
+      <TextArea
+        label="Motivo (opcional)"
+        value={motivo}
+        onChange={setMotivo}
+        maxLength={MAX_MOTIVO}
+        htmlMaxLength={MAX_MOTIVO}
+        rows={2}
+        width="100%"
+        status={falha === null ? undefined : {type: 'error', message: falha}}
+      />
+      <HStack gap={2}>
+        <Button
+          label="Salvar motivo"
+          variant="secondary"
+          size="lg"
+          onClick={() => void aoSalvar()}
+        />
+      </HStack>
     </VStack>
   );
 }

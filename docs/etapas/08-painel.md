@@ -1,12 +1,12 @@
 # Etapa 8: painel (08a leitura, 08b triagem)
 
-A Lista de editais é exaustiva e não responde "o que eu preciso decidir hoje?". A 08a põe na frente dela um **Painel** só de leitura: o que ainda dá tempo de decidir, o que vem mais adiante e se a coleta está em dia. Desenho (revisado por três revisões adversariais): `docs/superpowers/specs/2026-11-28-painel-design.md`; plano: `docs/superpowers/plans/2026-11-28-etapa-08a-painel.md`. A triagem (08b) e a prioridade configurável (08c) vêm depois.
+A Lista de editais é exaustiva e não responde "o que eu preciso decidir hoje?". A 08a põe na frente dela um **Painel** só de leitura: o que ainda dá tempo de decidir, o que vem mais adiante e se a coleta está em dia. Desenho (revisado por três revisões adversariais): `docs/superpowers/specs/2026-11-28-painel-design.md`; plano: `docs/superpowers/plans/2026-11-28-etapa-08a-painel.md`. A 08b acrescenta a triagem compartilhada (Avaliando, Vamos participar, Não vamos), com escrita autenticada; a prioridade configurável (08c) vem depois.
 
 ## Por que
 
 - É a tela que o Augusto mostra ao tio: o que ainda dá tempo de decidir, sem repetir o que já foi descartado.
 - Pela Lei 14.133 (art. 55) a obra tem de 10 a 60 dias úteis até a proposta, e atestado, CAT, garantia e visita técnica levam semanas. Decidir "na reta final de 7 dias" é tarde; a janela de decisão é de **20 dias**.
-- Sem triagem ainda, todo edital conta como "sem triagem": a 08a separa só por prazo.
+- Na 08a, sem triagem, o painel separava só por prazo; a partir da 08b o que já foi triado sai de Decidir e o "Não vamos" sai dos abertos.
 
 ## O que foi feito (08a)
 
@@ -40,10 +40,10 @@ Desenho: `docs/superpowers/specs/2026-11-28-painel-design.md`; plano: `docs/supe
 - **Identidade pelas claims**: a identidade vem de `requestContext.authorizer.jwt.claims` (`sub`, `email`), lida via Mangum, nunca de cabeçalho. Com `RADAR_EXIGIR_IDENTIDADE=true`, escrita sem claims é 401. A identidade fixa `local` só existe no `radar api` (127.0.0.1).
 - **`PUT` e `DELETE /api/triagem`** (`src/radar/api/app.py`, `src/radar/api/identidade.py`): gravação curta e `commit` na mesma requisição (o Neon derruba sessão ociosa em transação). Decisão em `docs/decisoes/0008-api-com-escrita.md`.
 - **Cinco seções no painel**: Reta final, Decidir, Acompanhando, Mais adiante e Não vamos. Filtros `triagem` e `nao_vamos` na Lista e na API; os contadores levam à Lista com o mesmo recorte.
-- **`TriagemEdital`** (`frontend/src/componentes/TriagemEdital.tsx`): fica fora do link do cartão, com botões de 44 px.
+- **`TriagemEdital`** (`frontend/src/componentes/TriagemEdital.tsx`): fica fora do link do cartão. Os botões são `size="lg"` (36 px visíveis), o maior do Astryx 0.7.17; ver "Alvo de toque" nas decisões.
 - **`useTriagem` otimista**: aplica o toque na hora e descarta a resposta velha quando um toque mais novo já saiu (respostas fora de ordem não revertem o estado).
 - **`Toast` com Desfazer**: aviso de 10 s por edital; falha ou 429 devolve o cartão ao estado anterior e avisa.
-- **E2E** (`frontend/e2e/triagem.spec.ts`): marcar e ver quem, Não vamos some e Desfazer volta, Lista com "Mostrar os que não vamos", alvos de 44 px, cada contador com o mesmo número da Lista, aviso em português. Rodado no container Linux do CI, sem regerar screenshots.
+- **E2E** (`frontend/e2e/triagem.spec.ts`): marcar e ver quem, Não vamos some e Desfazer volta, Lista com "Mostrar os que não vamos", botões fora do link, aviso em português e, depois de triar (Avaliando num cartão, Não vamos em outro), cada contador com o mesmo número da Lista. No projeto celular, com toque emulado (`hasTouch`, `isMobile`), o teste confere que `(pointer: coarse)` vale e que Avaliando, Vamos participar e Não vamos têm pelo menos 36 px de altura visível. Ele **não** verifica 44 px: nem a faixa de toque invisível do Astryx nem a largura são medidas. Rodado no container Linux do CI.
 
 ## Decisões da 08b
 
@@ -55,6 +55,7 @@ Desenho: `docs/superpowers/specs/2026-11-28-painel-design.md`; plano: `docs/supe
 - **Novos só sem triagem**: quem já foi triado deixou de ser novidade.
 - **Mesmas janelas de dias**: Reta final = `encerra_em_dias=7&triagem=participar&triagem=avaliando`; seção, contador e Lista usam `limite_encerra_em` (dias de calendário de Brasília) e dão o mesmo número.
 - **Sem `DROP ROLE` no downgrade**: o papel pode ser dono de objetos fora da migração; o downgrade tira só a tabela e os grants.
+- **Alvo de toque: 36 px visíveis (`size="lg"`), aceito no lugar de 44 px**: o Astryx 0.7.17 não tem botão de 44 px, e forçar altura por `xstyle` sairia da escala do tema. Sob `(pointer: coarse)` o `Button` e o `ToggleButtonGroup` desenham uma faixa invisível que cresce cada lado até 44 px, parando na metade do vão até o vizinho interativo; o cartão fica a `gap={3}` (12 px) da linha de triagem para essa faixa ter espaço em cima. Medido no container com `size="md"` (32 px): a faixa cresceu 6 px em cima e 4 px embaixo no grupo, e só 4 px em cima do "Não vamos", que a 390 px quebra para a linha de baixo, a 8 px do grupo; um toque 5 px acima dele não caía nele. Por isso ficou `size="lg"`: 36 px precisam só de 4 px por lado, o que esses vãos dão, mas o e2e não prova os 44 px efetivos, só os 36 px visíveis. Com mouse a faixa não existe.
 - **Papel próprio com Terraform em dois passos**: a Lambda nunca aponta para parâmetro sem valor nem para papel inexistente.
 
 ## Deploy da 08b
