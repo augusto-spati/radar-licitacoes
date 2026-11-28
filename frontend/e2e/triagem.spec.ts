@@ -1,4 +1,5 @@
 import {expect, test, type Page} from '@playwright/test';
+import {LARGURAS_CELULAR, confereUmaLinha} from './linha';
 import {congelarRelogio} from './relogio';
 
 test.beforeEach(async ({page}) => {
@@ -74,32 +75,28 @@ test('botões de triagem ficam fora do link do cartão', async ({page}) => {
 });
 
 // Alvo de toque de 44 px: o botão desenhado (a caixa do elemento) tem pelo menos 44 x 44 px,
-// sem depender da faixa invisível do Astryx. Medido no Painel e na Lista, com toque emulado,
-// e a linha de triagem cabe em 390 px sem rolagem lateral.
+// sem depender da faixa invisível do Astryx. Avaliando, Vamos participar e Não vamos ficam
+// numa linha só em 390 e 360 px, no Painel e na Lista, com toque emulado e sem rolagem lateral.
 test.describe('botões de triagem no celular, com toque', () => {
   test.use({hasTouch: true, isMobile: true});
 
-  test('cada botão de triagem tem pelo menos 44 x 44 px', async ({page}, info) => {
+  test('os três botões de triagem numa linha só, com 44 x 44 px', async ({page}, info) => {
     test.skip(info.project.name !== 'celular', 'só o celular emula toque');
-    const {decidir} = await abrirDecidir(page);
-    expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
-    for (const [tela, onde] of [
-      ['painel', decidir],
-      ['lista', null],
-    ] as const) {
-      if (onde === null) await page.goto('/#/editais');
-      const raiz = onde ?? page;
-      for (const nome of ['Avaliando', 'Vamos participar', 'Não vamos']) {
-        const botao = raiz.getByRole('button', {name: nome, exact: true}).first();
-        await expect(botao).toBeVisible();
-        const caixa = await botao.boundingBox();
-        expect(caixa?.height ?? 0, `${tela}: ${nome}`).toBeGreaterThanOrEqual(44);
-        expect(caixa?.width ?? 0, `${tela}: ${nome}`).toBeGreaterThanOrEqual(44);
+    for (const largura of LARGURAS_CELULAR) {
+      await page.setViewportSize({width: largura, height: 844});
+      const {decidir} = await abrirDecidir(page);
+      expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
+      for (const [tela, onde] of [
+        ['painel', decidir],
+        ['lista', null],
+      ] as const) {
+        if (onde === null) await page.goto('/#/editais');
+        const raiz = onde ?? page;
+        const botoes = ['Avaliando', 'Vamos participar', 'Não vamos'].map(nome =>
+          raiz.getByRole('button', {name: nome, exact: true}).first(),
+        );
+        await confereUmaLinha(page, botoes, `${tela} em ${largura} px`);
       }
-      const cabe = await page.evaluate(
-        () => document.documentElement.scrollWidth <= window.innerWidth,
-      );
-      expect(cabe, `${tela}: sem rolagem lateral`).toBe(true);
     }
   });
 });

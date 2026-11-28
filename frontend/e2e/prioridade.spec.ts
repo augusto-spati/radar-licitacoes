@@ -1,4 +1,5 @@
 import {expect, test, type Locator, type Page} from '@playwright/test';
+import {LARGURAS_CELULAR, confereUmaLinha} from './linha';
 import {congelarRelogio} from './relogio';
 
 // UF fictícia de PERFIL_EXEMPLO (src/dados/fonteExemplo.ts): com ela em primeiro, o primeiro
@@ -100,18 +101,21 @@ test('a linha de prioridade cabe na tela, antes e depois de reordenar', async ({
 });
 
 // Alvo de toque de 44 px, como em triagem.spec.ts: a caixa do botão, não a faixa invisível.
+// Os botões de prioridade ficam numa linha só em 390 e 360 px, no Painel e na Lista.
 test.describe('botões de prioridade no celular, com toque', () => {
   test.use({hasTouch: true, isMobile: true});
 
-  test('cada botão de prioridade tem pelo menos 44 x 44 px', async ({page}, info) => {
+  test('os botões de prioridade numa linha só, com 44 x 44 px', async ({page}, info) => {
     test.skip(info.project.name !== 'celular', 'só o celular emula toque');
-    await page.goto('/');
-    await expect(botaoPor(page, 'Local')).toBeVisible();
-    expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
-    for (const c of ['Prazo', 'Valor', 'Local']) {
-      const caixa = await botaoPor(page, c).boundingBox();
-      expect(caixa?.height ?? 0, c).toBeGreaterThanOrEqual(44);
-      expect(caixa?.width ?? 0, c).toBeGreaterThanOrEqual(44);
+    for (const largura of LARGURAS_CELULAR) {
+      await page.setViewportSize({width: largura, height: 844});
+      for (const rota of ['/', '/#/editais']) {
+        await page.goto(rota);
+        await expect(botaoPor(page, 'Local')).toBeVisible();
+        expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
+        const botoes = ['Prazo', 'Valor', 'Local'].map(c => botaoPor(page, c));
+        await confereUmaLinha(page, botoes, `${rota} em ${largura} px`);
+      }
     }
   });
 });
