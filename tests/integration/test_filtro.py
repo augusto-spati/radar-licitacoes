@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from radar.analise.modelos import AnaliseEdital
 from radar.editais import (
     Criterios,
+    Prioridade,
     Recorte,
     TriagemResumo,
     carregar_criterios,
@@ -358,3 +359,35 @@ def test_obter_edital_e_listar_abertos_trazem_a_triagem(sessao: Session) -> None
     estados = {d.id_na_fonte: d.triagem for d in listar_abertos(sessao, CRITERIOS, AGORA, 10)}
     assert estados["sem/2026"] is None
     assert estados["nao/2026"] is not None
+
+
+def test_prioridade_vale_antes_do_limite(sessao: Session) -> None:
+    registrar(
+        sessao,
+        [
+            _registro("longe", "Conserto de vazamento", "SP", encerramento="2026-12-11T10:00:00"),
+            _registro("perto", "Conserto de vazamento", "PR", encerramento="2026-11-28T10:00:00"),
+        ],
+    )
+    p = Prioridade(ordem=("local", "prazo"), uf_sede="SP")
+
+    assert [r.id_na_fonte for r in filtrar(sessao, CRITERIOS, AGORA, limite=1, prioridade=p)] == [
+        "longe"
+    ]
+    assert [r.id_na_fonte for r in filtrar(sessao, CRITERIOS, AGORA, limite=1)] == ["perto"]
+
+
+def test_padrao_continua_por_prazo(sessao: Session) -> None:
+    registrar(
+        sessao,
+        [
+            _registro("tarde", "Conserto de vazamento", "SP", encerramento="2026-12-20T10:00:00"),
+            _registro("sem", "Conserto de vazamento", "SP", encerramento=None),
+            _registro("cedo", "Conserto de vazamento", "PR", encerramento="2026-11-30T10:00:00"),
+            _registro("meio", "Conserto de vazamento", "SP", encerramento="2026-12-10T10:00:00"),
+        ],
+    )
+
+    resultado = filtrar(sessao, CRITERIOS, AGORA, somente_abertos=False, prioridade=Prioridade())
+
+    assert [r.id_na_fonte for r in resultado] == ["cedo", "meio", "tarde", "sem"]

@@ -18,7 +18,9 @@ from radar.editais.externos import (
     vencedor_tcepe,
 )
 from radar.editais.filtro import (
+    DIAS_DECIDIR,
     DIAS_NOVO,
+    DIAS_RETA_FINAL,
     Criterios,
     EditalDetalhe,
     EditalResumo,
@@ -55,8 +57,6 @@ from radar.editais.modelos import (
     Triagem,
 )
 from radar.editais.painel import (
-    DIAS_DECIDIR,
-    DIAS_RETA_FINAL,
     LIMITE_NAO_VAMOS,
     LIMITE_SECAO,
     ChaveSecao,
@@ -69,6 +69,13 @@ from radar.editais.painel import (
 from radar.editais.planilhas import UFS_FORA as UFS_FORA_PLANILHAS
 from radar.editais.planilhas import AlvoPlanilha, alvo_planilha, alvos_planilha
 from radar.editais.preferencia import gravar_prioridade, ler_prioridade
+from radar.editais.prioridade import (
+    ORDEM_PADRAO,
+    Criterio,
+    Prioridade,
+    criterios_disponiveis,
+    resolver_prioridade,
+)
 from radar.editais.registro import (
     ResultadoRegistro,
     reconciliar_retrato,
@@ -91,6 +98,11 @@ __all__ = [
     "PreferenciaUsuario",
     "gravar_prioridade",
     "ler_prioridade",
+    "Criterio",
+    "ORDEM_PADRAO",
+    "Prioridade",
+    "criterios_disponiveis",
+    "resolver_prioridade",
     "FONTE_TCEPE",
     "ORGAOS_TCEPE",
     "ROTULOS_FONTE",

@@ -97,6 +97,7 @@ forbidden_modules = [
     "radar.editais.historico",
     "radar.editais.triagem",
     "radar.editais.preferencia",
+    "radar.editais.prioridade",
     "radar.editais.painel",
     "radar.editais.registro",
     "radar.editais.resultados",
