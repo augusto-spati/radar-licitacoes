@@ -10,6 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from radar.analise.modelos import AnaliseEdital
+from radar.comum.prazos import SITUACAO_DATA_A_CONFIRMAR
 from radar.editais import (
     Criterios,
     Prioridade,
@@ -391,3 +392,41 @@ def test_padrao_continua_por_prazo(sessao: Session) -> None:
     resultado = filtrar(sessao, CRITERIOS, AGORA, somente_abertos=False, prioridade=Prioridade())
 
     assert [r.id_na_fonte for r in resultado] == ["cedo", "meio", "tarde", "sem"]
+
+
+def test_prazo_a_confirmar_fica_nos_abertos_por_ultimo(sessao: Session) -> None:
+    # Adiado sem a data nova (DAE Jundiaí): prazo nulo e a situação original do sinal.
+    registrar(
+        sessao,
+        [
+            _registro("adiado/2026", "Conserto de vazamento", encerramento=None),
+            _registro("nulo/2026", "Conserto de vazamento", encerramento=None),
+            _registro("cedo/2026", "Conserto de vazamento", encerramento="2026-12-01T10:00:00"),
+            _registro("fechado/2026", "Conserto de vazamento", encerramento=None),
+        ],
+    )
+    sessao.execute(
+        text(
+            "UPDATE edital SET situacao_original = :sinal"
+            " WHERE id_na_fonte IN ('adiado/2026', 'fechado/2026')"
+        ),
+        {"sinal": SITUACAO_DATA_A_CONFIRMAR},
+    )
+    sessao.execute(
+        text(
+            "UPDATE edital SET situacao_normalizada = 'encerrada'"
+            " WHERE id_na_fonte = 'fechado/2026'"
+        )
+    )
+
+    resultado = filtrar(sessao, CRITERIOS, AGORA)
+    assert [(r.id_na_fonte, r.prazo_a_confirmar) for r in resultado] == [
+        ("cedo/2026", False),
+        ("adiado/2026", True),
+    ]
+    abertos = listar_abertos(sessao, CRITERIOS, AGORA, limite=10)
+    assert [r.id_na_fonte for r in abertos] == ["cedo/2026", "adiado/2026"]
+    # Sem data, nunca nas janelas de prazo (Reta final, Decidir).
+    assert filtrar(sessao, CRITERIOS, AGORA, recorte=Recorte(encerra_em_dias=365)) == [
+        r for r in resultado if r.id_na_fonte == "cedo/2026"
+    ]

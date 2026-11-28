@@ -63,10 +63,12 @@ Situação:
   abertura do NE só existe no PDF do edital: vem da página `#edital=` do retrato (passo 5). Sem
   ela (download desligado, falha, teto, edital sem PDF) o prazo fica nulo e o filtro de
   abertos (que exige prazo futuro) não mostra o edital. Falha do PDF nunca derruba o retrato;
-  403, 429 e bloqueio derrubam, como em qualquer requisição. Aviso de adiamento, prorrogação,
-  nova data, remarcação ou suspensão publicado depois do edital (`adiamento_no_detalhe`) manda
-  sobre a data da capa: a data nova do título do aviso, se há uma só, ou prazo nulo (log
-  `dae_jundiai_adiamento_sem_data`); a situação continua a de `inferir_situacao_ne`.
+  403, 429 e bloqueio derrubam, como em qualquer requisição. O último aviso de adiamento,
+  suspensão ou retomada publicado depois do edital (`adiamento_no_detalhe`) manda sobre a data
+  da capa (`prazo_com_aviso`): a data nova do título, se há uma só; retomada sem data volta à
+  capa; adiamento ou suspensão sem data deixa o prazo nulo com a situação original
+  `SITUACAO_DATA_A_CONFIRMAR` (o filtro de abertos o mantém, "data a confirmar") e o log
+  `dae_jundiai_adiamento_sem_data`. A situação normalizada continua a de `inferir_situacao_ne`.
 
 Formatos de data: lista `dd/mm/aaaa HH:MM:SS` (hora zero no NE), detalhe `dd/mm/aaaa`.
 """
@@ -97,6 +99,7 @@ from radar.coleta.retratos import (
     ErroFonte,
     PaginaColetada,
 )
+from radar.comum.prazos import SITUACAO_DATA_A_CONFIRMAR
 
 logger = logging.getLogger(__name__)
 
@@ -556,65 +559,148 @@ def data_sessao_no_edital(texto: str) -> datetime | None:
 
 # --- adiamento publicado em aviso ------------------------------------------------------------
 
-# Sobre o texto de `_normal_aviso` (sem acento, maiúsculas, só letras e números). Adiamento,
-# prorrogação, nova data, remarcação, redesignação ou suspensão (também abreviada, "SUSP MDA 02
-# 26.pdf"). Não vale negado ("NAO SUSPENSA", "SEM ADIAMENTO") nem prorrogação de contrato,
-# vigência ou ata de registro de preços.
+# Sobre o texto de `_normal_aviso` (sem acento, maiúsculas, só letras e números). Retomada vem
+# antes: "revogação da suspensão", republicação, reabertura e retomada devolvem a sessão.
+_AVISO_RETOMADA = re.compile(
+    r"\b(?:RETOMAD[A-Z]*|RETOMA|REPUBLICA[A-Z]*|REABERT[A-Z]*|REINICI[A-Z]*|PROSSEGUIMENTO"
+    r"|(?:REVOG|CANCEL|LEVANTAMENTO|SUSTA)[A-Z]*\s+(?:DA|DE|DO)\s+SUSPENS[A-Z]*)\b"
+)
+# Adiamento, prorrogação, nova data, remarcação, redesignação ou suspensão (também abreviada,
+# "SUSP MDA 02 26.pdf"). Não vale negado ("NAO SUSPENSA", "SEM ADIAMENTO").
 _AVISO_ADIAMENTO = re.compile(
     r"\b(?:ADIA(?:M|D)[A-Z]*|PRORROG[A-Z]*|REMARC[A-Z]*|REDESIGN[A-Z]*|NOVA DATA"
     r"|SUSP|SUSPENS[A-Z]*|SUSPEND[A-Z]*)\b"
 )
+_SUSPENSAO = re.compile(r"^SUSP")
+# Prorrogação de contrato, vigência ou ata de registro de preços (logo depois da palavra).
 _ADIAMENTO_DE_OUTRA_COISA = re.compile(
     r"^\s+(?:DE|DA|DO|DOS|DAS)\s+(?:CONTRATO|VIGENCIA|ATA|ARP|PRAZO DE VIGENCIA)\b"
 )
-# Tipos que nunca são o aviso de adiamento: o próprio edital e o que é da sessão já realizada.
-_TIPOS_SEM_ADIAMENTO = frozenset({TIPO_EDITAL, "ATA", "ANEXO DA ATA"})
+# Prazo de outra etapa perto da palavra ("prorrogação do prazo de impugnação", "prazo para
+# esclarecimentos prorrogado", "nova data para envio de perguntas"); não "adiada em razão de
+# impugnação", que é adiamento da sessão. Suspensão por impugnação continua suspensão.
+_OUTRO_PRAZO = re.compile(r"\b(?:IMPUGN|ESCLAREC|RECURS|PERGUNT|QUESTIONAMENT)[A-Z]*")
+_MOTIVO_ANTES = re.compile(
+    r"\b(?:EM RAZAO D[AEO]S?|DEVIDO A[OS]?|POR|APOS|ANTE)\s+(?:[A-Z0-9]+\s+){0,3}$"
+)
+_JANELA_ANTES, _JANELA_DEPOIS = 40, 60
+# Tipos que nunca mudam a data da sessão: o próprio edital, o que é da sessão já realizada e os
+# de outra etapa (esclarecimento, errata, impugnação, recurso).
+_TIPOS_SEM_ADIAMENTO = frozenset(
+    {
+        TIPO_EDITAL,
+        "ATA",
+        "ANEXO DA ATA",
+        "ESCLARECIMENTO",
+        "ESCLARECIMENTOS",
+        "ERRATA",
+        "IMPUGNACAO",
+        "IMPUGNACOES",
+        "RECURSO",
+        "RECURSOS",
+    }
+)
 # Só a data que vem depois da nova marcação ("ADIADA PARA O DIA", "NOVA DATA"): a data antiga
 # costuma aparecer no mesmo aviso ("marcada para 01/12/2026, fica adiada para ...") e com os
 # rótulos do edital daria duas datas.
 _ROTULO_NOVA_DATA = re.compile(
-    r"\b(?:(?:ADIAD|PRORROGAD|REMARCAD|REDESIGNAD|TRANSFERID)[AO]S?\s+PARA(?:\s+O\s+DIA)?"
-    r"|NOVA DATA)\b"
+    r"\b(?:(?:ADIAD|PRORROGAD|REMARCAD|REDESIGNAD|TRANSFERID|RETOMAD|REAGENDAD)[AO]S?\s+PARA"
+    r"(?:\s+O\s+DIA)?|NOVA DATA)\b"
+)
+# Como `_DEPOIS_DO_ROTULO`, mas a hora tem de ser da mesma oração da data nova: nada de
+# parêntese entre elas (nem até a data), e o meio é conferido em `_candidato_aviso`.
+_DEPOIS_DA_NOVA_DATA = re.compile(
+    rf"^[^.;()]{{0,40}}?(?:{_DATA_EXTENSO}|{_DATA_BARRA})"
+    rf"(?:([^.;()]{{0,40}}?)(?:HORARIO|\bAS)\b[^0-9.;()]{{0,20}}{_HORA})?"
+)
+_MEIO_COM_OUTRA_DATA = re.compile(
+    rf"\b(?:ANTES|ANTERIOR[A-Z]*|INICIAL[A-Z]*|ORIGINAL[A-Z]*|PREVIST[A-Z]*)\b|{_DATA_BARRA}"
+    rf"|{_DATA_EXTENSO}"
 )
 
 
 @dataclass(frozen=True)
 class Adiamento:
     aviso: str  # o nome do anexo
-    data: datetime | None  # a nova data da sessão (Brasília, com fuso); None se o aviso não diz
+    data: datetime | None  # a data da sessão dita no aviso (Brasília, com fuso); None se não diz
+    retomada: bool = False  # retomada/republicação/revogação da suspensão: sem data, vale a capa
 
 
 def _normal_aviso(texto: str) -> str:
     return " ".join(re.sub(r"[^A-Z0-9]+", " ", _sem_acento(texto)).split())
 
 
-def aviso_de_adiamento(texto: str) -> bool:
-    """Adiamento, prorrogação, nova data, remarcação ou suspensão (sem acento nem caixa).
-
-    Não "não suspensa"/"sem adiamento" nem prorrogação de contrato, vigência ou ata.
-    """
-    normal = _normal_aviso(texto)
-    for achado in _AVISO_ADIAMENTO.finditer(normal):
-        if _AVISO_NEGADO.search(normal[: achado.start()]):
-            continue
-        if _ADIAMENTO_DE_OUTRA_COISA.search(normal[achado.end() :]):
-            continue
-        return True
+def _de_outro_prazo(normal: str, inicio: int, fim: int) -> bool:
+    """Prazo de impugnação, esclarecimento, recurso ou perguntas perto da palavra-chave."""
+    antes = max(0, inicio - _JANELA_ANTES)
+    for outro in _OUTRO_PRAZO.finditer(normal, antes, min(len(normal), fim + _JANELA_DEPOIS)):
+        if not _MOTIVO_ANTES.search(normal[: outro.start()]):
+            return True
     return False
 
 
+def tipo_de_aviso(texto: str) -> str | None:
+    """ "retomada", "adiamento" ou None para o título de um aviso (sem acento nem caixa).
+
+    Retomada (revogação da suspensão, republicação, reabertura, retomada) antes de adiamento.
+    Adiamento: adiamento, prorrogação, nova data, remarcação ou suspensão; não negado ("não
+    suspensa", "sem adiamento"), não prorrogação de contrato, vigência ou ata, e não prazo de
+    outra etapa (impugnação, esclarecimento, recurso, perguntas), salvo suspensão.
+    """
+    normal = _normal_aviso(texto)
+    for padrao, tipo in ((_AVISO_RETOMADA, "retomada"), (_AVISO_ADIAMENTO, "adiamento")):
+        for achado in padrao.finditer(normal):
+            if _AVISO_NEGADO.search(normal[: achado.start()]):
+                continue
+            if _ADIAMENTO_DE_OUTRA_COISA.search(normal[achado.end() :]):
+                continue
+            suspensao = tipo == "adiamento" and _SUSPENSAO.match(achado.group(0))
+            if not suspensao and _de_outro_prazo(normal, achado.start(), achado.end()):
+                continue
+            return tipo
+    return None
+
+
+def aviso_de_adiamento(texto: str) -> bool:
+    """Aviso que adia ou suspende a sessão (`tipo_de_aviso` == "adiamento")."""
+    return tipo_de_aviso(texto) == "adiamento"
+
+
+def _candidato_aviso(trecho: str) -> tuple[date, tuple[int, int] | None] | None:
+    achado = _DEPOIS_DA_NOVA_DATA.search(trecho)
+    if achado is None:
+        return None
+    d1, mes_nome, a1, d2, m2, a2, meio, hora, minuto = achado.groups()
+    try:
+        if d1 is not None:
+            mes = MESES.get(mes_nome)
+            if mes is None:
+                return None
+            dia = date(int(a1), mes, int(d1))
+        else:
+            dia = date(int(a2), int(m2), int(d2))
+    except ValueError:
+        return None
+    if hora is None or _MEIO_COM_OUTRA_DATA.search(meio or ""):
+        return dia, None  # sem hora da data nova: a hora que vier é de outra data
+    if not (0 <= int(hora) <= 23 and 0 <= int(minuto) <= 59):
+        return None
+    return dia, (int(hora), int(minuto))
+
+
 def data_no_aviso(texto: str) -> datetime | None:
-    """A nova data e hora da sessão no texto (ou título) de um aviso de adiamento, em Brasília.
+    """A nova data e hora da sessão no texto (ou título) de um aviso, em Brasília.
 
     As regras de `data_sessao_no_edital` (uma única data e uma única hora entre os candidatos,
     hora só depois de "HORÁRIO" ou "às"; senão None), mas só com rótulos de nova marcação
-    ("adiada para o dia", "prorrogada para", "nova data").
+    ("adiada para o dia", "prorrogada para", "retomada para", "nova data") e com a hora presa à
+    data nova (mesma oração, antes de parêntese, "antes", "anteriormente" ou outra data).
     """
     normal = _sem_acento_colapsado(texto)
     candidatos = [
         achado
         for rotulo in _ROTULO_NOVA_DATA.finditer(normal)
-        if (achado := _candidato(normal[rotulo.end() : rotulo.end() + 200])) is not None
+        if (achado := _candidato_aviso(normal[rotulo.end() : rotulo.end() + 200])) is not None
     ]
     dias = {dia for dia, _ in candidatos}
     horas = {hora for _, hora in candidatos if hora is not None}
@@ -625,23 +711,42 @@ def data_no_aviso(texto: str) -> datetime | None:
 
 
 def adiamento_no_detalhe(detalhe: Detalhe) -> Adiamento | None:
-    """O último aviso de adiamento ou suspensão publicado depois do edital; None se não há.
+    """O último aviso de adiamento, suspensão ou retomada depois do edital; None se não há.
 
     A grade de anexos é cronológica (o edital retificado vem depois do original): só conta o
     que vem depois do último `EDITAL DA COMPRA`, porque um edital novo já traz a data nova na
-    capa. Atas e o próprio edital não contam. A data sai do nome do anexo e do arquivo
+    capa. Os tipos de `_TIPOS_SEM_ADIAMENTO` não contam. O último aviso manda: uma retomada
+    depois de uma suspensão a desfaz. A data sai do nome do anexo e do arquivo
     (`data_no_aviso`); o PDF do aviso não é baixado (a exceção aprovada é só o edital).
     """
     posicoes = [i for i, a in enumerate(detalhe.anexos) if a["tipo"].upper() == TIPO_EDITAL]
     depois = detalhe.anexos[posicoes[-1] + 1 :] if posicoes else detalhe.anexos
     achado: Adiamento | None = None
     for anexo in depois:
-        if anexo["tipo"].upper() in _TIPOS_SEM_ADIAMENTO:
+        if _sem_acento(_limpo(anexo["tipo"])) in _TIPOS_SEM_ADIAMENTO:
             continue
         texto = f"{anexo['nome']} {anexo['arquivo']}"
-        if aviso_de_adiamento(texto):
-            achado = Adiamento(aviso=anexo["nome"], data=data_no_aviso(texto))
+        tipo = tipo_de_aviso(texto)
+        if tipo is not None:
+            achado = Adiamento(anexo["nome"], data_no_aviso(texto), retomada=tipo == "retomada")
     return achado
+
+
+def prazo_com_aviso(
+    da_capa: datetime | None, adiamento: Adiamento | None
+) -> tuple[datetime | None, bool]:
+    """(prazo, a confirmar): a data do aviso, a da capa ou nula com "data a confirmar".
+
+    Sem aviso ou retomada sem data: a capa. Aviso com data: ela. Adiamento ou suspensão sem
+    data: prazo nulo e a confirmar (o edital continua na lista de abertos).
+    """
+    if adiamento is None:
+        return da_capa, False
+    if adiamento.data is not None:
+        return _sem_fuso(adiamento.data), False
+    if adiamento.retomada:
+        return da_capa, False
+    return None, True
 
 
 # --- PDF do edital (postback de download) ----------------------------------------------------
@@ -1124,7 +1229,9 @@ class FonteDaeJundiai:
             entrada = entrada_do_cache(anterior, arquivo, hoje)
             if entrada is None:  # fora do cache, vencido ou ilegível: baixa, dentro do teto
                 guardada = entrada_legivel(anterior, arquivo)  # a anterior, mesmo vencida
-                if baixados >= MAX_EDITAIS_PDF or identificacao:
+                if _superado_por_aviso(linha, html):
+                    entrada = guardada  # o aviso com data manda: a capa não muda o prazo
+                elif baixados >= MAX_EDITAIS_PDF or identificacao:
                     adiados += 1
                     entrada = guardada
                 else:
@@ -1296,6 +1403,16 @@ def _sem_fuso(data: datetime | None) -> datetime | None:
     return data
 
 
+def _superado_por_aviso(linha: LinhaLista, html: str) -> bool:
+    """O último aviso depois do edital traz a data da sessão: baixar a capa não muda o prazo."""
+    try:
+        detalhe = ler_detalhe(html, linha.cdcompra)
+    except ErroFonte:
+        return False
+    adiamento = _adiamento_isolado(linha, detalhe)
+    return adiamento is not None and adiamento.data is not None
+
+
 def _adiamento_isolado(linha: LinhaLista, detalhe: Detalhe) -> Adiamento | None:
     """`adiamento_no_detalhe` sem derrubar o retrato: erro inesperado loga e fica sem aviso."""
     try:
@@ -1343,11 +1460,13 @@ def _normalizar(
         original, situacao = inferir_situacao_ne(linha, detalhe, hoje)
         publicacao = detalhe.publicacao or linha.inicio
         # A data da sessão só está no PDF do edital (página `#edital=`); recebimento dos
-        # envelopes e sessão são o mesmo prazo, como nos pregões. Aviso de adiamento ou
-        # suspensão depois do edital manda: a data nova dele, ou prazo nulo.
+        # envelopes e sessão são o mesmo prazo, como nos pregões. Aviso depois do edital manda
+        # (`prazo_com_aviso`): a data nova dele, ou prazo nulo com "data a confirmar".
         adiamento = _adiamento_isolado(linha, detalhe)
-        prazo = _prazo_do_edital(edital) if adiamento is None else _sem_fuso(adiamento.data)
-        if adiamento is not None and adiamento.data is None and situacao == "aberta":
+        prazo, a_confirmar = prazo_com_aviso(_prazo_do_edital(edital), adiamento)
+        if a_confirmar and situacao == "aberta" and adiamento is not None:
+            # O sinal para a lista de abertos manter o edital sem prazo (radar.comum.prazos).
+            original = SITUACAO_DATA_A_CONFIRMAR
             logger.warning(
                 "dae_jundiai_adiamento_sem_data",
                 extra={
@@ -1401,7 +1520,13 @@ def _normalizar(
                 # O cache da data do PDF (a cli o relê do banco): só quando houve leitura.
                 **({"data_sessao_edital": edital} if edital is not None else {}),
                 **(
-                    {"adiamento": {"aviso": adiamento.aviso, "data": _iso(adiamento.data)}}
+                    {
+                        "adiamento": {
+                            "aviso": adiamento.aviso,
+                            "data": _iso(adiamento.data),
+                            "retomada": adiamento.retomada,
+                        }
+                    }
                     if adiamento is not None
                     else {}
                 ),

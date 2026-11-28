@@ -91,6 +91,7 @@ export function edital(parcial: Partial<EditalDetalhe> = {}): EditalDetalhe {
     triagem: null,
     motivo_verificar: null,
     primeiro_visto_em: '2026-11-01T10:00:00-03:00',
+    prazo_a_confirmar: false,
     ...parcial,
   };
 }

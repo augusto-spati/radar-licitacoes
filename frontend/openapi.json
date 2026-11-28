@@ -378,6 +378,11 @@
             "title": "Orgao Nome",
             "type": "string"
           },
+          "prazo_a_confirmar": {
+            "default": false,
+            "title": "Prazo A Confirmar",
+            "type": "boolean"
+          },
           "primeiro_visto_em": {
             "anyOf": [
               {
@@ -560,6 +565,11 @@
           "orgao_nome": {
             "title": "Orgao Nome",
             "type": "string"
+          },
+          "prazo_a_confirmar": {
+            "default": false,
+            "title": "Prazo A Confirmar",
+            "type": "boolean"
           },
           "primeiro_visto_em": {
             "anyOf": [

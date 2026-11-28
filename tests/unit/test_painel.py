@@ -14,6 +14,7 @@ def _edital(
     veredito: str | None = None,
     visto: datetime | None = None,
     triagem: TriagemResumo | None = None,
+    a_confirmar: bool = False,
 ) -> EditalResumo:
     return EditalResumo(
         fonte="pncp",
@@ -32,6 +33,7 @@ def _edital(
         motivo_verificar=None,
         primeiro_visto_em=visto,
         triagem=triagem,
+        prazo_a_confirmar=a_confirmar,
     )
 
 
@@ -193,3 +195,15 @@ def test_secoes_mantem_a_ordem_da_entrada():
     base = [_edital("b", _em(15)), _edital("a", _em(3))]
     painel = separar_painel(base, AGORA, True)
     assert _ids(painel.secoes[1]) == ["b", "a"]
+
+
+def test_data_a_confirmar_vai_para_mais_adiante_e_conta_em_abertos():
+    base = [_edital(1, _em(1)), _edital(2, None, a_confirmar=True)]
+    painel = separar_painel(base, AGORA, True)
+    assert _ids(painel.secoes[1]) == ["1"]  # decidir: sem data não entra
+    assert _ids(painel.secoes[3]) == ["2"]  # mais adiante
+    assert painel.abertos == 2 and painel.decidir == 1
+    seguindo = separar_painel(
+        [_edital(3, None, triagem=_triado("participar"), a_confirmar=True)], AGORA, True
+    )
+    assert _ids(seguindo.secoes[0]) == [] and _ids(seguindo.secoes[2]) == ["3"]  # não reta final

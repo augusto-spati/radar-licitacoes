@@ -43,6 +43,7 @@ def _edital(
         motivo_verificar=None,
         primeiro_visto_em=None,
         triagem=triagem,
+        prazo_a_confirmar=False,
         orgao_cnpj="13127340000120",
         situacao_nome="Divulgada no PNCP",
         situacao_normalizada="aberta",

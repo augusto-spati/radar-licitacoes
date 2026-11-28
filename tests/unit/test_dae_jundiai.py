@@ -29,6 +29,7 @@ from radar.coleta.dae_jundiai import (
     sigla,
     situacao_pregao,
 )
+from radar.comum.prazos import SITUACAO_DATA_A_CONFIRMAR
 
 DADOS = Path(__file__).resolve().parent.parent / "dados" / "fontes"
 
@@ -1485,37 +1486,56 @@ def test_pagina_de_edital_gravada_ilegivel_falha_no_extrair() -> None:
 
 
 @pytest.mark.parametrize(
-    ("texto", "adiamento"),
+    ("texto", "tipo"),
     [
-        ("Aviso de Adiamento _ MDF 17 26.pdf", True),
-        ("AVISO DE ADIAMENTO DA SESSÃO PÚBLICA", True),
-        ("Prorrogação da data de abertura _ MDA 03 26.pdf", True),
-        ("PRORROGACAO DO PRAZO DE ENTREGA DAS PROPOSTAS", True),
-        ("Nova data - MDF 18 26.pdf", True),
-        ("Remarcação da sessão", True),
-        ("Sessão redesignada", True),
-        ("SUSP MDA 02 26.pdf", True),
-        ("Aviso de suspensão do certame", True),
-        ("Licitação suspensa por impugnação", True),
-        ("Revogação da suspensão - retomada do certame", True),  # retomada sem data: sem prazo
+        ("Aviso de Adiamento _ MDF 17 26.pdf", "adiamento"),
+        ("AVISO DE ADIAMENTO DA SESSÃO PÚBLICA", "adiamento"),
+        ("Prorrogação da data de abertura _ MDA 03 26.pdf", "adiamento"),
+        ("PRORROGACAO DO PRAZO DE ENTREGA DAS PROPOSTAS", "adiamento"),
+        ("Nova data - MDF 18 26.pdf", "adiamento"),
+        ("Remarcação da sessão", "adiamento"),
+        ("Sessão redesignada", "adiamento"),
+        ("SUSP MDA 02 26.pdf", "adiamento"),
+        ("Aviso de suspensão do certame", "adiamento"),
+        ("Licitação suspensa por impugnação", "adiamento"),  # suspensão continua suspensão
+        ("Adiamento da sessão em razão de impugnação ao edital", "adiamento"),
+        ("Sessão adiada devido ao pedido de esclarecimento", "adiamento"),
+        # Retomada: desfaz a suspensão ou o adiamento anterior
+        ("Revogação da suspensão - retomada do certame", "retomada"),
+        ("REVOGACAO_DA_SUSPENSAO MDA 02 26.pdf", "retomada"),
+        ("Aviso de retomada da sessão pública", "retomada"),
+        ("Republicação do aviso de licitação", "retomada"),
+        ("Reabertura do certame", "retomada"),
+        ("Levantamento da suspensão", "retomada"),
         # Falsos positivos a evitar
-        ("Aviso de licitação _ MDF 17 26.pdf", False),
-        ("AVISO DE LICITACAO - PUBLICACAO DO EDITAL", False),
-        ("Ata da sessão pública", False),
-        ("Resultado do julgamento das propostas", False),
-        ("Resultado final e homologação", False),
-        ("Esclarecimento _ MDF 17 26.pdf", False),
-        ("ERRATA _ MDF 17 26.pdf", False),
-        ("Prorrogação do contrato 12/2025", False),
-        ("Prorrogação da vigência da ata de registro de preços", False),
-        ("Sessão não suspensa - mantida a data", False),
-        ("Edital sem adiamento", False),
-        ("Adiantamento de pagamento", False),
-        ("Revogacao _ MDA 02 26.pdf", False),
+        ("Aviso de licitação _ MDF 17 26.pdf", None),
+        ("AVISO DE LICITACAO - PUBLICACAO DO EDITAL", None),
+        ("Ata da sessão pública", None),
+        ("Resultado do julgamento das propostas", None),
+        ("Resultado final e homologação", None),
+        ("Esclarecimento _ MDF 17 26.pdf", None),
+        ("ERRATA _ MDF 17 26.pdf", None),
+        ("Prorrogação do contrato 12/2025", None),
+        ("Prorrogação da vigência da ata de registro de preços", None),
+        ("Prorrogação do prazo de impugnação", None),
+        ("Prorrogação do prazo para pedidos de esclarecimento _ MDF 17 26.pdf", None),
+        ("Prazo para esclarecimentos prorrogado para 03/12/2026 às 17h00", None),
+        ("Prorrogação do prazo de recurso", None),
+        ("Nova data para envio de perguntas", None),
+        ("Reabertura do prazo de impugnação", None),
+        ("Sessão não suspensa - mantida a data", None),
+        ("Edital sem adiamento", None),
+        ("Adiantamento de pagamento", None),
+        ("Revogacao _ MDA 02 26.pdf", None),
     ],
 )
-def test_aviso_de_adiamento(texto: str, adiamento: bool) -> None:
-    assert dae.aviso_de_adiamento(texto) is adiamento
+def test_tipo_de_aviso(texto: str, tipo: str | None) -> None:
+    assert dae.tipo_de_aviso(texto) == tipo
+    assert dae.aviso_de_adiamento(texto) is (tipo == "adiamento")
+
+
+def _brasilia(*partes: int) -> datetime:
+    return datetime(*partes, tzinfo=dae.FUSO)  # type: ignore[misc]
 
 
 @pytest.mark.parametrize(
@@ -1523,24 +1543,31 @@ def test_aviso_de_adiamento(texto: str, adiamento: bool) -> None:
     [
         (
             "Aviso de adiamento - sessão adiada para o dia 15/12/2026 às 09h30",
-            datetime(2026, 12, 15, 9, 30, tzinfo=dae.FUSO),
+            _brasilia(2026, 12, 15, 9, 30),
         ),
         (
             "PRORROGAÇÃO - NOVA DATA: 18 de dezembro de 2026, HORÁRIO: 10:00",
-            datetime(2026, 12, 18, 10, 0, tzinfo=dae.FUSO),
+            _brasilia(2026, 12, 18, 10, 0),
         ),
         (
             # A data antiga também aparece: só a da nova marcação conta.
             "A sessão pública marcada para 01/12/2026 às 09h30 fica remarcada para"
             " 10/12/2026 às 14h00",
-            datetime(2026, 12, 10, 14, 0, tzinfo=dae.FUSO),
+            _brasilia(2026, 12, 10, 14, 0),
         ),
+        ("Retomada da sessão: retomada para o dia 20/12/2026 às 09h00", _brasilia(2026, 12, 20, 9)),
         ("Aviso de adiamento _ MDF 17 26.pdf", None),  # sem data
         ("Adiada para o dia 15/12/2026", None),  # sem hora: nunca chuta
         ("Nova data 15/12/2026 às 9h30; ou nova data 16/12/2026 às 9h30", None),  # ambígua
         ("SUSP MDA 02 26.pdf", None),
         ("Suspensa a sessão marcada para o dia 01/12/2026 às 09h30", None),  # data antiga
         ("Adiada para o dia 31/02/2026 às 09h30", None),  # data inválida
+        # A hora é da data antiga (entre parênteses, "antes", "anteriormente"): sem hora, nula.
+        ("Adiada para 10/12/2026 (antes 01/12/2026 às 9h30)", None),
+        ("Adiada para 10/12 (antes 01/12 às 9h30)", None),
+        ("Adiada para 10/12/2026, anteriormente prevista às 9h30", None),
+        ("Adiada para 10/12/2026, antes 01/12/2026 às 9h30", None),
+        ("Adiada para 10/12/2026 às 14h00 (antes 01/12/2026 às 9h30)", _brasilia(2026, 12, 10, 14)),
     ],
 )
 def test_data_no_aviso(texto: str, data: datetime | None) -> None:
@@ -1557,28 +1584,65 @@ def _detalhe_com(*anexos: tuple[str, str]) -> Detalhe:
     )
 
 
+ADIADA_05_12 = "Aviso de adiamento - adiada para o dia 05/12/2026 às 09h30"
+
+
 def test_adiamento_so_depois_do_ultimo_edital_e_o_ultimo_vale() -> None:
     antes = _detalhe_com(
-        ("Aviso de adiamento - adiada para o dia 05/12/2026 às 09h30", "AVISO"),
+        (ADIADA_05_12, "AVISO"),
         ("EDITAL RETIFICADO MDF 17 26.pdf", "EDITAL DA COMPRA"),  # o edital novo manda
     )
     assert dae.adiamento_no_detalhe(antes) is None
     dois = _detalhe_com(
         ("MDF 017 26.pdf", "EDITAL DA COMPRA"),
-        ("Aviso de adiamento - adiada para o dia 05/12/2026 às 09h30", "AVISO"),
+        (ADIADA_05_12, "AVISO"),
         ("Aviso de licitação _ MDF 17 26.pdf", "AVISO"),
         ("Prorrogação - nova data: 12/12/2026 às 10h00", "AVISO"),
     )
     assert dae.adiamento_no_detalhe(dois) == dae.Adiamento(
-        aviso="Prorrogação - nova data: 12/12/2026 às 10h00",
-        data=datetime(2026, 12, 12, 10, 0, tzinfo=dae.FUSO),
+        aviso="Prorrogação - nova data: 12/12/2026 às 10h00", data=_brasilia(2026, 12, 12, 10)
     )
     suspenso = _detalhe_com(
         ("MDF 017 26.pdf", "EDITAL DA COMPRA"),
-        ("Aviso de adiamento - adiada para o dia 05/12/2026 às 09h30", "AVISO"),
+        (ADIADA_05_12, "AVISO"),
         ("SUSP MDF 17 26.pdf", "AVISO"),  # suspensa depois: a data anterior não vale mais
     )
     assert dae.adiamento_no_detalhe(suspenso) == dae.Adiamento("SUSP MDF 17 26.pdf", None)
+
+
+def test_tipos_de_outra_etapa_nao_mudam_a_data() -> None:
+    detalhe = _detalhe_com(
+        ("MDF 017 26.pdf", "EDITAL DA COMPRA"),
+        ("Prorrogação - nova data: 12/12/2026 às 10h00", "ESCLARECIMENTOS"),
+        ("Adiada para o dia 12/12/2026 às 10h00", "ERRATA"),
+        ("SUSPENSÃO - nova data 12/12/2026 às 10h00", "IMPUGNAÇÃO"),
+        ("Aviso de adiamento", "RECURSO"),
+    )
+    assert dae.adiamento_no_detalhe(detalhe) is None
+
+
+def test_retomada_depois_da_suspensao_desfaz() -> None:
+    sem_data = _detalhe_com(
+        ("MDF 017 26.pdf", "EDITAL DA COMPRA"),
+        ("SUSP MDF 17 26.pdf", "AVISO"),
+        ("Revogação da suspensão MDF 17 26.pdf", "AVISO"),
+    )
+    retomada = dae.adiamento_no_detalhe(sem_data)
+    assert retomada == dae.Adiamento("Revogação da suspensão MDF 17 26.pdf", None, retomada=True)
+    capa = datetime(2026, 12, 16, 9, 30)
+    assert dae.prazo_com_aviso(capa, retomada) == (capa, False)  # volta a capa
+    com_data = _detalhe_com(
+        ("MDF 017 26.pdf", "EDITAL DA COMPRA"),
+        ("SUSP MDF 17 26.pdf", "AVISO"),
+        ("Aviso de retomada - retomada para o dia 20/12/2026 às 09h00", "AVISO"),
+    )
+    assert dae.prazo_com_aviso(capa, dae.adiamento_no_detalhe(com_data)) == (
+        datetime(2026, 12, 20, 9, 0),
+        False,
+    )
+    # Suspensa de novo depois da retomada: a suspensão é a última e manda.
+    de_novo = _detalhe_com(*[(a["nome"], a["tipo"]) for a in sem_data.anexos], ("SUSP 2", "AVISO"))
+    assert dae.prazo_com_aviso(capa, dae.adiamento_no_detalhe(de_novo)) == (None, True)
 
 
 def test_sem_aviso_de_adiamento_nas_amostras_reais() -> None:
@@ -1596,50 +1660,101 @@ def test_sem_aviso_de_adiamento_nas_amostras_reais() -> None:
 TIPO_EDITAL = "EDITAL DA COMPRA"
 
 
+def _coletar_com_avisos(
+    avisos: list[tuple[str, str]],
+    datas: dict[tuple[str, str], dict[str, Any]] | None = None,
+    chamadas: list[httpx.Request] | None = None,
+) -> tuple[FonteDaeJundiai, list[PaginaColetada]]:
+    """O NE 906 com o edital (capa: 16/12/2026 09:30) e os anexos `avisos` depois dele."""
+    anexos = [("EDITAL 906.pdf", TIPO_EDITAL), *avisos]
+    detalhes = {**DETALHES_PDF, "906": _detalhe_pdf("906", 26, anexos)}
+    return _coletar_pdf(_servidor_pdf(detalhes=detalhes), datas=datas, chamadas=chamadas)
+
+
 def _extrair_com_avisos(
     avisos: list[tuple[str, str]], caplog: pytest.LogCaptureFixture
 ) -> dict[str, Any]:
-    """O NE 906 com o edital lido do PDF (16/12/2026 09:30) e os anexos `avisos` depois dele."""
-    anexos = [("EDITAL 906.pdf", TIPO_EDITAL), *avisos]
-    detalhes = {**DETALHES_PDF, "906": _detalhe_pdf("906", 26, anexos)}
-    fonte, paginas = _coletar_pdf(_servidor_pdf(detalhes=detalhes))
+    fonte, paginas = _coletar_com_avisos(avisos)
     with caplog.at_level(logging.WARNING, logger="radar.coleta.dae_jundiai"):
         return _por_cdcompra(fonte.extrair(paginas))["906"]
 
 
 def test_aviso_de_adiamento_com_data_manda_sobre_a_capa(caplog: pytest.LogCaptureFixture) -> None:
-    edital = _extrair_com_avisos(
-        [("Aviso de adiamento - adiada para o dia 08/01/2027 às 09h30.pdf", "AVISO")], caplog
+    chamadas: list[httpx.Request] = []
+    fonte, paginas = _coletar_com_avisos(
+        [("Aviso de adiamento - adiada para o dia 08/01/2027 às 09h30.pdf", "AVISO")],
+        chamadas=chamadas,
     )
+    assert "906" not in _downloads(chamadas)  # a capa não mudaria o prazo: não baixa
+    with caplog.at_level(logging.WARNING, logger="radar.coleta.dae_jundiai"):
+        edital = _por_cdcompra(fonte.extrair(paginas))["906"]
     assert edital["data_abertura_proposta"] == datetime(2027, 1, 8, 9, 30)
     assert edital["data_encerramento_proposta"] == datetime(2027, 1, 8, 9, 30)
     assert edital["situacao_normalizada"] == "aberta"
+    assert edital["situacao_original"] == "Sem ata (sessão por realizar)"
     detalhe = edital["bruto"]["detalhe"]
-    assert detalhe["data_sessao_edital"] == _entrada("906")  # o cache do edital não muda
-    assert detalhe["adiamento"]["data"] == "2027-01-08T09:30:00-03:00"
+    assert "data_sessao_edital" not in detalhe
+    assert detalhe["adiamento"] == {
+        "aviso": "Aviso de adiamento - adiada para o dia 08/01/2027 às 09h30.pdf",
+        "data": "2027-01-08T09:30:00-03:00",
+        "retomada": False,
+    }
     assert "dae_jundiai_adiamento_sem_data" not in caplog.text
 
 
-def test_aviso_de_adiamento_sem_data_anula_o_prazo(caplog: pytest.LogCaptureFixture) -> None:
+def test_aviso_com_data_nao_rele_o_cache_vencido() -> None:
+    vencido = {
+        ("906", "EDITAL 906.pdf"): _entrada("906", "2026-11-01T09:30:00-03:00", "2026-11-01")
+    }
+    chamadas: list[httpx.Request] = []
+    _, paginas = _coletar_com_avisos(
+        [("Nova data: 08/01/2027 às 09h30", "AVISO")], datas=vencido, chamadas=chamadas
+    )
+    assert "906" not in _downloads(chamadas)
+    assert _editais(paginas)["906"] == vencido[("906", "EDITAL 906.pdf")]  # o cache fica
+
+
+def test_aviso_de_adiamento_sem_data_fica_a_confirmar(caplog: pytest.LogCaptureFixture) -> None:
     edital = _extrair_com_avisos([("Aviso de Adiamento _ MDF 26 26.pdf", "AVISO")], caplog)
     assert edital["data_encerramento_proposta"] is None
     assert edital["data_abertura_proposta"] is None
     assert edital["situacao_normalizada"] == "aberta"
+    assert edital["situacao_original"] == SITUACAO_DATA_A_CONFIRMAR  # o sinal para a lista
     assert edital["bruto"]["detalhe"]["adiamento"] == {
         "aviso": "Aviso de Adiamento _ MDF 26 26.pdf",
         "data": None,
+        "retomada": False,
     }
+    assert edital["bruto"]["detalhe"]["data_sessao_edital"] == _entrada("906")  # cache intacto
     registro = next(r for r in caplog.records if r.message == "dae_jundiai_adiamento_sem_data")
     assert registro.__dict__["cdcompra"] == "906"
 
 
-def test_suspensao_sem_data_anula_o_prazo_e_situacao_e_a_da_inferencia(
+def test_suspensao_sem_data_fica_a_confirmar_e_situacao_e_a_da_inferencia(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     edital = _extrair_com_avisos([("SUSP MDF 26 26.pdf", "AVISO")], caplog)
     assert edital["data_encerramento_proposta"] is None
-    assert edital["situacao_original"] == "Sem ata (sessão por realizar)"
+    assert edital["situacao_normalizada"] == "aberta"
+    assert edital["situacao_original"] == SITUACAO_DATA_A_CONFIRMAR
     assert "dae_jundiai_adiamento_sem_data" in caplog.text
+
+
+def test_suspensao_e_revogacao_encerra_sem_o_sinal(caplog: pytest.LogCaptureFixture) -> None:
+    edital = _extrair_com_avisos([("SUSP.pdf", "AVISO"), ("Revogacao.pdf", "AVISO")], caplog)
+    assert edital["situacao_normalizada"] == "encerrada"
+    assert edital["situacao_original"] != SITUACAO_DATA_A_CONFIRMAR
+    assert "dae_jundiai_adiamento_sem_data" not in caplog.text
+
+
+def test_retomada_sem_data_volta_a_capa(caplog: pytest.LogCaptureFixture) -> None:
+    edital = _extrair_com_avisos(
+        [("SUSP MDF 26 26.pdf", "AVISO"), ("Revogação da suspensão MDF 26 26.pdf", "AVISO")],
+        caplog,
+    )
+    assert edital["data_encerramento_proposta"] == SESSAO
+    assert edital["situacao_original"] == "Sem ata (sessão por realizar)"
+    assert edital["bruto"]["detalhe"]["adiamento"]["retomada"] is True
 
 
 def test_avisos_que_nao_sao_adiamento_mantem_a_data_da_capa(
@@ -1649,6 +1764,7 @@ def test_avisos_que_nao_sao_adiamento_mantem_a_data_da_capa(
         [
             ("Aviso de licitação _ MDF 26 26.pdf", "AVISO"),
             ("Esclarecimento _ MDF 26 26.pdf", "ESCLARECIMENTOS"),
+            ("Prorrogação do prazo de impugnação - prorrogado para 03/12/2026 às 17h00", "AVISO"),
             ("Resultado do julgamento.pdf", "AVISO"),
         ],
         caplog,

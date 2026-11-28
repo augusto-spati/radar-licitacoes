@@ -311,6 +311,11 @@ export interface components {
             orgao_cnpj: string | null;
             /** Orgao Nome */
             orgao_nome: string;
+            /**
+             * Prazo A Confirmar
+             * @default false
+             */
+            prazo_a_confirmar: boolean;
             /** Primeiro Visto Em */
             primeiro_visto_em: string | null;
             /** Situacao Nome */
@@ -351,6 +356,11 @@ export interface components {
             objeto: string;
             /** Orgao Nome */
             orgao_nome: string;
+            /**
+             * Prazo A Confirmar
+             * @default false
+             */
+            prazo_a_confirmar: boolean;
             /** Primeiro Visto Em */
             primeiro_visto_em: string | null;
             triagem: components["schemas"]["TriagemOut"] | null;

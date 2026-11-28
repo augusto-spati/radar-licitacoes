@@ -121,6 +121,19 @@ describe('Lista', () => {
     await act(async () => pendentes.shift()!());
   });
 
+  it('lista_mostra_data_a_confirmar_no_adiado_sem_data', async () => {
+    const adiado = edital({
+      fonte: 'dae_jundiai',
+      id_publico: 'dae_jundiai~MDF-2026/00017',
+      data_encerramento_proposta: null,
+      prazo_a_confirmar: true,
+    });
+    renderizar(<Lista />, {
+      fonte: fonteFalsa({listar: async () => ({atualizado_em: recente, perfil_exemplo: false, editais: [adiado]})}),
+    });
+    expect(await screen.findByText('data a confirmar')).toBeTruthy();
+  });
+
   it('lista_vazia_mostra_estado_vazio', async () => {
     renderizar(<Lista />, {
       fonte: fonteFalsa({listar: async () => ({atualizado_em: recente, perfil_exemplo: false, editais: []})}),

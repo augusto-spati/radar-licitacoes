@@ -207,21 +207,41 @@ describe('fonteExemplo com as três fontes', () => {
       pronto('compesa', 'JULG-1', {situacao_normalizada: 'em_julgamento'}),
       pronto('sanepar', 'OE-2/26', {data_encerramento_proposta: '2026-11-01T08:00:00'}),
       pronto('compesa', 'SEM-PRAZO', {data_encerramento_proposta: null}),
+      pronto('dae_jundiai', 'MDF-2026/00017', {
+        data_encerramento_proposta: null,
+        prazo_a_confirmar: true,
+      }),
+      pronto('dae_jundiai', 'MDF-2026/00018', {
+        data_encerramento_proposta: null,
+        prazo_a_confirmar: true,
+        situacao_normalizada: 'encerrada',
+      }),
     ],
   };
   const fonte = criarFonteExemplo(() => agora, dados);
 
-  it('aberto = situação aberta e prazo futuro, nas três fontes', async () => {
+  it('aberto = situação aberta e prazo futuro, nas três fontes, mais o "data a confirmar"', async () => {
     const {editais} = await fonte.listar({});
     expect(editais.map(e => e.id_publico)).toEqual([
       // Mesmo prazo nos três: o desempate é pela fonte.
       'compesa~2026LC213CEL-1',
       'pncp~1-1-1/2026',
       'sanepar~OE-345/26',
+      'dae_jundiai~MDF-2026/00017', // sem prazo: por último
     ]);
   });
+  it('o "data a confirmar" vai para Mais adiante e conta nos abertos como na Lista', async () => {
+    const painel = await fonte.painel();
+    const adiante = painel.secoes.find(s => s.chave === 'mais_adiante');
+    expect(adiante?.editais.map(e => e.id_publico)).toContain('dae_jundiai~MDF-2026/00017');
+    const naoAdiante = painel.secoes.filter(s => s.chave !== 'mais_adiante');
+    expect(naoAdiante.flatMap(s => s.editais.map(e => e.id_publico))).not.toContain(
+      'dae_jundiai~MDF-2026/00017',
+    );
+    expect(painel.contadores.abertos).toBe((await fonte.listar({})).editais.length);
+  });
   it('com "todos" traz também os que não estão abertos', async () => {
-    expect((await fonte.listar({todos: true})).editais).toHaveLength(7);
+    expect((await fonte.listar({todos: true})).editais).toHaveLength(9);
   });
   it('obter acha o edital da Sanepar pelo id público', async () => {
     expect((await fonte.obter('sanepar~OE-345/26'))?.fonte).toBe('sanepar');
