@@ -117,7 +117,6 @@ BAIXAR_EDITAIS_PDF = True
 _IDENTIFICACAO = re.compile(r"CompraNEIdentificacao\.aspx", re.IGNORECASE)
 # O botão da identificação aprovado (28/11/2026): só ele, nunca "Cadastrar" nem CPF/CNPJ.
 _BOTAO_SEM_CADASTRO = re.compile(r"\bSEM\s+CADASTRO\b")
-_ID_PULAR = "btnPular"
 _POSTBACK = re.compile(r"__doPostBack\('([^']+)','([^']*)'\)")
 _CAMPOS_PESSOAIS = ("txtCpf",)
 # Passos depois do postback do arquivo: redirecionamentos (GET) e o postback sem cadastro.
@@ -566,7 +565,8 @@ def _botao_sem_cadastro(form: LexborNode) -> dict[str, str] | None:
     """O que o navegador soma ao formulário ao clicar em "Fazer download sem cadastro".
 
     Botão `submit` (o `name=value` dele) ou LinkButton (`__doPostBack('alvo','')`), pelo texto
-    sem acento e caixa ou pelo id `btnPular` (o nome visto em 28/11/2026). Nunca outro botão.
+    sem acento e caixa ("sem cadastro"; o `btnPular` de 28/11/2026), nunca só pelo nome: um
+    botão renomeado para outra coisa não é clicado. Nunca outro botão.
     """
     for botao in form.css("input[name]"):
         tipo = (botao.attributes.get("type") or "").lower()
@@ -574,12 +574,12 @@ def _botao_sem_cadastro(form: LexborNode) -> dict[str, str] | None:
             continue
         valor = botao.attributes.get("value") or ""
         nome = botao.attributes.get("name") or ""
-        if _BOTAO_SEM_CADASTRO.search(_sem_acento(valor)) or nome.endswith(_ID_PULAR):
+        if _BOTAO_SEM_CADASTRO.search(_sem_acento(valor)):
             return {nome: valor}
     for link in form.css("a[href]"):
         alvo = _POSTBACK.search(link.attributes.get("href") or "")
         texto = _sem_acento(_texto(link))
-        if alvo and (_BOTAO_SEM_CADASTRO.search(texto) or alvo.group(1).endswith(_ID_PULAR)):
+        if alvo and _BOTAO_SEM_CADASTRO.search(texto):
             return {"__EVENTTARGET": alvo.group(1), "__EVENTARGUMENT": alvo.group(2)}
     return None
 
@@ -969,6 +969,12 @@ class FonteDaeJundiai:
             if _derruba_o_retrato(erro):
                 raise
             raise FalhaEdital(str(erro), guardar=False) from erro
+        except (FalhaEdital, IdentificacaoExigida):
+            raise
+        except Exception as erro:  # URL malformada (`ValueError`, `httpx.InvalidURL`) e afins
+            raise FalhaEdital(
+                f"erro inesperado ({type(erro).__name__}: {erro})", guardar=False
+            ) from erro
         _conferir_nome(resposta, arquivo)
         texto = texto_do_pdf(resposta.content, resposta.headers.get("content-type", ""))
         data = data_sessao_no_edital(texto)

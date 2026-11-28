@@ -1280,7 +1280,10 @@ def test_de_volta_a_identificacao_depois_de_pular_para_a_rodada(
     ("destino", "motivo"),
     [
         ("https://outro.example/edital.pdf", "fora do site"),
+        ("https://compraeletronica.jundiai.sp.gov.br.evil/dae/x.pdf", "fora do site"),
+        ("http://compraeletronica.jundiai.sp.gov.br/dae/x.pdf", "fora do site"),  # sem https
         ("/dae/aberto/Volta.aspx", "passos"),  # redireciona para si mesmo sem fim
+        ("http://[x", "erro inesperado (ValueError"),  # o urljoin não aceita
     ],
 )
 def test_redirecionamento_estranho_e_falha_sem_cache(
@@ -1304,6 +1307,62 @@ def test_redirecionamento_estranho_e_falha_sem_cache(
     assert "906" not in _editais(paginas)  # não se guarda: tenta de novo na próxima rodada
     if motivo == "passos":  # 302 identificação, GET, pulo, e mais 2 GET até o teto de 4 passos
         assert sum(c.url.path.endswith("Volta.aspx") for c in chamadas) == 5 * 2
+
+
+CONTROLE = f"{dae.SITE}aberto/Arq\x01uivo.aspx"  # passa no prefixo; o httpx recusa (InvalidURL)
+
+
+def _com_action(action: str) -> Callable[[str], str]:
+    def pagina(cd: str) -> str:
+        original = f'action="./CompraNEIdentificacao.aspx?cdcompra={cd}&amp;sq=1"'
+        assert original in _identificacao(cd)
+        return _identificacao(cd).replace(original, f'action="{action}"')
+
+    return pagina
+
+
+@pytest.mark.parametrize(
+    ("servidor", "motivo"),
+    [
+        (lambda: _servidor_real(pagina=_com_action(CONTROLE)), "erro inesperado (InvalidURL"),
+        (
+            lambda: _servidor_real(
+                lambda _cd, _corpo: httpx.Response(302, headers={"location": CONTROLE})
+            ),
+            "Invalid URL in location header",  # o httpx já recusa: RemoteProtocolError
+        ),
+        (
+            lambda: _servidor_real(pagina=_com_action("https://outro.example/x.aspx")),
+            "formulário da identificação fora do site",
+        ),
+    ],
+)
+def test_url_malformada_ou_fora_do_site_e_falha_sem_cache(
+    servidor: Callable[[], Resposta], motivo: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    # Uma URL ruim no meio do caminho é falha do PDF: nunca derruba o retrato.
+    chamadas: list[httpx.Request] = []
+    with caplog.at_level(logging.WARNING):
+        fonte, paginas = _coletar_pdf(servidor(), chamadas=chamadas)
+    falhas = _falhas(caplog)
+    assert len(falhas) == 5 and all(motivo in f.__dict__["motivo"] for f in falhas)
+    assert all(c.url.host == "compraeletronica.jundiai.sp.gov.br" for c in chamadas)
+    assert _editais(paginas) == {}  # não se guarda: tenta de novo na próxima rodada
+    assert len(fonte.extrair(paginas)) == 8
+
+
+def test_botao_so_com_o_nome_e_outro_rotulo_nao_e_clicado(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # O `btnPular` renomeado para outra coisa não é o botão aprovado: nada é enviado.
+    def pagina(cd: str) -> str:
+        return _identificacao(cd).replace("Fazer donwload sem cadastro", "Cadastrar e baixar")
+
+    chamadas: list[httpx.Request] = []
+    with caplog.at_level(logging.WARNING):
+        _coletar_pdf(_servidor_real(pagina=pagina), chamadas=chamadas)
+    assert _pulos(chamadas) == [] and _downloads(chamadas) == ["906"]
+    assert "sem o botão" in _falhas(caplog)[0].__dict__["motivo"]
 
 
 @pytest.mark.parametrize("status", [403, 429])
