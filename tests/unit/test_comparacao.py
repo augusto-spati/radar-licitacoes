@@ -305,3 +305,24 @@ def test_campo_desconhecido_no_perfil_avisa(
     assert len(avisos) == 1
     assert avisos[0].__dict__["campos"] == ["campo_novo"]
     assert "123" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("porte", "esperado"),
+    [("demais", "verificar"), ("me", "verificar"), ("epp", "verificar")],
+)
+def test_me_epp_cota_com_conflito(porte: str, esperado: str) -> None:
+    # Edital misto: a junção deu `cota` com conflito (exclusiva + cota). Ninguém fica inapto.
+    cota = _cat("cota", conflito=True)
+    comparacao = comparar(Exigencias(me_epp=cota), _perfil(porte=porte), incompleta=False)
+    [item] = comparacao.itens
+    assert item.situacao == esperado
+    assert comparacao.veredito == "verificar"
+    assert "ficou cota" in item.motivo
+    assert "mais restritivo" not in item.motivo
+
+
+def test_conflito_de_valor_fica_o_mais_restritivo() -> None:
+    visita = _cat("obrigatoria", conflito=True)
+    comparacao = comparar(Exigencias(visita_tecnica=visita), _perfil(), incompleta=False)
+    assert "ficou o mais restritivo" in comparacao.itens[0].motivo

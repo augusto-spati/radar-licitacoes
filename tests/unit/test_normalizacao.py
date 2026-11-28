@@ -296,3 +296,13 @@ def test_numero_de_categoria_nao_e_conferido() -> None:
     trecho = "Garantia contratual de 5% do valor do contrato"
     [ancorado], _ = ancorar([_achado("consorcio", "vedado", trecho=trecho)], EDITAL_NUMEROS, 3)
     assert ancorado.achado.numero is None
+
+
+def test_me_epp_misto_fica_cota_com_conflito() -> None:
+    exigencias, _ = juntar(
+        [_ancorado("me_epp", "exclusiva"), _ancorado("me_epp", "cota")],
+        None,
+    )
+    assert exigencias.me_epp is not None
+    assert exigencias.me_epp.valor == "cota"
+    assert exigencias.me_epp.conflito is True
