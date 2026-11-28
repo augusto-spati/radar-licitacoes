@@ -30,7 +30,7 @@ describe('PrioridadeCriterios', () => {
     ]);
     expect(screen.getByText('1 Prazo')).toBeTruthy();
     expect(screen.getByText('3 Local')).toBeTruthy();
-    expect(screen.getByText('toque para pôr em primeiro')).toBeTruthy();
+    expect(screen.getByText('Prioridade: toque num critério para pôr em primeiro')).toBeTruthy();
   });
 
   it('nenhum botão tem aria-pressed', () => {
@@ -52,7 +52,7 @@ describe('PrioridadeCriterios', () => {
 
   it('com um critério só não mostra a linha', () => {
     montar(['prazo']);
-    expect(screen.queryByText('Prioridade:')).toBeNull();
+    expect(screen.queryByText(/^Prioridade/)).toBeNull();
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 

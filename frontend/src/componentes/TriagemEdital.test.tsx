@@ -52,6 +52,14 @@ describe('TriagemEdital', () => {
     expect(screen.getByText(/^Vamos participar \(ana\)/)).toBeTruthy();
   });
 
+  it('Vamos participar mostra "Participar" e guarda o nome inteiro para leitor de tela', () => {
+    montar(null);
+    const participar = botao('Vamos participar');
+    expect(participar.getAttribute('aria-label')).toBe('Vamos participar');
+    expect(participar.textContent).toContain('Participar');
+    expect(participar.textContent).not.toContain('Vamos');
+  });
+
   it('sem triagem, nenhum marcado e sem linha de quem', () => {
     montar(null);
     for (const nome of ['Avaliando', 'Vamos participar', 'Não vamos'])
