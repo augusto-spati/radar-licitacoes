@@ -34,6 +34,9 @@ export interface paths {
         /**
          * Listar
          * @description Sem `triagem`, esconde "Não vamos" (`nao_vamos=true` traz de volta).
+         *
+         *     `ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os
+         *     critérios disponíveis na ordem padrão.
          */
         get: operations["listar_api_editais_get"];
         put?: never;
@@ -96,6 +99,7 @@ export interface paths {
          * @description Home em cinco seções; contadores da base inteira, nunca de lista cortada.
          *
          *     A base traz os "Não vamos" (a Lista os esconde por padrão): a seção deles precisa.
+         *     `ordem` só ordena dentro de cada seção: a base não tem corte, os contadores não mudam.
          */
         get: operations["painel_api_painel_get"];
         put?: never;
@@ -119,6 +123,30 @@ export interface paths {
          */
         get: operations["precos_api_precos__id_publico__get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/preferencias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preferencias
+         * @description A prioridade de quem pede (padrão se nunca escolheu) e os critérios que valem.
+         */
+        get: operations["preferencias_api_preferencias_get"];
+        /**
+         * Gravar Preferencias
+         * @description Grava a ordem dos quatro critérios (mesmo os indisponíveis agora); o último vence.
+         */
+        put: operations["gravar_preferencias_api_preferencias_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -234,6 +262,12 @@ export interface components {
             /** Vencedor Porte */
             vencedor_porte: string | null;
         };
+        /**
+         * Criterio
+         * @description Critérios da prioridade (8c), na ordem padrão.
+         * @enum {string}
+         */
+        Criterio: "prazo" | "aderencia" | "valor" | "local";
         /** DocumentoAnaliseOut */
         DocumentoAnaliseOut: {
             /** Paginas */
@@ -440,6 +474,18 @@ export interface components {
             /** Uf */
             uf: string | null;
         };
+        /** PreferenciasIn */
+        PreferenciasIn: {
+            /** Prioridade */
+            prioridade: components["schemas"]["Criterio"][];
+        };
+        /** PreferenciasOut */
+        PreferenciasOut: {
+            /** Disponiveis */
+            disponiveis: components["schemas"]["Criterio"][];
+            /** Prioridade */
+            prioridade: components["schemas"]["Criterio"][];
+        };
         /** ReferenciaOut */
         ReferenciaOut: {
             /**
@@ -621,6 +667,7 @@ export interface operations {
                 veredito?: components["schemas"]["FiltroVeredito"][] | null;
                 triagem?: components["schemas"]["FiltroTriagem"][] | null;
                 nao_vamos?: boolean;
+                ordem?: components["schemas"]["Criterio"][] | null;
             };
             header?: never;
             path?: never;
@@ -712,7 +759,9 @@ export interface operations {
     };
     painel_api_painel_get: {
         parameters: {
-            query?: never;
+            query?: {
+                ordem?: components["schemas"]["Criterio"][] | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -726,6 +775,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PainelOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -748,6 +806,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PrecosOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preferencias_api_preferencias_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferenciasOut"];
+                };
+            };
+        };
+    };
+    gravar_preferencias_api_preferencias_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreferenciasIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferenciasOut"];
                 };
             };
             /** @description Validation Error */

@@ -1,0 +1,126 @@
+{
+  "agora": "2026-11-26T12:00:00-03:00",
+  "perfil": {"uf_sede": "PR", "valor_maximo_obra": "1000000.00"},
+  "editais": [
+    {
+      "id": "a",
+      "encerramento": "2026-12-03T23:59:00",
+      "veredito": "inapto",
+      "valor": "2000000.00",
+      "uf": "SP"
+    },
+    {"id": "b", "encerramento": "2026-12-04T00:00:00", "veredito": null, "valor": null, "uf": "PR"},
+    {
+      "id": "c",
+      "encerramento": "2026-12-16T23:59:00",
+      "veredito": "apto",
+      "valor": "1000000.00",
+      "uf": null
+    },
+    {
+      "id": "d",
+      "encerramento": "2026-12-17T00:00:00",
+      "veredito": "verificar",
+      "valor": "500000.00",
+      "uf": "PR"
+    },
+    {
+      "id": "e",
+      "encerramento": "2026-12-20T10:00:00",
+      "veredito": "apto",
+      "valor": "300000.00",
+      "uf": "PR"
+    },
+    {
+      "id": "f",
+      "encerramento": "2026-12-25T10:00:00",
+      "veredito": "verificar",
+      "valor": "400000.00",
+      "uf": "PR"
+    },
+    {"id": "g", "encerramento": null, "veredito": null, "valor": null, "uf": "SP"}
+  ],
+  "ordenacao": [
+    {
+      "nome": "prazo primeiro (sem ordem: padrão)",
+      "ordem": null,
+      "considerar_veredito": true,
+      "esperado": ["a", "c", "b", "e", "d", "f", "g"]
+    },
+    {
+      "nome": "aderência primeiro",
+      "ordem": ["aderencia", "prazo", "valor", "local"],
+      "considerar_veredito": true,
+      "esperado": ["c", "e", "d", "f", "b", "g", "a"]
+    },
+    {
+      "nome": "valor primeiro, perfil de exemplo",
+      "ordem": ["valor", "prazo", "local"],
+      "considerar_veredito": false,
+      "esperado": ["c", "d", "e", "f", "a", "b", "g"]
+    },
+    {
+      "nome": "local primeiro, ordem parcial completada",
+      "ordem": ["local"],
+      "considerar_veredito": true,
+      "esperado": ["b", "e", "d", "f", "a", "c", "g"]
+    },
+    {
+      "nome": "valor e local, ordem parcial completada",
+      "ordem": ["valor", "local"],
+      "considerar_veredito": true,
+      "esperado": ["e", "d", "f", "c", "a", "b", "g"]
+    }
+  ],
+  "validacao": [
+    {
+      "nome": "sem ordem usa os disponíveis na ordem padrão",
+      "ordem": null,
+      "disponiveis": ["prazo", "valor"],
+      "erro": null,
+      "resolvida": ["prazo", "valor"]
+    },
+    {
+      "nome": "ordem vazia vira a padrão",
+      "ordem": [],
+      "disponiveis": ["prazo", "aderencia", "valor", "local"],
+      "erro": null,
+      "resolvida": ["prazo", "aderencia", "valor", "local"]
+    },
+    {
+      "nome": "ordem parcial completada na ordem padrão",
+      "ordem": ["local", "valor"],
+      "disponiveis": ["prazo", "aderencia", "valor", "local"],
+      "erro": null,
+      "resolvida": ["local", "valor", "prazo", "aderencia"]
+    },
+    {
+      "nome": "critério repetido",
+      "ordem": ["valor", "valor"],
+      "disponiveis": ["prazo", "aderencia", "valor", "local"],
+      "erro": "repetido",
+      "resolvida": null
+    },
+    {
+      "nome": "aderência indisponível com perfil de exemplo",
+      "ordem": ["aderencia"],
+      "disponiveis": ["prazo", "local"],
+      "erro": "indisponivel",
+      "resolvida": null
+    },
+    {
+      "nome": "local indisponível sem uf_sede",
+      "ordem": ["local", "prazo"],
+      "disponiveis": ["prazo", "aderencia", "valor"],
+      "erro": "indisponivel",
+      "resolvida": null
+    },
+    {
+      "nome": "critério desconhecido",
+      "ordem": ["peso"],
+      "disponiveis": ["prazo"],
+      "erro": "indisponivel",
+      "resolvida": null
+    }
+  ]
+}

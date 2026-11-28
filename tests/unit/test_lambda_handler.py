@@ -231,3 +231,44 @@ def test_handler_put_triagem_id_com_barra(
 
     assert resposta["statusCode"] == 200
     assert [r[:2] for r in registro] == [("sanepar", "OE-345/26")]
+
+
+def _ler_falso(registro: list[str]) -> Any:
+    from radar.editais import CRITERIOS
+
+    def falso(sessao: object, sub: str) -> tuple[str, ...]:
+        registro.append(sub)
+        return CRITERIOS
+
+    return falso
+
+
+def test_handler_get_preferencias_le_o_sub_das_claims(
+    modulo: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("RADAR_EXIGIR_IDENTIDADE", "true")
+    m = importlib.reload(modulo)
+    registro: list[str] = []
+    monkeypatch.setattr("radar.api.app.ler_prioridade", _ler_falso(registro))
+    monkeypatch.setattr("radar.api.app.ler_perfil_resumo", lambda sessao: None)
+
+    resposta = m.handler(_evento("/api/preferencias", claims=CLAIMS), None)
+
+    assert resposta["statusCode"] == 200
+    assert registro == ["s"]
+    assert json.loads(resposta["body"])["disponiveis"] == ["prazo"]
+
+
+def test_handler_preferencias_sem_claims_401(
+    modulo: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("RADAR_EXIGIR_IDENTIDADE", "true")
+    m = importlib.reload(modulo)
+    registro: list[str] = []
+    monkeypatch.setattr("radar.api.app.ler_prioridade", _ler_falso(registro))
+    monkeypatch.setattr("radar.api.app.ler_perfil_resumo", lambda sessao: None)
+
+    resposta = m.handler(_evento("/api/preferencias"), None)
+
+    assert resposta["statusCode"] == 401
+    assert registro == []

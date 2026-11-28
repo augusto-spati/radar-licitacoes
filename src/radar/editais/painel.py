@@ -4,12 +4,16 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Literal
 
-from radar.editais.filtro import DIAS_NOVO, FUSO, EditalResumo, limite_encerra_em
+from radar.editais.filtro import (
+    DIAS_DECIDIR,
+    DIAS_NOVO,
+    DIAS_RETA_FINAL,
+    FUSO,
+    EditalResumo,
+    limite_encerra_em,
+)
 
-DIAS_DECIDIR = 20
 LIMITE_SECAO = 30
-
-DIAS_RETA_FINAL = 7
 LIMITE_NAO_VAMOS = 5
 
 ChaveSecao = Literal["reta_final", "decidir", "acompanhando", "mais_adiante", "nao_vamos"]
@@ -46,11 +50,12 @@ def separar_painel(
     considerar_veredito: bool,
     limite_secao: int = LIMITE_SECAO,
 ) -> Painel:
-    """Divide a base dos abertos (em ordem de prazo) nas cinco seções do painel.
+    """Divide a base dos abertos (na ordem da prioridade) nas cinco seções do painel.
 
     As janelas são as do recorte `encerra_em_dias` da Lista (`limite_encerra_em`), para o
     contador e a Lista filtrada darem o mesmo número. Cada edital cai numa seção só; o triado
-    nunca vai para Decidir/Mais adiante, e "Não vamos" só aparece na última seção.
+    nunca vai para Decidir/Mais adiante, e "Não vamos" só aparece na última seção. Cada seção
+    mantém a ordem da entrada; os "Não vamos" recentes seguem por `alterado_em`.
     """
     corte_reta = limite_encerra_em(agora, DIAS_RETA_FINAL)
     corte_decidir = limite_encerra_em(agora, DIAS_DECIDIR)

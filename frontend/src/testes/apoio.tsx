@@ -1,7 +1,7 @@
 // Apoio dos testes de tela: fonte simulada, edital de exemplo e render com
 // roteador em memória. Não é arquivo *.test.* para poder ser importado.
-import type {ReactElement} from 'react';
-import {cleanup, render} from '@testing-library/react';
+import type {ReactElement, ReactNode} from 'react';
+import {cleanup, render, renderHook} from '@testing-library/react';
 import {afterEach, beforeEach, vi} from 'vitest';
 import {MemoryRouter, Route, Routes, useLocation} from 'react-router';
 import {LayerProvider} from '@astryxdesign/core/Layer';
@@ -11,7 +11,7 @@ import {neutralTheme} from '@astryxdesign/theme-neutral/built';
 import {LinkDoRoteador} from '../App';
 import type {Fonte} from '../dados/fonte';
 import {FonteContext} from '../dados/FonteContext';
-import type {EditalDetalhe} from '../dados/tipos';
+import type {Criterio, EditalDetalhe} from '../dados/tipos';
 
 /** Relógio parado em `agora` em cada teste (só o Date; os timers seguem reais), com limpeza da tela. */
 export function fixarRelogio(agora: Date) {
@@ -24,6 +24,8 @@ export function fixarRelogio(agora: Date) {
     vi.useRealTimers();
   });
 }
+
+const TODOS_OS_CRITERIOS: Criterio[] = ['prazo', 'aderencia', 'valor', 'local'];
 
 export function fonteFalsa(parcial: Partial<Fonte> = {}): Fonte {
   return {
@@ -57,6 +59,11 @@ export function fonteFalsa(parcial: Partial<Fonte> = {}): Fonte {
         {chave: 'nao_vamos', total: 0, editais: []},
       ],
     }),
+    preferencias: async () => ({
+      prioridade: TODOS_OS_CRITERIOS,
+      disponiveis: TODOS_OS_CRITERIOS,
+    }),
+    salvarPrioridade: async prioridade => ({prioridade, disponiveis: TODOS_OS_CRITERIOS}),
     ...parcial,
   };
 }
@@ -147,3 +154,23 @@ export const desafioCognito = {ChallengeName: 'EMAIL_OTP', Session: 'sessao-1'};
 export const tokensCognito = {
   AuthenticationResult: {IdToken: 'id-token-1', RefreshToken: 'refresh-1', ExpiresIn: 3600},
 };
+
+/** Roda um hook dentro do contexto de uma fonte falsa (com o que `parcial` trocar). */
+export function renderizarHook<T>(hook: () => T, parcial: Partial<Fonte>) {
+  const fonte = fonteFalsa(parcial);
+  const wrapper = ({children}: {children: ReactNode}) => (
+    <FonteContext value={fonte}>{children}</FonteContext>
+  );
+  return renderHook(hook, {wrapper});
+}
+
+/** Promessa que o teste resolve ou rejeita quando quiser. */
+export function pendente<T>() {
+  let resolver!: (v: T) => void;
+  let rejeitar!: (e: unknown) => void;
+  const promessa = new Promise<T>((ok, no) => {
+    resolver = ok;
+    rejeitar = no;
+  });
+  return {promessa, resolver, rejeitar};
+}

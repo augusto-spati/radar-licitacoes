@@ -1,4 +1,5 @@
 import type {
+  Criterio,
   EstadoTriagem,
   FiltroTriagem,
   FiltroVeredito,
@@ -220,3 +221,25 @@ const CAMPOS: Record<string, string> = {
 };
 
 export const nomeCampo = (campo: string): string => CAMPOS[campo] ?? campo;
+
+/** Ordem padrão dos critérios de prioridade (a mesma do back). */
+export const ORDEM_PADRAO: readonly Criterio[] = ['prazo', 'aderencia', 'valor', 'local'];
+
+export const ROTULOS_CRITERIO: Record<Criterio, string> = {
+  prazo: 'Prazo',
+  aderencia: 'Aderência',
+  valor: 'Valor',
+  local: 'Local',
+};
+
+/** Põe `c` na frente; os outros mantêm a ordem. */
+export const porEmPrimeiro = (ordem: readonly Criterio[], c: Criterio): Criterio[] => [
+  c,
+  ...ordem.filter(o => o !== c),
+];
+
+/** A prioridade do usuário só com os critérios que valem para o perfil. */
+export const ordemAplicavel = (
+  prioridade: readonly Criterio[],
+  disponiveis: readonly Criterio[],
+): Criterio[] => prioridade.filter(c => disponiveis.includes(c));

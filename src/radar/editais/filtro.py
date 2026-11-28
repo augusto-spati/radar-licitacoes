@@ -1,6 +1,7 @@
 """Filtro dos editais por linha de serviço, UF, modalidade (só PNCP) e prazo."""
 
 import tomllib
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta
 from decimal import Decimal
@@ -12,10 +13,13 @@ from sqlalchemy import (
     ColumnElement,
     FromClause,
     Select,
+    String,
     and_,
+    case,
     column,
     false,
     func,
+    literal,
     literal_column,
     null,
     or_,
@@ -23,11 +27,12 @@ from sqlalchemy import (
     table,
     true,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, NUMERIC
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.selectable import LateralFromClause
 
 from radar.editais.modelos import Edital, Fonte, Situacao, Triagem
+from radar.editais.prioridade import Prioridade
 from radar.editais.triagem import TriagemResumo
 
 FUSO = ZoneInfo("America/Sao_Paulo")
@@ -35,6 +40,11 @@ FUSO = ZoneInfo("America/Sao_Paulo")
 FiltroVeredito = Literal["apto", "verificar", "inapto", "sem_analise"]
 FiltroTriagem = Literal["avaliando", "participar", "nao_vamos", "sem"]
 DIAS_NOVO = 3
+# Janelas do painel e da faixa de prazo da prioridade (dias de calendário de Brasília).
+DIAS_RETA_FINAL = 7
+DIAS_DECIDIR = 20
+# A ordem de sempre (faixa de prazo e prazo exato): o padrão de `filtrar`.
+PRIORIDADE_PADRAO = Prioridade()
 
 # `editais` não importa `analise`: lê a tabela só pelo nome e pelas colunas usadas.
 _ANALISE = table(
@@ -263,6 +273,66 @@ def _campos_resumo(linha: Any, criterios: Criterios) -> dict[str, Any]:
     return campos
 
 
+def _faixa_prazo(
+    prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any]
+) -> ColumnElement[int]:
+    """Encerra em até 7 dias; até 20; depois (prazo nulo vai para a última)."""
+    encerramento = Edital.data_encerramento_proposta
+    return case(
+        (encerramento < limite_encerra_em(agora, DIAS_RETA_FINAL), 0),
+        (encerramento < limite_encerra_em(agora, DIAS_DECIDIR), 1),
+        else_=2,
+    )
+
+
+def _faixa_aderencia(
+    prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any]
+) -> ColumnElement[int]:
+    """Apto; verificar; sem análise; inapto."""
+    return case(
+        (veredito == "apto", 0), (veredito == "verificar", 1), (veredito == "inapto", 3), else_=2
+    )
+
+
+def _faixa_valor(
+    prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any]
+) -> ColumnElement[int]:
+    """Cabe em `valor_maximo_obra` (igual cabe); acima; sem valor."""
+    maximo: ColumnElement[Any] = literal(prioridade.valor_maximo_obra, NUMERIC())
+    return case((Edital.valor_estimado <= maximo, 0), (Edital.valor_estimado > maximo, 1), else_=2)
+
+
+def _faixa_local(
+    prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any]
+) -> ColumnElement[int]:
+    """UF igual a `uf_sede`; outras (UF nula entra em outras)."""
+    return case((Edital.uf == literal(prioridade.uf_sede, String()), 0), else_=1)
+
+
+# Dicionário fixo: o critério só escolhe a expressão; UF e valor entram como parâmetros ligados.
+_FAIXAS: dict[str, Callable[[Prioridade, datetime, ColumnElement[Any]], ColumnElement[int]]] = {
+    "prazo": _faixa_prazo,
+    "aderencia": _faixa_aderencia,
+    "valor": _faixa_valor,
+    "local": _faixa_local,
+}
+
+
+def _ordenacao(
+    prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any]
+) -> list[ColumnElement[Any]]:
+    """As faixas na ordem da prioridade, depois prazo exato (nulo por último), fonte e id."""
+    faixas: list[ColumnElement[Any]] = [
+        _FAIXAS[criterio](prioridade, agora, veredito) for criterio in prioridade.ordem
+    ]
+    return [
+        *faixas,
+        Edital.data_encerramento_proposta.asc().nulls_last(),
+        Edital.fonte.asc(),
+        Edital.id_na_fonte.asc(),
+    ]
+
+
 def _modalidade_aceita(criterios: Criterios) -> ColumnElement[bool]:
     """As modalidades do filtro.toml são códigos do PNCP; as outras fontes passam direto."""
     return or_(Edital.fonte != Fonte.pncp.value, Edital.modalidade_id.in_(criterios.modalidades))
@@ -283,6 +353,7 @@ def _montar_consulta(
     limite: int | None,
     modelo_analise: str | None,
     recorte: Recorte,
+    prioridade: Prioridade,
 ) -> Select[tuple[Any, ...]]:
     casamentos = _casamentos(criterios)
     colunas, lateral = _colunas_analise(modelo_analise)
@@ -295,7 +366,7 @@ def _montar_consulta(
         .where(Edital.uf.in_(criterios.ufs))
         .where(_modalidade_aceita(criterios))
         .where(*_condicoes_recorte(recorte, agora, veredito))
-        .order_by(Edital.data_encerramento_proposta.asc().nulls_last())
+        .order_by(*_ordenacao(prioridade, agora, veredito))
     )
     if limite is not None:
         consulta = consulta.limit(limite)
@@ -312,8 +383,12 @@ def filtrar(
     limite: int | None = 200,
     modelo_analise: str | None = None,
     recorte: Recorte = Recorte(),
+    prioridade: Prioridade = PRIORIDADE_PADRAO,
 ) -> list[EditalResumo]:
-    consulta = _montar_consulta(criterios, agora, somente_abertos, limite, modelo_analise, recorte)
+    """Editais das linhas de serviço, ordenados pela prioridade antes do `limite`."""
+    consulta = _montar_consulta(
+        criterios, agora, somente_abertos, limite, modelo_analise, recorte, prioridade
+    )
     linhas = sessao.execute(consulta)
     return [EditalResumo(**_campos_resumo(linha, criterios)) for linha in linhas]
 

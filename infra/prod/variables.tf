@@ -53,9 +53,9 @@ variable "imagem_api" {
 }
 
 variable "api_papel_proprio" {
-  description = "A API conecta como o papel radar_api, pelo parametro database_url_api. So ligar depois de o controlador gravar o valor."
+  description = "A API conecta como o papel radar_api, pelo parametro database_url_api. false volta ao papel do dono (rollback)."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "exigir_login" {

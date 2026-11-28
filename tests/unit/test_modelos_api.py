@@ -6,7 +6,14 @@ from zoneinfo import ZoneInfo
 import pytest
 from pydantic import ValidationError
 
-from radar.api.modelos import TriagemIn, detalhe_out, link_reserva, resumo_out, triagem_out
+from radar.api.modelos import (
+    PreferenciasIn,
+    TriagemIn,
+    detalhe_out,
+    link_reserva,
+    resumo_out,
+    triagem_out,
+)
 from radar.editais import EditalDetalhe, TriagemResumo, separar_id_publico
 
 NUMERO_PNCP = "13127340000120-1-000036/2025"
@@ -147,3 +154,12 @@ def test_triagem_in_apara_o_motivo_e_recusa_motivo_fora_de_nao_vamos() -> None:
         TriagemIn.model_validate({"estado": "nao_vamos", "motivo": "x" * 201})
     with pytest.raises(ValidationError):
         TriagemIn.model_validate({"estado": "talvez"})
+
+
+def test_preferencias_in_exige_os_quatro_uma_vez() -> None:
+    ordem = ["local", "prazo", "aderencia", "valor"]
+    lida = PreferenciasIn.model_validate({"prioridade": ordem})
+    assert [c.value for c in lida.prioridade] == ordem
+    for invalida in ([], ["prazo"], ["prazo", "prazo", "valor", "local"], ["peso", *ordem[1:]]):
+        with pytest.raises(ValidationError):
+            PreferenciasIn.model_validate({"prioridade": invalida})

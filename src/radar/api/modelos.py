@@ -68,6 +68,31 @@ class TriagemIn(BaseModel):
         return self
 
 
+class Criterio(StrEnum):
+    """Critérios da prioridade (8c), na ordem padrão."""
+
+    prazo = "prazo"
+    aderencia = "aderencia"
+    valor = "valor"
+    local = "local"
+
+
+class PreferenciasOut(BaseModel):
+    prioridade: list[Criterio]
+    # Os critérios que valem para o perfil agora (Prazo sempre), na ordem padrão.
+    disponiveis: list[Criterio]
+
+
+class PreferenciasIn(BaseModel):
+    prioridade: list[Criterio]
+
+    @model_validator(mode="after")
+    def _permutacao_dos_quatro(self) -> Self:
+        if len(self.prioridade) != len(Criterio) or set(self.prioridade) != set(Criterio):
+            raise ValueError("prioridade deve trazer os quatro critérios, cada um uma vez")
+        return self
+
+
 def triagem_out(triagem: TriagemResumo) -> TriagemOut:
     alterado_em = iso_com_fuso(triagem.alterado_em)
     assert alterado_em is not None

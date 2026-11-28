@@ -209,6 +209,17 @@
         "title": "ContratacaoPassadaOut",
         "type": "object"
       },
+      "Criterio": {
+        "description": "Critérios da prioridade (8c), na ordem padrão.",
+        "enum": [
+          "prazo",
+          "aderencia",
+          "valor",
+          "local"
+        ],
+        "title": "Criterio",
+        "type": "string"
+      },
       "DocumentoAnaliseOut": {
         "properties": {
           "paginas": {
@@ -975,6 +986,46 @@
         "title": "PrecosOut",
         "type": "object"
       },
+      "PreferenciasIn": {
+        "properties": {
+          "prioridade": {
+            "items": {
+              "$ref": "#/components/schemas/Criterio"
+            },
+            "title": "Prioridade",
+            "type": "array"
+          }
+        },
+        "required": [
+          "prioridade"
+        ],
+        "title": "PreferenciasIn",
+        "type": "object"
+      },
+      "PreferenciasOut": {
+        "properties": {
+          "disponiveis": {
+            "items": {
+              "$ref": "#/components/schemas/Criterio"
+            },
+            "title": "Disponiveis",
+            "type": "array"
+          },
+          "prioridade": {
+            "items": {
+              "$ref": "#/components/schemas/Criterio"
+            },
+            "title": "Prioridade",
+            "type": "array"
+          }
+        },
+        "required": [
+          "prioridade",
+          "disponiveis"
+        ],
+        "title": "PreferenciasOut",
+        "type": "object"
+      },
       "ReferenciaOut": {
         "properties": {
           "abrangencia": {
@@ -1508,7 +1559,7 @@
     },
     "/api/editais": {
       "get": {
-        "description": "Sem `triagem`, esconde \"Não vamos\" (`nao_vamos=true` traz de volta).",
+        "description": "Sem `triagem`, esconde \"Não vamos\" (`nao_vamos=true` traz de volta).\n\n`ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os\ncritérios disponíveis na ordem padrão.",
         "operationId": "listar_api_editais_get",
         "parameters": [
           {
@@ -1643,6 +1694,25 @@
               "title": "Nao Vamos",
               "type": "boolean"
             }
+          },
+          {
+            "in": "query",
+            "name": "ordem",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/Criterio"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ordem"
+            }
           }
         ],
         "responses": {
@@ -1752,8 +1822,29 @@
     },
     "/api/painel": {
       "get": {
-        "description": "Home em cinco seções; contadores da base inteira, nunca de lista cortada.\n\nA base traz os \"Não vamos\" (a Lista os esconde por padrão): a seção deles precisa.",
+        "description": "Home em cinco seções; contadores da base inteira, nunca de lista cortada.\n\nA base traz os \"Não vamos\" (a Lista os esconde por padrão): a seção deles precisa.\n`ordem` só ordena dentro de cada seção: a base não tem corte, os contadores não mudam.",
         "operationId": "painel_api_painel_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ordem",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/Criterio"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ordem"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -1764,6 +1855,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Painel"
@@ -1807,6 +1908,62 @@
           }
         },
         "summary": "Precos"
+      }
+    },
+    "/api/preferencias": {
+      "get": {
+        "description": "A prioridade de quem pede (padrão se nunca escolheu) e os critérios que valem.",
+        "operationId": "preferencias_api_preferencias_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferenciasOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Preferencias"
+      },
+      "put": {
+        "description": "Grava a ordem dos quatro critérios (mesmo os indisponíveis agora); o último vence.",
+        "operationId": "gravar_preferencias_api_preferencias_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreferenciasIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferenciasOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Gravar Preferencias"
       }
     },
     "/api/status": {

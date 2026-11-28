@@ -77,8 +77,9 @@ Filas ficam como futuro, no tema 2: outbox + SQS (etapa 4a; o pgmq não existe n
 - [x] Papel `radar_api` com grants mínimos. `migrations/versions/0016_triagem.py`, `tests/integration/test_api_papel.py`. Vídeo: a gravar (`docs/videos/08-painel.md`).
 - [x] Identidade do token na escrita. `src/radar/api/identidade.py`. Vídeo: a gravar (`docs/videos/08-painel.md`).
 - [x] Decisão 0008: API com escrita. `docs/decisoes/0008-api-com-escrita.md`. Vídeo: a gravar (`docs/videos/08-painel.md`).
-- [ ] 08c: prioridade configurável.
-- [ ] Deploy da 08b: 0016 no Neon, login `radar_api_lambda`, SSM `database_url_api`, apply em dois passos (Runbook do plano 08b).
+- [x] 08c: prioridade configurável. `migrations/versions/0017_preferencia.py`, `src/radar/editais/prioridade.py`, `src/radar/api/app.py`, `frontend/src/componentes/PrioridadeCriterios.tsx`. Vídeo: a gravar (`docs/videos/08-painel.md`).
+- [x] Deploy da 08b: 0016 no Neon, login `radar_api_lambda`, SSM `database_url_api`, apply em dois passos (Runbook do plano 08b). Em produção, com `api_papel_proprio = true`.
+- [ ] Deploy da 08c: 0017 no Neon antes do merge, grants conferidos como `radar_api_lambda` (Runbook do plano 08c).
 - [ ] Alvo de toque de 44 px efetivo na triagem provado por e2e (hoje `size="lg"`, 36 px visíveis; decisão em `docs/etapas/08-painel.md`, "Decisões da 08b").
 - [ ] Migração 0015 no Neon e deploy da 08a. Ordem: aplicar a 0015 no Neon ANTES do merge, sem tarefa da coletora rodando (o backfill trava `edital`); conferir `/api/editais` 200; merge e deploy; conferir `/api/painel`; em seguida `radar recomparar` contra o perfil do S3, para `perfil_resumo` refletir o perfil real antes do próximo `analisar` das 09:00 (`perfil_exemplo: false`).
 

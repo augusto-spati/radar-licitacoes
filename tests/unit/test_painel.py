@@ -186,3 +186,10 @@ def test_novos_nao_contam_triados_e_abertos_nao_contam_nao_vamos():
     ]
     painel = separar_painel(base, AGORA, True)
     assert (painel.novos, painel.abertos) == (1, 4)
+
+
+def test_secoes_mantem_a_ordem_da_entrada():
+    # A entrada já vem na ordem da prioridade (aqui, b antes de a, contra o prazo).
+    base = [_edital("b", _em(15)), _edital("a", _em(3))]
+    painel = separar_painel(base, AGORA, True)
+    assert _ids(painel.secoes[1]) == ["b", "a"]

@@ -21,6 +21,8 @@ import {
   NOMES_FONTE,
   idNaFonte,
   quemTriou,
+  ordemAplicavel,
+  porEmPrimeiro,
 } from './formatos';
 
 // 26/11/2026 12:00 em Brasília.
@@ -225,4 +227,18 @@ describe('quemTriou', () => {
     expect(quemTriou({estado: 'avaliando', motivo: null, alterado_por: '', alterado_em: 'x'})).toBe(
       'Avaliando',
     ));
+});
+
+describe('prioridade', () => {
+  it('porEmPrimeiro põe o critério na frente e mantém os outros', () =>
+    expect(porEmPrimeiro(['prazo', 'aderencia', 'valor', 'local'], 'valor')).toEqual([
+      'valor',
+      'prazo',
+      'aderencia',
+      'local',
+    ]));
+  it('ordemAplicavel tira os indisponíveis e mantém a ordem do usuário', () =>
+    expect(
+      ordemAplicavel(['local', 'aderencia', 'prazo', 'valor'], ['prazo', 'valor', 'local']),
+    ).toEqual(['local', 'prazo', 'valor']));
 });

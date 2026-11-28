@@ -1,8 +1,24 @@
 import exemplo from './exemplo.json';
 import {ErroFonte} from './fonteApi';
 import type {Fonte, Filtros} from './fonte';
-import {DIAS_DECIDIR, DIAS_RETA_FINAL, diasAteEncerrar, ehNovo, instante} from './formatos';
-import type {EditalDetalhe, Lista, Painel, SecaoDoPainel, Triagem} from './tipos';
+import {
+  DIAS_DECIDIR,
+  DIAS_RETA_FINAL,
+  ORDEM_PADRAO,
+  diasAteEncerrar,
+  ehNovo,
+  instante,
+} from './formatos';
+import type {
+  Criterio,
+  EditalDetalhe,
+  EditalResumo,
+  Lista,
+  Painel,
+  Preferencias,
+  SecaoDoPainel,
+  Triagem,
+} from './tipos';
 
 type Dados = {atualizado_em: string | null; editais: EditalDetalhe[]};
 
@@ -105,10 +121,108 @@ function separarPainel(base: EditalDetalhe[], hoje: Date) {
   };
 }
 
+/** O que do perfil decide quais critérios valem e as faixas de Aderência, Valor e Local. */
+export type PerfilOrdenacao = {
+  considerarVeredito: boolean;
+  ufSede: string | null;
+  valorMaximoObra: number | null;
+};
+
+// Perfil FICTÍCIO (o exemplo é público e não carrega dado de ninguém). MG é uma UF do
+// exemplo.json com edital em Decidir que não é o primeiro por prazo (no relógio do e2e,
+// 26/11/2026 12:00, o primeiro é do PR): assim o Local muda a ordem de verdade. Sem análise,
+// Aderência fica de fora.
+export const PERFIL_EXEMPLO: PerfilOrdenacao = {
+  considerarVeredito: false,
+  ufSede: 'MG',
+  valorMaximoObra: 5_000_000,
+};
+
+/** Mesmas regras de radar.editais.prioridade.criterios_disponiveis (Prazo vale sempre). */
+export const disponiveisDe = (p: PerfilOrdenacao): Criterio[] =>
+  ORDEM_PADRAO.filter(
+    c =>
+      c === 'prazo' ||
+      (c === 'aderencia' && p.considerarVeredito) ||
+      (c === 'valor' && p.valorMaximoObra !== null) ||
+      (c === 'local' && p.ufSede !== null),
+  );
+
+const erro422 = () => new ErroFonte('A API respondeu 422', 422);
+
+/**
+ * Mesmas regras de radar.editais.prioridade.resolver_prioridade: critério repetido ou
+ * indisponível dá 422; o que falta é completado na ordem padrão; sem ordem, os disponíveis.
+ */
+export function resolverOrdem(ordem: Criterio[] | undefined, disponiveis: Criterio[]): Criterio[] {
+  const escolhidos: Criterio[] = [];
+  for (const c of ordem ?? []) {
+    if (escolhidos.includes(c) || !disponiveis.includes(c)) throw erro422();
+    escolhidos.push(c);
+  }
+  return [...escolhidos, ...disponiveis.filter(c => !escolhidos.includes(c))];
+}
+
+const VEREDITO_FAIXA: Record<string, number> = {apto: 0, verificar: 1};
+const SEM_ANALISE = 2;
+const INAPTO = 3;
+
+// Faixa de cada critério (menor vem antes); as mesmas do back (radar.editais.filtro).
+function faixa(c: Criterio, e: EditalResumo, p: PerfilOrdenacao, agora: Date): number {
+  if (c === 'prazo') {
+    if (e.data_encerramento_proposta === null) return 2;
+    const dias = diasAteEncerrar(e.data_encerramento_proposta, agora);
+    return dias <= DIAS_RETA_FINAL ? 0 : dias <= DIAS_DECIDIR ? 1 : 2;
+  }
+  if (c === 'aderencia') {
+    if (e.veredito === null || e.veredito === undefined) return SEM_ANALISE;
+    return VEREDITO_FAIXA[e.veredito] ?? INAPTO;
+  }
+  if (c === 'valor') {
+    if (e.valor_estimado === null) return 2;
+    return Number(e.valor_estimado) <= (p.valorMaximoObra ?? 0) ? 0 : 1;
+  }
+  return e.uf !== null && e.uf === p.ufSede ? 0 : 1;
+}
+
+const prazoExato = (e: EditalResumo) =>
+  e.data_encerramento_proposta === null ? Infinity : instante(e.data_encerramento_proposta);
+
+/**
+ * Ordena pelas faixas dos critérios, na ordem dada (já resolvida); desempate pelo prazo
+ * exato (nulo por último), depois `fonte` e `id_publico`.
+ */
+export function ordenarPorPrioridade<T extends EditalResumo>(
+  editais: T[],
+  ordem: Criterio[],
+  perfil: PerfilOrdenacao,
+  agora: Date,
+): T[] {
+  const faixas = new Map(editais.map(e => [e, ordem.map(c => faixa(c, e, perfil, agora))]));
+  return [...editais].sort((a, b) => {
+    const fa = faixas.get(a) ?? [];
+    const fb = faixas.get(b) ?? [];
+    for (let i = 0; i < fa.length; i += 1) if (fa[i] !== fb[i]) return fa[i] - fb[i];
+    const pa = prazoExato(a);
+    const pb = prazoExato(b);
+    if (pa !== pb) return pa < pb ? -1 : 1;
+    if (a.fonte !== b.fonte) return a.fonte < b.fonte ? -1 : 1;
+    return a.id_publico < b.id_publico ? -1 : a.id_publico > b.id_publico ? 1 : 0;
+  });
+}
+
+const PERMUTACAO_ERRADA = (p: Criterio[]) =>
+  p.length !== ORDEM_PADRAO.length || ORDEM_PADRAO.some(c => !p.includes(c));
+
 export function criarFonteExemplo(
   agora: () => Date = () => new Date(),
   dados: Dados = dadosExemplo,
+  perfil: PerfilOrdenacao = PERFIL_EXEMPLO,
 ): Fonte {
+  const disponiveis = disponiveisDe(perfil);
+  // Preferência só em memória: some ao recarregar a página.
+  let prioridade: Criterio[] = [...ORDEM_PADRAO];
+  const preferencias = (): Preferencias => ({prioridade: [...prioridade], disponiveis});
   const triagens = new Map<string, Triagem>();
   const editais = () =>
     dados.editais.map(e => ({...e, triagem: triagens.get(e.id_publico) ?? null}));
@@ -119,12 +233,22 @@ export function criarFonteExemplo(
   return {
     listar: async (f): Promise<Lista> => ({
       atualizado_em: dados.atualizado_em,
-      editais: selecionar(editais(), f, agora()),
+      editais: ordenarPorPrioridade(
+        selecionar(editais(), f, agora()),
+        resolverOrdem(f.ordem, disponiveis),
+        perfil,
+        agora(),
+      ),
       perfil_exemplo: true,
     }),
-    painel: async (): Promise<Painel> => {
+    painel: async (ordem): Promise<Painel> => {
       const hoje = agora();
-      const base = selecionar(editais(), {naoVamos: true}, hoje);
+      const base = ordenarPorPrioridade(
+        selecionar(editais(), {naoVamos: true}, hoje),
+        resolverOrdem(ordem, disponiveis),
+        perfil,
+        hoje,
+      );
       const p = separarPainel(base, hoje);
       return {
         atualizado_em: dados.atualizado_em,
@@ -148,6 +272,13 @@ export function criarFonteExemplo(
           },
         ],
       };
+    },
+    preferencias: async () => preferencias(),
+    salvarPrioridade: async nova => {
+      // Como PreferenciasIn: só uma permutação dos quatro critérios (a API responde 422).
+      if (PERMUTACAO_ERRADA(nova)) throw erro422();
+      prioridade = [...nova];
+      return preferencias();
     },
     obter: async id => editais().find(e => e.id_publico === id) ?? null,
     // O exemplo não traz análise por IA: o detalhe mostra "ainda não analisado".

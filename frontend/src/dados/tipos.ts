@@ -28,3 +28,6 @@ export type Regua = components['schemas']['ReguaOut'];
 // Preços de referência por serviço-padrão (etapa 7b): estimado do órgão e contratado (TCE-PE).
 export type Precos = components['schemas']['PrecosOut'];
 export type ReferenciaPreco = components['schemas']['ReferenciaOut'];
+// Prioridade da ordenação (etapa 8c): critérios fechados e a preferência de quem usa.
+export type Criterio = components['schemas']['Criterio'];
+export type Preferencias = components['schemas']['PreferenciasOut'];

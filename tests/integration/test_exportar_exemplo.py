@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from radar.api.exemplo import exportar_exemplo
 from radar.api.modelos import EditalDetalheOut
-from radar.editais import Criterios, gravar_triagem, registrar
+from radar.editais import Criterios, gravar_prioridade, gravar_triagem, registrar
 
 RAIZ = Path(__file__).resolve().parent.parent.parent
 AMOSTRA: dict[str, Any] = json.loads(
@@ -111,3 +111,22 @@ def test_nunca_exporta_triagem_e_mantem_os_nao_vamos(sessao: Session) -> None:
     assert "triadora" not in texto
     assert "Fora do porte" not in texto
     assert "nao_vamos" not in texto
+
+
+def test_exemplo_nao_leva_preferencia(sessao: Session) -> None:
+    registrar(
+        sessao,
+        [
+            _registro("tarde/2026", "Conserto de vazamento", "2026-12-20T10:00:00"),
+            _registro("cedo/2026", "Reparo de vazamento", "2026-12-01T10:00:00"),
+        ],
+    )
+    gravar_prioridade(sessao, "sub-teste", ["local", "valor", "aderencia", "prazo"], AGORA)
+    sessao.flush()
+
+    dados = exportar_exemplo(sessao, CRITERIOS, AGORA, maximo=2)
+
+    texto = json.dumps(dados, ensure_ascii=False)
+    assert "sub-teste" not in texto
+    assert "prioridade" not in texto
+    assert [e["id_publico"] for e in dados["editais"]] == ["pncp~cedo/2026", "pncp~tarde/2026"]

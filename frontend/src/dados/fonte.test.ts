@@ -1,16 +1,25 @@
 // @vitest-environment jsdom
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {ErroFonte, fonteApi} from './fonteApi';
-import {criarFonteExemplo} from './fonteExemplo';
+import casosPrioridade from './casos-prioridade.json';
+import {
+  PERFIL_EXEMPLO,
+  criarFonteExemplo,
+  disponiveisDe,
+  ordenarPorPrioridade,
+  resolverOrdem,
+} from './fonteExemplo';
 import {edital} from '../testes/apoio';
-import type {EditalDetalhe, Linha} from './tipos';
+import type {Criterio, EditalDetalhe, Linha} from './tipos';
 
 // Sem sessão por padrão; os testes da escrita põem um token.
 const sessao = vi.hoisted(() => ({token: null as string | null, sair: vi.fn()}));
 vi.mock('./sessao', () => ({obterToken: async () => sessao.token, sair: sessao.sair}));
 
 const agora = new Date('2026-11-26T12:00:00-03:00');
-const fonteExemplo = criarFonteExemplo(() => agora);
+// Só o Prazo vale: a ordem é a do encerramento crescente, sem as faixas de Valor e Local.
+const SO_PRAZO = {considerarVeredito: false, ufSede: null, valorMaximoObra: null};
+const fonteExemplo = criarFonteExemplo(() => agora, undefined, SO_PRAZO);
 
 describe('fonteExemplo', () => {
   it('filtra por UF', async () => {
@@ -35,7 +44,11 @@ describe('fonteExemplo', () => {
     expect(datas).toEqual([...datas].sort());
   });
   it('com "todos" traz também os encerrados e os sem data, nulos por último', async () => {
-    const depois = criarFonteExemplo(() => new Date('2026-12-05T12:00:00-03:00'));
+    const depois = criarFonteExemplo(
+      () => new Date('2026-12-05T12:00:00-03:00'),
+      undefined,
+      SO_PRAZO,
+    );
     const abertos = await depois.listar({});
     const todos = await depois.listar({todos: true});
     expect(todos.editais.length).toBeGreaterThan(abertos.editais.length);
@@ -201,9 +214,10 @@ describe('fonteExemplo com as três fontes', () => {
   it('aberto = situação aberta e prazo futuro, nas três fontes', async () => {
     const {editais} = await fonte.listar({});
     expect(editais.map(e => e.id_publico)).toEqual([
+      // Mesmo prazo nos três: o desempate é pela fonte.
+      'compesa~2026LC213CEL-1',
       'pncp~1-1-1/2026',
       'sanepar~OE-345/26',
-      'compesa~2026LC213CEL-1',
     ]);
   });
   it('com "todos" traz também os que não estão abertos', async () => {
@@ -390,5 +404,166 @@ describe('fonteApi', () => {
     const erro = await fonteApi.status().catch((e: unknown) => e);
     expect(erro).toBeInstanceOf(ErroFonte);
     expect((erro as ErroFonte).status).toBeUndefined();
+  });
+});
+
+describe('fonteApi: prioridade', () => {
+  const resposta = (corpo: unknown, status = 200) =>
+    new Response(JSON.stringify(corpo), {status, headers: {'Content-Type': 'application/json'}});
+  const simular = (r: Response) => {
+    const mock = vi.fn().mockImplementation(async () => r.clone());
+    vi.stubGlobal('fetch', mock);
+    return mock;
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('listar e painel mandam ordem repetida', async () => {
+    const mock = simular(resposta({}));
+    await fonteApi.painel(['local', 'prazo']);
+    expect(mock).toHaveBeenCalledWith('/api/painel?ordem=local&ordem=prazo');
+    await fonteApi.listar({ordem: ['valor', 'prazo']});
+    expect(mock).toHaveBeenCalledWith('/api/editais?ordem=valor&ordem=prazo');
+    await fonteApi.painel();
+    expect(mock).toHaveBeenLastCalledWith('/api/painel');
+  });
+  it('preferencias lê /api/preferencias', async () => {
+    const corpo = {prioridade: ['prazo'], disponiveis: ['prazo']};
+    const mock = simular(resposta(corpo));
+    expect(await fonteApi.preferencias()).toEqual(corpo);
+    expect(mock).toHaveBeenCalledWith('/api/preferencias');
+  });
+  it('salvarPrioridade faz PUT com o token e o corpo {prioridade}', async () => {
+    sessao.token = 'tok';
+    const corpo = {prioridade: ['valor', 'prazo', 'aderencia', 'local'], disponiveis: ['prazo']};
+    const mock = simular(resposta(corpo));
+    expect(await fonteApi.salvarPrioridade(['valor', 'prazo', 'aderencia', 'local'])).toEqual(
+      corpo,
+    );
+    expect(mock).toHaveBeenCalledWith('/api/preferencias', {
+      method: 'PUT',
+      headers: {Authorization: 'Bearer tok', 'Content-Type': 'application/json'},
+      body: '{"prioridade":["valor","prazo","aderencia","local"]}',
+    });
+    sessao.token = null;
+  });
+  it('429 ao salvar vira ErroFonte com status 429', async () => {
+    simular(resposta({detail: 'limite'}, 429));
+    const erro = await fonteApi.salvarPrioridade(ORDEM).catch((e: unknown) => e);
+    expect(erro).toBeInstanceOf(ErroFonte);
+    expect((erro as ErroFonte).status).toBe(429);
+  });
+  it('401 ao salvar encerra a sessão', async () => {
+    sessao.sair.mockClear();
+    simular(resposta({detail: 'não autorizado'}, 401));
+    const erro = await fonteApi.salvarPrioridade(ORDEM).catch((e: unknown) => e);
+    expect((erro as ErroFonte).status).toBe(401);
+    expect(sessao.sair).toHaveBeenCalledOnce();
+  });
+});
+
+const ORDEM: Criterio[] = ['prazo', 'aderencia', 'valor', 'local'];
+
+type Caso = {
+  nome: string;
+  ordem: Criterio[] | null;
+  considerar_veredito: boolean;
+  esperado: string[];
+};
+type CasoValidacao = {
+  nome: string;
+  ordem: string[] | null;
+  disponiveis: Criterio[];
+  erro: string | null;
+  resolvida: Criterio[] | null;
+};
+const casos = casosPrioridade as unknown as {
+  agora: string;
+  perfil: {uf_sede: string; valor_maximo_obra: string};
+  editais: {
+    id: string;
+    encerramento: string | null;
+    veredito: EditalDetalhe['veredito'];
+    valor: string | null;
+    uf: string | null;
+  }[];
+  ordenacao: Caso[];
+  validacao: CasoValidacao[];
+};
+
+const capturar = (chamar: () => unknown): unknown => {
+  try {
+    return chamar();
+  } catch (e) {
+    return e;
+  }
+};
+
+describe('casos de prioridade compartilhados com o back', () => {
+  const editaisDosCasos = casos.editais.map(e =>
+    edital({
+      id_publico: `pncp~${e.id}`,
+      data_encerramento_proposta: e.encerramento,
+      veredito: e.veredito,
+      valor_estimado: e.valor,
+      uf: e.uf,
+    }),
+  );
+  it.each(casos.ordenacao)('ordenação: $nome', c => {
+    const perfil = {
+      considerarVeredito: c.considerar_veredito,
+      ufSede: casos.perfil.uf_sede,
+      valorMaximoObra: Number(casos.perfil.valor_maximo_obra),
+    };
+    const ordem = resolverOrdem(c.ordem ?? undefined, disponiveisDe(perfil));
+    const ordenados = ordenarPorPrioridade(
+      [...editaisDosCasos].reverse(),
+      ordem,
+      perfil,
+      new Date(casos.agora),
+    );
+    expect(ordenados.map(e => e.id_publico.replace('pncp~', ''))).toEqual(c.esperado);
+  });
+  it.each(casos.validacao)('validação: $nome', c => {
+    const resultado = capturar(() =>
+      resolverOrdem((c.ordem ?? undefined) as Criterio[] | undefined, c.disponiveis),
+    );
+    if (c.erro === null) {
+      expect(resultado).toEqual(c.resolvida);
+    } else {
+      expect(resultado).toBeInstanceOf(ErroFonte);
+      expect((resultado as ErroFonte).status).toBe(422);
+    }
+  });
+});
+
+describe('fonteExemplo: prioridade', () => {
+  it('Aderência não está disponível e a ordem com ela dá 422', async () => {
+    const f = criarFonteExemplo(() => agora);
+    expect((await f.preferencias()).disponiveis).toEqual(['prazo', 'valor', 'local']);
+    await expect(f.listar({ordem: ['aderencia']})).rejects.toMatchObject({status: 422});
+    await expect(f.painel(['valor', 'valor'])).rejects.toMatchObject({status: 422});
+  });
+  it('a Lista e o Painel seguem a ordem pedida (Local primeiro põe a UF do perfil na frente)', async () => {
+    const f = criarFonteExemplo(() => agora);
+    const lista = await f.listar({ordem: ['local']});
+    expect(lista.editais[0].uf).toBe(PERFIL_EXEMPLO.ufSede);
+    const painel = await f.painel(['local']);
+    const decidir = painel.secoes.find(s => s.chave === 'decidir');
+    expect(decidir?.editais[0].uf).toBe(PERFIL_EXEMPLO.ufSede);
+    const semOrdem = await f.painel();
+    expect(semOrdem.secoes.find(s => s.chave === 'decidir')?.editais[0].uf).not.toBe(
+      PERFIL_EXEMPLO.ufSede,
+    );
+  });
+  it('salvarPrioridade guarda em memória e recusa o que não é permutação', async () => {
+    const f = criarFonteExemplo(() => agora);
+    expect((await f.preferencias()).prioridade).toEqual(ORDEM);
+    const nova: Criterio[] = ['local', 'valor', 'prazo', 'aderencia'];
+    expect((await f.salvarPrioridade(nova)).prioridade).toEqual(nova);
+    expect((await f.preferencias()).prioridade).toEqual(nova);
+    for (const ruim of [['prazo'], ['prazo', 'prazo', 'valor', 'local'], [...ORDEM, 'prazo']]) {
+      await expect(f.salvarPrioridade(ruim as Criterio[])).rejects.toMatchObject({status: 422});
+    }
+    expect((await f.preferencias()).prioridade).toEqual(nova);
   });
 });

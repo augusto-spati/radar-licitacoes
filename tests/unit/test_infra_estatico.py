@@ -525,11 +525,12 @@ def test_parametro_da_api_e_write_only() -> None:
     assert "value_wo" in bloco and not re.search(r"^\s*value\s*=", bloco, re.MULTILINE)
 
 
-def test_api_le_um_parametro_so_e_comeca_no_antigo() -> None:
+def test_api_le_um_parametro_so_e_usa_o_papel_proprio() -> None:
     assert "resources = [local.parametro_db_api]" in _tf("api.tf")
     assert re.search(
-        r'variable "api_papel_proprio"[^}]*default\s*=\s*false', _tf("variables.tf"), re.S
+        r'variable "api_papel_proprio"[^}]*default\s*=\s*true', _tf("variables.tf"), re.S
     )
+    assert re.search(r"^api_papel_proprio\s*=\s*true", _tf("terraform.tfvars.example"), re.M)
 
 
 def test_so_a_api_usa_o_parametro_do_papel_proprio() -> None:

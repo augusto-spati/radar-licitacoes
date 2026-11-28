@@ -1,6 +1,6 @@
-# Etapa 8: painel (08a leitura, 08b triagem)
+# Etapa 8: painel (08a leitura, 08b triagem, 08c prioridade)
 
-A Lista de editais é exaustiva e não responde "o que eu preciso decidir hoje?". A 08a põe na frente dela um **Painel** só de leitura: o que ainda dá tempo de decidir, o que vem mais adiante e se a coleta está em dia. Desenho (revisado por três revisões adversariais): `docs/superpowers/specs/2026-11-28-painel-design.md`; plano: `docs/superpowers/plans/2026-11-28-etapa-08a-painel.md`. A 08b acrescenta a triagem compartilhada (Avaliando, Vamos participar, Não vamos), com escrita autenticada; a prioridade configurável (08c) vem depois.
+A Lista de editais é exaustiva e não responde "o que eu preciso decidir hoje?". A 08a põe na frente dela um **Painel** só de leitura: o que ainda dá tempo de decidir, o que vem mais adiante e se a coleta está em dia. Desenho (revisado por três revisões adversariais): `docs/superpowers/specs/2026-11-28-painel-design.md`; plano: `docs/superpowers/plans/2026-11-28-etapa-08a-painel.md`. A 08b acrescenta a triagem compartilhada (Avaliando, Vamos participar, Não vamos), com escrita autenticada; a 08c deixa cada usuário escolher a prioridade dos critérios.
 
 ## Por que
 
@@ -62,9 +62,35 @@ Desenho: `docs/superpowers/specs/2026-11-28-painel-design.md`; plano: `docs/supe
 
 Ordem e conferências no Runbook do plano (`docs/superpowers/plans/2026-11-28-etapa-08b-triagem.md`): 0016 no Neon antes do merge, login `radar_api_lambda`, SSM `database_url_api`, merge e `terraform apply` em dois passos (`api_papel_proprio`).
 
-## O que fica para 08c
+## O que foi feito (08c)
 
-- Prioridade configurável por usuário (Prazo, Aderência, Valor, Local), `preferencia_usuario`, `ordem=` na API, uso de `uf_sede` e `valor_maximo_obra` (já no perfil desde a 08a). A 08c dá os grants de `preferencia_usuario` a `radar_api` na própria migração; o login não muda.
+Desenho: `docs/superpowers/specs/2026-11-28-painel-design.md`; plano: `docs/superpowers/plans/2026-11-28-etapa-08c-prioridade.md`.
+
+- **Tabela `preferencia_usuario`** (`migrations/versions/0017_preferencia.py`): uma linha por `sub` do JWT, com a ordem dos quatro critérios. A 0017 só cria a tabela e dá `SELECT, INSERT, UPDATE` a `radar_api` (os grants da 0016 e o login `radar_api_lambda` não mudam).
+- **`GET` e `PUT /api/preferencias`** (`src/radar/api/app.py`): devolvem a ordem e `disponiveis` (os critérios que o perfil sustenta). A gravação é curta, com `commit` na mesma requisição.
+- **`ordem=` validada**: a Lista e o Painel aceitam `ordem=` repetido; critério fora da lista fechada ou repetido dá 422. O `ORDER BY` sai de um dicionário fixo de expressões (`_FAIXAS` em `src/radar/editais/filtro.py`), aplicado antes do `LIMIT`; UF e valor do perfil entram como parâmetros ligados.
+- **Faixas em vez de valor exato**: Prazo (até 7 dias, até 20, depois), Aderência (apto, verificar, sem análise, inapto), Valor (cabe, acima, sem valor) e Local (UF da sede, outras). Desempate: prazo exato, `fonte`, `id_na_fonte`.
+- **`PrioridadeCriterios` e `usePrioridade`** (`frontend/src/componentes/PrioridadeCriterios.tsx`): a linha "Prioridade:" no Painel e na Lista; tocar num critério o põe em primeiro. O hook é otimista: aplica na hora, a resposta velha não sobrescreve um toque mais novo e a falha devolve a ordem anterior com aviso.
+- **Casos compartilhados**: o `fonteExemplo` e o back leem o mesmo arquivo de casos, então o exemplo ordena como a API.
+- **`api_papel_proprio`** é `true` por padrão, já que a 08b está em produção.
+- **E2E** (`frontend/e2e/prioridade.spec.ts`): o Painel mostra Prazo, Valor e Local (sem Aderência no perfil de exemplo); Local em primeiro reordena botões e cartões de Decidir; tocar no primeiro não muda nada; a ordem vale na Lista depois de navegar; no celular, com toque emulado, cada botão tem pelo menos 36 px. A linha cabe em 390 px: no celular, o e2e confere `document.documentElement.scrollWidth <= window.innerWidth` no Painel e na Lista, com os botões de prioridade visíveis e de novo depois de reordenar. Rodado no container Linux do CI, sem regerar screenshot.
+
+## Decisões da 08c
+
+- **A preferência guarda os quatro critérios**, mesmo os indisponíveis hoje; o front manda em `ordem` só os disponíveis.
+- **`ordem` parcial é completada** pelo servidor com os critérios que faltam, na ordem padrão.
+- **Sem `ordem` vale a ordem padrão disponível**, não a preferência: quem aplica a preferência é o front, que a lê em `/api/preferencias`.
+- **`disponiveis` só em `/api/preferencias`**: a Lista e o Painel não o repetem.
+- **A ordem fica fora da URL**: ela é do usuário e não de um link compartilhado.
+- **A linha some** com menos de dois critérios disponíveis ou sem preferência carregada; falha ao carregar a preferência deixa a página na ordem padrão.
+- **Sem "Desfazer"**: trocar a prioridade custa um toque, e o aviso só aparece na falha.
+- **Perfil fictício do exemplo com UF e valor** (`PERFIL_EXEMPLO`), para Local e Valor aparecerem; Aderência fica de fora (sem análise).
+- **Prazo vencido** cai na faixa de 7 dias quando a Lista usa `todos=true`.
+- **Alvo de toque como na 08b**: `size="lg"`, 36 px visíveis, aceito no lugar de 44 px; o e2e mede 36 px.
+
+## Deploy da 08c
+
+Ordem e conferências no Runbook do plano (`docs/superpowers/plans/2026-11-28-etapa-08c-prioridade.md`): 0017 no Neon antes do merge, grants conferidos como `radar_api_lambda`, merge e conferências no site.
 
 ## Deploy da 08a (histórico)
 
@@ -89,3 +115,11 @@ Migração 0015 no Neon e deploy da 08a, com o Augusto, nesta ordem:
 3. Como o estado otimista não se perde quando as respostas chegam fora de ordem?
 4. Por que a tabela `triagem` não tem chave estrangeira para `edital`?
 5. Por que a migração cria só o grupo NOLOGIN e a senha do login fica fora do repositório?
+
+## Perguntas de entrevista (08c)
+
+1. Por que faixas e não o prazo exato primeiro?
+2. Por que o `ORDER BY` sai de um dicionário e não do texto da requisição?
+3. Por que a ordem vai na requisição e o servidor decide, em vez de o front reordenar a página?
+4. Por que a preferência é por `sub` e não por e-mail?
+5. Como o arquivo de casos mantém o exemplo igual ao back?

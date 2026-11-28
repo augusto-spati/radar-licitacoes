@@ -1,5 +1,6 @@
 import type {
   Analise,
+  Criterio,
   EditalDetalhe,
   EstadoTriagem,
   FiltroTriagem,
@@ -9,6 +10,7 @@ import type {
   Lista,
   Painel,
   Precos,
+  Preferencias,
   Status,
   Triagem,
   UF,
@@ -28,6 +30,8 @@ export type Filtros = {
   triagens?: FiltroTriagem[];
   /** Sem `triagens`, traz de volta os "Não vamos" (a Lista os esconde). */
   naoVamos?: boolean;
+  /** Prioridade dos critérios (só os disponíveis); sem ela, a ordem padrão do servidor. */
+  ordem?: Criterio[];
 };
 
 export interface Fonte {
@@ -45,7 +49,11 @@ export interface Fonte {
   /** Volta o edital a "sem triagem". */
   limparTriagem(id: string): Promise<void>;
   /** Home: Decidir e Mais adiante, contadores da base e falhas da coleta. */
-  painel(): Promise<Painel>;
+  painel(ordem?: Criterio[]): Promise<Painel>;
+  /** A prioridade de quem usa e os critérios que valem para o perfil. */
+  preferencias(): Promise<Preferencias>;
+  /** Grava a ordem dos quatro critérios; devolve o que ficou gravado. */
+  salvarPrioridade(prioridade: Criterio[]): Promise<Preferencias>;
 }
 
 // VITE_FONTE='api' usa a API; qualquer outro valor (ou nenhum) usa o exemplo.

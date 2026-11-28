@@ -388,4 +388,73 @@ describe('Painel', () => {
     expect(await screen.findByRole('link', {name: 'Ver os triados na lista'})).toBeTruthy();
     expect(hrefDe('Ver os triados na lista')).toBe('/editais?triagem=participar&triagem=avaliando');
   });
+
+  describe('prioridade', () => {
+    const prefs = {
+      prioridade: ['local', 'prazo', 'aderencia', 'valor'],
+      disponiveis: ['prazo', 'valor', 'local'],
+    } satisfies Awaited<ReturnType<Fonte['preferencias']>>;
+
+    it('painel_pede_a_ordem_da_preferencia_so_com_os_disponiveis', async () => {
+      const chamada = vi.fn<Fonte['painel']>(async () => painel());
+      renderizar(<Painel />, {
+        fonte: fonteFalsa({painel: chamada, preferencias: async () => prefs}),
+      });
+      expect(await screen.findByRole('link', {name: '3 para decidir'})).toBeTruthy();
+      expect(chamada).toHaveBeenCalledTimes(1);
+      expect(chamada).toHaveBeenCalledWith(['local', 'prazo', 'valor']);
+    });
+
+    it('painel_por_em_primeiro_recarrega_com_a_ordem_nova', async () => {
+      const chamada = vi.fn<Fonte['painel']>(async () => painel());
+      const salvar = vi.fn<Fonte['salvarPrioridade']>(async prioridade => ({
+        prioridade,
+        disponiveis: prefs.disponiveis,
+      }));
+      renderizar(<Painel />, {
+        fonte: fonteFalsa({
+          painel: chamada,
+          preferencias: async () => prefs,
+          salvarPrioridade: salvar,
+        }),
+      });
+      await screen.findByRole('link', {name: '3 para decidir'});
+      fireEvent.click(screen.getByRole('button', {name: 'Pôr Valor em primeiro'}));
+      await vi.waitFor(() => expect(chamada).toHaveBeenLastCalledWith(['valor', 'local', 'prazo']));
+      expect(salvar).toHaveBeenCalledWith(['valor', 'local', 'prazo', 'aderencia']);
+    });
+
+    it('painel_erro_ao_salvar_volta_a_ordem_e_avisa', async () => {
+      const chamada = vi.fn<Fonte['painel']>(async () => painel());
+      renderizar(<Painel />, {
+        fonte: fonteFalsa({
+          painel: chamada,
+          preferencias: async () => prefs,
+          salvarPrioridade: async () => {
+            throw new ErroFonte('falhou', 500);
+          },
+        }),
+      });
+      await screen.findByRole('link', {name: '3 para decidir'});
+      fireEvent.click(screen.getByRole('button', {name: 'Pôr Valor em primeiro'}));
+      expect(await screen.findByText(/Não foi possível salvar a prioridade/)).toBeTruthy();
+      await vi.waitFor(() => expect(chamada).toHaveBeenLastCalledWith(['local', 'prazo', 'valor']));
+    });
+
+    it('painel_sem_preferencias_carrega_na_ordem_do_servidor', async () => {
+      const chamada = vi.fn<Fonte['painel']>(async () => painel());
+      renderizar(<Painel />, {
+        fonte: fonteFalsa({
+          painel: chamada,
+          preferencias: async () => {
+            throw new ErroFonte('falhou', 500);
+          },
+        }),
+      });
+      expect(await screen.findByRole('link', {name: '3 para decidir'})).toBeTruthy();
+      expect(chamada).toHaveBeenCalledTimes(1);
+      expect(chamada).toHaveBeenCalledWith(undefined);
+      expect(screen.queryByRole('button', {name: /^Pôr /})).toBeNull();
+    });
+  });
 });

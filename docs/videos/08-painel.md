@@ -69,3 +69,33 @@ Roteiro em tópicos. Material de apoio: `docs/etapas/08-painel.md`.
 ## Fechamento (30 s)
 
 - Os contadores batem com a Lista filtrada depois de triar. Próximo: prioridade configurável (08c).
+
+# Prioridade (08c)
+
+## Gancho (30 s)
+
+- Pergunta: "O prazo desempatava tudo; e se hoje o que importa é onde fica o edital?"
+- Promessa: cada usuário escolhe a ordem dos critérios, e a API continua sem aceitar texto como SQL.
+
+## Faixas, não valores exatos (3 min)
+
+- Prazo em até 7 dias, até 20, depois; Valor cabe ou não; Local é a UF da sede ou outra. Com valor exato, o primeiro critério sempre decidiria sozinho.
+- Desempate final: prazo exato, `fonte`, `id_na_fonte`. Mostrar o Painel antes e depois de pôr Local em primeiro.
+
+## `ORDER BY` de lista fechada e o 422 (3 min)
+
+- `ordem=` só aceita os quatro nomes; o texto nunca vira SQL, as expressões vêm de um dicionário. Mostrar `ordem=prazo&ordem=prazo` dando 422.
+- A ordem vale antes do `LIMIT`: o edital que a prioridade põe em primeiro está na resposta.
+
+## Toque otimista com resposta fora de ordem (3 min)
+
+- Dois toques rápidos (Valor e logo Local) com os `PUT` respondendo trocados: vale o último toque. Mostrar o teste de `usePrioridade`.
+- Falha: a ordem volta e o aviso explica.
+
+## Casos compartilhados (2 min)
+
+- O `fonteExemplo` e o back leem o mesmo arquivo de casos: o site de exemplo ordena como a API. Mostrar o e2e `prioridade.spec.ts`.
+
+## Fechamento (30 s)
+
+- A preferência é por `sub`, guardada em `preferencia_usuario`. Próximo: deploy da 08c (0017 antes do merge).
