@@ -39,6 +39,14 @@ def _numero(valor: Decimal) -> str:
     return f"{valor.normalize():f}"
 
 
+def _motivo_conflito(evidencia: ValorEvidencia | CategoriaEvidencia) -> str:
+    base = "conflito: o edital traz valores diferentes"
+    if isinstance(evidencia, CategoriaEvidencia) and evidencia.valor == "cota":
+        # `exclusiva` com `cota` fica `cota` (edital misto), que não é o mais restritivo.
+        return f"{base}; ficou cota, edital com itens reservados e itens abertos"
+    return f"{base}; ficou o mais restritivo"
+
+
 def _item(
     campo: str,
     situacao: Situacao,
@@ -47,10 +55,13 @@ def _item(
     motivo: str,
     evidencia: ValorEvidencia | CategoriaEvidencia | Atestado | None,
 ) -> ItemComparacao:
-    conflito = isinstance(evidencia, ValorEvidencia | CategoriaEvidencia) and evidencia.conflito
-    if conflito and situacao != "informativo":
+    if (
+        isinstance(evidencia, ValorEvidencia | CategoriaEvidencia)
+        and evidencia.conflito
+        and situacao != "informativo"
+    ):
         situacao = "verificar"
-        motivo = f"{motivo} (conflito: o edital traz valores diferentes; ficou o mais restritivo)"
+        motivo = f"{motivo} ({_motivo_conflito(evidencia)})"
     return ItemComparacao(
         campo=campo,
         situacao=situacao,

@@ -18,8 +18,8 @@ Cada achado tem `campo`, `valor`, `numero`, `unidade` e `trecho`. Os campos poss
 | `garantia_contratual` | modalidade, se o texto disser | percentual | `%` |
 | `visita_tecnica` | `obrigatoria`, `facultativa` ou `nao_exigida` | null | `""` |
 | `consorcio` | `permitido` ou `vedado` | null | `""` |
-| `me_epp` | `exclusiva` (só ME/EPP), `cota` (cota reservada a ME/EPP) ou `ampla` | null | `""` |
-| `prazo_execucao` | `""` | número de dias ou meses | `dias` ou `meses` |
+| `me_epp` | `exclusiva` (todos os itens só para ME/EPP), `cota` (parte reservada a ME/EPP, parte aberta) ou `ampla` | null | `""` |
+| `prazo_execucao` | `""` | prazo de execução ou de entrega, em dias ou meses | `dias` ou `meses` |
 | `documento_habilitacao` | um destes: `certidao_federal`, `certidao_fgts`, `certidao_trabalhista`, `certidao_estadual`, `certidao_municipal`, `certidao_falencia`, `balanco_patrimonial`, `registro_conselho`, `contrato_social`, `declaracao_menor`, `outro` | null | `""` |
 
 Regras:
@@ -40,3 +40,14 @@ Regras:
 5. Um achado por exigência: dois atestados diferentes são dois achados; cada documento de
    habilitação é um achado.
 6. Não use o marcador `[[pagina N]]` dentro do `trecho`.
+7. `prazo_execucao` é o prazo para executar a obra ou o serviço, ou para entregar o bem (em
+   registro de preços, a entrega de cada pedido). Nunca a vigência do contrato ou da ata, o prazo
+   para começar, assinar ou pagar, nem prazo em horas. Só vigência: não devolva achado, salvo se o
+   texto disser que a execução tem o mesmo prazo (vale o texto, não o título da cláusula). Etapas sem
+   prazo total escrito: sem achado.
+8. `me_epp` vale para a licitação inteira: `exclusiva` só se todos os itens ou lotes forem
+   exclusivos de ME/EPP; `cota` se houver cota reservada ou itens exclusivos de ME/EPP ao lado de
+   itens abertos a todos; `ampla` se nada for reservado (só tratamento favorecido, empate ficto ou
+   subcontratação). Cláusula de modelo que fala de item exclusivo ou cota sem reservar nenhum item
+   ("em havendo item exclusivo", "se houver", "se os itens da cota reservada não forem
+   adjudicados") não conta.
