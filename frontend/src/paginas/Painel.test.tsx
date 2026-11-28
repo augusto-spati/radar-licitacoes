@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
-import {cleanup, fireEvent, screen, within} from '@testing-library/react';
+import {act, cleanup, fireEvent, screen, within} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 import {Text} from '@astryxdesign/core/Text';
-import type {Painel as DadosPainel} from '../dados/tipos';
+import type {Fonte} from '../dados/fonte';
+import {ErroFonte} from '../dados/fonteApi';
+import type {Painel as DadosPainel, Triagem} from '../dados/tipos';
 import {edital, fixarRelogio, fonteFalsa, renderizar} from '../testes/apoio';
 import {Painel} from './Painel';
 
@@ -12,7 +14,7 @@ const AGORA = new Date('2026-11-26T12:00:00-03:00');
 fixarRelogio(AGORA);
 
 const DECIDIR_REAL =
-  '/editais?encerra_em_dias=20&veredito=apto&veredito=verificar&veredito=sem_analise';
+  '/editais?encerra_em_dias=20&triagem=sem&veredito=apto&veredito=verificar&veredito=sem_analise';
 
 const proximo = edital({
   id_publico: 'pncp~1',
@@ -63,7 +65,7 @@ describe('Painel', () => {
     expect(await screen.findByRole('heading', {level: 1, name: 'Painel'})).toBeTruthy();
     expect(await screen.findByRole('link', {name: '3 para decidir'})).toBeTruthy();
     expect(hrefDe('3 para decidir')).toBe(DECIDIR_REAL);
-    expect(hrefDe('1 novos')).toBe('/editais?novos=true');
+    expect(hrefDe('1 novos')).toBe('/editais?novos=true&triagem=sem');
     expect(hrefDe('5 abertos ao todo')).toBe('/editais');
     expect(screen.queryByText('Aderência indisponível: perfil não carregado.')).toBeNull();
     // Cartão sem a consulta do painel: o detalhe não herda filtros.
@@ -103,7 +105,7 @@ describe('Painel', () => {
     expect(screen.queryByText(/^verificar/)).toBeNull();
     expect(screen.queryByText(/sem análise/)).toBeNull();
     const href = hrefDe('3 para decidir');
-    expect(href).toBe('/editais?encerra_em_dias=20');
+    expect(href).toBe('/editais?encerra_em_dias=20&triagem=sem');
     expect(href).not.toContain('veredito=');
     // O selo "novo" não depende do perfil.
     expect(screen.getByText('novo')).toBeTruthy();
@@ -230,5 +232,160 @@ describe('Painel', () => {
       '/editais?linha=redes&uf=SP',
     );
     expect(chamada).not.toHaveBeenCalled();
+  });
+
+  const triado = (estado: Triagem['estado']): Triagem => ({
+    estado,
+    motivo: null,
+    alterado_por: 'ana',
+    alterado_em: '2026-11-25T10:15:00-03:00',
+  });
+  const naReta = edital({
+    id_publico: 'pncp~reta',
+    objeto: 'Adutora em Jundiaí',
+    data_encerramento_proposta: '2026-11-30T08:00:00',
+    triagem: triado('participar'),
+  });
+  const acompanhado = edital({
+    id_publico: 'pncp~acomp',
+    objeto: 'Reservatório em Recife',
+    triagem: triado('avaliando'),
+  });
+  const descartado = edital({
+    id_publico: 'pncp~nao',
+    objeto: 'Pavimentação em Campinas',
+    triagem: triado('nao_vamos'),
+  });
+
+  const completo = (parcial: Partial<DadosPainel> = {}) =>
+    painel({
+      contadores: {abertos: 5, decidir: 3, novos: 1, reta_final: 1},
+      secoes: [
+        {chave: 'reta_final', total: 1, editais: [naReta]},
+        {chave: 'decidir', total: 1, editais: [proximo]},
+        {chave: 'acompanhando', total: 1, editais: [acompanhado]},
+        {chave: 'mais_adiante', total: 1, editais: [distante]},
+        {chave: 'nao_vamos', total: 12, editais: [descartado]},
+      ],
+      ...parcial,
+    });
+
+  const abrirEdital = (objeto: string) => `Abrir edital: ${objeto}`;
+  const ESGOTO = 'Rede de esgoto no Centro';
+  // A linha de triagem fica ao lado do cartão: sobe do link até o bloco que tem os botões dele.
+  function blocoDe(objeto: string) {
+    let el: HTMLElement | null = screen.getByRole('link', {name: abrirEdital(objeto)});
+    while (el !== null && within(el).queryAllByRole('button', {name: 'Não vamos'}).length === 0)
+      el = el.parentElement;
+    return within(el as HTMLElement);
+  }
+  const tocar = (objeto: string, botao: string) =>
+    act(async () => fireEvent.click(blocoDe(objeto).getByRole('button', {name: botao})));
+  const pressionado = (objeto: string, botao: string) =>
+    blocoDe(objeto).getByRole('button', {name: botao}).getAttribute('aria-pressed');
+  // O viewport dos avisos é um popover que o jsdom trata como oculto (ver TriagemEdital.test).
+  const noAviso = () => within(screen.getByRole('region', {hidden: true}));
+  const triarCom = (triar: Fonte['triar'], limparTriagem?: Fonte['limparTriagem']) =>
+    renderizar(<Painel />, {
+      fonte: fonteFalsa({
+        painel: async () => completo(),
+        triar,
+        ...(limparTriagem && {limparTriagem}),
+      }),
+    });
+
+  it('painel_mostra_reta_final_e_os_contadores_com_triagem_no_link', async () => {
+    mostrar(completo());
+    expect(await screen.findByRole('link', {name: '1 na reta final'})).toBeTruthy();
+    expect(hrefDe('1 na reta final')).toBe(
+      '/editais?encerra_em_dias=7&triagem=participar&triagem=avaliando',
+    );
+    expect(hrefDe('3 para decidir')).toBe(DECIDIR_REAL);
+    expect(hrefDe('1 novos')).toBe('/editais?novos=true&triagem=sem');
+    expect(hrefDe('5 abertos ao todo')).toBe('/editais');
+    expect(screen.getByText('Vamos participar ou avaliando, encerra em até 7 dias')).toBeTruthy();
+    expect(screen.getByRole('link', {name: abrirEdital('Adutora em Jundiaí')})).toBeTruthy();
+  });
+
+  it('painel_secoes_na_ordem_reta_final_decidir_acompanhando_mais_adiante_nao_vamos', async () => {
+    mostrar(completo());
+    await screen.findByRole('heading', {level: 2, name: 'Reta final'});
+    expect(screen.getAllByRole('heading', {level: 2}).map(h => h.textContent)).toEqual([
+      'Reta final',
+      'Decidir',
+      'Acompanhando',
+      'Mais adiante',
+      'Não vamos',
+    ]);
+    cleanup();
+
+    mostrar(painel({secoes: []}));
+    expect(await screen.findByText('Nada na reta final.')).toBeTruthy();
+    expect(screen.getByText('Nada em acompanhamento.')).toBeTruthy();
+    expect(screen.getByText('Nenhum descartado.')).toBeTruthy();
+  });
+
+  it('painel_triado_fica_na_secao_ate_a_proxima_carga', async () => {
+    mostrar(completo());
+    await screen.findByRole('link', {name: abrirEdital(ESGOTO)});
+    await tocar(ESGOTO, 'Avaliando');
+    // Continua em Decidir, agora marcado.
+    expect(pressionado(ESGOTO, 'Avaliando')).toBe('true');
+  });
+
+  it('painel_nao_vamos_some_na_hora_e_desfazer_traz_de_volta', async () => {
+    const limparTriagem = vi.fn(async () => undefined);
+    const triar = vi.fn<Fonte['triar']>(async (_id, estado, motivo) => ({
+      ...triado(estado),
+      motivo: motivo ?? null,
+    }));
+    triarCom(triar, limparTriagem);
+    await screen.findByRole('link', {name: abrirEdital(ESGOTO)});
+
+    await tocar(ESGOTO, 'Não vamos');
+    expect(triar).toHaveBeenCalledWith('pncp~1', 'nao_vamos', undefined);
+    expect(screen.queryByRole('link', {name: abrirEdital(ESGOTO)})).toBeNull();
+
+    // O cartão sumiu, mas o Desfazer usa a triagem da página, que continua montada.
+    const desfazer = noAviso().getByText('Desfazer').closest('button') as HTMLElement;
+    await act(async () => fireEvent.click(desfazer));
+    expect(limparTriagem).toHaveBeenCalledWith('pncp~1');
+    expect(await screen.findByRole('link', {name: abrirEdital(ESGOTO)})).toBeTruthy();
+    expect(pressionado(ESGOTO, 'Não vamos')).toBe('false');
+  });
+
+  it('painel_erro_ao_triar_traz_o_cartao_de_volta', async () => {
+    triarCom(async () => {
+      throw new ErroFonte('A API respondeu 500', 500);
+    });
+    await screen.findByRole('link', {name: abrirEdital(ESGOTO)});
+
+    await tocar(ESGOTO, 'Não vamos');
+    expect(await screen.findByRole('link', {name: abrirEdital(ESGOTO)})).toBeTruthy();
+    expect(
+      noAviso().getByText('Não foi possível salvar a triagem. Ela voltou ao que era.'),
+    ).toBeTruthy();
+  });
+
+  it('painel_nao_vamos_recentes_comeca_recolhido_e_mostra_quem', async () => {
+    mostrar(completo());
+    await screen.findByRole('heading', {level: 2, name: 'Não vamos'});
+    expect(screen.getByText('Os últimos 5 descartados, com quem e quando')).toBeTruthy();
+    const botao = screen.getByRole('button', {name: 'Mostrar não vamos'});
+    expect(botao.getAttribute('aria-expanded')).toBe('false');
+    // Na seção Não vamos o descartado aparece (as outras o escondem), com quem e quando.
+    expect(pressionado('Pavimentação em Campinas', 'Não vamos')).toBe('true');
+    expect(
+      blocoDe('Pavimentação em Campinas').getByText('Não vamos (ana) · 25/11/2026 10:15'),
+    ).toBeTruthy();
+    expect(hrefDe('Ver os 12 na lista')).toBe('/editais?triagem=nao_vamos');
+    fireEvent.click(botao);
+    expect(botao.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('painel_acompanhando_leva_aos_triados_na_lista', async () => {
+    mostrar(completo({secoes: [{chave: 'acompanhando', total: 40, editais: trintaEditais()}]}));
+    expect(await screen.findByRole('link', {name: 'Ver os triados na lista'})).toBeTruthy();
+    expect(hrefDe('Ver os triados na lista')).toBe('/editais?triagem=participar&triagem=avaliando');
   });
 });

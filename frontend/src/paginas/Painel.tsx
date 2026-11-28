@@ -8,64 +8,122 @@ import {ContadorPainel} from '../componentes/ContadorPainel';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {SecaoPainel} from '../componentes/SecaoPainel';
 import {useFonte} from '../dados/FonteContext';
-import {DIAS_DECIDIR} from '../dados/formatos';
-import type {Painel as DadosPainel} from '../dados/tipos';
+import {DIAS_DECIDIR, DIAS_RETA_FINAL} from '../dados/formatos';
+import type {Painel as DadosPainel, SecaoDoPainel} from '../dados/tipos';
 import {useCarga} from '../dados/useCarga';
+import {type UsoTriagem, useTriagem} from '../dados/useTriagem';
 
 // Contadores lado a lado no desktop; no celular (390 px) dois por linha.
-const COLUNAS_CONTADORES = {minWidth: 150, max: 3} as const;
+const COLUNAS_CONTADORES = {minWidth: 150, max: 4} as const;
 
+// Cada contador leva à Lista com o mesmo recorte, para o número bater com o que ela mostra.
+const TRIADOS = 'triagem=participar&triagem=avaliando';
+const HREF_RETA_FINAL = `/editais?encerra_em_dias=${DIAS_RETA_FINAL}&${TRIADOS}`;
+const HREF_NOVOS = '/editais?novos=true&triagem=sem';
 // Com perfil de exemplo não há aderência: o contador não filtra por veredito.
 const VEREDITOS_DECIDIR = 'veredito=apto&veredito=verificar&veredito=sem_analise';
 const hrefDecidir = (perfilExemplo: boolean) =>
-  `/editais?encerra_em_dias=${DIAS_DECIDIR}${perfilExemplo ? '' : `&${VEREDITOS_DECIDIR}`}`;
+  `/editais?encerra_em_dias=${DIAS_DECIDIR}&triagem=sem${perfilExemplo ? '' : `&${VEREDITOS_DECIDIR}`}`;
 
-function Conteudo({dados}: {dados: DadosPainel}) {
+type Chave = SecaoDoPainel['chave'];
+type DefinicaoSecao = {
+  chave: Chave;
+  titulo: string;
+  descricao: string;
+  vazio: string;
+  hrefLista: string;
+  rotuloLista?: string;
+  recolhida?: boolean;
+  ocultarNaoVamos?: boolean;
+};
+
+// As cinco seções, na ordem da tela. Um cartão triado fica onde estava até a próxima carga;
+// só o "Não vamos" some na hora (fora da seção Não vamos).
+const definicoes = (decidir: string): DefinicaoSecao[] => [
+  {
+    chave: 'reta_final',
+    titulo: 'Reta final',
+    descricao: `Vamos participar ou avaliando, encerra em até ${DIAS_RETA_FINAL} dias`,
+    vazio: 'Nada na reta final.',
+    hrefLista: HREF_RETA_FINAL,
+  },
+  {
+    chave: 'decidir',
+    titulo: 'Decidir',
+    descricao: `Sem triagem, encerra em até ${DIAS_DECIDIR} dias`,
+    vazio: 'Nada para decidir agora.',
+    hrefLista: decidir,
+  },
+  {
+    chave: 'acompanhando',
+    titulo: 'Acompanhando',
+    descricao: `Vamos participar ou avaliando, encerra em mais de ${DIAS_RETA_FINAL} dias`,
+    vazio: 'Nada em acompanhamento.',
+    hrefLista: `/editais?${TRIADOS}`,
+    rotuloLista: 'Ver os triados na lista',
+  },
+  {
+    chave: 'mais_adiante',
+    titulo: 'Mais adiante',
+    descricao: `Sem triagem, encerra em mais de ${DIAS_DECIDIR} dias`,
+    vazio: 'Nada mais adiante.',
+    hrefLista: '/editais',
+    rotuloLista: 'Ver todos os abertos na lista',
+    recolhida: true,
+  },
+  {
+    chave: 'nao_vamos',
+    titulo: 'Não vamos',
+    descricao: 'Os últimos 5 descartados, com quem e quando',
+    vazio: 'Nenhum descartado.',
+    hrefLista: '/editais?triagem=nao_vamos',
+    recolhida: true,
+    ocultarNaoVamos: false,
+  },
+];
+
+function Conteudo({dados, triagem}: {dados: DadosPainel; triagem: UsoTriagem}) {
   const agora = new Date();
   const comAderencia = !dados.perfil_exemplo;
   const decidir = hrefDecidir(dados.perfil_exemplo);
-  const secao = (chave: 'decidir' | 'mais_adiante') =>
+  const secao = (chave: Chave) =>
     dados.secoes.find(s => s.chave === chave) ?? {chave, total: 0, editais: []};
+  const {contadores} = dados;
   return (
     <VStack gap={6}>
       <AvisoColeta falhas={dados.coleta} />
       <Grid columns={COLUNAS_CONTADORES} gap={4}>
-        <ContadorPainel valor={dados.contadores.decidir} rotulo="para decidir" href={decidir} />
-        <ContadorPainel valor={dados.contadores.novos} rotulo="novos" href="/editais?novos=true" />
-        <ContadorPainel valor={dados.contadores.abertos} rotulo="abertos ao todo" href="/editais" />
+        <ContadorPainel
+          valor={contadores.reta_final}
+          rotulo="na reta final"
+          href={HREF_RETA_FINAL}
+        />
+        <ContadorPainel valor={contadores.decidir} rotulo="para decidir" href={decidir} />
+        <ContadorPainel valor={contadores.novos} rotulo="novos" href={HREF_NOVOS} />
+        <ContadorPainel valor={contadores.abertos} rotulo="abertos ao todo" href="/editais" />
       </Grid>
       {dados.perfil_exemplo && (
         <Text type="supporting" color="secondary">
           Aderência indisponível: perfil não carregado.
         </Text>
       )}
-      <SecaoPainel
-        titulo="Decidir"
-        descricao={`Sem triagem, encerra em até ${DIAS_DECIDIR} dias`}
-        vazio="Nada para decidir agora."
-        secao={secao('decidir')}
-        agora={agora}
-        comAderencia={comAderencia}
-        hrefLista={decidir}
-      />
-      <SecaoPainel
-        titulo="Mais adiante"
-        descricao={`Sem triagem, encerra em mais de ${DIAS_DECIDIR} dias`}
-        vazio="Nada mais adiante."
-        secao={secao('mais_adiante')}
-        agora={agora}
-        comAderencia={comAderencia}
-        recolhida
-        hrefLista="/editais"
-        rotuloLista="Ver todos os abertos na lista"
-      />
+      {definicoes(decidir).map(d => (
+        <SecaoPainel
+          key={d.chave}
+          {...d}
+          secao={secao(d.chave)}
+          agora={agora}
+          comAderencia={comAderencia}
+          triagem={triagem}
+        />
+      ))}
     </VStack>
   );
 }
 
-// Home de leitura: contadores que levam à Lista filtrada, faixa da coleta e as
-// seções Decidir e Mais adiante. Link antigo da Lista (#/?linha=...&uf=...)
-// cai aqui e segue para /editais com a mesma consulta.
+// Home: contadores que levam à Lista filtrada, faixa da coleta e as cinco seções, com a
+// triagem em cada cartão. Link antigo da Lista (#/?linha=...&uf=...) cai aqui e segue para
+// /editais com a mesma consulta.
 export function Painel() {
   const [consulta] = useSearchParams();
   if (consulta.has('linha') || consulta.has('uf')) {
@@ -77,6 +135,8 @@ export function Painel() {
 function PainelCarregado() {
   const fonte = useFonte();
   const {carga, tentarDeNovo} = useCarga(() => fonte.painel(), 'painel');
+  // Um só para a página: o "Desfazer" de um cartão que já sumiu ainda passa por aqui.
+  const triagem = useTriagem();
   return (
     <Layout
       header={
@@ -96,7 +156,7 @@ function PainelCarregado() {
               onTentarDeNovo={tentarDeNovo}
             />
           )}
-          {carga.estado === 'pronto' && <Conteudo dados={carga.dados} />}
+          {carga.estado === 'pronto' && <Conteudo dados={carga.dados} triagem={triagem} />}
         </LayoutContent>
       }
     />
