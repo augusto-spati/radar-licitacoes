@@ -29,8 +29,8 @@ class AtestadoPerfil(BaseModel):
 
 class Perfil(BaseModel):
     porte: Literal["me", "epp", "demais"]
-    capital_social: Decimal | None
-    patrimonio_liquido: Decimal | None
+    capital_social: Decimal | None = None
+    patrimonio_liquido: Decimal | None = None
     garantia_maxima_percentual: Decimal
     faz_visita_tecnica: bool
     depende_de_consorcio: bool
