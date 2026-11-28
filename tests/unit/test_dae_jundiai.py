@@ -1499,6 +1499,14 @@ def test_pagina_de_edital_gravada_ilegivel_falha_no_extrair() -> None:
         ("Aviso de suspensão do certame", "adiamento"),
         ("Licitação suspensa por impugnação", "adiamento"),  # suspensão continua suspensão
         ("Adiamento da sessão em razão de impugnação ao edital", "adiamento"),
+        # Impugnação ou esclarecimento ao lado de um adiamento explícito da sessão
+        ("Resposta à impugnação e adiamento da sessão", "adiamento"),
+        ("Resposta à impugnação e remarcação da sessão _ MDF 17 26.pdf", "adiamento"),
+        ("Esclarecimento e redesignação da sessão pública", "adiamento"),
+        ("Resposta ao recurso - sessão adiada", "adiamento"),
+        ("Resposta à impugnação e prorrogação da sessão pública", "adiamento"),
+        ("Impugnação acolhida - nova data da sessão", "adiamento"),
+        ("Impugnação procedente - prorrogação da data de abertura", "adiamento"),
         ("Sessão adiada devido ao pedido de esclarecimento", "adiamento"),
         # Retomada: desfaz a suspensão ou o adiamento anterior
         ("Revogação da suspensão - retomada do certame", "retomada"),
@@ -1645,6 +1653,61 @@ def test_retomada_depois_da_suspensao_desfaz() -> None:
     assert dae.prazo_com_aviso(capa, dae.adiamento_no_detalhe(de_novo)) == (None, True)
 
 
+CAPA_AVISOS = datetime(2026, 12, 1, 9, 30)  # a data da capa, anterior aos adiamentos
+
+
+@pytest.mark.parametrize(
+    ("avisos", "prazo"),
+    [
+        # Retomada sem data depois de adiamento com data: vale a data do adiamento.
+        (
+            [(ADIADA_05_12, "AVISO"), ("Republicação do aviso _ MDF 17 26.pdf", "AVISO")],
+            datetime(2026, 12, 5, 9, 30),
+        ),
+        # Adiamento com data, suspensão, retomada sem data: a data do adiamento, não a capa.
+        (
+            [(ADIADA_05_12, "AVISO"), ("SUSP MDF 17 26.pdf", "AVISO"), ("Retomada", "AVISO")],
+            datetime(2026, 12, 5, 9, 30),
+        ),
+        # Data do aviso anterior antes da capa (capa mais nova): a capa.
+        (
+            [
+                ("Adiada para o dia 20/11/2026 às 09h30", "AVISO"),
+                ("Revogação da suspensão", "AVISO"),
+            ],
+            CAPA_AVISOS,
+        ),
+        # Duas datas: a mais recente publicada.
+        (
+            [
+                (ADIADA_05_12, "AVISO"),
+                ("Nova data: 12/12/2026 às 10h00", "AVISO"),
+                ("SUSP", "AVISO"),
+                ("Reabertura do certame", "AVISO"),
+            ],
+            datetime(2026, 12, 12, 10, 0),
+        ),
+        # Sem aviso com data antes: a capa.
+        ([("SUSP", "AVISO"), ("Retomada", "AVISO")], CAPA_AVISOS),
+    ],
+)
+def test_retomada_sem_data_fica_com_a_sessao_conhecida_mais_recente(
+    avisos: list[tuple[str, str]], prazo: datetime
+) -> None:
+    detalhe = _detalhe_com(("MDF 017 26.pdf", "EDITAL DA COMPRA"), *avisos)
+    assert dae.prazo_com_aviso(CAPA_AVISOS, dae.adiamento_no_detalhe(detalhe)) == (prazo, False)
+
+
+def test_retomada_sem_data_sem_capa_usa_a_data_anterior() -> None:
+    detalhe = _detalhe_com(
+        ("MDF.pdf", "EDITAL DA COMPRA"), (ADIADA_05_12, "AVISO"), ("Retomada", "AVISO")
+    )
+    assert dae.prazo_com_aviso(None, dae.adiamento_no_detalhe(detalhe)) == (
+        datetime(2026, 12, 5, 9, 30),
+        False,
+    )
+
+
 def test_sem_aviso_de_adiamento_nas_amostras_reais() -> None:
     # 846: errata e esclarecimento; 843: atas.
     assert dae.adiamento_no_detalhe(ler_detalhe(DETALHE_846, "846")) is None
@@ -1698,6 +1761,7 @@ def test_aviso_de_adiamento_com_data_manda_sobre_a_capa(caplog: pytest.LogCaptur
         "aviso": "Aviso de adiamento - adiada para o dia 08/01/2027 às 09h30.pdf",
         "data": "2027-01-08T09:30:00-03:00",
         "retomada": False,
+        "data_anterior": None,
     }
     assert "dae_jundiai_adiamento_sem_data" not in caplog.text
 
@@ -1724,6 +1788,7 @@ def test_aviso_de_adiamento_sem_data_fica_a_confirmar(caplog: pytest.LogCaptureF
         "aviso": "Aviso de Adiamento _ MDF 26 26.pdf",
         "data": None,
         "retomada": False,
+        "data_anterior": None,
     }
     assert edital["bruto"]["detalhe"]["data_sessao_edital"] == _entrada("906")  # cache intacto
     registro = next(r for r in caplog.records if r.message == "dae_jundiai_adiamento_sem_data")
@@ -1755,6 +1820,34 @@ def test_retomada_sem_data_volta_a_capa(caplog: pytest.LogCaptureFixture) -> Non
     assert edital["data_encerramento_proposta"] == SESSAO
     assert edital["situacao_original"] == "Sem ata (sessão por realizar)"
     assert edital["bruto"]["detalhe"]["adiamento"]["retomada"] is True
+
+
+def test_retomada_sem_data_depois_de_adiamento_com_data_no_retrato(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    edital = _extrair_com_avisos(
+        [
+            ("Aviso de adiamento - adiada para o dia 08/01/2027 às 09h30", "AVISO"),
+            ("SUSP MDF 26 26.pdf", "AVISO"),
+            ("Retomada do certame MDF 26 26.pdf", "AVISO"),
+        ],
+        caplog,
+    )
+    assert edital["data_encerramento_proposta"] == datetime(2027, 1, 8, 9, 30)  # não a capa
+    assert edital["bruto"]["detalhe"]["adiamento"] == {
+        "aviso": "Retomada do certame MDF 26 26.pdf",
+        "data": None,
+        "retomada": True,
+        "data_anterior": "2027-01-08T09:30:00-03:00",
+    }
+
+
+def test_resposta_a_impugnacao_com_adiamento_da_sessao_conta(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    edital = _extrair_com_avisos([("Resposta à impugnação e adiamento da sessão", "AVISO")], caplog)
+    assert edital["data_encerramento_proposta"] is None
+    assert edital["situacao_original"] == SITUACAO_DATA_A_CONFIRMAR
 
 
 def test_avisos_que_nao_sao_adiamento_mantem_a_data_da_capa(

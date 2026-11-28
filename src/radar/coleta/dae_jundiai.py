@@ -65,8 +65,9 @@ Situação:
   abertos (que exige prazo futuro) não mostra o edital. Falha do PDF nunca derruba o retrato;
   403, 429 e bloqueio derrubam, como em qualquer requisição. O último aviso de adiamento,
   suspensão ou retomada publicado depois do edital (`adiamento_no_detalhe`) manda sobre a data
-  da capa (`prazo_com_aviso`): a data nova do título, se há uma só; retomada sem data volta à
-  capa; adiamento ou suspensão sem data deixa o prazo nulo com a situação original
+  da capa (`prazo_com_aviso`): a data nova do título, se há uma só; retomada sem data fica com
+  a sessão conhecida mais recente (data de aviso anterior depois da capa, senão a capa);
+  adiamento ou suspensão sem data deixa o prazo nulo com a situação original
   `SITUACAO_DATA_A_CONFIRMAR` (o filtro de abertos o mantém, "data a confirmar") e o log
   `dae_jundiai_adiamento_sem_data`. A situação normalizada continua a de `inferir_situacao_ne`.
 
@@ -571,7 +572,6 @@ _AVISO_ADIAMENTO = re.compile(
     r"\b(?:ADIA(?:M|D)[A-Z]*|PRORROG[A-Z]*|REMARC[A-Z]*|REDESIGN[A-Z]*|NOVA DATA"
     r"|SUSP|SUSPENS[A-Z]*|SUSPEND[A-Z]*)\b"
 )
-_SUSPENSAO = re.compile(r"^SUSP")
 # Prorrogação de contrato, vigência ou ata de registro de preços (logo depois da palavra).
 _ADIAMENTO_DE_OUTRA_COISA = re.compile(
     r"^\s+(?:DE|DA|DO|DOS|DAS)\s+(?:CONTRATO|VIGENCIA|ATA|ARP|PRAZO DE VIGENCIA)\b"
@@ -584,6 +584,14 @@ _MOTIVO_ANTES = re.compile(
     r"\b(?:EM RAZAO D[AEO]S?|DEVIDO A[OS]?|POR|APOS|ANTE)\s+(?:[A-Z0-9]+\s+){0,3}$"
 )
 _JANELA_ANTES, _JANELA_DEPOIS = 40, 60
+# Só as palavras ambíguas (podem ser do prazo de outra etapa) passam pelo veto, e não quando a
+# própria palavra diz que é a sessão ("prorrogação da sessão", "nova data de abertura").
+# Adiamento, remarcação e redesignação são sempre da sessão.
+_AMBIGUA = re.compile(r"^(?:PRORROG|NOVA DATA|REABERT)")
+_DA_SESSAO = re.compile(
+    r"^\s+(?:(?:DA|DE|DO|DOS|DAS)\s+)?(?:(?:DATA|DIA)\s+(?:DA|DE|DO|DOS|DAS)\s+)?"
+    r"(?:SESSAO|ABERTURA|ENVELOPES|DISPUTA|CERTAME|LICITACAO)\b"
+)
 # Tipos que nunca mudam a data da sessão: o próprio edital, o que é da sessão já realizada e os
 # de outra etapa (esclarecimento, errata, impugnação, recurso).
 _TIPOS_SEM_ADIAMENTO = frozenset(
@@ -623,7 +631,9 @@ _MEIO_COM_OUTRA_DATA = re.compile(
 class Adiamento:
     aviso: str  # o nome do anexo
     data: datetime | None  # a data da sessão dita no aviso (Brasília, com fuso); None se não diz
-    retomada: bool = False  # retomada/republicação/revogação da suspensão: sem data, vale a capa
+    retomada: bool = False  # retomada/republicação/revogação da suspensão
+    # Retomada sem data própria: a última data de sessão dita num aviso anterior, se há.
+    data_anterior: datetime | None = None
 
 
 def _normal_aviso(texto: str) -> str:
@@ -644,8 +654,10 @@ def tipo_de_aviso(texto: str) -> str | None:
 
     Retomada (revogação da suspensão, republicação, reabertura, retomada) antes de adiamento.
     Adiamento: adiamento, prorrogação, nova data, remarcação ou suspensão; não negado ("não
-    suspensa", "sem adiamento"), não prorrogação de contrato, vigência ou ata, e não prazo de
-    outra etapa (impugnação, esclarecimento, recurso, perguntas), salvo suspensão.
+    suspensa", "sem adiamento"), não prorrogação de contrato, vigência ou ata. Prorrogação,
+    nova data e reabertura de prazo de outra etapa (impugnação, esclarecimento, recurso,
+    perguntas) não contam; adiamento, remarcação ou suspensão ao lado dessas palavras ("resposta
+    à impugnação e adiamento da sessão") contam.
     """
     normal = _normal_aviso(texto)
     for padrao, tipo in ((_AVISO_RETOMADA, "retomada"), (_AVISO_ADIAMENTO, "adiamento")):
@@ -654,8 +666,10 @@ def tipo_de_aviso(texto: str) -> str | None:
                 continue
             if _ADIAMENTO_DE_OUTRA_COISA.search(normal[achado.end() :]):
                 continue
-            suspensao = tipo == "adiamento" and _SUSPENSAO.match(achado.group(0))
-            if not suspensao and _de_outro_prazo(normal, achado.start(), achado.end()):
+            ambigua = _AMBIGUA.match(achado.group(0)) and not _DA_SESSAO.match(
+                normal[achado.end() :]
+            )
+            if ambigua and _de_outro_prazo(normal, achado.start(), achado.end()):
                 continue
             return tipo
     return None
@@ -722,13 +736,19 @@ def adiamento_no_detalhe(detalhe: Detalhe) -> Adiamento | None:
     posicoes = [i for i, a in enumerate(detalhe.anexos) if a["tipo"].upper() == TIPO_EDITAL]
     depois = detalhe.anexos[posicoes[-1] + 1 :] if posicoes else detalhe.anexos
     achado: Adiamento | None = None
+    ultima_data: datetime | None = None  # a última data de sessão dita num aviso
     for anexo in depois:
         if _sem_acento(_limpo(anexo["tipo"])) in _TIPOS_SEM_ADIAMENTO:
             continue
         texto = f"{anexo['nome']} {anexo['arquivo']}"
         tipo = tipo_de_aviso(texto)
-        if tipo is not None:
-            achado = Adiamento(anexo["nome"], data_no_aviso(texto), retomada=tipo == "retomada")
+        if tipo is None:
+            continue
+        data = data_no_aviso(texto)
+        retomada = tipo == "retomada"
+        anterior = ultima_data if retomada and data is None else None
+        achado = Adiamento(anexo["nome"], data, retomada=retomada, data_anterior=anterior)
+        ultima_data = data or ultima_data
     return achado
 
 
@@ -737,14 +757,19 @@ def prazo_com_aviso(
 ) -> tuple[datetime | None, bool]:
     """(prazo, a confirmar): a data do aviso, a da capa ou nula com "data a confirmar".
 
-    Sem aviso ou retomada sem data: a capa. Aviso com data: ela. Adiamento ou suspensão sem
-    data: prazo nulo e a confirmar (o edital continua na lista de abertos).
+    Sem aviso: a capa. Aviso com data: ela. Retomada sem data: a sessão conhecida mais recente,
+    a data de um aviso anterior se é depois da capa, senão a capa (nunca a capa velha quando um
+    aviso marcou data depois dela). Adiamento ou suspensão sem data: prazo nulo e a confirmar
+    (o edital continua na lista de abertos).
     """
     if adiamento is None:
         return da_capa, False
     if adiamento.data is not None:
         return _sem_fuso(adiamento.data), False
     if adiamento.retomada:
+        anterior = _sem_fuso(adiamento.data_anterior)
+        if anterior is not None and (da_capa is None or anterior > da_capa):
+            return anterior, False
         return da_capa, False
     return None, True
 
@@ -1525,6 +1550,7 @@ def _normalizar(
                             "aviso": adiamento.aviso,
                             "data": _iso(adiamento.data),
                             "retomada": adiamento.retomada,
+                            "data_anterior": _iso(adiamento.data_anterior),
                         }
                     }
                     if adiamento is not None
