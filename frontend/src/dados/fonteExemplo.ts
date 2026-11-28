@@ -26,6 +26,8 @@ const dadosExemplo: Dados = {
 const LIMITE_SECAO = 30;
 // E o de "Não vamos" recentes (radar.editais.painel.LIMITE_NAO_VAMOS).
 const LIMITE_NAO_VAMOS = 5;
+// E o tamanho máximo do motivo (radar.editais.triagem.MOTIVO_MAX).
+const MOTIVO_MAX = 200;
 
 // Mesma semântica de GET /api/editais: linha pelos itens de `linhas`, UFs por
 // pertencimento (sem diferenciar caixa), sem `todos` só os abertos (situação
@@ -158,9 +160,15 @@ export function criarFonteExemplo(
     // Triagem só em memória: some ao recarregar a página.
     triar: async (id, estado, motivo) => {
       exigir(id);
+      // Como radar.editais.triagem._motivo_valido: aparado, vazio vira nulo, até 200 caracteres
+      // e só com "Não vamos" (a API responde 422).
+      const limpo = (motivo ?? '').trim() || null;
+      if (limpo !== null && (limpo.length > MOTIVO_MAX || estado !== 'nao_vamos')) {
+        throw new ErroFonte('A API respondeu 422', 422);
+      }
       const triagem: Triagem = {
         estado,
-        motivo: motivo ?? null,
+        motivo: limpo,
         alterado_por: 'local',
         alterado_em: agora().toISOString(),
       };

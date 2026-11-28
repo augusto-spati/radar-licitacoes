@@ -106,6 +106,24 @@ describe('useTriagem', () => {
     expect(await doisToques(p => p.rejeitar(new ErroFonte('falhou', 500)))).toBe('participar');
   });
 
+  it('falha ao limpar volta à triagem anterior; 429 vira "limite"', async () => {
+    const anterior = servidor('participar');
+    const comTriagem = edital({triagem: anterior});
+    const limparTriagem = vi
+      .fn()
+      .mockRejectedValueOnce(new ErroFonte('falhou', 500))
+      .mockRejectedValueOnce(new ErroFonte('limite', 429));
+    const {result} = montar({limparTriagem});
+    const resultados: string[] = [];
+    for (let i = 0; i < 2; i++) {
+      await act(async () => {
+        resultados.push(await result.current.mudar(comTriagem, null));
+      });
+      expect(result.current.de(comTriagem)).toEqual(anterior);
+    }
+    expect(resultados).toEqual(['erro', 'limite']);
+  });
+
   it('null limpa a triagem com limparTriagem', async () => {
     const limparTriagem = vi.fn().mockResolvedValue(undefined);
     const comTriagem = edital({triagem: servidor('avaliando')});

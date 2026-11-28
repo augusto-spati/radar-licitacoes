@@ -6,7 +6,7 @@ import type {EditalResumo, EstadoTriagem, Triagem} from './tipos';
 export type ResultadoTriagem = 'ok' | 'erro' | 'limite';
 
 export type UsoTriagem = {
-  /** Triagem a mostrar: a do toque em andamento, se houver, senão a que veio do edital. */
+  /** Triagem a mostrar: a do último toque neste edital, se houver, senão a que veio do edital. */
   de(e: EditalResumo): Triagem | null;
   /** `null` limpa a triagem. Resposta de chamada que não é a última do edital é descartada. */
   mudar(
@@ -23,6 +23,8 @@ export function useTriagem(): UsoTriagem {
   // Por id: o que o toque pôs na tela (null = sem triagem) e o número da última chamada.
   const [locais, setLocais] = useState<Record<string, Triagem | null>>({});
   const chamadas = useRef<Record<string, number>>({});
+  // Espelho de `locais` sempre em dia, para o "anterior" de dois toques no mesmo render.
+  const atuais = useRef<Record<string, Triagem | null>>({});
 
   const de = useCallback(
     (e: EditalResumo): Triagem | null =>
@@ -41,8 +43,11 @@ export function useTriagem(): UsoTriagem {
       chamadas.current[id] = numero;
       const ultima = () => chamadas.current[id] === numero;
       // Antes desta chamada: o que estava na tela, para voltar em caso de erro.
-      const anterior = de(e);
-      const gravar = (t: Triagem | null) => setLocais(l => ({...l, [id]: t}));
+      const anterior = Object.hasOwn(atuais.current, id) ? atuais.current[id] : e.triagem;
+      const gravar = (t: Triagem | null) => {
+        atuais.current[id] = t;
+        setLocais(l => ({...l, [id]: t}));
+      };
       gravar(
         estado === null
           ? null
@@ -67,7 +72,7 @@ export function useTriagem(): UsoTriagem {
         return erro instanceof ErroFonte && erro.status === STATUS_LIMITE ? 'limite' : 'erro';
       }
     },
-    [de, fonte],
+    [fonte],
   );
 
   return {de, mudar};

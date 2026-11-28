@@ -119,6 +119,22 @@ describe('fonteExemplo: recorte e painel', () => {
     expect(ids(await f.listar({}))).toContain('pncp~longe');
     expect(ids(await f.listar({triagens: ['sem']}))).toHaveLength(3);
   });
+  it('triar segue a regra do motivo do back: aparado, vazio vira nulo, só Não vamos, até 200', async () => {
+    const f = criarFonteExemplo(() => agora, dados);
+    expect((await f.triar('pncp~perto', 'nao_vamos', '  fora do perfil ')).motivo).toBe(
+      'fora do perfil',
+    );
+    expect((await f.triar('pncp~perto', 'nao_vamos', '   ')).motivo).toBeNull();
+    expect((await f.triar('pncp~perto', 'avaliando', '  ')).motivo).toBeNull();
+    expect((await f.triar('pncp~perto', 'nao_vamos', 'x'.repeat(200))).motivo).toHaveLength(200);
+    await expect(f.triar('pncp~perto', 'nao_vamos', 'x'.repeat(201))).rejects.toMatchObject({
+      status: 422,
+    });
+    await expect(f.triar('pncp~perto', 'participar', 'porque sim')).rejects.toMatchObject({
+      status: 422,
+    });
+    expect((await f.obter('pncp~perto'))?.triagem?.motivo).toHaveLength(200);
+  });
   it('triar e limparTriagem de id inexistente rejeitam com 404', async () => {
     const f = criarFonteExemplo(() => agora, dados);
     await expect(f.triar('pncp~nada', 'avaliando')).rejects.toMatchObject({status: 404});
@@ -323,7 +339,7 @@ describe('fonteApi', () => {
     expect(mock).toHaveBeenCalledWith('/api/status');
   });
   it('listar manda triagem repetido e nao_vamos=true', async () => {
-    const mock = simular(resposta({atualizado_em: null, editais: [], perfil_exemplo: false}));
+    const mock = simular(resposta({}));
     mock.mockImplementation(async () => resposta({atualizado_em: null, editais: []}));
     await fonteApi.listar({triagens: ['participar', 'avaliando'], naoVamos: true});
     expect(mock).toHaveBeenCalledWith(
