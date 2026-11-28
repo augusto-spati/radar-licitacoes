@@ -20,13 +20,16 @@ Fluxo, tudo no mesmo cookie (`ASP.NET_SessionId`) e com o `ClienteEducado`:
    vem pelo postback `grdArquivos$ctlNN$lnkArquivo` com o estado do próprio detalhe, e a data
    da sessão sai da capa (`data_sessao_no_edital`). No máximo `MAX_EDITAIS_PDF` por rodada, os
    mais novos primeiro, e só o que não está no cache (`datas_edital`, que quem monta a fonte lê
-   do banco). **Desligado** (`BAIXAR_EDITAIS_PDF`): no site real o postback leva à página de
-   identificação do requerente, e passar dela é outro botão, não aprovado (nota, seção 7).
+   do banco). No site real o postback responde 302 para a identificação do requerente
+   (`CompraNEIdentificacao.aspx`, facultativa): GET dela e o postback do botão "Fazer download
+   sem cadastro" (`btnPular`, nada preenchido), que responde 302 para o arquivo
+   (`/dae/Janelas/MostrarContent.aspx`, GET). Cada passo é uma requisição com a pausa.
 
-POST é exceção aprovada pelo Augusto e fica restrita a três postbacks de leitura: os dois de
-navegação (`_postar_pagina` e `_postar_busca`, 27/11/2026) e o download do PDF do edital
-(`_baixar_edital`, 28/11/2026, até 5 por rodada, hoje desligado). Nenhum outro botão,
-nenhum outro anexo.
+POST é exceção aprovada pelo Augusto e fica restrita a quatro postbacks de leitura: os dois de
+navegação (`_postar_pagina` e `_postar_busca`, 27/11/2026), o download do PDF do edital
+(`_baixar_edital`, 28/11/2026, até 5 por rodada) e, nele, o "Fazer download sem cadastro" da
+identificação (28/11/2026; nunca "Cadastrar", nunca CPF/CNPJ). Nenhum outro botão, nenhum outro
+anexo.
 
 Janela: os últimos 12 meses pela "Data/Hora inicial" (como na Compesa). Como a lista vem por
 exercício, o retrato lê o exercício corrente e o anterior inteiros e `extrair` descarta o que é
@@ -94,7 +97,8 @@ from radar.coleta.retratos import (
 
 logger = logging.getLogger(__name__)
 
-BASE = "https://compraeletronica.jundiai.sp.gov.br/dae/aberto/"
+SITE = "https://compraeletronica.jundiai.sp.gov.br/dae/"
+BASE = f"{SITE}aberto/"
 URL_LISTA = f"{BASE}ConsultaLicitacao.aspx"
 CNPJ = "03582243000173"
 FUSO = ZoneInfo("America/Sao_Paulo")
@@ -105,14 +109,18 @@ DIAS_ABERTA_SEM_ATA = 180
 GRADE = "gdvCompras"
 # PDFs de edital baixados por rodada (aprovação do Augusto, 28/11/2026); o cache não conta.
 MAX_EDITAIS_PDF = 5
-# Desligado: na rodada supervisionada de 28/11/2026 o postback `lnkArquivo` respondeu 302 para
-# `CompraNEIdentificacao.aspx` ("Identificação do Requerente", facultativa, com botão "Pular").
-# Passar dela é outro postback (o botão `btnPular`), fora da exceção aprovada. Ligar só depois
-# do Augusto aprovar e de implementar esse passo (nota da fonte, seção 7). Ao ligar: o limite de
-# tempo da leitura do PDF (`LIMITE_PDF_S`) só funciona no Linux e na thread principal (SIGALRM),
-# como a cli roda no Fargate; noutro lugar o pypdf lê sem limite de tempo.
-BAIXAR_EDITAIS_PDF = False
+# Ligado em 28/11/2026, depois de o Augusto aprovar o "Fazer download sem cadastro" e de a rodada
+# supervisionada baixar o MDF 017/26 por ele (nota da fonte, seção 7). O limite de tempo da
+# leitura do PDF (`LIMITE_PDF_S`) só funciona no Linux e na thread principal (SIGALRM), como a
+# cli roda no Fargate; noutro lugar o pypdf lê sem limite de tempo.
+BAIXAR_EDITAIS_PDF = True
 _IDENTIFICACAO = re.compile(r"CompraNEIdentificacao\.aspx", re.IGNORECASE)
+# O botão da identificação aprovado (28/11/2026): só ele, nunca "Cadastrar" nem CPF/CNPJ.
+_BOTAO_SEM_CADASTRO = re.compile(r"\bSEM\s+CADASTRO\b")
+_POSTBACK = re.compile(r"__doPostBack\('([^']+)','([^']*)'\)")
+_CAMPOS_PESSOAIS = ("txtCpf",)
+# Passos depois do postback do arquivo: redirecionamentos (GET) e o postback sem cadastro.
+MAX_PASSOS_DOWNLOAD = 4
 MAX_BYTES_PDF = 10 * 1024 * 1024  # a capa é a página 1; parar o download aqui
 LIMITE_PDF_S = 30.0
 DIAS_RECONFERIR = 7  # cache com data passada ou nula: reler o edital depois disso
@@ -219,7 +227,7 @@ def _iso(valor: datetime | None) -> str | None:
 # --- formulário e postback -------------------------------------------------------------------
 
 
-def estado_formulario(html: str) -> dict[str, str]:
+def estado_formulario(html: str, seletor: str = "form#form1") -> dict[str, str]:
     """Os campos que o navegador mandaria no postback do `form1`, como estão na página.
 
     Inputs com nome (menos botões e checkbox/radio desmarcados) e, de cada `<select>`, a opção
@@ -227,9 +235,9 @@ def estado_formulario(html: str) -> dict[str, str]:
     Campo `disabled` também não: o navegador não o envia (o `<select>` de situação do detalhe).
     """
     arvore = LexborHTMLParser(html)
-    form = arvore.css_first("form#form1")
+    form = arvore.css_first(seletor)
     if form is None:
-        raise ErroFonte("layout: página sem o formulário form1")
+        raise ErroFonte(f"layout: página sem o formulário {seletor}")
     campos: dict[str, str] = {}
     for entrada in form.css("input[name]"):
         tipo = (entrada.attributes.get("type") or "text").lower()
@@ -547,7 +555,114 @@ def data_sessao_no_edital(texto: str) -> datetime | None:
 
 
 class IdentificacaoExigida(Exception):
-    """O download caiu na página de identificação do requerente: não adianta tentar outro."""
+    """A identificação do requerente não deixou baixar sem cadastro: não adianta tentar outro.
+
+    Sem o botão "Fazer download sem cadastro" ou de volta à identificação depois dele.
+    """
+
+
+def _botao_sem_cadastro(form: LexborNode) -> dict[str, str] | None:
+    """O que o navegador soma ao formulário ao clicar em "Fazer download sem cadastro".
+
+    Botão `submit` (o `name=value` dele) ou LinkButton (`__doPostBack('alvo','')`), pelo texto
+    sem acento e caixa ("sem cadastro"; o `btnPular` de 28/11/2026), nunca só pelo nome: um
+    botão renomeado para outra coisa não é clicado. Nunca outro botão.
+    """
+    for botao in form.css("input[name]"):
+        tipo = (botao.attributes.get("type") or "").lower()
+        if tipo not in ("submit", "button") or "disabled" in botao.attributes:
+            continue
+        valor = botao.attributes.get("value") or ""
+        nome = botao.attributes.get("name") or ""
+        if _BOTAO_SEM_CADASTRO.search(_sem_acento(valor)):
+            return {nome: valor}
+    for link in form.css("a[href]"):
+        alvo = _POSTBACK.search(link.attributes.get("href") or "")
+        texto = _sem_acento(_texto(link))
+        if alvo and _BOTAO_SEM_CADASTRO.search(texto):
+            return {"__EVENTTARGET": alvo.group(1), "__EVENTARGUMENT": alvo.group(2)}
+    return None
+
+
+def dados_sem_cadastro(html: str, url: str) -> tuple[str, dict[str, str]]:
+    """(URL do `action`, campos) do postback "Fazer download sem cadastro" da identificação.
+
+    Os campos são os que o navegador manda: o estado ASP.NET e os campos como vêm (o CPF/CNPJ
+    vazio, sem `disabled`), mais o botão. Nada é preenchido. `IdentificacaoExigida` se a página
+    não tem o formulário, o estado ou o botão.
+    """
+    arvore = LexborHTMLParser(html)
+    form = arvore.css_first("form#form1") or arvore.css_first("form")
+    if form is None:
+        raise IdentificacaoExigida(f"identificação sem formulário ({url})")
+    botao = _botao_sem_cadastro(form)
+    if botao is None:
+        raise IdentificacaoExigida(f"identificação sem o botão de download sem cadastro ({url})")
+    seletor = "form#form1" if arvore.css_first("form#form1") is not None else "form"
+    dados = estado_formulario(html, seletor)
+    if not dados.get("__VIEWSTATE"):
+        raise IdentificacaoExigida(f"identificação sem __VIEWSTATE ({url})")
+    if any(
+        nome.endswith(campo) and _limpo(valor)
+        for nome, valor in dados.items()
+        for campo in _CAMPOS_PESSOAIS
+    ):
+        raise IdentificacaoExigida(f"identificação com CPF/CNPJ já preenchido ({url})")
+    dados.update(botao)
+    return urljoin(url, form.attributes.get("action") or url), dados
+
+
+def _texto_baixado(baixado: Baixado) -> str:
+    tipo = baixado.headers.get("content-type", "")
+    charset = re.search(r"charset=([\w-]+)", tipo, re.IGNORECASE)
+    try:
+        return baixado.content.decode(charset.group(1) if charset else "utf-8", errors="replace")
+    except LookupError:
+        return baixado.content.decode("utf-8", errors="replace")
+
+
+def _mesmo_site(url: str) -> bool:
+    """Dentro do Compra Eletrônica da DAE (o arquivo vem de `/dae/Janelas/MostrarContent.aspx`)."""
+    return url.startswith(SITE)
+
+
+def _seguir_ate_o_arquivo(cliente: ClienteEducado, url: str, resposta: Baixado) -> Baixado:
+    """Do postback do arquivo até a resposta final, um passo por requisição (com a pausa).
+
+    3xx: GET do `Location` (só dentro do Compra Eletrônica da DAE). 200 na identificação do
+    requerente: o postback "Fazer download sem cadastro" do formulário dela, uma vez só.
+    """
+    pulou = False
+    for passo in range(MAX_PASSOS_DOWNLOAD + 1):
+        redireciona = 300 <= resposta.status_code < 400
+        # O postback sem cadastro responde na URL da identificação: com o PDF, é o arquivo.
+        identificacao = (
+            resposta.status_code == 200
+            and bool(_IDENTIFICACAO.search(url))
+            and b"%PDF" not in resposta.content[:1024]
+        )
+        if not (redireciona or identificacao):
+            return resposta
+        if passo == MAX_PASSOS_DOWNLOAD:
+            break
+        if redireciona:
+            destino = resposta.headers.get("location")
+            if not destino:
+                raise FalhaEdital(f"HTTP {resposta.status_code} sem Location", guardar=False)
+            url = urljoin(url, destino)
+            if not _mesmo_site(url):
+                raise FalhaEdital(f"redirecionamento para fora do site: {url}", guardar=False)
+            resposta = cliente.baixar_leitura(url, max_bytes=MAX_BYTES_PDF)
+            continue
+        if pulou:
+            raise IdentificacaoExigida(f"de volta à identificação depois de pular ({url})")
+        pulou = True
+        acao, dados = dados_sem_cadastro(_texto_baixado(resposta), url)
+        if not _mesmo_site(acao):
+            raise FalhaEdital(f"formulário da identificação fora do site: {acao}", guardar=False)
+        url = acao
+        resposta = cliente.baixar_leitura(url, dados=dados, max_bytes=MAX_BYTES_PDF)
+    raise FalhaEdital(f"mais de {MAX_PASSOS_DOWNLOAD} passos até o arquivo", guardar=False)
 
 
 class FalhaEdital(Exception):
@@ -834,8 +949,11 @@ class FonteDaeJundiai:
         """Postback de download do PDF do edital com o estado do detalhe; a data da capa.
 
         Streaming com teto (`MAX_BYTES_PDF`) e sem seguir redirecionamento na mesma requisição:
-        um 3xx vira um GET à parte (com a pausa), e só um. `FalhaEdital` em qualquer falha
-        isolável; 403/429/bloqueio sobem como `ErroFonte`.
+        cada 3xx vira um GET à parte (com a pausa), até `MAX_PASSOS_DOWNLOAD` passos. A página
+        de identificação do requerente (`CompraNEIdentificacao.aspx`, facultativa) é passada uma
+        vez pelo postback "Fazer download sem cadastro" (aprovado em 28/11/2026), sem preencher
+        nada; de volta a ela, `IdentificacaoExigida`. `FalhaEdital` em qualquer falha isolável;
+        403/429/bloqueio sobem como `ErroFonte`.
         """
         try:
             dados = dados_postback(html, alvo, "")
@@ -844,22 +962,19 @@ class FonteDaeJundiai:
         url = f"{BASE}CompraNEWeb.aspx?cdcompra={cdcompra}"
         try:
             resposta = cliente.baixar_leitura(url, dados=dados, max_bytes=MAX_BYTES_PDF)
-            if 300 <= resposta.status_code < 400:
-                destino = resposta.headers.get("location")
-                if not destino:
-                    raise FalhaEdital(f"HTTP {resposta.status_code} sem Location", guardar=False)
-                if _IDENTIFICACAO.search(destino):
-                    # Não segue: a página pede identificação e passar dela é outro botão.
-                    raise IdentificacaoExigida(destino)
-                resposta = cliente.baixar_leitura(urljoin(url, destino), max_bytes=MAX_BYTES_PDF)
-                if 300 <= resposta.status_code < 400:
-                    raise FalhaEdital("redirecionamento depois de redirecionamento", guardar=False)
+            resposta = _seguir_ate_o_arquivo(cliente, url, resposta)
         except ArquivoGrande as erro:
             raise FalhaEdital(str(erro), guardar=True) from erro
         except ErroFonte as erro:
             if _derruba_o_retrato(erro):
                 raise
             raise FalhaEdital(str(erro), guardar=False) from erro
+        except (FalhaEdital, IdentificacaoExigida):
+            raise
+        except Exception as erro:  # URL malformada (`ValueError`, `httpx.InvalidURL`) e afins
+            raise FalhaEdital(
+                f"erro inesperado ({type(erro).__name__}: {erro})", guardar=False
+            ) from erro
         _conferir_nome(resposta, arquivo)
         texto = texto_do_pdf(resposta.content, resposta.headers.get("content-type", ""))
         data = data_sessao_no_edital(texto)

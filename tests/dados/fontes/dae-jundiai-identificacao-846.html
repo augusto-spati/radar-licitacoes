@@ -1,0 +1,265 @@
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><meta http-equiv="Expires" content="-1" /><meta http-equiv="Cache-Control" content="no-cache" /><meta http-equiv="Pragma" content="no-cache" /><meta http-equiv="X-UA-Compatible" content="IE=8" /><title>
+	Compra Aberta
+</title><link href="src/jquery-ui.min.css" rel="stylesheet" /><link href="../Estilo_Web.css?vs=1.3" rel="stylesheet" type="text/css" />
+    <script language="javascript" type="text/javascript" src="../javascript/script.js"></script>
+    <script language="javascript" type="text/javascript" src="../javascript/ControleTeclas.js"></script>
+    <script language="javascript" type="text/javascript" src="../javascript/funcoes.js"></script>
+    <script type="text/javascript" src="../src/jquery.min.js"></script>
+    <script type="text/javascript" src="../src/jquery.maskedinput.js"></script>
+    <script type="text/javascript" src="../src/jquery-ui.min.js"></script>
+    <script type="text/javascript" src="../src/jquery.ui.datepicker-pt-BR.js"></script>
+    <script type="text/javascript" src="../src/CIJUN.SIIM.Init.js"></script>
+    <script type="text/javascript" src="../src/CIJUN.SIIM.Tratamento.js"></script>
+    <script type="text/javascript" language='javascript'>
+        var _Tratamento = null;
+        function InicializarScriptsCijun() {
+            InicializarFuncoesGlobais();
+            _Tratamento = null;
+            _Tratamento = new CIJUN_SIIM_Tratamento();
+            _Tratamento.InicializarMascarasGeral();
+        }
+
+        function vopenw() {
+            tbar = 'location=no,status=yes,resizable=yes,scrollbars=yes,width=560,height=535';
+            sw = window.open('https://www.certisign.com.br/seal/splashcerti.htm', 'CRSN_Splash', tbar); sw.focus();
+        }
+
+        $(document).ready(function () {
+            InicializarScriptsCijun();
+        });
+    </script>
+    <script type="text/javascript" language="javascript">
+        //-------------------------------------------------------------------
+        function UR_Start()
+        //-------------------------------------------------------------------
+        {
+            UR_Nu = new Date;
+            UR_Indhold = showFilled(UR_Nu.getHours()) + ":" + showFilled(UR_Nu.getMinutes()) + ":" + showFilled(UR_Nu.getSeconds());
+            document.getElementById("ur").innerHTML = UR_Indhold;
+            setTimeout("UR_Start()", 1000);
+        }
+        function showFilled(Value) {
+            return (Value > 9) ? "" + Value : "0" + Value;
+        }
+    </script>
+    <style type="text/css">
+        body {
+            background: #fff !important;
+            position: absolute;
+            top: 0%;
+            left: 50%;
+            margin-right: -50%;
+            transform: translate(-50%, -0%);
+        }
+
+        table, table tr, table tr th, table tr td {
+            border: none;
+        }
+
+        table {
+            border-spacing: 2px;
+            border-collapse: separate !important;
+        }
+    </style>
+<NOSCRIPT><meta http-equiv=REFRESH content=0;URL=errojavascript.aspx></NOSCRIPT></head>
+<body id="body">
+    <form name="form2" method="post" action="./CompraNEIdentificacao.aspx?cdcompra=846&amp;sq=1" id="form2">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="j4+EOpmCc7xnmCyy5jM4VQi0/5LsBKp7tLjSya3xRLVD/QLBpBj7o64EJzn6PUKSksoMxX91ApJc4DKKVqkTP76tgqkaUsWf0kd3cnW+up8Y1aS2stIy9J8g/RCVenJNbhiF88lud8FkQn/Ei0D0q1w3OpbyYYyMbl/zatsXTNuIBu+O4s0gg8nopHRT8mI53MeFeFlMyUYy0BitnxwkQ1utNQf+q3Ei3WWYex31ZFClnip5CkWUWcx9VQcZyIov7AAuPLh33fFJfXntqdOdRKkMOhu+doSsSykaQxJOLIp0o3xZDixrT7P+7xLpHVrmZQIWiqLB9bVZLlNHPkJ5yNmml1SoYLowzqlt+7bikry2w+MoLZEJisE59TAcWDrpTLQbdwXUG6ocAIu7HMpYXWqHFbBYNEuZ2xHRau5/y8PzYH0EXupA2glyfAiKaD/Yp9JXj7/fqLeClY+fe5ALD1369CZ0v4ifjMwXURtTGNmO0F+6UZLlWWBp6sYd52UzuYofBeROLC0Q2zhhiFMZTuOrmzQ0ZBAOytDB0GK9FsZ+sKDpD7tMLPDwtX9aHaqZE4MAXGVB9aXO5kyKSzwzIT2u6vg27Kw9MPjVJSYL3GcclX+L4AXlRj3AL13plAN79etJ3voJKSQZXvnG7pQoxzjMIeaOIxHFw+sv2/KanCDDD9xn5YNyCTOEnQb/EZ9DsfqnIOTC5SXnOnnmjCa5XnT+Mfk9BIgPLf/FdqIht/8f90Z3N/kfRNFt8yiezDn3asNvvbvQSR9a2v7B9hYO0ggDEkZnU5U/SABvvUOmNfPUu2ZvzW+bhPwbdmbVtOaSeZk1jC+ZRj1gaBnMZXOUxl4wTvH1D/WXtXud5RXEdFgxRs/o8hgDNbp9hWQAl7T3Xp8tucH9c69P8V5ahp8k0v28/UgLLldb2GAepjeJN2I9ZTyFf98cDyH9DqR2XoXSRQvpZJ9X05wqyl1oFDqxsTJoG7KuKVWchp5caewqHcZ4d2h+57ZIyNtLyTR8yLvcXj1m1Zw1YOgwVaFt/FSxOr/mNqJcZ6o+hMLaIF37VtVj88D/Ie3NduWrlxI1nNOI" />
+
+
+<script src="/DAE/ScriptResource.axd?d=D9drwtSJ4hBA6O8UhT6CQlAo2lyka6ukrDntXw9GbaZBp55m_tgxDxXYqNiGhSYxKUWOcii2H6vjrRGnamwAzMqS_WrFfdJRYf_XGL8AxlQXa7SIeYpO64ljhIK3pJXOoQWl324yb6FST7c_x7QpK9xCAnAYmrjgyxZ5ui7_IQw1&amp;t=ffffffffe6d5a9ac" type="text/javascript"></script>
+<script type="text/javascript">
+//<![CDATA[
+if (typeof(Sys) === 'undefined') throw new Error('ASP.NET Ajax client-side framework failed to load.');
+//]]>
+</script>
+
+<script src="/DAE/ScriptResource.axd?d=LkSbRRtTbnpvh0g927IxkORY2MfKUJ7KoU44RzvL3Ewxod1mbdoaj2AQEMzkor3ibMVGKloGTUjeTYUe8oBpb2U4yIox5T3gj5r5Psav7UdvmmEIQ0Lw9Kdigzm0da9EJmv0-qzCrVOoh1t3Ra_aYA2&amp;t=1989440f" type="text/javascript"></script>
+<script src="/DAE/ScriptResource.axd?d=dMtrWYtYVdP90oUUR-ZVm6ZFMwUAgNPdUtKXlLNJNy8eKxNECf7K92j8vMLbeksVuKXZbEpnsQrv6i6y9ba9rLiG-_oO_Y1uqmv7QpFTvoUPdzFLoAyhgstMNqEvi5axyeh80ITx-6Nv60zPcPOlSg2&amp;t=1989440f" type="text/javascript"></script>
+<script src="/DAE/ScriptResource.axd?d=8CjII1v0OLoMNKf5zGXmeiuX1Aq77SFOjZhEvWRNTobMG3rshJRYAcoNzaF0NZJS_qHHrH10-FuPbIxLA4RvxD4m0lY_jEvoKcXYKBpCjh5LMNiaqOs1ztvE8friGb6YlSCYbMC2R7jRTLoz0mSNi8z4ws6qDTz2imZaEEHoWRA1&amp;t=1989440f" type="text/javascript"></script>
+<script src="/DAE/ScriptResource.axd?d=fTe40NvWWc2KWGiUEOAx--4NurrSCYPzXooymPpWun9Dv2SvjRnFCkKKQMV0sL_BXnS1bjaXyzpLd674yziiGWbEAf43DxuFAS_YkEo9gRwvEARfSi_Y90Zbr6EqbNQLwCyyfPjEN8IsIE0ab3YHz3nkATtXcZQa_Ag6mU7MBbc1&amp;t=1989440f" type="text/javascript"></script>
+<script src="/DAE/ScriptResource.axd?d=tQh51UhSA-UCg03HiPEXR5gCQNcmLWjfOA-UsOhk_eO1lWAHcf6iuKnRvj4FX0pmxJxvPQiQcpoIhnEF2GooxPwqEh_h8ASD-Xv6L9MKdpFhhqCMkCyff1BDlQ9bAw6p669XzGEg1n7kZRH3Q6sb4_HvecLEz_LaktJves-8HCQ1&amp;t=1989440f" type="text/javascript"></script>
+<script src="/DAE/ScriptResource.axd?d=5JV_HzXC51KbVUbSK0puXCB1F7HyikjULD0saWvDhmnUvwkUSZWvWQlnlw_znflRkgwC1EPUGz36IxLb7_UB4KvbLij9_eYFH42-OenvpIvJmGD1UCP4HDwXd8bxuxuvacEa4HhqnOeZUN3YswiYZOpZde42XzIKfEmARX2Td1A1&amp;t=1989440f" type="text/javascript"></script>
+<script src="/DAE/ScriptResource.axd?d=5FocryJ2cv5qg4FLY9c9ytKpE0M1k0R5EZtEs1NFVQWajVLLOwzu50bFu-GbHgmkYY4k9nTK5yWf3V6dLcGY-fVKKq6QmuxEkcan9a-cJG6ZSZaDE-JzFx3Gp4aSWnHjtOVj7QeNWs2FGaZCB-ZtqEY3ApFlxFCAWwPbSo8ticU1&amp;t=1989440f" type="text/javascript"></script>
+<script src="/DAE/ScriptResource.axd?d=KX4QNANnKa1x0eXaV-mU8Xc7uZlk5x3mqh8CIXYc3QisiRyFArpn2qm0N6MKhFumTeAplZ3WxBhOhv29ZgI5gtnWBG16vMAElBqjxM7JsBYCsuArBOnN3SRFtF1wLQnAqX4N_xGQkWjVmjzKsn8OSTqp9cmslltg5jw_Y0GaYGhvsBy1j9zdbg5IrJ1YAL-70&amp;t=1989440f" type="text/javascript"></script>
+<script src="/DAE/ScriptResource.axd?d=xBoAaY2gMNDIXUBp-mSd-Gv9ZrpBMjAXzLlr7zPgSPRM-r_CudUYUZpyGNegjT2883cyqLlen7FcfzuCx1ufWhOxJPwIS2q1SJSSgKqCDxKDBxwV2RzEj1EOhpGCmvUczDwAEvFrwlMi7ZhA77znAZ9smEcKzksvdO2cU4m62TY1&amp;t=1989440f" type="text/javascript"></script>
+<script src="/DAE/ScriptResource.axd?d=ARLCQT9A5Y3qvwz7XXyq1DNAG6Ae9pe1UWKwB95Pncmn_DwdHReTu7rNVS36xGhZAzr1OOyMPJCaEsuKeyYXLHBl95bVLaX9diTxvLIlh_CyUe-bzqIvSQYhJ1WHW-7i6ezQ5WpbJxa14Wwto7_EavYFD42KihLqntRlXSBH7ycuUUoFycGfVO5NECi2mgJ70&amp;t=1989440f" type="text/javascript"></script>
+<script src="/DAE/ScriptResource.axd?d=bA03AV4s9-VFMjh0KH3xxUwkwv97EfdRe_SKPXEKE33VL4FaMlaZ1P0ZPc0nHkUMmX13iCsu10mMMWnYOVQSmr8blq4cDzOnR7Be3xUxHp9fsmHUZ6wRl22AOeJMYJbAAY3N_FnsLo_IOYbTZembr6V5q14J8h3yLhoP8weh2CA1&amp;t=1989440f" type="text/javascript"></script>
+<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="F05BDC97" />
+<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="+XiFqK/waVPuH2M9ubtie+8rEq0OCebwcn0CuRaU/CQAo3VRA8YEkRtSwMtNEgd1qws1swCNGAGDwdl6QzEZ9+6VFPRIsei4UUUUKAOCdkoqbmX9GjHqLSFjVZRcsP7vD5TQ8S3u1jBbABSNIyY1M5wu3W+Yb58YG8RhbdscjQEMtINO6TZtbaKgFHGwK1Jzm/DPOHsx39bzHL31YLVRuVGclECiRrDOPSnCQjfqQvBvq+ITvQVXo/vKo+K9igX76s61lDDqDEpPPsfewN5jM8SHCMJI3fELHueJ1GxPqwPuuB2ND0RhOBAkGABjeoGudNFmE4wMJKU3NPbR3Kv3pJ7Egn4Vc/TDF6RFLLLBp6pKESIHThdoYC/lr050hs/ZhX1v99W5MB5MwQEw2Vy8kA==" />
+
+        
+        <input type="hidden" name="CheckJavaScript1$hfdVerificaJs" id="CheckJavaScript1_hfdVerificaJs" value="False" />
+
+<script type="text/javascript" language="javascript">
+
+    document.getElementById('CheckJavaScript1_hfdVerificaJs').value = "True";      
+
+    if (document.getElementById('CheckJavaScript1_hfdVerificaJs').value != 'True')
+    {
+        window.location.href= '/dae/aberto/CompraNEIdentificacao.aspx?cdcompra=846&sq=1&js=1';
+    }
+    
+</script>
+        <div id="titulo">
+            <table width="940" border="0" align="center" cellpadding="0" cellspacing="0">
+                <tr>
+                    <td align="left" class="titulo">Editais - Identificação do Requerente
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div id="acoes">
+            <table>
+                <tr>
+                    <td style="height: 21px">
+                        <input type="submit" name="btnVoltar" value="Voltar" onclick="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;btnVoltar&quot;, &quot;&quot;, true, &quot;&quot;, &quot;&quot;, false, false))" id="btnVoltar" class="botoesmanut" />
+                        <div style="display: none">
+                            <span id="lblCdcompne">Label</span>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div id="conteudo">
+            
+            <table id="Table2" cellspacing="0" cellpadding="0" width="100%" border="0">
+                <tbody>
+                    <tr>
+                        <td valign="top">
+                            <b>
+                                <span id="ErrorMessage" class="msg-erro"><b><font color="Red"></font></b></span></b>
+
+                        </td>
+                    </tr>
+                    <tr>
+                        <td valign="top" colspan="2">
+                            <table id="Table3" cellspacing="1" cellpadding="2" width="100%" border="0">
+                                <tr >
+                                    <td  colspan="2">
+                                        <span><b><font color="Red">O preenchimento deste cadastro por parte do interessado para a obtenção do edital é facultativo. No entanto, para aqueles que quiserem receber notificações de atualizações e eventos relativos ao procedimentos licitatório em tela, solicitamos o preenchimento.</font></b></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" align="center">
+                                        <br />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td align="center" colspan="2">
+                                        <table id="Table1" cellspacing="2" cellpadding="2" width="50%" border="0">
+                                            <tr>
+                                                <td colspan="2" align="center">
+                                                    <span id="rblTipo" style="display:inline-block;"><input id="rblTipo_0" type="radio" name="rblTipo" value="P" checked="checked" /><label for="rblTipo_0">Profissional</label><input id="rblTipo_1" type="radio" name="rblTipo" value="E" onclick="javascript:setTimeout(&#39;__doPostBack(\&#39;rblTipo$1\&#39;,\&#39;\&#39;)&#39;, 0)" /><label for="rblTipo_1">Empresa</label></span><br />
+                                                </td>
+                                            </tr>
+                                            <div id="PnlCpf">
+	
+                                                <tr>
+                                                    <td>CPF.:</td>
+                                                    <td>
+                                                        <input name="txtCpf" type="text" id="txtCpf" style="border-color: #adabab;border-width: thin; border-style: solid;" />&nbsp;
+														
+
+                                                    </td>
+                                                </tr>
+                                            
+</div>
+                                            
+                                        </table>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" align="center">
+                                        <br />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td align="center">
+                                        <input type="submit" name="btnPesquisar" value="Cadastrar" onclick="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;btnPesquisar&quot;, &quot;&quot;, true, &quot;&quot;, &quot;&quot;, false, false))" id="btnPesquisar" class="botoes" />
+                                        <div style="float:right; padding-right:500px">
+                                            <input type="submit" name="btnPular" value="Fazer donwload sem cadastro" onclick="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;btnPular&quot;, &quot;&quot;, true, &quot;&quot;, &quot;&quot;, false, false))" id="btnPular" class="botoes" />
+                                        </div>
+                                         
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" align="center">
+                                        <br />
+                                        <br />
+                                    </td>
+                                </tr>
+                            </table>
+                            <input type="hidden" name="hdfCdCompraNE" id="hdfCdCompraNE" value="846" />
+                            <input type="hidden" name="hdfSqAnexo" id="hdfSqAnexo" value="1" />
+                            <input type="hidden" name="meeCPF_ClientState" id="meeCPF_ClientState" />
+                            <input type="hidden" name="meeCNPJ_ClientState" id="meeCNPJ_ClientState" />
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div id="AjaxAlertMod1_pnlAjaxAlert" class="popup" style="display: none">
+	
+        <table align="center" class="poptable">
+            <tr>
+                <td style="width: 20px" align="center">
+                    <img id="AjaxAlertMod1_imgInfo" src="../imagens/information.png" border="0" /></td>
+                <td align="center" class="mensagem">
+                    <span id="AjaxAlertMod1_lblAjaxAlertMensagem"></span></td>
+            </tr>
+            <tr>
+                <td align="center" colspan="2">
+                    <input type="submit" name="AjaxAlertMod1$btnAjaxAlertOk" value="OK" onclick="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;AjaxAlertMod1$btnAjaxAlertOk&quot;, &quot;&quot;, true, &quot;&quot;, &quot;&quot;, false, false))" id="AjaxAlertMod1_btnAjaxAlertOk" class="popbotoes" /></td>
+            </tr>
+        </table>
+    
+</div>
+<input type="submit" name="AjaxAlertMod1$btnAjaxAlertTarget" value="OK" onclick="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;AjaxAlertMod1$btnAjaxAlertTarget&quot;, &quot;&quot;, true, &quot;&quot;, &quot;&quot;, false, false))" id="AjaxAlertMod1_btnAjaxAlertTarget" style="visibility: hidden;
+    display: none" />
+
+
+<script language="javascript" type="text/javascript">
+function AjaxAlert( Mensagem, Redireciona, URLRedireciona )
+{
+    var objeto = 'AjaxAlertMod1_mpeAjaxAlert';
+    var objeto2 = 'mpeAjaxAlert';
+    var texto = 'AjaxAlertMod1_lblAjaxAlertMensagem';
+    var botao = 'AjaxAlertMod1_btnAjaxAlertOk';
+    
+    if ($find(objeto2 || objeto) && document.getElementById(texto) && document.getElementById(botao))
+    {
+        document.getElementById(texto).innerHTML = Mensagem.replace(/\n/g, "<br />");
+        if (Redireciona)
+        {
+            document.getElementById(botao).onclick += function() { location = URLRedireciona; };
+        }
+        AjaxControlToolkit.ModalPopupBehavior.invokeViaServer(objeto2 || objeto, true);
+    }
+}
+
+function alert( mensagem )
+{
+    AjaxAlert( mensagem, false, "");
+}
+</script>
+
+
+    
+
+<script type="text/javascript">
+//<![CDATA[
+;Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.MaskedEditBehavior, {"ClientStateFieldID":"meeCPF_ClientState","CultureAMPMPlaceholder":"","CultureCurrencySymbolPlaceholder":"R$","CultureDateFormat":"DMY","CultureDatePlaceholder":"/","CultureDecimalPlaceholder":",","CultureName":"pt-BR","CultureThousandsPlaceholder":".","CultureTimePlaceholder":":","Mask":"999\\.999\\.999\\-99","id":"meeCPF"}, null, null, $get("txtCpf"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.ModalPopupBehavior, {"BackgroundCssClass":"ModalPopupBackground","CancelControlID":"AjaxAlertMod1_btnAjaxAlertOk","DropShadow":true,"PopupControlID":"AjaxAlertMod1_pnlAjaxAlert","dynamicServicePath":"/dae/aberto/CompraNEIdentificacao.aspx","id":"mpeAjaxAlert"}, null, null, $get("AjaxAlertMod1_btnAjaxAlertTarget"));
+});
+//]]>
+</script>
+</form>
+</body>
+</html>
