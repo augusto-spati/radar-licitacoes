@@ -146,13 +146,13 @@ export const PERFIL_EXEMPLO: PerfilOrdenacao = {
   valorMaximoObra: 5_000_000,
 };
 
-/** Mesmas regras de radar.editais.prioridade.criterios_disponiveis (Prazo vale sempre). */
+/** Mesmas regras de radar.editais.prioridade.criterios_disponiveis (Prazo e Valor valem sempre). */
 export const disponiveisDe = (p: PerfilOrdenacao): Criterio[] =>
   ORDEM_PADRAO.filter(
     c =>
       c === 'prazo' ||
       (c === 'aderencia' && p.considerarVeredito) ||
-      (c === 'valor' && p.valorMaximoObra !== null) ||
+      c === 'valor' ||
       (c === 'local' && p.ufSede !== null),
   );
 
@@ -187,10 +187,12 @@ function faixa(c: Criterio, e: EditalResumo, p: PerfilOrdenacao, agora: Date): n
     return [VEREDITO_FAIXA[e.veredito] ?? INAPTO];
   }
   if (c === 'valor') {
-    // Faixa, depois o maior valor primeiro só dentro de "cabe"; fora dela a chave empata.
-    if (e.valor_estimado === null) return [2, 0];
+    // Com teto: faixa, depois o maior valor primeiro só dentro de "cabe"; fora dela a chave
+    // empata. Sem teto: com valor, do maior para o menor; sem valor por último.
+    if (e.valor_estimado === null) return p.valorMaximoObra === null ? [1, 0] : [2, 0];
     const valor = Number(e.valor_estimado);
-    return valor <= (p.valorMaximoObra ?? 0) ? [0, -valor] : [1, 0];
+    if (p.valorMaximoObra === null) return [0, -valor];
+    return valor <= p.valorMaximoObra ? [0, -valor] : [1, 0];
   }
   return [e.uf !== null && e.uf === p.ufSede ? 0 : 1];
 }

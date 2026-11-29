@@ -315,13 +315,16 @@ def _faixa_aderencia(
 def _faixa_valor(
     prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any]
 ) -> list[ColumnElement[Any]]:
-    """Cabe em `valor_maximo_obra` (igual cabe), do maior valor para o menor; acima; sem valor.
+    """Com `valor_maximo_obra`: cabe (igual cabe), do maior valor para o menor; acima; sem valor.
 
     A faixa vem primeiro e o valor só ordena dentro de "cabe": fora dela a chave é nula,
-    o que empata e deixa o desempate para os próximos critérios.
+    o que empata e deixa o desempate para os próximos critérios. Sem `valor_maximo_obra`:
+    com valor, do maior para o menor; sem valor por último.
     """
-    maximo: ColumnElement[Any] = literal(prioridade.valor_maximo_obra, NUMERIC())
     valor = Edital.valor_estimado
+    if prioridade.valor_maximo_obra is None:
+        return [case((valor.is_not(None), 0), else_=1), valor.desc().nulls_last()]
+    maximo: ColumnElement[Any] = literal(prioridade.valor_maximo_obra, NUMERIC())
     faixa = case((valor <= maximo, 0), (valor > maximo, 1), else_=2)
     maior_primeiro = case((valor <= maximo, valor), else_=None).desc().nulls_last()
     return [faixa, maior_primeiro]

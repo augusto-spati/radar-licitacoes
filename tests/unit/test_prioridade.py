@@ -22,9 +22,9 @@ def test_ordem_padrao_e_a_dos_criterios():
 
 
 def test_disponiveis_dependem_do_perfil():
-    assert criterios_disponiveis(False, None, None) == ("prazo",)
+    assert criterios_disponiveis(False, None, None) == ("prazo", "valor")
     assert criterios_disponiveis(True, "SP", Decimal("5000000")) == CRITERIOS
-    assert criterios_disponiveis(False, "SP", None) == ("prazo", "local")
+    assert criterios_disponiveis(False, "SP", None) == ("prazo", "valor", "local")
 
 
 def test_sem_ordem_usa_os_disponiveis_na_ordem_padrao():
@@ -45,7 +45,6 @@ def test_ordem_parcial_e_completada():
     [
         (["prazo", "prazo"], "critério repetido: prazo"),
         (["aderencia"], "critério indisponível: aderencia"),  # perfil de exemplo
-        (["valor"], "critério indisponível: valor"),  # sem valor_maximo_obra
         (["peso"], "critério indisponível: peso"),
     ],
 )
@@ -63,9 +62,8 @@ def test_prioridade_recusa_local_sem_uf_sede():
         Prioridade(ordem=("local",))
 
 
-def test_prioridade_recusa_valor_sem_maximo():
-    with pytest.raises(ValueError):
-        Prioridade(ordem=("valor",))
+def test_prioridade_aceita_valor_sem_maximo():
+    assert Prioridade(ordem=("valor",)).ordem == ("valor",)
 
 
 @pytest.mark.parametrize("ordem", [("peso",), ("prazo", "prazo")])

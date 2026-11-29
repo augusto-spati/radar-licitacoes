@@ -76,6 +76,20 @@
       "ordem": ["local", "valor"],
       "considerar_veredito": true,
       "esperado": ["d", "f", "e", "b", "c", "a", "g"]
+    },
+    {
+      "nome": "valor sem teto: com valor do maior para o menor, depois sem valor",
+      "sem_teto": true,
+      "ordem": ["valor", "prazo", "local"],
+      "considerar_veredito": false,
+      "esperado": ["a", "c", "d", "f", "e", "b", "g"]
+    },
+    {
+      "nome": "valor sem teto como segundo critério ordena pelo valor dentro do primeiro",
+      "sem_teto": true,
+      "ordem": ["local", "valor"],
+      "considerar_veredito": true,
+      "esperado": ["d", "f", "e", "b", "a", "c", "g"]
     }
   ],
   "validacao": [
@@ -101,6 +115,14 @@
       "resolvida": ["local", "valor", "prazo", "aderencia"]
     },
     {
+      "nome": "valor sem teto continua disponível",
+      "sem_teto": true,
+      "ordem": ["valor"],
+      "disponiveis": ["prazo", "valor"],
+      "erro": null,
+      "resolvida": ["valor", "prazo"]
+    },
+    {
       "nome": "critério repetido",
       "ordem": ["valor", "valor"],
       "disponiveis": ["prazo", "aderencia", "valor", "local"],
@@ -110,7 +132,7 @@
     {
       "nome": "aderência indisponível com perfil de exemplo",
       "ordem": ["aderencia"],
-      "disponiveis": ["prazo", "local"],
+      "disponiveis": ["prazo", "valor", "local"],
       "erro": "indisponivel",
       "resolvida": null
     },
@@ -124,7 +146,7 @@
     {
       "nome": "critério desconhecido",
       "ordem": ["peso"],
-      "disponiveis": ["prazo"],
+      "disponiveis": ["prazo", "valor"],
       "erro": "indisponivel",
       "resolvida": null
     }

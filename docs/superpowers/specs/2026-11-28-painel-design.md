@@ -86,7 +86,7 @@ O front tem a Lista de editais abertos, o Detalhe e o login. A Lista é exaustiv
 - Faixas, para que cada critério tenha efeito:
   - Prazo: encerra em até 7 dias; até 20 dias; depois.
   - Aderência: apto; verificar; sem análise; inapto. Some com perfil de exemplo.
-  - Valor: cabe na capacidade da empresa, do maior valor para o menor; acima; sem valor. Capacidade = `valor_maximo_obra` do perfil (campo novo opcional). Sem o campo, o botão Valor some.
+  - Valor: cabe na capacidade da empresa, do maior valor para o menor; acima; sem valor. Capacidade = `valor_maximo_obra` do perfil (campo novo opcional). Sem o campo, o Valor continua disponível e ordena só do maior valor para o menor (sem valor por último).
   - Local: na UF da sede; outras. UF da sede = `uf_sede` do perfil (campo novo opcional). Sem o campo, o botão Local some.
 - Ordenação: pelas faixas na ordem escolhida e, no fim, pelo prazo exato. Vale dentro de cada seção do painel e na Lista. A ordem padrão é Prazo, Aderência, Valor, Local.
 - Guardada por usuário no servidor (`preferencia_usuario`: sub, prioridade), vale em qualquer aparelho.
