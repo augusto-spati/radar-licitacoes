@@ -605,15 +605,19 @@ def _prazo_em_dias(numero: Decimal, unidade: str) -> Decimal | None:
 
 
 def _juntar_valores(candidatos: list[ValorEvidencia]) -> ValorEvidencia | None:
-    """Fica com o maior número (o mais restritivo); números diferentes marcam conflito."""
+    """Fica com o maior número (o mais restritivo); números diferentes marcam conflito. Um
+    candidato cujo número não conferiu com o edital (`numero_sem_lastro`) também marca
+    conflito: o valor dele é desconhecido e pode ser o maior (a comparação dá `verificar`)."""
     if not candidatos:
         return None
     com_numero = [c for c in candidatos if c.numero is not None]
     if not com_numero:
-        return candidatos[0]
+        sem_lastro = [c for c in candidatos if c.numero_sem_lastro]
+        return (sem_lastro or candidatos)[0]
     distintos = {c.numero for c in com_numero}
     maior = max(com_numero, key=lambda c: c.numero or Decimal(0))
-    return maior.model_copy(update={"conflito": len(distintos) > 1})
+    duvida = any(c.numero_sem_lastro for c in candidatos)
+    return maior.model_copy(update={"conflito": len(distintos) > 1 or duvida})
 
 
 def _juntar_categorias(
@@ -782,13 +786,21 @@ def juntar(achados: list[AchadoAncorado], valor_estimado: Decimal | None) -> tup
         descartados += 1
         logger.info("achado_descartado", extra={"motivo": motivo, "campo": item.achado.campo})
 
+    def com_flag(item: AchadoAncorado, evidencia: ValorEvidencia) -> ValorEvidencia:
+        return evidencia.model_copy(update={"numero_sem_lastro": item.numero_sem_lastro})
+
     def monetario(item: AchadoAncorado) -> None:
-        monetarios[item.achado.campo].append(_evidencia_monetaria(item, base))
+        monetarios[item.achado.campo].append(com_flag(item, _evidencia_monetaria(item, base)))
 
     def percentual(item: AchadoAncorado) -> None:
         a = item.achado
         monetarios[a.campo].append(
-            ValorEvidencia(numero=_decimal(a.numero), trecho=a.trecho, pagina=item.pagina)
+            ValorEvidencia(
+                numero=_decimal(a.numero),
+                trecho=a.trecho,
+                pagina=item.pagina,
+                numero_sem_lastro=item.numero_sem_lastro,
+            )
         )
 
     def prazo(item: AchadoAncorado) -> None:
@@ -799,7 +811,12 @@ def juntar(achados: list[AchadoAncorado], valor_estimado: Decimal | None) -> tup
             descartar(item, "unidade_desconhecida")
             return
         monetarios["prazo_execucao"].append(
-            ValorEvidencia(numero=dias, trecho=a.trecho, pagina=item.pagina)
+            ValorEvidencia(
+                numero=dias,
+                trecho=a.trecho,
+                pagina=item.pagina,
+                numero_sem_lastro=item.numero_sem_lastro,
+            )
         )
 
     def categoria(item: AchadoAncorado) -> None:
@@ -830,17 +847,19 @@ def juntar(achados: list[AchadoAncorado], valor_estimado: Decimal | None) -> tup
             unidade, fator = normalizar_unidade(a.unidade)
             numero = None if numero is None else numero * fator
         chave = (sem_acento(a.valor), numero, unidade)
-        atestados.setdefault(
-            chave,
-            Atestado(
-                descricao=a.valor,
-                quantidade=numero,
-                unidade=unidade,
-                trecho=a.trecho,
-                pagina=item.pagina,
-                quantidade_sem_lastro=item.numero_sem_lastro,
-            ),
+        novo = Atestado(
+            descricao=a.valor,
+            quantidade=numero,
+            unidade=unidade,
+            trecho=a.trecho,
+            pagina=item.pagina,
+            quantidade_sem_lastro=item.numero_sem_lastro,
         )
+        anterior = atestados.get(chave)
+        # O de quantidade que não conferiu vence o igual sem quantidade: a junção nunca troca
+        # um `verificar` por um `atende` (re-revisão 2 do PR #65).
+        if anterior is None or (novo.quantidade_sem_lastro and not anterior.quantidade_sem_lastro):
+            atestados[chave] = novo
 
     tratadores: dict[str, Callable[[AchadoAncorado], None]] = dict(
         capital_social_minimo=monetario,
