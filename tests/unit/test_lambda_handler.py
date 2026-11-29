@@ -256,7 +256,7 @@ def test_handler_get_preferencias_le_o_sub_das_claims(
 
     assert resposta["statusCode"] == 200
     assert registro == ["s"]
-    assert json.loads(resposta["body"])["disponiveis"] == ["prazo"]
+    assert json.loads(resposta["body"])["disponiveis"] == ["prazo", "valor"]
 
 
 def test_handler_preferencias_sem_claims_401(

@@ -34,9 +34,6 @@ class Prioridade:
             if criterio in vistos:
                 raise ValueError(f"critério repetido: {criterio}")
             vistos.add(criterio)
-        # Defesa: o CASE das faixas nunca recebe parâmetro nulo.
-        if "valor" in vistos and self.valor_maximo_obra is None:
-            raise ValueError("critério valor sem valor_maximo_obra")
         if "local" in vistos and self.uf_sede is None:
             raise ValueError("critério local sem uf_sede")
 
@@ -44,11 +41,14 @@ class Prioridade:
 def criterios_disponiveis(
     considerar_veredito: bool, uf_sede: str | None, valor_maximo_obra: Decimal | None
 ) -> tuple[str, ...]:
-    """Os critérios que valem para o perfil, na ordem padrão (Prazo vale sempre)."""
+    """Os critérios que valem para o perfil, na ordem padrão (Prazo e Valor valem sempre).
+
+    `valor_maximo_obra` é opcional: sem ele, o Valor ordena só do maior para o menor.
+    """
     vale = {
         "prazo": True,
         "aderencia": considerar_veredito,
-        "valor": valor_maximo_obra is not None,
+        "valor": True,
         "local": uf_sede is not None,
     }
     return tuple(c for c in ORDEM_PADRAO if vale[c])

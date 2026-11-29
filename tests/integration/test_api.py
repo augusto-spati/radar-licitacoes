@@ -1044,7 +1044,7 @@ TODOS_CRITERIOS = ["prazo", "aderencia", "valor", "local"]
 def test_preferencias_padrao_e_disponiveis(cliente_escrita: TestClient, sessao: Session) -> None:
     assert cliente_escrita.get("/api/preferencias").json() == {
         "prioridade": TODOS_CRITERIOS,
-        "disponiveis": ["prazo"],
+        "disponiveis": ["prazo", "valor"],
     }
     _perfil_real(sessao)
     assert cliente_escrita.get("/api/preferencias").json()["disponiveis"] == TODOS_CRITERIOS
@@ -1058,7 +1058,7 @@ def test_put_preferencias_grava_por_usuario(
     )
 
     assert r.status_code == 200 and r.json()["prioridade"][0] == "local"
-    assert r.json()["disponiveis"] == ["prazo"]
+    assert r.json()["disponiveis"] == ["prazo", "valor"]
     assert cliente_escrita.get("/api/preferencias").json()["prioridade"][0] == "local"
     assert outro_cliente.get("/api/preferencias").json()["prioridade"][0] == "prazo"
 

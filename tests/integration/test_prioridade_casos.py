@@ -82,7 +82,8 @@ def _gravar_editais(sessao: Session) -> None:
 def test_ordenacao_dos_casos_compartilhados(sessao: Session, caso: dict[str, Any]) -> None:
     _gravar_editais(sessao)
     considerar = caso["considerar_veredito"]
-    prioridade = resolver_prioridade(caso["ordem"], considerar, UF_SEDE, VALOR_MAXIMO)
+    teto = None if caso.get("sem_teto") else VALOR_MAXIMO
+    prioridade = resolver_prioridade(caso["ordem"], considerar, UF_SEDE, teto)
     modelo = MODELO if considerar else None
 
     # A ordem inteira, direto sobre a tabela: `filtrar` corta UF nula pelo filtro de UF.
@@ -116,7 +117,7 @@ def test_validacao_dos_casos_compartilhados(caso: dict[str, Any]) -> None:
         caso["ordem"],
         "aderencia" in disponiveis,
         UF_SEDE if "local" in disponiveis else None,
-        VALOR_MAXIMO if "valor" in disponiveis else None,
+        None if caso.get("sem_teto") else VALOR_MAXIMO,
     )
     assert list(criterios_disponiveis(*argumentos[1:])) == disponiveis
     if caso["erro"] is None:

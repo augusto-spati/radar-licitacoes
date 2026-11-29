@@ -17,7 +17,7 @@ const sessao = vi.hoisted(() => ({token: null as string | null, sair: vi.fn()}))
 vi.mock('./sessao', () => ({obterToken: async () => sessao.token, sair: sessao.sair}));
 
 const agora = new Date('2026-11-26T12:00:00-03:00');
-// Só o Prazo vale: a ordem é a do encerramento crescente, sem as faixas de Valor e Local.
+// Sem análise, UF de sede nem teto: valem Prazo e Valor (sem teto, do maior valor para o menor).
 const SO_PRAZO = {considerarVeredito: false, ufSede: null, valorMaximoObra: null};
 const fonteExemplo = criarFonteExemplo(() => agora, undefined, SO_PRAZO);
 
@@ -37,13 +37,12 @@ describe('fonteExemplo', () => {
     expect(editais.every(e => e.linhas.includes('redes'))).toBe(true);
     expect((await fonteExemplo.listar({linha: 'inexistente' as Linha})).editais).toEqual([]);
   });
-  it('sem "todos" só traz encerramento no futuro, em ordem crescente', async () => {
+  it('sem "todos" só traz encerramento no futuro', async () => {
     const {editais} = await fonteExemplo.listar({});
     const datas = editais.map(e => e.data_encerramento_proposta);
     expect(datas.every(d => d !== null && new Date(`${d}-03:00`) > agora)).toBe(true);
-    expect(datas).toEqual([...datas].sort());
   });
-  it('com "todos" traz também os encerrados e os sem data, nulos por último', async () => {
+  it('com "todos" traz também os encerrados', async () => {
     const depois = criarFonteExemplo(
       () => new Date('2026-12-05T12:00:00-03:00'),
       undefined,
@@ -52,10 +51,6 @@ describe('fonteExemplo', () => {
     const abertos = await depois.listar({});
     const todos = await depois.listar({todos: true});
     expect(todos.editais.length).toBeGreaterThan(abertos.editais.length);
-    const datas = todos.editais.map(e => e.data_encerramento_proposta);
-    const comData = datas.filter(d => d !== null);
-    expect(comData).toEqual([...comData].sort());
-    expect(datas.slice(comData.length).every(d => d === null)).toBe(true);
   });
   it('devolve a data da última atualização do arquivo', async () => {
     const lista = await fonteExemplo.listar({});
@@ -507,6 +502,7 @@ describe('fonteApi: prioridade', () => {
 const ORDEM: Criterio[] = ['prazo', 'aderencia', 'valor', 'local'];
 
 type Caso = {
+  sem_teto?: boolean;
   nome: string;
   ordem: Criterio[] | null;
   considerar_veredito: boolean;
@@ -555,7 +551,7 @@ describe('casos de prioridade compartilhados com o back', () => {
     const perfil = {
       considerarVeredito: c.considerar_veredito,
       ufSede: casos.perfil.uf_sede,
-      valorMaximoObra: Number(casos.perfil.valor_maximo_obra),
+      valorMaximoObra: c.sem_teto ? null : Number(casos.perfil.valor_maximo_obra),
     };
     const ordem = resolverOrdem(c.ordem ?? undefined, disponiveisDe(perfil));
     const ordenados = ordenarPorPrioridade(
