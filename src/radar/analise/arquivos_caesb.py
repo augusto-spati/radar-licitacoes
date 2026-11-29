@@ -17,14 +17,18 @@ Anexo") não entram: não são o edital.
 (`arquivos.portaldecompraspublicas.com.br`) é `Disallow: /`. O Augusto autorizou o download em
 29/11/2026 pelo volume baixo (uns 15 a 25 editais relevantes por ano), com a mesma forma da
 exceção da DAE: User-Agent do projeto, 3 s entre downloads, no máximo `MAX_ZIPS_POR_RODADA` (5)
-por rodada (tentativa que falha também conta) e nunca de novo o que já foi baixado. A análise só
-pega editais abertos que passam no filtro. O id do arquivo na URL é o sha256 dele: um edital
-trocado tem URL nova. O pipeline passa os documentos já gravados do edital (`anteriores`); os
-que vieram de um ZIP desta lista voltam sem download, e o texto sai do armazém.
+requisições por rodada, **uma** tentativa por arquivo (sem retentativa, sem seguir redirect), e
+nenhum download mais na rodada depois de um 403 ou 429. A análise só pega editais abertos que
+passam no filtro. Nunca de novo: o pipeline passa os documentos já gravados do edital
+(`anteriores`); uma URL com qualquer linha (documento tirado do ZIP ou a tentativa que não deu
+documento, com data e motivo em `documento_edital`) não é baixada outra vez. Os extraídos voltam
+sem download e o texto sai do armazém. O id do arquivo na URL é o sha256 dele: um edital
+trocado tem URL nova e é baixado.
 """
 
 import logging
 import zipfile
+from dataclasses import dataclass
 from typing import Any
 
 import httpx
@@ -59,6 +63,28 @@ MAX_ZIPS_POR_RODADA = 5  # downloads por rodada de `radar analisar`, como na DAE
 LIMITE_PACOTE_CAESB = LIMITE_ZIP_SANEPAR  # 60 MB; o da LC 187/2026 tem 11,5 MB
 # 11,5 MB a uns 100 KB/s ainda cabem; o padrão de 180 s é para PDF do PNCP.
 PRAZO_DOWNLOAD_CAESB_S = 300.0
+_PARA_A_RODADA = (403, 429)  # o portal recusou: nenhum download mais nesta rodada
+# Sequencial das linhas de tentativa sem documento: longe dos documentos (1, 2, 3...).
+SEQUENCIAL_TENTATIVA = 901
+ZIP_SEM_DOCUMENTO = "ZIP sem edital, termo de referência ou habilitação em PDF ou Word"
+
+
+@dataclass(frozen=True)
+class Anterior:
+    """Um documento já gravado do edital, com o status que a análise deu a ele."""
+
+    arquivo: ArquivoPNCP
+    status: str
+
+
+@dataclass(frozen=True)
+class Tentativa:
+    """Um download que não deu documento: o pipeline grava para nunca tentar de novo."""
+
+    sequencial: int
+    url: str
+    status: str  # falha | grande_demais | nao_pdf
+    erro: str
 
 
 def editais_caesb(bruto: dict[str, Any] | None) -> list[str]:
@@ -92,7 +118,9 @@ class DocumentosCaesb:
     def __init__(self, cliente: ClienteArquivosPNCP) -> None:
         self._cliente = cliente
         self._baixados: dict[str, bytes] = {}
-        self._downloads = 0  # na rodada inteira (uma instância por `radar analisar`)
+        self._downloads = 0  # requisições na rodada inteira (uma instância por `radar analisar`)
+        self.parado = False  # 403/429: nenhum download mais nesta rodada
+        self.tentativas: list[Tentativa] = []  # do edital atual, sem documento
 
     def fechar(self) -> None:
         self._cliente.fechar()
@@ -104,31 +132,49 @@ class DocumentosCaesb:
             raise ErroArquivos(f"documento da Caesb não listado: {url}") from None
 
     def listar(
-        self, bruto: dict[str, Any] | None, anteriores: list[ArquivoPNCP] | None = None
+        self, bruto: dict[str, Any] | None, anteriores: list[Anterior] | None = None
     ) -> list[ArquivoPNCP]:
-        """Os documentos do edital. `anteriores` são os já gravados dele: os que vieram de um
-        dos ZIPs desta lista voltam sem baixar nada (o pipeline lê o texto do armazém)."""
+        """Os documentos do edital, baixando só as URLs que nunca foram tentadas.
+
+        `anteriores` são as linhas já gravadas do edital. Uma URL com alguma linha (documento
+        tirado dela ou tentativa sem documento) não é baixada de novo; dos documentos dela só os
+        extraídos voltam (o pipeline lê o texto do armazém). As tentativas desta chamada que não
+        deram documento ficam em `tentativas`, para o pipeline gravar.
+        """
         self._baixados.clear()  # só os documentos do edital atual ficam na memória
-        urls = editais_caesb(bruto)
-        ja_baixados = [
-            a
-            for a in anteriores or []
-            if any(a.url == url or a.url.startswith(f"{url}#") for url in urls)
-        ]
-        if ja_baixados:
-            return sorted(ja_baixados, key=lambda a: a.sequencial)[:MAX_DOCUMENTOS]
+        self.tentativas = []
+        anteriores = anteriores or []
         arquivos: list[ArquivoPNCP] = []
-        for url in urls:
-            if self._downloads >= MAX_ZIPS_POR_RODADA:
-                # Sem documento o pipeline não grava nada: o edital volta na próxima rodada.
-                logger.info("caesb_teto_de_zips", extra={"teto": MAX_ZIPS_POR_RODADA})
+        a_baixar: list[tuple[int, str]] = []
+        for indice, url in enumerate(editais_caesb(bruto)):
+            da_url = [
+                a for a in anteriores if a.arquivo.url == url or a.arquivo.url.startswith(f"{url}#")
+            ]
+            if da_url:
+                arquivos += [a.arquivo for a in da_url if a.status == "extraido"]
+            else:
+                a_baixar.append((indice, url))
+        arquivos.sort(key=lambda a: a.sequencial)
+        for indice, url in a_baixar:
+            if self.parado or self._downloads >= MAX_ZIPS_POR_RODADA:
+                # Não tentado: nada é gravado e o edital volta na próxima rodada.
+                logger.info(
+                    "caesb_teto_de_zips", extra={"teto": MAX_ZIPS_POR_RODADA, "parado": self.parado}
+                )
                 break
             self._downloads += 1
+            sequencial = SEQUENCIAL_TENTATIVA + indice
             try:
                 dados = self._cliente.baixar(url, LIMITE_PACOTE_CAESB)
                 pacote = None if eh_docx(dados) else ler_pacote(dados)
-            except (ErroArquivos, GrandeDemais) as erro:
-                logger.warning("caesb_edital_falhou", extra={"url": url, "erro": str(erro)})
+            except GrandeDemais as erro:
+                self._tentou(sequencial, url, "grande_demais", str(erro))
+                continue
+            except ErroArquivos as erro:
+                if erro.status in _PARA_A_RODADA:
+                    self.parado = True
+                    logger.warning("caesb_downloads_parados", extra={"status": erro.status})
+                self._tentou(sequencial, url, "falha", str(erro))
                 continue
             if pacote is None:
                 # PDF ou Word direto: é o próprio documento (o pipeline decide se tem texto).
@@ -139,10 +185,17 @@ class DocumentosCaesb:
                     )
                 )
                 continue
-            arquivos.extend(
-                self._guardar(url, pacote, escolher_no_pacote(pacote.namelist()), len(arquivos))
+            guardados = self._guardar(
+                url, pacote, escolher_no_pacote(pacote.namelist()), len(arquivos)
             )
+            if not guardados:
+                self._tentou(sequencial, url, "nao_pdf", ZIP_SEM_DOCUMENTO)
+            arquivos.extend(guardados)
         return arquivos[:MAX_DOCUMENTOS]
+
+    def _tentou(self, sequencial: int, url: str, status: str, erro: str) -> None:
+        logger.warning("caesb_edital_falhou", extra={"url": url, "status": status, "erro": erro})
+        self.tentativas.append(Tentativa(sequencial, url, status, erro[:500]))
 
     def _guardar(
         self, origem: str, pacote: zipfile.ZipFile, escolhidos: list[Escolhido], antes: int
@@ -165,15 +218,21 @@ class DocumentosCaesb:
         return arquivos
 
 
+def cliente_caesb(http: httpx.Client, pausa_s: float = PAUSA_CAESB_S) -> ClienteArquivosPNCP:
+    """Uma requisição por arquivo: sem retentativa e sem seguir redirect (o teto conta GETs)."""
+    return ClienteArquivosPNCP(
+        http,
+        pausa_s=pausa_s,
+        tentativas=1,
+        espera_base=0,
+        origem=ORIGEM_ARQUIVOS,
+        prazo_download_s=PRAZO_DOWNLOAD_CAESB_S,
+        max_redirects=0,
+    )
+
+
 def criar_documentos_caesb() -> DocumentosCaesb:
     http = httpx.Client(
         timeout=TIMEOUT_SEGUNDOS, follow_redirects=False, headers={"User-Agent": USER_AGENT}
     )
-    return DocumentosCaesb(
-        ClienteArquivosPNCP(
-            http,
-            pausa_s=PAUSA_CAESB_S,
-            origem=ORIGEM_ARQUIVOS,
-            prazo_download_s=PRAZO_DOWNLOAD_CAESB_S,
-        )
-    )
+    return DocumentosCaesb(cliente_caesb(http))

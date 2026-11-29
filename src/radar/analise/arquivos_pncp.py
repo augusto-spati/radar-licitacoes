@@ -55,7 +55,11 @@ class ArquivoPNCP:
 
 
 class ErroArquivos(Exception):
-    pass
+    """`status`: o código HTTP, se a falha foi uma resposta de erro (a Caesb para em 403/429)."""
+
+    def __init__(self, mensagem: str = "", status: int | None = None) -> None:
+        super().__init__(mensagem)
+        self.status = status
 
 
 class GrandeDemais(Exception):
@@ -63,7 +67,9 @@ class GrandeDemais(Exception):
 
 
 class _FalhaTransitoria(Exception):
-    pass
+    def __init__(self, mensagem: str = "", status: int | None = None) -> None:
+        super().__init__(mensagem)
+        self.status = status
 
 
 def _exigir_origem(url: httpx.URL, origem: tuple[str, str]) -> None:
@@ -106,8 +112,10 @@ class ClienteArquivosPNCP:
         prazo_download_s: float = PRAZO_DOWNLOAD_S,
         relogio: Callable[[], float] = time.monotonic,
         origem: tuple[str, str] = ORIGEM_PERMITIDA,
+        max_redirects: int = MAX_REDIRECTS,
     ) -> None:
         self._http = http
+        self._max_redirects = max_redirects
         self._origem = origem
         self._pausa = pausa_s
         self._tentativas = tentativas
@@ -157,7 +165,8 @@ class ClienteArquivosPNCP:
             return tentativas(funcao, *args)
         except _FalhaTransitoria as falha:
             raise ErroArquivos(
-                f"PNCP (arquivos) falhou após {self._tentativas} tentativas: {falha}"
+                f"PNCP (arquivos) falhou após {self._tentativas} tentativas: {falha}",
+                status=falha.status,
             ) from falha
 
     def _pausar(self) -> None:
@@ -169,9 +178,9 @@ class ClienteArquivosPNCP:
 
     def _verificar(self, resposta: httpx.Response) -> None:
         if resposta.status_code in STATUS_RETENTAVEIS:
-            raise _FalhaTransitoria(f"HTTP {resposta.status_code}")
+            raise _FalhaTransitoria(f"HTTP {resposta.status_code}", resposta.status_code)
         if not 200 <= resposta.status_code < 300:
-            raise ErroArquivos(f"HTTP {resposta.status_code}")
+            raise ErroArquivos(f"HTTP {resposta.status_code}", resposta.status_code)
 
     def _listar(self, caminho: str) -> list[dict[str, Any]]:
         corpo = self._obter_json(caminho)
@@ -201,7 +210,7 @@ class ClienteArquivosPNCP:
         inicio = self._relogio()
         atual = httpx.URL(url)
         try:
-            for _ in range(MAX_REDIRECTS + 1):
+            for _ in range(self._max_redirects + 1):
                 _exigir_origem(atual, self._origem)
                 with self._http.stream("GET", atual, follow_redirects=False) as resposta:
                     if resposta.is_redirect:
@@ -212,7 +221,7 @@ class ClienteArquivosPNCP:
                     return self._ler_corpo(resposta, limite_bytes, inicio)
         except httpx.TransportError as erro:
             raise _FalhaTransitoria(f"{type(erro).__name__}: {erro}") from erro
-        raise ErroArquivos(f"mais de {MAX_REDIRECTS} redirects: {url}")
+        raise ErroArquivos(f"mais de {self._max_redirects} redirects: {url}")
 
     def _ler_corpo(self, resposta: httpx.Response, limite_bytes: int, inicio: float) -> bytes:
         declarado = resposta.headers.get("Content-Length")

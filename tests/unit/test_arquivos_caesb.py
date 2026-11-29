@@ -9,17 +9,19 @@ from pdf_minimo import pdf_com_texto
 from radar.analise.arquivos_caesb import (
     LIMITE_PACOTE_CAESB,
     MAX_ZIPS_POR_RODADA,
-    ORIGEM_ARQUIVOS,
     PAUSA_CAESB_S,
+    Anterior,
     DocumentosCaesb,
+    cliente_caesb,
     editais_caesb,
 )
-from radar.analise.arquivos_pncp import ArquivoPNCP, ClienteArquivosPNCP
+from radar.analise.arquivos_pncp import ArquivoPNCP
 from radar.coleta.caesb import ler_detalhe
 
 DADOS = Path(__file__).resolve().parent.parent / "dados" / "fontes"
 DETALHE = ler_detalhe((DADOS / "caesb-detalhe-524461.html").read_text(encoding="utf-8"), 524461)
 URL_ZIP = DETALHE["documentos"][0]["url"]
+ORIGEM = "https://arquivos.portaldecompraspublicas.com.br"
 
 
 def _zip(arquivos: dict[str, bytes]) -> bytes:
@@ -30,16 +32,18 @@ def _zip(arquivos: dict[str, bytes]) -> bytes:
     return buffer.getvalue()
 
 
-def _documentos(respostas: dict[str, bytes], pedidos: list[str]) -> DocumentosCaesb:
+def _documentos(respostas: dict[str, bytes | int], pedidos: list[str]) -> DocumentosCaesb:
+    """Portal falso: bytes viram 200, um int vira esse status; URL sem resposta, 404."""
+
     def tratar(requisicao: httpx.Request) -> httpx.Response:
         pedidos.append(str(requisicao.url))
-        corpo = respostas.get(str(requisicao.url))
-        return httpx.Response(404) if corpo is None else httpx.Response(200, content=corpo)
+        corpo = respostas.get(str(requisicao.url), 404)
+        if isinstance(corpo, int):
+            return httpx.Response(corpo)
+        return httpx.Response(200, content=corpo)
 
     http = httpx.Client(transport=httpx.MockTransport(tratar))
-    return DocumentosCaesb(
-        ClienteArquivosPNCP(http, pausa_s=0, espera_base=0, origem=ORIGEM_ARQUIVOS)
-    )
+    return DocumentosCaesb(cliente_caesb(http, pausa_s=0))
 
 
 def _bruto(documentos: list[dict[str, Any]]) -> dict[str, Any]:
@@ -144,11 +148,72 @@ def test_falha_de_download_conta_no_teto() -> None:
     assert len(pedidos) == 5
 
 
+def test_o_teto_conta_requisicoes_sem_retentativa() -> None:
+    brutos = [_bruto_com_zip(n) for n in range(1, 8)]
+    respostas: dict[str, bytes | int] = {b["detalhe"]["documentos"][0]["url"]: 503 for b in brutos}
+    pedidos: list[str] = []
+    documentos = _documentos(respostas, pedidos)
+    for bruto in brutos:
+        documentos.listar(bruto)
+    # Uma tentativa por arquivo: 5 GETs, nenhuma repetição do mesmo URL.
+    assert len(pedidos) == 5 == len(set(pedidos))
+
+
+def test_429_para_todos_os_downloads_da_rodada() -> None:
+    brutos = [_bruto_com_zip(n) for n in range(1, 4)]
+    urls = [b["detalhe"]["documentos"][0]["url"] for b in brutos]
+    pacote = _zip({"Edital.pdf": pdf_com_texto([["EDITAL"]])})
+    pedidos: list[str] = []
+    documentos = _documentos({urls[0]: 429, urls[1]: pacote, urls[2]: pacote}, pedidos)
+
+    listados = [documentos.listar(bruto) for bruto in brutos]
+
+    assert pedidos == [urls[0]]  # sem repetir o 429 e sem pedir os outros
+    assert listados == [[], [], []]
+    assert documentos.parado
+
+
+def test_403_tambem_para_a_rodada() -> None:
+    brutos = [_bruto_com_zip(n) for n in range(1, 3)]
+    urls = [b["detalhe"]["documentos"][0]["url"] for b in brutos]
+    pedidos: list[str] = []
+    documentos = _documentos({urls[0]: 403, urls[1]: b"%PDF-1.4"}, pedidos)
+    for bruto in brutos:
+        documentos.listar(bruto)
+    assert pedidos == [urls[0]]
+
+
+def test_tentativa_sem_documento_fica_registrada_com_o_motivo() -> None:
+    sem_pdf = _zip({"Planilha.xlsx": b"x"})
+    pedidos: list[str] = []
+    documentos = _documentos({URL_ZIP: sem_pdf}, pedidos)
+
+    assert documentos.listar(_bruto(DETALHE["documentos"])) == []
+    [tentativa] = documentos.tentativas
+    assert (tentativa.url, tentativa.status) == (URL_ZIP, "nao_pdf")
+    assert "ZIP sem" in tentativa.erro
+
+
+def test_tentativa_que_falha_fica_registrada() -> None:
+    documentos = _documentos({URL_ZIP: 500}, [])
+    documentos.listar(_bruto(DETALHE["documentos"]))
+    [tentativa] = documentos.tentativas
+    assert (tentativa.url, tentativa.status) == (URL_ZIP, "falha")
+    assert "500" in tentativa.erro
+
+
 def test_zip_ja_baixado_nao_e_baixado_de_novo() -> None:
     anteriores = [
-        ArquivoPNCP(1, "Edital LC 198-2026.pdf", "Edital", f"{URL_ZIP}#Edital LC 198-2026.pdf"),
-        ArquivoPNCP(2, "Termo.pdf", "Termo de referência", f"{URL_ZIP}#Termo.pdf"),
-        ArquivoPNCP(1, "outro.pdf", "Edital", "https://arquivos.portaldecompraspublicas.com.br/x"),
+        Anterior(
+            ArquivoPNCP(1, "Edital.pdf", "Edital", f"{URL_ZIP}#Edital LC 198-2026.pdf"), "extraido"
+        ),
+        Anterior(
+            ArquivoPNCP(2, "Termo.pdf", "Termo de referência", f"{URL_ZIP}#T.pdf"), "extraido"
+        ),
+        # Documento do mesmo ZIP sem texto: não volta (o pipeline tentaria baixá-lo) nem é
+        # baixado de novo.
+        Anterior(ArquivoPNCP(3, "Planta.pdf", "Habilitação", f"{URL_ZIP}#P.pdf"), "sem_texto"),
+        Anterior(ArquivoPNCP(1, "outro.pdf", "Edital", f"{ORIGEM}/x"), "extraido"),
     ]
     pedidos: list[str] = []
     documentos = _documentos({URL_ZIP: b"nunca"}, pedidos)
@@ -156,7 +221,37 @@ def test_zip_ja_baixado_nao_e_baixado_de_novo() -> None:
     arquivos = documentos.listar(_bruto(DETALHE["documentos"]), anteriores)
 
     assert pedidos == []
-    assert [a.url for a in arquivos] == [a.url for a in anteriores[:2]]
+    assert [a.url for a in arquivos] == [a.arquivo.url for a in anteriores[:2]]
+    assert documentos.tentativas == []
+
+
+def test_zip_ja_tentado_sem_documento_nao_e_baixado_de_novo() -> None:
+    tentado = [Anterior(ArquivoPNCP(901, "Edital e Anexos.zip", "Edital", URL_ZIP), "nao_pdf")]
+    pedidos: list[str] = []
+    documentos = _documentos({URL_ZIP: b"nunca"}, pedidos)
+
+    assert documentos.listar(_bruto(DETALHE["documentos"]), tentado) == []
+    assert pedidos == []
+
+
+def test_so_o_edital_novo_e_baixado_quando_o_outro_ja_foi() -> None:
+    novo = f"{ORIGEM}/v1/download/{'cd' * 32}"
+    bruto = _bruto(
+        [
+            *DETALHE["documentos"],
+            {"nome": "Edital retificado.zip", "tipo": "Edital", "url": novo, "tipoDownLoad": 0},
+        ]
+    )
+    anteriores = [Anterior(ArquivoPNCP(1, "Edital.pdf", "Edital", f"{URL_ZIP}#E.pdf"), "extraido")]
+    pacote = _zip({"Termo de Referencia.pdf": pdf_com_texto([["TR"]])})
+    pedidos: list[str] = []
+    documentos = _documentos({novo: pacote}, pedidos)
+
+    arquivos = documentos.listar(bruto, anteriores)
+
+    assert pedidos == [novo]
+    assert [a.sequencial for a in arquivos] == [1, 2]
+    assert arquivos[1].url == f"{novo}#Termo de Referencia.pdf"
 
 
 def test_pacote_com_entradas_demais_nao_derruba_os_outros_editais() -> None:

@@ -131,7 +131,7 @@ _CAMPOS_DOCUMENTO = ("nome", "tipo", "url", "dataHora", "idArquivo", "tipoDownLo
 _SITUACOES: tuple[tuple[str, tuple[str, ...]], ...] = (
     # Propostas encerradas, sessão por abrir: ainda não é o fim do processo.
     ("em_julgamento", ("propostas encerrad", "aguardando abertura")),
-    ("aberta", ("recebendo proposta", "republicacao", "iminencia de deserto", "publicad")),
+    ("aberta", ("recebendo proposta", "republicacao", "iminencia de deserto")),
     ("outra", ("suspens",)),
     (
         "encerrada",

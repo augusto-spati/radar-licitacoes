@@ -216,7 +216,9 @@ def test_valor_so_quando_a_mostra_completo_e_sem_ambiguidade(
         ("Recebendo Propostas", None, "aberta"),
         # Outros vistos ou prováveis.
         ("Aguardando abertura", None, "em_julgamento"),
-        ("Publicado", None, "aberta"),
+        # "publicad" sozinho não diz nada: "Resultado publicado" não é aberta.
+        ("Publicado", None, "outra"),
+        ("Homologação publicada", None, "em_julgamento"),
         ("Recebimento de propostas encerrado", None, "em_julgamento"),
         # O código conhecido manda sobre o texto.
         ("Texto qualquer", 7, "encerrada"),
