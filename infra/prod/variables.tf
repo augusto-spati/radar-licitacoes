@@ -17,7 +17,7 @@ variable "email_alertas" {
 variable "limite_orcamento_usd" {
   description = "Limite mensal de custo, em dolares."
   type        = number
-  default     = 5
+  default     = 15
 
   validation {
     condition     = var.limite_orcamento_usd > 0

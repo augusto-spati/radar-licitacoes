@@ -168,7 +168,7 @@ def test_carregar_config_ia_do_repositorio() -> None:
     config = carregar_config_ia(RAIZ / "config" / "ia.toml")
     assert config.regiao == "us-east-2"
     assert config.modelo_padrao in config.modelos
-    assert config.teto_mensal_usd == Decimal("2.0")
+    assert config.teto_mensal_usd == Decimal("10.0")
     assert config.max_trechos == 15
     assert config.modelos["amazon.nova-lite-v1:0"].modo_saida == "ferramenta"
     assert config.modelos["amazon.nova-lite-v1:0"].entrada_usd_mtok == Decimal("0.06")

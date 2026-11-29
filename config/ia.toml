@@ -17,7 +17,7 @@
 
 regiao = "us-east-2"
 modelo_padrao = "amazon.nova-lite-v1:0"
-teto_mensal_usd = 2.0
+teto_mensal_usd = 10.0
 max_editais_por_rodada = 10
 caracteres_por_trecho = 60000
 max_trechos = 15
