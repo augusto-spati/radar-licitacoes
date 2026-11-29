@@ -230,7 +230,7 @@ export const LINHAS: Record<Linha, string> = {
 };
 
 // `satisfies Record<UF, ...>` reprova UF a mais ou a menos que o filtro.toml.
-const ORDEM_UFS = {SP: 0, PR: 1, PE: 2, MG: 3} satisfies Record<UF, number>;
+const ORDEM_UFS = {SP: 0, PR: 1, PE: 2, MG: 3, DF: 4} satisfies Record<UF, number>;
 export const UFS = Object.keys(ORDEM_UFS) as UF[];
 
 export const ehLinha = (v: string): v is Linha => Object.hasOwn(LINHAS, v);

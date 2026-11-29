@@ -1,4 +1,4 @@
-ufs = ["SP", "PR", "PE", "MG"]
+ufs = ["SP", "PR", "PE", "MG", "DF"]
 modalidades = [4, 5, 6, 7]
 
 [linhas]

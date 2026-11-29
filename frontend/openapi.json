@@ -1463,7 +1463,8 @@
           "SP",
           "PR",
           "PE",
-          "MG"
+          "MG",
+          "DF"
         ],
         "title": "UF",
         "type": "string"

@@ -630,7 +630,7 @@ export interface components {
          * UF
          * @enum {string}
          */
-        UF: "SP" | "PR" | "PE" | "MG";
+        UF: "SP" | "PR" | "PE" | "MG" | "DF";
         /** ValidationError */
         ValidationError: {
             /** Context */

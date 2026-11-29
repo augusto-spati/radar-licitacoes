@@ -99,7 +99,7 @@ def test_carregar_criterios() -> None:
     criterios = carregar_criterios(RAIZ / "config" / "filtro.toml")
 
     assert len(criterios.linhas) == 4
-    assert len(criterios.ufs) == 4
+    assert criterios.ufs == ["SP", "PR", "PE", "MG", "DF"]  # DF: Caesb (29/11/2026)
 
 
 def test_listar_abertos_ignora_texto_e_respeita_uf_prazo_e_limite(sessao: Session) -> None:
