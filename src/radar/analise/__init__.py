@@ -1,6 +1,7 @@
 """Módulo analise: exigências dos editais extraídas com LLM e comparadas com o perfil."""
 
 from radar.analise.armazem import Armazem, ArmazemLocal, ArmazemS3, criar_armazem
+from radar.analise.arquivos_caesb import DocumentosCaesb, criar_documentos_caesb
 from radar.analise.arquivos_compesa import DocumentosCompesa, criar_documentos_compesa
 from radar.analise.arquivos_pncp import (
     ArquivoPNCP,
@@ -122,8 +123,10 @@ __all__ = [
     "FONTES_ANALISADAS",
     "abrir_documento",
     "FONTES_PADRAO",
+    "DocumentosCaesb",
     "DocumentosCompesa",
     "SemDocumentos",
+    "criar_documentos_caesb",
     "criar_documentos_compesa",
     "DocumentosSanepar",
     "arquivos_sanepar",

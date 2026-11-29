@@ -14,6 +14,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from radar.analise.armazem import Armazem
+from radar.analise.arquivos_caesb import DocumentosCaesb
 from radar.analise.arquivos_compesa import DocumentosCompesa
 from radar.analise.arquivos_pncp import (
     ArquivoPNCP,
@@ -87,12 +88,14 @@ class Dependencias:
     documentos_sanepar: DocumentosSanepar | None = None
     # Compesa: portal SCL (porta 8743) e nuvem.
     documentos_compesa: DocumentosCompesa | None = None
+    # Caesb: o ZIP do edital no Portal de Compras Públicas.
+    documentos_caesb: DocumentosCaesb | None = None
 
 
 # dae_jundiai ainda não entra de propósito: os anexos dela se baixam por postback
 # (`grdArquivos`) e a análise dos PDFs é trabalho futuro; até lá os NE ficam sem prazo.
-FONTES_ANALISADAS = ("pncp", "sanepar", "compesa")
-# Padrão de `radar analisar` sem `--fontes`; a agenda da AWS pede as três explicitamente.
+FONTES_ANALISADAS = ("pncp", "sanepar", "compesa", "caesb")
+# Padrão de `radar analisar` sem `--fontes`; a agenda da AWS pede as quatro explicitamente.
 FONTES_PADRAO = ("pncp", "sanepar")
 
 
@@ -318,7 +321,7 @@ def abrir_documento(
 
 
 def _arquivos_da_fonte(alvo: AlvoAnalise, dep: Dependencias) -> tuple[Baixador, list[ArquivoPNCP]]:
-    """Quem baixa e o quê: API do PNCP, anexos guardados da Sanepar, portal/nuvem da Compesa."""
+    """Quem baixa e o quê: API do PNCP, anexos da Sanepar, portal/nuvem da Compesa, ZIP da Caesb."""
     if alvo.fonte == "pncp":
         chave = chave_pncp(alvo.id_na_fonte)
         if chave is None:
@@ -332,6 +335,10 @@ def _arquivos_da_fonte(alvo: AlvoAnalise, dep: Dependencias) -> tuple[Baixador, 
         if dep.documentos_compesa is None:
             raise ValueError("sem cliente de documentos da Compesa")
         return dep.documentos_compesa, dep.documentos_compesa.listar(alvo.bruto)
+    if alvo.fonte == "caesb":
+        if dep.documentos_caesb is None:
+            raise ValueError("sem cliente de documentos da Caesb")
+        return dep.documentos_caesb, dep.documentos_caesb.listar(alvo.bruto)
     raise ValueError(f"fonte sem análise: {alvo.fonte}~{alvo.id_na_fonte}")
 
 
