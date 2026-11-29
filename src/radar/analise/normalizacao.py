@@ -28,6 +28,9 @@ _ESPACOS = re.compile(r"\s+")
 class AchadoAncorado:
     achado: Achado
     pagina: int
+    # O número citado não confere com o edital e foi zerado: a comparação dá `verificar`, nunca
+    # "sem quantidade" (que no atestado casaria pelo termo e daria `atende`).
+    numero_sem_lastro: bool = False
 
 
 def sem_acento(texto: str) -> str:
@@ -345,18 +348,24 @@ def _mesma_palavra(citada: str, literal: str) -> bool:
     )
 
 
-def _so_erros_de_digitacao(citado: str, literal: str) -> bool:
-    """Cada palavra que difere entre a citação e o literal (dobrados) é erro de digitação da
-    palavra do edital no mesmo lugar; nenhuma palavra inteira entra ou sai."""
+def _so_erros_de_digitacao(citado: str, literal: str) -> tuple[bool, bool]:
+    """(encaixa, número diferente). Cada palavra que difere entre a citação e o literal
+    (dobrados) é erro de digitação da palavra do edital no mesmo lugar, ou um número no lugar
+    de outro número; nenhuma palavra inteira entra ou sai. Número trocado encaixa, mas o achado
+    perde o número (`numero_sem_lastro`)."""
     a, b = _palavras(citado), _palavras(literal)
+    numero_diferente = False
     for operacao, i1, i2, j1, j2 in SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
         if operacao == "equal":
             continue
         if operacao != "replace" or i2 - i1 != j2 - j1:
-            return False
-        if not all(_mesma_palavra(x, y) for x, y in zip(a[i1:i2], b[j1:j2], strict=True)):
-            return False
-    return True
+            return False, False
+        for x, y in zip(a[i1:i2], b[j1:j2], strict=True):
+            if _tem_digito(x) and _tem_digito(y):
+                numero_diferente = True
+            elif not _mesma_palavra(x, y):
+                return False, False
+    return True, numero_diferente
 
 
 @dataclass(frozen=True)
@@ -387,8 +396,9 @@ class _Texto:
         ).strip()
 
 
-def _ancorar_aproximado(trecho: str, texto: _Texto) -> tuple[int, int] | None:
-    """Início e fim (dobrados) do literal do edital quase igual ao trecho, sem mudar o sentido."""
+def _ancorar_aproximado(trecho: str, texto: _Texto) -> tuple[int, int, bool] | None:
+    """Início e fim (dobrados) do literal do edital quase igual ao trecho, sem mudar o sentido,
+    e se algum número citado difere do edital."""
     citado, _ = _dobrar(trecho)
     if len(citado) > _MAX_TRECHO_APROXIMADO:
         return None
@@ -399,9 +409,10 @@ def _ancorar_aproximado(trecho: str, texto: _Texto) -> tuple[int, int] | None:
     # O começo livre da distância pode cair no meio de uma palavra.
     inicio, fim = texto.palavras_inteiras(inicio, fim)
     literal = texto.dobrado[inicio:fim]
-    if _MARCADOR.search(literal) or not _so_erros_de_digitacao(citado, literal):
+    encaixa, numero_diferente = _so_erros_de_digitacao(citado, literal)
+    if _MARCADOR.search(literal) or not encaixa:
         return None
-    return inicio, fim
+    return inicio, fim, numero_diferente
 
 
 def _negacao_antes(texto: _Texto, inicio: int) -> int | None:
@@ -480,6 +491,7 @@ def ancorar(
             continue
         dobrado = dobrado or _Texto.de(texto_trecho)
         citado = _dobrar(achado.trecho)[0]
+        sem_lastro = False
         # Encaixe exato depois de dobrar (acento, caixa, espaços, hifenização do pypdf). O ponto
         # que o modelo põe ao cortar a frase ("...vistoriar o local.") não conta.
         cortado = citado.rstrip(".;:, ")
@@ -504,13 +516,12 @@ def ancorar(
                 descartados += 1
                 _descartar("trecho_sem_lastro", achado.campo)
                 continue
-            inicio, fim = encaixe
+            inicio, fim, sem_lastro = encaixe
             achado = achado.model_copy(update={"trecho": dobrado.literal(inicio, fim)})
             logger.info("trecho_quase_literal", extra={"campo": achado.campo})
         if achado.campo == "atestado_tecnico" and not _valor_do_atestado_no_literal(achado):
-            descartados += 1
-            _descartar("valor_sem_lastro", achado.campo)
-            continue
+            # "DN1500" na descrição e "DN150" no edital: fica, sem número, para conferir.
+            sem_lastro = True
         if achado.campo in _PRECEDENCIA:
             negacao = _negacao_antes(dobrado, inicio)
             if negacao is not None:
@@ -525,11 +536,13 @@ def ancorar(
             descartados += 1
             _descartar("dado_sem_lastro", achado.campo)
             continue
-        if not _numero_tem_lastro(achado):
+        if achado.campo in CAMPOS_NUMERICOS and achado.numero is not None:
+            sem_lastro = sem_lastro or not _numero_tem_lastro(achado)
+        if sem_lastro:
             logger.info("numero_sem_lastro", extra={"campo": achado.campo})
             achado = achado.model_copy(update={"numero": None})
         pagina = _pagina_em(texto_trecho, dobrado.indices[inicio], pagina_inicial)
-        ancorados.append(AchadoAncorado(achado, pagina))
+        ancorados.append(AchadoAncorado(achado, pagina, numero_sem_lastro=sem_lastro))
     return ancorados, descartados
 
 
@@ -825,6 +838,7 @@ def juntar(achados: list[AchadoAncorado], valor_estimado: Decimal | None) -> tup
                 unidade=unidade,
                 trecho=a.trecho,
                 pagina=item.pagina,
+                quantidade_sem_lastro=item.numero_sem_lastro,
             ),
         )
 

@@ -95,18 +95,26 @@ def test_aproximado_nao_aceita_troca_de_polaridade(
         ),
     ],
 )
-def test_aproximado_nao_aceita_numero_diferente(
+def test_aproximado_com_numero_diferente_fica_sem_o_numero(
     campo: str, numero: float, unidade: str, texto: str, citado: str
 ) -> None:
-    # Número trocado não ancora (antes só a ordem das linhas de `ancorar` zerava o `numero`).
-    assert ancorar([_achado(campo, "rede", numero, unidade, citado)], texto, 1) == ([], 1)
+    # Número trocado ancora com o trecho do edital e perde o número, explicitamente
+    # (`numero_sem_lastro`), sem depender da ordem das linhas de `ancorar`. Sumir não pode:
+    # campo vazio lê como "não exige" (test_numero_divergente).
+    [ancorado], descartados = ancorar([_achado(campo, "rede", numero, unidade, citado)], texto, 1)
+    assert descartados == 0
+    assert ancorado.achado.numero is None
+    assert ancorado.numero_sem_lastro
+    assert ancorado.achado.trecho == texto
 
 
-def test_valor_do_atestado_com_numero_fora_do_trecho_e_descartado() -> None:
+def test_valor_do_atestado_com_numero_fora_do_trecho_fica_para_conferir() -> None:
     texto = "Atestado de execução de rede de água DN150 com extensão mínima de 2.000 m em PEAD."
     citado = "Atestado de execucao de rede de agua DN150 com extensao minima de 2.000 m em PEAD."
     achado = _achado("atestado_tecnico", "rede de água DN1500", 2000, "m", citado)
-    assert ancorar([achado], texto, 1) == ([], 1)
+    [ancorado], _ = ancorar([achado], texto, 1)
+    assert ancorado.achado.numero is None
+    assert ancorado.numero_sem_lastro
 
 
 @pytest.mark.parametrize(

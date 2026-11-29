@@ -154,6 +154,11 @@ def _documentos(exigidos: list[CategoriaEvidencia], perfil: Perfil) -> ItemCompa
 def _atestado(exigido: Atestado, perfil: Perfil) -> ItemComparacao:
     descricao = sem_acento(exigido.descricao)
     texto_exigido = exigido.descricao
+    if exigido.quantidade_sem_lastro:
+        return _item(
+            "atestados", "verificar", texto_exigido, "-",
+            "a quantidade citada não confere com o trecho do edital: confira", exigido,
+        )  # fmt: skip
     if exigido.quantidade is not None:
         texto_exigido += f" ({_numero(exigido.quantidade)} {exigido.unidade or ''})".rstrip()
     for atestado in perfil.atestados:

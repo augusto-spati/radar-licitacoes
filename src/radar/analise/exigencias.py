@@ -122,6 +122,8 @@ class Atestado(BaseModel):
     unidade: str | None
     trecho: str
     pagina: int
+    # A quantidade citada não confere com o edital e foi zerada: conferir, não "sem quantidade".
+    quantidade_sem_lastro: bool = False
 
 
 class Exigencias(BaseModel):
