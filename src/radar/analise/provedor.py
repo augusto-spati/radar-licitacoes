@@ -1,6 +1,7 @@
 """Provedor de modelo trocável. Produção: Bedrock Converse em us-east-2, só foundation models."""
 
 import json
+import logging
 import time
 import tomllib
 from dataclasses import dataclass, replace
@@ -13,6 +14,16 @@ PREFIXOS_PROIBIDOS = ("us.", "global.", "eu.", "apac.")
 NOME_FERRAMENTA = "registrar_achados"
 TIMEOUT_LEITURA_S = 300
 TENTATIVAS = 5
+# Nova Lite às vezes entra em laço (o mesmo achado repetido até `max_tokens`) e o Bedrock devolve
+# ModelErrorException ("invalid sequence as part of ToolUse"). Em temperatura 0 o laço volta
+# (topK=1, max_tokens 10000 e trecho de 30 mil caracteres também falharam: 22 de 47 chamadas
+# gulosas falharam nos 8 trechos que falharam em produção); com temperatura 0,5 passaram 17 de 18
+# (o trecho mais teimoso, 11 de 12). Replay de 2026-11-29. Até 2 tentativas a mais, só nesse erro.
+TEMPERATURA_NOVA_TENTATIVA = 0.5
+NOVAS_TENTATIVAS_ERRO_DO_MODELO = 2
+ERRO_DO_MODELO = "ModelErrorException"
+
+logger = logging.getLogger(__name__)
 
 ModoSaida = Literal["json_schema", "ferramenta"]
 
@@ -176,7 +187,7 @@ class ProvedorBedrock:
                 "toolChoice": {"tool": {"name": NOME_FERRAMENTA}},
             }
         inicio = time.monotonic()
-        bruto = self._cliente.converse(**argumentos)
+        bruto = self._converse(self._cliente, argumentos, pedido.modelo)
         latencia_ms = int((time.monotonic() - inicio) * 1000)
         usada = Resposta(
             texto="",
@@ -191,6 +202,36 @@ class ProvedorBedrock:
         except ErroProvedor as erro:
             raise ErroProvedor(str(erro), resposta=usada) from erro
         return replace(usada, texto=texto)
+
+    @staticmethod
+    def _converse(cliente: Any, argumentos: dict[str, Any], modelo: str) -> dict[str, Any]:
+        """Converse; no ModelErrorException, de novo com temperatura (o resto do pedido igual)."""
+        novas = 0
+        while True:
+            try:
+                bruto: dict[str, Any] = cliente.converse(**argumentos)
+                return bruto
+            except Exception as erro:
+                if (
+                    _codigo_do_erro(erro) != ERRO_DO_MODELO
+                    or novas >= NOVAS_TENTATIVAS_ERRO_DO_MODELO
+                ):
+                    raise
+            novas += 1
+            logger.warning(
+                "nova_tentativa_erro_do_modelo", extra={"modelo": modelo, "tentativa": novas}
+            )
+            config = {**argumentos["inferenceConfig"], "temperature": TEMPERATURA_NOVA_TENTATIVA}
+            argumentos = {**argumentos, "inferenceConfig": config}
+
+
+def _codigo_do_erro(erro: Exception) -> str | None:
+    """Código de um ClientError do botocore (`erro.response["Error"]["Code"]`), sem importá-lo."""
+    resposta = getattr(erro, "response", None)
+    if not isinstance(resposta, dict):
+        return None
+    codigo = resposta.get("Error", {}).get("Code")
+    return codigo if isinstance(codigo, str) else None
 
 
 def _texto_da_resposta(bruto: dict[str, Any], modo: ModoSaida) -> str:
