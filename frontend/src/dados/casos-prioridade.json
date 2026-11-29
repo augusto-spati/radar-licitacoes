@@ -54,10 +54,10 @@
       "esperado": ["c", "e", "d", "f", "b", "g", "a"]
     },
     {
-      "nome": "valor primeiro, perfil de exemplo",
+      "nome": "valor primeiro: maiores que cabem antes, depois acima, depois sem valor",
       "ordem": ["valor", "prazo", "local"],
       "considerar_veredito": false,
-      "esperado": ["c", "d", "e", "f", "a", "b", "g"]
+      "esperado": ["c", "d", "f", "e", "a", "b", "g"]
     },
     {
       "nome": "local primeiro, ordem parcial completada",
@@ -69,7 +69,13 @@
       "nome": "valor e local, ordem parcial completada",
       "ordem": ["valor", "local"],
       "considerar_veredito": true,
-      "esperado": ["e", "d", "f", "c", "a", "b", "g"]
+      "esperado": ["c", "d", "f", "e", "a", "b", "g"]
+    },
+    {
+      "nome": "valor como segundo critério ordena pelo valor dentro da faixa do primeiro",
+      "ordem": ["local", "valor"],
+      "considerar_veredito": true,
+      "esperado": ["d", "f", "e", "b", "c", "a", "g"]
     }
   ],
   "validacao": [

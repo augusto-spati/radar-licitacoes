@@ -286,42 +286,59 @@ def _campos_resumo(linha: Any, criterios: Criterios) -> dict[str, Any]:
 
 def _faixa_prazo(
     prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any]
-) -> ColumnElement[int]:
+) -> list[ColumnElement[Any]]:
     """Encerra em até 7 dias; até 20; depois (prazo nulo vai para a última)."""
     encerramento = Edital.data_encerramento_proposta
-    return case(
-        (encerramento < limite_encerra_em(agora, DIAS_RETA_FINAL), 0),
-        (encerramento < limite_encerra_em(agora, DIAS_DECIDIR), 1),
-        else_=2,
-    )
+    return [
+        case(
+            (encerramento < limite_encerra_em(agora, DIAS_RETA_FINAL), 0),
+            (encerramento < limite_encerra_em(agora, DIAS_DECIDIR), 1),
+            else_=2,
+        )
+    ]
 
 
 def _faixa_aderencia(
     prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any]
-) -> ColumnElement[int]:
+) -> list[ColumnElement[Any]]:
     """Apto; verificar; sem análise; inapto."""
-    return case(
-        (veredito == "apto", 0), (veredito == "verificar", 1), (veredito == "inapto", 3), else_=2
-    )
+    return [
+        case(
+            (veredito == "apto", 0),
+            (veredito == "verificar", 1),
+            (veredito == "inapto", 3),
+            else_=2,
+        )
+    ]
 
 
 def _faixa_valor(
     prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any]
-) -> ColumnElement[int]:
-    """Cabe em `valor_maximo_obra` (igual cabe); acima; sem valor."""
+) -> list[ColumnElement[Any]]:
+    """Cabe em `valor_maximo_obra` (igual cabe), do maior valor para o menor; acima; sem valor.
+
+    A faixa vem primeiro e o valor só ordena dentro de "cabe": fora dela a chave é nula,
+    o que empata e deixa o desempate para os próximos critérios.
+    """
     maximo: ColumnElement[Any] = literal(prioridade.valor_maximo_obra, NUMERIC())
-    return case((Edital.valor_estimado <= maximo, 0), (Edital.valor_estimado > maximo, 1), else_=2)
+    valor = Edital.valor_estimado
+    faixa = case((valor <= maximo, 0), (valor > maximo, 1), else_=2)
+    maior_primeiro = case((valor <= maximo, valor), else_=None).desc().nulls_last()
+    return [faixa, maior_primeiro]
 
 
 def _faixa_local(
     prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any]
-) -> ColumnElement[int]:
+) -> list[ColumnElement[Any]]:
     """UF igual a `uf_sede`; outras (UF nula entra em outras)."""
-    return case((Edital.uf == literal(prioridade.uf_sede, String()), 0), else_=1)
+    return [case((Edital.uf == literal(prioridade.uf_sede, String()), 0), else_=1)]
 
 
-# Dicionário fixo: o critério só escolhe a expressão; UF e valor entram como parâmetros ligados.
-_FAIXAS: dict[str, Callable[[Prioridade, datetime, ColumnElement[Any]], ColumnElement[int]]] = {
+# Dicionário fixo: o critério só escolhe as expressões (faixa e, se houver, chave contínua);
+# UF e valor entram como parâmetros ligados.
+_FAIXAS: dict[
+    str, Callable[[Prioridade, datetime, ColumnElement[Any]], list[ColumnElement[Any]]]
+] = {
     "prazo": _faixa_prazo,
     "aderencia": _faixa_aderencia,
     "valor": _faixa_valor,
@@ -334,7 +351,9 @@ def _ordenacao(
 ) -> list[ColumnElement[Any]]:
     """As faixas na ordem da prioridade, depois prazo exato (nulo por último), fonte e id."""
     faixas: list[ColumnElement[Any]] = [
-        _FAIXAS[criterio](prioridade, agora, veredito) for criterio in prioridade.ordem
+        expressao
+        for criterio in prioridade.ordem
+        for expressao in _FAIXAS[criterio](prioridade, agora, veredito)
     ]
     return [
         *faixas,

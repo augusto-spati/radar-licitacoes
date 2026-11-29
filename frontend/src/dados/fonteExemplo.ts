@@ -176,21 +176,23 @@ const SEM_ANALISE = 2;
 const INAPTO = 3;
 
 // Faixa de cada critério (menor vem antes); as mesmas do back (radar.editais.filtro).
-function faixa(c: Criterio, e: EditalResumo, p: PerfilOrdenacao, agora: Date): number {
+function faixa(c: Criterio, e: EditalResumo, p: PerfilOrdenacao, agora: Date): number[] {
   if (c === 'prazo') {
-    if (e.data_encerramento_proposta === null) return 2;
+    if (e.data_encerramento_proposta === null) return [2];
     const dias = diasAteEncerrar(e.data_encerramento_proposta, agora);
-    return dias <= DIAS_RETA_FINAL ? 0 : dias <= DIAS_DECIDIR ? 1 : 2;
+    return [dias <= DIAS_RETA_FINAL ? 0 : dias <= DIAS_DECIDIR ? 1 : 2];
   }
   if (c === 'aderencia') {
-    if (e.veredito === null || e.veredito === undefined) return SEM_ANALISE;
-    return VEREDITO_FAIXA[e.veredito] ?? INAPTO;
+    if (e.veredito === null || e.veredito === undefined) return [SEM_ANALISE];
+    return [VEREDITO_FAIXA[e.veredito] ?? INAPTO];
   }
   if (c === 'valor') {
-    if (e.valor_estimado === null) return 2;
-    return Number(e.valor_estimado) <= (p.valorMaximoObra ?? 0) ? 0 : 1;
+    // Faixa, depois o maior valor primeiro só dentro de "cabe"; fora dela a chave empata.
+    if (e.valor_estimado === null) return [2, 0];
+    const valor = Number(e.valor_estimado);
+    return valor <= (p.valorMaximoObra ?? 0) ? [0, -valor] : [1, 0];
   }
-  return e.uf !== null && e.uf === p.ufSede ? 0 : 1;
+  return [e.uf !== null && e.uf === p.ufSede ? 0 : 1];
 }
 
 const prazoExato = (e: EditalResumo) =>
@@ -206,7 +208,7 @@ export function ordenarPorPrioridade<T extends EditalResumo>(
   perfil: PerfilOrdenacao,
   agora: Date,
 ): T[] {
-  const faixas = new Map(editais.map(e => [e, ordem.map(c => faixa(c, e, perfil, agora))]));
+  const faixas = new Map(editais.map(e => [e, ordem.flatMap(c => faixa(c, e, perfil, agora))]));
   return [...editais].sort((a, b) => {
     const fa = faixas.get(a) ?? [];
     const fb = faixas.get(b) ?? [];
