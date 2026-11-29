@@ -12,6 +12,15 @@ Dele saem, pela escolha comum de `pacotes` (como no ZIP da Sanepar e da Compesa)
 termos de referência e a habilitação, até 3, com o mesmo teto de 60 MB do ZIP da Sanepar. Se o
 "Edital" vier em PDF ou Word, é o próprio documento. Os anexos de esclarecimento ("Documento
 Anexo") não entram: não são o edital.
+
+**Exceção ao robots.txt.** O `robots.txt` do host dos arquivos
+(`arquivos.portaldecompraspublicas.com.br`) é `Disallow: /`. O Augusto autorizou o download em
+29/11/2026 pelo volume baixo (uns 15 a 25 editais relevantes por ano), com a mesma forma da
+exceção da DAE: User-Agent do projeto, 3 s entre downloads, no máximo `MAX_ZIPS_POR_RODADA` (5)
+por rodada (tentativa que falha também conta) e nunca de novo o que já foi baixado. A análise só
+pega editais abertos que passam no filtro. O id do arquivo na URL é o sha256 dele: um edital
+trocado tem URL nova. O pipeline passa os documentos já gravados do edital (`anteriores`); os
+que vieram de um ZIP desta lista voltam sem download, e o texto sai do armazém.
 """
 
 import logging
@@ -45,7 +54,8 @@ logger = logging.getLogger(__name__)
 
 ORIGEM_ARQUIVOS = ("https", "arquivos.portaldecompraspublicas.com.br")
 # A mesma cortesia da coleta no portal (um site privado, não uma API).
-PAUSA_CAESB_S = 2.0
+PAUSA_CAESB_S = 3.0  # entre downloads (exceção ao robots.txt de 29/11/2026)
+MAX_ZIPS_POR_RODADA = 5  # downloads por rodada de `radar analisar`, como na DAE
 LIMITE_PACOTE_CAESB = LIMITE_ZIP_SANEPAR  # 60 MB; o da LC 187/2026 tem 11,5 MB
 # 11,5 MB a uns 100 KB/s ainda cabem; o padrão de 180 s é para PDF do PNCP.
 PRAZO_DOWNLOAD_CAESB_S = 300.0
@@ -64,7 +74,11 @@ def editais_caesb(bruto: dict[str, Any] | None) -> list[str]:
         url = str(documento.get("url") or "")
         if sem_acento(str(documento.get("tipo") or "")).strip() != "edital" or not url:
             continue
-        alvo = httpx.URL(url)
+        try:
+            alvo = httpx.URL(url)
+        except httpx.InvalidURL:
+            logger.warning("caesb_documento_url_invalida", extra={"url": url[:200]})
+            continue
         if (alvo.scheme, alvo.host) != ORIGEM_ARQUIVOS:
             logger.warning("caesb_documento_fora_da_origem", extra={"host": alvo.host})
             continue
@@ -78,6 +92,7 @@ class DocumentosCaesb:
     def __init__(self, cliente: ClienteArquivosPNCP) -> None:
         self._cliente = cliente
         self._baixados: dict[str, bytes] = {}
+        self._downloads = 0  # na rodada inteira (uma instância por `radar analisar`)
 
     def fechar(self) -> None:
         self._cliente.fechar()
@@ -88,16 +103,33 @@ class DocumentosCaesb:
         except KeyError:
             raise ErroArquivos(f"documento da Caesb não listado: {url}") from None
 
-    def listar(self, bruto: dict[str, Any] | None) -> list[ArquivoPNCP]:
+    def listar(
+        self, bruto: dict[str, Any] | None, anteriores: list[ArquivoPNCP] | None = None
+    ) -> list[ArquivoPNCP]:
+        """Os documentos do edital. `anteriores` são os já gravados dele: os que vieram de um
+        dos ZIPs desta lista voltam sem baixar nada (o pipeline lê o texto do armazém)."""
         self._baixados.clear()  # só os documentos do edital atual ficam na memória
+        urls = editais_caesb(bruto)
+        ja_baixados = [
+            a
+            for a in anteriores or []
+            if any(a.url == url or a.url.startswith(f"{url}#") for url in urls)
+        ]
+        if ja_baixados:
+            return sorted(ja_baixados, key=lambda a: a.sequencial)[:MAX_DOCUMENTOS]
         arquivos: list[ArquivoPNCP] = []
-        for url in editais_caesb(bruto):
+        for url in urls:
+            if self._downloads >= MAX_ZIPS_POR_RODADA:
+                # Sem documento o pipeline não grava nada: o edital volta na próxima rodada.
+                logger.info("caesb_teto_de_zips", extra={"teto": MAX_ZIPS_POR_RODADA})
+                break
+            self._downloads += 1
             try:
                 dados = self._cliente.baixar(url, LIMITE_PACOTE_CAESB)
+                pacote = None if eh_docx(dados) else ler_pacote(dados)
             except (ErroArquivos, GrandeDemais) as erro:
                 logger.warning("caesb_edital_falhou", extra={"url": url, "erro": str(erro)})
                 continue
-            pacote = None if eh_docx(dados) else ler_pacote(dados)
             if pacote is None:
                 # PDF ou Word direto: é o próprio documento (o pipeline decide se tem texto).
                 self._baixados[url] = dados

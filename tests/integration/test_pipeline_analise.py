@@ -410,3 +410,49 @@ def test_com_valor_da_fonte_o_capital_usa_o_da_fonte(sessao: Session, tmp_path: 
     # O do edital fica gravado (é o que o texto diz), mas a fonte vence na conta e na leitura.
     assert analise.valor_estimado_edital == Decimal("3000000")
     assert Decimal(analise.exigencias["capital_social_minimo"]["numero"]) == Decimal("100000")
+
+
+def test_caesb_nao_baixa_o_zip_de_novo_numa_segunda_analise(
+    sessao: Session, tmp_path: Path
+) -> None:
+    import io
+    import zipfile
+
+    from radar.analise import DocumentosCaesb
+    from radar.analise.arquivos_caesb import ORIGEM_ARQUIVOS
+
+    url = "https://arquivos.portaldecompraspublicas.com.br/v1/download/" + "ab" * 32
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as pacote:
+        pacote.writestr("Edital LC 198-2026.pdf", PDF_TEXTO)
+    pedidos: list[str] = []
+
+    def tratar(requisicao: httpx.Request) -> httpx.Response:
+        pedidos.append(str(requisicao.url))
+        return httpx.Response(200, content=buffer.getvalue())
+
+    def documentos() -> DocumentosCaesb:
+        http = httpx.Client(transport=httpx.MockTransport(tratar))
+        return DocumentosCaesb(
+            ClienteArquivosPNCP(http, pausa_s=0, espera_base=0, origem=ORIGEM_ARQUIVOS)
+        )
+
+    bruto = {
+        "detalhe": {
+            "documentos": [
+                {"nome": "Edital e Anexos.zip", "tipo": "Edital", "url": url, "tipoDownLoad": 0}
+            ]
+        }
+    }
+    alvo = AlvoAnalise(fonte="caesb", id_na_fonte="CAESB-524461", valor_estimado=None, bruto=bruto)
+    base = _dep(Rede({}), tmp_path, ProvedorFalso())
+
+    primeira = analisar_edital(sessao, alvo, replace(base, documentos_caesb=documentos()), AGORA)
+    segunda = analisar_edital(sessao, alvo, replace(base, documentos_caesb=documentos()), AGORA)
+
+    assert pedidos == [url]  # um download só, nas duas rodadas
+    assert primeira.veredito == segunda.veredito == "apto"
+    [documento] = sessao.scalars(
+        select(DocumentoEdital).where(DocumentoEdital.fonte == "caesb")
+    ).all()
+    assert documento.url == f"{url}#Edital LC 198-2026.pdf"

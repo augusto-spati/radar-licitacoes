@@ -320,7 +320,26 @@ def abrir_documento(
     return aberto, str(valores["titulo"]), _extrator(aberto)
 
 
-def _arquivos_da_fonte(alvo: AlvoAnalise, dep: Dependencias) -> tuple[Baixador, list[ArquivoPNCP]]:
+def _anteriores(sessao: Session, alvo: AlvoAnalise) -> list[ArquivoPNCP]:
+    """Os documentos já gravados do edital (para a Caesb não baixar o ZIP de novo)."""
+    linhas = sessao.execute(
+        select(
+            DocumentoEdital.sequencial,
+            DocumentoEdital.titulo,
+            DocumentoEdital.tipo_nome,
+            DocumentoEdital.url,
+        ).where(
+            DocumentoEdital.fonte == alvo.fonte,
+            DocumentoEdital.id_na_fonte == alvo.id_na_fonte,
+        )
+    ).all()
+    sessao.commit()  # fecha a leitura antes da rede
+    return [ArquivoPNCP(s, titulo, tipo, url) for s, titulo, tipo, url in linhas]
+
+
+def _arquivos_da_fonte(
+    sessao: Session, alvo: AlvoAnalise, dep: Dependencias
+) -> tuple[Baixador, list[ArquivoPNCP]]:
     """Quem baixa e o quê: API do PNCP, anexos da Sanepar, portal/nuvem da Compesa, ZIP da Caesb."""
     if alvo.fonte == "pncp":
         chave = chave_pncp(alvo.id_na_fonte)
@@ -338,14 +357,15 @@ def _arquivos_da_fonte(alvo: AlvoAnalise, dep: Dependencias) -> tuple[Baixador, 
     if alvo.fonte == "caesb":
         if dep.documentos_caesb is None:
             raise ValueError("sem cliente de documentos da Caesb")
-        return dep.documentos_caesb, dep.documentos_caesb.listar(alvo.bruto)
+        anteriores = _anteriores(sessao, alvo)
+        return dep.documentos_caesb, dep.documentos_caesb.listar(alvo.bruto, anteriores)
     raise ValueError(f"fonte sem análise: {alvo.fonte}~{alvo.id_na_fonte}")
 
 
 def _documentos(
     sessao: Session, alvo: AlvoAnalise, dep: Dependencias, agora: datetime
 ) -> _Documentos:
-    cliente, escolhidos = _arquivos_da_fonte(alvo, dep)
+    cliente, escolhidos = _arquivos_da_fonte(sessao, alvo, dep)
     if not escolhidos:
         raise SemDocumentos(f"{alvo.fonte}~{alvo.id_na_fonte}")
     resultado = _Documentos()
