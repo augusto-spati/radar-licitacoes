@@ -84,11 +84,23 @@ def _ultima_leitura_falhou(sessao: Session, fonte: str) -> bool:
     return status == "falha"
 
 
+def _ja_rodou(sessao: Session, fonte: str) -> bool:
+    """A fonte de retrato tem pelo menos um retrato, de qualquer status."""
+    return sessao.scalar(select(exists().where(ColetaRetrato.fonte == fonte))) is True
+
+
 def falhas_de_coleta(sessao: Session, agora: datetime, fontes: Iterable[str]) -> list[FalhaColeta]:
     """Fontes atrasadas (frescor acima de 36 h, inclusive sem dado) ou com a última leitura em
-    falha, na ordem de `fontes`. Sem o texto de erro."""
+    falha, na ordem de `fontes`. Sem o texto de erro.
+
+    Fonte de retrato sem nenhuma rodada (a Caesb entre o merge e o primeiro retrato) não entra:
+    o painel não a acusa. A métrica `FrescorHoras` (9999 h) e o alarme de frescor continuam
+    pegando a fonte que a agenda pede e não roda; o PNCP sem dado continua atrasado.
+    """
     falhas: list[FalhaColeta] = []
     for fonte in fontes:
+        if fonte != FONTE_PNCP and not _ja_rodou(sessao, fonte):
+            continue
         mais_novo = _mais_novo(sessao, fonte)
         horas = (
             SEM_DADO_H
