@@ -123,34 +123,81 @@ _TRECHO_DE_VALOR = re.compile(
     r"valor(es)? (estimado|global|total|maximo|de referencia|da contratacao|da licitacao)"
     r"|orcament|preco (maximo|global|total|de referencia|estimado)"
 )
-_TRECHO_DE_OUTRO_VALOR = re.compile(
+# O número é de outra coisa quando a cláusula que o introduz fala dela ("garantia de R$",
+# "capital social de R$", "valor do BDI de R$"); "valor estimado R$ X, com BDI" passa.
+_INTRODUZ_OUTRO_VALOR = re.compile(
     r"garantia|capital|patrimonio|multa|seguro|\bbdi\b|atestado|caucao"
 )
-# "sigilo das propostas" (Lei 14.133, art. 13) não é orçamento sigiloso.
-_ORCAMENTO_SIGILOSO = re.compile(
-    r"(orcament|valor|preco)[^.;]*sigilos|sigilos[^.;]*(orcament|valor|preco)"
+# "incluído o BDI", "com BDI": o BDI só é mencionado, o número continua sendo o valor.
+_MENCAO_DE_BDI = re.compile(
+    r"\b(com|incluid[oa]s?|inclus[oa]s?|inclusive|incluindo|contemplando|ja incluso)"
+    r"( o| os)? (bdi|encargos)\b"
 )
+# Fim de cláusula: ";" ou ponto final (seguido de espaço); o ponto de "2.500.000" não conta.
+_FIM_DE_CLAUSULA = re.compile(r";|\.\s|\n")
+# "sigilo das propostas" (Lei 14.133, art. 13) não é orçamento sigiloso, nem "preços
+# ofertados sigilosos": a frase precisa falar do orçamento ou do valor estimado.
+_ORCAMENTO = re.compile(
+    r"orcament|valor(es)? (estimado|de referencia|global|total|maximo)"
+    r"|precos? (estimado|de referencia|maximo)"
+)
+_PROPOSTA = re.compile(r"propost|ofert|\blance")
 # Onde o objeto é executado; e o que é sede, foro ou endereço de sessão.
 _TRECHO_DE_EXECUCAO = re.compile(
     r"local d[aeo]s? (execucao|obras?|servicos?|prestacao|entrega)"
-    r"|execut|municipios? de execucao|(obras?|servicos?) (em|no|na|nos|nas) "
+    r"|\bexecu(cao|tad[oa]s?|tar|tara|tarao)\b|municipios? de execucao"
+    r"|(obras?|servicos?) (em|no|na|nos|nas) "
 )
 _TRECHO_DE_SEDE = re.compile(
     r"\bsede\b|\bforo\b|comarca|endereco d[aeo]s? (sessao|sede|orgao|companhia)"
-    r"|sessao publica|protocolo|\bsala\b"
+    r"|sessao publica|protocolo|sala d[aeo]s? (reuni|licita|sess)"
 )
 # Mais de um município num achado ("Cambé e Ibiporã", "Cambé, Ibiporã").
 _VARIOS = re.compile(r",|;| e |/")
-# Um "2026" (ano) ou "13.303" (lei) com lastro não é valor estimado.
+# Um "13.303" (lei, lido como decimal) com lastro não é valor estimado.
 VALOR_MINIMO = Decimal(1000)
+
+
+def _posicao_do_numero(trecho: str, numero: Decimal) -> int | None:
+    """Onde o número aparece escrito no trecho (já sem acento), ou None."""
+    for casamento in _NUMERO_NO_TEXTO.finditer(trecho):
+        leituras = _leituras(casamento.group(1))
+        if casamento.group(2):
+            palavra = casamento.group(2).strip()
+            fator = next(v for k, v in _MULTIPLICADORES.items() if palavra.startswith(k))
+            leituras |= {valor * fator for valor in leituras}
+        if numero in leituras:
+            return casamento.start()
+    return None
+
+
+def _introducao_do_numero(trecho: str, numero: float | None) -> str:
+    """A cláusula que leva até o número (do último ";" ou ponto final antes dele); sem o número
+    no trecho, o trecho inteiro."""
+    posicao = None if numero is None else _posicao_do_numero(trecho, Decimal(str(numero)))
+    if posicao is None:
+        return trecho
+    antes = trecho[:posicao]
+    fins = [m.end() for m in _FIM_DE_CLAUSULA.finditer(antes)]
+    return antes[fins[-1] :] if fins else antes
+
+
+def _sigiloso_tem_lastro(trecho: str) -> bool:
+    """Alguma frase do trecho diz que o orçamento (ou o valor estimado) é sigiloso, sem falar
+    de proposta, oferta ou lance."""
+    return any(
+        "sigilos" in frase and _ORCAMENTO.search(frase) and not _PROPOSTA.search(frase)
+        for frase in _FIM_DE_CLAUSULA.split(trecho)
+    )
 
 
 def _dado_tem_lastro(achado: Achado) -> bool:
     """Valor estimado, orçamento sigiloso e município: o trecho precisa sustentar o dado.
 
-    Valor: o trecho fala do valor da contratação (`_TRECHO_DE_VALOR`) e não de garantia,
-    capital, seguro etc. Sigiloso: "sigiloso" junto de orçamento, valor ou preço. Município: o
-    nome está no trecho, que não é de sede, foro ou endereço de sessão, e é um município só.
+    Valor: o trecho fala do valor da contratação (`_TRECHO_DE_VALOR`) e a cláusula que leva ao
+    número não é de garantia, capital, BDI etc. Sigiloso: uma frase diz que o orçamento é
+    sigiloso. Município: o nome está no trecho, que não é de sede, foro ou endereço de sessão,
+    e é um município só.
     """
     trecho = sem_acento(_colapsar(achado.trecho))
     if achado.campo == "municipio_execucao":
@@ -163,8 +210,11 @@ def _dado_tem_lastro(achado: Achado) -> bool:
         )
     if achado.campo == "valor_estimado":
         if _categoria(achado.valor) == SIGILOSO:
-            return _ORCAMENTO_SIGILOSO.search(trecho) is not None
-        return bool(_TRECHO_DE_VALOR.search(trecho)) and not _TRECHO_DE_OUTRO_VALOR.search(trecho)
+            return _sigiloso_tem_lastro(trecho)
+        introducao = _MENCAO_DE_BDI.sub(" ", _introducao_do_numero(trecho, achado.numero))
+        return bool(_TRECHO_DE_VALOR.search(trecho)) and not _INTRODUZ_OUTRO_VALOR.search(
+            introducao
+        )
     return True
 
 
@@ -344,14 +394,16 @@ class DadosDoEdital:
 
 
 def _escolher_valor(valores: list[ValorEvidencia]) -> ValorEvidencia | None:
-    """Um valor só; ou o maior, se ele for a soma dos outros valores distintos (o total e o de
-    cada lote, com 1% de folga). Senão, o mais citado (empate: o maior) com `conflito`: quem
-    lê não usa valor em conflito."""
+    """Um valor só; ou o maior, se ele for a soma dos outros (o total e o de cada lote, com 1% de
+    folga; cada trecho conta uma vez, então dois lotes de mesmo valor somam os dois e a
+    repetição da sobreposição entre pedaços não soma). Senão, o mais citado (empate: o maior)
+    com `conflito`: quem lê não usa valor em conflito."""
     contagem = Counter(v.numero for v in valores if v.numero is not None)
     if not contagem:
         return None
     maior = max(contagem)
-    outros = sum(n for n in contagem if n != maior)
+    por_trecho = {(_colapsar(v.trecho), v.numero) for v in valores if v.numero is not None}
+    outros = sum(n for _, n in por_trecho if n is not None and n != maior)
     if len(contagem) == 1 or abs(outros - maior) <= maior / 100:
         return next(v for v in valores if v.numero == maior)
     escolhido = max(contagem, key=lambda n: (contagem[n], n))

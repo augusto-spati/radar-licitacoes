@@ -435,6 +435,11 @@ def test_trecho_sem_palavra_de_valor_e_descartado() -> None:
         "O valor estimado da contratação é de R$ 2.500.000,00",
         "O orçamento estimado para a obra é de R$ 2.500.000,00",
         "preço máximo aceitável de R$ 2.500.000,00 para o lote único",
+        # Obra da Sanepar: o valor vem "com BDI"; o BDI só é mencionado, não é o número.
+        "O valor estimado da obra é de R$ 2.500.000,00, com BDI de 24,5%",
+        "Valor estimado: R$ 2.500.000,00 (data-base: orçamento Sanepar), incluso BDI",
+        "O valor global estimado, incluído o BDI, é de R$ 2.500.000,00",
+        "O valor estimado é de R$ 2.500.000,00; a garantia contratual será de 5%",
     ],
 )
 def test_trecho_de_valor_estimado_ancora(trecho: str) -> None:
@@ -442,6 +447,69 @@ def test_trecho_de_valor_estimado_ancora(trecho: str) -> None:
         [_achado("valor_estimado", numero=2500000, unidade="reais", trecho=trecho)], trecho, 1
     )
     assert (len(ancorados), descartados) == (1, 0)
+
+
+@pytest.mark.parametrize(
+    ("trecho", "numero"),
+    [
+        ("O valor estimado de R$ 2.500.000,00 inclui o valor do BDI de R$ 500.000,00", 500000),
+        ("Valor estimado da obra: R$ 2.500.000,00; capital social mínimo de R$ 250.000,00", 250000),
+    ],
+)
+def test_numero_introduzido_por_outro_valor_e_descartado(trecho: str, numero: float) -> None:
+    """O BDI ou o capital no mesmo trecho do valor estimado: vale a cláusula do número."""
+    ancorados, descartados = ancorar(
+        [_achado("valor_estimado", numero=numero, unidade="reais", trecho=trecho)], trecho, 1
+    )
+    assert (ancorados, descartados) == ([], 1)
+    ancorados, _ = ancorar(
+        [_achado("valor_estimado", numero=2500000, unidade="reais", trecho=trecho)], trecho, 1
+    )
+    assert len(ancorados) == 1
+
+
+@pytest.mark.parametrize(
+    "trecho",
+    [
+        "Os preços ofertados serão mantidos sigilosos até o encerramento dos lances",
+        "O valor das propostas é sigiloso até a abertura",
+    ],
+)
+def test_preco_ou_valor_das_propostas_sigiloso_nao_e_orcamento(trecho: str) -> None:
+    ancorados, descartados = ancorar(
+        [_achado("valor_estimado", "sigiloso", trecho=trecho)], trecho, 1
+    )
+    assert (ancorados, descartados) == ([], 1)
+
+
+@pytest.mark.parametrize(
+    "trecho",
+    [
+        "O orçamento estimado da contratação é sigiloso, nos termos do art. 34",
+        "O valor estimado tem caráter sigiloso, conforme a Lei 13.303",
+    ],
+)
+def test_orcamento_sigiloso_ancora(trecho: str) -> None:
+    ancorados, descartados = ancorar(
+        [_achado("valor_estimado", "sigiloso", trecho=trecho)], trecho, 1
+    )
+    assert (len(ancorados), descartados) == (1, 0)
+
+
+def test_lotes_de_mesmo_valor_que_somam_o_total_sem_conflito() -> None:
+    valores = [
+        AchadoAncorado(_achado("valor_estimado", numero=n, unidade="reais", trecho=t), 1)
+        for n, t in (
+            (1000000, "Lote 1: valor estimado de R$ 1.000.000,00"),
+            (1000000, "Lote 2: valor estimado de R$ 1.000.000,00"),
+            (1000000, "Lote 2: valor estimado de R$ 1.000.000,00"),  # sobreposição
+            (2000000, "Valor global estimado: R$ 2.000.000,00"),
+        )
+    ]
+    exigencias, _ = juntar(valores, None)
+    assert exigencias.valor_estimado is not None
+    assert exigencias.valor_estimado.numero == Decimal("2000000")
+    assert not exigencias.valor_estimado.conflito
 
 
 def test_sigilo_das_propostas_nao_e_orcamento_sigiloso() -> None:
@@ -519,6 +587,7 @@ def test_sem_trecho_de_execucao_nomes_diferentes_ficam_em_conflito() -> None:
         ("Curitiba", "Fica eleito o foro da Comarca de Curitiba para dirimir questões"),
         ("Curitiba", "A sessão pública será realizada na sede da Sanepar em Curitiba"),
         ("Cambé e Ibiporã", "Obras executadas nos municípios de Cambé e Ibiporã"),
+        ("Curitiba", "Abertura na sala de licitações, em Curitiba, às 9h"),
     ],
 )
 def test_municipio_de_sede_foro_ou_varios_e_descartado(valor: str, trecho: str) -> None:
@@ -526,6 +595,28 @@ def test_municipio_de_sede_foro_ou_varios_e_descartado(valor: str, trecho: str) 
         [_achado("municipio_execucao", valor, trecho=trecho)], trecho, 1
     )
     assert (ancorados, descartados) == ([], 1)
+
+
+def test_sala_tecnica_no_canteiro_nao_e_sede() -> None:
+    trecho = "Serviço executado no município de Cambé, com sala técnica no canteiro"
+    ancorados, descartados = ancorar(
+        [_achado("municipio_execucao", "Cambé", trecho=trecho)], trecho, 1
+    )
+    assert (len(ancorados), descartados) == (1, 0)
+
+
+def test_diretoria_executiva_nao_e_trecho_de_execucao() -> None:
+    """ "Executiva" não é "execução": a assinatura não vence nem empata com o local da obra."""
+    exigencias, _ = juntar(
+        [
+            _municipio("Curitiba", "Curitiba, 10 de novembro de 2026. Diretoria Executiva"),
+            _municipio("Cambé", "As obras serão executadas no município de Cambé"),
+        ],
+        None,
+    )
+    assert exigencias.municipio_execucao is not None
+    assert exigencias.municipio_execucao.valor == "Cambé"
+    assert not exigencias.municipio_execucao.conflito
 
 
 CAPITAL_PERCENTUAL = _ancorado("capital_social_minimo", "percentual", 10, "%")
