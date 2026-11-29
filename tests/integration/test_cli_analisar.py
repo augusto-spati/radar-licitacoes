@@ -367,7 +367,7 @@ def test_falha_no_meio_mantem_as_respostas_pagas_e_o_gasto(
     fabrica, _ = rede
     _popular(fabrica)
     _ia_com(
-        tmp_path, monkeypatch, **{"caracteres_por_trecho = 60000": "caracteres_por_trecho = 300"}
+        tmp_path, monkeypatch, **{"caracteres_por_trecho = 30000": "caracteres_por_trecho = 300"}
     )
     pagas: list[int] = []
 

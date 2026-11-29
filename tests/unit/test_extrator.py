@@ -212,3 +212,17 @@ def test_prompt_segue_os_criterios_do_gabarito() -> None:
     assert "Nunca a vigência" in SISTEMA
     assert "cada pedido" in SISTEMA
     assert "vale para a licitação inteira" in SISTEMA
+
+
+def test_prompt_cobre_consorcio_em_lista_de_impedidos_e_separa_subcontratacao() -> None:
+    # OE-306/26: a vedação vinha como item "e)" de "Não poderão participar ... empresas:".
+    assert "constituídas sob a forma de consórcio" in SISTEMA
+    assert "Subcontratação não é consórcio" in SISTEMA
+    assert "com os acentos do texto" in SISTEMA
+
+
+def test_prompt_le_regra_de_consorcio_como_consorcio_admitido() -> None:
+    # OE-269/26 e OE-211/26: "isoladamente ou sob o regime de consórcio" e regras de quem
+    # participa em consórcio não são vedação.
+    assert "isoladamente ou sob o regime de consórcio" in SISTEMA
+    assert "não é vedação" in SISTEMA
