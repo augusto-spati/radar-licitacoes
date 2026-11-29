@@ -119,6 +119,8 @@ type DadosDoEdital = Pick<
   | 'municipio'
   | 'uf'
   | 'municipio_do_edital'
+  | 'fonte'
+  | 'objeto'
 >;
 
 /** O valor do cartão: sem valor e com orçamento sigiloso no edital, "sigiloso" no lugar de "—". */
@@ -129,8 +131,56 @@ export const valorDoEdital = (e: DadosDoEdital): string =>
 export const valorComOrigem = (e: DadosDoEdital): string =>
   valorDoEdital(e) + (e.valor_do_edital ? DO_EDITAL : '');
 
-export const localidadeComOrigem = (e: DadosDoEdital): string =>
-  localidade(e.municipio, e.uf) + (e.municipio_do_edital ? DO_EDITAL : '');
+// Contrato regional da Sanepar ("... GERENCIA OPERACIONAL REGIONAL DE UMUARAMA - GRUM, ..."):
+// não tem uma cidade só. O nome da regional vai até o travessão, o parêntese, a vírgula, o ponto
+// ou a sigla (GRUM, GRPG...).
+const REGIONAL_SANEPAR =
+  /GER[EÊ]NCIA\s+(?:OPERACIONAL\s+)?(?:DE\s+)?REGIONAL\s+(?:DE\s+)?([\p{L} ]+?)\s*(?=[-–(,.;]|\bGR[A-Z]{2}\b|$)/iu;
+
+// O objeto da Sanepar vem em maiúsculas sem acento.
+const ACENTOS: Record<string, string> = {
+  maringa: 'Maringá',
+  cambe: 'Cambé',
+  paranavai: 'Paranavaí',
+  mourao: 'Mourão',
+  beltrao: 'Beltrão',
+  cornelio: 'Cornélio',
+  procopio: 'Procópio',
+  paranagua: 'Paranaguá',
+  uniao: 'União',
+  vitoria: 'Vitória',
+  iguacu: 'Iguaçu',
+  ivaipora: 'Ivaiporã',
+  telemaco: 'Telêmaco',
+};
+const MINUSCULAS = new Set(['de', 'da', 'do', 'das', 'dos']);
+
+const nomeProprio = (texto: string): string =>
+  texto
+    .toLowerCase()
+    .split(/\s+/)
+    .map((p, i) =>
+      i > 0 && MINUSCULAS.has(p) ? p : (ACENTOS[p] ?? p.charAt(0).toUpperCase() + p.slice(1)),
+    )
+    .join(' ');
+
+/** "Região de Umuarama" quando o edital da Sanepar é de uma gerência regional inteira. */
+export function regiaoDoEdital(e: Pick<EditalResumo, 'fonte' | 'objeto'>): string | null {
+  if (e.fonte !== 'sanepar') return null;
+  const nome = REGIONAL_SANEPAR.exec(e.objeto)?.[1]?.trim();
+  return nome ? `Região de ${nomeProprio(nome)}` : null;
+}
+
+/** Município/UF; sem município e com regional da Sanepar no objeto, a região. */
+export const localidadeDoEdital = (
+  e: Pick<EditalResumo, 'municipio' | 'uf' | 'fonte' | 'objeto'>,
+): string => localidade(e.municipio ?? regiaoDoEdital(e), e.uf);
+
+export const localidadeComOrigem = (e: DadosDoEdital): string => {
+  if (e.municipio === null && regiaoDoEdital(e) !== null)
+    return `${localidadeDoEdital(e)} (vários municípios)`;
+  return localidade(e.municipio, e.uf) + (e.municipio_do_edital ? DO_EDITAL : '');
+};
 
 // O Intl do pt-BR separa "R$" do número com espaço sem quebra (U+00A0);
 // trocamos por espaço comum para o texto ser comparável e copiável.

@@ -18,6 +18,8 @@ import {
   formatarValor,
   localidade,
   localidadeComOrigem,
+  localidadeDoEdital,
+  regiaoDoEdital,
   nomeLinha,
   valorComOrigem,
   valorDoEdital,
@@ -181,6 +183,8 @@ describe('dados tirados do edital', () => {
     municipio: null,
     uf: 'PR',
     municipio_do_edital: false,
+    fonte: 'pncp' as const,
+    objeto: 'Obra de saneamento',
   };
 
   it('orçamento sigiloso sem valor vira "sigiloso"; com valor, vale o valor', () => {
@@ -203,6 +207,42 @@ describe('dados tirados do edital', () => {
     expect(localidadeComOrigem(doEdital)).toBe('Curitiba/PR (tirado do edital)');
     expect(valorComOrigem({...dados, valor_estimado: '845000'})).toBe('R$ 845 mil');
     expect(localidadeComOrigem(dados)).toBe('—/PR');
+  });
+});
+
+describe('região da Sanepar', () => {
+  const sanepar = (objeto: string) => ({fonte: 'sanepar' as const, objeto});
+
+  it('tira o nome da gerência regional do objeto, com acento e até a sigla', () => {
+    const casos: [string, string][] = [
+      ['NA AREA DE ABRANGENCIA DA GERENCIA OPERACIONAL REGIONAL DE UMUARAMA - GRUM, CONFORME', 'Região de Umuarama'],
+      ['NO AMBITO DA GERENCIA REGIONAL CASCAVEL, COM O OBJETIVO', 'Região de Cascavel'],
+      ['DA GERENCIA OPERACIONAL REGIONAL CURITIBA SUL - GRCS, COM', 'Região de Curitiba Sul'],
+      ['DA GERENCIA OPERACIONAL REGIONAL DE PATO BRANCO (GRPB), CONFORME', 'Região de Pato Branco'],
+      ['PERTENCENTE A GERENCIA REGIONAL DE PONTA GROSSA GRPG, COM', 'Região de Ponta Grossa'],
+      ['DA GERENCIA DE REGIONAL DE CASCAVEL GRCA, COM', 'Região de Cascavel'],
+      ['DA GERENCIA OPERACIONAL REGIONAL DE MARINGA GRMA, CONFORME', 'Região de Maringá'],
+      ['DA GERENCIA REGIONAL LONDRINA CAMBE - GRLC, COM', 'Região de Londrina Cambé'],
+      ['DA GERENCIA OPERACIONAL REGIONAL DE PARANAVAI - GRPV, CONFORME', 'Região de Paranavaí'],
+      ['da Gerência Operacional Regional Apucarana.', 'Região de Apucarana'],
+    ];
+    for (const [objeto, esperado] of casos) expect(regiaoDoEdital(sanepar(objeto))).toBe(esperado);
+  });
+
+  it('só vale para a Sanepar e só sem município', () => {
+    expect(regiaoDoEdital({fonte: 'pncp', objeto: 'DA GERENCIA REGIONAL CASCAVEL, COM'})).toBeNull();
+    expect(regiaoDoEdital(sanepar('OBRA DE REDE EM CURITIBA'))).toBeNull();
+    const base = {municipio: null, uf: 'PR' as const, ...sanepar('GERENCIA REGIONAL DE TOLEDO - GRTO')};
+    expect(localidadeDoEdital(base)).toBe('Região de Toledo/PR');
+    expect(localidadeDoEdital({...base, municipio: 'Toledo'})).toBe('Toledo/PR');
+    const dados = {
+      ...base,
+      valor_estimado: null,
+      orcamento_sigiloso: false,
+      valor_do_edital: false,
+      municipio_do_edital: false,
+    };
+    expect(localidadeComOrigem(dados)).toBe('Região de Toledo/PR (vários municípios)');
   });
 });
 

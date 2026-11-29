@@ -2,7 +2,7 @@ import {ClickableCard} from '@astryxdesign/core/ClickableCard';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
-import {ehNovo, formatarPrazo, localidade, nomeCampo, valorDoEdital} from '../dados/formatos';
+import {ehNovo, formatarPrazo, localidadeDoEdital, nomeCampo, valorDoEdital} from '../dados/formatos';
 import type {EditalResumo} from '../dados/tipos';
 import type {UsoTriagem} from '../dados/useTriagem';
 import {SeloFonte} from './SeloFonte';
@@ -44,7 +44,7 @@ export function CartaoEdital({edital, href, agora, comAderencia = false, triagem
         </Text>
         <HStack gap={2} wrap="wrap">
           <Text type="supporting" color="secondary">
-            {localidade(edital.municipio, edital.uf)}
+            {localidadeDoEdital(edital)}
           </Text>
           <Text type="supporting" color="secondary">
             {edital.modalidade_nome}
