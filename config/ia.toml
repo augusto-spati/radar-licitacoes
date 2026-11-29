@@ -19,8 +19,12 @@ regiao = "us-east-2"
 modelo_padrao = "amazon.nova-lite-v1:0"
 teto_mensal_usd = 10.0
 max_editais_por_rodada = 10
-caracteres_por_trecho = 60000
-max_trechos = 15
+# Trecho de 30 mil caracteres (era 60 mil): no de 60 mil o Nova Lite pulava o miolo do edital
+# (condições de participação e qualificação técnica). Replay de 2026-11-29 em 6 editais da
+# Sanepar: consórcio achado em 6 de 6 (eram 2), atestado em 6 de 6 (eram 2), por ~25% a mais de
+# custo. `max_trechos` dobra junto para cobrir o mesmo texto (900 mil caracteres).
+caracteres_por_trecho = 30000
+max_trechos = 30
 max_tokens = 4096
 
 [modelos."amazon.nova-lite-v1:0"]

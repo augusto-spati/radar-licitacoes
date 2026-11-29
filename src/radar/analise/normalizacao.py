@@ -165,12 +165,16 @@ def _sigiloso_tem_lastro(trecho: str) -> bool:
 def _dado_tem_lastro(achado: Achado) -> bool:
     """Valor estimado, orçamento sigiloso e município: o trecho precisa sustentar o dado.
 
+    Consórcio: o trecho fala de consórcio.
     Valor: o trecho fala do valor da contratação (`_TRECHO_DE_VALOR`) e de nenhum outro valor
     (garantia, capital, BDI...; "com BDI" é só menção). Sigiloso: o orçamento é o que é
     sigiloso. Município: o nome está no trecho, que não é de sede, foro ou endereço de sessão,
     e é um município só.
     """
     trecho = sem_acento(_colapsar(achado.trecho))
+    if achado.campo == "consorcio":
+        # "A subcontratação não será permitida" não é vedação de consórcio (OE-345/26).
+        return "consorci" in trecho
     if achado.campo == "municipio_execucao":
         nome = sem_acento(nome_municipio(achado.valor))
         return (
@@ -188,12 +192,124 @@ def _dado_tem_lastro(achado: Achado) -> bool:
     return True
 
 
+# Ancoragem quase literal: o Nova Lite copia o trecho perdendo letras ("detção" por "detecção",
+# "prestaá" por "prestará") ou acentos, e a busca exata descartava a exigência (OE-306/26: o
+# atestado de 4.500.000 m). Aceita até 1 edição a cada `CARACTERES_POR_EDICAO` caracteres
+# (mínimo 1), comparando sem acento, sem caixa e com espaços colapsados; o trecho guardado
+# passa a ser o do edital, então continua literal.
+CARACTERES_POR_EDICAO = 25
+_SEMENTE = 10
+_MAX_CANDIDATOS_POR_SEMENTE = 50
+_MAX_ENCAIXES = 3
+# Acima disso a distância de edição fica cara e o trecho já não é "uma ou duas frases".
+_MAX_TRECHO_APROXIMADO = 600
+
+
+def _dobrar(texto: str) -> tuple[str, list[int]]:
+    """Texto sem acento, minúsculo e com espaços colapsados; e, por caractere, o índice no
+    original."""
+    saida: list[str] = []
+    indices: list[int] = []
+    espaco = False
+    for indice, caractere in enumerate(texto):
+        if caractere.isspace():
+            espaco = bool(saida)
+            continue
+        if espaco:
+            saida.append(" ")
+            indices.append(indice)
+            espaco = False
+        decomposto = unicodedata.normalize("NFKD", caractere)
+        for c in decomposto:
+            if not unicodedata.combining(c):
+                saida.append(c.lower())
+                indices.append(indice)
+    return "".join(saida), indices
+
+
+def _melhor_encaixe(padrao: str, janela: str) -> tuple[int, int, int]:
+    """(edições, início, fim) do trecho de `janela` mais parecido com `padrao` (Sellers)."""
+    anterior = [(0, j) for j in range(len(janela) + 1)]  # (custo, início) com começo livre
+    for i in range(1, len(padrao) + 1):
+        atual = [(i, 0)]
+        for j in range(1, len(janela) + 1):
+            troca = anterior[j - 1][0] + (padrao[i - 1] != janela[j - 1])
+            opcoes = (
+                (troca, anterior[j - 1][1]),
+                (anterior[j][0] + 1, anterior[j][1]),
+                (atual[j - 1][0] + 1, atual[j - 1][1]),
+            )
+            atual.append(min(opcoes))
+        anterior = atual
+    custo, fim = min((anterior[j][0], j) for j in range(len(janela) + 1))
+    return custo, anterior[fim][1], fim
+
+
+def _encaixe_aproximado(trecho: str, texto: str) -> tuple[int, int] | None:
+    """Início e fim, em `texto` dobrado, do trecho quase igual a `trecho` (já dobrado)."""
+    limite = max(1, len(trecho) // CARACTERES_POR_EDICAO)
+    # Sementes de `_SEMENTE` caracteres sem sobreposição votam no início provável: com até
+    # `limite` edições, a maioria delas fica intacta no lugar certo, e só os inícios mais votados
+    # passam pela distância de edição (que é quadrática no tamanho do trecho).
+    votos: Counter[int] = Counter()
+    for deslocamento in range(0, len(trecho) - _SEMENTE + 1, _SEMENTE):
+        semente = trecho[deslocamento : deslocamento + _SEMENTE]
+        posicao = texto.find(semente)
+        vistos = 0
+        while posicao >= 0 and vistos < _MAX_CANDIDATOS_POR_SEMENTE:
+            balde = (posicao - deslocamento) // (2 * limite + 1)
+            votos[balde] += 1  # e no vizinho: início perto da borda não divide os votos
+            votos[balde + 1] += 1
+            posicao = texto.find(semente, posicao + 1)
+            vistos += 1
+    sementes = max(1, (len(trecho) - _SEMENTE) // _SEMENTE + 1)
+    minimo_de_votos = max(1, sementes // 3)
+    inicios = [
+        max(0, (balde - 1) * (2 * limite + 1))
+        for balde, total in votos.most_common(_MAX_ENCAIXES)
+        if total >= minimo_de_votos
+    ]
+    melhor: tuple[int, int, int] | None = None
+    for inicio in inicios:
+        janela = texto[inicio : inicio + len(trecho) + 6 * limite + 2]
+        custo, comeco, fim = _melhor_encaixe(trecho, janela)
+        if custo <= limite and (melhor is None or custo < melhor[0]):
+            melhor = (custo, inicio + comeco, inicio + fim)
+    return None if melhor is None else (melhor[1], melhor[2])
+
+
+def _ancorar_aproximado(trecho: str, texto_trecho: str) -> tuple[int, str] | None:
+    """Posição no texto original e o trecho literal do edital, se houver encaixe aproximado."""
+    texto_dobrado, indices = _dobrar(texto_trecho)
+    citado, _ = _dobrar(trecho)
+    if len(citado) > _MAX_TRECHO_APROXIMADO:
+        return None
+    encaixe = _encaixe_aproximado(citado, texto_dobrado)
+    if encaixe is None:
+        return None
+    inicio, fim = indices[encaixe[0]], indices[encaixe[1] - 1] + 1
+    literal = _ESPACOS.sub(" ", texto_trecho[inicio:fim]).strip()
+    if _MARCADOR.search(literal):
+        return None
+    return inicio, literal
+
+
+def _pagina_em(texto: str, posicao: int, pagina_inicial: int) -> int:
+    pagina = pagina_inicial
+    for marcador in _MARCADOR.finditer(texto):
+        if marcador.start() > posicao:
+            break
+        pagina = int(marcador.group(1))
+    return pagina
+
+
 def ancorar(
     achados: list[Achado], texto_trecho: str, pagina_inicial: int
 ) -> tuple[list[AchadoAncorado], int]:
     """Mantém só os achados cujo trecho existe no texto enviado; a página sai da posição.
 
-    A comparação ignora diferenças de espaço e de maiúsculas. Trecho com menos de
+    A comparação ignora diferenças de espaço e de maiúsculas; sem encaixe exato, vale o quase
+    literal (`_ancorar_aproximado`), e o achado fica com o trecho do edital. Trecho com menos de
     `MINIMO_TRECHO` caracteres é descartado (ancoraria em qualquer lugar). Nos campos
     numéricos, número que não está escrito no trecho vira nulo (a comparação dá `verificar`).
     A página é a do último marcador `[[pagina N]]` antes do trecho (ou `pagina_inicial`),
@@ -207,7 +323,15 @@ def ancorar(
     for achado in achados:
         trecho = _colapsar(achado.trecho)
         posicao = texto.find(trecho) if len(trecho) >= MINIMO_TRECHO else -1
-        if posicao < 0:
+        pagina_aproximada: int | None = None
+        if posicao < 0 and len(trecho) >= MINIMO_TRECHO:
+            aproximado = _ancorar_aproximado(achado.trecho, texto_trecho)
+            if aproximado is not None:
+                inicio, literal = aproximado
+                pagina_aproximada = _pagina_em(texto_trecho, inicio, pagina_inicial)
+                achado = achado.model_copy(update={"trecho": literal})
+                logger.info("trecho_quase_literal", extra={"campo": achado.campo})
+        if posicao < 0 and pagina_aproximada is None:
             descartados += 1
             motivo = "trecho_curto" if len(trecho) < MINIMO_TRECHO else "trecho_sem_lastro"
             logger.info("achado_descartado", extra={"motivo": motivo, "campo": achado.campo})
@@ -221,6 +345,9 @@ def ancorar(
         if not _numero_tem_lastro(achado):
             logger.info("numero_sem_lastro", extra={"campo": achado.campo})
             achado = achado.model_copy(update={"numero": None})
+        if pagina_aproximada is not None:
+            ancorados.append(AchadoAncorado(achado, pagina_aproximada))
+            continue
         pagina = pagina_inicial
         for inicio, numero in marcadores:
             if inicio > posicao:

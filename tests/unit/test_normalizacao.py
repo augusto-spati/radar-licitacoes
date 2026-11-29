@@ -66,7 +66,7 @@ def test_pagina_vem_do_marcador() -> None:
 def test_sem_marcador_usa_pagina_inicial() -> None:
     texto = "é vedada a participação em consórcio"
     ancorados, _ = ancorar(
-        [_achado("consorcio", "vedado", trecho="vedada a participação")], texto, 12
+        [_achado("consorcio", "vedado", trecho="vedada a participação em consórcio")], texto, 12
     )
     assert ancorados[0].pagina == 12
 
@@ -295,7 +295,7 @@ def test_numero_inventado_vira_nulo_e_verificar() -> None:
 
 def test_numero_de_categoria_nao_e_conferido() -> None:
     trecho = "Garantia contratual de 5% do valor do contrato"
-    [ancorado], _ = ancorar([_achado("consorcio", "vedado", trecho=trecho)], EDITAL_NUMEROS, 3)
+    [ancorado], _ = ancorar([_achado("me_epp", "ampla", trecho=trecho)], EDITAL_NUMEROS, 3)
     assert ancorado.achado.numero is None
 
 
@@ -693,3 +693,63 @@ def test_percentual_com_orcamento_sigiloso() -> None:
     assert capital is not None
     assert capital.numero is None
     assert capital.observacao == "10% do valor estimado, que o edital diz ser sigiloso"
+
+
+# Edital Sanepar LE 306/2026 (público), páginas 5 e 12: o Nova Lite cita a cláusula com uma
+# letra a menos ("detção") ou sem acento, e a ancoragem exata descartava o atestado.
+TEXTO_LE306 = (
+    "[[pagina 5]]\n12.2. Não poderão participar da presente Licitação empresas:\n"
+    "d) com registro no Cadastro Nacional de Condenações Cíveis;\n"
+    "e) que estejam constituídas sob a forma de consórcio.\n"
+    "[[pagina 12]]\nQUADRO A\n"
+    "• Execução de no mínimo 4.500.000 m de pesquisa e detecção de vazamentos em redes de \n"
+    "distribuição de água.\n"
+    "39. SUBCONTRATAÇÃO\n39.1. A subcontratação não será permitida.\n"
+)
+LITERAL_LE306 = (
+    "Execução de no mínimo 4.500.000 m de pesquisa e detecção de vazamentos em redes de"
+    " distribuição de água."
+)
+
+
+@pytest.mark.parametrize(
+    "citado",
+    [
+        # letras perdidas na cópia (respostas gravadas do OE-306/26)
+        "Execução de no mínimo 4.500.000 m de pesquisa e detção de vazamentos em redes de"
+        " distribuição de água.",
+        # sem acento
+        "Execucao de no minimo 4.500.000 m de pesquisa e detecao de vazamentos em redes de"
+        " distribuicao de agua.",
+    ],
+)
+def test_trecho_quase_literal_ancora_com_o_texto_do_edital(citado: str) -> None:
+    achado = _achado("atestado_tecnico", "detecção de vazamentos", 4500000, "m", citado)
+    [ancorado], descartados = ancorar([achado], TEXTO_LE306, 5)
+    assert descartados == 0
+    assert ancorado.pagina == 12
+    assert ancorado.achado.trecho == LITERAL_LE306  # o trecho guardado é o do edital
+    assert ancorado.achado.numero == 4500000
+
+
+def test_trecho_com_muitas_diferencas_continua_descartado() -> None:
+    citado = "Execução mínima de 4.500.000 metros de detecção de vazamento na rede de água."
+    achado = _achado("atestado_tecnico", "detecção", 4500000, "m", citado)
+    assert ancorar([achado], TEXTO_LE306, 5) == ([], 1)
+
+
+def test_consorcio_vedado_em_lista_de_impedidos_ancora() -> None:
+    achado = _achado(
+        "consorcio", "vedado", trecho="que estejam constituídas sob a forma de consórcio."
+    )
+    ancorados, descartados = ancorar([achado], TEXTO_LE306, 5)
+    assert descartados == 0
+    exigencias, _ = juntar(ancorados, None)
+    assert exigencias.consorcio is not None
+    assert (exigencias.consorcio.valor, exigencias.consorcio.pagina) == ("vedado", 5)
+
+
+def test_consorcio_sem_falar_de_consorcio_e_descartado() -> None:
+    # OE-345/26: "vedado" tirado da cláusula de subcontratação, que não é consórcio.
+    achado = _achado("consorcio", "vedado", trecho="A subcontratação não será permitida.")
+    assert ancorar([achado], TEXTO_LE306, 5) == ([], 1)
