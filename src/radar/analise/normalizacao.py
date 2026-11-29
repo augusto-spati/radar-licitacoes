@@ -123,25 +123,24 @@ _TRECHO_DE_VALOR = re.compile(
     r"valor(es)? (estimado|global|total|maximo|de referencia|da contratacao|da licitacao)"
     r"|orcament|preco (maximo|global|total|de referencia|estimado)"
 )
-# O número é de outra coisa quando a cláusula que o introduz fala dela ("garantia de R$",
-# "capital social de R$", "valor do BDI de R$"); "valor estimado R$ X, com BDI" passa.
-_INTRODUZ_OUTRO_VALOR = re.compile(
-    r"garantia|capital|patrimonio|multa|seguro|\bbdi\b|atestado|caucao"
-)
+# Trecho que fala de outro valor (garantia, capital, BDI...) não sustenta valor estimado, em
+# qualquer parte dele: na dúvida, nada ("—") em vez de um número errado.
+_OUTRO_VALOR = re.compile(r"garantia|capital|patrimonio|multa|seguro|\bbdi\b|atestado|caucao")
 # "incluído o BDI", "com BDI": o BDI só é mencionado, o número continua sendo o valor.
 _MENCAO_DE_BDI = re.compile(
     r"\b(com|incluid[oa]s?|inclus[oa]s?|inclusive|incluindo|contemplando|ja incluso)"
     r"( o| os)? (bdi|encargos)\b"
 )
-# Fim de cláusula: ";" ou ponto final (seguido de espaço); o ponto de "2.500.000" não conta.
-_FIM_DE_CLAUSULA = re.compile(r";|\.\s|\n")
-# "sigilo das propostas" (Lei 14.133, art. 13) não é orçamento sigiloso, nem "preços
-# ofertados sigilosos": a frase precisa falar do orçamento ou do valor estimado.
-_ORCAMENTO = re.compile(
-    r"orcament|valor(es)? (estimado|de referencia|global|total|maximo)"
-    r"|precos? (estimado|de referencia|maximo)"
+# Orçamento sigiloso: o orçamento (ou valor estimado) vem antes de "sigiloso", sem ";" no meio.
+# O sigilo da proposta, da oferta ou do lance ("sigilo das propostas", "preços ofertados
+# sigilosos") não conta; a proposta citada como o momento da divulgação, sim.
+_ORCAMENTO_SIGILOSO = re.compile(
+    r"(orcament|valor(es)? (estimado|de referencia|global|total|maximo)"
+    r"|precos? (estimado|de referencia|maximo))[^;]{0,200}?sigilos"
 )
-_PROPOSTA = re.compile(r"propost|ofert|\blance")
+_PROPOSTA_SIGILOSA = re.compile(
+    r"(propost|ofert|lance)\w*[^.;,]{0,30}sigil|sigil\w* d[aeo]s? (propost|ofert|lance)"
+)
 # Onde o objeto é executado; e o que é sede, foro ou endereço de sessão.
 _TRECHO_DE_EXECUCAO = re.compile(
     r"local d[aeo]s? (execucao|obras?|servicos?|prestacao|entrega)"
@@ -158,44 +157,16 @@ _VARIOS = re.compile(r",|;| e |/")
 VALOR_MINIMO = Decimal(1000)
 
 
-def _posicao_do_numero(trecho: str, numero: Decimal) -> int | None:
-    """Onde o número aparece escrito no trecho (já sem acento), ou None."""
-    for casamento in _NUMERO_NO_TEXTO.finditer(trecho):
-        leituras = _leituras(casamento.group(1))
-        if casamento.group(2):
-            palavra = casamento.group(2).strip()
-            fator = next(v for k, v in _MULTIPLICADORES.items() if palavra.startswith(k))
-            leituras |= {valor * fator for valor in leituras}
-        if numero in leituras:
-            return casamento.start()
-    return None
-
-
-def _introducao_do_numero(trecho: str, numero: float | None) -> str:
-    """A cláusula que leva até o número (do último ";" ou ponto final antes dele); sem o número
-    no trecho, o trecho inteiro."""
-    posicao = None if numero is None else _posicao_do_numero(trecho, Decimal(str(numero)))
-    if posicao is None:
-        return trecho
-    antes = trecho[:posicao]
-    fins = [m.end() for m in _FIM_DE_CLAUSULA.finditer(antes)]
-    return antes[fins[-1] :] if fins else antes
-
-
 def _sigiloso_tem_lastro(trecho: str) -> bool:
-    """Alguma frase do trecho diz que o orçamento (ou o valor estimado) é sigiloso, sem falar
-    de proposta, oferta ou lance."""
-    return any(
-        "sigilos" in frase and _ORCAMENTO.search(frase) and not _PROPOSTA.search(frase)
-        for frase in _FIM_DE_CLAUSULA.split(trecho)
-    )
+    """O trecho diz que o orçamento é sigiloso, e o que é sigiloso não é a proposta."""
+    return bool(_ORCAMENTO_SIGILOSO.search(trecho)) and not _PROPOSTA_SIGILOSA.search(trecho)
 
 
 def _dado_tem_lastro(achado: Achado) -> bool:
     """Valor estimado, orçamento sigiloso e município: o trecho precisa sustentar o dado.
 
-    Valor: o trecho fala do valor da contratação (`_TRECHO_DE_VALOR`) e a cláusula que leva ao
-    número não é de garantia, capital, BDI etc. Sigiloso: uma frase diz que o orçamento é
+    Valor: o trecho fala do valor da contratação (`_TRECHO_DE_VALOR`) e de nenhum outro valor
+    (garantia, capital, BDI...; "com BDI" é só menção). Sigiloso: o orçamento é o que é
     sigiloso. Município: o nome está no trecho, que não é de sede, foro ou endereço de sessão,
     e é um município só.
     """
@@ -211,9 +182,8 @@ def _dado_tem_lastro(achado: Achado) -> bool:
     if achado.campo == "valor_estimado":
         if _categoria(achado.valor) == SIGILOSO:
             return _sigiloso_tem_lastro(trecho)
-        introducao = _MENCAO_DE_BDI.sub(" ", _introducao_do_numero(trecho, achado.numero))
-        return bool(_TRECHO_DE_VALOR.search(trecho)) and not _INTRODUZ_OUTRO_VALOR.search(
-            introducao
+        return bool(_TRECHO_DE_VALOR.search(trecho)) and not _OUTRO_VALOR.search(
+            _MENCAO_DE_BDI.sub(" ", trecho)
         )
     return True
 

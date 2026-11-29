@@ -410,6 +410,16 @@ def test_valor_abaixo_do_minimo_e_descartado() -> None:
         "capital social da Companhia: valor total de R$ 9.000.000.000,00",
         "multa de R$ 50.000,00 sobre o valor global do contrato",
         "atestado de obra com valor global de R$ 3.000.000,00",
+        # Re-revisão 2: abreviatura, item numerado, texto depois do número, "; ou seja".
+        "Garantia de 5% do valor estimado, nos termos do art. 96 da Lei 14.133, no valor de "
+        "R$ 125.000,00",
+        "A garantia contratual, prevista no item 8. 2, corresponde a 5% do valor estimado: "
+        "R$ 125.000,00",
+        "R$ 125.000,00 (cento e vinte e cinco mil reais), correspondente a 5% do valor "
+        "estimado, a título de garantia",
+        "Capital social mínimo correspondente a 10% do valor estimado da contratação; ou seja, "
+        "R$ 250.000,00",
+        "O seguro deverá cobrir o valor total da obra. Importância segurada de R$ 5.000.000,00",
     ],
 )
 def test_valor_de_outra_coisa_e_descartado(trecho: str) -> None:
@@ -439,7 +449,7 @@ def test_trecho_sem_palavra_de_valor_e_descartado() -> None:
         "O valor estimado da obra é de R$ 2.500.000,00, com BDI de 24,5%",
         "Valor estimado: R$ 2.500.000,00 (data-base: orçamento Sanepar), incluso BDI",
         "O valor global estimado, incluído o BDI, é de R$ 2.500.000,00",
-        "O valor estimado é de R$ 2.500.000,00; a garantia contratual será de 5%",
+        "Valor estimado com BDI: R$ 2.500.000,00",
     ],
 )
 def test_trecho_de_valor_estimado_ancora(trecho: str) -> None:
@@ -450,22 +460,23 @@ def test_trecho_de_valor_estimado_ancora(trecho: str) -> None:
 
 
 @pytest.mark.parametrize(
-    ("trecho", "numero"),
+    "trecho",
     [
-        ("O valor estimado de R$ 2.500.000,00 inclui o valor do BDI de R$ 500.000,00", 500000),
-        ("Valor estimado da obra: R$ 2.500.000,00; capital social mínimo de R$ 250.000,00", 250000),
+        "O valor estimado de R$ 2.500.000,00 inclui o valor do BDI de R$ 500.000,00",
+        "Valor estimado da obra: R$ 2.500.000,00; capital social mínimo de R$ 250.000,00",
+        "O valor estimado é de R$ 2.500.000,00; a garantia contratual será de 5%",
     ],
 )
-def test_numero_introduzido_por_outro_valor_e_descartado(trecho: str, numero: float) -> None:
-    """O BDI ou o capital no mesmo trecho do valor estimado: vale a cláusula do número."""
-    ancorados, descartados = ancorar(
-        [_achado("valor_estimado", numero=numero, unidade="reais", trecho=trecho)], trecho, 1
-    )
-    assert (ancorados, descartados) == ([], 1)
-    ancorados, _ = ancorar(
-        [_achado("valor_estimado", numero=2500000, unidade="reais", trecho=trecho)], trecho, 1
-    )
-    assert len(ancorados) == 1
+def test_trecho_com_outro_valor_nao_sustenta_nenhum_numero(trecho: str) -> None:
+    """Na dúvida, nada: o trecho que também fala de BDI, capital ou garantia não sustenta nem o
+    valor estimado (o card fica "—" em vez de arriscar o número errado)."""
+    for numero in numeros_do_texto(trecho):
+        ancorados, descartados = ancorar(
+            [_achado("valor_estimado", numero=float(numero), unidade="reais", trecho=trecho)],
+            trecho,
+            1,
+        )
+        assert (ancorados, descartados) == ([], 1)
 
 
 @pytest.mark.parametrize(
@@ -473,6 +484,8 @@ def test_numero_introduzido_por_outro_valor_e_descartado(trecho: str, numero: fl
     [
         "Os preços ofertados serão mantidos sigilosos até o encerramento dos lances",
         "O valor das propostas é sigiloso até a abertura",
+        "Será mantido o sigilo das propostas, ainda que o orçamento seja público",
+        "O orçamento é público; as propostas serão sigilosas até a abertura",
     ],
 )
 def test_preco_ou_valor_das_propostas_sigiloso_nao_e_orcamento(trecho: str) -> None:
@@ -487,6 +500,16 @@ def test_preco_ou_valor_das_propostas_sigiloso_nao_e_orcamento(trecho: str) -> N
     [
         "O orçamento estimado da contratação é sigiloso, nos termos do art. 34",
         "O valor estimado tem caráter sigiloso, conforme a Lei 13.303",
+        "ORÇAMENTO SIGILOSO (art. 34 da Lei 13.303)",
+        "Nos termos do art. 34 da Lei 13.303, o valor estimado da contratação é sigiloso",
+        # Re-revisão 2: o texto padrão cita a proposta ou o lance como momento da divulgação.
+        "O valor estimado do contrato a ser celebrado pela Sanepar será sigiloso, facultando-se "
+        "à contratante, mediante justificação, conferir publicidade ao valor estimado, sem "
+        "prejuízo da divulgação do detalhamento dos quantitativos e das demais informações "
+        "necessárias para a elaboração das propostas",
+        "O orçamento estimado da contratação terá caráter sigiloso e será tornado público apenas "
+        "e imediatamente após o encerramento da fase de lances",
+        "O orçamento de referência é sigiloso, sendo divulgado após a fase de propostas",
     ],
 )
 def test_orcamento_sigiloso_ancora(trecho: str) -> None:
