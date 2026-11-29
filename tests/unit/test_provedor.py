@@ -8,6 +8,8 @@ import pytest
 
 from radar.analise.exigencias import RespostaExtracao, esquema_resposta
 from radar.analise.provedor import (
+    NOVAS_TENTATIVAS_ERRO_DO_MODELO,
+    TEMPERATURA_NOVA_TENTATIVA,
     ConfigIA,
     ErroProvedor,
     Pedido,
@@ -195,3 +197,70 @@ def test_saida_cortada_em_max_tokens_recusada_quando_pedido() -> None:
     assert erro.value.resposta is not None  # paga: entra no gasto
     # Sem o pedido (etapa 6), o comportamento não muda.
     assert provedor.gerar(_pedido()).texto
+
+
+class ModelErrorFalso(Exception):
+    """Como o `ModelErrorException` do botocore: um ClientError com `response["Error"]`."""
+
+    def __init__(self, codigo: str = "ModelErrorException") -> None:
+        super().__init__(f"An error occurred ({codigo}): Model produced invalid sequence")
+        self.response = {"Error": {"Code": codigo, "Message": "invalid sequence"}}
+
+
+class BedrockComFalhas(BedrockFalso):
+    """Levanta os erros da fila, na ordem, e depois devolve a resposta."""
+
+    def __init__(self, erros: list[Exception], resposta: dict[str, Any]) -> None:
+        super().__init__(resposta)
+        self.erros = list(erros)
+
+    def converse(self, **kwargs: Any) -> dict[str, Any]:
+        self.chamadas.append(kwargs)
+        if self.erros:
+            raise self.erros.pop(0)
+        assert self.resposta is not None
+        return self.resposta
+
+
+def test_model_error_tenta_de_novo_com_temperatura() -> None:
+    """Nova Lite em laço (o mesmo achado repetido até `max_tokens`) devolve ModelErrorException;
+    em decodificação gulosa o laço se repete, com temperatura ele sai (replay de 2026-11-29)."""
+    falso = BedrockComFalhas([ModelErrorFalso()], _fixture("converse_ferramenta.json"))
+    resposta = ProvedorBedrock(_config(), cliente=falso).gerar(_pedido())
+    assert RespostaExtracao.model_validate_json(resposta.texto).achados
+    assert len(falso.chamadas) == 2
+    assert falso.chamadas[0]["inferenceConfig"] == {"temperature": 0, "maxTokens": 4096}
+    assert falso.chamadas[1]["inferenceConfig"] == {
+        "temperature": TEMPERATURA_NOVA_TENTATIVA,
+        "maxTokens": 4096,
+    }
+    assert 0 < TEMPERATURA_NOVA_TENTATIVA <= 1
+    # O resto do pedido não muda na segunda tentativa.
+    sem_config = [{k: v for k, v in c.items() if k != "inferenceConfig"} for c in falso.chamadas]
+    assert sem_config[0] == sem_config[1]
+
+
+def test_model_error_segunda_nova_tentativa_passa() -> None:
+    erros: list[Exception] = [ModelErrorFalso(), ModelErrorFalso()]
+    falso = BedrockComFalhas(erros, _fixture("converse_ferramenta.json"))
+    assert ProvedorBedrock(_config(), cliente=falso).gerar(_pedido()).texto
+    temperaturas = [c["inferenceConfig"]["temperature"] for c in falso.chamadas]
+    assert temperaturas == [0, TEMPERATURA_NOVA_TENTATIVA, TEMPERATURA_NOVA_TENTATIVA]
+
+
+def test_model_error_esgota_as_tentativas_e_propaga() -> None:
+    """Tentativas contadas: o edital falha como antes e volta na próxima rodada."""
+    erros: list[Exception] = [ModelErrorFalso() for _ in range(NOVAS_TENTATIVAS_ERRO_DO_MODELO + 1)]
+    falso = BedrockComFalhas(erros, _fixture("converse_ferramenta.json"))
+    with pytest.raises(ModelErrorFalso):
+        ProvedorBedrock(_config(), cliente=falso).gerar(_pedido())
+    assert len(falso.chamadas) == NOVAS_TENTATIVAS_ERRO_DO_MODELO + 1
+
+
+def test_outro_erro_do_bedrock_nao_tenta_de_novo() -> None:
+    falso = BedrockComFalhas(
+        [ModelErrorFalso("ValidationException")], _fixture("converse_ferramenta.json")
+    )
+    with pytest.raises(ModelErrorFalso):
+        ProvedorBedrock(_config(), cliente=falso).gerar(_pedido())
+    assert len(falso.chamadas) == 1
