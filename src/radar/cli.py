@@ -133,6 +133,7 @@ if TYPE_CHECKING:
         ConfigIA,
         ConfigPlanilhas,
         DocumentoPlanilha,
+        DocumentosCaesb,
         DocumentosCompesa,
         Provedor,
         ProvedorComCache,
@@ -757,6 +758,12 @@ def _criar_documentos_compesa() -> "DocumentosCompesa":
     return criar_documentos_compesa()
 
 
+def _criar_documentos_caesb() -> "DocumentosCaesb":
+    from radar.analise import criar_documentos_caesb
+
+    return criar_documentos_caesb()
+
+
 def _criar_cliente_sanepar() -> "ClienteArquivosPNCP":
     from radar.analise import criar_cliente_sanepar
 
@@ -857,9 +864,9 @@ def _alvos_analise(
         if not refazer and ja_analisado(sessao, alvo, modelo, versao):
             pulados += 1
             continue
-        if alvo.fonte in ("sanepar", "compesa"):
+        if alvo.fonte in ("sanepar", "compesa", "caesb"):
             # Os documentos saem do bruto que a coleta guardou: anexos (Sanepar), número e
-            # ZIP_ANEXOS (Compesa).
+            # ZIP_ANEXOS (Compesa), documentos do detalhe (Caesb).
             bruto = bruto_do_edital(sessao, alvo.fonte, alvo.id_na_fonte)
             alvo = replace(alvo, bruto=bruto)
         alvos.append(alvo)
@@ -883,8 +890,8 @@ def analisar(
         typer.Option(
             # dae_jundiai fica de fora de propósito (FONTES_ANALISADAS): analisar os PDFs
             # dela, baixados por postback, é trabalho futuro.
-            help="Fontes separadas por vírgula (pncp, sanepar, compesa). A agenda da AWS "
-            "pede as três."
+            help="Fontes separadas por vírgula (pncp, sanepar, compesa, caesb). A agenda da AWS "
+            "pede as quatro."
         ),
     ] = "pncp,sanepar",
     config: OpcaoConfig = ARQUIVO_CONFIG,
@@ -974,10 +981,14 @@ def analisar(
                     documentos_compesa = (
                         _criar_documentos_compesa() if "compesa" in fontes_pedidas else None
                     )
+                    documentos_caesb = (
+                        _criar_documentos_caesb() if "caesb" in fontes_pedidas else None
+                    )
                     dep = Dependencias(
                         cliente_arquivos=cliente,
                         documentos_sanepar=documentos_sanepar,
                         documentos_compesa=documentos_compesa,
+                        documentos_caesb=documentos_caesb,
                         armazem=criar_armazem(ambiente.documentos),
                         provedor=provedor,
                         config=config_ia,
@@ -1049,6 +1060,8 @@ def analisar(
                         documentos_sanepar.fechar()
                         if documentos_compesa is not None:
                             documentos_compesa.fechar()
+                        if documentos_caesb is not None:
+                            documentos_caesb.fechar()
                 finally:
                     liberar_trava(sessao, TRAVA_ANALISE, dono)
             rodada.set_attributes(

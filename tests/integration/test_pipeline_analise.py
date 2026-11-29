@@ -1,4 +1,6 @@
+import io
 import json
+import zipfile
 from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -18,14 +20,17 @@ from radar.analise import (
     ClienteArquivosPNCP,
     Dependencias,
     DocumentoEdital,
+    DocumentosCaesb,
     Pedido,
     Resposta,
+    SemDocumentos,
     TetoAtingido,
     analisar_edital,
     carregar_config_ia,
     carregar_perfil,
     obter_analise,
 )
+from radar.analise.arquivos_caesb import cliente_caesb
 
 RAIZ = Path(__file__).resolve().parents[2]
 DADOS = RAIZ / "tests" / "dados" / "ia"
@@ -410,3 +415,82 @@ def test_com_valor_da_fonte_o_capital_usa_o_da_fonte(sessao: Session, tmp_path: 
     # O do edital fica gravado (é o que o texto diz), mas a fonte vence na conta e na leitura.
     assert analise.valor_estimado_edital == Decimal("3000000")
     assert Decimal(analise.exigencias["capital_social_minimo"]["numero"]) == Decimal("100000")
+
+
+URL_CAESB = "https://arquivos.portaldecompraspublicas.com.br/v1/download/" + "ab" * 32
+BRUTO_CAESB = {
+    "detalhe": {
+        "documentos": [
+            {"nome": "Edital e Anexos.zip", "tipo": "Edital", "url": URL_CAESB, "tipoDownLoad": 0}
+        ]
+    }
+}
+ALVO_CAESB = AlvoAnalise(
+    fonte="caesb", id_na_fonte="CAESB-524461", valor_estimado=None, bruto=BRUTO_CAESB
+)
+
+
+def _zip(arquivos: dict[str, bytes]) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as pacote:
+        for nome, dados in arquivos.items():
+            pacote.writestr(nome, dados)
+    return buffer.getvalue()
+
+
+def _rodadas_caesb(
+    sessao: Session, tmp_path: Path, resposta: httpx.Response, rodadas: int
+) -> tuple[list[str], list[str]]:
+    """`rodadas` análises do mesmo edital, cada uma com um cliente novo (como cada dia)."""
+    pedidos: list[str] = []
+
+    def tratar(requisicao: httpx.Request) -> httpx.Response:
+        pedidos.append(str(requisicao.url))
+        return resposta
+
+    desfechos: list[str] = []
+    base = _dep(Rede({}), tmp_path, ProvedorFalso())
+    for _ in range(rodadas):
+        http = httpx.Client(transport=httpx.MockTransport(tratar))
+        dep = replace(base, documentos_caesb=DocumentosCaesb(cliente_caesb(http, pausa_s=0)))
+        try:
+            desfechos.append(analisar_edital(sessao, ALVO_CAESB, dep, AGORA).veredito)
+        except SemDocumentos:
+            desfechos.append("sem_documentos")
+    return pedidos, desfechos
+
+
+def test_caesb_nao_baixa_o_zip_de_novo_numa_segunda_analise(
+    sessao: Session, tmp_path: Path
+) -> None:
+    resposta = httpx.Response(200, content=_zip({"Edital LC 198-2026.pdf": PDF_TEXTO}))
+    pedidos, desfechos = _rodadas_caesb(sessao, tmp_path, resposta, 2)
+
+    assert pedidos == [URL_CAESB]  # um download só, nas duas rodadas
+    assert desfechos == ["apto", "apto"]
+    [documento] = sessao.scalars(
+        select(DocumentoEdital).where(DocumentoEdital.fonte == "caesb")
+    ).all()
+    assert documento.url == f"{URL_CAESB}#Edital LC 198-2026.pdf"
+
+
+@pytest.mark.parametrize(
+    ("resposta", "status"),
+    [
+        (httpx.Response(200, content=_zip({"Planilha.xlsx": b"x"})), "nao_pdf"),
+        (httpx.Response(500), "falha"),
+        (httpx.Response(429), "falha"),
+    ],
+)
+def test_caesb_zip_sem_documento_e_tentado_uma_vez_em_tres_rodadas(
+    sessao: Session, tmp_path: Path, resposta: httpx.Response, status: str
+) -> None:
+    pedidos, desfechos = _rodadas_caesb(sessao, tmp_path, resposta, 3)
+
+    assert pedidos == [URL_CAESB]
+    assert desfechos == ["sem_documentos"] * 3
+    [tentativa] = sessao.scalars(
+        select(DocumentoEdital).where(DocumentoEdital.fonte == "caesb")
+    ).all()
+    assert (tentativa.url, tentativa.status) == (URL_CAESB, status)
+    assert tentativa.erro and tentativa.baixado_em == AGORA

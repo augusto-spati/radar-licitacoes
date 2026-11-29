@@ -1,5 +1,6 @@
 """Módulo coleta."""
 
+from radar.coleta.caesb import FonteCaesb
 from radar.coleta.compesa import FonteCompesa
 from radar.coleta.dae_jundiai import FonteDaeJundiai
 from radar.coleta.fatias import (
@@ -87,6 +88,7 @@ __all__ = [
     "FalhaColeta",
     "NumeroSemBusca",
     "EstadoRetrato",
+    "FonteCaesb",
     "FonteCompesa",
     "FonteDaeJundiai",
     "FonteRetrato",

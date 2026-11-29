@@ -92,10 +92,22 @@ def test_36h_exatas_nao_e_atrasada(sessao: Session) -> None:
     assert falhas_de_coleta(sessao, AGORA, ["sanepar"]) == []
 
 
-def test_fonte_que_nunca_rodou_e_atrasada_sem_data(sessao: Session) -> None:
-    assert falhas_de_coleta(sessao, AGORA, ["compesa"]) == [
-        FalhaColeta("compesa", "atrasado", None)
+def test_fonte_de_retrato_que_nunca_rodou_nao_e_falha(sessao: Session) -> None:
+    # Fonte nova (a Caesb no dia do merge): sem nenhum retrato, o painel não acusa atraso. O
+    # alarme de frescor continua pegando a fonte que a agenda pede e não roda (9999 h).
+    assert falhas_de_coleta(sessao, AGORA, ["compesa"]) == []
+    assert frescor_por_fonte(sessao, AGORA, ["compesa"]) == {"compesa": 9999.0}
+
+
+def test_fonte_de_retrato_so_com_falhas_e_atrasada_sem_data(sessao: Session) -> None:
+    _retrato(sessao, 2, processado=False, status="falha")
+    assert falhas_de_coleta(sessao, AGORA, ["sanepar"]) == [
+        FalhaColeta("sanepar", "atrasado", None)
     ]
+
+
+def test_pncp_que_nunca_rodou_e_atrasado_sem_data(sessao: Session) -> None:
+    assert falhas_de_coleta(sessao, AGORA, ["pncp"]) == [FalhaColeta("pncp", "atrasado", None)]
 
 
 def test_ultima_leitura_em_falha_com_dado_fresco(sessao: Session) -> None:

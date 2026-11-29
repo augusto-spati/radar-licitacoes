@@ -145,7 +145,7 @@ def test_bucket_documentos_privado_e_com_expiracao() -> None:
 
 def test_analisar_usa_familia_do_coletor() -> None:
     analise = re.sub(r"\s+", " ", _analise_tf())
-    assert 'Command = ["analisar", "--fontes", "pncp,sanepar,compesa"]' in analise
+    assert 'Command = ["analisar", "--fontes", "pncp,sanepar,compesa,caesb"]' in analise
     assert "TaskDefinition = local.familia_coletor" in analise
     assert "arn:aws:scheduler:::aws-sdk:ecs:runTask" in analise
     assert 'schedule_expression = "cron(0 9 * * ? *)"' in analise
@@ -216,9 +216,9 @@ def test_alarmes_cabem_no_gratis() -> None:
 
 def test_coletor_so_retratos() -> None:
     coletor = _tf("coletor.tf")
-    assert 'command     = ["atualizar", "--fontes", "sanepar,compesa,dae_jundiai"]' in coletor
+    assert 'command     = ["atualizar", "--fontes", "sanepar,compesa,dae_jundiai,caesb"]' in coletor
     # O agendamento sobrescreve o command: só retratos, sem o PNCP (que vai pelas janelas).
-    assert 'command = ["atualizar", "--fontes", "sanepar,compesa,dae_jundiai"]' in coletor
+    assert 'command = ["atualizar", "--fontes", "sanepar,compesa,dae_jundiai,caesb"]' in coletor
     assert "pncp" not in "".join(re.findall(r"command\s*=\s*\[[^\]]*\]", coletor))
     assert '{ name = "RADAR_FILA_JANELAS_URL", value = aws_sqs_queue.janelas.url }' in coletor
     assert "aws_sqs_queue.janelas.arn" in _tf("fila.tf")  # o relay do coletor pode enviar

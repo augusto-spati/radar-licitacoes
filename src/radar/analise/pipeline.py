@@ -14,6 +14,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from radar.analise.armazem import Armazem
+from radar.analise.arquivos_caesb import Anterior, DocumentosCaesb, Tentativa
 from radar.analise.arquivos_compesa import DocumentosCompesa
 from radar.analise.arquivos_pncp import (
     ArquivoPNCP,
@@ -87,12 +88,14 @@ class Dependencias:
     documentos_sanepar: DocumentosSanepar | None = None
     # Compesa: portal SCL (porta 8743) e nuvem.
     documentos_compesa: DocumentosCompesa | None = None
+    # Caesb: o ZIP do edital no Portal de Compras Públicas.
+    documentos_caesb: DocumentosCaesb | None = None
 
 
 # dae_jundiai ainda não entra de propósito: os anexos dela se baixam por postback
 # (`grdArquivos`) e a análise dos PDFs é trabalho futuro; até lá os NE ficam sem prazo.
-FONTES_ANALISADAS = ("pncp", "sanepar", "compesa")
-# Padrão de `radar analisar` sem `--fontes`; a agenda da AWS pede as três explicitamente.
+FONTES_ANALISADAS = ("pncp", "sanepar", "compesa", "caesb")
+# Padrão de `radar analisar` sem `--fontes`; a agenda da AWS pede as quatro explicitamente.
 FONTES_PADRAO = ("pncp", "sanepar")
 
 
@@ -317,8 +320,56 @@ def abrir_documento(
     return aberto, str(valores["titulo"]), _extrator(aberto)
 
 
-def _arquivos_da_fonte(alvo: AlvoAnalise, dep: Dependencias) -> tuple[Baixador, list[ArquivoPNCP]]:
-    """Quem baixa e o quê: API do PNCP, anexos guardados da Sanepar, portal/nuvem da Compesa."""
+def _anteriores(sessao: Session, alvo: AlvoAnalise) -> list[Anterior]:
+    """As linhas já gravadas do edital (para a Caesb nunca baixar de novo uma URL tentada)."""
+    linhas = sessao.execute(
+        select(
+            DocumentoEdital.sequencial,
+            DocumentoEdital.titulo,
+            DocumentoEdital.tipo_nome,
+            DocumentoEdital.url,
+            DocumentoEdital.status,
+        ).where(
+            DocumentoEdital.fonte == alvo.fonte,
+            DocumentoEdital.id_na_fonte == alvo.id_na_fonte,
+        )
+    ).all()
+    sessao.commit()  # fecha a leitura antes da rede
+    return [
+        Anterior(ArquivoPNCP(s, titulo, tipo, url), status)
+        for s, titulo, tipo, url, status in linhas
+    ]
+
+
+def _gravar_tentativas(
+    sessao: Session, alvo: AlvoAnalise, tentativas: list[Tentativa], agora: datetime
+) -> None:
+    """Download da Caesb que não deu documento: uma linha com a URL, a data e o motivo,
+    para a URL não ser baixada de novo (exceção ao robots.txt: nunca duas vezes)."""
+    for tentativa in tentativas:
+        valores = {
+            "fonte": alvo.fonte,
+            "id_na_fonte": alvo.id_na_fonte,
+            "sequencial": tentativa.sequencial,
+            "titulo": "Edital (ZIP)",
+            "tipo_nome": "Edital",
+            "url": tentativa.url,
+            "status": tentativa.status,
+            "erro": tentativa.erro,
+            "baixado_em": agora,
+        }
+        sessao.execute(
+            insert(DocumentoEdital)
+            .values(**valores)
+            .on_conflict_do_update(constraint="uq_documento_edital", set_=valores)
+        )
+    sessao.commit()
+
+
+def _arquivos_da_fonte(
+    sessao: Session, alvo: AlvoAnalise, dep: Dependencias, agora: datetime
+) -> tuple[Baixador, list[ArquivoPNCP]]:
+    """Quem baixa e o quê: API do PNCP, anexos da Sanepar, portal/nuvem da Compesa, ZIP da Caesb."""
     if alvo.fonte == "pncp":
         chave = chave_pncp(alvo.id_na_fonte)
         if chave is None:
@@ -332,13 +383,19 @@ def _arquivos_da_fonte(alvo: AlvoAnalise, dep: Dependencias) -> tuple[Baixador, 
         if dep.documentos_compesa is None:
             raise ValueError("sem cliente de documentos da Compesa")
         return dep.documentos_compesa, dep.documentos_compesa.listar(alvo.bruto)
+    if alvo.fonte == "caesb":
+        if dep.documentos_caesb is None:
+            raise ValueError("sem cliente de documentos da Caesb")
+        listados = dep.documentos_caesb.listar(alvo.bruto, _anteriores(sessao, alvo))
+        _gravar_tentativas(sessao, alvo, dep.documentos_caesb.tentativas, agora)
+        return dep.documentos_caesb, listados
     raise ValueError(f"fonte sem análise: {alvo.fonte}~{alvo.id_na_fonte}")
 
 
 def _documentos(
     sessao: Session, alvo: AlvoAnalise, dep: Dependencias, agora: datetime
 ) -> _Documentos:
-    cliente, escolhidos = _arquivos_da_fonte(alvo, dep)
+    cliente, escolhidos = _arquivos_da_fonte(sessao, alvo, dep, agora)
     if not escolhidos:
         raise SemDocumentos(f"{alvo.fonte}~{alvo.id_na_fonte}")
     resultado = _Documentos()

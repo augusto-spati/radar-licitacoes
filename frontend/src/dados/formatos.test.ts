@@ -157,6 +157,7 @@ describe('fontes', () => {
       sanepar: 'Sanepar',
       compesa: 'Compesa',
       dae_jundiai: 'DAE Jundiaí',
+      caesb: 'Caesb',
     });
   });
   it('idNaFonte tira o prefixo "fonte~" e mantém o resto', () => {
@@ -260,7 +261,7 @@ describe('linhas e UFs vêm do contrato da API (config/filtro.toml)', () => {
     expectTypeOf<keyof typeof LINHAS>().toEqualTypeOf<Linha>();
     expectTypeOf<(typeof UFS)[number]>().toEqualTypeOf<UF>();
     expect(Object.keys(LINHAS)).toEqual(['redes', 'perdas', 'comercial', 'consultoria']);
-    expect(UFS).toEqual(['SP', 'PR', 'PE', 'MG']);
+    expect(UFS).toEqual(['SP', 'PR', 'PE', 'MG', 'DF']);
   });
   it('ehLinha e ehUF só aceitam valores do contrato', () => {
     expect(ehLinha('redes')).toBe(true);

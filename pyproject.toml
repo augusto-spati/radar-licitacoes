@@ -89,6 +89,7 @@ forbidden_modules = [
     "radar.coleta.sanepar",
     "radar.coleta.compesa",
     "radar.coleta.dae_jundiai",
+    "radar.coleta.caesb",
     "radar.coleta.modelos",
     "radar.coleta.historico",
     "radar.coleta.resultados_pncp",
