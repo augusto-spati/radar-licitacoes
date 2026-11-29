@@ -170,8 +170,8 @@ def test_carregar_config_ia_do_repositorio() -> None:
     assert config.modelo_padrao in config.modelos
     assert config.teto_mensal_usd == Decimal("10.0")
     # 30 mil caracteres por trecho (OE-306/26: no de 60 mil o Nova Lite pulava a habilitação);
-    # 30 trechos cobrem o mesmo texto que 15 de 60 mil.
-    assert (config.caracteres_por_trecho, config.max_trechos) == (30000, 30)
+    # 34 trechos cobrem ao menos as páginas de 15 de 60 mil (a sobreposição come ~10%).
+    assert (config.caracteres_por_trecho, config.max_trechos) == (30000, 34)
     assert config.modelos["amazon.nova-lite-v1:0"].modo_saida == "ferramenta"
     assert config.modelos["amazon.nova-lite-v1:0"].entrada_usd_mtok == Decimal("0.06")
 

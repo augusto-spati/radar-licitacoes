@@ -21,10 +21,14 @@ teto_mensal_usd = 10.0
 max_editais_por_rodada = 10
 # Trecho de 30 mil caracteres (era 60 mil): no de 60 mil o Nova Lite pulava o miolo do edital
 # (condições de participação e qualificação técnica). Replay de 2026-11-29 em 6 editais da
-# Sanepar: consórcio achado em 6 de 6 (eram 2), atestado em 6 de 6 (eram 2), por ~25% a mais de
-# custo. `max_trechos` dobra junto para cobrir o mesmo texto (900 mil caracteres).
+# Sanepar: consórcio certo em 5 de 6 (o 6º em conflito) e atestado em 6 de 6 (eram 0 em
+# produção), por ~25% a mais de custo. `max_trechos` 34 (era 15): com a página repetida entre trechos, 30 trechos de 30 mil
+# paravam ~10% antes; 34 cobrem ao menos as páginas que 15 de 60 mil cobriam (teste em
+# test_ancoragem_polaridade). Pior caso no Nova Lite: ~11 mil tokens de entrada e 4.096 de saída
+# por trecho = ~US$ 0,0017; x 34 = ~US$ 0,057 por edital (era ~US$ 0,033) e ~US$ 0,57 por rodada
+# de 10 editais, dentro do teto mensal. Medido: ~US$ 0,005 a 0,011 por edital.
 caracteres_por_trecho = 30000
-max_trechos = 30
+max_trechos = 34
 max_tokens = 4096
 
 [modelos."amazon.nova-lite-v1:0"]
