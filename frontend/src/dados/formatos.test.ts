@@ -157,6 +157,7 @@ describe('fontes', () => {
       sanepar: 'Sanepar',
       compesa: 'Compesa',
       dae_jundiai: 'DAE Jundiaí',
+      caesb: 'Caesb',
     });
   });
   it('idNaFonte tira o prefixo "fonte~" e mantém o resto', () => {

@@ -272,6 +272,7 @@ export const NOMES_FONTE: Record<FonteEdital, string> = {
   sanepar: 'Sanepar',
   compesa: 'Compesa',
   dae_jundiai: 'DAE Jundiaí',
+  caesb: 'Caesb',
 };
 
 /** O id da fonte dentro do id público `<fonte>~<id>` (só o primeiro "~" separa). */
