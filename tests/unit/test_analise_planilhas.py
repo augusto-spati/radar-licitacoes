@@ -82,7 +82,7 @@ def test_config_das_planilhas() -> None:
 def test_config_com_teto_que_nao_cabe_e_recusada(tmp_path: Path) -> None:
     texto = (RAIZ / "config" / "ia.toml").read_text(encoding="utf-8")
     caminho = tmp_path / "ia.toml"
-    caminho.write_text(texto.replace("teto_mensal_usd = 0.30", "teto_mensal_usd = 5.0"), "utf-8")
+    caminho.write_text(texto.replace("teto_mensal_usd = 0.30", "teto_mensal_usd = 50.0"), "utf-8")
     with pytest.raises(ValueError, match="tetos"):
         carregar_config_planilhas(caminho)
 

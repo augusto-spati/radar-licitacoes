@@ -417,9 +417,9 @@ def test_analise_com_teto_nao_decimal_da_503_e_o_resto_funciona(
     sessao: Session, config_filtro: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     ia = (RAIZ / "config" / "ia.toml").read_text(encoding="utf-8")
-    assert "teto_mensal_usd = 2.0" in ia
+    assert "teto_mensal_usd = 10.0" in ia
     arquivo = tmp_path / "ia.toml"
-    arquivo.write_text(ia.replace("teto_mensal_usd = 2.0", 'teto_mensal_usd = "dez"'), "utf-8")
+    arquivo.write_text(ia.replace("teto_mensal_usd = 10.0", 'teto_mensal_usd = "dez"'), "utf-8")
     monkeypatch.setenv("RADAR_CONFIG_IA", str(arquivo))
     fabrica = cast(Callable[[], Session], lambda: _SessaoEmprestada(sessao))
     cliente = TestClient(criar_app(fabrica, config_filtro, relogio=lambda: AGORA))
