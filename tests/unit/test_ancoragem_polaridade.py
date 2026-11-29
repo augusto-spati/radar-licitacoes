@@ -167,7 +167,7 @@ def test_aproximado_nao_atravessa_marcador_de_pagina() -> None:
 def test_trecho_longo_demais_nao_vai_ao_aproximado() -> None:
     frase = "Execução de rede de distribuição de água com extensão mínima conforme o projeto. "
     texto = frase * 10
-    citado = (frase * 10).replace("distribuição", "distribuiçao", 1).strip()
+    citado = (frase * 10).replace("distribuição", "distrbuição", 1).strip()
     assert len(citado) > 600
     assert ancorar([_achado("atestado_tecnico", "rede", trecho=citado)], texto, 1) == ([], 1)
 

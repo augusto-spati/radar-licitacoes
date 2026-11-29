@@ -198,28 +198,35 @@ def _dado_tem_lastro(achado: Achado) -> bool:
 # "prestaá" por "prestará") ou acentos, e a busca exata descartava a exigência (OE-306/26: o
 # atestado de 4.500.000 m). Aceita até 1 edição a cada `CARACTERES_POR_EDICAO` caracteres
 # (mínimo 1), comparando sem acento, sem caixa e com espaços colapsados; o trecho guardado
-# passa a ser o do edital, então continua literal. A distância de edição não vê sentido: as
-# palavras que diferem não podem ter dígito nem ser de polaridade (`_POLARIDADE`), senão "não
-# será admitida" sem o "não", "vedada" trocada por "permitida" ou "5%" por "50%" ancorariam.
+# passa a ser o do edital, então continua literal. A distância de edição não vê sentido, então
+# cada palavra que difere precisa ser erro de digitação da mesma palavra (`_mesma_palavra`):
+# nenhuma palavra inteira a mais ou a menos ("não"), nenhum número diferente ("5%" e "50%"),
+# nenhum antônimo ("autorizada" e "desautorizada", "poderá" e "deverá"). Uma lista de palavras
+# de polaridade não fecha essa classe (revisão do PR #65). Os campos categóricos, em que uma
+# palavra muda o valor, nem passam pelo aproximado (`_SO_ENCAIXE_EXATO`).
 CARACTERES_POR_EDICAO = 25
 _SEMENTE = 10
 _MAX_CANDIDATOS_POR_SEMENTE = 50
 _MAX_ENCAIXES = 3
 # Acima disso a distância de edição fica cara e o trecho já não é "uma ou duas frases".
 _MAX_TRECHO_APROXIMADO = 600
-# Palavras (dobradas) que mudam o sentido de uma exigência: negação, vedação/permissão,
-# obrigação, reserva a ME/EPP, comparação de grandeza.
-_POLARIDADE = re.compile(
-    r"^(nao|nem|sem|jamais|nunca|vedad|veda|proib|permit|admit|aceit|obrigat|facultat|"
-    r"exclusiv|reservad|isolad|exig|dispens|superior|inferior|maior|menor|minim|maxim|"
-    r"acima|abaixo|ate$)"
-)
+_SO_ENCAIXE_EXATO = frozenset({"consorcio", "visita_tecnica", "me_epp"})
+_MAX_EDICOES_NA_PALAVRA = 2
+# Proteção a mais: pares curtos que um erro de até 2 letras transformaria um no outro.
+_NUNCA_TROCAR = frozenset({"nao", "nem", "sem", "maior", "menor", "mais", "menos"})
 _PONTUACAO = ".,;:!?()[]\"'“”‘’–—-•"
-# Valor permissivo de campo categórico: com "não" logo antes no edital, o sentido se inverte.
-_PERMISSIVOS = {"consorcio": {"permitido"}, "visita_tecnica": {"facultativa", "nao_exigida"}}
 _NEGACAO = {"nao", "nem"}
-_FIM_DE_ORACAO = re.compile(r"[.;:!?]\s|\]\]")
+# Vírgula também fecha: "isoladas ou não, inclusive reunidas em consórcio" admite consórcio.
+_FIM_DE_ORACAO = re.compile(r"[.;:!?,]\s|\]\]")
 _PALAVRAS_ANTES = 3
+# O verbo logo depois do "não" diz o sentido: "não ... permitida" veda; "não ... exigida" libera.
+_VERBO_PERMISSIVO = re.compile(r"^(permit|admit|aceit|autoriz|pode|poder|facult)")
+_VERBO_RESTRITIVO = re.compile(r"^(exig|obrigat|dev|vedad|veda|proib|imped)")
+_VALORES_PERMISSIVOS = {
+    "consorcio": {"permitido"},
+    "visita_tecnica": {"facultativa", "nao_exigida"},
+}
+_VALORES_RESTRITIVOS = {"consorcio": {"vedado"}, "visita_tecnica": {"obrigatoria"}}
 
 
 def _dobrar(texto: str) -> tuple[str, list[int]]:
@@ -227,11 +234,18 @@ def _dobrar(texto: str) -> tuple[str, list[int]]:
     original."""
     saida: list[str] = []
     indices: list[int] = []
-    espaco = False
+    espaco = hifen = False
     for indice, caractere in enumerate(texto):
         if caractere.isspace():
-            espaco = bool(saida)
+            espaco = bool(saida) and not hifen
             continue
+        hifen = False
+        if caractere == "-" and not espaco and saida and saida[-1].isalpha():
+            # Hifenização de fim de linha do pypdf: "consór-\ncios" vira "consorcios".
+            seguinte = texto[indice + 1 : indice + 41].lstrip()
+            if texto[indice + 1 : indice + 2] == "\n" and seguinte[:1].islower():
+                hifen = True
+                continue
         if espaco:
             saida.append(" ")
             indices.append(indice)
@@ -303,16 +317,44 @@ def _palavras(texto_dobrado: str) -> list[str]:
     return [p for p in (bruta.strip(_PONTUACAO) for bruta in texto_dobrado.split()) if p]
 
 
-def _muda_sentido(palavra: str) -> bool:
-    return bool(_POLARIDADE.match(palavra)) or any(c.isdigit() for c in palavra)
+def _tem_digito(palavra: str) -> bool:
+    return any(c.isdigit() for c in palavra)
 
 
-def _diferencas_sem_sentido(citado: str, literal: str) -> bool:
-    """As palavras que diferem entre a citação e o literal (dobrados) não têm dígito nem são de
-    polaridade: a diferença é de grafia ("detção"), não de sentido ("não", "vedada", "50%")."""
+def _distancia(a: str, b: str) -> int:
+    """Distância de edição (Levenshtein) entre duas palavras."""
+    anterior = list(range(len(b) + 1))
+    for i, ca in enumerate(a, start=1):
+        atual = [i]
+        for j, cb in enumerate(b, start=1):
+            atual.append(min(anterior[j] + 1, atual[j - 1] + 1, anterior[j - 1] + (ca != cb)))
+        anterior = atual
+    return anterior[-1]
+
+
+def _mesma_palavra(citada: str, literal: str) -> bool:
+    """`citada` é erro de digitação de `literal`: mesma primeira letra, tamanho e distância até
+    `_MAX_EDICOES_NA_PALAVRA`, sem dígito (número tem de ser igual) e fora de `_NUNCA_TROCAR`."""
+    return (
+        not _tem_digito(citada)
+        and not _tem_digito(literal)
+        and citada[:1] == literal[:1]
+        and abs(len(citada) - len(literal)) <= _MAX_EDICOES_NA_PALAVRA
+        and _distancia(citada, literal) <= _MAX_EDICOES_NA_PALAVRA
+        and not {citada, literal} & _NUNCA_TROCAR
+    )
+
+
+def _so_erros_de_digitacao(citado: str, literal: str) -> bool:
+    """Cada palavra que difere entre a citação e o literal (dobrados) é erro de digitação da
+    palavra do edital no mesmo lugar; nenhuma palavra inteira entra ou sai."""
     a, b = _palavras(citado), _palavras(literal)
     for operacao, i1, i2, j1, j2 in SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
-        if operacao != "equal" and any(_muda_sentido(p) for p in a[i1:i2] + b[j1:j2]):
+        if operacao == "equal":
+            continue
+        if operacao != "replace" or i2 - i1 != j2 - j1:
+            return False
+        if not all(_mesma_palavra(x, y) for x, y in zip(a[i1:i2], b[j1:j2], strict=True)):
             return False
     return True
 
@@ -357,7 +399,7 @@ def _ancorar_aproximado(trecho: str, texto: _Texto) -> tuple[int, int] | None:
     # O começo livre da distância pode cair no meio de uma palavra.
     inicio, fim = texto.palavras_inteiras(inicio, fim)
     literal = texto.dobrado[inicio:fim]
-    if _MARCADOR.search(literal) or not _diferencas_sem_sentido(citado, literal):
+    if _MARCADOR.search(literal) or not _so_erros_de_digitacao(citado, literal):
         return None
     return inicio, fim
 
@@ -378,7 +420,22 @@ def _negacao_antes(texto: _Texto, inicio: int) -> int | None:
 def _valor_do_atestado_no_literal(achado: Achado) -> bool:
     """Número escrito na descrição do atestado ("DN150") precisa estar no trecho do edital."""
     trecho = set(_palavras(_dobrar(achado.trecho)[0]))
-    return all(p in trecho for p in _palavras(_dobrar(achado.valor)[0]) if _muda_sentido(p))
+    return all(p in trecho for p in _palavras(_dobrar(achado.valor)[0]) if _tem_digito(p))
+
+
+def _negacao_contradiz(campo: str, valor: str, texto: _Texto, negacao: int, fim: int) -> bool:
+    """O "não" antes do trecho inverte o sentido contra o `valor`? O primeiro verbo depois dele
+    decide: "não ... permitida" é restritivo, "não ... exigida/vedada" é permissivo. ME/EPP não
+    tem esse verbo: qualquer "não" antes derruba. Sem verbo reconhecido, o valor fica (com o
+    "não" no trecho, quem lê vê a negação)."""
+    if campo == "me_epp":
+        return True
+    for palavra in _palavras(texto.dobrado[negacao:fim])[1:]:
+        if _VERBO_PERMISSIVO.match(palavra):
+            return valor in _VALORES_PERMISSIVOS.get(campo, set())
+        if _VERBO_RESTRITIVO.match(palavra):
+            return valor in _VALORES_RESTRITIVOS.get(campo, set())
+    return False
 
 
 def _pagina_em(texto: str, posicao: int, pagina_inicial: int) -> int:
@@ -399,14 +456,15 @@ def ancorar(
 ) -> tuple[list[AchadoAncorado], int]:
     """Mantém só os achados cujo trecho existe no texto enviado; a página sai da posição.
 
-    A comparação ignora diferenças de espaço e de maiúsculas; sem encaixe exato, vale o quase
-    literal (`_ancorar_aproximado`, sem palavra de polaridade nem número diferente), e o achado
-    fica com o trecho do edital. Trecho com menos de `MINIMO_TRECHO` caracteres é descartado
-    (ancoraria em qualquer lugar). Nos campos categóricos, um "não" logo antes do trecho, na
-    mesma oração, entra no trecho; se o valor é permissivo (`_PERMISSIVOS`, ou qualquer
-    `me_epp`), o achado é descartado. Nos campos numéricos, número que não está escrito no
-    trecho vira nulo (a comparação dá `verificar`). A página é a do último marcador
-    `[[pagina N]]` antes do trecho (ou `pagina_inicial`), nunca a que o modelo disser.
+    A comparação ignora acento, maiúsculas, espaços e hifenização; sem encaixe exato, fora dos
+    campos categóricos, vale o quase literal (`_ancorar_aproximado`, só erro de digitação da
+    mesma palavra), e o achado fica com o trecho do edital. Trecho com menos de `MINIMO_TRECHO`
+    caracteres é descartado (ancoraria em qualquer lugar). Nos campos categóricos, um "não" até
+    3 palavras antes do trecho, na mesma oração, entra no trecho; se ele inverte o sentido
+    contra o valor (`_negacao_contradiz`), o achado é descartado. Nos campos numéricos, número
+    que não está escrito no trecho vira nulo (a comparação dá `verificar`). A página é a do
+    último marcador `[[pagina N]]` antes do trecho (ou `pagina_inicial`), nunca a que o modelo
+    disser.
     Município que não está escrito no trecho e orçamento "sigiloso" sem a palavra no trecho
     são descartados.
     """
@@ -422,13 +480,24 @@ def ancorar(
             continue
         dobrado = dobrado or _Texto.de(texto_trecho)
         citado = _dobrar(achado.trecho)[0]
-        inicio = dobrado.dobrado.find(citado) if texto.find(trecho) >= 0 else -1
+        # Encaixe exato depois de dobrar (acento, caixa, espaços, hifenização do pypdf). O ponto
+        # que o modelo põe ao cortar a frase ("...vistoriar o local.") não conta.
+        cortado = citado.rstrip(".;:, ")
+        inicio = dobrado.dobrado.find(citado)
+        if inicio < 0 and cortado != citado and len(cortado) >= MINIMO_TRECHO:
+            inicio, citado = dobrado.dobrado.find(cortado), cortado
         if inicio >= 0:
             fim = inicio + len(citado)
-            if (inicio, fim) != dobrado.palavras_inteiras(inicio, fim):
-                # "xecução de rede..." citado de "Execução de rede...": guarda a palavra inteira.
-                inicio, fim = dobrado.palavras_inteiras(inicio, fim)
+            inteiro = dobrado.palavras_inteiras(inicio, fim)
+            if inteiro != (inicio, fim) or texto.find(trecho) < 0:
+                # "xecução de rede..." citado de "Execução de rede...", ou sem acento: guarda o
+                # trecho do edital, com a palavra inteira.
+                inicio, fim = inteiro
                 achado = achado.model_copy(update={"trecho": dobrado.literal(inicio, fim)})
+        elif achado.campo in _SO_ENCAIXE_EXATO:
+            descartados += 1
+            _descartar("trecho_sem_lastro", achado.campo)
+            continue
         else:
             encaixe = _ancorar_aproximado(achado.trecho, dobrado)
             if encaixe is None:
@@ -438,15 +507,15 @@ def ancorar(
             inicio, fim = encaixe
             achado = achado.model_copy(update={"trecho": dobrado.literal(inicio, fim)})
             logger.info("trecho_quase_literal", extra={"campo": achado.campo})
-            if achado.campo == "atestado_tecnico" and not _valor_do_atestado_no_literal(achado):
-                descartados += 1
-                _descartar("valor_sem_lastro", achado.campo)
-                continue
+        if achado.campo == "atestado_tecnico" and not _valor_do_atestado_no_literal(achado):
+            descartados += 1
+            _descartar("valor_sem_lastro", achado.campo)
+            continue
         if achado.campo in _PRECEDENCIA:
             negacao = _negacao_antes(dobrado, inicio)
             if negacao is not None:
                 valor = _categoria(achado.valor)
-                if achado.campo == "me_epp" or valor in _PERMISSIVOS.get(achado.campo, set()):
+                if _negacao_contradiz(achado.campo, valor, dobrado, negacao, fim):
                     descartados += 1
                     _descartar("negacao_fora_do_trecho", achado.campo)
                     continue
