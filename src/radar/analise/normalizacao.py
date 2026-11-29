@@ -7,6 +7,7 @@ from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
+from difflib import SequenceMatcher
 
 from radar.analise.exigencias import (
     DOCUMENTOS,
@@ -27,6 +28,9 @@ _ESPACOS = re.compile(r"\s+")
 class AchadoAncorado:
     achado: Achado
     pagina: int
+    # O número citado não confere com o edital e foi zerado: a comparação dá `verificar`, nunca
+    # "sem quantidade" (que no atestado casaria pelo termo e daria `atende`).
+    numero_sem_lastro: bool = False
 
 
 def sem_acento(texto: str) -> str:
@@ -165,12 +169,17 @@ def _sigiloso_tem_lastro(trecho: str) -> bool:
 def _dado_tem_lastro(achado: Achado) -> bool:
     """Valor estimado, orçamento sigiloso e município: o trecho precisa sustentar o dado.
 
+    Consórcio: o trecho fala de consórcio.
     Valor: o trecho fala do valor da contratação (`_TRECHO_DE_VALOR`) e de nenhum outro valor
     (garantia, capital, BDI...; "com BDI" é só menção). Sigiloso: o orçamento é o que é
     sigiloso. Município: o nome está no trecho, que não é de sede, foro ou endereço de sessão,
     e é um município só.
     """
     trecho = sem_acento(_colapsar(achado.trecho))
+    if achado.campo == "consorcio":
+        # "A subcontratação não será permitida" não é vedação de consórcio (OE-345/26). A
+        # hifenização e os espaços do pypdf ("consór-\ncios", "con sórcio") não contam.
+        return "consorci" in re.sub(r"-\s*|\s", "", trecho)
     if achado.campo == "municipio_execucao":
         nome = sem_acento(nome_municipio(achado.valor))
         return (
@@ -188,45 +197,352 @@ def _dado_tem_lastro(achado: Achado) -> bool:
     return True
 
 
+# Ancoragem quase literal: o Nova Lite copia o trecho perdendo letras ("detção" por "detecção",
+# "prestaá" por "prestará") ou acentos, e a busca exata descartava a exigência (OE-306/26: o
+# atestado de 4.500.000 m). Aceita até 1 edição a cada `CARACTERES_POR_EDICAO` caracteres
+# (mínimo 1), comparando sem acento, sem caixa e com espaços colapsados; o trecho guardado
+# passa a ser o do edital, então continua literal. A distância de edição não vê sentido, então
+# cada palavra que difere precisa ser erro de digitação da mesma palavra (`_mesma_palavra`):
+# nenhuma palavra inteira a mais ou a menos ("não"), nenhum número diferente ("5%" e "50%"),
+# nenhum antônimo ("autorizada" e "desautorizada", "poderá" e "deverá"). Uma lista de palavras
+# de polaridade não fecha essa classe (revisão do PR #65). Os campos categóricos, em que uma
+# palavra muda o valor, nem passam pelo aproximado (`_SO_ENCAIXE_EXATO`).
+CARACTERES_POR_EDICAO = 25
+_SEMENTE = 10
+_MAX_CANDIDATOS_POR_SEMENTE = 50
+_MAX_ENCAIXES = 3
+# Acima disso a distância de edição fica cara e o trecho já não é "uma ou duas frases".
+_MAX_TRECHO_APROXIMADO = 600
+_SO_ENCAIXE_EXATO = frozenset({"consorcio", "visita_tecnica", "me_epp"})
+_MAX_EDICOES_NA_PALAVRA = 2
+# Proteção a mais: pares curtos que um erro de até 2 letras transformaria um no outro.
+_NUNCA_TROCAR = frozenset({"nao", "nem", "sem", "maior", "menor", "mais", "menos"})
+_PONTUACAO = ".,;:!?()[]\"'“”‘’–—-•"
+_NEGACAO = {"nao", "nem"}
+# Vírgula também fecha: "isoladas ou não, inclusive reunidas em consórcio" admite consórcio.
+_FIM_DE_ORACAO = re.compile(r"[.;:!?,]\s|\]\]")
+_PALAVRAS_ANTES = 3
+# O verbo logo depois do "não" diz o sentido: "não ... permitida" veda; "não ... exigida" libera.
+_VERBO_PERMISSIVO = re.compile(r"^(permit|admit|aceit|autoriz|pode|poder|facult)")
+_VERBO_RESTRITIVO = re.compile(r"^(exig|obrigat|dev|vedad|veda|proib|imped)")
+_VALORES_PERMISSIVOS = {
+    "consorcio": {"permitido"},
+    "visita_tecnica": {"facultativa", "nao_exigida"},
+}
+_VALORES_RESTRITIVOS = {"consorcio": {"vedado"}, "visita_tecnica": {"obrigatoria"}}
+
+
+def _dobrar(texto: str) -> tuple[str, list[int]]:
+    """Texto sem acento, minúsculo e com espaços colapsados; e, por caractere, o índice no
+    original."""
+    saida: list[str] = []
+    indices: list[int] = []
+    espaco = hifen = False
+    for indice, caractere in enumerate(texto):
+        if caractere.isspace():
+            espaco = bool(saida) and not hifen
+            continue
+        hifen = False
+        if caractere == "-" and not espaco and saida and saida[-1].isalpha():
+            # Hifenização de fim de linha do pypdf: "consór-\ncios" vira "consorcios".
+            seguinte = texto[indice + 1 : indice + 41].lstrip()
+            if texto[indice + 1 : indice + 2] == "\n" and seguinte[:1].islower():
+                hifen = True
+                continue
+        if espaco:
+            saida.append(" ")
+            indices.append(indice)
+            espaco = False
+        decomposto = unicodedata.normalize("NFKD", caractere)
+        for c in decomposto:
+            if not unicodedata.combining(c):
+                saida.append(c.lower())
+                indices.append(indice)
+    return "".join(saida), indices
+
+
+def _melhor_encaixe(padrao: str, janela: str, limite: int) -> tuple[int, int, int] | None:
+    """(edições, início, fim) do trecho de `janela` mais parecido com `padrao` (Sellers); None
+    assim que nenhuma linha da matriz fica dentro do `limite`."""
+    anterior = [(0, j) for j in range(len(janela) + 1)]  # (custo, início) com começo livre
+    for i in range(1, len(padrao) + 1):
+        atual = [(i, 0)]
+        for j in range(1, len(janela) + 1):
+            troca = anterior[j - 1][0] + (padrao[i - 1] != janela[j - 1])
+            opcoes = (
+                (troca, anterior[j - 1][1]),
+                (anterior[j][0] + 1, anterior[j][1]),
+                (atual[j - 1][0] + 1, atual[j - 1][1]),
+            )
+            atual.append(min(opcoes))
+        if min(custo for custo, _ in atual) > limite:
+            return None
+        anterior = atual
+    custo, fim = min((anterior[j][0], j) for j in range(len(janela) + 1))
+    return custo, anterior[fim][1], fim
+
+
+def _encaixe_aproximado(trecho: str, texto: str) -> tuple[int, int] | None:
+    """Início e fim, em `texto` dobrado, do trecho quase igual a `trecho` (já dobrado)."""
+    limite = max(1, len(trecho) // CARACTERES_POR_EDICAO)
+    # Sementes de `_SEMENTE` caracteres sem sobreposição votam no início provável: com até
+    # `limite` edições, a maioria delas fica intacta no lugar certo, e só os inícios mais votados
+    # passam pela distância de edição (que é quadrática no tamanho do trecho).
+    votos: Counter[int] = Counter()
+    for deslocamento in range(0, len(trecho) - _SEMENTE + 1, _SEMENTE):
+        semente = trecho[deslocamento : deslocamento + _SEMENTE]
+        posicao = texto.find(semente)
+        vistos = 0
+        while posicao >= 0 and vistos < _MAX_CANDIDATOS_POR_SEMENTE:
+            balde = (posicao - deslocamento) // (2 * limite + 1)
+            votos[balde] += 1  # e no vizinho: início perto da borda não divide os votos
+            votos[balde + 1] += 1
+            posicao = texto.find(semente, posicao + 1)
+            vistos += 1
+    sementes = max(1, (len(trecho) - _SEMENTE) // _SEMENTE + 1)
+    minimo_de_votos = max(1, sementes // 3)
+    inicios = [
+        max(0, (balde - 1) * (2 * limite + 1))
+        for balde, total in votos.most_common(_MAX_ENCAIXES)
+        if total >= minimo_de_votos
+    ]
+    melhor: tuple[int, int, int] | None = None
+    for inicio in inicios:
+        janela = texto[inicio : inicio + len(trecho) + 6 * limite + 2]
+        encaixe = _melhor_encaixe(trecho, janela, limite)
+        if encaixe is not None and encaixe[0] <= limite:
+            if melhor is None or encaixe[0] < melhor[0]:
+                melhor = (encaixe[0], inicio + encaixe[1], inicio + encaixe[2])
+    return None if melhor is None else (melhor[1], melhor[2])
+
+
+def _palavras(texto_dobrado: str) -> list[str]:
+    return [p for p in (bruta.strip(_PONTUACAO) for bruta in texto_dobrado.split()) if p]
+
+
+def _tem_digito(palavra: str) -> bool:
+    return any(c.isdigit() for c in palavra)
+
+
+def _distancia(a: str, b: str) -> int:
+    """Distância de edição (Levenshtein) entre duas palavras."""
+    anterior = list(range(len(b) + 1))
+    for i, ca in enumerate(a, start=1):
+        atual = [i]
+        for j, cb in enumerate(b, start=1):
+            atual.append(min(anterior[j] + 1, atual[j - 1] + 1, anterior[j - 1] + (ca != cb)))
+        anterior = atual
+    return anterior[-1]
+
+
+def _mesma_palavra(citada: str, literal: str) -> bool:
+    """`citada` é erro de digitação de `literal`: mesma primeira letra, tamanho e distância até
+    `_MAX_EDICOES_NA_PALAVRA`, sem dígito (número tem de ser igual) e fora de `_NUNCA_TROCAR`."""
+    return (
+        not _tem_digito(citada)
+        and not _tem_digito(literal)
+        and citada[:1] == literal[:1]
+        and abs(len(citada) - len(literal)) <= _MAX_EDICOES_NA_PALAVRA
+        and _distancia(citada, literal) <= _MAX_EDICOES_NA_PALAVRA
+        and not {citada, literal} & _NUNCA_TROCAR
+    )
+
+
+def _so_erros_de_digitacao(citado: str, literal: str) -> tuple[bool, bool]:
+    """(encaixa, número diferente). Cada palavra que difere entre a citação e o literal
+    (dobrados) é erro de digitação da palavra do edital no mesmo lugar, ou um número no lugar
+    de outro número; nenhuma palavra inteira entra ou sai. Número trocado encaixa, mas o achado
+    perde o número (`numero_sem_lastro`)."""
+    a, b = _palavras(citado), _palavras(literal)
+    numero_diferente = False
+    for operacao, i1, i2, j1, j2 in SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if operacao == "equal":
+            continue
+        if operacao != "replace" or i2 - i1 != j2 - j1:
+            return False, False
+        for x, y in zip(a[i1:i2], b[j1:j2], strict=True):
+            if _tem_digito(x) and _tem_digito(y):
+                numero_diferente = True
+            elif not _mesma_palavra(x, y):
+                return False, False
+    return True, numero_diferente
+
+
+@dataclass(frozen=True)
+class _Texto:
+    """O texto do trecho dobrado uma vez por chamada de `ancorar`."""
+
+    original: str
+    dobrado: str
+    indices: list[int]
+
+    @classmethod
+    def de(cls, texto: str) -> "_Texto":
+        dobrado, indices = _dobrar(texto)
+        return cls(texto, dobrado, indices)
+
+    def palavras_inteiras(self, inicio: int, fim: int) -> tuple[int, int]:
+        """[inicio, fim) estendido até as bordas das palavras das pontas."""
+        while inicio > 0 and self.dobrado[inicio - 1].isalnum():
+            inicio -= 1
+        while fim < len(self.dobrado) and self.dobrado[fim].isalnum():
+            fim += 1
+        return inicio, fim
+
+    def literal(self, inicio: int, fim: int) -> str:
+        """O original entre as posições dobradas [inicio, fim), espaços colapsados."""
+        return _ESPACOS.sub(
+            " ", self.original[self.indices[inicio] : self.indices[fim - 1] + 1]
+        ).strip()
+
+
+def _ancorar_aproximado(trecho: str, texto: _Texto) -> tuple[int, int, bool] | None:
+    """Início e fim (dobrados) do literal do edital quase igual ao trecho, sem mudar o sentido,
+    e se algum número citado difere do edital."""
+    citado, _ = _dobrar(trecho)
+    if len(citado) > _MAX_TRECHO_APROXIMADO:
+        return None
+    encaixe = _encaixe_aproximado(citado, texto.dobrado)
+    if encaixe is None:
+        return None
+    inicio, fim = encaixe
+    # O começo livre da distância pode cair no meio de uma palavra.
+    inicio, fim = texto.palavras_inteiras(inicio, fim)
+    literal = texto.dobrado[inicio:fim]
+    encaixa, numero_diferente = _so_erros_de_digitacao(citado, literal)
+    if _MARCADOR.search(literal) or not encaixa:
+        return None
+    return inicio, fim, numero_diferente
+
+
+def _negacao_antes(texto: _Texto, inicio: int) -> int | None:
+    """Posição dobrada de um "não"/"nem" entre as `_PALAVRAS_ANTES` palavras antes de `inicio`,
+    na mesma oração ("Não será permitida ..." citado como "Será permitida ...")."""
+    antes = texto.dobrado[max(0, inicio - 80) : inicio]
+    cortes = list(_FIM_DE_ORACAO.finditer(antes))
+    deslocamento = max(0, inicio - 80) + (cortes[-1].end() if cortes else 0)
+    oracao = texto.dobrado[deslocamento:inicio]
+    for casamento in reversed(list(re.finditer(r"\S+", oracao))[-_PALAVRAS_ANTES:]):
+        if casamento.group().strip(_PONTUACAO) in _NEGACAO:
+            return deslocamento + casamento.start()
+    return None
+
+
+def _valor_do_atestado_no_literal(achado: Achado) -> bool:
+    """Número escrito na descrição do atestado ("DN150") precisa estar no trecho do edital."""
+    trecho = set(_palavras(_dobrar(achado.trecho)[0]))
+    return all(p in trecho for p in _palavras(_dobrar(achado.valor)[0]) if _tem_digito(p))
+
+
+def _negacao_contradiz(campo: str, valor: str, texto: _Texto, negacao: int, fim: int) -> bool:
+    """O "não" antes do trecho inverte o sentido contra o `valor`? O primeiro verbo depois dele
+    decide: "não ... permitida" é restritivo, "não ... exigida/vedada" é permissivo. ME/EPP não
+    tem esse verbo: qualquer "não" antes derruba. Sem verbo reconhecido, o valor fica (com o
+    "não" no trecho, quem lê vê a negação)."""
+    if campo == "me_epp":
+        return True
+    for palavra in _palavras(texto.dobrado[negacao:fim])[1:]:
+        if _VERBO_PERMISSIVO.match(palavra):
+            return valor in _VALORES_PERMISSIVOS.get(campo, set())
+        if _VERBO_RESTRITIVO.match(palavra):
+            return valor in _VALORES_RESTRITIVOS.get(campo, set())
+    return False
+
+
+def _pagina_em(texto: str, posicao: int, pagina_inicial: int) -> int:
+    pagina = pagina_inicial
+    for marcador in _MARCADOR.finditer(texto):
+        if marcador.start() > posicao:
+            break
+        pagina = int(marcador.group(1))
+    return pagina
+
+
+def _descartar(motivo: str, campo: str) -> None:
+    logger.info("achado_descartado", extra={"motivo": motivo, "campo": campo})
+
+
 def ancorar(
     achados: list[Achado], texto_trecho: str, pagina_inicial: int
 ) -> tuple[list[AchadoAncorado], int]:
     """Mantém só os achados cujo trecho existe no texto enviado; a página sai da posição.
 
-    A comparação ignora diferenças de espaço e de maiúsculas. Trecho com menos de
-    `MINIMO_TRECHO` caracteres é descartado (ancoraria em qualquer lugar). Nos campos
-    numéricos, número que não está escrito no trecho vira nulo (a comparação dá `verificar`).
-    A página é a do último marcador `[[pagina N]]` antes do trecho (ou `pagina_inicial`),
-    nunca a que o modelo disser. Município que não está escrito no trecho e orçamento
-    "sigiloso" sem a palavra no trecho são descartados.
+    A comparação ignora acento, maiúsculas, espaços e hifenização; sem encaixe exato, fora dos
+    campos categóricos, vale o quase literal (`_ancorar_aproximado`, só erro de digitação da
+    mesma palavra), e o achado fica com o trecho do edital. Trecho com menos de `MINIMO_TRECHO`
+    caracteres é descartado (ancoraria em qualquer lugar). Nos campos categóricos, um "não" até
+    3 palavras antes do trecho, na mesma oração, entra no trecho; se ele inverte o sentido
+    contra o valor (`_negacao_contradiz`), o achado é descartado. Nos campos numéricos, número
+    que não está escrito no trecho vira nulo (a comparação dá `verificar`). A página é a do
+    último marcador `[[pagina N]]` antes do trecho (ou `pagina_inicial`), nunca a que o modelo
+    disser.
+    Município que não está escrito no trecho e orçamento "sigiloso" sem a palavra no trecho
+    são descartados.
     """
     texto = _colapsar(texto_trecho)
-    marcadores = [(m.start(), int(m.group(1))) for m in _MARCADOR.finditer(texto)]
+    dobrado: _Texto | None = None  # só quando preciso: o caminho exato é o comum
     ancorados: list[AchadoAncorado] = []
     descartados = 0
     for achado in achados:
         trecho = _colapsar(achado.trecho)
-        posicao = texto.find(trecho) if len(trecho) >= MINIMO_TRECHO else -1
-        if posicao < 0:
+        if len(trecho) < MINIMO_TRECHO:
             descartados += 1
-            motivo = "trecho_curto" if len(trecho) < MINIMO_TRECHO else "trecho_sem_lastro"
-            logger.info("achado_descartado", extra={"motivo": motivo, "campo": achado.campo})
+            _descartar("trecho_curto", achado.campo)
             continue
+        dobrado = dobrado or _Texto.de(texto_trecho)
+        citado = _dobrar(achado.trecho)[0]
+        sem_lastro = False
+        # Encaixe exato depois de dobrar (acento, caixa, espaços, hifenização do pypdf). O ponto
+        # que o modelo põe ao cortar a frase ("...vistoriar o local.") não conta.
+        cortado = citado.rstrip(".;:, ")
+        inicio = dobrado.dobrado.find(citado)
+        if inicio < 0 and cortado != citado and len(cortado) >= MINIMO_TRECHO:
+            inicio, citado = dobrado.dobrado.find(cortado), cortado
+        if inicio >= 0:
+            fim = inicio + len(citado)
+            inteiro = dobrado.palavras_inteiras(inicio, fim)
+            if inteiro != (inicio, fim) or texto.find(trecho) < 0:
+                # "xecução de rede..." citado de "Execução de rede...", ou sem acento: guarda o
+                # trecho do edital, com a palavra inteira.
+                inicio, fim = inteiro
+                achado = achado.model_copy(update={"trecho": dobrado.literal(inicio, fim)})
+        elif achado.campo in _SO_ENCAIXE_EXATO:
+            descartados += 1
+            _descartar("trecho_sem_lastro", achado.campo)
+            continue
+        else:
+            encaixe = _ancorar_aproximado(achado.trecho, dobrado)
+            if encaixe is None:
+                descartados += 1
+                _descartar("trecho_sem_lastro", achado.campo)
+                continue
+            inicio, fim, sem_lastro = encaixe
+            achado = achado.model_copy(update={"trecho": dobrado.literal(inicio, fim)})
+            logger.info("trecho_quase_literal", extra={"campo": achado.campo})
+        if achado.campo == "atestado_tecnico" and not _valor_do_atestado_no_literal(achado):
+            # "DN1500" na descrição e "DN150" no edital: fica, sem número, para conferir.
+            sem_lastro = True
+        if achado.campo in _PRECEDENCIA:
+            negacao = _negacao_antes(dobrado, inicio)
+            if negacao is not None:
+                valor = _categoria(achado.valor)
+                if _negacao_contradiz(achado.campo, valor, dobrado, negacao, fim):
+                    descartados += 1
+                    _descartar("negacao_fora_do_trecho", achado.campo)
+                    continue
+                inicio = negacao
+                achado = achado.model_copy(update={"trecho": dobrado.literal(inicio, fim)})
         if not _dado_tem_lastro(achado):
             descartados += 1
-            logger.info(
-                "achado_descartado", extra={"motivo": "dado_sem_lastro", "campo": achado.campo}
-            )
+            _descartar("dado_sem_lastro", achado.campo)
             continue
-        if not _numero_tem_lastro(achado):
+        if achado.campo in CAMPOS_NUMERICOS and achado.numero is not None:
+            sem_lastro = sem_lastro or not _numero_tem_lastro(achado)
+        if sem_lastro:
             logger.info("numero_sem_lastro", extra={"campo": achado.campo})
             achado = achado.model_copy(update={"numero": None})
-        pagina = pagina_inicial
-        for inicio, numero in marcadores:
-            if inicio > posicao:
-                break
-            pagina = numero
-        ancorados.append(AchadoAncorado(achado, pagina))
+        pagina = _pagina_em(texto_trecho, dobrado.indices[inicio], pagina_inicial)
+        ancorados.append(AchadoAncorado(achado, pagina, numero_sem_lastro=sem_lastro))
     return ancorados, descartados
 
 
@@ -289,15 +605,19 @@ def _prazo_em_dias(numero: Decimal, unidade: str) -> Decimal | None:
 
 
 def _juntar_valores(candidatos: list[ValorEvidencia]) -> ValorEvidencia | None:
-    """Fica com o maior número (o mais restritivo); números diferentes marcam conflito."""
+    """Fica com o maior número (o mais restritivo); números diferentes marcam conflito. Um
+    candidato cujo número não conferiu com o edital (`numero_sem_lastro`) também marca
+    conflito: o valor dele é desconhecido e pode ser o maior (a comparação dá `verificar`)."""
     if not candidatos:
         return None
     com_numero = [c for c in candidatos if c.numero is not None]
     if not com_numero:
-        return candidatos[0]
+        sem_lastro = [c for c in candidatos if c.numero_sem_lastro]
+        return (sem_lastro or candidatos)[0]
     distintos = {c.numero for c in com_numero}
     maior = max(com_numero, key=lambda c: c.numero or Decimal(0))
-    return maior.model_copy(update={"conflito": len(distintos) > 1})
+    duvida = any(c.numero_sem_lastro for c in candidatos)
+    return maior.model_copy(update={"conflito": len(distintos) > 1 or duvida})
 
 
 def _juntar_categorias(
@@ -466,13 +786,21 @@ def juntar(achados: list[AchadoAncorado], valor_estimado: Decimal | None) -> tup
         descartados += 1
         logger.info("achado_descartado", extra={"motivo": motivo, "campo": item.achado.campo})
 
+    def com_flag(item: AchadoAncorado, evidencia: ValorEvidencia) -> ValorEvidencia:
+        return evidencia.model_copy(update={"numero_sem_lastro": item.numero_sem_lastro})
+
     def monetario(item: AchadoAncorado) -> None:
-        monetarios[item.achado.campo].append(_evidencia_monetaria(item, base))
+        monetarios[item.achado.campo].append(com_flag(item, _evidencia_monetaria(item, base)))
 
     def percentual(item: AchadoAncorado) -> None:
         a = item.achado
         monetarios[a.campo].append(
-            ValorEvidencia(numero=_decimal(a.numero), trecho=a.trecho, pagina=item.pagina)
+            ValorEvidencia(
+                numero=_decimal(a.numero),
+                trecho=a.trecho,
+                pagina=item.pagina,
+                numero_sem_lastro=item.numero_sem_lastro,
+            )
         )
 
     def prazo(item: AchadoAncorado) -> None:
@@ -483,7 +811,12 @@ def juntar(achados: list[AchadoAncorado], valor_estimado: Decimal | None) -> tup
             descartar(item, "unidade_desconhecida")
             return
         monetarios["prazo_execucao"].append(
-            ValorEvidencia(numero=dias, trecho=a.trecho, pagina=item.pagina)
+            ValorEvidencia(
+                numero=dias,
+                trecho=a.trecho,
+                pagina=item.pagina,
+                numero_sem_lastro=item.numero_sem_lastro,
+            )
         )
 
     def categoria(item: AchadoAncorado) -> None:
@@ -514,16 +847,19 @@ def juntar(achados: list[AchadoAncorado], valor_estimado: Decimal | None) -> tup
             unidade, fator = normalizar_unidade(a.unidade)
             numero = None if numero is None else numero * fator
         chave = (sem_acento(a.valor), numero, unidade)
-        atestados.setdefault(
-            chave,
-            Atestado(
-                descricao=a.valor,
-                quantidade=numero,
-                unidade=unidade,
-                trecho=a.trecho,
-                pagina=item.pagina,
-            ),
+        novo = Atestado(
+            descricao=a.valor,
+            quantidade=numero,
+            unidade=unidade,
+            trecho=a.trecho,
+            pagina=item.pagina,
+            quantidade_sem_lastro=item.numero_sem_lastro,
         )
+        anterior = atestados.get(chave)
+        # O de quantidade que não conferiu vence o igual sem quantidade: a junção nunca troca
+        # um `verificar` por um `atende` (re-revisão 2 do PR #65).
+        if anterior is None or (novo.quantidade_sem_lastro and not anterior.quantidade_sem_lastro):
+            atestados[chave] = novo
 
     tratadores: dict[str, Callable[[AchadoAncorado], None]] = dict(
         capital_social_minimo=monetario,

@@ -107,6 +107,9 @@ class ValorEvidencia(BaseModel):
     pagina: int
     conflito: bool = False
     observacao: str = ""
+    # O número citado não confere com o edital e foi zerado (`ancorar`): na junção com outro
+    # trecho que tem número, vira conflito em vez de sumir.
+    numero_sem_lastro: bool = False
 
 
 class CategoriaEvidencia(BaseModel):
@@ -122,6 +125,8 @@ class Atestado(BaseModel):
     unidade: str | None
     trecho: str
     pagina: int
+    # A quantidade citada não confere com o edital e foi zerada: conferir, não "sem quantidade".
+    quantidade_sem_lastro: bool = False
 
 
 class Exigencias(BaseModel):

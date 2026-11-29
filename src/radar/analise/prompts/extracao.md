@@ -28,7 +28,7 @@ Cada achado tem `campo`, `valor`, `numero`, `unidade` e `trecho`. Os campos poss
 Regras:
 
 1. Copie o `trecho` literalmente do texto, sem corrigir nada: mesmas palavras, mesma grafia,
-   sem resumir, sem markdown, sem aspas extras. Um trecho curto (uma ou duas frases) que contenha
+   com os acentos do texto, sem resumir, sem markdown, sem aspas extras. Um trecho curto (uma ou duas frases) que contenha
    a exigência basta, com pelo menos 20 caracteres. Achado cujo trecho não estiver no texto será
    descartado. Quando houver `numero`, o trecho precisa conter esse número como o edital o
    escreve (ex.: "R$ 250.000,00", "5%", "6 (seis) meses"); número que não estiver no trecho é
@@ -61,3 +61,18 @@ Regras:
 10. `municipio_execucao` é onde o objeto é executado ou entregue (local da obra, município
    atendido), não a sede do órgão nem o foro. Um achado por município, e o nome precisa estar no
    trecho.
+11. `consorcio` é `vedado` quando o edital proíbe empresas em consórcio, inclusive como item de
+   uma lista de quem não pode participar ("Não poderão participar desta licitação empresas: ...
+   e) que estejam constituídas sob a forma de consórcio", "não será admitida a participação de
+   empresas reunidas em consórcio"); `permitido` quando o edital admite consórcio ("a
+   participação nesta licitação se dará isoladamente ou sob o regime de consórcio"). Regra
+   para quem participa em consórcio (empresa isolada e consorciada ao mesmo tempo, a mesma
+   empresa em dois consórcios, documentos de cada consorciada) não é vedação: mostra que o
+   consórcio é admitido. Subcontratação não é consórcio: "a subcontratação não será
+   permitida" não gera achado de `consorcio`. Regra sobre atestado de contrato executado em
+   consórcio, ou texto padrão "quando permitida a participação de consórcio", também não.
+12. Leia o trecho inteiro, até o fim: condições de participação e qualificação técnica e
+   econômico-financeira costumam ficar no meio do edital, longe do começo. Atestado com
+   quantidade mínima ("execução de no mínimo 2.000 m de rede") é `atestado_tecnico`;
+   patrimônio líquido mínimo ("patrimônio líquido inferior a 10% do valor estimado") é
+   `patrimonio_liquido_minimo`, não `capital_social_minimo`.
