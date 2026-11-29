@@ -39,7 +39,7 @@ Nos modos de ferramenta, gpt-oss, qwen e ministral omitiram o campo `numero` qua
 
 - **Só o que importa é analisado.** Editais do PNCP, da Sanepar e da Compesa, abertos, que casam com o filtro, no máximo 10 por rodada. Quem já tem análise com o mesmo modelo e a mesma versão de prompt é pulado.
 - **Cache por hash.** A chave da resposta é o sha256 de modelo, modo de saída, prompt, esquema, `max_tokens` e do hash do texto. Mudou qualquer um, mudou a chave. Resposta em cache custa zero; repetir a rodada não gasta nada.
-- **Teto próprio.** `teto_mensal_usd = 2.0` em `config/ia.toml`. Antes de cada chamada real, o gasto do mês mais a estimativa do pedido é comparado ao teto; acima dele a rodada para e sai com código 1. O orçamento de US$ 5 e os alertas da conta continuam por cima.
+- **Teto próprio.** `teto_mensal_usd = 10.0` em `config/ia.toml` (era 2.0 até 29/11/2026, quando o Augusto liberou US$ 10 por mês). Antes de cada chamada real, o gasto do mês mais a estimativa do pedido é comparado ao teto; acima dele a rodada para e sai com código 1. O orçamento da conta (US$ 15) e os alertas da conta continuam por cima.
 - **Preços** conferidos na Price List API (us-east-2, US$ por milhão de tokens, entrada e saída): Nova Lite 0,06 e 0,24; gpt-oss e qwen 0,15 e 0,60; ministral 0,20 e 0,20.
 - **Sem tentativa automática de chamada paga.** Resposta inválida marca o trecho como inválido e a análise como incompleta. Repetir o mesmo pedido daria a mesma resposta e esconderia o problema.
 
