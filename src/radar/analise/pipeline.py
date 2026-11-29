@@ -417,6 +417,13 @@ def analisar_edital(
             "tokens_entrada": entrada,
             "tokens_saida": saida,
             "custo_usd": custo_usd,
+            "valor_estimado_edital": None
+            if exigencias.valor_estimado is None
+            else exigencias.valor_estimado.numero,
+            "orcamento_sigiloso": exigencias.orcamento_sigiloso is not None,
+            "municipio_edital": None
+            if exigencias.municipio_execucao is None
+            else exigencias.municipio_execucao.valor,
             "criada_em": agora,
         }
         atualizar = {

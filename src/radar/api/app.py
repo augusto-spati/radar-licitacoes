@@ -250,7 +250,11 @@ def criar_app(
     def historico(id_publico: str, sessao: SessaoDep) -> HistoricoOut:
         """Histórico do órgão do edital e régua de desconto; vazio (não 404) sem contratações."""
         chave = separar_id_publico(id_publico)
-        lido = None if chave is None else historico_do_edital(sessao, criterios, *chave, relogio())
+        lido = (
+            None
+            if chave is None
+            else historico_do_edital(sessao, criterios, *chave, relogio(), modelo_padrao)
+        )
         if lido is None:
             raise HTTPException(status_code=404, detail="edital não encontrado")
         return historico_out(lido)

@@ -305,8 +305,18 @@ export interface components {
             motivo_verificar: string | null;
             /** Municipio */
             municipio: string | null;
+            /**
+             * Municipio Do Edital
+             * @default false
+             */
+            municipio_do_edital: boolean;
             /** Objeto */
             objeto: string;
+            /**
+             * Orcamento Sigiloso
+             * @default false
+             */
+            orcamento_sigiloso: boolean;
             /** Orgao Cnpj */
             orgao_cnpj: string | null;
             /** Orgao Nome */
@@ -328,6 +338,11 @@ export interface components {
             triagem: components["schemas"]["TriagemOut"] | null;
             /** Uf */
             uf: string | null;
+            /**
+             * Valor Do Edital
+             * @default false
+             */
+            valor_do_edital: boolean;
             /** Valor Estimado */
             valor_estimado: string | null;
             /** Veredito */
@@ -352,8 +367,18 @@ export interface components {
             motivo_verificar: string | null;
             /** Municipio */
             municipio: string | null;
+            /**
+             * Municipio Do Edital
+             * @default false
+             */
+            municipio_do_edital: boolean;
             /** Objeto */
             objeto: string;
+            /**
+             * Orcamento Sigiloso
+             * @default false
+             */
+            orcamento_sigiloso: boolean;
             /** Orgao Nome */
             orgao_nome: string;
             /**
@@ -366,6 +391,11 @@ export interface components {
             triagem: components["schemas"]["TriagemOut"] | null;
             /** Uf */
             uf: string | null;
+            /**
+             * Valor Do Edital
+             * @default false
+             */
+            valor_do_edital: boolean;
             /** Valor Estimado */
             valor_estimado: string | null;
             /** Veredito */

@@ -306,3 +306,150 @@ def test_me_epp_misto_fica_cota_com_conflito() -> None:
     assert exigencias.me_epp is not None
     assert exigencias.me_epp.valor == "cota"
     assert exigencias.me_epp.conflito is True
+
+
+# --- Valor estimado, orçamento sigiloso e município tirados do edital ---------------------
+
+TEXTO_SANEPAR = (
+    "[[pagina 3]]\nO valor estimado da contratação é de R$ 2.500.000,00 (dois milhões e "
+    "quinhentos mil reais).\n[[pagina 4]]\nLocal de execução das obras: município de "
+    "SÃO JOSÉ DOS PINHAIS/PR.\nO orçamento estimado da contratação é sigiloso, nos termos do "
+    "art. 34 da Lei 13.303/2016."
+)
+TRECHO_VALOR = "O valor estimado da contratação é de R$ 2.500.000,00"
+TRECHO_LOCAL = "Local de execução das obras: município de SÃO JOSÉ DOS PINHAIS/PR."
+
+
+def test_valor_estimado_com_numero_no_trecho_ancora() -> None:
+    ancorados, descartados = ancorar(
+        [_achado("valor_estimado", numero=2500000, unidade="reais", trecho=TRECHO_VALOR)],
+        TEXTO_SANEPAR,
+        1,
+    )
+    assert descartados == 0
+    exigencias, _ = juntar(ancorados, None)
+    assert exigencias.valor_estimado is not None
+    assert exigencias.valor_estimado.numero == Decimal("2500000")
+    assert exigencias.valor_estimado.pagina == 3
+
+
+def test_valor_estimado_inventado_some() -> None:
+    """Número fora do trecho vira nulo na ancoragem; valor sem número é descartado na junção."""
+    ancorados, _ = ancorar(
+        [_achado("valor_estimado", numero=3100000, unidade="reais", trecho=TRECHO_VALOR)],
+        TEXTO_SANEPAR,
+        1,
+    )
+    exigencias, descartados = juntar(ancorados, None)
+    assert exigencias.valor_estimado is None
+    assert exigencias.orcamento_sigiloso is None
+    assert descartados == 1
+
+
+def test_orcamento_sigiloso_precisa_da_palavra_no_trecho() -> None:
+    sigiloso = _achado(
+        "valor_estimado", "sigiloso", trecho="O orçamento estimado da contratação é sigiloso"
+    )
+    inventado = _achado("valor_estimado", "sigiloso", trecho=TRECHO_VALOR)
+    ancorados, descartados = ancorar([sigiloso, inventado], TEXTO_SANEPAR, 1)
+    assert descartados == 1
+    exigencias, _ = juntar(ancorados, None)
+    assert exigencias.orcamento_sigiloso is not None
+    assert exigencias.orcamento_sigiloso.pagina == 4
+    assert exigencias.valor_estimado is None
+
+
+def test_valor_escrito_vence_sigiloso() -> None:
+    exigencias, _ = juntar(
+        [_ancorado("valor_estimado", "sigiloso"), _ancorado("valor_estimado", "", 500000)], None
+    )
+    assert exigencias.valor_estimado is not None
+    assert exigencias.orcamento_sigiloso is None
+
+
+def test_valores_estimados_diferentes_ficam_com_o_maior_e_conflito() -> None:
+    exigencias, _ = juntar(
+        [_ancorado("valor_estimado", "", 400000), _ancorado("valor_estimado", "", 1000000)], None
+    )
+    assert exigencias.valor_estimado is not None
+    assert exigencias.valor_estimado.numero == Decimal("1000000")
+    assert exigencias.valor_estimado.conflito
+
+
+def test_municipio_precisa_estar_no_trecho() -> None:
+    certo = _achado("municipio_execucao", "São José dos Pinhais", trecho=TRECHO_LOCAL)
+    inventado = _achado("municipio_execucao", "Curitiba", trecho=TRECHO_LOCAL)
+    ancorados, descartados = ancorar([certo, inventado], TEXTO_SANEPAR, 1)
+    assert descartados == 1
+    exigencias, _ = juntar(ancorados, None)
+    assert exigencias.municipio_execucao is not None
+    assert exigencias.municipio_execucao.valor == "São José dos Pinhais"
+    assert not exigencias.municipio_execucao.conflito
+
+
+def test_municipio_em_caixa_alta_e_com_uf_fica_so_o_nome() -> None:
+    exigencias, _ = juntar([_ancorado("municipio_execucao", "SÃO JOSÉ DOS PINHAIS/PR")], None)
+    assert exigencias.municipio_execucao is not None
+    assert exigencias.municipio_execucao.valor == "São José dos Pinhais"
+
+
+def test_municipio_mais_citado_e_conflito() -> None:
+    exigencias, _ = juntar(
+        [
+            _ancorado("municipio_execucao", "Londrina"),
+            _ancorado("municipio_execucao", "Cambé"),
+            _ancorado("municipio_execucao", "Cambé"),
+        ],
+        None,
+    )
+    assert exigencias.municipio_execucao is not None
+    assert exigencias.municipio_execucao.valor == "Cambé"
+    assert exigencias.municipio_execucao.conflito
+
+
+CAPITAL_PERCENTUAL = _ancorado("capital_social_minimo", "percentual", 10, "%")
+
+
+def test_percentual_usa_valor_do_edital_sem_valor_da_fonte() -> None:
+    exigencias, _ = juntar(
+        [CAPITAL_PERCENTUAL, _ancorado("valor_estimado", "", 2500000, "reais")], None
+    )
+    capital = exigencias.capital_social_minimo
+    assert capital is not None
+    assert capital.numero == Decimal("250000")
+    assert capital.observacao == "10% do valor estimado tirado do edital"
+    assert not capital.conflito
+
+
+def test_percentual_valor_da_fonte_vence_o_do_edital() -> None:
+    exigencias, _ = juntar(
+        [CAPITAL_PERCENTUAL, _ancorado("valor_estimado", "", 2500000, "reais")],
+        Decimal("1000000"),
+    )
+    capital = exigencias.capital_social_minimo
+    assert capital is not None
+    assert capital.numero == Decimal("100000")
+    assert capital.observacao == "10% do valor estimado"
+
+
+def test_percentual_sobre_valor_do_edital_em_conflito_fica_em_conflito() -> None:
+    exigencias, _ = juntar(
+        [
+            CAPITAL_PERCENTUAL,
+            _ancorado("valor_estimado", "", 400000),
+            _ancorado("valor_estimado", "", 1000000),
+        ],
+        None,
+    )
+    capital = exigencias.capital_social_minimo
+    assert capital is not None
+    assert capital.numero == Decimal("100000")
+    assert capital.conflito
+
+
+def test_percentual_com_orcamento_sigiloso() -> None:
+    exigencias, _ = juntar([CAPITAL_PERCENTUAL, _ancorado("valor_estimado", "sigiloso")], None)
+    capital = exigencias.capital_social_minimo
+    assert capital is not None
+    assert capital.numero is None
+    assert capital.observacao == "10% do valor estimado, que o edital diz ser sigiloso"

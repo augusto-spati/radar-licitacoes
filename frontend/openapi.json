@@ -359,9 +359,19 @@
             ],
             "title": "Municipio"
           },
+          "municipio_do_edital": {
+            "default": false,
+            "title": "Municipio Do Edital",
+            "type": "boolean"
+          },
           "objeto": {
             "title": "Objeto",
             "type": "string"
+          },
+          "orcamento_sigiloso": {
+            "default": false,
+            "title": "Orcamento Sigiloso",
+            "type": "boolean"
           },
           "orgao_cnpj": {
             "anyOf": [
@@ -428,6 +438,11 @@
               }
             ],
             "title": "Uf"
+          },
+          "valor_do_edital": {
+            "default": false,
+            "title": "Valor Do Edital",
+            "type": "boolean"
           },
           "valor_estimado": {
             "anyOf": [
@@ -558,9 +573,19 @@
             ],
             "title": "Municipio"
           },
+          "municipio_do_edital": {
+            "default": false,
+            "title": "Municipio Do Edital",
+            "type": "boolean"
+          },
           "objeto": {
             "title": "Objeto",
             "type": "string"
+          },
+          "orcamento_sigiloso": {
+            "default": false,
+            "title": "Orcamento Sigiloso",
+            "type": "boolean"
           },
           "orgao_nome": {
             "title": "Orgao Nome",
@@ -602,6 +627,11 @@
               }
             ],
             "title": "Uf"
+          },
+          "valor_do_edital": {
+            "default": false,
+            "title": "Valor Do Edital",
+            "type": "boolean"
           },
           "valor_estimado": {
             "anyOf": [

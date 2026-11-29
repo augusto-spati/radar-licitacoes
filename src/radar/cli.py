@@ -826,7 +826,9 @@ def _alvos_analise(
     for candidato in candidatos:
         if len(alvos) >= limite:
             break
-        alvo = AlvoAnalise(candidato.fonte, candidato.id_na_fonte, candidato.valor_estimado)
+        # Só o valor da fonte: o tirado do edital sai da própria análise.
+        valor = None if candidato.valor_do_edital else candidato.valor_estimado
+        alvo = AlvoAnalise(candidato.fonte, candidato.id_na_fonte, valor)
         if not refazer and ja_analisado(sessao, alvo, modelo, versao):
             pulados += 1
             continue

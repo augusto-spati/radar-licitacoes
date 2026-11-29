@@ -10,6 +10,7 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from pdf_minimo import pdf_com_texto
 from radar.analise import (
     AlvoAnalise,
     AnaliseEdital,
@@ -303,3 +304,65 @@ def test_so_zips_de_anexos_e_sem_documento(sessao: Session, tmp_path: Path) -> N
     with pytest.raises(SemDocumentos):
         analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorProibido()), AGORA)
     assert _contar(sessao, AnaliseEdital) == 0
+
+
+_CAPITAL_PCT = "capital social mínimo de 10% do valor estimado da contratação"
+_VALOR = "O valor estimado da contratação é de R$ 3.000.000,00"
+_LOCAL = "As obras serão executadas no município de Ponta Grossa"
+PDF_SEM_VALOR_NA_FONTE = pdf_com_texto(
+    [
+        [
+            "EDITAL DE LICITAÇÃO - OBRA DE REDE DE ESGOTO",
+            f"8.3. Qualificação econômico-financeira: {_CAPITAL_PCT}.",
+            f"2.1. {_VALOR} (três milhões de reais).",
+            f"1.2. {_LOCAL}, Estado do Paraná.",
+            "Texto do edital para passar do mínimo de caracteres por página. " * 3,
+        ]
+    ]
+)
+
+
+def _resposta_com_dados_do_edital(pedido: Pedido) -> str:
+    achados = [
+        ("capital_social_minimo", "percentual", 10, "%", _CAPITAL_PCT),
+        ("valor_estimado", "", 3000000, "reais", _VALOR),
+        ("municipio_execucao", "Ponta Grossa", None, "", _LOCAL),
+    ]
+    return json.dumps(
+        {
+            "achados": [
+                {"campo": c, "valor": v, "numero": n, "unidade": u, "trecho": t}
+                for c, v, n, u, t in achados
+            ]
+        },
+        ensure_ascii=False,
+    )
+
+
+def test_sem_valor_da_fonte_grava_os_dados_do_edital_e_resolve_o_capital(
+    sessao: Session, tmp_path: Path
+) -> None:
+    alvo = replace(ALVO, valor_estimado=None)
+    rede = Rede({1: PDF_SEM_VALOR_NA_FONTE})
+    analise = analisar_edital(
+        sessao, alvo, _dep(rede, tmp_path, ProvedorFalso(_resposta_com_dados_do_edital)), AGORA
+    )
+
+    assert analise.valor_estimado_edital == Decimal("3000000")
+    assert analise.municipio_edital == "Ponta Grossa"
+    assert not analise.orcamento_sigiloso
+    capital = analise.exigencias["capital_social_minimo"]
+    assert Decimal(capital["numero"]) == Decimal("300000")
+    assert capital["observacao"] == "10% do valor estimado tirado do edital"
+    [item] = [i for i in analise.comparacao["itens"] if i["campo"] == "capital_social_minimo"]
+    assert item["situacao"] != "verificar"
+
+
+def test_com_valor_da_fonte_o_capital_usa_o_da_fonte(sessao: Session, tmp_path: Path) -> None:
+    rede = Rede({1: PDF_SEM_VALOR_NA_FONTE})
+    analise = analisar_edital(
+        sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso(_resposta_com_dados_do_edital)), AGORA
+    )
+    # O do edital fica gravado (é o que o texto diz), mas a fonte vence na conta e na leitura.
+    assert analise.valor_estimado_edital == Decimal("3000000")
+    assert Decimal(analise.exigencias["capital_social_minimo"]["numero"]) == Decimal("100000")

@@ -3,6 +3,7 @@
 import logging
 import re
 import unicodedata
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
@@ -49,6 +50,7 @@ CAMPOS_NUMERICOS = frozenset(
         "garantia_proposta",
         "garantia_contratual",
         "prazo_execucao",
+        "valor_estimado",
     }
 )
 _NUMERO_NO_TEXTO = re.compile(r"(\d[\d.,]*)(\s*(?:mil|milh(?:ao|oes)|bilh(?:ao|oes))\b)?")
@@ -99,6 +101,32 @@ def _numero_tem_lastro(achado: Achado) -> bool:
     return any(a == e for a in aceitos for e in escritos)
 
 
+SIGILOSO = "sigiloso"
+_UF_NO_FIM = re.compile(r"\s*[-/–(]\s*[A-Za-z]{2}\)?$")
+_MINUSCULAS = frozenset({"de", "da", "do", "das", "dos", "e"})
+
+
+def nome_municipio(valor: str) -> str:
+    """O nome como o edital escreve, sem a UF no fim ("Curitiba/PR"); caixa alta vira título."""
+    nome = _UF_NO_FIM.sub("", _ESPACOS.sub(" ", valor).strip()).strip(" ,.;:")
+    if nome.isupper():
+        palavras = nome.lower().split(" ")
+        nome = " ".join(
+            p if i and p in _MINUSCULAS else p[:1].upper() + p[1:] for i, p in enumerate(palavras)
+        )
+    return nome
+
+
+def _dado_tem_lastro(achado: Achado) -> bool:
+    """Município e orçamento sigiloso: o que o modelo diz precisa estar escrito no trecho."""
+    if achado.campo == "municipio_execucao":
+        nome = sem_acento(nome_municipio(achado.valor))
+        return len(nome) >= 3 and nome in sem_acento(_colapsar(achado.trecho))
+    if achado.campo == "valor_estimado" and _categoria(achado.valor) == SIGILOSO:
+        return "sigil" in sem_acento(achado.trecho)
+    return True
+
+
 def ancorar(
     achados: list[Achado], texto_trecho: str, pagina_inicial: int
 ) -> tuple[list[AchadoAncorado], int]:
@@ -108,7 +136,8 @@ def ancorar(
     `MINIMO_TRECHO` caracteres é descartado (ancoraria em qualquer lugar). Nos campos
     numéricos, número que não está escrito no trecho vira nulo (a comparação dá `verificar`).
     A página é a do último marcador `[[pagina N]]` antes do trecho (ou `pagina_inicial`),
-    nunca a que o modelo disser.
+    nunca a que o modelo disser. Município que não está escrito no trecho e orçamento
+    "sigiloso" sem a palavra no trecho são descartados.
     """
     texto = _colapsar(texto_trecho)
     marcadores = [(m.start(), int(m.group(1))) for m in _MARCADOR.finditer(texto)]
@@ -121,6 +150,12 @@ def ancorar(
             descartados += 1
             motivo = "trecho_curto" if len(trecho) < MINIMO_TRECHO else "trecho_sem_lastro"
             logger.info("achado_descartado", extra={"motivo": motivo, "campo": achado.campo})
+            continue
+        if not _dado_tem_lastro(achado):
+            descartados += 1
+            logger.info(
+                "achado_descartado", extra={"motivo": "dado_sem_lastro", "campo": achado.campo}
+            )
             continue
         if not _numero_tem_lastro(achado):
             logger.info("numero_sem_lastro", extra={"campo": achado.campo})
@@ -201,7 +236,9 @@ def _juntar_valores(candidatos: list[ValorEvidencia]) -> ValorEvidencia | None:
         return candidatos[0]
     distintos = {c.numero for c in com_numero}
     maior = max(com_numero, key=lambda c: c.numero or Decimal(0))
-    return maior.model_copy(update={"conflito": len(distintos) > 1})
+    # Conflito que já vem marcado: o percentual sobre um valor estimado em conflito.
+    conflito = len(distintos) > 1 or any(c.conflito for c in com_numero)
+    return maior.model_copy(update={"conflito": conflito})
 
 
 def _juntar_categorias(
@@ -220,7 +257,19 @@ def _juntar_categorias(
     return vencedor.model_copy(update={"conflito": len(distintos) > 1})
 
 
-def _evidencia_monetaria(item: AchadoAncorado, valor_estimado: Decimal | None) -> ValorEvidencia:
+@dataclass(frozen=True)
+class BaseDoPercentual:
+    """O valor estimado sobre o qual incide capital ou patrimônio em percentual."""
+
+    valor: Decimal | None
+    # Tirado do texto do edital (a fonte não publica o valor).
+    do_edital: bool = False
+    # O edital traz valores estimados diferentes: o percentual fica com `conflito`.
+    conflito: bool = False
+    sigiloso: bool = False
+
+
+def _evidencia_monetaria(item: AchadoAncorado, base: BaseDoPercentual) -> ValorEvidencia:
     a = item.achado
     numero = _decimal(a.numero)
     percentual = (
@@ -230,27 +279,93 @@ def _evidencia_monetaria(item: AchadoAncorado, valor_estimado: Decimal | None) -
     )
     if not percentual or numero is None:
         return ValorEvidencia(numero=numero, trecho=a.trecho, pagina=item.pagina)
-    if valor_estimado is None:
+    percentual_texto = f"{_texto_numero(numero)}% do valor estimado"
+    if base.valor is None:
+        motivo = "que o edital diz ser sigiloso" if base.sigiloso else "que o edital não informa"
         return ValorEvidencia(
             numero=None,
             trecho=a.trecho,
             pagina=item.pagina,
-            observacao=f"{_texto_numero(numero)}% do valor estimado, que o edital não informa",
+            observacao=f"{percentual_texto}, {motivo}",
         )
     return ValorEvidencia(
-        numero=valor_estimado * numero / 100,
+        numero=base.valor * numero / 100,
         trecho=a.trecho,
         pagina=item.pagina,
-        observacao=f"{_texto_numero(numero)}% do valor estimado",
+        conflito=base.conflito,
+        observacao=f"{percentual_texto} tirado do edital" if base.do_edital else percentual_texto,
+    )
+
+
+@dataclass(frozen=True)
+class DadosDoEdital:
+    """Valor estimado, orçamento sigiloso e município tirados do texto do edital."""
+
+    valor_estimado: ValorEvidencia | None
+    orcamento_sigiloso: CategoriaEvidencia | None
+    municipio: CategoriaEvidencia | None
+    descartados: int
+
+
+def _dados_do_edital(achados: list[AchadoAncorado]) -> DadosDoEdital:
+    """Valor: o maior (o total, quando o edital também traz o de cada lote), conflito se houver
+    valores diferentes; sigiloso só sem nenhum valor. Município: o mais citado (empate: o
+    primeiro do texto), conflito se houver mais de um."""
+    valores: list[ValorEvidencia] = []
+    sigilosos: list[CategoriaEvidencia] = []
+    municipios: list[CategoriaEvidencia] = []
+    descartados = 0
+    for item in achados:
+        a = item.achado
+        if a.campo == "valor_estimado":
+            numero = _decimal(a.numero)
+            if _categoria(a.valor) == SIGILOSO and numero is None:
+                sigilosos.append(
+                    CategoriaEvidencia(valor=SIGILOSO, trecho=a.trecho, pagina=item.pagina)
+                )
+            elif numero is not None and numero > 0:
+                valores.append(ValorEvidencia(numero=numero, trecho=a.trecho, pagina=item.pagina))
+            else:
+                descartados += 1
+                logger.info("achado_descartado", extra={"motivo": "sem_numero", "campo": a.campo})
+        elif a.campo == "municipio_execucao":
+            municipios.append(
+                CategoriaEvidencia(
+                    valor=nome_municipio(a.valor), trecho=a.trecho, pagina=item.pagina
+                )
+            )
+    valor = _juntar_valores(valores)
+    municipio: CategoriaEvidencia | None = None
+    if municipios:
+        contagem = Counter(sem_acento(m.valor) for m in municipios)
+        mais_citado = max(contagem.values())
+        escolhido = next(m for m in municipios if contagem[sem_acento(m.valor)] == mais_citado)
+        municipio = escolhido.model_copy(update={"conflito": len(contagem) > 1})
+    return DadosDoEdital(
+        valor_estimado=valor,
+        orcamento_sigiloso=sigilosos[0] if sigilosos and valor is None else None,
+        municipio=municipio,
+        descartados=descartados,
     )
 
 
 def juntar(achados: list[AchadoAncorado], valor_estimado: Decimal | None) -> tuple[Exigencias, int]:
     """Junta os achados ancorados de todos os trechos numa `Exigencias`.
 
+    `valor_estimado` é o da fonte. Sem ele, o percentual de capital ou patrimônio incide sobre o
+    valor estimado tirado do edital (`Exigencias.valor_estimado`); a fonte sempre vence.
     Devolve também quantos foram descartados por valor fora do vocabulário do campo.
     """
-    descartados = 0
+    dados = _dados_do_edital(achados)
+    if valor_estimado is not None:
+        base = BaseDoPercentual(valor_estimado)
+    elif dados.valor_estimado is not None:
+        base = BaseDoPercentual(
+            dados.valor_estimado.numero, do_edital=True, conflito=dados.valor_estimado.conflito
+        )
+    else:
+        base = BaseDoPercentual(None, sigiloso=dados.orcamento_sigiloso is not None)
+    descartados = dados.descartados
     monetarios: dict[str, list[ValorEvidencia]] = {
         "capital_social_minimo": [],
         "patrimonio_liquido_minimo": [],
@@ -268,7 +383,7 @@ def juntar(achados: list[AchadoAncorado], valor_estimado: Decimal | None) -> tup
         logger.info("achado_descartado", extra={"motivo": motivo, "campo": item.achado.campo})
 
     def monetario(item: AchadoAncorado) -> None:
-        monetarios[item.achado.campo].append(_evidencia_monetaria(item, valor_estimado))
+        monetarios[item.achado.campo].append(_evidencia_monetaria(item, base))
 
     def percentual(item: AchadoAncorado) -> None:
         a = item.achado
@@ -337,6 +452,9 @@ def juntar(achados: list[AchadoAncorado], valor_estimado: Decimal | None) -> tup
         me_epp=categoria,
         documento_habilitacao=documento,
         atestado_tecnico=atestado,
+        # Já juntados em `_dados_do_edital`.
+        valor_estimado=lambda item: None,
+        municipio_execucao=lambda item: None,
     )
     for item in achados:
         tratadores[item.achado.campo](item)
@@ -352,5 +470,8 @@ def juntar(achados: list[AchadoAncorado], valor_estimado: Decimal | None) -> tup
         consorcio=_juntar_categorias("consorcio", categorias["consorcio"]),
         me_epp=_juntar_categorias("me_epp", categorias["me_epp"]),
         documentos=list(documentos.values()),
+        valor_estimado=dados.valor_estimado,
+        orcamento_sigiloso=dados.orcamento_sigiloso,
+        municipio_execucao=dados.municipio,
     )
     return exigencias, descartados

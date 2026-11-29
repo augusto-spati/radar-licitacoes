@@ -17,7 +17,10 @@ import {
   formatarPrazo,
   formatarValor,
   localidade,
+  localidadeComOrigem,
   nomeLinha,
+  valorComOrigem,
+  valorDoEdital,
   NOMES_FONTE,
   idNaFonte,
   quemTriou,
@@ -167,6 +170,39 @@ describe('localidade', () => {
     expect(localidade('Holambra', 'SP')).toBe('Holambra/SP');
     expect(localidade(null, 'SP')).toBe('—/SP');
     expect(localidade(null, null)).toBe('—');
+  });
+});
+
+describe('dados tirados do edital', () => {
+  const dados = {
+    valor_estimado: null,
+    orcamento_sigiloso: false,
+    valor_do_edital: false,
+    municipio: null,
+    uf: 'PR',
+    municipio_do_edital: false,
+  };
+
+  it('orçamento sigiloso sem valor vira "sigiloso"; com valor, vale o valor', () => {
+    expect(valorDoEdital(dados)).toBe('—');
+    expect(valorDoEdital({...dados, orcamento_sigiloso: true})).toBe('sigiloso');
+    expect(valorDoEdital({...dados, valor_estimado: '845000', orcamento_sigiloso: true})).toBe(
+      'R$ 845 mil',
+    );
+  });
+
+  it('o detalhe diz quando o valor ou o município veio do edital', () => {
+    const doEdital = {
+      ...dados,
+      valor_estimado: '845000',
+      valor_do_edital: true,
+      municipio: 'Curitiba',
+      municipio_do_edital: true,
+    };
+    expect(valorComOrigem(doEdital)).toBe('R$ 845 mil (tirado do edital)');
+    expect(localidadeComOrigem(doEdital)).toBe('Curitiba/PR (tirado do edital)');
+    expect(valorComOrigem({...dados, valor_estimado: '845000'})).toBe('R$ 845 mil');
+    expect(localidadeComOrigem(dados)).toBe('—/PR');
   });
 });
 

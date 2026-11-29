@@ -16,6 +16,8 @@ Campo = Literal[
     "me_epp",
     "prazo_execucao",
     "documento_habilitacao",
+    "valor_estimado",
+    "municipio_execucao",
 ]
 CAMPOS: tuple[str, ...] = get_args(Campo)
 
@@ -137,3 +139,10 @@ class Exigencias(BaseModel):
     me_epp: CategoriaEvidencia | None = None
     # O `valor` de cada um é um item de DOCUMENTOS.
     documentos: list[CategoriaEvidencia] = []
+    # Dados do edital, não exigências: valem só quando a fonte não os publica (a Sanepar não
+    # mostra valor nem município no site). `numero` em reais.
+    valor_estimado: ValorEvidencia | None = None
+    # Orçamento sigiloso (Lei 13.303, art. 34; Lei 14.133, art. 24) sem valor no texto.
+    orcamento_sigiloso: CategoriaEvidencia | None = None
+    # Município onde o objeto é executado, como o edital escreve (em `valor`).
+    municipio_execucao: CategoriaEvidencia | None = None

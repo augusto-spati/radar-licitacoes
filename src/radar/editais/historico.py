@@ -412,7 +412,12 @@ def _regua(
 
 
 def historico_do_edital(
-    sessao: Session, criterios: Criterios, fonte: str, id_na_fonte: str, agora: datetime
+    sessao: Session,
+    criterios: Criterios,
+    fonte: str,
+    id_na_fonte: str,
+    agora: datetime,
+    modelo_analise: str | None = None,
 ) -> HistoricoOrgao | None:
     """Histórico do órgão do edital; None só se o edital não existe.
 
@@ -424,10 +429,11 @@ def historico_do_edital(
     do edital (sem faixa se o valor é nulo ou ≤ 0), só contratações `homologada` com desconto,
     de todos os órgãos e das duas origens (PNCP e TCE-PE); com menos de 5 casos, vem também a
     régua da mesma linha sem UF e sem faixa. Edital sem CNPJ tem histórico vazio, mas régua.
+    Com `modelo_analise`, a faixa usa o valor tirado do edital quando a fonte não traz valor.
     """
     if agora.tzinfo is None or agora.utcoffset() is None:
         raise ValueError("agora precisa ter fuso horário")
-    edital = obter_edital(sessao, fonte, id_na_fonte, criterios)
+    edital = obter_edital(sessao, fonte, id_na_fonte, criterios, modelo_analise)
     if edital is None:
         return None
     casos = _casos(criterios, agora)

@@ -23,11 +23,12 @@ import {
   formatarCnpj,
   formatarDataHora,
   formatarPrazo,
-  formatarValor,
+  localidadeComOrigem,
   NOMES_FONTE,
   idNaFonte,
   linkHttp,
   localidade,
+  valorComOrigem,
 } from '../dados/formatos';
 import type {EditalDetalhe} from '../dados/tipos';
 import {useCarga} from '../dados/useCarga';
@@ -204,10 +205,10 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
           <MetadataList>
             <MetadataListItem label="Órgão">{edital.orgao_nome}</MetadataListItem>
             <MetadataListItem label="CNPJ do órgão">{formatarCnpj(edital.orgao_cnpj)}</MetadataListItem>
-            <MetadataListItem label="Município/UF">{localidade(edital.municipio, edital.uf)}</MetadataListItem>
+            <MetadataListItem label="Município/UF">{localidadeComOrigem(edital)}</MetadataListItem>
             <MetadataListItem label="Modalidade">{edital.modalidade_nome}</MetadataListItem>
             <MetadataListItem label="Situação">{edital.situacao_nome}</MetadataListItem>
-            <MetadataListItem label="Valor estimado">{formatarValor(edital.valor_estimado)}</MetadataListItem>
+            <MetadataListItem label="Valor estimado">{valorComOrigem(edital)}</MetadataListItem>
             <MetadataListItem label="Publicação">{formatarDataHora(edital.data_publicacao)}</MetadataListItem>
             <MetadataListItem label="Abertura das propostas">
               {formatarDataHora(edital.data_abertura_proposta)}

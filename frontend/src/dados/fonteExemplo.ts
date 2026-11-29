@@ -22,15 +22,18 @@ import type {
 
 type Dados = {atualizado_em: string | null; editais: EditalDetalhe[]};
 
-// O exemplo.json é anterior aos campos de veredito, triagem, primeira visita e prazo a
-// confirmar: quando faltam, sem análise, sem triagem, "visto" na data de publicação e prazo
-// conhecido.
+// O exemplo.json é anterior aos campos de veredito, triagem, primeira visita, prazo a
+// confirmar e dados tirados do edital: quando faltam, sem análise, sem triagem, "visto" na data
+// de publicação, prazo conhecido e valor e município da fonte.
 type Opcionais =
   | 'veredito'
   | 'triagem'
   | 'motivo_verificar'
   | 'primeiro_visto_em'
-  | 'prazo_a_confirmar';
+  | 'prazo_a_confirmar'
+  | 'valor_do_edital'
+  | 'municipio_do_edital'
+  | 'orcamento_sigiloso';
 type Bruto = Omit<EditalDetalhe, Opcionais> & Partial<Pick<EditalDetalhe, Opcionais>>;
 const completar = (e: Bruto): EditalDetalhe => ({
   ...e,
@@ -39,6 +42,9 @@ const completar = (e: Bruto): EditalDetalhe => ({
   motivo_verificar: e.motivo_verificar ?? null,
   primeiro_visto_em: e.primeiro_visto_em ?? e.data_publicacao,
   prazo_a_confirmar: e.prazo_a_confirmar ?? false,
+  valor_do_edital: e.valor_do_edital ?? false,
+  municipio_do_edital: e.municipio_do_edital ?? false,
+  orcamento_sigiloso: e.orcamento_sigiloso ?? false,
 });
 const dadosExemplo: Dados = {
   ...(exemplo as {atualizado_em: string | null; editais: Bruto[]}),

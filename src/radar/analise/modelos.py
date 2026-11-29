@@ -92,6 +92,12 @@ class AnaliseEdital(Base):
     tokens_entrada: Mapped[int] = mapped_column(Integer)
     tokens_saida: Mapped[int] = mapped_column(Integer)
     custo_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6))
+    # Valor estimado, orçamento sigiloso e município tirados do texto do edital (evidência em
+    # `exigencias`). Ficam aqui, e não em `edital`, porque o upsert da coleta reescreve o edital;
+    # quem lê usa o da fonte e, só se ele for nulo, estes.
+    valor_estimado_edital: Mapped[Decimal | None] = mapped_column(Numeric)
+    orcamento_sigiloso: Mapped[bool] = mapped_column(Boolean, server_default=sa_false())
+    municipio_edital: Mapped[str | None] = mapped_column(Text)
     criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

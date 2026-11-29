@@ -109,6 +109,23 @@ describe('Detalhe', () => {
     expect(screen.getByRole('link', {name: /Voltar/}).getAttribute('href')).toBe('/editais');
   });
 
+  it('detalhe_valor_e_municipio_tirados_do_edital', async () => {
+    abrir(async () =>
+      edital({uf: 'PR', municipio: 'Curitiba', municipio_do_edital: true, valor_do_edital: true}),
+    );
+
+    await screen.findByText('Execução de rede de esgoto no bairro Centro');
+    expect(valorDe('Município/UF')).toBe('Curitiba/PR (tirado do edital)');
+    expect(valorDe('Valor estimado')).toBe('R$ 845 mil (tirado do edital)');
+  });
+
+  it('detalhe_orcamento_sigiloso', async () => {
+    abrir(async () => edital({valor_estimado: null, orcamento_sigiloso: true}));
+
+    await screen.findByText('Execução de rede de esgoto no bairro Centro');
+    expect(valorDe('Valor estimado')).toBe('sigiloso');
+  });
+
   it.each(['', '   ', 'javascript:alert(1)', 'www.compras.gov.br/36'])(
     'link %j (vazio ou sem http) não vira botão: o front não monta link por conta própria',
     async link => {
