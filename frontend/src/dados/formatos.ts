@@ -1,5 +1,6 @@
 import type {
   Criterio,
+  EditalResumo,
   EstadoTriagem,
   FiltroTriagem,
   FiltroVeredito,
@@ -107,6 +108,29 @@ export function formatarValor(v: string | null): string {
   if (n >= 1_000) return `R$ ${numero(n / 1_000, 0)} mil`;
   return reais(n);
 }
+
+const DO_EDITAL = ' (tirado do edital)';
+
+type DadosDoEdital = Pick<
+  EditalResumo,
+  | 'valor_estimado'
+  | 'orcamento_sigiloso'
+  | 'valor_do_edital'
+  | 'municipio'
+  | 'uf'
+  | 'municipio_do_edital'
+>;
+
+/** O valor do cartão: sem valor e com orçamento sigiloso no edital, "sigiloso" no lugar de "—". */
+export const valorDoEdital = (e: DadosDoEdital): string =>
+  e.valor_estimado === null && e.orcamento_sigiloso ? 'sigiloso' : formatarValor(e.valor_estimado);
+
+/** O detalhe diz quando o valor ou o município veio do texto do edital, e não da fonte. */
+export const valorComOrigem = (e: DadosDoEdital): string =>
+  valorDoEdital(e) + (e.valor_do_edital ? DO_EDITAL : '');
+
+export const localidadeComOrigem = (e: DadosDoEdital): string =>
+  localidade(e.municipio, e.uf) + (e.municipio_do_edital ? DO_EDITAL : '');
 
 // O Intl do pt-BR separa "R$" do número com espaço sem quebra (U+00A0);
 // trocamos por espaço comum para o texto ser comparável e copiável.

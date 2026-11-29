@@ -92,6 +92,9 @@ export function edital(parcial: Partial<EditalDetalhe> = {}): EditalDetalhe {
     motivo_verificar: null,
     primeiro_visto_em: '2026-11-01T10:00:00-03:00',
     prazo_a_confirmar: false,
+    valor_do_edital: false,
+    municipio_do_edital: false,
+    orcamento_sigiloso: false,
     ...parcial,
   };
 }

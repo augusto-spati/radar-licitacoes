@@ -796,6 +796,20 @@ def _candidatos_por_fonte(
     return reservados + [e for e in analisaveis if (e.fonte, e.id_na_fonte) not in ja]
 
 
+def _reanalise_que_ganha_primeiro(
+    candidatos: list[EditalResumo], desatualizados: set[tuple[str, str]]
+) -> list[EditalResumo]:
+    """Quem já tem análise de outra versão do prompt e cuja fonte traz valor e município (a
+    reanálise pouco acrescenta) vai para o fim; o resto mantém a ordem (edital novo e, na
+    troca de versão, Sanepar e quem não tem valor ou município na fonte vêm antes)."""
+
+    def ganha_pouco(e: EditalResumo) -> bool:
+        tem_dados = e.valor_estimado is not None and e.valor_estimado > 0 and bool(e.municipio)
+        return tem_dados and (e.fonte, e.id_na_fonte) in desatualizados
+
+    return sorted(candidatos, key=ganha_pouco)
+
+
 def _alvos_analise(
     sessao: Session,
     criterios: Criterios,
@@ -806,7 +820,12 @@ def _alvos_analise(
     fontes: tuple[str, ...],
 ) -> tuple[list["AlvoAnalise"], int]:
     """Os editais a analisar e quantos foram pulados por já terem análise."""
-    from radar.analise import AlvoAnalise, ja_analisado, versao_prompt_atual
+    from radar.analise import (
+        AlvoAnalise,
+        com_analise_desatualizada,
+        ja_analisado,
+        versao_prompt_atual,
+    )
 
     versao = versao_prompt_atual()
     if edital is not None:
@@ -820,13 +839,21 @@ def _alvos_analise(
         abertos = filtrar_editais(
             sessao, criterios, _agora(), somente_abertos=True, limite=CANDIDATOS_ANALISE
         )
-        candidatos = _candidatos_por_fonte(abertos, fontes)
+        candidatos = _reanalise_que_ganha_primeiro(
+            _candidatos_por_fonte(abertos, fontes),
+            com_analise_desatualizada(sessao, modelo, versao),
+        )
     alvos: list[AlvoAnalise] = []
     pulados = 0
     for candidato in candidatos:
         if len(alvos) >= limite:
             break
-        alvo = AlvoAnalise(candidato.fonte, candidato.id_na_fonte, candidato.valor_estimado)
+        # Só o valor da fonte (> 0): o tirado do edital sai da própria análise. Os candidatos vêm
+        # sem `modelo_analise`, então `valor_do_edital` é sempre falso aqui; é só uma guarda.
+        valor = candidato.valor_estimado
+        if candidato.valor_do_edital or (valor is not None and valor <= 0):
+            valor = None
+        alvo = AlvoAnalise(candidato.fonte, candidato.id_na_fonte, valor)
         if not refazer and ja_analisado(sessao, alvo, modelo, versao):
             pulados += 1
             continue

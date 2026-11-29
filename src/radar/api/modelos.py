@@ -124,6 +124,12 @@ class EditalResumoOut(BaseModel):
     # Prazo nulo de edital aberto cuja data a fonte sabe ter mudado (adiado sem a data nova):
     # o front mostra "data a confirmar".
     prazo_a_confirmar: bool = False
+    # A fonte não traz valor estimado (ou município) e o que vem é o que a análise por IA tirou
+    # do texto do edital.
+    valor_do_edital: bool = False
+    municipio_do_edital: bool = False
+    # Sem valor estimado e o edital diz que o orçamento é sigiloso.
+    orcamento_sigiloso: bool = False
 
 
 class EditalDetalheOut(EditalResumoOut):
@@ -214,6 +220,9 @@ def resumo_out(edital: EditalResumo) -> EditalResumoOut:
         primeiro_visto_em=iso_com_fuso(edital.primeiro_visto_em),
         triagem=None if edital.triagem is None else triagem_out(edital.triagem),
         prazo_a_confirmar=edital.prazo_a_confirmar,
+        valor_do_edital=edital.valor_do_edital,
+        municipio_do_edital=edital.municipio_do_edital,
+        orcamento_sigiloso=edital.orcamento_sigiloso,
     )
 
 

@@ -230,6 +230,40 @@ def test_valor_sai_como_string_decimal(cliente: TestClient, sessao: Session) -> 
     assert editais["pncp~sem-valor/2026"]["valor_estimado"] is None
 
 
+def test_valor_e_municipio_tirados_do_edital_quando_a_fonte_nao_traz(
+    cliente: TestClient, sessao: Session
+) -> None:
+    from sqlalchemy import text
+
+    registro = _registro("sem-valor/2026", "Conserto de vazamento", valor=None)
+    registro["unidadeOrgao"]["municipioNome"] = None
+    registrar(sessao, [registro, _registro("sigiloso/2026", "Conserto de vazamento", valor=None)])
+    _gravar_analise(sessao, "sem-valor/2026")
+    _gravar_analise(sessao, "sigiloso/2026")
+    sessao.execute(
+        text(
+            "UPDATE analise_edital SET valor_estimado_edital = 2500000.00, "
+            "municipio_edital = 'Ponta Grossa' WHERE id_na_fonte = 'sem-valor/2026'"
+        )
+    )
+    sessao.execute(
+        text(
+            "UPDATE analise_edital SET orcamento_sigiloso = true "
+            "WHERE id_na_fonte = 'sigiloso/2026'"
+        )
+    )
+
+    detalhe = cliente.get("/api/editais/pncp~sem-valor/2026").json()
+    assert (detalhe["valor_estimado"], detalhe["municipio"]) == ("2500000.00", "Ponta Grossa")
+    assert detalhe["valor_do_edital"] and detalhe["municipio_do_edital"]
+    assert not detalhe["orcamento_sigiloso"]
+    editais = {e["id_publico"]: e for e in cliente.get("/api/editais").json()["editais"]}
+    assert editais["pncp~sem-valor/2026"]["valor_do_edital"]
+    sigiloso = editais["pncp~sigiloso/2026"]
+    assert sigiloso["valor_estimado"] is None and sigiloso["orcamento_sigiloso"]
+    assert sigiloso["municipio"] == "São Luís" and not sigiloso["municipio_do_edital"]
+
+
 def _gravar_analise(
     sessao: Session, id_na_fonte: str, pagina: int = 4, segundo_documento: bool = False
 ) -> None:

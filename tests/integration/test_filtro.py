@@ -129,8 +129,10 @@ def _analise(
     modelo: str = "m",
     itens: tuple[tuple[str, str], ...] = (),
     id_: int | None = None,
+    **dados_do_edital: Any,
 ) -> None:
     analise = AnaliseEdital(
+        **dados_do_edital,
         fonte="pncp",
         id_na_fonte=id_na_fonte,
         modelo=modelo,
@@ -430,3 +432,116 @@ def test_prazo_a_confirmar_fica_nos_abertos_por_ultimo(sessao: Session) -> None:
     assert filtrar(sessao, CRITERIOS, AGORA, recorte=Recorte(encerra_em_dias=365)) == [
         r for r in resultado if r.id_na_fonte == "cedo/2026"
     ]
+
+
+def _sem_valor_nem_municipio(numero: str, encerramento: str = "2026-12-11T10:00:00") -> Any:
+    """Como a Sanepar: a fonte não traz valor estimado nem município."""
+    registro = _registro(numero, "Conserto de vazamento", "PR", encerramento=encerramento)
+    registro["valorTotalEstimado"] = None
+    registro["unidadeOrgao"]["municipioNome"] = None
+    return registro
+
+
+def _por_id(sessao: Session, **kw: Any) -> dict[str, Any]:
+    return {r.id_na_fonte: r for r in filtrar(sessao, CRITERIOS, AGORA, **kw)}
+
+
+def test_valor_e_municipio_do_edital_so_quando_a_fonte_nao_traz(sessao: Session) -> None:
+    registrar(sessao, [_sem_valor_nem_municipio("sem/2026"), _registro("com/2026", "Vazamento")])
+    for numero in ("sem/2026", "com/2026"):
+        _analise(
+            sessao,
+            numero,
+            "apto",
+            _dia(25),
+            valor_estimado_edital=Decimal("500000"),
+            municipio_edital="Ponta Grossa",
+        )
+
+    resumos = _por_id(sessao, modelo_analise="m")
+    sem, com = resumos["sem/2026"], resumos["com/2026"]
+    assert (sem.valor_estimado, sem.municipio) == (Decimal("500000"), "Ponta Grossa")
+    assert sem.valor_do_edital and sem.municipio_do_edital and not sem.orcamento_sigiloso
+    # A fonte sempre vence.
+    assert (com.valor_estimado, com.municipio) == (Decimal("1369661.52"), "São Luís")
+    assert not com.valor_do_edital and not com.municipio_do_edital
+    # Sem modelo (o `radar analisar` monta o alvo assim): só o da fonte.
+    sem_modelo = _por_id(sessao)["sem/2026"]
+    assert (sem_modelo.valor_estimado, sem_modelo.municipio) == (None, None)
+    assert not sem_modelo.valor_do_edital
+    detalhe = obter_edital(sessao, "pncp", "sem/2026", CRITERIOS, modelo_analise="m")
+    assert detalhe is not None and detalhe.valor_do_edital
+    assert detalhe.valor_estimado == Decimal("500000")
+
+
+def test_orcamento_sigiloso_so_sem_valor_nenhum(sessao: Session) -> None:
+    registrar(sessao, [_sem_valor_nem_municipio("sig/2026"), _registro("com/2026", "Vazamento")])
+    for numero in ("sig/2026", "com/2026"):
+        _analise(sessao, numero, "verificar", _dia(25), orcamento_sigiloso=True)
+
+    resumos = _por_id(sessao, modelo_analise="m")
+    assert resumos["sig/2026"].orcamento_sigiloso
+    assert resumos["sig/2026"].valor_estimado is None
+    assert not resumos["com/2026"].orcamento_sigiloso
+
+
+def test_faixa_de_valor_usa_o_valor_do_edital(sessao: Session) -> None:
+    registrar(
+        sessao,
+        [
+            _sem_valor_nem_municipio("tirado/2026", encerramento="2026-12-20T10:00:00"),
+            _sem_valor_nem_municipio("nenhum/2026", encerramento="2026-11-30T10:00:00"),
+        ],
+    )
+    _analise(sessao, "tirado/2026", "apto", _dia(25), valor_estimado_edital=Decimal("500000"))
+    _analise(sessao, "nenhum/2026", "apto", _dia(25))
+    p = Prioridade(ordem=("valor", "prazo"), valor_maximo_obra=Decimal("1000000"))
+
+    ordem = [
+        r.id_na_fonte for r in filtrar(sessao, CRITERIOS, AGORA, modelo_analise="m", prioridade=p)
+    ]
+
+    assert ordem == ["tirado/2026", "nenhum/2026"]
+
+
+def test_valor_zero_da_fonte_vale_como_ausente(sessao: Session) -> None:
+    """O PNCP manda 0 em orçamento sigiloso: nem "R$ 0,00", nem "cabe" na faixa de valor."""
+    zero = _registro("zero/2026", "Conserto de vazamento", encerramento="2026-11-30T10:00:00")
+    zero["valorTotalEstimado"] = 0
+    sigiloso = _registro("sig/2026", "Conserto de vazamento", encerramento="2026-11-30T10:00:00")
+    sigiloso["valorTotalEstimado"] = 0
+    registrar(sessao, [zero, sigiloso, _registro("cabe/2026", "Conserto de vazamento")])
+    _analise(sessao, "zero/2026", "apto", _dia(25), valor_estimado_edital=Decimal("3000000"))
+    _analise(sessao, "sig/2026", "verificar", _dia(25), orcamento_sigiloso=True)
+
+    resumos = _por_id(sessao, modelo_analise="m")
+    assert resumos["zero/2026"].valor_estimado == Decimal("3000000")
+    assert resumos["zero/2026"].valor_do_edital
+    assert resumos["sig/2026"].valor_estimado is None and resumos["sig/2026"].orcamento_sigiloso
+    assert _por_id(sessao)["zero/2026"].valor_estimado is None
+    # Sem modelo, o 0 também não "cabe": vai para "sem valor", depois do que cabe.
+    p = Prioridade(ordem=("valor", "prazo"), valor_maximo_obra=Decimal("5000000"))
+    sem_modelo = [r.id_na_fonte for r in filtrar(sessao, CRITERIOS, AGORA, prioridade=p)]
+    assert sem_modelo[0] == "cabe/2026"
+
+
+def test_analise_mais_nova_sem_valor_apaga_o_da_anterior(sessao: Session) -> None:
+    """Mesma regra do veredito: vale a análise mais nova do modelo, de qualquer versão."""
+    registrar(sessao, [_sem_valor_nem_municipio("sem/2026")])
+    _analise(sessao, "sem/2026", "apto", _dia(20), valor_estimado_edital=Decimal("500000"))
+    assert _por_id(sessao, modelo_analise="m")["sem/2026"].valor_estimado == Decimal("500000")
+    _analise(sessao, "sem/2026", "verificar", _dia(25))
+    assert _por_id(sessao, modelo_analise="m")["sem/2026"].valor_estimado is None
+
+
+def test_com_analise_desatualizada(sessao: Session) -> None:
+    from radar.analise import com_analise_desatualizada
+
+    registrar(sessao, [_registro(n, "Conserto de vazamento") for n in ("a", "b", "c")])
+    _analise(sessao, "a", "apto", _dia(20))  # versão velha só
+    _analise(sessao, "b", "apto", _dia(20))  # velha e atual
+    _analise(sessao, "b", "inapto", _dia(25))
+    _analise(sessao, "c", "apto", _dia(20), modelo="outro")
+    atual = f"v{_dia(25).isoformat()}inapto"
+
+    assert com_analise_desatualizada(sessao, "m", atual) == {("pncp", "a")}

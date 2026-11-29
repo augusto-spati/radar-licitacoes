@@ -138,6 +138,19 @@ def ja_analisado(sessao: Session, alvo: AlvoAnalise, modelo: str, versao: str) -
     )
 
 
+def com_analise_desatualizada(sessao: Session, modelo: str, versao: str) -> set[tuple[str, str]]:
+    """(fonte, id_na_fonte) dos editais com análise do modelo, mas nenhuma na `versao`."""
+    atuais = select(AnaliseEdital.fonte, AnaliseEdital.id_na_fonte).where(
+        AnaliseEdital.modelo == modelo, AnaliseEdital.versao_prompt == versao
+    )
+    linhas = sessao.execute(
+        select(AnaliseEdital.fonte, AnaliseEdital.id_na_fonte)
+        .where(AnaliseEdital.modelo == modelo)
+        .except_(atuais)
+    ).all()
+    return {(fonte, id_na_fonte) for fonte, id_na_fonte in linhas}
+
+
 def _chave_pdf(sha: str) -> str:
     return f"documentos/{sha}.pdf"
 
@@ -339,6 +352,18 @@ def _documentos(
     return resultado
 
 
+def _colunas_dados_do_edital(exigencias: Exigencias) -> dict[str, Any]:
+    """Valor e município tirados do edital, para as colunas que a leitura usa. Em conflito
+    (valores ou municípios diferentes) ficam nulos: o card mostra "—" em vez de um palpite;
+    a evidência continua em `exigencias`."""
+    valor, municipio = exigencias.valor_estimado, exigencias.municipio_execucao
+    return {
+        "valor_estimado_edital": None if valor is None or valor.conflito else valor.numero,
+        "orcamento_sigiloso": exigencias.orcamento_sigiloso is not None,
+        "municipio_edital": None if municipio is None or municipio.conflito else municipio.valor,
+    }
+
+
 def _custo_da_rodada(provedor: Provedor) -> Decimal | None:
     valor = getattr(provedor, "custo_usd", None)
     return valor if isinstance(valor, Decimal) else None
@@ -417,6 +442,7 @@ def analisar_edital(
             "tokens_entrada": entrada,
             "tokens_saida": saida,
             "custo_usd": custo_usd,
+            **_colunas_dados_do_edital(exigencias),
             "criada_em": agora,
         }
         atualizar = {

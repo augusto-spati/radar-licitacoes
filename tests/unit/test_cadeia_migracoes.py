@@ -6,11 +6,12 @@ from alembic.script import ScriptDirectory
 RAIZ = Path(__file__).resolve().parents[2]
 
 
-def test_cadeia_linear_ate_a_preferencia() -> None:
+def test_cadeia_linear_ate_os_dados_do_edital() -> None:
     config = AlembicConfig(str(RAIZ / "alembic.ini"))
     config.set_main_option("script_location", str(RAIZ / "migrations"))
     script = ScriptDirectory.from_config(config)
-    assert script.get_heads() == ["0017"]
+    assert script.get_heads() == ["0018"]
+    assert script.get_revision("0018").down_revision == "0017"
     assert script.get_revision("0017").down_revision == "0016"
     assert script.get_revision("0016").down_revision == "0015"
     assert script.get_revision("0015").down_revision == "0014"

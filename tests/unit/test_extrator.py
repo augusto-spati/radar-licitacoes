@@ -147,6 +147,31 @@ def test_valor_estimado_chega_na_juncao() -> None:
     assert extracao.exigencias.capital_social_minimo.numero == Decimal("100000")
 
 
+def test_sem_valor_da_fonte_o_percentual_usa_o_valor_do_edital() -> None:
+    """Sanepar: a fonte não publica o valor; o do edital resolve o capital na mesma rodada."""
+    capital = "Capital social mínimo de 10% do valor estimado"
+    valor = "O valor estimado da contratação é de R$ 2.500.000,00"
+    local = "As obras serão executadas no município de Ponta Grossa"
+
+    def responder(numero: int, pedido: Pedido) -> str:
+        return _achados(
+            ("capital_social_minimo", "percentual", 10, "%", capital),
+            ("valor_estimado", "", 2500000, "reais", valor),
+            ("municipio_execucao", "Ponta Grossa", None, "", local),
+        )
+
+    pagina = f"{capital} da contratação. {valor}. {local}. " + "a" * 1000
+    extracao = extrair_exigencias([pagina], ProvedorPorTrecho(responder), MODELO, CONFIG, None)
+    exigencias = extracao.exigencias
+    assert exigencias.capital_social_minimo is not None
+    assert exigencias.capital_social_minimo.numero == Decimal("250000")
+    assert exigencias.valor_estimado is not None
+    assert exigencias.valor_estimado.numero == Decimal("2500000")
+    assert exigencias.municipio_execucao is not None
+    assert exigencias.municipio_execucao.valor == "Ponta Grossa"
+    assert extracao.achados_descartados == 0
+
+
 def test_prompt_empacotado() -> None:
     assert SISTEMA.strip()
     for campo in CAMPOS:

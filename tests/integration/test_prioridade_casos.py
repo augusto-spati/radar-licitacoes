@@ -19,7 +19,7 @@ from radar.editais import (
     registrar,
     resolver_prioridade,
 )
-from radar.editais.filtro import _colunas_analise, _ordenacao, _origem
+from radar.editais.filtro import _colunas_analise, _ordenacao, _origem, valor_efetivo
 from radar.editais.modelos import Edital
 
 RAIZ = Path(__file__).resolve().parent.parent.parent
@@ -92,7 +92,7 @@ def test_ordenacao_dos_casos_compartilhados(sessao: Session, caso: dict[str, Any
     consulta = (
         select(Edital.id_na_fonte)
         .select_from(_origem(lateral))
-        .order_by(*_ordenacao(prioridade, AGORA, veredito))
+        .order_by(*_ordenacao(prioridade, AGORA, veredito, valor_efetivo(lateral)))
     )
     assert list(sessao.scalars(consulta)) == caso["esperado"]
 

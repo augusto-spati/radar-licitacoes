@@ -2,7 +2,7 @@
 
 import tomllib
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, time, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -57,6 +57,9 @@ _ANALISE = table(
     column("criada_em"),
     column("veredito"),
     column("comparacao", JSONB),
+    column("valor_estimado_edital", NUMERIC()),
+    column("orcamento_sigiloso"),
+    column("municipio_edital"),
 )
 
 _CAMINHO_VERIFICAR: Any = literal_column("""'$.itens[*] ? (@.situacao == "verificar").campo'""")
@@ -119,6 +122,11 @@ class EditalResumo:
     primeiro_visto_em: datetime | None
     triagem: TriagemResumo | None
     prazo_a_confirmar: bool
+    # `valor_estimado` e `municipio` são os da fonte; nulos lá, os que a análise tirou do edital
+    # (estes marcam quando foi assim). Sigiloso: sem valor nenhum, e o edital diz que é sigiloso.
+    valor_do_edital: bool = field(default=False, kw_only=True)
+    municipio_do_edital: bool = field(default=False, kw_only=True)
+    orcamento_sigiloso: bool = field(default=False, kw_only=True)
 
     @property
     def id_publico(self) -> str:
@@ -169,10 +177,8 @@ _COLUNAS_RESUMO: list[Any] = [
     Edital.objeto,
     Edital.orgao_nome,
     Edital.uf,
-    Edital.municipio,
     Edital.modalidade_id,
     Edital.modalidade_nome,
-    Edital.valor_estimado,
     Edital.data_encerramento_proposta,
     Edital.link_origem,
     Edital.primeiro_visto_em,
@@ -189,12 +195,72 @@ def _rotulos(casamentos: list[ColumnElement[bool]]) -> list[Any]:
     return [c.label(f"linha_{i}") for i, c in enumerate(casamentos)]
 
 
+# Valor da fonte ≤ 0 é "sem valor" (o PNCP manda 0 em orçamento sigiloso; o histórico já trata
+# assim em `faixa_de_valor`): não vale como valor nem impede o do edital.
+_VALOR_DA_FONTE: ColumnElement[Any] = case(
+    (Edital.valor_estimado > 0, Edital.valor_estimado), else_=null()
+)
+_MUNICIPIO_DA_FONTE: ColumnElement[Any] = func.nullif(func.btrim(Edital.municipio), "")
+
+
+def valor_efetivo(lateral: LateralFromClause | None) -> ColumnElement[Any]:
+    """O valor estimado da fonte (> 0); sem ele, o que a análise mais nova tirou do edital."""
+    if lateral is None:
+        return _VALOR_DA_FONTE
+    return func.coalesce(_VALOR_DA_FONTE, lateral.c.valor_estimado_edital)
+
+
+def _colunas_dados(lateral: LateralFromClause | None) -> list[Any]:
+    """Valor e município efetivos (fonte, senão edital) e de onde vieram."""
+    if lateral is None:
+        return [
+            valor_efetivo(None).label("valor_estimado"),
+            _MUNICIPIO_DA_FONTE.label("municipio"),
+            false().label("valor_do_edital"),
+            false().label("municipio_do_edital"),
+            false().label("orcamento_sigiloso"),
+        ]
+    sem_valor_da_fonte = _VALOR_DA_FONTE.is_(None)
+    return [
+        valor_efetivo(lateral).label("valor_estimado"),
+        func.coalesce(_MUNICIPIO_DA_FONTE, lateral.c.municipio_edital).label("municipio"),
+        and_(sem_valor_da_fonte, lateral.c.valor_estimado_edital.is_not(None)).label(
+            "valor_do_edital"
+        ),
+        and_(_MUNICIPIO_DA_FONTE.is_(None), lateral.c.municipio_edital.is_not(None)).label(
+            "municipio_do_edital"
+        ),
+        and_(
+            sem_valor_da_fonte,
+            lateral.c.valor_estimado_edital.is_(None),
+            lateral.c.orcamento_sigiloso.is_(True),
+        ).label("orcamento_sigiloso"),
+    ]
+
+
+_CHAVES_DADOS = (
+    "valor_estimado",
+    "municipio",
+    "valor_do_edital",
+    "municipio_do_edital",
+    "orcamento_sigiloso",
+)
+
+
 def _colunas_analise(modelo: str | None) -> tuple[list[Any], LateralFromClause | None]:
-    """Colunas `veredito` e `motivo_verificar` da análise mais nova do modelo (e o lateral)."""
+    """Colunas `veredito` e `motivo_verificar` da análise mais nova do modelo, valor e município
+    efetivos (`_colunas_dados`) e o lateral."""
     if modelo is None:
-        return [null().label("veredito"), null().label("motivo_verificar")], None
+        colunas = [null().label("veredito"), null().label("motivo_verificar")]
+        return [*colunas, *_colunas_dados(None)], None
     ultima = (
-        select(_ANALISE.c.veredito, _ANALISE.c.comparacao)
+        select(
+            _ANALISE.c.veredito,
+            _ANALISE.c.comparacao,
+            _ANALISE.c.valor_estimado_edital,
+            _ANALISE.c.orcamento_sigiloso,
+            _ANALISE.c.municipio_edital,
+        )
         .where(
             _ANALISE.c.fonte == Edital.fonte,
             _ANALISE.c.id_na_fonte == Edital.id_na_fonte,
@@ -207,7 +273,8 @@ def _colunas_analise(modelo: str | None) -> tuple[list[Any], LateralFromClause |
     motivo = func.jsonb_path_query_first(ultima.c.comparacao, _CAMINHO_VERIFICAR).op("#>>")(
         literal_column("'{}'")
     )
-    return [ultima.c.veredito.label("veredito"), motivo.label("motivo_verificar")], ultima
+    colunas = [ultima.c.veredito.label("veredito"), motivo.label("motivo_verificar")]
+    return [*colunas, *_colunas_dados(ultima)], ultima
 
 
 _COLUNAS_TRIAGEM: list[Any] = [
@@ -268,6 +335,7 @@ def _campos_resumo(linha: Any, criterios: Criterios) -> dict[str, Any]:
     campos["veredito"] = linha._mapping["veredito"]
     campos["motivo_verificar"] = linha._mapping["motivo_verificar"]
     mapa = linha._mapping
+    campos.update({chave: mapa[chave] for chave in _CHAVES_DADOS})
     campos["triagem"] = (
         None
         if mapa["triagem_estado"] is None
@@ -285,7 +353,7 @@ def _campos_resumo(linha: Any, criterios: Criterios) -> dict[str, Any]:
 
 
 def _faixa_prazo(
-    prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any]
+    prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any], valor: ColumnElement[Any]
 ) -> list[ColumnElement[Any]]:
     """Encerra em até 7 dias; até 20; depois (prazo nulo vai para a última)."""
     encerramento = Edital.data_encerramento_proposta
@@ -299,7 +367,7 @@ def _faixa_prazo(
 
 
 def _faixa_aderencia(
-    prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any]
+    prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any], valor: ColumnElement[Any]
 ) -> list[ColumnElement[Any]]:
     """Apto; verificar; sem análise; inapto."""
     return [
@@ -313,15 +381,15 @@ def _faixa_aderencia(
 
 
 def _faixa_valor(
-    prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any]
+    prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any], valor: ColumnElement[Any]
 ) -> list[ColumnElement[Any]]:
     """Com `valor_maximo_obra`: cabe (igual cabe), do maior valor para o menor; acima; sem valor.
 
     A faixa vem primeiro e o valor só ordena dentro de "cabe": fora dela a chave é nula,
     o que empata e deixa o desempate para os próximos critérios. Sem `valor_maximo_obra`:
-    com valor, do maior para o menor; sem valor por último.
+    com valor, do maior para o menor; sem valor por último. `valor` é o efetivo
+    (`valor_efetivo`: o da fonte, senão o tirado do edital) em todas as leituras.
     """
-    valor = Edital.valor_estimado
     if prioridade.valor_maximo_obra is None:
         return [case((valor.is_not(None), 0), else_=1), valor.desc().nulls_last()]
     maximo: ColumnElement[Any] = literal(prioridade.valor_maximo_obra, NUMERIC())
@@ -331,7 +399,7 @@ def _faixa_valor(
 
 
 def _faixa_local(
-    prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any]
+    prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any], valor: ColumnElement[Any]
 ) -> list[ColumnElement[Any]]:
     """UF igual a `uf_sede`; outras (UF nula entra em outras)."""
     return [case((Edital.uf == literal(prioridade.uf_sede, String()), 0), else_=1)]
@@ -339,9 +407,10 @@ def _faixa_local(
 
 # Dicionário fixo: o critério só escolhe as expressões (faixa e, se houver, chave contínua);
 # UF e valor entram como parâmetros ligados.
-_FAIXAS: dict[
-    str, Callable[[Prioridade, datetime, ColumnElement[Any]], list[ColumnElement[Any]]]
-] = {
+_Faixa = Callable[
+    [Prioridade, datetime, ColumnElement[Any], ColumnElement[Any]], list[ColumnElement[Any]]
+]
+_FAIXAS: dict[str, _Faixa] = {
     "prazo": _faixa_prazo,
     "aderencia": _faixa_aderencia,
     "valor": _faixa_valor,
@@ -350,13 +419,19 @@ _FAIXAS: dict[
 
 
 def _ordenacao(
-    prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any]
+    prioridade: Prioridade,
+    agora: datetime,
+    veredito: ColumnElement[Any],
+    valor: ColumnElement[Any] | None = None,
 ) -> list[ColumnElement[Any]]:
-    """As faixas na ordem da prioridade, depois prazo exato (nulo por último), fonte e id."""
+    """As faixas na ordem da prioridade, depois prazo exato (nulo por último), fonte e id.
+
+    `valor` é o da faixa de valor; sem ele, o da fonte."""
+    valor = valor_efetivo(None) if valor is None else valor
     faixas: list[ColumnElement[Any]] = [
         expressao
         for criterio in prioridade.ordem
-        for expressao in _FAIXAS[criterio](prioridade, agora, veredito)
+        for expressao in _FAIXAS[criterio](prioridade, agora, veredito, valor)
     ]
     return [
         *faixas,
@@ -407,7 +482,7 @@ def _montar_consulta(
         .where(Edital.uf.in_(criterios.ufs))
         .where(_modalidade_aceita(criterios))
         .where(*_condicoes_recorte(recorte, agora, veredito))
-        .order_by(*_ordenacao(prioridade, agora, veredito))
+        .order_by(*_ordenacao(prioridade, agora, veredito, valor_efetivo(lateral)))
     )
     if limite is not None:
         consulta = consulta.limit(limite)
