@@ -1,21 +1,26 @@
 import json
 import logging
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 
 import httpx
 import pytest
 
+from radar.analise import FONTES_ANALISADAS
 from radar.coleta import ClienteEducado, ErroFonte, FonteCaesb, PaginaColetada
 from radar.coleta.caesb import (
     BASE,
+    MAX_GETS_LISTA,
+    MAX_PAGINAS,
+    URL_LISTA_ACEITA,
     e_caesb,
     ler_detalhe,
     ler_lista,
     normalizar_numero,
     parse_data_cartao,
+    parse_data_iso,
     situacao,
     url_lista,
 )
@@ -61,14 +66,42 @@ def test_pagina_depois_da_ultima_tem_contador_e_nenhum_cartao() -> None:
     assert (lista.total, lista.cartoes) == (29, [])
 
 
-def test_caesb_pelo_comprador() -> None:
-    compradores = {c.comprador for n in (1, 2, 3) for c in ler_lista(LISTA[n]).cartoes}
-    da_caesb = {c for c in compradores if e_caesb(c)}
+NOME_CAESB = "Companhia de Saneamento Ambiental do Distrito Federal - CAESB"
+SLUG_CAESB = "/processos/df/companhia-de-saneamento-ambiental-do-distrito-federal-caesb-5179/x-1"
 
-    assert da_caesb == {"Companhia de Saneamento Ambiental do Distrito Federal - CAESB"}
+
+def test_caesb_pelo_comprador() -> None:
+    cartoes = [c for n in (1, 2, 3) for c in ler_lista(LISTA[n]).cartoes]
+    da_caesb = {c.comprador for c in cartoes if e_caesb(c.comprador, c.caminho)}
+
+    assert da_caesb == {NOME_CAESB}
     assert not e_caesb("BRB – BANCO DE BRASÍLIA S.A")
     assert not e_caesb("Serviço Nacional de Aprendizagem do Cooperativismo")
-    assert e_caesb("CAESB")
+
+
+@pytest.mark.parametrize(
+    "comprador",
+    [
+        "Fundação de Previdência dos Empregados da CAESB",
+        "Fundação de Previdência dos Empregados da CAESB - FUNDIÁGUA",
+        "Associação dos Empregados da Caesb",
+        "CAESB",
+    ],
+)
+def test_entidade_ligada_a_caesb_nao_e_a_caesb(
+    comprador: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    caminho = "/processos/df/associacao-dos-empregados-da-caesb-9999/x-1"
+    with caplog.at_level(logging.WARNING, logger="radar.coleta.caesb"):
+        assert not e_caesb(comprador, caminho)
+    assert "caesb_comprador_parecido" in caplog.text
+
+
+def test_caesb_pelo_nome_exato_ou_pelo_id_do_orgao_no_slug() -> None:
+    assert e_caesb(NOME_CAESB)
+    assert e_caesb("companhia de saneamento ambiental do distrito federal – caesb")
+    assert e_caesb("Companhia de Saneamento Ambiental do DF", SLUG_CAESB)
+    assert not e_caesb("Outra", "/processos/df/outra-15179/x-1")
 
 
 @pytest.mark.parametrize(
@@ -148,6 +181,12 @@ def _detalhe_com_itens(itens: object, exibir: bool = True) -> str:
         ([{"quantidade": 1, "valorReferencia": None}], True, None),
         ({"result": [{"quantidade": 1, "valorReferencia": 5}], "total": 2}, True, None),
         ({"result": [{"quantidade": 1, "valorReferencia": 5}], "total": 1}, True, "5"),
+        ([{"quantidade": 1, "valorReferencia": 0}], True, None),  # valor 0 nunca é gravado
+        (
+            [{"quantidade": 1, "valorReferencia": 5}, {"quantidade": 1, "valorReferencia": 0}],
+            True,
+            None,
+        ),
     ],
 )
 def test_valor_so_quando_a_mostra_completo_e_sem_ambiguidade(
@@ -169,6 +208,18 @@ def test_valor_so_quando_a_mostra_completo_e_sem_ambiguidade(
         ("Processo Finalizado", 7, "encerrada"),
         ("Processo deserto / Fracassado", None, "encerrada"),
         ("Processo Suspenso", None, "outra"),
+        # Os cinco do combobox Status do portal.
+        ("Em Andamento", None, "em_julgamento"),
+        ("Em Republicação", None, "aberta"),
+        ("Finalizado", None, "encerrada"),
+        ("Iminência de deserto", None, "aberta"),
+        ("Recebendo Propostas", None, "aberta"),
+        # Outros vistos ou prováveis.
+        ("Aguardando abertura", None, "em_julgamento"),
+        ("Publicado", None, "aberta"),
+        ("Recebimento de propostas encerrado", None, "em_julgamento"),
+        # O código conhecido manda sobre o texto.
+        ("Texto qualquer", 7, "encerrada"),
         ("", 1, "aberta"),
         ("Algo novo", None, "outra"),
     ],
@@ -279,7 +330,9 @@ def test_coleta_pagina_ate_o_contador_e_le_so_detalhes_da_caesb() -> None:
     detalhes = [c for c in chamadas if c.url.path != "/processos"]
     assert len(detalhes) == 14  # 5 + 7 + 2 cartões da Caesb nas três páginas
     assert all("companhia-de-saneamento-ambiental" in c.url.path for c in detalhes)
-    assert [p.formato for p in paginas] == ["html"] * 3 + ["json"] * 14
+    # 3 páginas de lista, a lista aceita (JSON) e os 14 detalhes.
+    assert [p.formato for p in paginas] == ["html"] * 3 + ["json"] * 15
+    assert paginas[3].url == URL_LISTA_ACEITA
     # A página guardada do detalhe é o JSON reduzido: nada de nomes de servidores.
     assert not any(nome in p.texto for p in paginas for nome in NOMES_DE_PESSOAS)
 
@@ -334,6 +387,7 @@ def test_normalizado_do_finalizado_tem_valor_e_encerrada() -> None:
     lista = LISTA[1].replace("524461", "449395")
     paginas = [
         PaginaColetada(url_lista(1), "html", lista),
+        PaginaColetada(URL_LISTA_ACEITA, "json", json.dumps({"total": 29, "codigos": [449395]})),
         PaginaColetada(
             f"{BASE}{caminho}", "json", json.dumps(ler_detalhe(DETALHE_FINALIZADO, 449395))
         ),
@@ -432,3 +486,129 @@ def test_muitos_detalhes_com_erro_falha() -> None:
 def test_pagina_inesperada_no_extrair_falha() -> None:
     with pytest.raises(ErroFonte, match="página inesperada"):
         FonteCaesb().extrair([PaginaColetada(f"{BASE}/outra-coisa", "html", "")])
+
+
+# --- leituras da lista: só a leitura aceita vale (revisão do PR #66) -------------------------
+
+
+def _cartao_html(codigo: int, comprador: str = NOME_CAESB) -> str:
+    orgao = (
+        "companhia-de-saneamento-ambiental-do-distrito-federal-caesb-5179"
+        if comprador == NOME_CAESB
+        else "outro-orgao-1234"
+    )
+    return (
+        '<div data-slot="card">'
+        f"<p>Nº do Processo:<!-- --> <span>LC {codigo:03d}/2026</span></p>"
+        '<span data-slot="badge" title="Recebendo Propostas">Recebendo propostas</span>'
+        f"<p>Objeto {codigo}</p>"
+        "<p>Abertura das Propostas<!-- -->: <span>11/12/2026 às 09:00</span></p>"
+        "<p>Modalidade<!-- -->: <span>RCE-Regime de Contratação Estatal</span></p>"
+        f"<p>Comprador<!-- -->: <span>{comprador}</span></p>"
+        f'<a href="/processos/df/{orgao}/rcrmp-lc-{codigo}-2026-2026-{codigo}">Acessar</a>'
+        "</div>"
+    )
+
+
+def _lista_html(total: int, codigos: list[int]) -> str:
+    cartoes = "".join(_cartao_html(c) for c in codigos)
+    return f"<html><body><p>{total}<!-- --> registros</p>{cartoes}</body></html>"
+
+
+def _portal_por_leitura(leituras: list[dict[int, str]]) -> tuple[Rota, list[int]]:
+    """Cada leitura é um mapa página -> HTML; uma leitura nova começa no pedido da página 1."""
+    estado = {"leitura": -1}
+    paginas_pedidas: list[int] = []
+
+    def tratar(requisicao: httpx.Request) -> httpx.Response:
+        if requisicao.url.path != "/processos":
+            return httpx.Response(200, text=_detalhe_de(requisicao.url.path))
+        numero = int(requisicao.url.params["pagina"])
+        paginas_pedidas.append(numero)
+        if numero == 1:
+            estado["leitura"] += 1
+        leitura = leituras[min(estado["leitura"], len(leituras) - 1)]
+        return httpx.Response(200, text=leitura.get(numero, _lista_html(4, [])))
+
+    return tratar, paginas_pedidas
+
+
+def _ids(paginas: list[PaginaColetada]) -> set[str]:
+    return {n["id_na_fonte"] for n in FonteCaesb().extrair(paginas)}
+
+
+def test_contador_que_cai_entre_leituras_recomeca_e_nao_encerra_quem_ficou() -> None:
+    # Leitura 1: contador 4, o desempate repete o 2 e esconde o 4 (incompleta).
+    # Leitura 2: o 2 saiu da lista (foi para a sessão) e o contador cai para 3. A soma das
+    # duas leituras já teria 3 na página 1 ({1, 2, 3}) e esconderia o 4, que seria encerrado.
+    rota, pedidas = _portal_por_leitura(
+        [
+            {1: _lista_html(4, [1, 2]), 2: _lista_html(4, [2, 3]), 3: _lista_html(4, [])},
+            {1: _lista_html(3, [1, 3]), 2: _lista_html(3, [4])},
+        ]
+    )
+    paginas, _ = _coletar(rota)
+
+    assert pedidas == [1, 2, 3, 1, 2]
+    assert _ids(paginas) == {"CAESB-1", "CAESB-3", "CAESB-4"}
+
+
+def test_contador_estavel_soma_as_leituras_e_extrair_usa_so_a_lista_aceita() -> None:
+    # Mesmo contador nas duas últimas leituras: o desempate esconde o 4 numa e o 1 na outra;
+    # a soma completa. O 9 só aparece numa leitura com outro contador e fica de fora.
+    rota, _ = _portal_por_leitura(
+        [
+            {1: _lista_html(5, [9]), 2: _lista_html(5, [])},
+            {1: _lista_html(4, [1, 2]), 2: _lista_html(4, [2, 3]), 3: _lista_html(4, [])},
+            {1: _lista_html(4, [2, 3]), 2: _lista_html(4, [4])},
+        ]
+    )
+    paginas, _ = _coletar(rota)
+
+    assert _ids(paginas) == {"CAESB-1", "CAESB-2", "CAESB-3", "CAESB-4"}
+
+
+def test_extrair_sem_a_lista_aceita_falha() -> None:
+    paginas, _ = _coletar(_portal())
+    sem_manifesto = [p for p in paginas if p.formato == "html" or "/processos/df/" in p.url]
+    with pytest.raises(ErroFonte, match="sem a lista aceita"):
+        FonteCaesb().extrair(sem_manifesto)
+
+
+def test_lista_sem_fim_para_em_poucas_paginas() -> None:
+    def tratar(requisicao: httpx.Request) -> httpx.Response:
+        numero = int(requisicao.url.params["pagina"])
+        return httpx.Response(200, text=_lista_html(10_000, [numero * 10 + 1, numero * 10 + 2]))
+
+    chamadas: list[httpx.Request] = []
+    with pytest.raises(ErroFonte, match="lista sem fim"), _cliente(tratar, chamadas) as cliente:
+        list(FonteCaesb().coletar(cliente))
+    assert len(chamadas) <= MAX_PAGINAS
+
+
+def test_teto_de_gets_da_lista_por_rodada() -> None:
+    # Toda leitura sai incompleta (o 4 nunca aparece): o teto global para antes de 6 x 10.
+    rota, pedidas = _portal_por_leitura(
+        [{1: _lista_html(4, [1, 2]), 2: _lista_html(4, [2, 3]), 3: _lista_html(4, [])}]
+    )
+    with pytest.raises(ErroFonte, match="lista incompleta"):
+        _coletar(rota)
+    assert len(pedidas) <= MAX_GETS_LISTA
+
+
+def test_data_iso_com_fuso_vira_hora_de_brasilia() -> None:
+    paginas, _ = _coletar(_portal())
+    normalizado = next(
+        n for n in FonteCaesb().extrair(paginas) if n["id_na_fonte"] == "CAESB-524461"
+    )
+    normalizado["data_encerramento_proposta"] = parse_data_iso("2026-12-11T11:59:00Z")
+    edital = EditalNormalizado.model_validate(normalizado)
+    assert edital.data_encerramento_proposta == datetime(2026, 12, 11, 8, 59)
+    assert parse_data_iso("2026-12-11T08:59:00-03:00") == datetime(
+        2026, 12, 11, 8, 59, tzinfo=timezone(timedelta(hours=-3))
+    )
+
+
+def test_caesb_na_analise_automatica() -> None:
+    # Download do ZIP autorizado pelo Augusto em 29/11/2026 (exceção ao robots.txt do host).
+    assert "caesb" in FONTES_ANALISADAS

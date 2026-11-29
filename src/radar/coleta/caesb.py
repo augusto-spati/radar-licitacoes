@@ -69,12 +69,18 @@ CNPJ = "00082024000137"
 ORGAO_NOME = "CAESB"
 MUNICIPIO = "Brasília"
 PREFIXO_ID = "CAESB-"
-MAX_PAGINAS = 40  # trava contra paginação sem fim (o DF tinha 29 abertos em 3 páginas)
+MAX_PAGINAS = 10  # por leitura: trava contra paginação sem fim (29 abertos em 3 páginas)
 # Leituras da lista até completar o contador (desempate instável). Em 29/11/2026 três cartões
 # empatados (07/12 09:00) cruzavam a divisa das páginas 1 e 2, e duas leituras seguidas saíram
 # com 28 de 29 (a 3ª completou); cada leitura a mais custa umas 3 páginas e para assim que a
 # soma completa.
 LEITURAS_DA_LISTA = 6
+# Teto de páginas de lista por rodada, somando as leituras (hoje: 3 a 9). Com os detalhes (14
+# hoje), uma rodada fica abaixo de 60 GETs, uns 3 minutos a 3 s cada.
+MAX_GETS_LISTA = 24
+# Onde fica, entre as páginas do retrato, a lista aceita (contador e códigos da Caesb da leitura
+# que completou): `extrair` usa só ela, nunca a soma de leituras com contadores diferentes.
+URL_LISTA_ACEITA = "https://www.portaldecompraspublicas.com.br/processos#lista-aceita"
 FRACAO_DETALHES_COM_ERRO = 0.2
 _BLOQUEIO = (403, 429)
 
@@ -83,8 +89,16 @@ _CODIGO_NA_URL = re.compile(r"^/processos/[^?#]+-(\d+)$")
 _DATA_CARTAO = re.compile(r"(\d{2})/(\d{2})/(\d{4})(?:\s+às\s+(\d{1,2}):(\d{2}))?")
 _RSC = re.compile(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)')
 _NUMERO = re.compile(r"^([A-Za-zÀ-ú]+)\s*\.?\s*(\d+)\s*/\s*(\d{4})$")
-# Comprador: o nome da Caesb no PCP; o slug do órgão na URL do detalhe também o traz.
-_NOME_CAESB = "companhia de saneamento ambiental do distrito federal"
+# Comprador: o id do órgão no slug da URL do detalhe (`/processos/df/...-caesb-5179/`) ou a
+# razão social exata. Só a palavra "CAESB" não basta: a FUNDIÁGUA (previdência dos empregados)
+# e associações de empregados também a têm no nome.
+_ORGAO_NO_SLUG = re.compile(r"^/processos/[a-z]{2}/[^/]*-5179/")
+_NOMES_CAESB = frozenset(
+    {
+        "companhia de saneamento ambiental do distrito federal caesb",
+        "companhia de saneamento ambiental do distrito federal",
+    }
+)
 
 # Campos do `process` que vão para o bruto. Nunca os nomes de pessoas (`nomePregoeiro`,
 # `nomeAutoridadeCompetente`, `nomeApoio`, `nomeOperador`).
@@ -115,7 +129,9 @@ _CAMPOS_DOCUMENTO = ("nome", "tipo", "url", "dataHora", "idArquivo", "tipoDownLo
 # Situação: pelo texto (sem acento, minúsculo) do `statusProcesso` ou do selo do cartão. A ordem
 # importa: "Iminência de deserto" é aberta antes de "deserto" ser encerrada.
 _SITUACOES: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("aberta", ("recebendo proposta", "republicacao", "iminencia de deserto")),
+    # Propostas encerradas, sessão por abrir: ainda não é o fim do processo.
+    ("em_julgamento", ("propostas encerrad", "aguardando abertura")),
+    ("aberta", ("recebendo proposta", "republicacao", "iminencia de deserto", "publicad")),
     ("outra", ("suspens",)),
     (
         "encerrada",
@@ -148,10 +164,21 @@ def _sem_acento(texto: str) -> str:
     return "".join(c for c in decomposto if not unicodedata.combining(c)).casefold()
 
 
-def e_caesb(comprador: str) -> bool:
-    """O comprador é a Caesb? Pelo nome (o cartão e o detalhe não trazem o CNPJ)."""
-    normal = _sem_acento(_limpo(comprador))
-    return _NOME_CAESB in normal or re.search(r"\bcaesb\b", normal) is not None
+def _nome_comparavel(nome: str) -> str:
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", _sem_acento(nome)).split())
+
+
+def e_caesb(comprador: str, caminho: str = "") -> bool:
+    """O comprador é a Caesb? Pelo id do órgão no slug (`caminho`) ou pela razão social exata.
+
+    O cartão e o detalhe não trazem o CNPJ. Um nome com "CAESB" que não é o da companhia (a
+    FUNDIÁGUA, uma associação de empregados) não passa e loga `caesb_comprador_parecido`.
+    """
+    if _ORGAO_NO_SLUG.match(caminho) or _nome_comparavel(comprador) in _NOMES_CAESB:
+        return True
+    if re.search(r"\bcaesb\b", _nome_comparavel(comprador)):
+        logger.warning("caesb_comprador_parecido", extra={"comprador": _limpo(comprador)[:120]})
+    return False
 
 
 def normalizar_numero(numero: str) -> str:
@@ -165,13 +192,17 @@ def normalizar_numero(numero: str) -> str:
 
 
 def situacao(descricao: str, codigo: int | None = None) -> str:
-    """`aberta`, `em_julgamento`, `encerrada` ou `outra` (desconhecida loga e vira `outra`)."""
+    """`aberta`, `em_julgamento`, `encerrada` ou `outra` (desconhecida loga e vira `outra`).
+
+    O código conhecido do `statusProcesso` manda; sem ele, o texto. Uma situação desconhecida
+    loga em warning: `outra` não se encerra sozinha quando sai da lista.
+    """
+    if codigo in _SITUACAO_POR_CODIGO:
+        return _SITUACAO_POR_CODIGO[codigo]
     normal = _sem_acento(_limpo(descricao))
     for normalizada, sinais in _SITUACOES:
         if any(s in normal for s in sinais):
             return normalizada
-    if codigo in _SITUACAO_POR_CODIGO:
-        return _SITUACAO_POR_CODIGO[codigo]
     logger.warning(
         "situacao_desconhecida", extra={"fonte": "caesb", "situacao": descricao, "codigo": codigo}
     )
@@ -365,8 +396,8 @@ def valor_referencia(
     motivo = None
     if not lista or total != len(lista):
         motivo = "itens em mais de uma página"
-    elif any(v is None for v in valores):
-        motivo = "item sem valor de referência"
+    elif any(v is None or v <= 0 for v in valores):
+        motivo = "item sem valor de referência (ou com valor 0)"
     elif any(q != 1 for q in quantidades):
         # Não se sabe se o valor do item é unitário ou total: só quantidade 1 não é ambígua.
         motivo = "item com quantidade diferente de 1"
@@ -390,6 +421,7 @@ def ler_detalhe(html: str, codigo: int) -> dict[str, Any]:
         raise ErroFonte(
             f"layout: detalhe de outro processo ({processo.get('codigoLicitacao')} != {codigo})"
         )
+    # Só a razão social exata (sem o slug): a conferência não repete a do cartão.
     if not e_caesb(str(processo.get("razaoSocialComprador") or "")):
         raise ErroFonte(f"layout: detalhe {codigo} de outro comprador")
     status = processo.get("statusProcesso")
@@ -436,37 +468,64 @@ class FonteCaesb:
         return lista
 
     def _leitura(
-        self, cliente: ClienteEducado, cartoes: dict[int, Cartao]
-    ) -> Generator[PaginaColetada, None, int]:
-        """Uma leitura da lista inteira; soma os cartões em `cartoes` e devolve o contador.
+        self,
+        cliente: ClienteEducado,
+        anterior: tuple[int, dict[int, Cartao]] | None,
+        gets: list[int],
+    ) -> Generator[PaginaColetada, None, tuple[int, dict[int, Cartao]]]:
+        """Uma leitura da lista; devolve o contador e os cartões que valem para ele.
 
-        Para quando a soma das leituras já tem tantos cartões distintos quanto o contador, ou numa
-        página sem cartões (depois da última, o portal repete o contador e não mostra cartão).
+        Soma os cartões da leitura anterior só se o contador for o mesmo: se ele mudou (uma
+        licitação entrou ou saiu entre as leituras), a soma recomeça, para um cartão que já saiu
+        não completar a conta no lugar de um que a leitura não viu. Para quando a soma tem
+        tantos cartões quanto o contador, ou numa página sem cartões (depois da última, o
+        portal repete o contador e não mostra cartão). `gets` conta as páginas da rodada.
         """
         total = 0
+        cartoes: dict[int, Cartao] = {}
         for pagina in range(1, MAX_PAGINAS + 1):
+            if gets[0] >= MAX_GETS_LISTA:
+                raise ErroFonte(
+                    f"layout: lista incompleta: {len(cartoes)} de {total} "
+                    f"(teto de {MAX_GETS_LISTA} páginas de lista por rodada)"
+                )
             url = url_lista(pagina)
+            gets[0] += 1
             html = cliente.get(url).text
             lista = self._ler_lista(url, html)
-            total = lista.total
+            if pagina == 1:
+                total = lista.total
+                if anterior is not None and anterior[0] == total:
+                    cartoes = dict(anterior[1])
+                elif anterior is not None:
+                    logger.warning(
+                        "caesb_contador_mudou", extra={"antes": anterior[0], "agora": total}
+                    )
+            elif lista.total != total:
+                # O contador mudou no meio da leitura: a soma desta leitura não vale.
+                logger.warning("caesb_contador_mudou", extra={"antes": total, "agora": lista.total})
+                yield PaginaColetada(url, "html", html)
+                return lista.total, {}
             if not lista.cartoes:
                 if pagina == 1:
                     # Sem isto, uma página de erro com contador encerraria todas as abertas.
                     raise ErroFonte(f"layout: página 1 da lista sem cartões (contador {total})")
                 yield PaginaColetada(url, "html", html)
-                return total
+                return total, cartoes
             yield PaginaColetada(url, "html", html)
             for cartao in lista.cartoes:
                 cartoes[cartao.codigo] = cartao
             if len(cartoes) >= total:
-                return total
+                return total, cartoes
         raise ErroFonte(f"lista sem fim: mais de {MAX_PAGINAS} páginas")
 
     def coletar(self, cliente: ClienteEducado) -> Iterator[PaginaColetada]:
         self._listas = {}
-        cartoes: dict[int, Cartao] = {}
+        aceita: tuple[int, dict[int, Cartao]] | None = None
+        gets = [0]
         for leitura in range(1, LEITURAS_DA_LISTA + 1):
-            total = yield from self._leitura(cliente, cartoes)
+            aceita = yield from self._leitura(cliente, aceita, gets)
+            total, cartoes = aceita
             if len(cartoes) >= total:
                 break
             logger.warning(
@@ -474,9 +533,23 @@ class FonteCaesb:
                 extra={"leitura": leitura, "lidos": len(cartoes), "total": total},
             )
         else:
+            # Nunca uma lista parcial: a reconciliação encerraria quem a leitura não viu.
             raise ErroFonte(f"layout: lista incompleta: {len(cartoes)} de {total}")
-        da_caesb = [c for c in cartoes.values() if e_caesb(c.comprador)]
+        da_caesb = [c for c in cartoes.values() if e_caesb(c.comprador, c.caminho)]
         logger.info("caesb_lista_lida", extra={"cartoes_df": len(cartoes), "caesb": len(da_caesb)})
+        yield PaginaColetada(
+            URL_LISTA_ACEITA,
+            "json",
+            json.dumps(
+                {
+                    "total": total,
+                    "cartoes_df": len(cartoes),
+                    "codigos": sorted(c.codigo for c in da_caesb),
+                    "leituras": leitura,
+                    "paginas": gets[0],
+                }
+            ),
+        )
         falhas = 0
         for cartao in da_caesb:
             url = f"{BASE}{cartao.caminho}"
@@ -494,12 +567,21 @@ class FonteCaesb:
             yield PaginaColetada(url, "json", json.dumps(reduzido, ensure_ascii=False))
 
     def extrair(self, paginas: list[PaginaColetada]) -> list[dict[str, Any]]:
+        """Os editais da lista aceita (`URL_LISTA_ACEITA`); sem ela, o retrato falha."""
         cartoes: dict[int, Cartao] = {}
         detalhes: dict[int, dict[str, Any]] = {}
+        aceitos: list[int] | None = None
         for pagina in paginas:
+            if pagina.url == URL_LISTA_ACEITA:
+                manifesto = json.loads(pagina.texto)
+                codigos = manifesto.get("codigos") if isinstance(manifesto, dict) else None
+                if not isinstance(codigos, list) or not all(isinstance(c, int) for c in codigos):
+                    raise ErroFonte("layout: lista aceita ilegível")
+                aceitos = codigos
+                continue
             if _e_lista(pagina.url):
                 for cartao in self._ler_lista(pagina.url, pagina.texto).cartoes:
-                    if e_caesb(cartao.comprador):
+                    if e_caesb(cartao.comprador, cartao.caminho):
                         cartoes[cartao.codigo] = cartao
                 continue
             codigo = _codigo_do_detalhe(pagina.url)
@@ -510,7 +592,14 @@ class FonteCaesb:
                 raise ErroFonte(f"layout: detalhe guardado ilegível: {pagina.url}")
             detalhes[codigo] = detalhe
         self._listas = {}
-        return [_normalizar(cartao, detalhes.get(codigo)) for codigo, cartao in cartoes.items()]
+        if aceitos is None:
+            raise ErroFonte("layout: retrato sem a lista aceita")
+        faltando = [c for c in aceitos if c not in cartoes]
+        if faltando:
+            raise ErroFonte(
+                f"layout: lista aceita com cartões que não estão nas páginas: {faltando}"
+            )
+        return [_normalizar(cartoes[codigo], detalhes.get(codigo)) for codigo in aceitos]
 
 
 def _status(detalhe: dict[str, Any]) -> tuple[str, int | None]:

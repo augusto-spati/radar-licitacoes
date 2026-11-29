@@ -37,7 +37,7 @@ def test_retrato_grava_detalhe_reduzido_e_registra_sem_mudanca_na_segunda(
     formatos = sessao.scalars(
         select(PaginaBruta.formato).where(PaginaBruta.retrato_id == resumo.retrato_id)
     ).all()
-    assert sorted(formatos) == ["html"] * 3 + ["json"] * 14
+    assert sorted(formatos) == ["html"] * 3 + ["json"] * 15  # com a lista aceita
 
     normalizados = fonte.extrair(paginas_do_retrato(sessao, resumo.retrato_id))
     primeiro = registrar_normalizados(sessao, normalizados)
