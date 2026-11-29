@@ -8,6 +8,7 @@ from radar.analise.normalizacao import (
     ancorar,
     juntar,
     normalizar_unidade,
+    numeros_do_texto,
 )
 
 
@@ -367,13 +368,93 @@ def test_valor_escrito_vence_sigiloso() -> None:
     assert exigencias.orcamento_sigiloso is None
 
 
-def test_valores_estimados_diferentes_ficam_com_o_maior_e_conflito() -> None:
-    exigencias, _ = juntar(
-        [_ancorado("valor_estimado", "", 400000), _ancorado("valor_estimado", "", 1000000)], None
-    )
+def _valores(*numeros: float) -> list[AchadoAncorado]:
+    return [_ancorado("valor_estimado", "", n, "reais") for n in numeros]
+
+
+def test_valores_diferentes_ficam_com_o_mais_citado_e_conflito() -> None:
+    """Um valor maior citado uma vez (seguro, contrato de referência) não vence."""
+    exigencias, _ = juntar(_valores(2500000, 2500000, 5000000), None)
+    assert exigencias.valor_estimado is not None
+    assert exigencias.valor_estimado.numero == Decimal("2500000")
+    assert exigencias.valor_estimado.conflito
+
+
+def test_empate_de_citacoes_fica_com_o_maior_e_conflito() -> None:
+    exigencias, _ = juntar(_valores(400000, 1000000), None)
     assert exigencias.valor_estimado is not None
     assert exigencias.valor_estimado.numero == Decimal("1000000")
     assert exigencias.valor_estimado.conflito
+
+
+def test_total_que_e_a_soma_dos_lotes_sem_conflito() -> None:
+    exigencias, _ = juntar(_valores(300000, 700000, 1000000, 700000), None)
+    assert exigencias.valor_estimado is not None
+    assert exigencias.valor_estimado.numero == Decimal("1000000")
+    assert not exigencias.valor_estimado.conflito
+
+
+def test_valor_abaixo_do_minimo_e_descartado() -> None:
+    """Abaixo de R$ 1.000 ("13.303" lido como decimal, "art. 999") não é valor estimado; o ano
+    "2026" cai antes, por não estar num trecho de valor."""
+    exigencias, descartados = juntar(_valores(999, 13.303), None)
+    assert exigencias.valor_estimado is None
+    assert descartados == 2
+
+
+@pytest.mark.parametrize(
+    "trecho",
+    [
+        "Garantia contratual de 5% do valor estimado, R$ 125.000,00",
+        "seguro de responsabilidade civil com valor total de R$ 5.000.000,00",
+        "capital social da Companhia: valor total de R$ 9.000.000.000,00",
+        "multa de R$ 50.000,00 sobre o valor global do contrato",
+        "atestado de obra com valor global de R$ 3.000.000,00",
+    ],
+)
+def test_valor_de_outra_coisa_e_descartado(trecho: str) -> None:
+    numero = max(numeros_do_texto(trecho))
+    texto = f"[[pagina 1]]\n{trecho}"
+    ancorados, descartados = ancorar(
+        [_achado("valor_estimado", numero=float(numero), unidade="reais", trecho=trecho)], texto, 1
+    )
+    assert (ancorados, descartados) == ([], 1)
+
+
+def test_trecho_sem_palavra_de_valor_e_descartado() -> None:
+    trecho = "O prazo de execução é de 2026 dias corridos a contar da ordem"
+    ancorados, descartados = ancorar(
+        [_achado("valor_estimado", numero=2026, unidade="reais", trecho=trecho)], trecho, 1
+    )
+    assert (ancorados, descartados) == ([], 1)
+
+
+@pytest.mark.parametrize(
+    "trecho",
+    [
+        "O valor estimado da contratação é de R$ 2.500.000,00",
+        "O orçamento estimado para a obra é de R$ 2.500.000,00",
+        "preço máximo aceitável de R$ 2.500.000,00 para o lote único",
+    ],
+)
+def test_trecho_de_valor_estimado_ancora(trecho: str) -> None:
+    ancorados, descartados = ancorar(
+        [_achado("valor_estimado", numero=2500000, unidade="reais", trecho=trecho)], trecho, 1
+    )
+    assert (len(ancorados), descartados) == (1, 0)
+
+
+def test_sigilo_das_propostas_nao_e_orcamento_sigiloso() -> None:
+    trecho = "As propostas serão mantidas em sigilo até a abertura da sessão pública"
+    ancorados, descartados = ancorar(
+        [_achado("valor_estimado", "sigiloso", trecho=trecho)], trecho, 1
+    )
+    assert (ancorados, descartados) == ([], 1)
+    trecho = "Será mantido o caráter sigiloso das propostas até a fase de lances"
+    ancorados, descartados = ancorar(
+        [_achado("valor_estimado", "sigiloso", trecho=trecho)], trecho, 1
+    )
+    assert (ancorados, descartados) == ([], 1)
 
 
 def test_municipio_precisa_estar_no_trecho() -> None:
@@ -393,18 +474,58 @@ def test_municipio_em_caixa_alta_e_com_uf_fica_so_o_nome() -> None:
     assert exigencias.municipio_execucao.valor == "São José dos Pinhais"
 
 
-def test_municipio_mais_citado_e_conflito() -> None:
+def _municipio(valor: str, trecho: str) -> AchadoAncorado:
+    return AchadoAncorado(_achado("municipio_execucao", valor, trecho=trecho), 1)
+
+
+def test_trecho_de_execucao_vence_a_frequencia() -> None:
     exigencias, _ = juntar(
         [
-            _ancorado("municipio_execucao", "Londrina"),
-            _ancorado("municipio_execucao", "Cambé"),
-            _ancorado("municipio_execucao", "Cambé"),
+            _municipio("Curitiba", "Rua Engenheiros Rebouças, 1376, Curitiba"),
+            _municipio("Curitiba", "Diretoria da Companhia em Curitiba, Paraná"),
+            _municipio("Cambé", "Local da obra: município de Cambé, Estado do Paraná"),
         ],
         None,
     )
     assert exigencias.municipio_execucao is not None
     assert exigencias.municipio_execucao.valor == "Cambé"
+    assert not exigencias.municipio_execucao.conflito
+
+
+def test_varios_municipios_de_execucao_ficam_em_conflito() -> None:
+    exigencias, _ = juntar(
+        [
+            _municipio("Cambé", "Obras executadas no município de Cambé"),
+            _municipio("Ibiporã", "Obras executadas no município de Ibiporã"),
+        ],
+        None,
+    )
+    assert exigencias.municipio_execucao is not None
     assert exigencias.municipio_execucao.conflito
+
+
+def test_sem_trecho_de_execucao_nomes_diferentes_ficam_em_conflito() -> None:
+    exigencias, _ = juntar(
+        [_municipio("Londrina", "Prefeitura de Londrina"), _municipio("Cambé", "rede de Cambé")],
+        None,
+    )
+    assert exigencias.municipio_execucao is not None
+    assert exigencias.municipio_execucao.conflito
+
+
+@pytest.mark.parametrize(
+    ("valor", "trecho"),
+    [
+        ("Curitiba", "Fica eleito o foro da Comarca de Curitiba para dirimir questões"),
+        ("Curitiba", "A sessão pública será realizada na sede da Sanepar em Curitiba"),
+        ("Cambé e Ibiporã", "Obras executadas nos municípios de Cambé e Ibiporã"),
+    ],
+)
+def test_municipio_de_sede_foro_ou_varios_e_descartado(valor: str, trecho: str) -> None:
+    ancorados, descartados = ancorar(
+        [_achado("municipio_execucao", valor, trecho=trecho)], trecho, 1
+    )
+    assert (ancorados, descartados) == ([], 1)
 
 
 CAPITAL_PERCENTUAL = _ancorado("capital_social_minimo", "percentual", 10, "%")
@@ -432,19 +553,24 @@ def test_percentual_valor_da_fonte_vence_o_do_edital() -> None:
     assert capital.observacao == "10% do valor estimado"
 
 
-def test_percentual_sobre_valor_do_edital_em_conflito_fica_em_conflito() -> None:
-    exigencias, _ = juntar(
-        [
-            CAPITAL_PERCENTUAL,
-            _ancorado("valor_estimado", "", 400000),
-            _ancorado("valor_estimado", "", 1000000),
-        ],
-        None,
-    )
+def test_percentual_nao_usa_valor_do_edital_em_conflito() -> None:
+    exigencias, _ = juntar([CAPITAL_PERCENTUAL, *_valores(400000, 1000000)], None)
     capital = exigencias.capital_social_minimo
     assert capital is not None
-    assert capital.numero == Decimal("100000")
-    assert capital.conflito
+    assert capital.numero is None
+    assert capital.observacao == "10% do valor estimado, que o edital traz com valores diferentes"
+
+
+@pytest.mark.parametrize("da_fonte", [Decimal(0), Decimal(-1)])
+def test_valor_da_fonte_zero_ou_negativo_vale_como_ausente(da_fonte: Decimal) -> None:
+    exigencias, _ = juntar([CAPITAL_PERCENTUAL, *_valores(2500000)], da_fonte)
+    capital = exigencias.capital_social_minimo
+    assert capital is not None
+    assert capital.numero == Decimal("250000")
+    assert capital.observacao == "10% do valor estimado tirado do edital"
+    exigencias, _ = juntar([CAPITAL_PERCENTUAL], da_fonte)
+    assert exigencias.capital_social_minimo is not None
+    assert exigencias.capital_social_minimo.numero is None
 
 
 def test_percentual_com_orcamento_sigiloso() -> None:

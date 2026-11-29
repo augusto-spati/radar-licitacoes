@@ -322,12 +322,56 @@ PDF_SEM_VALOR_NA_FONTE = pdf_com_texto(
 )
 
 
+_ACHADOS_DO_EDITAL = [
+    ("capital_social_minimo", "percentual", 10, "%", _CAPITAL_PCT),
+    ("valor_estimado", "", 3000000, "reais", _VALOR),
+    ("municipio_execucao", "Ponta Grossa", None, "", _LOCAL),
+]
+
+
 def _resposta_com_dados_do_edital(pedido: Pedido) -> str:
-    achados = [
-        ("capital_social_minimo", "percentual", 10, "%", _CAPITAL_PCT),
-        ("valor_estimado", "", 3000000, "reais", _VALOR),
-        ("municipio_execucao", "Ponta Grossa", None, "", _LOCAL),
+    return _resposta_com(_ACHADOS_DO_EDITAL)
+
+
+_VALOR_2 = "O valor global da contratação é de R$ 2.000.000,00"
+_LOCAL_2 = "As obras serão executadas no município de Castro"
+PDF_EM_CONFLITO = pdf_com_texto(
+    [
+        [
+            f"2.1. {_VALOR} (três milhões de reais).",
+            f"2.2. {_VALOR_2} (dois milhões de reais).",
+            f"1.2. {_LOCAL}, Estado do Paraná.",
+            f"1.3. {_LOCAL_2}, Estado do Paraná.",
+            "Texto do edital para passar do mínimo de caracteres por página. " * 3,
+        ]
     ]
+)
+
+
+def test_valor_e_municipio_em_conflito_nao_vao_para_as_colunas(
+    sessao: Session, tmp_path: Path
+) -> None:
+    achados = [
+        ("valor_estimado", "", 3000000, "reais", _VALOR),
+        ("valor_estimado", "", 2000000, "reais", _VALOR_2),
+        ("municipio_execucao", "Ponta Grossa", None, "", _LOCAL),
+        ("municipio_execucao", "Castro", None, "", _LOCAL_2),
+    ]
+    alvo = replace(ALVO, valor_estimado=None)
+    provedor = ProvedorFalso(lambda pedido: _resposta_com(achados))
+    analise = analisar_edital(
+        sessao, alvo, _dep(Rede({1: PDF_EM_CONFLITO}), tmp_path, provedor), AGORA
+    )
+
+    assert analise.valor_estimado_edital is None
+    assert analise.municipio_edital is None
+    assert not analise.orcamento_sigiloso
+    # A evidência fica, com o conflito marcado.
+    assert analise.exigencias["valor_estimado"]["conflito"] is True
+    assert analise.exigencias["municipio_execucao"]["conflito"] is True
+
+
+def _resposta_com(achados: list[tuple[str, str, float | None, str, str]]) -> str:
     return json.dumps(
         {
             "achados": [

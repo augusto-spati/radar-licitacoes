@@ -502,3 +502,46 @@ def test_faixa_de_valor_usa_o_valor_do_edital(sessao: Session) -> None:
     ]
 
     assert ordem == ["tirado/2026", "nenhum/2026"]
+
+
+def test_valor_zero_da_fonte_vale_como_ausente(sessao: Session) -> None:
+    """O PNCP manda 0 em orçamento sigiloso: nem "R$ 0,00", nem "cabe" na faixa de valor."""
+    zero = _registro("zero/2026", "Conserto de vazamento", encerramento="2026-11-30T10:00:00")
+    zero["valorTotalEstimado"] = 0
+    sigiloso = _registro("sig/2026", "Conserto de vazamento", encerramento="2026-11-30T10:00:00")
+    sigiloso["valorTotalEstimado"] = 0
+    registrar(sessao, [zero, sigiloso, _registro("cabe/2026", "Conserto de vazamento")])
+    _analise(sessao, "zero/2026", "apto", _dia(25), valor_estimado_edital=Decimal("3000000"))
+    _analise(sessao, "sig/2026", "verificar", _dia(25), orcamento_sigiloso=True)
+
+    resumos = _por_id(sessao, modelo_analise="m")
+    assert resumos["zero/2026"].valor_estimado == Decimal("3000000")
+    assert resumos["zero/2026"].valor_do_edital
+    assert resumos["sig/2026"].valor_estimado is None and resumos["sig/2026"].orcamento_sigiloso
+    assert _por_id(sessao)["zero/2026"].valor_estimado is None
+    # Sem modelo, o 0 também não "cabe": vai para "sem valor", depois do que cabe.
+    p = Prioridade(ordem=("valor", "prazo"), valor_maximo_obra=Decimal("5000000"))
+    sem_modelo = [r.id_na_fonte for r in filtrar(sessao, CRITERIOS, AGORA, prioridade=p)]
+    assert sem_modelo[0] == "cabe/2026"
+
+
+def test_analise_mais_nova_sem_valor_apaga_o_da_anterior(sessao: Session) -> None:
+    """Mesma regra do veredito: vale a análise mais nova do modelo, de qualquer versão."""
+    registrar(sessao, [_sem_valor_nem_municipio("sem/2026")])
+    _analise(sessao, "sem/2026", "apto", _dia(20), valor_estimado_edital=Decimal("500000"))
+    assert _por_id(sessao, modelo_analise="m")["sem/2026"].valor_estimado == Decimal("500000")
+    _analise(sessao, "sem/2026", "verificar", _dia(25))
+    assert _por_id(sessao, modelo_analise="m")["sem/2026"].valor_estimado is None
+
+
+def test_com_analise_desatualizada(sessao: Session) -> None:
+    from radar.analise import com_analise_desatualizada
+
+    registrar(sessao, [_registro(n, "Conserto de vazamento") for n in ("a", "b", "c")])
+    _analise(sessao, "a", "apto", _dia(20))  # versão velha só
+    _analise(sessao, "b", "apto", _dia(20))  # velha e atual
+    _analise(sessao, "b", "inapto", _dia(25))
+    _analise(sessao, "c", "apto", _dia(20), modelo="outro")
+    atual = f"v{_dia(25).isoformat()}inapto"
+
+    assert com_analise_desatualizada(sessao, "m", atual) == {("pncp", "a")}

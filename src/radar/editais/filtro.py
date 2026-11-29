@@ -195,31 +195,39 @@ def _rotulos(casamentos: list[ColumnElement[bool]]) -> list[Any]:
     return [c.label(f"linha_{i}") for i, c in enumerate(casamentos)]
 
 
+# Valor da fonte ≤ 0 é "sem valor" (o PNCP manda 0 em orçamento sigiloso; o histórico já trata
+# assim em `faixa_de_valor`): não vale como valor nem impede o do edital.
+_VALOR_DA_FONTE: ColumnElement[Any] = case(
+    (Edital.valor_estimado > 0, Edital.valor_estimado), else_=null()
+)
+_MUNICIPIO_DA_FONTE: ColumnElement[Any] = func.nullif(func.btrim(Edital.municipio), "")
+
+
 def valor_efetivo(lateral: LateralFromClause | None) -> ColumnElement[Any]:
-    """O valor estimado da fonte; nulo, o que a análise mais nova tirou do edital."""
+    """O valor estimado da fonte (> 0); sem ele, o que a análise mais nova tirou do edital."""
     if lateral is None:
-        return Edital.__table__.c.valor_estimado
-    return func.coalesce(Edital.valor_estimado, lateral.c.valor_estimado_edital)
+        return _VALOR_DA_FONTE
+    return func.coalesce(_VALOR_DA_FONTE, lateral.c.valor_estimado_edital)
 
 
 def _colunas_dados(lateral: LateralFromClause | None) -> list[Any]:
     """Valor e município efetivos (fonte, senão edital) e de onde vieram."""
     if lateral is None:
         return [
-            Edital.valor_estimado.label("valor_estimado"),
-            Edital.municipio.label("municipio"),
+            valor_efetivo(None).label("valor_estimado"),
+            _MUNICIPIO_DA_FONTE.label("municipio"),
             false().label("valor_do_edital"),
             false().label("municipio_do_edital"),
             false().label("orcamento_sigiloso"),
         ]
-    sem_valor_da_fonte = Edital.valor_estimado.is_(None)
+    sem_valor_da_fonte = _VALOR_DA_FONTE.is_(None)
     return [
         valor_efetivo(lateral).label("valor_estimado"),
-        func.coalesce(Edital.municipio, lateral.c.municipio_edital).label("municipio"),
+        func.coalesce(_MUNICIPIO_DA_FONTE, lateral.c.municipio_edital).label("municipio"),
         and_(sem_valor_da_fonte, lateral.c.valor_estimado_edital.is_not(None)).label(
             "valor_do_edital"
         ),
-        and_(Edital.municipio.is_(None), lateral.c.municipio_edital.is_not(None)).label(
+        and_(_MUNICIPIO_DA_FONTE.is_(None), lateral.c.municipio_edital.is_not(None)).label(
             "municipio_do_edital"
         ),
         and_(

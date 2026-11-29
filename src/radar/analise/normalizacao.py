@@ -117,13 +117,54 @@ def nome_municipio(valor: str) -> str:
     return nome
 
 
+# O trecho do valor estimado precisa falar de valor da contratação e não de outro valor do
+# edital (garantia, capital, seguro... costumam ser maiores ou menores e passariam no lastro).
+_TRECHO_DE_VALOR = re.compile(
+    r"valor(es)? (estimado|global|total|maximo|de referencia|da contratacao|da licitacao)"
+    r"|orcament|preco (maximo|global|total|de referencia|estimado)"
+)
+_TRECHO_DE_OUTRO_VALOR = re.compile(
+    r"garantia|capital|patrimonio|multa|seguro|\bbdi\b|atestado|caucao"
+)
+# "sigilo das propostas" (Lei 14.133, art. 13) não é orçamento sigiloso.
+_ORCAMENTO_SIGILOSO = re.compile(
+    r"(orcament|valor|preco)[^.;]*sigilos|sigilos[^.;]*(orcament|valor|preco)"
+)
+# Onde o objeto é executado; e o que é sede, foro ou endereço de sessão.
+_TRECHO_DE_EXECUCAO = re.compile(
+    r"local d[aeo]s? (execucao|obras?|servicos?|prestacao|entrega)"
+    r"|execut|municipios? de execucao|(obras?|servicos?) (em|no|na|nos|nas) "
+)
+_TRECHO_DE_SEDE = re.compile(
+    r"\bsede\b|\bforo\b|comarca|endereco d[aeo]s? (sessao|sede|orgao|companhia)"
+    r"|sessao publica|protocolo|\bsala\b"
+)
+# Mais de um município num achado ("Cambé e Ibiporã", "Cambé, Ibiporã").
+_VARIOS = re.compile(r",|;| e |/")
+# Um "2026" (ano) ou "13.303" (lei) com lastro não é valor estimado.
+VALOR_MINIMO = Decimal(1000)
+
+
 def _dado_tem_lastro(achado: Achado) -> bool:
-    """Município e orçamento sigiloso: o que o modelo diz precisa estar escrito no trecho."""
+    """Valor estimado, orçamento sigiloso e município: o trecho precisa sustentar o dado.
+
+    Valor: o trecho fala do valor da contratação (`_TRECHO_DE_VALOR`) e não de garantia,
+    capital, seguro etc. Sigiloso: "sigiloso" junto de orçamento, valor ou preço. Município: o
+    nome está no trecho, que não é de sede, foro ou endereço de sessão, e é um município só.
+    """
+    trecho = sem_acento(_colapsar(achado.trecho))
     if achado.campo == "municipio_execucao":
         nome = sem_acento(nome_municipio(achado.valor))
-        return len(nome) >= 3 and nome in sem_acento(_colapsar(achado.trecho))
-    if achado.campo == "valor_estimado" and _categoria(achado.valor) == SIGILOSO:
-        return "sigil" in sem_acento(achado.trecho)
+        return (
+            len(nome) >= 3
+            and nome in trecho
+            and not _VARIOS.search(nome)
+            and not _TRECHO_DE_SEDE.search(trecho)
+        )
+    if achado.campo == "valor_estimado":
+        if _categoria(achado.valor) == SIGILOSO:
+            return _ORCAMENTO_SIGILOSO.search(trecho) is not None
+        return bool(_TRECHO_DE_VALOR.search(trecho)) and not _TRECHO_DE_OUTRO_VALOR.search(trecho)
     return True
 
 
@@ -236,9 +277,7 @@ def _juntar_valores(candidatos: list[ValorEvidencia]) -> ValorEvidencia | None:
         return candidatos[0]
     distintos = {c.numero for c in com_numero}
     maior = max(com_numero, key=lambda c: c.numero or Decimal(0))
-    # Conflito que já vem marcado: o percentual sobre um valor estimado em conflito.
-    conflito = len(distintos) > 1 or any(c.conflito for c in com_numero)
-    return maior.model_copy(update={"conflito": conflito})
+    return maior.model_copy(update={"conflito": len(distintos) > 1})
 
 
 def _juntar_categorias(
@@ -264,9 +303,8 @@ class BaseDoPercentual:
     valor: Decimal | None
     # Tirado do texto do edital (a fonte não publica o valor).
     do_edital: bool = False
-    # O edital traz valores estimados diferentes: o percentual fica com `conflito`.
-    conflito: bool = False
-    sigiloso: bool = False
+    # Sem `valor`: por que o percentual fica sem número.
+    motivo: str = "que o edital não informa"
 
 
 def _evidencia_monetaria(item: AchadoAncorado, base: BaseDoPercentual) -> ValorEvidencia:
@@ -281,18 +319,16 @@ def _evidencia_monetaria(item: AchadoAncorado, base: BaseDoPercentual) -> ValorE
         return ValorEvidencia(numero=numero, trecho=a.trecho, pagina=item.pagina)
     percentual_texto = f"{_texto_numero(numero)}% do valor estimado"
     if base.valor is None:
-        motivo = "que o edital diz ser sigiloso" if base.sigiloso else "que o edital não informa"
         return ValorEvidencia(
             numero=None,
             trecho=a.trecho,
             pagina=item.pagina,
-            observacao=f"{percentual_texto}, {motivo}",
+            observacao=f"{percentual_texto}, {base.motivo}",
         )
     return ValorEvidencia(
         numero=base.valor * numero / 100,
         trecho=a.trecho,
         pagina=item.pagina,
-        conflito=base.conflito,
         observacao=f"{percentual_texto} tirado do edital" if base.do_edital else percentual_texto,
     )
 
@@ -307,10 +343,37 @@ class DadosDoEdital:
     descartados: int
 
 
+def _escolher_valor(valores: list[ValorEvidencia]) -> ValorEvidencia | None:
+    """Um valor só; ou o maior, se ele for a soma dos outros valores distintos (o total e o de
+    cada lote, com 1% de folga). Senão, o mais citado (empate: o maior) com `conflito`: quem
+    lê não usa valor em conflito."""
+    contagem = Counter(v.numero for v in valores if v.numero is not None)
+    if not contagem:
+        return None
+    maior = max(contagem)
+    outros = sum(n for n in contagem if n != maior)
+    if len(contagem) == 1 or abs(outros - maior) <= maior / 100:
+        return next(v for v in valores if v.numero == maior)
+    escolhido = max(contagem, key=lambda n: (contagem[n], n))
+    vencedor = next(v for v in valores if v.numero == escolhido)
+    return vencedor.model_copy(update={"conflito": True})
+
+
+def _escolher_municipio(municipios: list[CategoriaEvidencia]) -> CategoriaEvidencia | None:
+    """Os trechos de execução (local da obra, executado em...) valem mais que os outros. Um
+    nome só nesses (ou, sem eles, em todos) é o município; mais de um fica com `conflito` (vários
+    municípios ou dúvida): quem lê não usa município em conflito."""
+    if not municipios:
+        return None
+    de_execucao = [m for m in municipios if _TRECHO_DE_EXECUCAO.search(sem_acento(m.trecho))]
+    considerados = de_execucao or municipios
+    nomes = {sem_acento(m.valor) for m in considerados}
+    return considerados[0].model_copy(update={"conflito": len(nomes) > 1})
+
+
 def _dados_do_edital(achados: list[AchadoAncorado]) -> DadosDoEdital:
-    """Valor: o maior (o total, quando o edital também traz o de cada lote), conflito se houver
-    valores diferentes; sigiloso só sem nenhum valor. Município: o mais citado (empate: o
-    primeiro do texto), conflito se houver mais de um."""
+    """Valor estimado (`_escolher_valor`), sigiloso só sem nenhum valor, e município
+    (`_escolher_municipio`). Valor abaixo de `VALOR_MINIMO` é descartado."""
     valores: list[ValorEvidencia] = []
     sigilosos: list[CategoriaEvidencia] = []
     municipios: list[CategoriaEvidencia] = []
@@ -323,7 +386,7 @@ def _dados_do_edital(achados: list[AchadoAncorado]) -> DadosDoEdital:
                 sigilosos.append(
                     CategoriaEvidencia(valor=SIGILOSO, trecho=a.trecho, pagina=item.pagina)
                 )
-            elif numero is not None and numero > 0:
+            elif numero is not None and numero >= VALOR_MINIMO:
                 valores.append(ValorEvidencia(numero=numero, trecho=a.trecho, pagina=item.pagina))
             else:
                 descartados += 1
@@ -334,13 +397,8 @@ def _dados_do_edital(achados: list[AchadoAncorado]) -> DadosDoEdital:
                     valor=nome_municipio(a.valor), trecho=a.trecho, pagina=item.pagina
                 )
             )
-    valor = _juntar_valores(valores)
-    municipio: CategoriaEvidencia | None = None
-    if municipios:
-        contagem = Counter(sem_acento(m.valor) for m in municipios)
-        mais_citado = max(contagem.values())
-        escolhido = next(m for m in municipios if contagem[sem_acento(m.valor)] == mais_citado)
-        municipio = escolhido.model_copy(update={"conflito": len(contagem) > 1})
+    valor = _escolher_valor(valores)
+    municipio = _escolher_municipio(municipios)
     return DadosDoEdital(
         valor_estimado=valor,
         orcamento_sigiloso=sigilosos[0] if sigilosos and valor is None else None,
@@ -352,19 +410,23 @@ def _dados_do_edital(achados: list[AchadoAncorado]) -> DadosDoEdital:
 def juntar(achados: list[AchadoAncorado], valor_estimado: Decimal | None) -> tuple[Exigencias, int]:
     """Junta os achados ancorados de todos os trechos numa `Exigencias`.
 
-    `valor_estimado` é o da fonte. Sem ele, o percentual de capital ou patrimônio incide sobre o
-    valor estimado tirado do edital (`Exigencias.valor_estimado`); a fonte sempre vence.
+    `valor_estimado` é o da fonte (≤ 0 vale como ausente). Sem ele, o percentual de capital ou
+    patrimônio incide sobre o valor estimado tirado do edital (`Exigencias.valor_estimado`),
+    salvo em conflito; a fonte sempre vence.
     Devolve também quantos foram descartados por valor fora do vocabulário do campo.
     """
     dados = _dados_do_edital(achados)
-    if valor_estimado is not None:
+    do_edital = dados.valor_estimado
+    if valor_estimado is not None and valor_estimado > 0:
         base = BaseDoPercentual(valor_estimado)
-    elif dados.valor_estimado is not None:
-        base = BaseDoPercentual(
-            dados.valor_estimado.numero, do_edital=True, conflito=dados.valor_estimado.conflito
-        )
+    elif do_edital is not None and do_edital.conflito:
+        base = BaseDoPercentual(None, motivo="que o edital traz com valores diferentes")
+    elif do_edital is not None:
+        base = BaseDoPercentual(do_edital.numero, do_edital=True)
+    elif dados.orcamento_sigiloso is not None:
+        base = BaseDoPercentual(None, motivo="que o edital diz ser sigiloso")
     else:
-        base = BaseDoPercentual(None, sigiloso=dados.orcamento_sigiloso is not None)
+        base = BaseDoPercentual(None)
     descartados = dados.descartados
     monetarios: dict[str, list[ValorEvidencia]] = {
         "capital_social_minimo": [],
