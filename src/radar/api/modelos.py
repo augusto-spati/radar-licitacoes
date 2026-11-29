@@ -176,6 +176,9 @@ _PNCP = re.compile(r"^(\d{14})-\d+-(\d+)/(\d{4})$")
 _SANEPAR = re.compile(r"^OE-(\d+)/(\d{2})$")
 _COMPESA = "https://servicos.compesa.com.br/licitacoes-e-contratos/"
 _DAE_JUNDIAI = "https://compraabertadae.jundiai.sp.gov.br/licitacoes/"
+# A URL do detalhe depende do slug do órgão e do processo (só a lista o traz): sem ele, a página
+# da Caesb que aponta para o Portal de Compras Públicas.
+_CAESB = "https://www.caesb.df.gov.br/novo-portal-de-licitacoes/"
 
 
 def link_reserva(fonte: str, id_na_fonte: str) -> str | None:
@@ -184,7 +187,8 @@ def link_reserva(fonte: str, id_na_fonte: str) -> str | None:
     - PNCP: a página do edital, montada do número de controle (`cnpj-1-seq/ano`);
     - Sanepar: a página do detalhe (`OE-345/26` -> `/licitacao/detalhe/345/26`);
     - Compesa: a página de licitações (o link direto do processo ainda não é conhecido);
-    - DAE Jundiaí: o Compra Aberta (a coleta sempre traz o link do detalhe; isto é só reserva).
+    - DAE Jundiaí: o Compra Aberta (a coleta sempre traz o link do detalhe; isto é só reserva);
+    - Caesb: a página dela sobre o Portal de Compras Públicas (idem: a coleta traz o detalhe).
     """
     if fonte == Fonte.pncp:
         if m := _PNCP.match(id_na_fonte):
@@ -198,6 +202,8 @@ def link_reserva(fonte: str, id_na_fonte: str) -> str | None:
         return _COMPESA
     if fonte == Fonte.dae_jundiai:
         return _DAE_JUNDIAI
+    if fonte == Fonte.caesb:
+        return _CAESB
     return None
 
 

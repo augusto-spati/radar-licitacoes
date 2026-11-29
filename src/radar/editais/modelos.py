@@ -30,6 +30,7 @@ class Fonte(StrEnum):
     sanepar = "sanepar"
     compesa = "compesa"
     dae_jundiai = "dae_jundiai"
+    caesb = "caesb"
 
 
 Situacao = Literal["aberta", "em_julgamento", "encerrada", "outra"]

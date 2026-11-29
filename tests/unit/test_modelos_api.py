@@ -84,6 +84,7 @@ def test_link_origem_com_espacos_nas_pontas_e_aparado() -> None:
         ("sanepar", "OE-345/26", "https://www.sanepar.com.br/licitacao/detalhe/345/26"),
         ("sanepar", "345/26", None),
         ("compesa", "2026LC213CEL-1", "https://servicos.compesa.com.br/licitacoes-e-contratos/"),
+        ("caesb", "CAESB-524461", "https://www.caesb.df.gov.br/novo-portal-de-licitacoes/"),
         ("sabesp", "1", None),
     ],
 )

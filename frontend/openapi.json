@@ -750,7 +750,8 @@
           "pncp",
           "sanepar",
           "compesa",
-          "dae_jundiai"
+          "dae_jundiai",
+          "caesb"
         ],
         "title": "Fonte",
         "type": "string"
