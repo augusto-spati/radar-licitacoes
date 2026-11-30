@@ -21,7 +21,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 6 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 6 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 5 acrescenta, 37 confirma, 2 corrige, 2 duvida, 3 remove. Removido pela auditoria: riscos.bdi_referencia: 32.0 (32% é limite máximo de BDI que o licitante pode apresentar, não o BDI do orçamento do órgão (regra 16 do prompt).). Removido pela auditoria: riscos.bdi_referencia: 18.0 (Idem: 18% é limite máximo para o licitante, não BDI de referência do orçamento.). Removido pela auditoria: riscos.mobilizacao: prazo (5.0) (5 dias úteis é prazo para entregar o Plano de Trabalho, não prazo de início/mobilização.). Nota do auditor: Todos os trechos do gabarito existem nas páginas indicadas. Faltou consórcio vedado (12.2 e). Itens de BDI usam limite máximo do licitante, não BDI do orçamento. Não há visita técnica nem garantia de proposta no edital. Certidões trabalhista, estadual, municipal e de falência não são exigidas (só CNPJ, federal e FGTS). Resolução 689/2026 anexa confirma PL 20% e índices 1,00 para pesquisa de vazamento acima de R$ 5,143 mi.",
   "exigencias": {
     "atestados": [
       {
@@ -35,10 +35,10 @@
         "verificacao": ""
       },
       {
-        "descricao": "A Proponente deverá comprovar na data estipulada para a entrega desta documentação, a experiência de um ou mais profissionais aptos a executar o objeto, com registro no órgão profissional competente, por meio de CAT emitida pelo CREA ou…",
+        "descricao": "CAT profissional: execução de pesquisa e detecção de vazamentos em redes de distribuição de água",
         "quantidade": null,
         "unidade": "un",
-        "trecho": "A Proponente deverá comprovar na data estipulada para a entrega desta documentação, a experiência de um ou mais profissionais aptos a executar o objeto, com registro no órgão profissional competente, por meio de CAT emitida pelo CREA ou pelo respectivo conselho de classe, devidamente acompanhada do atestado de execução fornecido por pessoa jurídica de direito público ou privado, que demonstrem sua capacitação técnica para a execução de serviços de mesma natureza e compatíveis com o objeto desta Licitação",
+        "trecho": "A Proponente deverá comprovar na data estipulada para a entrega desta documentação, a experiência de um ou mais profissionais aptos a executar o objeto, com registro no órgão profissional competente, por meio de CAT emitida pelo CREA ou pelo respectivo conselho de classe",
         "pagina": 13,
         "quantidade_sem_lastro": false,
         "descricao_sem_lastro": true,
@@ -90,7 +90,16 @@
       "verificacao": ""
     },
     "visita_tecnica": null,
-    "consorcio": null,
+    "consorcio": {
+      "valor": "vedado",
+      "trecho": "e) que estejam constituídas sob a forma de consórcio.",
+      "pagina": 5,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
     "me_epp": {
       "valor": "ampla",
       "trecho": "Os procedimentos de que trata a Lei Complementar Nº 123/2006 e suas atualizações estão detalhados no item 20 – Julgamento.",
@@ -156,6 +165,26 @@
         "valor": "declaracao_menor",
         "trecho": "Declaração de Sujeição ao Edital e da Contratação com a Sanepar e de Responsabilidade Social, conforme Modelo E (anexo), devidamente assinada.",
         "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Prova de inscrição no Cadastro Nacional da Pessoa Jurídica (CNPJ).",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Registro comercial, no caso de empresa individual e cédula de identidade, no caso de pessoa física.",
+        "pagina": 11,
         "conflito": false,
         "duvida": false,
         "origem": "",
@@ -296,28 +325,6 @@
         "numero_sem_lastro": false
       },
       {
-        "campo": "bdi_referencia",
-        "tipo": "",
-        "descricao": "",
-        "numero": "32.0",
-        "unidade": "%",
-        "trecho": "Serão admitidos os seguintes limites máximos: 118% para EST, 32% para BDI de Serviços e 18% para BDI de Materiais, Equipamentos e Serviços de Terceiros, sob pena de desclassificação.",
-        "pagina": 10,
-        "conflito": false,
-        "numero_sem_lastro": false
-      },
-      {
-        "campo": "bdi_referencia",
-        "tipo": "",
-        "descricao": "",
-        "numero": "18.0",
-        "unidade": "%",
-        "trecho": "Serão admitidos os seguintes limites máximos: 118% para EST, 32% para BDI de Serviços e 18% para BDI de Materiais, Equipamentos e Serviços de Terceiros, sob pena de desclassificação.",
-        "pagina": 10,
-        "conflito": false,
-        "numero_sem_lastro": false
-      },
-      {
         "campo": "mobilizacao",
         "tipo": "prazo",
         "descricao": "",
@@ -441,11 +448,11 @@
       {
         "campo": "reajuste",
         "tipo": "",
-        "descricao": "",
+        "descricao": "INCC",
         "numero": null,
         "unidade": "",
-        "trecho": "É nula de pleno direito qualquer estipulação de reajuste ou correção monetária de periodicidade inferior a 1 (um) ano.",
-        "pagina": 54,
+        "trecho": "A = INCC - Índice Nacional da Construção Civil - Mão de Obra - Código 1465152",
+        "pagina": 32,
         "conflito": false,
         "numero_sem_lastro": true
       },
@@ -483,13 +490,24 @@
         "numero_sem_lastro": false
       },
       {
-        "campo": "mobilizacao",
-        "tipo": "prazo",
-        "descricao": "",
-        "numero": "5.0",
-        "unidade": "dias úteis",
-        "trecho": "Após a assinatura da Ordem de Serviço pela CONTRATADA, no prazo máximo de 5 (cinco) dias úteis, a CONTRATADA deve apresentar, à área gestora do empreendimento, um Plano de Trabalho descrevendo de forma sucinta e objetiva, como pretende desenvolver suas atividades no cumprimento do Contrato firmado.",
-        "pagina": 77,
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "IPCA",
+        "numero": null,
+        "unidade": "",
+        "trecho": "B = IPCA - Índice de Preços ao Consumidor Amplo - IBGE",
+        "pagina": 32,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "aplicativo",
+        "descricao": "app com desenho do trecho percorrido no mapa",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Será definida sistemática para registro e comprovação dos trechos percorridos pela equipe de pesquisa, por meio de app com desenho no mapa, independente da forma de remuneração adotada.",
+        "pagina": 78,
         "conflito": false,
         "numero_sem_lastro": false
       }
@@ -527,7 +545,7 @@
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -555,5 +573,238 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "2c764eac6625": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "PL >= 20% do valor da proposta (22.3.3); teto 20% x R$ 5.473.567,68 = 1.094.713,54 coerente. Bate com a Resolução 689/2026 categoria F, valor > R$ 5.143.000."
+    },
+    "8044ad5f84f6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "5% do valor total do contrato."
+    },
+    "c55d450db33c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Item 4.1: execução 720 dias (vigência 840 dias, separada)."
+    },
+    "48bf6e0eeba7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Preço máximo admitido R$ 5.473.567,68."
+    },
+    "e24264435e5e": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "12.2 e): consórcio vedado; gabarito deixou null."
+    },
+    "0b1cbecff01d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Lote único sem cota/reserva; só tratamento da LC 123 no julgamento. Trecho é fraco (remissão), mas o enum está certo."
+    },
+    "989cc3a706f7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "39.1."
+    },
+    "0843b63d3bd9": {
+      "fonte": "auditoria",
+      "veredito": "duvida",
+      "motivo": "Trecho cita a Gerência Regional de Ponta Grossa (área de abrangência regional, pode incluir vários municípios); não diz que a execução é só no município de Ponta Grossa."
+    },
+    "b91da1bad732": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Quadro A (técnico-operacional): 1.500.000 m = 1500 km, admite somatório."
+    },
+    "b4d9121d2eea": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "Atestado profissional (CAT) existe, mas a descrição copiou o caput; o serviço exigido é o do Quadro B, sem quantidade. (antes: A Proponente deverá comprovar na data estipulada para a entrega desta documentação, a experiência de um ou mais profissionais aptos a executar o objeto, com registro no órgão profissional competente, por meio de CAT emitida pelo CREA ou…)"
+    },
+    "85a038399fab": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.1.2."
+    },
+    "96d965fced36": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.2.1.2 registro da empresa no CREA."
+    },
+    "2fdd2feb44df": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.3.1."
+    },
+    "c43ccafd8591": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.4.2 CND federal/dívida ativa."
+    },
+    "184866f3cf3b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.4.3 CRF."
+    },
+    "3496e52b23aa": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Modelo E inclui a declaração do art. 7º XXXIII CF (não emprega menor). Obs.: 23.1 diz que a falta do 22.5.2 não é eliminatória."
+    },
+    "1cc3b3c26f0f": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "22.4.1 CNPJ."
+    },
+    "232c5dabb234": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "22.1.1 (registro comercial/empresário individual)."
+    },
+    "68b39e8dcf1e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.2.1 indicação do RT (Modelo C)."
+    },
+    "ee9544b98022": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Registro dos profissionais no CREA (22.2.1.2)."
+    },
+    "018b001a2b81": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR 8.6: RT certificado nível 3 ABENDI (execução, não habilitação; e 8.6 c permite dispensa conforme tecnologia)."
+    },
+    "e4668513e668": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "LG >= 1,00."
+    },
+    "083c3b5a573e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "LC >= 1,00."
+    },
+    "695eee369136": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "EG <= 1,00."
+    },
+    "58a3337d170c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Maior desconto por lote."
+    },
+    "f1835f847269": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Modo fechado."
+    },
+    "c5d5bc37b725": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Início da execução em até 30 dias do contrato."
+    },
+    "58ba97bcc03a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Pagamento em 30 dias do faturamento."
+    },
+    "8c837e546dba": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 2% recurso procrastinatório."
+    },
+    "9e01bdd5ae32": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 5% recusa em assinar."
+    },
+    "dbdcc57f9233": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 2% não regularização ME/EPP."
+    },
+    "da3a2cab3973": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 5% atraso na garantia."
+    },
+    "877a9b25a4e3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Mesma condição de pagamento, repetida na minuta (duplicata do riscos[5])."
+    },
+    "6bb913384074": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Duplicata do riscos[6] (minuta)."
+    },
+    "f0944f249e8b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Duplicata do riscos[8] (minuta)."
+    },
+    "180c702e60aa": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Duplicata do riscos[9] (minuta)."
+    },
+    "4c294a78631d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Rescisão por inexecução, sanção pela IT/ENG/0065 (sem percentual no edital)."
+    },
+    "a8c5f76c2149": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "Reajuste existe, mas o edital dá os índices (fórmula 0,53 INCC-MO + 0,47 IPCA, anual); o trecho escolhido só fala da nulidade de periodicidade inferior a 1 ano. (antes: )"
+    },
+    "3dcf8d8b41d1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Registro de trechos por aplicativo de celular é obrigatório (TR 6.2.3)."
+    },
+    "2c87686d2099": {
+      "fonte": "auditoria",
+      "veredito": "duvida",
+      "motivo": "O GPS é só recomendado ('Recomenda-se'); o obrigatório é app com desenho no mapa (TR 8.10 f, p. 78). Decidir se recomendação conta como exigência."
+    },
+    "27032c12e550": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Relatórios em meio digital, guardados 5 anos."
+    },
+    "88e2ff364870": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Segundo índice da fórmula de reajuste."
+    },
+    "9be52feeeb61": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Exigência firme de rastreamento do trajeto (substitui o GPS 'recomendado')."
+    },
+    "0bd5225860ac": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Impugnação até o 5º dia útil antes."
+    },
+    "5164e8f48203": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Esclarecimento até o 5º dia útil antes."
+    },
+    "694ef5a29130": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Sessão 15/12/2026 10h30."
+    }
+  },
+  "fora_da_metrica": ""
 }

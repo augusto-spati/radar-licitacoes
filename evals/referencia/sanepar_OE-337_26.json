@@ -21,7 +21,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 6 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 6 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 3 acrescenta, 34 confirma, 1 corrige, 1 remove. Removido pela auditoria: riscos.penalidade: multa por atraso na entrega da garantia contratual (5.0) (duplicata de riscos[7] (mesma multa repetida na minuta do contrato, p. 57)). Nota do auditor: Sem visita técnica, sem garantia de proposta, sem capital social mínimo. PL mínimo é 10% da proposta (não do valor estimado, que é sigiloso). Atestado operacional de 50 m é baixo e somável. O anexo 'Resolução Habilitação Econômico-Financeira' (12 últimas páginas) é norma geral e não gera achado.",
   "exigencias": {
     "atestados": [
       {
@@ -90,7 +90,16 @@
       "verificacao": ""
     },
     "visita_tecnica": null,
-    "consorcio": null,
+    "consorcio": {
+      "valor": "vedado",
+      "trecho": "e) que estejam constituídas sob a forma de consórcio.",
+      "pagina": 5,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
     "me_epp": {
       "valor": "ampla",
       "trecho": "No caso de microempresas e/ou empresas de pequeno porte ficarem com o percentual de até 10% (dez por cento) superior ao menor preço, será considerado empate.",
@@ -166,6 +175,26 @@
         "valor": "declaracao_menor",
         "trecho": "para fins do disposto no inciso XXXIII do art. 7° da Constituição Federal, que não emprega menor de dezoito anos em trabalho noturno, perigoso ou insalubre e não emprega menor de dezesseis anos para qualquer trabalho, salvo na condição de aprendiz, a partir de quatorze anos",
         "pagina": 43,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Declaração de Sujeição ao Edital e da Contratação com a Sanepar e de Responsabilidade Social, conforme Modelo E (anexo), devidamente assinada.",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Registro comercial, no caso de empresa individual e cédula de identidade, no caso de pessoa física.",
+        "pagina": 11,
         "conflito": false,
         "duvida": false,
         "origem": "",
@@ -370,17 +399,6 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "multa",
-        "descricao": "multa por atraso na entrega da garantia contratual",
-        "numero": "5.0",
-        "unidade": "%",
-        "trecho": "no caso de atraso na entrega da garantia contratual após 10 (dez) dias úteis contados da celebração do contrato, incidirá multa correspondente a 5% (cinco por cento) sobre o valor total da garantia",
-        "pagina": 57,
-        "conflito": false,
-        "numero_sem_lastro": false
-      },
-      {
-        "campo": "penalidade",
         "tipo": "rescisao",
         "descricao": "rescisão por não pagamento de salário, vale-transporte e auxílio alimentação",
         "numero": null,
@@ -393,13 +411,13 @@
       {
         "campo": "reajuste",
         "tipo": "",
-        "descricao": "",
+        "descricao": "INCC (fórmula paramétrica com IPA-DI e INCC-DI), anual",
         "numero": null,
         "unidade": "",
-        "trecho": "É nula de pleno direito qualquer estipulação de reajuste ou correção monetária de periodicidade inferior a 1 (um) ano.",
-        "pagina": 58,
+        "trecho": "Nos termos da Lei nº 10.192/2001, é nulo de pleno direito qualquer estipulação de reajuste ou correção monetária de periodicidade inferior a 1 (um) ano",
+        "pagina": 36,
         "conflito": false,
-        "numero_sem_lastro": true
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -435,7 +453,7 @@
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -463,5 +481,198 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "3e82a039020d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "6eb09f28d8b9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "1a06e0c9c405": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "e24264435e5e": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "vedação expressa de consórcio no item 12.2 (condições de participação), campo decisivo ausente no gabarito"
+    },
+    "ba07a0eee2fd": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "1f32d1b4b260": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "a12220fe82d6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "8d27b2c6c86a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "57f2b2a70ad1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Quadro B (capacidade profissional), sem quantidade; unidade 'un' é irrelevante com quantidade nula"
+    },
+    "85a038399fab": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "96d965fced36": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "2fdd2feb44df": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "1cc3b3c26f0f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "c43ccafd8591": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "184866f3cf3b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "da897631a3c1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "declaração do Modelo E (exigido em 22.5.2), item de responsabilidade social"
+    },
+    "3496e52b23aa": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "documento de habilitação exigido no 22.5.2 (o gabarito só pegou o trecho do menor dentro do modelo)"
+    },
+    "232c5dabb234": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "habilitação jurídica 22.1.1 (menor importância)"
+    },
+    "68b39e8dcf1e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "c94df3c1715c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "exige profissional com registro no órgão competente e CAT do CREA"
+    },
+    "357118aff6c4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "cbab5d74206e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "95031870d72c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "781bddcef756": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "f1835f847269": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "de99ae0aefb4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "c3bacfdcfc5d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "749cc8769959": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "multa da fase de licitação (2% do valor máximo); é penalidade, embora não de execução"
+    },
+    "0e808b0622af": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "multa da fase de licitação (2%); é penalidade"
+    },
+    "2ebf00792eac": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "5b78f890162a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "888e38adaf67": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "bba4161abe8f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "b0ae26b7fced": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "é cláusula de reajuste, mas o índice existe no edital (fórmula paramétrica com INCC, IPA-DI e INCC-DI, item 41.4.1, p. 36) e a periodicidade é anual (antes: )"
+    },
+    "0bd5225860ac": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "5164e8f48203": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "50cc3d685427": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "e546ba1188d6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    }
+  },
+  "fora_da_metrica": ""
 }

@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 2 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 2 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 38 confirma, 1 duvida. Nota do auditor: Serviço contínuo de análises laboratoriais (Unicamp), vigência 60 meses, sem prazo de execução próprio. Sem qualificação econômico-financeira (TR 8.6.1), sem garantia contratual (TR 6.8.1), sem visita. A exigência decisiva que faltou é a acreditação ISO/IEC 17025 (INMETRO). Também há local de execução em Paulínia (CPQBA).",
   "exigencias": {
     "atestados": [
       {
@@ -210,10 +210,29 @@
         "origem": "",
         "divergencia": "",
         "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Comprovante de acreditação dos serviços para amostragens e análises laboratoriais segundo a Norma ABNT NBR ISO/IEC 17025 pelo Instituto Nacional de Metrologia, Qualidade e Tecnologia – INMETRO",
+        "pagina": 39,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
       }
     ],
     "valor_estimado": null,
-    "orcamento_sigiloso": null,
+    "orcamento_sigiloso": {
+      "valor": "sigiloso",
+      "trecho": "O custo estimado da contratação possui caráter sigiloso e será tornado público apenas e imediatamente após o julgamento das propostas.",
+      "pagina": 55,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
     "municipio_execucao": {
       "valor": "Campinas",
       "trecho": "CAMPUS DE BARÃO GERALDO DA UNICAMP Cidade Universitária “Zeferino Vaz” – Campinas /SP",
@@ -425,6 +444,17 @@
         "pagina": 67,
         "conflito": false,
         "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "sla",
+        "descricao": "atendimento da coleta",
+        "numero": "3",
+        "unidade": "dias úteis",
+        "trecho": "A CONTRATADA terá até 3 dias úteis, a contar da data do recebimento da solicitação, para o atendimento da coleta.",
+        "pagina": 41,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -437,10 +467,20 @@
         "dias_uteis": false,
         "trecho": "DATA DA ABERTURA DA SESSÃO PÚBLICA: 17/12/2026\nHORÁRIO: 09h",
         "pagina": 1
+      },
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Qualquer pessoa é parte legítima para impugnar este Edital por irregularidade na aplicação da Lei nº 14.133, de 2021, devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.",
+        "pagina": 22
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -468,5 +508,223 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "31ee89c3291b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "2786f775ede8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "b5f50e92a14f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "bb93b84436f0": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "minuta, cláusula 4.1: parcial até 20% dos parâmetros (também no TR 1.5.1, p. 28)"
+    },
+    "057b30fb69fa": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Campinas é o local principal (campus Barão Geraldo); o mesmo item 5.3 inclui o CPQBA em Paulínia - SP (conflito=true é coerente)"
+    },
+    "27d451df1f85": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "parcela de maior relevância do item 4.2.1.3 (atestado operacional), 15 análises/mês"
+    },
+    "2c22bb732c3d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "c44ff65536f3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "6e8031dfd885": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "0ee2eef8e694": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "dd12bb669ff2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "f0c44704d4d9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "4048b63e3779": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "4b6c638c7538": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "5580e0da9915": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "9c533dca9198": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "c1088c89b0c6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "86cb3e842c1f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "28ee59601305": {
+      "fonte": "auditoria",
+      "veredito": "duvida",
+      "motivo": "o item 8.5.6 pede regularidade com a Fazenda 'Estadual ou Distrital ou Municipal' relativa à atividade: é uma certidão alternativa, não as duas. Para serviço de laboratório (ISS) a pertinente é a municipal; manter estadual e municipal como exigências separadas superestima"
+    },
+    "28ee59601305-2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "mesmo trecho; para serviço (ISS) a certidão pertinente é a municipal"
+    },
+    "a439091b3127": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "declaração do menor exigida no edital (p. 6)"
+    },
+    "b7531e9b1e39": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "TR 4.5.1 a): acreditação ISO/IEC 17025 (mín. 80% dos parâmetros) exigida do vencedor antes da homologação; é requisito decisivo para laboratório"
+    },
+    "11fbe77c81d0": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "685809eb09c8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "72d34fb10be5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "93b5fc55aa51": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "b95d062fdd07": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "c231f36125e8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "59eb3e66bdd9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "40e9800f1219": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "reunião de início agendada em até 10 dias após a assinatura; é o prazo de mobilização disponível"
+    },
+    "b18533bceb13": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "e1ab81c61ee1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "8bcf3b852537": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "675ce5329864": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "62ac08e80dd4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "a92ed2f36745": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "0043122a0455": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "16c5adee10e0": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "prazo de atendimento (TR 5.2.2.1)"
+    },
+    "42fbe36eeb87": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "d24eb2b55a81": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "prazo de impugnação (item 10.1)"
+    },
+    "66852f02868b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "66852f02868b-2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "20521cc3ca33": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "TR 9.1: orçamento sigiloso"
+    }
+  },
+  "fora_da_metrica": ""
 }

@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 7 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). ATENÇÃO: 1 de 2 trechos sem resposta válida (cortada ou fora do esquema): pode faltar exigência.",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 7 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). ATENÇÃO: 1 de 2 trechos sem resposta válida (cortada ou fora do esquema): pode faltar exigência. Auditoria independente (Opus): 8 acrescenta, 24 confirma, 3 corrige. Nota do auditor: Pregão de FORNECIMENTO de tubos/conexões/bombas (não obra). Garantia contratual expressamente não exigida (TR 4.6.1), mas há garantia de PROPOSTA de 1% (incomum em pregão). Consórcio admitido com acréscimo de 10% na habilitação econômica (não ME/EPP). ME/EPP: cota reservada (itens 2, 4 e 7) e o 7.4.1.1 diz que os 'demais itens' são exclusivos de ME/EPP, texto ambíguo sobre o item 5.",
   "exigencias": {
     "atestados": [
       {
@@ -150,6 +150,26 @@
         "origem": "",
         "divergencia": "",
         "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "PROVA DE REGULARIDADE para com a FAZENDA MUNICIPAL do domicí lio ou sede da empresa licitante",
+        "pagina": 26,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "contrato_social",
+        "trecho": "ATO CONSTITUTIVO, ESTATUTO OU CONTRATO SOCIAL CONSOLIDADO em vigor devidamente registrado no registro pu blico de empresa mercantil da Junta Comercial",
+        "pagina": 24,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
       }
     ],
     "valor_estimado": {
@@ -167,7 +187,16 @@
       "verificacao": ""
     },
     "orcamento_sigiloso": null,
-    "municipio_execucao": null,
+    "municipio_execucao": {
+      "valor": "Trindade/PE",
+      "trecho": "nas comunidades rurais do Município de Trindade/PE",
+      "pagina": 2,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
     "subcontratacao": {
       "valor": "vedada",
       "trecho": "Não é admitida a subcontratação do objeto contratual, vez que não admitida para o fornecimento de bens, exceto quando estiver vinculado à prestação de serviços acessórios.",
@@ -181,7 +210,44 @@
       "numero_sem_lastro": false
     },
     "qualificacao_pessoal": [],
-    "indices_contabeis": [],
+    "indices_contabeis": [
+      {
+        "indice": "lc",
+        "operador": ">=",
+        "numero": "1.0",
+        "trecho": "A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.",
+        "pagina": 30,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "lg",
+        "operador": ">=",
+        "numero": "1.0",
+        "trecho": "A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.",
+        "pagina": 30,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "sg",
+        "operador": ">=",
+        "numero": "1.0",
+        "trecho": "A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.",
+        "pagina": 30,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
     "soma_em_consorcio": [
       {
         "valor": "patrimonio_liquido_minimo",
@@ -264,7 +330,7 @@
       {
         "campo": "penalidade",
         "tipo": "outra",
-        "descricao": "",
+        "descricao": "multa compensatória por infrações dos incisos VIII a XI",
         "numero": "5.0",
         "unidade": "%",
         "trecho": "Compensatória, para as infrações descritas nos incisos VIII a XI acima, de 1% a 5% do valor do contrato.",
@@ -291,6 +357,28 @@
         "unidade": "%",
         "trecho": "Moratória de 0,1% (zero virgula um por cento) por dia de atraso injustificado sobre o valor total do contrato, até o máximo de 10% (dez por cento) pela inobservância do prazo fixado para apresentação, suplementação ou reposição da garantia.",
         "pagina": 44,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto_fechado",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "MODO DE DISPUTA: ABERTO E FECHADO",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "IPCA",
+        "numero": "12",
+        "unidade": "meses",
+        "trecho": "Na hipótese de renovação do contrato ocorrer após 12 (doze) meses, o reajuste ocorrerá com base na variação do IPCA - Índice Nacional de Preços ao Consumidor Amplo - IBGE",
+        "pagina": 75,
         "conflito": false,
         "numero_sem_lastro": false
       }
@@ -328,7 +416,7 @@
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -356,5 +444,183 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "9649207b032c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "a3caeda92c9c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "11.2.7 exige garantia de proposta de 1% do valor estimado como pré-habilitação"
+    },
+    "981eb2b3c09e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "49556a395e0a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "269bd67b013b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "9ec82b4f9926": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "c1c33eee7801": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "b50dbba7c2bb": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "local de entrega/uso dos materiais"
+    },
+    "4b33c3dd492a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "atestado de fornecimento; quantidade mínima é 1% do quantitativo do item ofertado (unidade % é a leitura possível)"
+    },
+    "eb03d218b64c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "7930e0ed1e6e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "285324c6b5da": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "7b0dd7d6c078": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "a9ae014835a4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "83ea3dd1db41": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "530d953c1c08": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "16.4.4 exige certidão municipal"
+    },
+    "16f768350cc8": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "habilitação jurídica 16.3.2"
+    },
+    "a10e4efbf6e8": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "16.6.3/16.6.3.1: LC, LG e SG >= 1,00; os nomes dos índices estão na p. 29 e o limite na p. 30"
+    },
+    "a10e4efbf6e8-2": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "idem (Liquidez Geral, p. 29)"
+    },
+    "a10e4efbf6e8-3": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "idem (Solvência Geral, p. 29)"
+    },
+    "9acdbe12837e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "0b8031f51f5a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "453af83bf74b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "b8c200b5585b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "8c6faf5ae70d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "679b1d5ff03f": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "é multa compensatória (1% a 5%); tipo 'outra' está errado (o trecho não traz a palavra multa) (antes: outra (5.0))"
+    },
+    "3a44e9252eb3": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "é multa moratória; tipo deveria ser 'multa' (antes: multa moratória por dia de atraso injustificado sobre o valor da parcela inadimplida (0.1))"
+    },
+    "ca54b8d92f38": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "é multa moratória; tipo deveria ser 'multa' (antes: multa moratória por atraso na apresentação/reposição da garantia, até 10% do contrato (0.1))"
+    },
+    "6d2a526e6903": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "modo de disputa declarado no preâmbulo e no 13.4"
+    },
+    "1a28f097416c": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "cláusula de reajuste do TR/minuta"
+    },
+    "821c06c38b8a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "397b28e8f621": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "66cfcaad06d6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "início dos lances 16/11/2026 11h; a abertura das propostas é às 10h00 do mesmo dia (item 3.2), ambas defensáveis como 'sessão'"
+    },
+    "e55bb3620d31": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "e55bb3620d31-2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    }
+  },
+  "fora_da_metrica": ""
 }

@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 2 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 2 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 2 acrescenta, 21 confirma. Nota do auditor: Edital fora do escopo de saneamento: registro de preços de impressos gráficos (Boa Esperança do Sul), exclusivo ME/EPP. Garantia contratual expressamente dispensada (15.1 e TR 4.6), sem visita, sem índices nem PL. Valor estimado de R$ 1,04 mi em licitação exclusiva ME/EPP parece incoerente com o limite do art. 48 I da LC 123 (R$ 80 mil por item), mas o texto diz isso; o somatório dos itens da tabela não foi conferido.",
   "exigencias": {
     "atestados": [
       {
@@ -156,7 +156,20 @@
         "verificacao": ""
       }
     ],
-    "valor_estimado": null,
+    "valor_estimado": {
+      "numero": "1043235.8",
+      "trecho": "O custo estimado total da contratação é de R$ 1.043.235,80 (um milhão, quarenta e três mil, duzentos e trinta e cinco reais e oitenta centavos)",
+      "pagina": 28,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
     "orcamento_sigiloso": null,
     "municipio_execucao": {
       "valor": "Boa Esperança do Sul",
@@ -228,6 +241,17 @@
         "pagina": 28,
         "conflito": false,
         "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "MODO DE DISPUTA: Aberto",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -253,7 +277,7 @@
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -281,5 +305,123 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "ffe28f999cf8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Registro de preços: entrega de cada pedido em até 07 dias corridos (regra 7)."
+    },
+    "25b4cc8dfc18": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "TR 9.4 traz o valor total estimado; o gabarito ficou sem valor."
+    },
+    "79698663142a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Vedada a participação em consórcio."
+    },
+    "aa42db4c0e2c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "4.1.1 e capa: exclusiva para ME/EPP/MEI. Os itens 10.12 e 11.10.6 ('nos itens não exclusivos') são texto de modelo."
+    },
+    "c0f41fa5e426": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Não admitida a subcontratação."
+    },
+    "ade6674c34a4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Entrega na Prefeitura de Boa Esperança do Sul/SP."
+    },
+    "d93d0ba6c87c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "11.7.1: ao menos 1 atestado de fornecimento semelhante, sem quantidade mínima do serviço (numero null correto; 'un' é irrelevante)."
+    },
+    "fec4cf517d77": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Habilitação jurídica."
+    },
+    "f152df1b8475": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "11.6.1, CNPJ."
+    },
+    "9c0dd3b8d2c5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "11.6.3."
+    },
+    "d0500dbd1540": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "11.6.4."
+    },
+    "3c46c64ba10c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "11.6.5."
+    },
+    "11b370f79a89": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "11.6.6."
+    },
+    "b37408554b06": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "11.6.7."
+    },
+    "1c0566bf1aff": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "11.8.1."
+    },
+    "e46c41cb0811": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Declaração do art. 7º XXXIII."
+    },
+    "2d30e3605d7b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Menor preço (por item)."
+    },
+    "5f32ff0c92b2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Reajuste IPCA, mínimo 12 meses."
+    },
+    "f6c78033d012": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa de 30% sobre o objeto total do contrato."
+    },
+    "bc8ff1b834b0": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Pagamento de 10 a 30 dias após liquidação (teto 30)."
+    },
+    "93b5fc55aa51": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Capa e item 9.10: modo aberto."
+    },
+    "505556c304b7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Impugnação até 3 dias úteis antes."
+    },
+    "7b234984f4ab": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Sessão de lances 02/12/2026 às 09h00."
+    }
+  },
+  "fora_da_metrica": "Fora do domínio: impressos gráficos (formulários, envelopes, talões), nada de saneamento; o seletor o pegou pelos campos da análise. Fica no corpus (texto e gabarito auditado), fora da métrica."
 }

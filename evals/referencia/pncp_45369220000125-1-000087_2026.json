@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 2 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 2 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 29 confirma, 2 corrige. Nota do auditor: Garantia de proposta: quadro marca 'Não'. Garantia contratual só 'poderá ser exigida' (TR 6.6 e 15.2), sem percentual: não há exigência. Índices: atendimento comprovado por declaração de contador. Não exige registro da empresa no CREA de forma expressa.",
   "exigencias": {
     "atestados": [
       {
@@ -19,6 +19,16 @@
         "quantidade": "0.1147",
         "unidade": "km",
         "trecho": "Para fins de qualificação técnico-operacional, deverá ser comprovada a execução de rede coletora de esgoto com tubulação de diâmetro nominal igual ou superior a DN 200 mm, em quantitativo mínimo de 114,70 m (cento e quatorze metros e setenta centímetros).",
+        "pagina": 21,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "CAT expedida pelo CREA com atestado de experiência do profissional em sistemas de esgotamento sanitário e/ou rede coletora de esgoto (técnico-profissional)",
+        "quantidade": null,
+        "unidade": "",
+        "trecho": "A comprovação da capacidade técnico-profissional deverá ser realizada mediante apresentação de Certidão de Acervo Técnico – CAT, expedida pelo CREA, acompanhada de atestado(s) que comprove(m) a experiência do profissional na execução de serviços",
         "pagina": 21,
         "quantidade_sem_lastro": false,
         "descricao_sem_lastro": false,
@@ -189,6 +199,16 @@
         "origem": "",
         "divergencia": "",
         "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Prova de inscrição no Cadastro Nacional de Pessoas Jurídicas do Ministério da Fazenda (CNPJ) ou no Cadastro de Pessoas Físicas (CPF);",
+        "pagina": 20,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
       }
     ],
     "valor_estimado": {
@@ -233,6 +253,16 @@
         "valor": "vinculo_profissional",
         "trecho": "A licitante deverá comprovar o vínculo ou a disponibilidade do profissional para a execução dos serviços, mediante apresentação de um dos seguintes documentos: a) Carteira de Trabalho e Previdência Social – CTPS ou registro formal no eSocial, no caso de vínculo empregatício; b) Contrato Social ou Estatuto em vigor, no caso de sócio ou diretor; c) contrato de prestação de serviços vigente; ou d) declaração de disponibilidade e compromisso firmada pelo profissional",
         "pagina": 22,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_crea",
+        "trecho": "profissional legalmente habilitado, registrado no respectivo Conselho Profissional, com atribuições compatíveis com o objeto da contratação",
+        "pagina": 21,
         "conflito": false,
         "duvida": false,
         "origem": "",
@@ -346,6 +376,17 @@
         "pagina": 45,
         "conflito": false,
         "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Modo de Disputa X Aberto Aberto/Fechado Fechado/Aberto",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -362,7 +403,7 @@
       {
         "tipo": "sessao",
         "data": "2026-12-03",
-        "hora": null,
+        "hora": "10:00",
         "data_fim": null,
         "dias_antes": null,
         "dias_uteis": false,
@@ -371,7 +412,7 @@
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -399,5 +440,183 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "53d74a99ef35": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Anexo I 4.b: capital mínimo OU PL mínimo de 10% do valor estimado (alternativos)."
+    },
+    "658fd8f9cda9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Mesmo trecho, alternativo ao capital."
+    },
+    "ad4ad867ffda": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR: 90 dias corridos da OS."
+    },
+    "bb0928e3cc1b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Quadro do preâmbulo: R$ 255.581,76."
+    },
+    "139f4e3f3f20": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Visita facultativa com declaração substitutiva."
+    },
+    "a2cc6bcfaa73": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "2.10.4 veda consórcio salvo autorização no quadro, e o quadro do preâmbulo marca 'Não' (p. 1)."
+    },
+    "4ad886de2ffa": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Só tratamento favorecido; nenhuma cota ou exclusividade."
+    },
+    "33009ce3112d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Parcial, itens acessórios até 30% do valor contratado."
+    },
+    "c4bc31ebd267": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "São Simão/SP."
+    },
+    "6a575584a5f3": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "Quantidade certa (114,70 m), mas o gabarito converteu para 0,1147 km; o prompt pede a unidade do texto (m). (antes: execução de rede coletora de esgoto com tubulação de diâmetro nominal igual ou superior a DN 200 mm (0.1147))"
+    },
+    "29dbec3e36d4": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Atestado técnico-profissional sem quantidade não extraído."
+    },
+    "be23c5182e52": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Anexo I 1.b."
+    },
+    "2b83c3f2f386": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Anexo I 2.c."
+    },
+    "367296edf59a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Anexo I 2.d."
+    },
+    "8f8d344039f4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Anexo I 2.e."
+    },
+    "d10e506b9399": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Anexo I 2.f."
+    },
+    "fb818154e3b5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Anexo I 2.g."
+    },
+    "667dbc3c0dfe": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Anexo I 4.a."
+    },
+    "d03038ccaf72": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Anexo I 4.d."
+    },
+    "380abd98f10a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Anexo I 5.d."
+    },
+    "2c56cadabb11": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Anexo I 2.a, CNPJ."
+    },
+    "4617c60bed0e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Vínculo por CTPS, contrato social, contrato de serviço ou declaração de disponibilidade."
+    },
+    "cb07c98c4728": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Exige profissional registrado no conselho (CAT pelo CREA)."
+    },
+    "621585004350": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "LG superior a 1 (operador >)."
+    },
+    "621585004350-2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "LC superior a 1."
+    },
+    "621585004350-3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "SG superior a 1."
+    },
+    "83e3967e2afd": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Quadro marca X em Menor Preço."
+    },
+    "3feb5928778b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Pagamento em até 30 dias da NF."
+    },
+    "b8934640a6db": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Reajuste pelo IPCA após um ano."
+    },
+    "4d2ac0d46b1c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa moratória 0,5% ao dia até 15 dias."
+    },
+    "f03e58bcd95b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa compensatória 10% por inexecução total."
+    },
+    "91fb80173b85": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "BDI 22,12% serviços (14,02% materiais)."
+    },
+    "c01ed034dc8d": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Quadro do preâmbulo marca X em Aberto."
+    },
+    "2991e12680f3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Impugnação até 3 dias úteis antes."
+    },
+    "50b36c2bc666": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "A hora está no trecho (10:00h) e ficou null. (antes: sessao)"
+    }
+  },
+  "fora_da_metrica": ""
 }

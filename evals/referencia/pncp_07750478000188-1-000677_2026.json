@@ -11,14 +11,14 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 5 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 5 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 6 acrescenta, 25 confirma, 1 corrige, 3 remove. Removido pela auditoria: consorcio: permitido (O trecho é a lista de impedidos (art. 14: autor do projeto 'isoladamente ou em consórcio'); não admite consórcio. O edital não trata de consórcio (só o texto padrão 'Quando permitida' do 7.4). Regra 11 do prompt.). Removido pela auditoria: soma_em_consorcio: patrimonio_liquido_minimo (Texto padrão 'Quando permitida a participação de consórcio'; o edital não admite consórcio expressamente e não exige PL.). Removido pela auditoria: soma_em_consorcio: capital_social_minimo (Idem; o edital não exige capital social nem qualquer valor econômico-financeiro (só certidão de falência).). Nota do auditor: Edital pequeno (R$ 56 mil) com TR copiado de modelo ('equipamento', 'reservatórios'). Erros sérios: atestado operacional tem quantidade (75,74 m) e ficou sem; consórcio marcado 'permitido' a partir da lista de impedidos do art. 14; garantia contratual de 5% ausente. Não há PL, capital nem índices. Município de execução é Sertãozinho (Rua José Mermejo), mas não achei trecho curto que traga o nome do município junto ao local da obra; não incluí.",
   "exigencias": {
     "atestados": [
       {
-        "descricao": "Apresentação de, no mínimo, 01 (um) atestado de capacidade técnica fornecido por pessoa jurídica de direito público ou privado em nome da empresa licitante, devidamente registrado na entidade profissional competente, demonstrando a aptidão…",
-        "quantidade": null,
+        "descricao": "Tubo de PVC corrugado de dupla parede para rede coletora de esgoto, DN 250 mm, junta elástica - fornecimento e assentamento",
+        "quantidade": "0.07574",
         "unidade": "km",
-        "trecho": "Apresentação de, no mínimo, 01 (um) atestado de capacidade técnica fornecido por pessoa jurídica de direito público ou privado em nome da empresa licitante, devidamente registrado na entidade profissional competente, demonstrando a aptidão da licitante no desempenho de atividade pertinente e compatível com o objeto da presente licitação, especialmente a comprovação de execução de",
+        "trecho": "REDE COLETORA DE ESGOTO, DN 250 MM, JUNTA ELÁSTICA -FORNECIMENTO E ASSENTAMENTO. AF_01/2021 M 75,74",
         "pagina": 45,
         "quantidade_sem_lastro": true,
         "descricao_sem_lastro": true,
@@ -38,7 +38,20 @@
     "capital_social_minimo": null,
     "patrimonio_liquido_minimo": null,
     "garantia_proposta_percentual": null,
-    "garantia_contratual_percentual": null,
+    "garantia_contratual_percentual": {
+      "numero": "5",
+      "trecho": "o montante de 5% (cinco por cento) do valor global do",
+      "pagina": 41,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
     "prazo_execucao_dias": {
       "numero": "30.0",
       "trecho": "O prazo de vigência contratual é de 12 (doze) meses, sendo que a execução deve ser realizada em até 30 (trinta) dias, ambos os prazos contados da sua assinatura e da Ordem de Serviços.",
@@ -63,16 +76,7 @@
       "divergencia": "",
       "verificacao": ""
     },
-    "consorcio": {
-      "valor": "permitido",
-      "trecho": "empresa, isoladamente ou em consórcio, responsável pela elaboração do projeto básico ou do projeto executivo, ou empresa da qual o autor do projeto seja dirigente, gerente, controlador, acionista ou detentor de mais de 5% (cinco por cento) do capital com direito a voto, responsável técnico ou subcontratado, quando a licitação versar sobre serviços ou fornecimento de bens a ela necessários;",
-      "pagina": 3,
-      "conflito": false,
-      "duvida": false,
-      "origem": "",
-      "divergencia": "",
-      "verificacao": ""
-    },
+    "consorcio": null,
     "me_epp": {
       "valor": "ampla",
       "trecho": "PREFERÊNCIA ME/EPP/EQUIPARADAS NÃO",
@@ -163,6 +167,16 @@
         "origem": "",
         "divergencia": "",
         "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "Declaração de Regularidade no Ministério do Trabalho em cumprimento ao disposto no inciso XXXIII do art. 7º da Constituição Federal.",
+        "pagina": 46,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
       }
     ],
     "valor_estimado": {
@@ -213,31 +227,20 @@
         "origem": "",
         "divergencia": "",
         "verificacao": ""
+      },
+      {
+        "valor": "registro_crea",
+        "trecho": "Prova de inscrição ou registro da empresa e de seu responsável técnico junto ao Conselho Regional de Engenharia e Agronomia – CREA;",
+        "pagina": 45,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
       }
     ],
     "indices_contabeis": [],
-    "soma_em_consorcio": [
-      {
-        "valor": "patrimonio_liquido_minimo",
-        "trecho": "Quando permitida a participação de consórcio de empresas, a habilitação técnica, quando exigida, será feita por meio do somatório dos quantitativos de cada consorciado e, para efeito de habilitação econômico-financeira, quando exigida, será observado o somatório dos valores de cada consorciado.",
-        "pagina": 18,
-        "conflito": false,
-        "duvida": false,
-        "origem": "",
-        "divergencia": "",
-        "verificacao": ""
-      },
-      {
-        "valor": "capital_social_minimo",
-        "trecho": "Quando permitida a participação de consórcio de empresas, a habilitação técnica, quando exigida, será feita por meio do somatório dos quantitativos de cada consorciado e, para efeito de habilitação econômico-financeira, quando exigida, será observado o somatório dos valores de cada consorciado.",
-        "pagina": 18,
-        "conflito": false,
-        "duvida": false,
-        "origem": "",
-        "divergencia": "",
-        "verificacao": ""
-      }
-    ],
+    "soma_em_consorcio": [],
     "alternativa_aos_indices": null,
     "riscos": [
       {
@@ -327,6 +330,17 @@
         "pagina": 62,
         "conflito": false,
         "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "preço fixo e irreajustável",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O preço permanecerá fixo e irreajustável durante toda a vigência contratual.",
+        "pagina": 49,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -339,10 +353,30 @@
         "dias_uteis": false,
         "trecho": "DATA DA SESSÃO PÚBLICA Dia 17/11/2026 às 14h00 (horário de Brasília)",
         "pagina": 1
+      },
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.",
+        "pagina": 24
+      },
+      {
+        "tipo": "visita_tecnica",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 1,
+        "dias_uteis": false,
+        "trecho": "podendo ser agendada até 01 (um) dia antes da data de abertura da sessão.",
+        "pagina": 46
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -370,5 +404,168 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "2f2cf0220a70": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "TR 11.1.1 exige garantia de 5% do valor global do contrato; gabarito sem garantia contratual."
+    },
+    "8fc8a4f07806": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Execução em até 30 dias (vigência 12 meses); o texto diz explicitamente o prazo de execução."
+    },
+    "992be898a5d2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR 18.1.1: R$ 56.003,75 (o texto diz 'aquisição do equipamento', resto de modelo, mas é o valor máximo da contratação, lote único)."
+    },
+    "3e1e32238b3f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "12.4.5.1 'poderá ser realizada' (o texto fala em 'reservatórios', resto de modelo, mas a facultatividade vale)."
+    },
+    "942ca474933a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Sem cota/exclusividade (só tratamento favorecido, 2.5)."
+    },
+    "7566c9adffa9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Vedada total ou parcial."
+    },
+    "9408703df14e": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "O quadro do 12.4.2 tem quantidade mínima: 75,74 m de tubo PVC corrugado dupla parede DN 250 (50% do objeto, 12.4.3). Gabarito ficou sem quantidade e com descrição genérica truncada. (antes: Apresentação de, no mínimo, 01 (um) atestado de capacidade técnica fornecido por pessoa jurídica de direito público ou privado em nome da empresa licitante, devidamente registrado na entidade profissional competente, demonstrando a aptidão…)"
+    },
+    "551cf3569705": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "12.4.4 técnico-profissional: o quadro da p. 46 não traz quantidade, então numero nulo está certo (unidade 'km' é irrelevante)."
+    },
+    "904beb87019c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "12.1.2."
+    },
+    "472f86a647e9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "12.2.3."
+    },
+    "056c12bd02e4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "12.2.4, aplicável a serviços com fornecimento de bens (o objeto inclui materiais)."
+    },
+    "7639dd59aa3d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "12.2.5."
+    },
+    "feae178dc303": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "12.2.6."
+    },
+    "1174787926b2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "12.2.7."
+    },
+    "1966f6fc6a22": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "12.3.1."
+    },
+    "3ae80338e024": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "12.4.1."
+    },
+    "03ab40d94465": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "12.5.1, declaração do art. 7º, XXXIII (trabalho do menor)."
+    },
+    "4553bf4774fb": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Atestado em nome do profissional responsável técnico implica indicar RT."
+    },
+    "dd10dae75678": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "12.4.4.1: sócio, CTPS/ficha ou contrato de prestação de serviços."
+    },
+    "164324588422": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "12.4.1 exige registro do RT no CREA."
+    },
+    "768d2a7e7db3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Menor preço global."
+    },
+    "93b5fc55aa51": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Modo aberto."
+    },
+    "09e38c033ece": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Início em até 30 dias da OS."
+    },
+    "4a3314ba0600": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Vencimento no 15º dia após registro da NF."
+    },
+    "72ccd1fe820a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Mora 0,5%/dia até 40 dias (TR)."
+    },
+    "931bfb2c7fcb": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Rescisão com compensatória de 20% da parcela."
+    },
+    "366285c7a3f9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "20% do saldo na inexecução total."
+    },
+    "f4ef33123d7c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Minuta: mora de 4%/dia até 4 dias — diverge do TR (0,5%/dia); ambos existem no texto."
+    },
+    "f5c914cfb3e4": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Sem reajuste (informativo)."
+    },
+    "fa741dcf788d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Sessão 17/11/2026 14h00."
+    },
+    "37f14b4a68ca": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Item 10.1."
+    },
+    "047062cfded3": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Prazo de agendamento da visita."
+    }
+  },
+  "fora_da_metrica": ""
 }

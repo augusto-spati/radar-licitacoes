@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 7 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 7 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 7 acrescenta, 36 confirma, 1 remove. Removido pela auditoria: consorcio: permitido (O trecho é a vedação do art. 14 (autor do projeto 'isoladamente ou em consórcio'), que não diz se consórcio é admitido. O edital não trata de consórcio em nenhum outro ponto (pela Lei 14.133 art. 15 o silêncio admite, mas não há trecho que o afirme).). Nota do auditor: Edital municipal (Bituruna, Lei 14.133). Erro principal: consórcio marcado 'permitido' a partir da vedação do art. 14; o edital é silente sobre consórcio. Falta a data/hora da sessão, CNPJ, inscrição estadual/municipal, prazo de início (21 dias) e reajuste INCC-DI anual. Não há garantia de proposta. Materiais hidráulicos fornecidos pela Sanepar.",
   "exigencias": {
     "atestados": [
       {
@@ -99,16 +99,7 @@
       "divergencia": "",
       "verificacao": ""
     },
-    "consorcio": {
-      "valor": "permitido",
-      "trecho": "3.3.5 Empresa, isoladamente ou em consórcio, responsável pela elaboração do projeto básico ou do projeto executivo, ou empresa da qual o autor do projeto seja dirigente, gerente, controlador, acionista ou detentor de mais de 5% (cinco por cento) do capital com direito a voto, responsável técnico ou subcontratado.",
-      "pagina": 6,
-      "conflito": false,
-      "duvida": false,
-      "origem": "",
-      "divergencia": "",
-      "verificacao": ""
-    },
+    "consorcio": null,
     "me_epp": {
       "valor": "ampla",
       "trecho": "Por se tratar de contratação de obra única e indivisível, não se aplica exclusividade de item até R$ 80.000,00 nem cota reservada destinada a bens de natureza divisível.",
@@ -214,6 +205,36 @@
         "valor": "declaracao_menor",
         "trecho": "Declaração de que não possui, em seu quadro funcional, menores de dezoito anos em trabalho noturno, perigoso ou insalubre, nem menores de dezesseis anos, em qualquer trabalho, salvo na condição de aprendiz",
         "pagina": 15,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Prova de inscrição no Cadastro de Pessoas Físicas (CPF) ou no Cadastro Nacional da Pessoa Jurídica (CNPJ);",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Prova de inscrição no cadastro de contribuintes estadual e/ou municipal, se houver, relativo ao domicílio ou sede do licitante",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Registro comercial, no caso de empresa individual.",
+        "pagina": 12,
         "conflito": false,
         "duvida": false,
         "origem": "",
@@ -408,6 +429,39 @@
         "pagina": 41,
         "conflito": false,
         "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "prazo",
+        "descricao": "início da obra pela OS em até 21 dias após a assinatura",
+        "numero": "21.0",
+        "unidade": "dias",
+        "trecho": "o prazo máximo de 21 (vinte e um) dias após a assinatura do contrato, quando liberadas as condições materiais e técnicas necessárias",
+        "pagina": 3,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "INCC-DI",
+        "numero": null,
+        "unidade": "",
+        "trecho": "I = índice INCC-DI/FGV correspondente ao período do reajuste, observado o interregno legal iniciado em 15/10/2026.",
+        "pagina": 22,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "periodicidade mínima",
+        "numero": "12.0",
+        "unidade": "meses",
+        "trecho": "A periodicidade mínima do reajustamento será de 12 (doze) meses contados de 15/10/2026",
+        "pagina": 21,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -430,10 +484,20 @@
         "dias_uteis": true,
         "trecho": "Pedidos de informações, esclarecimentos e impugnações relativos ao edital, seus modelos, adendos e anexos serão apresentados ao Agente de Contratação, exclusivamente pelo Sistema Eletrônico de Licitação BLL Compras, em até 03 (três) dias úteis antes da data de abertura do certame",
         "pagina": 4
+      },
+      {
+        "tipo": "sessao",
+        "data": "2026-12-11",
+        "hora": "09:00",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "torna público que, às 9h do dia 11 de dezembro de 2026, realizará licitação na modalidade CONCORRÊNCIA",
+        "pagina": 1
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -461,5 +525,223 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "1528f40fe5b1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "R$ 44.573,75 (10% do valor estimado). O preâmbulo (p.1) afirma sem condicional: 'Patrimônio líquido mínimo: R$ 44.573,75;' — trecho melhor, já que o da p.16 é redigido como hipótese ('Quando exigido')."
+    },
+    "0c82901143ac": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "5% do valor do contrato (minuta 10.1)."
+    },
+    "e2f401da83a5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "120 dias da OS (vigência 12 meses, separada)."
+    },
+    "f510742366d7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "R$ 445.737,47."
+    },
+    "93ef9f6e5fda": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Vistoria facultativa; quem não vistoriar apresenta declaração (Anexo VIII.1)."
+    },
+    "4844acebceb0": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Obra única: sem exclusividade nem cota."
+    },
+    "1d108158fae2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Parcial, até 25% do valor do contrato."
+    },
+    "c4e3fd229815": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Bituruna/PR."
+    },
+    "05b92a92bef5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Técnico-operacional: rede DN >= 150, 1.202,50 m = 1,2025 km; admite somatório."
+    },
+    "a169850ef060": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Técnico-operacional: 34 poços de visita."
+    },
+    "6467e4cc8786": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Técnico-profissional (CAT) sem quantitativo mínimo."
+    },
+    "a11717e0fe2f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "7.5.1 a.3."
+    },
+    "9131f19e1d89": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "7.5.2 c (federal + dívida ativa)."
+    },
+    "4994a1575154": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "7.5.2 c estadual."
+    },
+    "4994a1575154-2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "7.5.2 c municipal."
+    },
+    "bb203a93ecf7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "7.5.2 d FGTS."
+    },
+    "50976bd842fc": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "7.5.2 e CNDT."
+    },
+    "58ac044f8ca7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "7.5.3.1 a registro PJ no CREA."
+    },
+    "c722ba994b0a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "7.5.4 c, dois últimos exercícios."
+    },
+    "82ea6c81da16": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "7.5.4 d."
+    },
+    "f2f3e4efe5a1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "7.5.3.4.2 (também 7.5.2 f)."
+    },
+    "ed4d4c4b92b1": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "7.5.2 a."
+    },
+    "a9714d7b41ef": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "7.5.2 b."
+    },
+    "794e09e118a8": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "7.5.1 a.2."
+    },
+    "6ba9e22e7933": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Declaração indicando RT (Anexo IX)."
+    },
+    "f4b6339da196": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Vínculo por contrato de trabalho, social, prestação de serviços ou declaração de contratação futura."
+    },
+    "405778e51a6e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "ILG 'valor maior que' 1 => lg > 1. Trecho contém sigla e número (tabela achatada)."
+    },
+    "405778e51a6e-2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "ILC > 1."
+    },
+    "405778e51a6e-3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "ISG > 1."
+    },
+    "e68cb1bac8b1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Menor preço global."
+    },
+    "20a62510a612": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Modo aberto."
+    },
+    "32f551c23011": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "BDI referencial do orçamento municipal 23,52%."
+    },
+    "7c15a84a48b3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Pagamento em até 5 dias úteis após liquidação/medição."
+    },
+    "1640cb277f4e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa de mora 0,1%/dia."
+    },
+    "b37953dd9fe4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa compensatória 5% (inadimplência parcial)."
+    },
+    "46646f432663": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa compensatória 10% (inadimplência total)."
+    },
+    "9de43e62e54c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa entre 0,5% e 30% do valor contratual; 30% é o teto (descrição vazia)."
+    },
+    "43b9943364f5": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Prazo de início da obra (item 1.6, p.2-3)."
+    },
+    "bb3ce3d5f1ef": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Reajuste ausente no gabarito."
+    },
+    "87e52215a09a": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Periodicidade do reajuste."
+    },
+    "237562c08c39": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Até 3 dias úteis antes."
+    },
+    "237562c08c39-2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Até 3 dias úteis antes (mesmo trecho)."
+    },
+    "008d9cce91cf": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Data/hora da sessão ausente."
+    }
+  },
+  "fora_da_metrica": ""
 }

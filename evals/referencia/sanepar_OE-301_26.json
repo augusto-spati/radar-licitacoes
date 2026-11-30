@@ -16,7 +16,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 35 confirma, 3 corrige. Nota do auditor: Todos os trechos do gabarito existem nas páginas. Faltou consórcio vedado (12.2 e) e o 2º atestado profissional (poço/elevatória, Quadro B). Quadros A e B podem ser atendidos pelo CRC Sanepar (22.2.4). BDI 32%/18% é limite do licitante (corretamente fora do gabarito). Sem visita técnica nem garantia de proposta. Certidões trabalhista/estadual/municipal/falência não exigidas.",
   "exigencias": {
     "atestados": [
       {
@@ -40,13 +40,23 @@
         "verificacao": ""
       },
       {
-        "descricao": "Assentamento de tubulação para Sistema de Abastecimento de Água ou Sistema de Esgotamento Sanitário, com diâmetro igual ou superior a 90 mm",
+        "descricao": "CAT profissional: assentamento de tubulação para SAA ou SES, DN >= 90 mm (sem quantidade mínima)",
         "quantidade": null,
-        "unidade": "km",
+        "unidade": "un",
         "trecho": "Assentamento de tubulação para Sistema de Abastecimento de Água ou Sistema de Esgotamento Sanitário, com diâmetro igual ou superior a 90 mm;",
         "pagina": 13,
         "quantidade_sem_lastro": false,
         "descricao_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "CAT profissional: interligação/operacionalização de poço tubular profundo com motor-bomba >= 15 CV OU elevatória >= 15 CV",
+        "quantidade": null,
+        "unidade": "un",
+        "trecho": "Execução de interligação ou operacionalização de poço tubular profundo ou captação subterrânea profunda para Sistema de Abastecimento de Água, incluindo a instalação de conjunto motor-bomba com potência igual ou superior a 15 CV OU Execução de elevatória para Sistema de Abastecimento de Água ou Sistema de Esgotamento Sanitário, com potência unitária igual ou superior a 15 CV.",
+        "pagina": 13,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       }
     ],
@@ -95,7 +105,16 @@
       "verificacao": ""
     },
     "visita_tecnica": null,
-    "consorcio": null,
+    "consorcio": {
+      "valor": "vedado",
+      "trecho": "e) que estejam constituídas sob a forma de consórcio.",
+      "pagina": 5,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
     "me_epp": {
       "valor": "ampla",
       "trecho": "No caso de microempresas e/ou empresas de pequeno porte ficarem com o percentual de até 10% (dez por cento) superior ao menor preço, será considerado empate.",
@@ -176,6 +195,16 @@
         "origem": "",
         "divergencia": "",
         "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Registro comercial, no caso de empresa individual e cédula de identidade, no caso de pessoa física.",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
       }
     ],
     "valor_estimado": null,
@@ -224,8 +253,8 @@
       },
       {
         "valor": "registro_crea",
-        "trecho": "A Proponente deverá comprovar na data estipulada para a entrega desta documentação, a experiência de um ou mais profissionais aptos a executar o objeto, com registro no órgão profissional competente, por meio de CAT emitida pelo CREA ou pelo respectivo conselho de classe",
-        "pagina": 13,
+        "trecho": "Certidão de Registro de Regularidade de Situação junto ao CREA, ou junto ao respectivo órgão de classe, da Proponente e dos profissionais de seu quadro que não estejam relacionados na Certidão de Pessoa Jurídica, envolvidos diretamente na presente Licitação.",
+        "pagina": 12,
         "conflito": false,
         "duvida": false,
         "origem": "",
@@ -375,10 +404,10 @@
       {
         "campo": "reajuste",
         "tipo": "",
-        "descricao": "",
+        "descricao": "INCC",
         "numero": null,
         "unidade": "",
-        "trecho": "é nulo de pleno direito qualquer estipulação de reajuste ou correção monetária de periodicidade inferior a 1 (um) ano",
+        "trecho": "A = INCC - Índice Nacional da Construção Civil - GERAL - Coluna 06 - Código 1464783",
         "pagina": 36,
         "conflito": false,
         "numero_sem_lastro": true
@@ -415,6 +444,17 @@
         "pagina": 58,
         "conflito": false,
         "numero_sem_lastro": true
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "rescisao",
+        "descricao": "rescisão por inexecução total ou parcial",
+        "numero": null,
+        "unidade": "",
+        "trecho": "A inexecução total ou parcial do contrato poderá ensejar a sua rescisão, com as consequências cabíveis.",
+        "pagina": 33,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -450,7 +490,7 @@
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -478,5 +518,218 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "3e82a039020d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "PL >= 10% do valor da proposta; orçamento sigiloso, então sem teto em reais (correto deixar numero vazio)."
+    },
+    "6eb09f28d8b9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "5% do valor total do contrato."
+    },
+    "2e8bdc155258": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Item 4.1: 300 dias (vigência 420)."
+    },
+    "e24264435e5e": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "12.2 e): consórcio vedado; gabarito deixou null."
+    },
+    "ba07a0eee2fd": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Lote único sem reserva; só empate ficto. 'ampla' correto."
+    },
+    "1f32d1b4b260": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Até 30% do valor global."
+    },
+    "ee305bcb5703": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Obra no município de Nova Esperança."
+    },
+    "04de63b3a285": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Quadro A: 800 m (0,8 km) de tubulação DN >= 90 mm; admite somatório; alternativa por CRC Sanepar."
+    },
+    "8da1992eb987": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Quadro A (operacional), cumulativo ('E'): poço profundo com motor-bomba >= 15 CV OU elevatória >= 15 CV; sem quantidade (15 CV é característica, não quantidade)."
+    },
+    "6110820cbb60": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "Quadro B (CAT profissional) sem quantidade; unidade 'km' com quantidade nula é inócua, mas a descrição deveria indicar que é atestado profissional. (antes: Assentamento de tubulação para Sistema de Abastecimento de Água ou Sistema de Esgotamento Sanitário, com diâmetro igual ou superior a 90 mm)"
+    },
+    "38188e29c930": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Segundo item do Quadro B (profissional), cumulativo com o de tubulação ('E')."
+    },
+    "85a038399fab": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.1.2."
+    },
+    "96d965fced36": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.2.1.2."
+    },
+    "a17b3388a158": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.3.1."
+    },
+    "1cc3b3c26f0f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.4.1 CNPJ = outro."
+    },
+    "c43ccafd8591": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.4.2."
+    },
+    "184866f3cf3b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.4.3."
+    },
+    "da897631a3c1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Declaração do Modelo E (exigida em 22.5.2) inclui não emprego de menor."
+    },
+    "232c5dabb234": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "22.1.1."
+    },
+    "68b39e8dcf1e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.2.1 indicação do RT."
+    },
+    "ee9544b98022": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "O trecho escolhido é o da CAT profissional; o registro no CREA dos profissionais está no 22.2.1.2 (trecho mais direto). (antes: registro_crea)"
+    },
+    "305d075b6545": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Vínculo por CTPS, contrato de prestação de serviço ou sócio, comprovado na reunião de início (não na habilitação)."
+    },
+    "357118aff6c4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "LG >= 1,50."
+    },
+    "cbab5d74206e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "LC >= 1,50."
+    },
+    "95031870d72c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "EG <= 0,50."
+    },
+    "781bddcef756": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Menor preço."
+    },
+    "f1835f847269": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Modo fechado."
+    },
+    "de99ae0aefb4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Início em até 30 dias do contrato."
+    },
+    "c3bacfdcfc5d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Pagamento em 30 dias."
+    },
+    "749cc8769959": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 2%."
+    },
+    "0e808b0622af": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 2%."
+    },
+    "2ebf00792eac": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 5%."
+    },
+    "5b78f890162a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 5% da garantia."
+    },
+    "8ad6aed8f4d5": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "Reajuste anual por fórmula paramétrica com INCC-Geral (60%/53%), INCC-MO, IPA-DI e INCC-DI PVC; trecho atual só fala da nulidade de periodicidade < 1 ano. (antes: )"
+    },
+    "8f71c861d748": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Duplicata do riscos[7] na minuta."
+    },
+    "bba4161abe8f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Rescisão por não pagamento de salários."
+    },
+    "240f864ec663": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Repetição da regra de anualidade na minuta (sem índice; ver correção do riscos[8])."
+    },
+    "888e38adaf67": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Hipótese principal de rescisão (38.1)."
+    },
+    "0bd5225860ac": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "5º dia útil."
+    },
+    "5164e8f48203": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "5º dia útil."
+    },
+    "f4f39e566d5a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "14/12/2026 10h."
+    },
+    "e546ba1188d6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Preço máximo sigiloso (art. 22 §4º RILC)."
+    }
+  },
+  "fora_da_metrica": ""
 }

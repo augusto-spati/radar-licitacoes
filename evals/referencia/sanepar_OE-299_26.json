@@ -16,7 +16,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 3 acrescenta, 38 confirma, 1 corrige. Nota do auditor: Erro principal: consórcio vedado (12.2.e) ficou de fora. Sem visita técnica, sem garantia de proposta, sem capital social e sem certidões trabalhista/estadual/municipal no edital (só CNPJ, federal e FGTS); empresas cadastradas na Sanepar ficam dispensadas de 22.1 e 22.4. EST máx. 120%, BDI serviços máx. 32% e materiais máx. 18% (21.2) sob pena de desclassificação. Subcontratada precisa de PL proporcional (40.2.2).",
   "exigencias": {
     "atestados": [
       {
@@ -27,6 +27,16 @@
         "pagina": 12,
         "quantidade_sem_lastro": false,
         "descricao_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução de reservatório em concreto armado para Sistema de Abastecimento de Água, com capacidade igual ou superior a 300 m³ (técnico-profissional, CAT)",
+        "quantidade": "300",
+        "unidade": "m3",
+        "trecho": "Execução de reservatório em concreto armado para Sistema de Abastecimento de Água, com capacidade igual ou superior a 300 m³.",
+        "pagina": 13,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       }
     ],
@@ -75,7 +85,16 @@
       "verificacao": ""
     },
     "visita_tecnica": null,
-    "consorcio": null,
+    "consorcio": {
+      "valor": "vedado",
+      "trecho": "e) que estejam constituídas sob a forma de consórcio.",
+      "pagina": 5,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
     "me_epp": {
       "valor": "ampla",
       "trecho": "No caso de microempresas e/ou empresas de pequeno porte ficarem com o percentual de até 10% (dez por cento) superior ao menor preço, será considerado empate.",
@@ -430,6 +449,17 @@
         "pagina": 114,
         "conflito": false,
         "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "fórmula paramétrica INCC/IPA-DI",
+        "numero": null,
+        "unidade": "",
+        "trecho": "A = INCC - Índice Nacional da Construção Civil - GERAL - Coluna 06 - Código 1464783",
+        "pagina": 35,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -456,7 +486,7 @@
       {
         "tipo": "sessao",
         "data": "2026-12-17",
-        "hora": null,
+        "hora": "10:00",
         "data_fim": null,
         "dias_antes": null,
         "dias_uteis": false,
@@ -465,7 +495,7 @@
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -493,5 +523,218 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "bccf23d91924": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "PL >= 10% do valor da proposta (22.3.3); base 'proposta' correta; orçamento sigiloso, sem teto calculável."
+    },
+    "8044ad5f84f6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "5% do valor total do contrato (28.1)."
+    },
+    "0e496454ed5a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "4.1: execução 390 dias (vigência 510, separada)."
+    },
+    "e24264435e5e": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Item 12.2 'Não poderão participar ... empresas: e) que estejam constituídas sob a forma de consórcio' — vedação explícita, gabarito deixou consorcio nulo."
+    },
+    "ba07a0eee2fd": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Só empate ficto; nada reservado."
+    },
+    "8ec7d8550d26": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "40.1: até 30% do valor global."
+    },
+    "379f908a1299": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Altônia (objeto, item 3)."
+    },
+    "61c6199468d6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Quadro A (técnico-operacional, 22.2.2.1): reservatório em concreto armado >= 300 m³; sem somatório para unidades localizadas (22.2.2.1.1)."
+    },
+    "ce458ba2e8ec": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Quadro B (22.2.3.1, capacidade técnico-profissional) repete a exigência para o profissional; mesmo texto do Quadro A, outra exigência."
+    },
+    "85a038399fab": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.1.2."
+    },
+    "96d965fced36": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.2.1.2, registro no CREA da proponente."
+    },
+    "2fdd2feb44df": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.3.1, último exercício."
+    },
+    "59c5bcce6dd7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.4.2, CND de tributos federais e dívida ativa."
+    },
+    "ec870c69162f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.4.3, CRF."
+    },
+    "e6cdce976f0c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.2.1, indicação do RT (Modelo C)."
+    },
+    "bd3bdadd4cfb": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.2.3.1, profissional com registro e CAT do CREA ou conselho de classe."
+    },
+    "9c202ecbd2bf": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "27.7.1: vínculo por CTPS ou contrato de prestação de serviço (sócio pelo contrato social). Obs.: comprovado na reunião de início do contrato, não na habilitação."
+    },
+    "245249ff0731": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "LG >= 1,50."
+    },
+    "6ad3579e9f16": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "LC >= 1,50."
+    },
+    "9e0d4513698e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "EG <= 0,50."
+    },
+    "781bddcef756": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "20.2, menor preço."
+    },
+    "f1835f847269": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Modo fechado."
+    },
+    "c5d5bc37b725": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "27.5: início em até 30 dias da data do contrato."
+    },
+    "28a42c3f908f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Pagamento em 30 dias do faturamento."
+    },
+    "d7bfddf2e25f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 2% por recurso procrastinatório."
+    },
+    "cc3aceff051a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 2% por não regularização (LC 123)."
+    },
+    "2ebf00792eac": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 5% por recusa em assinar."
+    },
+    "5b78f890162a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 5% sobre a garantia por atraso na entrega."
+    },
+    "75e92cc834d4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Periodicidade anual do reajuste (41.1). Falta o índice (fórmula INCC/IPA-DI do 41.4.1), listado em faltantes."
+    },
+    "5f7d8de9156c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Duplicata do índice 7 (minuta)."
+    },
+    "5f19c4a5d54e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Hipótese de rescisão por não pagamento de salários."
+    },
+    "77d54a78d11e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Duplicata da periodicidade anual (minuta)."
+    },
+    "da7105594d0a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Relatório de equipamentos exigido no TR; exigência operacional fraca, mas existe."
+    },
+    "6ae9746bcec3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa por dias paralisados (IT/ENG/0065), sem percentual no texto."
+    },
+    "d671d7e18af7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Equipamentos mínimos listados, sem quantidade."
+    },
+    "935456d74022": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Reparo em até 6 horas em defeito grave (48 h nos complexos)."
+    },
+    "7c0d56e2ebe9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Medição por eventograma (TMF)."
+    },
+    "8384a1fb6de3": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "O índice de reajuste (41.4.1: 0,74 INCC geral + INCC MO + IPA-DI + INCC-DI PVC, data-base 01/06/2025) não foi registrado."
+    },
+    "0bd5225860ac": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "5º dia útil antes da abertura."
+    },
+    "f8be12ade643": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "5º dia útil antes do acolhimento das propostas."
+    },
+    "f6adaa16e2e7": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "A hora está no trecho ('10h') e ficou nula. (antes: sessao)"
+    },
+    "e546ba1188d6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Item 5: preço máximo sigiloso."
+    }
+  },
+  "fora_da_metrica": ""
 }

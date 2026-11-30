@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 1 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 1 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 3 acrescenta, 32 confirma. Nota do auditor: Objeto é elaboração de Plano Municipal de Saneamento (consultoria/estudo), não obra. Sem balanço, sem índices, sem PL/capital mínimo, sem garantia de proposta. Vínculo exigido é 'empregatício' para toda a equipe mínima (7 perfis), o que é restritivo. O TR citado (item 12) não está no texto extraído.",
   "exigencias": {
     "atestados": [
       {
@@ -161,6 +161,26 @@
         "valor": "registro_conselho",
         "trecho": "Certidão de Registro de Pessoa Jurídica da empresa licitante no CREA (Conselho Regional de Engenharia e Agronomia), conforme as áreas de atuação contempladas no objeto deste certame",
         "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "não emprega menor de 18 anos em trabalho noturno, perigoso ou insalubre e não emprega menor de 16 anos salvo menor, a partir de 14 anos, na condição de aprendiz",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Prova de inscrição no Cadastro Nacional de Pessoas Jurídicas do Ministério da Fazenda;",
+        "pagina": 12,
         "conflito": false,
         "duvida": false,
         "origem": "",
@@ -340,6 +360,17 @@
         "pagina": 33,
         "conflito": false,
         "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "equipe",
+        "descricao": "equipe técnica mínima de 7 perfis (engenheiro sanitarista, engenheiro júnior, consultor externo, auxiliar técnico, cadista, assistente administrativo, coordenador) com vínculo comprovado na habilitação",
+        "numero": null,
+        "unidade": "",
+        "trecho": "demonstrando a disponibilidade de equipe técnica mínima contemplando os profissionais ali elencados bem como os documentos comprobatórios do vínculo empregatício e das qualificações individualizadas de cada profissional",
+        "pagina": 13,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -375,7 +406,7 @@
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -403,5 +434,183 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "ac1d8d782df6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "19.1: 5% do valor global na assinatura."
+    },
+    "821b55991871": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Texto diz que vigência e execução dos serviços são 12 meses (exceção da regra 7 vale)."
+    },
+    "af7027a741b4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "R$ 336.622,80."
+    },
+    "b6e4e64f9714": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "20.1: visita não obrigatória; preâmbulo diz 'É opcional'."
+    },
+    "d1a6e1e15590": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "3.4.9: não poderão disputar pessoas jurídicas reunidas em consórcio. A marca de conflito não se justifica: só o 3.4.3 (art. 14) cita consórcio de novo."
+    },
+    "80b5cf121bfc": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Só tratamento favorecido, sem reserva."
+    },
+    "827aa59f9704": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Minuta 3.1: vedada."
+    },
+    "c77cd6c5cf7c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "PMSB de Santa Fé do Sul-SP."
+    },
+    "184a6e8dee26": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.1.5 a: CAT do CREA com atestados de serviços similares, sem quantidade (descrição longa, mas correta)."
+    },
+    "c50ba5a81319": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.1.2 b."
+    },
+    "fc859bc94cd4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.1.3 b."
+    },
+    "6ec35091217d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.1.3 c."
+    },
+    "d21f8f2d37d8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.1.3 d."
+    },
+    "01c1470c2bf1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.1.3 e."
+    },
+    "6d216b32fb47": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.1.3 f."
+    },
+    "10135f8b291d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.1.4 a."
+    },
+    "c5eadb428a53": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.1.5 b, registro da PJ no CREA."
+    },
+    "eac72f75e90d": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "10.1.6 f."
+    },
+    "8dfb6d829668": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "10.1.3 a, CNPJ."
+    },
+    "90946c0d71a6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "CAT pelo CREA implica profissional registrado no CREA."
+    },
+    "b72ad7fe1886": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.1.5 c: comprovação do vínculo empregatício de cada profissional da equipe mínima."
+    },
+    "768d2a7e7db3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Menor preço global."
+    },
+    "93b5fc55aa51": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Modo aberto."
+    },
+    "d5dfd36c8064": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa de 0,5% a 30% do valor do contrato (piso no número)."
+    },
+    "d595f1fa11b6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa de 30% para fraude/declaração falsa (infrações da licitação)."
+    },
+    "6aa4a1947ac9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Pagamento em até 15 dias da liquidação da NF."
+    },
+    "6a7609957edc": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Reajuste IPCA após um ano, a pedido."
+    },
+    "290299d622de": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Descumprimento total: 20% a 30%."
+    },
+    "549aed89019e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Rescisão por atraso superior a 5 dias."
+    },
+    "8a851a2cd3be": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Descumprimento parcial após advertência: 5% a 10%."
+    },
+    "f5e79c084580": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Descumprimento parcial com dano: 10% a 20%."
+    },
+    "b09715cd19bc": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "10.1.5 c: equipe mínima exigida já na habilitação, relevante para decidir participação."
+    },
+    "14729627f584": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Impugnação até 3 dias úteis antes."
+    },
+    "144ffe2b80b5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Esclarecimento até 3 dias úteis antes."
+    },
+    "3efec2b0ce44": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Sessão 02/12/2026 às 09h00."
+    }
+  },
+  "fora_da_metrica": ""
 }

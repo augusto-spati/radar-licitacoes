@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 5 acrescenta, 17 confirma, 4 corrige, 1 remove. Removido pela auditoria: consorcio: permitido (O trecho é o impedimento do art. 14 (autor de projeto 'isoladamente ou em consórcio'), que não diz se o consórcio é admitido; é o erro que a regra 11 do prompt descreve. O edital não trata de consórcio em lugar nenhum.). Nota do auditor: Pregão de registro de preços para hora de caminhão hidrojato/vácuo (São Manuel/SP), com R$ 56.924,00 estimados. Não há qualificação técnica (sem atestado, CREA ou visita), nem balanço/índices/capital/PL, nem garantia contratual (TR 4.4 diz expressamente que não haverá): a ausência desses campos no gabarito está certa. Erros: consórcio 'permitido' tirado do impedimento do art. 14; faltou me_epp exclusiva, que decide participação; faltou o valor estimado. A CADRI/licença ambiental (TR 4.1) é exigida na assinatura do contrato, não na habilitação.",
   "exigencias": {
     "atestados": [],
     "capital_social_minimo": null,
@@ -20,17 +20,17 @@
     "garantia_contratual_percentual": null,
     "prazo_execucao_dias": null,
     "visita_tecnica": null,
-    "consorcio": {
-      "valor": "permitido",
-      "trecho": "empresa, isoladamente ou em consórcio, responsável pela elaboração do projeto básico ou do projeto executivo, ou empresa da qual o autor do projeto seja dirigente, gerente, controlador, acionista ou detentor de mais de 5% (cinco por cento) do capital com direito a voto, responsável técnico ou subcontratado, quando a licitação versar sobre serviços ou fornecimento de bens a ela necessários;",
-      "pagina": 2,
+    "consorcio": null,
+    "me_epp": {
+      "valor": "exclusiva",
+      "trecho": "PARTICIPAÇÃO EXCLUSIVA",
+      "pagina": 1,
       "conflito": false,
       "duvida": false,
       "origem": "",
       "divergencia": "",
       "verificacao": ""
     },
-    "me_epp": null,
     "documentos": [
       {
         "valor": "contrato_social",
@@ -113,7 +113,20 @@
         "verificacao": ""
       }
     ],
-    "valor_estimado": null,
+    "valor_estimado": {
+      "numero": "56924.00",
+      "trecho": "O custo estimado total da contratação é de R$ 56.924,00 (cinquenta e seis mil, novecentos e vinte e quatro reais)",
+      "pagina": 30,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
     "orcamento_sigiloso": null,
     "municipio_execucao": {
       "valor": "São Manuel",
@@ -190,7 +203,7 @@
         "campo": "penalidade",
         "tipo": "outra",
         "descricao": "multa moratória por dia de atraso injustificado",
-        "numero": "1.0",
+        "numero": "1",
         "unidade": "%",
         "trecho": "Moratória de 1% (um por cento) por dia de atraso injustificado sobre o valor da parcela inadimplida, até o limite de 20 (vinte) dias",
         "pagina": 39,
@@ -201,7 +214,7 @@
         "campo": "penalidade",
         "tipo": "outra",
         "descricao": "multa compensatória por inexecução total",
-        "numero": "30.0",
+        "numero": "30",
         "unidade": "%",
         "trecho": "Compensatória, para a inexecução total do contrato prevista na alínea “c” do subitem 11.1, de 30% do valor da Ata de Registro de Preços.",
         "pagina": 40,
@@ -244,10 +257,32 @@
       {
         "campo": "penalidade",
         "tipo": "outra",
-        "descricao": "",
-        "numero": "30.0",
+        "descricao": "multa compensatória de 5% a 30% por fraude ou declaração falsa",
+        "numero": "30",
         "unidade": "%",
         "trecho": "Compensatória, para as infrações descritas nas alíneas “e” a “h” do subitem 11.1, de 5% a 30% do valor da Ata de Registro de Preços.",
+        "pagina": 40,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "veiculo",
+        "descricao": "caminhão combinado hidrojato e alto vácuo (10 m³ detritos, 5 m³ água)",
+        "numero": "1",
+        "unidade": "caminhão",
+        "trecho": "NO MÍNIMO 01 CAMINHÃO",
+        "pagina": 23,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "cancelamento da ata por atraso superior a 25 dias",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O atraso superior a 25 dias autoriza a Administração a promover o cancelamento total da Ata de Registro de Preços",
         "pagina": 40,
         "conflito": false,
         "numero_sem_lastro": false
@@ -257,16 +292,26 @@
       {
         "tipo": "sessao",
         "data": "2026-03-23",
-        "hora": null,
+        "hora": "08:00",
         "data_fim": null,
         "dias_antes": null,
         "dias_uteis": false,
         "trecho": "DATA DA SESSÃO PÚBLICA: 23/03/2026 ÀS 08H00M",
         "pagina": 1
+      },
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Qualquer pessoa é parte legítima para impugnar este Edital por irregularidade na aplicação da Lei nº 14.133, de 2021, devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.",
+        "pagina": 20
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -294,5 +339,138 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "4a4a71fb40f9": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Valor estimado do TR (9.1)."
+    },
+    "8f410f7f52b4": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "O cabeçalho declara participação exclusiva (item único, estimado de R$ 56.924,00, abaixo do teto de R$ 80 mil do art. 48, I, da LC 123). Decide quem pode participar e ficou de fora."
+    },
+    "ca79015885ee": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR 4.3: subcontratação não admitida."
+    },
+    "4ee47f5fda31": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Serviço no Município de São Manuel (TR 5.1.1)."
+    },
+    "c970f3bf1bf1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Contrato social (7.2.3)."
+    },
+    "ede24bfbca0d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Certidão federal (7.3.3)."
+    },
+    "a16f5edf578a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Certidão estadual (7.3.4)."
+    },
+    "aaef4bb26264": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "CRF do FGTS (7.3.5)."
+    },
+    "879da7acaa3e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Regularidade trabalhista, CNDT (7.3.6)."
+    },
+    "1f3319f1b0d1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Certidão municipal (7.3.7)."
+    },
+    "f3cdcccf6d3a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Declaração do art. 7º, XXXIII (7.3.8)."
+    },
+    "29ecc5d9f0a7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Certidão de falência (7.4.1), a única exigência econômico-financeira."
+    },
+    "72d34fb10be5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Menor preço."
+    },
+    "93b5fc55aa51": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Modo aberto."
+    },
+    "30d99a03998a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Início em 48 horas após cada solicitação. A unidade 'horas' foge da tabela ('dias'), mas está como no texto."
+    },
+    "c731f4c6d5c9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Pagamento em até 30 dias após a entrega de cada parcela e a NF."
+    },
+    "30b0a66d3d89": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "É multa (moratória); o tipo 'outra' está errado. (antes: multa moratória por dia de atraso injustificado (1.0))"
+    },
+    "7aa8ca2cec01": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "É multa (compensatória); o tipo 'outra' está errado. (antes: multa compensatória por inexecução total (30.0))"
+    },
+    "e7b76e693d53": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "20% para inexecução parcial com grave dano (alínea b). Falta descrição, mas o valor está certo."
+    },
+    "467e61e641ba": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "15% para inexecução parcial (alínea a)."
+    },
+    "f166bf15a2d8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10% por retardamento (alínea d)."
+    },
+    "a732ffe2a35b": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "Multa compensatória de 5% a 30% (fraude, declaração falsa); o tipo deveria ser multa. (antes: outra (30.0))"
+    },
+    "4e3daf46e99d": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Veículo mínimo exigido; o TR (4.1.1) também limita o caminhão a 8 anos de uso."
+    },
+    "b2044a3840d4": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Hipótese de rescisão/cancelamento."
+    },
+    "5a4ea253c359": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "Data certa, mas a hora está no trecho ('ÀS 08H00M') e o gabarito deixou hora nula. (antes: sessao)"
+    },
+    "42ae0d6d9206": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Prazo de impugnação (11.1)."
+    }
+  },
+  "fora_da_metrica": ""
 }

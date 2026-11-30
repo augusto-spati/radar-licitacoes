@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 9 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 9 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 32 confirma, 7 corrige, 1 duvida. Nota do auditor: Erro grave: atestados 1 a 4 vêm da Tabela 2 de PONTUAÇÃO da proposta técnica (técnica e preço). As quantidades (4, 2, 4, 2) são o número máximo de atestados que pontuam, não mínimos de habilitação. Usá-las como régua de habilitação marcaria empresas aptas como inaptas. Atestado 0 (coordenador, mínimo 2) também está na proposta técnica. O preâmbulo é um quadro de checkboxes que perdeu as marcações (consórcio, ME/EPP, garantias): não usar esse trecho como evidência. A vedação de consórcio vem do 2.9.4. Habilitação econômica é só falência e recuperação judicial: não há balanço, índices, capital nem PL (a ausência no gabarito está certa). Há multas divergentes entre a minuta (0,1%/dia) e o TR (1%/dia).",
   "exigencias": {
     "atestados": [
       {
@@ -25,40 +25,40 @@
         "verificacao": ""
       },
       {
-        "descricao": "Elaboração de Planos Municipais de Saneamento Básico, contendo os módulos de abastecimento de água, esgotamento sanitário, drenagem pluvial e resíduos sólidos, com população mínima de 4.570 habitantes",
-        "quantidade": "4.0",
-        "unidade": "un",
-        "trecho": "Elaboração de Planos Municipais de Saneamento Básico, contendo os módulos de abastecimento de água, esgotamento sanitário, drenagem pluvial\ne resíduos sólidos, com população mínima de 4.570 habitantes.\n4 3,75 15,0",
+        "descricao": "Elaboração de Planos Municipais de Saneamento Básico, contendo os módulos de abastecimento de água, esgotamento sanitário, drenagem pluvial e resíduos sólidos, com população mínima de 4.570 habitantes (item de pontuação NT2)",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "Elaboração de Planos Municipais de Saneamento Básico, contendo os módulos de abastecimento de água, esgotamento sanitário, drenagem pluvial\ne resíduos sólidos, com população mínima de 4.570 habitantes.",
         "pagina": 98,
         "quantidade_sem_lastro": false,
         "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
-        "descricao": "Elaboração de Plano Diretor de Água ou Esgoto ou Resíduos ou Drenagem Pluvial isolados, com população mínima de 4.570 habitantes",
-        "quantidade": "2.0",
-        "unidade": "un",
-        "trecho": "Elaboração de Plano Diretor de Água ou Esgoto ou Resíduos ou Drenagem Pluvial \nisolados, com população mínima de 4.570 habitantes.\n2 2,5 5,0",
+        "descricao": "Elaboração de Plano Diretor de Água ou Esgoto ou Resíduos ou Drenagem Pluvial isolados, com população mínima de 4.570 habitantes (item de pontuação NT2)",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "Elaboração de Plano Diretor de Água ou Esgoto ou Resíduos ou Drenagem Pluvial \nisolados, com população mínima de 4.570 habitantes.",
         "pagina": 98,
         "quantidade_sem_lastro": false,
         "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
-        "descricao": "Elaboração de Plano Diretor de Combate e Redução de Perdas de Águas, incluindo projeto de setorização em zonas pressão com modelagem matemática, em escala municipal para no mínimo 2.000 ligações",
-        "quantidade": "4.0",
-        "unidade": "un",
-        "trecho": "Elaboração de Plano Diretor de Combate e Redução de Perdas de Águas, incluindo projeto de setorização em zonas pressão com modelagem matemática, em escala municipal para no mínimo 2.000 ligações.\n4 1,25 5,0",
+        "descricao": "Elaboração de Plano Diretor de Combate e Redução de Perdas de Águas, com setorização e modelagem matemática, em escala municipal para no mínimo 2.000 ligações (item de pontuação NT2)",
+        "quantidade": "2000",
+        "unidade": "ligacao",
+        "trecho": "Elaboração de Plano Diretor de Combate e Redução de Perdas de Águas, incluindo projeto de setorização em zonas pressão com modelagem matemática, em escala municipal para no mínimo 2.000 ligações.",
         "pagina": 99,
         "quantidade_sem_lastro": false,
         "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
-        "descricao": "Elaboração de estudos de energia reativas e proposição de melhorias corretivas visando a eficiência energética",
-        "quantidade": "2.0",
-        "unidade": "un",
-        "trecho": "Elaboração de estudos de energia reativas e proposição de melhorias corretivas visando a eficiência energética.\n2 2,5 5,0",
+        "descricao": "Elaboração de estudos de energia reativas e proposição de melhorias corretivas visando a eficiência energética (item de pontuação NT2)",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "Elaboração de estudos de energia reativas e proposição de melhorias corretivas visando a eficiência energética.",
         "pagina": 99,
         "quantidade_sem_lastro": false,
         "descricao_sem_lastro": false,
@@ -72,6 +72,16 @@
         "pagina": 184,
         "quantidade_sem_lastro": false,
         "descricao_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "atestados em nome do licitante, emitidos por pessoa jurídica de direito público ou privado, das atividades descritas (habilitação técnica)",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "comprovadas por meio de atestados fornecidos por pessoa jurídica de direito público ou privado, em nome do licitante, que comprovem atividades descritas na sequência",
+        "pagina": 7,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       }
     ],
@@ -221,6 +231,16 @@
         "valor": "declaracao_menor",
         "trecho": "não emprega menor de 18 anos em trabalho noturno, perigoso ou insalubre e não emprega menor de 16 anos, salvo menor, a partir de 14 anos, na condição de aprendiz, nos termos do art. 7º, XXXIII, da Constituição Federal",
         "pagina": 28,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Certidão negativa de recuperação judicial ou extrajudicial expedida pelo distribuidor da sede da pessoa jurídica;",
+        "pagina": 27,
         "conflito": false,
         "duvida": false,
         "origem": "",
@@ -381,8 +401,8 @@
       {
         "campo": "penalidade",
         "tipo": "outra",
-        "descricao": "",
-        "numero": "20.0",
+        "descricao": "multa compensatória por inexecução total de etapa",
+        "numero": "20",
         "unidade": "%",
         "trecho": "INEXECUÇÃO TOTAL DE UMA ETAPA: 20% (vinte por cento) do valor correspondente a essa etapa;",
         "pagina": 43,
@@ -425,8 +445,8 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "",
-        "numero": "20.0",
+        "descricao": "multa por inexecução total",
+        "numero": "20",
         "unidade": "%",
         "trecho": "Multa de 20% (vinte por cento) calculada sobre o valor do contrato;",
         "pagina": 202,
@@ -436,8 +456,8 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "",
-        "numero": "10.0",
+        "descricao": "multa por inexecução parcial",
+        "numero": "10",
         "unidade": "%",
         "trecho": "Multa de 10% (dez por cento) calculada sobre o valor do contrato;",
         "pagina": 202,
@@ -455,10 +475,30 @@
         "dias_uteis": false,
         "trecho": "Abertura da licitação 02/12/2026 às 09h30min (horário de Brasília)",
         "pagina": 1
+      },
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Qualquer pessoa é parte legítima para impugnar este Edital por irregularidade na aplicação da Lei n.º 14.133/2021, devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.",
+        "pagina": 23
+      },
+      {
+        "tipo": "visita_tecnica",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 1,
+        "dias_uteis": true,
+        "trecho": "com até 1 (um) dia útil de antecedência data de realização do certame",
+        "pagina": 27
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -486,5 +526,228 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "da90c5f8152c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "5% do valor do contrato, garantia de execução."
+    },
+    "8a96eec17844": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "12 meses de execução a partir da OS; vigência de 14 meses é coisa distinta (conflito sinalizado, ok)."
+    },
+    "1b81dd46d1de": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "R$ 280.979,44."
+    },
+    "d1ea2fa09b70": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Vistoria facultativa (Anexo I, 4.1), substituível por declaração."
+    },
+    "efab96797e06": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "2.9.4 veda consórcio, com justificativa."
+    },
+    "c41c0d839d72": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Ampla está certo (nada reservado). Mas o trecho é uma das opções de checkbox do preâmbulo, que perdeu a marcação; com estimado de R$ 280 mil, o '§1º art. 4º' nem se aplica, e é mais provável que a opção marcada seja 'Sim'. O valor 'ampla' não muda."
+    },
+    "8c9cfa0cf866": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Cláusula 4.1 da minuta: subcontratação vedada."
+    },
+    "a649d3d766e7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Rafard/SP."
+    },
+    "9446fcca6962": {
+      "fonte": "auditoria",
+      "veredito": "duvida",
+      "motivo": "Está na PROPOSTA TÉCNICA (5.2.7.3, NT3), não na habilitação (5.1). Exige 'no mínimo 02' atestados do coordenador, que é qualificação profissional para pontuar. Falta decidir se o radar trata requisito de proposta técnica como atestado de habilitação."
+    },
+    "98b5eb819891": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "Tabela 2 é de PONTUAÇÃO (NT2): o 4 é o número máximo de atestados que pontuam (3,75 pts cada), não um mínimo de habilitação. Como mínimo, eliminaria quem tem 1 a 3 atestados. A habilitação (5.1.3) pede atestados das 'atividades descritas na sequência', sem quantidade. (antes: Elaboração de Planos Municipais de Saneamento Básico, contendo os módulos de abastecimento de água, esgotamento sanitário, drenagem pluvial e resíduos sólidos, com população mínima de 4.570 habitantes (4.0))"
+    },
+    "aa590b2d6117": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "Mesma tabela de pontuação: o 2 é o teto de atestados pontuáveis, não um mínimo. (antes: Elaboração de Plano Diretor de Água ou Esgoto ou Resíduos ou Drenagem Pluvial isolados, com população mínima de 4.570 habitantes (2.0))"
+    },
+    "96cae5191e69": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "Pontuação: o 4 é o teto de atestados. O único mínimo real está na descrição: 2.000 ligações por plano. (antes: Elaboração de Plano Diretor de Combate e Redução de Perdas de Águas, incluindo projeto de setorização em zonas pressão com modelagem matemática, em escala municipal para no mínimo 2.000 ligações (4.0))"
+    },
+    "ff3479b82a0a": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "Pontuação: o 2 é o teto de atestados pontuáveis, não um mínimo. (antes: Elaboração de estudos de energia reativas e proposição de melhorias corretivas visando a eficiência energética (2.0))"
+    },
+    "da39dbba6a7d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR 11.3: para ser habilitada, a empresa apresenta CAT profissional e operacional de serviços similares; sem quantidade."
+    },
+    "2901d42c6735": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "É a exigência de habilitação técnico-operacional propriamente dita (5.1.3); o gabarito só pegou as tabelas de pontuação e o TR."
+    },
+    "502eda5603c5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Contrato social."
+    },
+    "3e5df3173824": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Certidão federal."
+    },
+    "86a5c6565641": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Certidão estadual."
+    },
+    "eb826e700e39": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Certidão municipal."
+    },
+    "b9fde2f15279": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "CRF do FGTS."
+    },
+    "4c79d7d1fd30": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "CNDT."
+    },
+    "915dd50631b3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Certidão de falência."
+    },
+    "605ed751fe1d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Registro da empresa no CREA (5.1.3 a)."
+    },
+    "b0b0ff779cea": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Declaração do art. 7º, XXXIII."
+    },
+    "0f6f5c58ca6b": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Exigência econômico-financeira (Anexo I, 3 b). O edital não pede balanço nem índices."
+    },
+    "082fe56f6ad1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Funcionários do quadro permanente com registro ativo no CREA (5.1.3 b)."
+    },
+    "e36defc52136": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Indicação de coordenador e 2 RTs (eng. civil/sanitarista e eletricista). Fica na seção de pontuação NT3, mas define a equipe exigida."
+    },
+    "c6ff85e8ab62": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Vínculo por contrato de prestação de serviço ou compromisso futuro (5.1.3 d / TR 30.1 d)."
+    },
+    "f3f7ca814280": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Técnica e preço (1.3)."
+    },
+    "ca788e535602": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Modo de disputa fechado (4.11)."
+    },
+    "42767884c237": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Início em até 10 dias da OS."
+    },
+    "378b9cd47d00": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Pagamento em até 30 dias da NF, conforme cronograma."
+    },
+    "da830f9dec11": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Reajuste pelo IPCA após um ano."
+    },
+    "043c6a0e810d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa moratória de 0,1% ao dia (11.3.1.1)."
+    },
+    "852ffa8b1dbc": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Teto de 10% da multa moratória."
+    },
+    "5f443e3ffc6b": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "É multa compensatória (11.3.2.1 a), não 'outra'; falta descrição. (antes: outra (20.0))"
+    },
+    "a4c4be3ff53f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Teto de 30% para a soma das multas."
+    },
+    "477aed758c03": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR 19.1: 1% do contrato por dia de atraso no início. Conflita com a minuta (0,1%/dia); vale registrar."
+    },
+    "e1c731fd53c0": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR 19.1 a: 1% por dia de atraso em etapa."
+    },
+    "7f4b04ef090d": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "Correto, mas falta a descrição: inexecução total (TR 19.2.1 b). (antes: multa (20.0))"
+    },
+    "0f06359db3c7": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "Correto, mas falta a descrição: inexecução parcial (TR 19.2.2 b). (antes: multa (10.0))"
+    },
+    "0063b396e82d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Abertura em 02/12/2026, 09h30."
+    },
+    "ea921e9b8bfe": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Prazo de impugnação (12.1)."
+    },
+    "b271bfbc9b06": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Prazo para agendar a vistoria facultativa."
+    }
+  },
+  "fora_da_metrica": ""
 }

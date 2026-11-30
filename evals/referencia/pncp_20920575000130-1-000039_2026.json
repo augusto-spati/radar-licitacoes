@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 8 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 8 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 46 confirma, 2 corrige. Nota do auditor: Gabarito bom. Atestados vêm duplicados (edital p. 20-21 e TR p. 64-65) e o trecho de p. 20 serve tanto ao técnico-operacional (14.9.2) quanto ao técnico-profissional (14.9.3) com os mesmos quantitativos; o gabarito não distingue os dois. Soma de atestados admitida para itens I e III. Capital social e PL são alternativos (10% do valor estimado). Edital exige ainda declaração formal de conhecimento das condições locais em substituição à vistoria (14.9.7) e CNPJ/inscrições (documento 'outro'), não registrados. Garantia adicional se proposta < 85% do orçado (13.7.1). BDI de referência está no Apêndice IV, ausente do texto.",
   "exigencias": {
     "atestados": [
       {
@@ -25,7 +25,7 @@
         "verificacao": ""
       },
       {
-        "descricao": "II – Construção de barragem de nível: mínimo de 2,90 m de altura",
+        "descricao": "Construção de barragem de nível: mínimo de 2,90 m de altura",
         "quantidade": "0.0029",
         "unidade": "km",
         "trecho": "II – Construção de barragem de nível: mínimo de 2,90 m de altura;",
@@ -341,6 +341,16 @@
         "origem": "",
         "divergencia": "",
         "verificacao": ""
+      },
+      {
+        "valor": "responsavel_tecnico",
+        "trecho": "A licitante deverá indicar profissional(is) legalmente habilitado(s), vinculado(s) na forma do item 14.5.4, detentor(es) de atestado(s) de responsabilidade técnica",
+        "pagina": 20,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
       }
     ],
     "indices_contabeis": [
@@ -549,10 +559,40 @@
         "dias_uteis": false,
         "trecho": "ABERTURA DAS PROPOSTAS E INÍCIO DA SESSÃO PÚBLICA:\nDia 01/02/2027, às 08h30",
         "pagina": 1
+      },
+      {
+        "tipo": "impugnacao",
+        "data": "2027-01-27",
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "até o 3º (terceiro) dia útil que anteceder a data de abertura do certame, isto é, até 27/01/2027",
+        "pagina": 5
+      },
+      {
+        "tipo": "esclarecimento",
+        "data": "2027-01-27",
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "até o 3º (terceiro) dia útil que anteceder a data de abertura do certame, isto é, até 27/01/2027",
+        "pagina": 5
+      },
+      {
+        "tipo": "visita_tecnica",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "até 3 (três) dias úteis antes da data da sessão",
+        "pagina": 21
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -580,5 +620,268 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "ff9c75fd8d1b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10% do valor estimado (R$ 10.575.882,81) = R$ 1.057.588,28. Atenção: é capital social OU patrimônio líquido (alternativos), não ambos."
+    },
+    "610f7b5440f3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Mesmo trecho; exigência alternativa ao capital social (basta um dos dois)."
+    },
+    "30412e736d00": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "8% do valor inicial do contrato, seguro-garantia com cláusula de retomada (item 19.1)."
+    },
+    "5a66059efd52": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "18 meses de execução (item 18.2) = 540 dias."
+    },
+    "0ced7112caaa": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "R$ 10.575.882,81, total, lote único."
+    },
+    "cede47906386": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Vistoria facultativa (também 14.9.7.1, p. 21: 'A vistoria técnica ao local de execução é facultativa')."
+    },
+    "69c102545dc1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Item 6.1.1 veda empresas reunidas em consórcio."
+    },
+    "efdc79fcc446": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Sem cota/exclusividade; os benefícios da LC 123 nem se aplicam (art. 4º, §1º, II). 'ampla' é o enum certo."
+    },
+    "924386d419b0": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Parcelas acessórias/especializadas até 30% do contrato; vedada nas parcelas de maior relevância."
+    },
+    "e5b27459289b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Pains-MG."
+    },
+    "254cd7b535d7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Item 14.9.2 (técnico-operacional), 5.038,50 m = 5,0385 km; o mesmo texto se repete em 14.9.3 (técnico-profissional)."
+    },
+    "def94c3b26d5": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "2,90 m é ALTURA da barragem, não extensão; converter para km (0,0029) não faz sentido e quebra comparação com acervo. Manter em metros. (antes: II – Construção de barragem de nível: mínimo de 2,90 m de altura (0.0029))"
+    },
+    "d8411308ff87": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "92,00 m² de área construída, item 14.9.2/14.9.3."
+    },
+    "f776538bc5e0": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "CAT de projeto de SAA sem quantitativo (14.9.5). Unidade 'un' com quantidade nula é inócua (poderia ser null)."
+    },
+    "b3f79c1fffd6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Mesma exigência repetida no TR (item 11.2); duplicata do índice 0."
+    },
+    "7fcc59ed7707": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "Duplicata do índice 1 no TR; mesma correção: altura em metros, não km. (antes: Construção de barragem de nível (0.0029))"
+    },
+    "40464bcefabf": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Duplicata do índice 2 no TR."
+    },
+    "c618d1bfb1a9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Duplicata do índice 3 no TR (item 11.3-A)."
+    },
+    "7086fde69d1a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "14.6.2."
+    },
+    "d9bd030c7490": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "14.7.3."
+    },
+    "d9bd030c7490-2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "14.7.3."
+    },
+    "d9bd030c7490-3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "14.7.3."
+    },
+    "9c4d4d07dd25": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "14.7.4."
+    },
+    "cbc9bf137071": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "14.7.5."
+    },
+    "0aa09f8b0d84": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "14.8.1, 2 últimos exercícios."
+    },
+    "7c29cfc65786": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "14.8.4."
+    },
+    "5175d1dd3434": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "14.9.1, registro da empresa no CREA/CAU."
+    },
+    "d5b7352f019a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Declaração no envio da proposta (8.5.7)."
+    },
+    "5d3e2a81414f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Registro do RT no CREA ou CAU (14.9.1); aceita CAU também."
+    },
+    "3a9edb286269": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Vínculo por CTPS, contrato de prestação de serviços ou declaração de contratação futura (14.9.4); trecho começa na p. 20 e termina na p. 21."
+    },
+    "fa40e5516cad": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Indicação obrigatória de profissional detentor de CAT (14.9.3)."
+    },
+    "d9b9add0ad74": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "ILG >= 1,0."
+    },
+    "59e29c19b5c0": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "ILC >= 1,0."
+    },
+    "65a16dd43072": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "IEG <= 1,0."
+    },
+    "9f6db9a38479": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Menor preço global."
+    },
+    "7bc11503c6db": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Aberto-fechado."
+    },
+    "fa92fa6ce133": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 1% do valor estimado (infração na licitação)."
+    },
+    "75facadf44a6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 3%."
+    },
+    "78ad141c80d5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 5%."
+    },
+    "9c84963f2c2b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 15%."
+    },
+    "abe07872b88b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Pagamento por evento concluído (eventograma)."
+    },
+    "e1277f2370b8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "INCC-M/FGV, 12 meses da data-base jul/2025."
+    },
+    "2740a4334ea6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Mora 0,1%/dia, limite 10%."
+    },
+    "6632d6985ef1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Inexecução parcial 5%."
+    },
+    "2096034f632d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Inexecução parcial grave 10%."
+    },
+    "b68b4a75a787": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Inexecução total 20%."
+    },
+    "e2abd6cebfc9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Duplicata do reajuste (minuta); trecho começa na p. 79 e segue na 80."
+    },
+    "57140646c7f2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Pagamento em até 15 dias corridos após NF."
+    },
+    "afc9e510c5ae": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Sessão 01/02/2027 às 08h30."
+    },
+    "03d9f5c9661f": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Prazo de impugnação (item 4.1) não registrado."
+    },
+    "03d9f5c9661f-2": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "O mesmo item 4.1 vale para pedidos de esclarecimento."
+    },
+    "f3869495aea0": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Prazo para agendar a vistoria facultativa (14.9.7.1)."
+    }
+  },
+  "fora_da_metrica": ""
 }

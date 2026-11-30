@@ -11,17 +11,17 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 33 confirma, 1 corrige, 1 duvida. Nota do auditor: Edital de fornecimento e instalação de 1.500 hidrômetros (Descalvado/SP, FEHIDRO). O ponto mais grave é o atestado operacional com quantidade zerada: o edital pede 50% do quantitativo (750 hidrômetros). Capital e PL são alternativos (basta um). Declaração conjunta (i) cita capital mínimo por nº de empregados (Lei 6.019, art. 4º-B), regra de terceirização sem efeito prático aqui. Não há visita técnica nem garantia de proposta.",
   "exigencias": {
     "atestados": [
       {
-        "descricao": "comprovação de capacidade técnica operacional da empresa para o fornecimento do objeto da presente licitação, através de atestado(s), expedido(s) por pessoa(s) jurídica(s) de direito público ou privado, devidamente registrado(s) no CREA…",
-        "quantidade": null,
+        "descricao": "fornecimento e instalação de hidrômetros (DN ¾”) residenciais em sistemas de abastecimento de água, mínimo de 50% da execução pretendida (1.500 hidrômetros => 750)",
+        "quantidade": "50",
         "unidade": "%",
-        "trecho": "comprovação de capacidade técnica operacional da empresa para o fornecimento do objeto da presente licitação, através de atestado(s), expedido(s) por pessoa(s) jurídica(s) de direito público ou privado, devidamente registrado(s) no CREA, compatível/similar com o objeto do presente edital, comprovando o quantitativo mínimo de 50% da execução pretendida nesta contratação",
+        "trecho": "compatível/similar com o objeto do presente edital, comprovando o quantitativo mínimo de 50% da execução pretendida nesta contratação",
         "pagina": 10,
-        "quantidade_sem_lastro": true,
-        "descricao_sem_lastro": true,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -93,7 +93,16 @@
       "verificacao": ""
     },
     "visita_tecnica": null,
-    "consorcio": null,
+    "consorcio": {
+      "valor": "vedado",
+      "trecho": "Cada empresa deverá apresentar proposta isoladamente, como única responsável, perante o trabalho objeto deste Termo de Referência.",
+      "pagina": 22,
+      "conflito": false,
+      "duvida": true,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
     "me_epp": {
       "valor": "ampla",
       "trecho": "Condição de Participação: Ampla concorrência.",
@@ -204,6 +213,16 @@
         "origem": "",
         "divergencia": "",
         "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "prova de inscrição no Cadastro Nacional de Pessoa Jurídica (C.N.P.J.);",
+        "pagina": 9,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
       }
     ],
     "valor_estimado": {
@@ -257,6 +276,16 @@
       {
         "valor": "vinculo_profissional",
         "trecho": "a comprovação de que o profissional de nível superior indicado pertence ao quadro de empregados e ou colaboradores vinculados à empresa deverá ser feita, se for sócio, através do Contrato Social em vigor, sendo possível a contratação de profissional autônomo que preencha os requisitos e se responsabilize tecnicamente pela execução dos serviços, neste caso deverá ter a apresentação do registro na Carteira de Trabalho, Ficha de Empregado ou Contrato de Trabalho;",
+        "pagina": 10,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "responsavel_tecnico",
+        "trecho": "possui em seu quadro de funcionários profissional(is) responsável(is) técnico(s), de nível superior, devidamente registrado(s) no CREA",
         "pagina": 10,
         "conflito": false,
         "duvida": false,
@@ -415,10 +444,20 @@
         "dias_uteis": true,
         "trecho": "qualquer pessoa é parte legítima para impugnar o edital de licitação ou para solicitar esclarecimentos, em até 03 (três) dias úteis antes da data fixada para abertura da sessão pública.",
         "pagina": 17
+      },
+      {
+        "tipo": "sessao",
+        "data": "2026-11-19",
+        "hora": "08:30",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "Data da abertura da sessão pública eletrônica: 19 de novembro de 2.026, às 08h30min.",
+        "pagina": 1
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -446,5 +485,203 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "d3c9e579242d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "R$ 42.327,78 = 10% do valor estimado; é alternativo ao PL ('Capital ... ou Patrimônio Líquido'). Campo percentual poderia ser 10."
+    },
+    "d9989de135be": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Mesmo trecho; exigência é capital OU PL, não ambos."
+    },
+    "fdff4e4cea01": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Caução de 5% do valor da contratação (10.13)."
+    },
+    "6093a5e58956": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10 meses convertidos em 300 dias; trecho correto."
+    },
+    "584511b99a50": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "R$ 423.277,82 (coerente com capital de 10% = 42.327,78)."
+    },
+    "fe0b256ebe60": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Único texto sobre a forma de participação (TR): proposta isolada, sugere que consórcio não é admitido; não há vedação expressa, por isso duvida=true."
+    },
+    "efb17083dbfa": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Ampla concorrência; o 6.8 sobre cota reservada é cláusula de modelo sem item reservado."
+    },
+    "cae95bcc0c5f": {
+      "fonte": "auditoria",
+      "veredito": "duvida",
+      "motivo": "Proíbe subcontratar 'sem prévia autorização escrita' e regula a subcontratação autorizada (14.2/14.3): é admitida mediante autorização, não vedada. Tende a 'permitida' condicionada; o enum não tem esse valor. Sugestão do auditor: permitida."
+    },
+    "4fb3d105fc6e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Descalvado."
+    },
+    "e17af55a7c3a": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "Quantidade escrita é 50% da execução pretendida (objeto = 1.500 hidrômetros, logo 750 un.); o gabarito zerou a quantidade e a descrição é a frase genérica. O serviço exigido é fornecimento e instalação de hidrômetros DN ¾\" residenciais (itens de maior relevância). (antes: comprovação de capacidade técnica operacional da empresa para o fornecimento do objeto da presente licitação, através de atestado(s), expedido(s) por pessoa(s) jurídica(s) de direito público ou privado, devidamente registrado(s) no CREA…)"
+    },
+    "b076e8edaaae": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Atestado/CAT do profissional, sem quantidade (null correto). Descrição deveria ser o serviço ('obra ou serviço semelhante e itens de maior relevância'), não o começo da frase."
+    },
+    "daf3c29b1197": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "8.2.1 b."
+    },
+    "fe40d94f7bfc": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "8.2.2 c."
+    },
+    "8d0dbc1aa031": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "8.2.2 d."
+    },
+    "8fb9a7ab2d41": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "8.2.2 e."
+    },
+    "49fd3dad73f7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "8.2.2 f."
+    },
+    "3f7076dbebeb": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "8.2.2 g."
+    },
+    "4a0a4b0734df": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Registro da empresa no CREA (8.2.3 a)."
+    },
+    "8bbb3fa0cc45": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "8.2.4 a."
+    },
+    "1c360353d2f3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "8.2.4 b, 2 últimos exercícios."
+    },
+    "fcd66afbb030": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Declaração conjunta, alínea d."
+    },
+    "e62fbaf9a1b7": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "8.2.2 a."
+    },
+    "e6584da513b6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Registro do profissional no CREA (c.2)."
+    },
+    "2bc0a686748a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Vínculo: sócio, empregado ou autônomo contratado (c.1)."
+    },
+    "d5f2d49d97b4": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Indicação de responsável técnico de nível superior (8.2.3 c)."
+    },
+    "c86291be3f86": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "LG >= 1."
+    },
+    "c86291be3f86-2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "LC >= 1."
+    },
+    "c86291be3f86-3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "SG >= 1."
+    },
+    "a9a3c54ea9b2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Menor preço total do item."
+    },
+    "cb1f90293ecd": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Disputa aberta."
+    },
+    "f9fdb3a409de": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Medição, pagamento em até 10 dias."
+    },
+    "201184965b98": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Lista genérica de sanções do art. 156; o edital não fixa percentuais de multa."
+    },
+    "b9656f524598": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Equipes com no mínimo 2 funcionários."
+    },
+    "a0312bdc84c8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Relatório anexo a cada medição."
+    },
+    "ca547550e0c6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Veículo próprio ou vinculado (sem número)."
+    },
+    "bc3c4293fdbb": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "IPCA/IBGE após 12 meses da assinatura."
+    },
+    "50c17b0233a8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Impugnação até 3 dias úteis antes."
+    },
+    "50c17b0233a8-2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Esclarecimento, mesmo trecho."
+    },
+    "47d066efcc41": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Data da sessão não registrada."
+    }
+  },
+  "fora_da_metrica": ""
 }

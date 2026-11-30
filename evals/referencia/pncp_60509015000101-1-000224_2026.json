@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 4 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 4 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 3 acrescenta, 43 confirma, 2 corrige, 1 duvida. Auditoria, não aplicado: pncp~60509015000101-1-000224/2026 faltante municipio_execucao: não aplicado, o campo já tem 'Mairiporã' e é um só (faltou: 'Francisco Morato', p. 29). Auditoria, não aplicado: pncp~60509015000101-1-000224/2026 faltante municipio_execucao: não aplicado, o campo já tem 'Mairiporã' e é um só (faltou: 'Franco da Rocha', p. 30). Nota do auditor: Edital da FDE para 3 escolas (Mairiporã, Francisco Morato, Franco da Rocha), sem índices contábeis, sem capital mínimo e sem garantia de proposta. Prazo de execução só por escola na tabela da p. 3 (210, 240 e 210 dias); vigência 390 dias. Sem prazo total escrito, por isso não proponho prazo_execucao. Consórcio admitido com acréscimo de 15% no PL exigido.",
   "exigencias": {
     "atestados": [
       {
@@ -55,7 +55,7 @@
         "verificacao": ""
       },
       {
-        "descricao": "FECHAMENTO PARA QUADRA DE ESPORTES - BROCA M 122 61,0 4%",
+        "descricao": "FECHAMENTO PARA QUADRA DE ESPORTES - BROCA",
         "quantidade": "0.0610",
         "unidade": "km",
         "trecho": "FECHAMENTO PARA QUADRA DE ESPORTES - BROCA M 122 61,0 4%",
@@ -89,6 +89,16 @@
         "quantidade": null,
         "unidade": null,
         "trecho": "COMPROVAÇÃO DE EXECUÇÃO DE SERVIÇOS DE MURO DE ARRIMO",
+        "pagina": 39,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Capacidade logística operacional: atestados de execução simultânea de igual número de obras do lote (3 obras)",
+        "quantidade": null,
+        "unidade": "obras",
+        "trecho": "A empresa deverá comprovar sua capacidade logística operacional por meio de atestados que comprovem a execução simultânea de igual número de obras pertencentes a esse lote em licitação.",
         "pagina": 39,
         "quantidade_sem_lastro": false,
         "descricao_sem_lastro": false,
@@ -240,6 +250,26 @@
       {
         "valor": "registro_conselho",
         "trecho": "Registro ou inscrição do fornecedor na entidade profissional – CREA, ou no Conselho de Arquitetura e Urbanismo – CAU, em plena validade;",
+        "pagina": 39,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Prova de inscrição no Cadastro Nacional de Pessoas Jurídicas ou no Cadastro de Pessoas Físicas, conforme o caso;",
+        "pagina": 38,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Declaração de que o licitante tomou conhecimento de todas as informações e das condições locais para o cumprimento das obrigações objeto da licitação",
         "pagina": 39,
         "conflito": false,
         "duvida": false,
@@ -401,11 +431,11 @@
       },
       {
         "campo": "reajuste",
-        "tipo": "orcamento",
+        "tipo": "",
         "descricao": "",
         "numero": null,
         "unidade": "",
-        "trecho": "É previsto reajuste anual dos preços inicialmente ajustados, de modo que, caso o prazo de execução do objeto contratual ultrapasse a data em que se configure 1 (um) ano a contar da data do orçamento estimado, e independentemente de pedido do Contratado, os preços iniciais serão reajustados, mediante a aplicação, pelo Contratante, do índice de Preços de Obras Públicas – índice de Preços de Edificações – Escolas, elaborado pela Fundação Instituo de Pesquisas Econômicas FIPE e publicado pela Secretaria de Estado de Fazenda de São Paulo D.O.E.",
+        "trecho": "os preços iniciais serão reajustados, mediante a aplicação, pelo Contratante, do índice de Preços de Obras Públicas – índice de Preços de Edificações – Escolas, elaborado pela Fundação Instituo de Pesquisas Econômicas FIPE",
         "pagina": 48,
         "conflito": false,
         "numero_sem_lastro": true
@@ -521,7 +551,7 @@
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -549,5 +579,253 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "4b2921466350": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR 8.24.4: PL mínimo de 10% do valor total estimado (R$ 352.410,18 calculado). Em consórcio há acréscimo de 15% (8.24.5)."
+    },
+    "67ae595aba19": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Garantia de 5% (arts. 96 e seguintes)."
+    },
+    "3d20d8866806": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "1.3: R$ 3.524.101,81."
+    },
+    "f440a8fb81d3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Vistoria facultativa, substituível por declaração."
+    },
+    "2786f775ede8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "3.11: admitida a participação em consórcio."
+    },
+    "df3764cc459c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Item único, sem reserva; 4.4.4 é cláusula de modelo ('na hipótese de item exclusivo'). Ampla."
+    },
+    "ca05e3acc224": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR 1.5: subcontratação parcial até 25% do valor do contrato."
+    },
+    "9deb6fa8a939": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Mairiporã é um dos 3 locais (EE B. Jundiaizinho); faltam Francisco Morato e Franco da Rocha (ver faltantes)."
+    },
+    "eba871889297": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR 8.30, parcela de maior relevância: gabião 207,2 m3 (50% de 414,4)."
+    },
+    "e9dc6493bfc4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Aço CA-50/CA-60 9.968 kg."
+    },
+    "400e7f8be636": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Tubulões concreto 139,3 m3."
+    },
+    "49b5419de78e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Tubulões escavação manual 172 m3."
+    },
+    "b66d975a3cd1": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "A tabela dá 61,0 M (metros); o gabarito converteu para 0,061 km. O prompt pede a unidade do texto. (antes: FECHAMENTO PARA QUADRA DE ESPORTES - BROCA M 122 61,0 4% (0.0610))"
+    },
+    "8721777a3da6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Concreto projetado, sem quantidade."
+    },
+    "57ddb975d2d7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Solo grampeado, sem quantidade."
+    },
+    "54f58e0dea82": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Muro de arrimo, sem quantidade."
+    },
+    "a561c11859a8": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "TR 8.31.1: exigência de atestado restritiva não extraída (3 escolas no lote)."
+    },
+    "f97bd02d61c7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR 8.8."
+    },
+    "b91f6a2ea863": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR 8.15."
+    },
+    "a443bac76147": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR 8.16."
+    },
+    "c104b039f3e9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR 8.17."
+    },
+    "082a7ae2784b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR 8.19 (ICMS) - texto de modelo com colchetes, mas é exigência."
+    },
+    "29485e141072": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR 8.19 (ISSQN)."
+    },
+    "119f9980e939": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR 8.23."
+    },
+    "e34965648c64": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR 8.24."
+    },
+    "110bf3573c4a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR 8.27, registro da empresa no CREA/CAU."
+    },
+    "2c95ceb991f9": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "TR 8.14, CNPJ."
+    },
+    "4b7d380e0620": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "TR 8.25, declaração de conhecimento do local (qualificação técnica)."
+    },
+    "7b81d57d7247": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "TR 5.4.1: indicar responsável técnico perante o CREA com ART (condição de execução, não de habilitação, mas cabe no campo)."
+    },
+    "d49b5353f026": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Menor preço."
+    },
+    "56545f6d77e6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Modo aberto."
+    },
+    "eb51aaaae047": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa entre 0,5% e 30% do valor do contrato (teto)."
+    },
+    "9e8c92a0d560": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Início em 5 dias da assinatura/OIS."
+    },
+    "9e5390a71055": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Medições no sistema SMV/Integra da FDE."
+    },
+    "68544ba3bdfc": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Pagamento em até 30 dias da NF (TR)."
+    },
+    "24b8fc6b527a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Pagamento em até 30 dias (minuta); duplica o anterior."
+    },
+    "2d47c65f65fc": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "O índice está escrito logo adiante (IPO-Edificações-Escolas da FIPE); tipo 'orcamento' não é índice. (antes: orcamento)"
+    },
+    "2fc3504e4ba4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "0,5% ao dia de atraso no início, até 2%."
+    },
+    "72ee77d65144": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "1% ao dia após 30 dias de atraso na conclusão."
+    },
+    "ec42c4fdac83": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "5% por descumprimento de condição contratual."
+    },
+    "2e1ff2f61b0b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10% por não apresentar CND federal."
+    },
+    "451af2d466dd": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "20% por inexecução total."
+    },
+    "b59a7c4f6bd7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10% por inexecução parcial."
+    },
+    "24ed0f78ed60": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "BDI 23,00%."
+    },
+    "435907629853": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Impugnação até 3 dias úteis antes."
+    },
+    "435907629853-2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Esclarecimento até 3 dias úteis antes."
+    },
+    "1cb935407996": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Sessão 07/01/2027 às 09:00."
+    },
+    "3ec0d754e55c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "8.1.3: somatório dos valores de cada consorciado na habilitação econômico-financeira (com acréscimo de 15%, 8.1.3.1)."
+    },
+    "3ec0d754e55c-2": {
+      "fonte": "auditoria",
+      "veredito": "duvida",
+      "motivo": "O edital não exige capital social mínimo; a soma vale para o PL. Item de capital é inócuo."
+    }
+  },
+  "fora_da_metrica": ""
 }

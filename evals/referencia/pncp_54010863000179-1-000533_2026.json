@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 5 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 5 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 5 acrescenta, 38 confirma, 1 remove. Removido pela auditoria: soma_em_consorcio: capital_social_minimo (O edital não exige capital social mínimo; só PL. Somatório de capital não se aplica.). Nota do auditor: Contrato de repasse CAIXA: OS e pagamentos dependem da CAIXA/GIGOV (risco de caixa). PL de 13% para consórcio (9.9.6). Exige também relação de equipamentos/equipe (9.8.6) e declaração de capacidade (9.8.7), não registradas (documento 'outro'). Cooperativas vedadas (3.6.10). Não achei prazo de esclarecimento separado.",
   "exigencias": {
     "atestados": [
       {
@@ -231,9 +231,31 @@
         "verificacao": ""
       }
     ],
-    "valor_estimado": null,
+    "valor_estimado": {
+      "numero": "3523654.25",
+      "trecho": "A despesa total estimada em R$ 3.523.654,25",
+      "pagina": 3,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
     "orcamento_sigiloso": null,
-    "municipio_execucao": null,
+    "municipio_execucao": {
+      "valor": "Santa Bárbara d’Oeste",
+      "trecho": "no município de Santa Bárbara d’Oeste",
+      "pagina": 2,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
     "subcontratacao": {
       "valor": "parcial",
       "trecho": "É admitida a subcontratação parcial do objeto, limitada a 25% (vinte e cinco por cento) dos serviços previstos.",
@@ -260,6 +282,16 @@
       {
         "valor": "vinculo_profissional",
         "trecho": "A comprovação de que o(s) responsável(is) técnico(s), detentor(es) dos atestados, possuem vínculo profissional com a licitante, cuja prova poderá ser realizada através da apresentação do contrato social, registro na carteira profissional, ficha de empregado ou contrato de trabalho, sendo possível a contratação de profissional autônomo",
+        "pagina": 20,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "responsavel_tecnico",
+        "trecho": "Nome e número do CREA do engenheiro responsável pela obra, objeto da presente licitação, o qual deverá ser detentor da(s) certidão(ões) de acervo técnico (CAT).",
         "pagina": 20,
         "conflito": false,
         "duvida": false,
@@ -309,16 +341,6 @@
     "soma_em_consorcio": [
       {
         "valor": "patrimonio_liquido_minimo",
-        "trecho": "4.4 Será admitido, para efeito de habilitação técnica, do somatório dos quantitativos de cada consorciado e, para efeito de habilitação econômico-financeira, do somatório dos valores de cada consorciado;",
-        "pagina": 6,
-        "conflito": false,
-        "duvida": false,
-        "origem": "",
-        "divergencia": "",
-        "verificacao": ""
-      },
-      {
-        "valor": "capital_social_minimo",
         "trecho": "4.4 Será admitido, para efeito de habilitação técnica, do somatório dos quantitativos de cada consorciado e, para efeito de habilitação econômico-financeira, do somatório dos valores de cada consorciado;",
         "pagina": 6,
         "conflito": false,
@@ -428,6 +450,28 @@
         "pagina": 52,
         "conflito": false,
         "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "IPC-FIPE",
+        "numero": null,
+        "unidade": "",
+        "trecho": "os preços iniciais serão reajustados, mediante a aplicação, pelo contratante, do IPC-FIPE",
+        "pagina": 28,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "medição mensal; pagamento após liberação da CAIXA/GIGOV",
+        "numero": "7",
+        "unidade": "dias",
+        "trecho": "Os pagamentos serão efetuados em até 7 (sete) dias após a liberação dos recursos pela GIGOV.",
+        "pagina": 29,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -453,7 +497,7 @@
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -481,5 +525,223 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "236d37f2b9ad": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.9.5: 10% do valor estimado (R$ 3.523.654,25) = R$ 352.365,43. Para consórcio sobe para 13% (9.9.6)."
+    },
+    "d4e2fb2042e8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.1: 5% do valor inicial do contrato."
+    },
+    "65c5370e3867": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "1.3: 6 meses a partir da OS."
+    },
+    "024df0c3aec6": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Valor estimado está no item 2 do edital e não foi registrado (o PL foi calculado com ele)."
+    },
+    "a1184c6217a5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Item 5: 'poderão efetuar visita'; alternativa de declaração (5.8)."
+    },
+    "60e2225d4fe0": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "4.1: permitida a participação em consórcio."
+    },
+    "26a27d5510b7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "'EXCLUSIVO PARA ME/EPP: NÃO', sem cota."
+    },
+    "a87c28e8e639": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "11.1: parcial, até 25%."
+    },
+    "769974cab7c1": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Objeto (1.1) diz o município de execução."
+    },
+    "d55cbbb87abd": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.8.3: 1.433,31 m PVC JE DN>=250 = 1,43331 km."
+    },
+    "5a8c22ecacbc": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "129,30 m PEAD DE>=500."
+    },
+    "066ebdc26043": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "129,30 m de perfuração horizontal direcional, camisa >= 500 mm."
+    },
+    "f481367d31c3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "196,68 m PEAD DE>=250."
+    },
+    "fbcbc504981a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.8.4: CAT técnico-profissional sem quantitativo mínimo."
+    },
+    "a41c2b40a7bb": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.6 a)."
+    },
+    "c6ebe9266dda": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.7 c)."
+    },
+    "bcf44b9bdb94": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.7 d), só tributos mobiliários; não há certidão estadual."
+    },
+    "83c53a1480b1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.7 e)."
+    },
+    "d7412756039f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.7 f)."
+    },
+    "74478b8b339f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.9.1."
+    },
+    "c60d3af9dfd6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.9.2, 2 exercícios."
+    },
+    "f60021b3506c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.8.1, registro no CREA."
+    },
+    "6756caa8dc52": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.10.4."
+    },
+    "667a284315c7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.8.1: registro do RT no CREA."
+    },
+    "6bfc6f3d3d3d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.8.5: contrato social, CTPS, ficha ou contrato; aceita autônomo."
+    },
+    "739b44f76560": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "9.8.2 exige indicar o engenheiro responsável."
+    },
+    "16477b2c21b8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "ILG >= 1,0."
+    },
+    "16477b2c21b8-2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "ILC >= 1,0."
+    },
+    "42891d394a27": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "IEG <= 0,5."
+    },
+    "72d34fb10be5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Menor preço."
+    },
+    "de5716d3c6ac": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Aberto e fechado."
+    },
+    "68d230230b00": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Início em até 10 dias da OS."
+    },
+    "6d87ff4810c7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Mora 0,5%/dia sobre parcela inadimplida."
+    },
+    "89b4bfa4a853": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 15% (alínea a)."
+    },
+    "e2977f4d36ed": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 20% (alínea b)."
+    },
+    "cd5c8a09026f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Compensatória 25%, inexecução total."
+    },
+    "cc331f0b34f8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 10% (alínea d)."
+    },
+    "df481801a157": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Compensatória 30% (alíneas e-h)."
+    },
+    "dabc0c5fefe8": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Reajuste anual pelo IPC-FIPE a partir do orçamento (nov/2026), item 14.7."
+    },
+    "6b1b8040a896": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Condição de pagamento (risco de caixa: depende do repasse CAIXA) não registrada."
+    },
+    "f782ca0cfa65": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Impugnação até 3 dias úteis antes da abertura."
+    },
+    "8268fc06211d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Abertura 15/01/2027 08h00 (lances 08h30)."
+    },
+    "c06ed768874e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "4.4 admite somatório econômico-financeiro; 4.11.1 confirma para PL (na proporção da participação)."
+    }
+  },
+  "fora_da_metrica": ""
 }
