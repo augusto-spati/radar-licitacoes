@@ -95,6 +95,7 @@ export function edital(parcial: Partial<EditalDetalhe> = {}): EditalDetalhe {
     valor_do_edital: false,
     municipio_do_edital: false,
     orcamento_sigiloso: false,
+    proponentes: [],
     ...parcial,
   };
 }

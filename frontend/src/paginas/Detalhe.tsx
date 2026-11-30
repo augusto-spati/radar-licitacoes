@@ -16,6 +16,7 @@ import {Aderencia} from '../componentes/Aderencia';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {HistoricoOrgao} from '../componentes/HistoricoOrgao';
 import {PrecosReferencia} from '../componentes/PrecosReferencia';
+import {PropostasLicitacao} from '../componentes/PropostasLicitacao';
 import {TokensLinhas} from '../componentes/TokensLinhas';
 import {TriagemEdital} from '../componentes/TriagemEdital';
 import {useFonte} from '../dados/FonteContext';
@@ -235,6 +236,7 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
       <Section>
         <PrecosDoEdital id={edital.id_publico} />
       </Section>
+      <PropostasLicitacao propostas={edital.proponentes} />
     </VStack>
   );
 }

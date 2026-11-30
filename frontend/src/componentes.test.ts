@@ -26,6 +26,7 @@ const COMPONENTES = [
   'HistoricoOrgao.tsx',
   'PrecosReferencia.tsx',
   'PrioridadeCriterios.tsx',
+  'PropostasLicitacao.tsx',
   'ReguaDesconto.tsx',
   'SecaoPainel.tsx',
   'SeloFonte.tsx',

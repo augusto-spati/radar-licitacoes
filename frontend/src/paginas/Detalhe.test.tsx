@@ -126,6 +126,27 @@ describe('Detalhe', () => {
     expect(valorDe('Valor estimado')).toBe('sigiloso');
   });
 
+  it('detalhe_propostas_da_licitacao_so_com_dados', async () => {
+    const proposta = {
+      lote: '1',
+      posicao: 1,
+      proponente: 'CONSTRUTORA MOGNO LTDA',
+      cnpj: null,
+      valor: '1645353.68',
+      situacao: 'vencedora' as const,
+      valor_estimado: '1925516.30',
+      desconto: '0.1455',
+    };
+    abrir(async () => edital({proponentes: [proposta]}));
+    expect(await screen.findByRole('heading', {name: 'Propostas desta licitação'})).toBeTruthy();
+    expect(screen.getByText('CONSTRUTORA MOGNO LTDA')).toBeTruthy();
+    cleanup();
+
+    abrir(async () => edital());
+    await screen.findByText('Execução de rede de esgoto no bairro Centro');
+    expect(screen.queryByRole('heading', {name: 'Propostas desta licitação'})).toBeNull();
+  });
+
   it.each(['', '   ', 'javascript:alert(1)', 'www.compras.gov.br/36'])(
     'link %j (vazio ou sem http) não vira botão: o front não monta link por conta própria',
     async link => {

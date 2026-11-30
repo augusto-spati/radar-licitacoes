@@ -31,3 +31,5 @@ export type ReferenciaPreco = components['schemas']['ReferenciaOut'];
 // Prioridade da ordenação (etapa 8c): critérios fechados e a preferência de quem usa.
 export type Criterio = components['schemas']['Criterio'];
 export type Preferencias = components['schemas']['PreferenciasOut'];
+// Propostas de todas as proponentes da licitação (Sanepar), no detalhe do edital.
+export type Proposta = components['schemas']['PropostaOut'];
