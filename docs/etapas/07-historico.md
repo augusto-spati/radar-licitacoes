@@ -32,6 +32,31 @@ Decisões **[decisão do Claude]**:
 
 Limites aceitos: num processo em lotes com algum lote fracassado, o `valorGlobal` inclui o lote fracassado e o desconto sai maior que o real (o homologado por item do processo não existe no TCE-PE; corrigir pediria o orçamento por item e a situação de cada item). Se um dia a Compesa publicar no PNCP, o mesmo processo pode aparecer nas duas origens: aí é preciso deduplicar entre origens (pelo número da licitação) antes de somar.
 
+## Dossiê de concorrência (29/11/2026)
+
+`HistoricoOut.concorrencia`, no mesmo `GET /api/historicos/{id}`, e a tabela "Concorrentes prováveis" dentro do bloco de histórico. Não usa IA: trabalha só sobre os casos que o histórico já junta (`_casos`: PNCP e TCE-PE, 24 meses). Decisões **[decisão do Claude, revistas após a revisão adversária]**:
+
+- **Concorrentes.** São os vencedores de contratações de qualquer órgão que casam alguma linha do edital (se o edital não tem linha, qualquer uma), na UF dele. O estimado do caso precisa estar entre 50% e 150% do estimado **da fonte** deste edital. O valor que a IA tirou do edital não conta; sem valor na fonte, entra qualquer valor. O próprio edital fica de fora, e com ele o processo do TCE-PE de mesmo número, no caso de um edital do portal da Compesa. Mostra os 5 com mais vitórias; no empate, vem primeiro quem ganhou por último. Para cada um sai:
+  - o número de descontos;
+  - a mediana dos descontos, só com 3 ou mais (só `homologada`, como na régua);
+  - o último contrato: órgão, **data do resultado** (sem ela, o encerramento), **homologado total** (Σ dos itens homologados, sigilosos incluídos; não o "considerado" que só serve para o desconto), desconto e origem.
+
+  Com menos de 3 contratações de empresa, a tela marca "poucas amostras".
+- **Mesma empresa.** O agrupamento usa o CNPJ raiz (8 dígitos): matriz e filiais ficam juntas. Sem CNPJ, usa o nome normalizado (sem acento, caixa, pontuação, CPF e sufixos LTDA/EIRELI/ME/EPP/S.A.). Esse nome se junta ao CNPJ raiz de mesmo nome (o TCE-PE às vezes não traz o CNPJ que o PNCP traz), mas só quando o nome é de uma raiz só; de duas raízes, fica no grupo do nome. O nome exibido é o do registro com CNPJ mais recente. Vale também para "Quem vence" (`_grupos`).
+- **Pessoa física (LGPD).** Conta como pessoa física quem cai em algum destes casos (`src/radar/editais/fornecedor.py`):
+  - `tipoPessoa` PF;
+  - documento de 11 dígitos;
+  - documento mascarado ou ausente (nem 11 nem 14 dígitos) com CPF no nome;
+  - documento mascarado ou ausente e nome sem marca de empresa (LTDA, ENGENHARIA, OBRAS...).
+
+  Ela vira "Pessoa física", sem nome, na gravação (`resultados._campos_vencedor`, `externos._participante`) e de novo na leitura, para os resultados gravados antes da regra. Não entra na lista de concorrentes nem no HHI. É contada à parte (`pessoas_fisicas`), e a tela diz "N de pessoa física, não listadas". MEI (CNPJ de 14 dígitos com o CPF do titular na razão social) aparece sem o CPF, escrito junto ou com ponto, hífen, barra ou espaço. Limite aceito: uma empresa sem CNPJ e com nome sem marca ("ALFA HIDRO") passa por pessoa física e some. O erro vai para o lado da privacidade.
+- **Desconto plausível.** Homologado ÷ estimado fora de [0,3; 1,5] (desconto fora de [-50%; 70%]) fica sem desconto no PNCP também, na gravação (`resumir`) e na leitura (`_casos`). É a mesma faixa do TCE-PE. Vale para a régua, para "Quem vence" e para o dossiê.
+- **Último vencedor do órgão na linha** (o incumbente). É o vencedor da contratação mais recente do mesmo órgão numa linha do edital, de qualquer valor, sem o próprio edital. `na_faixa` diz se o estimado daquela contratação cabe nos ±50%; fora da faixa, a tela marca "fora da faixa de valor".
+- **Concentração do órgão.** Conta as vitórias de empresa do órgão em todas as linhas (as mesmas de "Quem vence", o próprio edital incluído). Mostra a participação do maior (todos os empatados, se houver empate) e o HHI simples (Σ participação², de 0 a 1), por número de vitórias. Abaixo de 5 vitórias de empresa só sai a contagem, porque o HHI de n vitórias nunca fica abaixo de 1/n e pareceria concentração.
+- **PNCP × TCE-PE.** Um caso do TCE-PE com o mesmo órgão e o mesmo número/ano de licitação (`numeroCompra`/`anoCompra` do PNCP, sem zeros à esquerda) de um caso do PNCP fica de fora: vale o PNCP. Limite: se os dois portais numerarem o mesmo processo de jeitos diferentes, a duplicata passa.
+- **Desempenho.** São duas consultas a mais sobre a mesma subconsulta, só com as colunas usadas. Os filtros descem para `edital` (índice `ix_edital_uf`, depois a PK de `resultado_busca`). O homologado total é uma subconsulta correlacionada por linha que sai, pela unique de `resultado_item`. Com 20 mil editais sintéticos, a consulta do recorte levou 7 ms e o dossiê inteiro 70 ms. Não precisou de índice novo (sem migração). Sem teto de linhas: um edital sem UF e sem valor pega o Brasil inteiro do recorte.
+- **Limite.** Só se conhece o vencedor: "quem venceu" não é "quem vai disputar", e a tela diz isso.
+
 ## Números da pesquisa (amostra de 56 contratações de saneamento, jun–set/2026)
 
 - 66% têm resultado por item no PNCP; 11% fecharam sem vencedor; 23% ainda sem resultado 2 a 6 meses depois.

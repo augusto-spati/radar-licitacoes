@@ -409,8 +409,9 @@ const historico = (parcial: Partial<Historico> = {}): Historico => ({
       porte: 'ME',
       vitorias: 3,
       desconto_mediano: '0.2415',
+      descontos: 3,
     },
-    {nome: 'Y Engenharia', porte: null, vitorias: 1, desconto_mediano: null},
+    {nome: 'Y Engenharia', porte: null, vitorias: 1, desconto_mediano: null, descontos: 1},
   ],
   reguas: [
     {
@@ -425,6 +426,7 @@ const historico = (parcial: Partial<Historico> = {}): Historico => ({
     },
   ],
   limite_inexequivel: '0.75',
+  concorrencia: null,
   ...parcial,
 });
 
@@ -462,7 +464,7 @@ describe('Detalhe: histórico do órgão', () => {
     expect(pedir).toHaveBeenCalledWith(ID);
     expect(screen.getByRole('heading', {level: 2, name: 'Histórico do órgão'})).toBeTruthy();
     expect(screen.getByRole('heading', {level: 3, name: 'Quem vence'})).toBeTruthy();
-    expect(screen.getByText('ME · 3 vitórias · desconto mediano 24%')).toBeTruthy();
+    expect(screen.getByText('ME · 3 vitórias · desconto mediano 24% (3 casos)')).toBeTruthy();
     expect(screen.getByText('Y Engenharia')).toBeTruthy();
     expect(screen.getByText('1 vitória')).toBeTruthy();
     expect(screen.getByText('Rede de água no bairro Norte')).toBeTruthy();
@@ -576,28 +578,48 @@ describe('Detalhe: histórico do órgão', () => {
     expect(screen.getByText(/Abaixo de 75% do estimado/)).toBeTruthy();
   });
 
+  it('o dossiê de concorrência aparece dentro do histórico', async () => {
+    abrirCom(async () =>
+      historico({
+        concorrencia: {
+          linhas: ['redes'],
+          uf: 'SP',
+          valor_minimo: null,
+          valor_maximo: null,
+          amostras: 0,
+          pessoas_fisicas: 0,
+          poucas_amostras: true,
+          concorrentes: [],
+          incumbente: null,
+          concentracao: {
+            amostras: 0,
+            pessoas_fisicas: 0,
+            maiores: [],
+            maior_participacao: null,
+            hhi: null,
+            poucas_amostras: true,
+          },
+        },
+      }),
+    );
+    expect(
+      await screen.findByRole('heading', {level: 3, name: 'Concorrentes prováveis'}),
+    ).toBeTruthy();
+    expect(screen.getByText('Nenhuma empresa venceu no recorte.')).toBeTruthy();
+  });
+
   it('mais de um vencedor "Pessoa física" aparece sem chave repetida', async () => {
     const erro = vi.spyOn(console, 'error').mockImplementation(() => {});
     abrirCom(async () =>
       historico({
         vencedores: [
-          {
-            nome: 'Pessoa física',
-            porte: null,
-            vitorias: 1,
-            desconto_mediano: '0.10',
-          },
-          {
-            nome: 'Pessoa física',
-            porte: null,
-            vitorias: 1,
-            desconto_mediano: '0.20',
-          },
+          {nome: 'Pessoa física', porte: null, vitorias: 1, desconto_mediano: null, descontos: 1},
+          {nome: 'Pessoa física', porte: null, vitorias: 1, desconto_mediano: null, descontos: 0},
         ],
       }),
     );
-    expect(await screen.findByText('1 vitória · desconto mediano 10%')).toBeTruthy();
-    expect(screen.getByText('1 vitória · desconto mediano 20%')).toBeTruthy();
+    // Sem mediana (menos de 3 descontos): só as vitórias.
+    expect(await screen.findAllByText('1 vitória')).toHaveLength(2);
     expect(screen.getAllByText('Pessoa física')).toHaveLength(2);
     const chaves = erro.mock.calls.filter(chamada => String(chamada[0]).includes('same key'));
     erro.mockRestore();
