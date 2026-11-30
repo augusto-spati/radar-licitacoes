@@ -223,16 +223,21 @@ export interface components {
             /** Versao Prompt */
             versao_prompt: string;
         };
-        /** ConcentracaoOut */
+        /**
+         * ConcentracaoOut
+         * @description Vitórias de empresa no órgão; participação e HHI só com 5 ou mais.
+         */
         ConcentracaoOut: {
             /** Amostras */
             amostras: number;
             /** Hhi */
             hhi: string | null;
-            /** Maior Nome */
-            maior_nome: string | null;
             /** Maior Participacao */
             maior_participacao: string | null;
+            /** Maiores */
+            maiores: string[];
+            /** Pessoas Fisicas */
+            pessoas_fisicas: number;
             /** Poucas Amostras */
             poucas_amostras: boolean;
         };
@@ -249,6 +254,8 @@ export interface components {
             incumbente: components["schemas"]["IncumbenteOut"] | null;
             /** Linhas */
             linhas: string[];
+            /** Pessoas Fisicas */
+            pessoas_fisicas: number;
             /** Poucas Amostras */
             poucas_amostras: boolean;
             /** Uf */
@@ -262,6 +269,8 @@ export interface components {
         ConcorrenteOut: {
             /** Desconto Mediano */
             desconto_mediano: string | null;
+            /** Descontos */
+            descontos: number;
             /** Nome */
             nome: string;
             /** Porte */
@@ -525,9 +534,14 @@ export interface components {
             /** Vencedores */
             vencedores: components["schemas"]["VencedorOut"][];
         };
-        /** IncumbenteOut */
+        /**
+         * IncumbenteOut
+         * @description Último vencedor do órgão numa linha do edital, de qualquer valor.
+         */
         IncumbenteOut: {
             contrato: components["schemas"]["ContratoVencidoOut"];
+            /** Na Faixa */
+            na_faixa: boolean | null;
             /** Nome */
             nome: string;
             /** Porte */
@@ -722,6 +736,8 @@ export interface components {
         VencedorOut: {
             /** Desconto Mediano */
             desconto_mediano: string | null;
+            /** Descontos */
+            descontos: number;
             /** Nome */
             nome: string;
             /** Porte */

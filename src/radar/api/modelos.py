@@ -337,7 +337,9 @@ class VencedorOut(BaseModel):
     nome: str
     porte: str | None
     vitorias: int
+    # Nula com menos de 3 descontos; `descontos` é quantos entram nela.
     desconto_mediano: str | None
+    descontos: int
 
 
 class ReguaOut(BaseModel):
@@ -364,19 +366,26 @@ class ConcorrenteOut(BaseModel):
     nome: str
     porte: str | None
     vitorias: int
-    desconto_mediano: str | None
+    desconto_mediano: str | None  # nula com menos de 3 descontos
+    descontos: int
     ultimo: ContratoVencidoOut
 
 
 class IncumbenteOut(BaseModel):
+    """Último vencedor do órgão numa linha do edital, de qualquer valor."""
+
     nome: str
     porte: str | None
     contrato: ContratoVencidoOut
+    na_faixa: bool | None  # o estimado daquela contratação cabe nos ±50%? nulo sem faixa
 
 
 class ConcentracaoOut(BaseModel):
+    """Vitórias de empresa no órgão; participação e HHI só com 5 ou mais."""
+
     amostras: int
-    maior_nome: str | None
+    pessoas_fisicas: int
+    maiores: list[str]  # mais de um no empate
     maior_participacao: str | None
     hhi: str | None
     poucas_amostras: bool
@@ -390,15 +399,18 @@ class ConcorrenciaOut(BaseModel):
     valor_minimo: str | None
     valor_maximo: str | None
     amostras: int
-    poucas_amostras: bool
+    pessoas_fisicas: int  # das amostras; não aparecem na lista
+    poucas_amostras: bool  # menos de 3 contratações de empresa
     concorrentes: list[ConcorrenteOut]
     incumbente: IncumbenteOut | None
     concentracao: ConcentracaoOut
 
 
 def _data_brasilia(data: datetime | None) -> str | None:
-    # Encerramento da proposta ou sessão de abertura: hora de Brasília sem fuso no banco.
-    return None if data is None else data.replace(tzinfo=FUSO).isoformat()
+    # Data do resultado (com fuso) ou, sem ela, o encerramento (hora de Brasília sem fuso).
+    if data is None:
+        return None
+    return (data.astimezone(FUSO) if data.tzinfo else data.replace(tzinfo=FUSO)).isoformat()
 
 
 def _contrato_vencido_out(c: ContratoVencido) -> ContratoVencidoOut:
@@ -420,6 +432,7 @@ def concorrencia_out(c: Concorrencia) -> ConcorrenciaOut:
         valor_minimo=_decimal(c.valor_minimo),
         valor_maximo=_decimal(c.valor_maximo),
         amostras=c.amostras,
+        pessoas_fisicas=c.pessoas_fisicas,
         poucas_amostras=c.poucas_amostras,
         concorrentes=[
             ConcorrenteOut(
@@ -427,6 +440,7 @@ def concorrencia_out(c: Concorrencia) -> ConcorrenciaOut:
                 porte=v.porte,
                 vitorias=v.vitorias,
                 desconto_mediano=_decimal(v.desconto_mediano),
+                descontos=v.descontos,
                 ultimo=_contrato_vencido_out(v.ultimo),
             )
             for v in c.concorrentes
@@ -438,11 +452,13 @@ def concorrencia_out(c: Concorrencia) -> ConcorrenciaOut:
                 nome=c.incumbente.nome,
                 porte=c.incumbente.porte,
                 contrato=_contrato_vencido_out(c.incumbente.contrato),
+                na_faixa=c.incumbente.na_faixa,
             )
         ),
         concentracao=ConcentracaoOut(
             amostras=k.amostras,
-            maior_nome=k.maior_nome,
+            pessoas_fisicas=k.pessoas_fisicas,
+            maiores=k.maiores,
             maior_participacao=_decimal(k.maior_participacao),
             hhi=_decimal(k.hhi),
             poucas_amostras=k.poucas_amostras,
@@ -492,6 +508,7 @@ def historico_out(historico: HistoricoOrgao) -> HistoricoOut:
                 porte=v.porte,
                 vitorias=v.vitorias,
                 desconto_mediano=_decimal(v.desconto_mediano),
+                descontos=v.descontos,
             )
             for v in historico.vencedores
         ],

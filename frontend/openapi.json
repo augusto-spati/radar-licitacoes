@@ -73,6 +73,7 @@
         "type": "object"
       },
       "ConcentracaoOut": {
+        "description": "Vitórias de empresa no órgão; participação e HHI só com 5 ou mais.",
         "properties": {
           "amostras": {
             "title": "Amostras",
@@ -89,17 +90,6 @@
             ],
             "title": "Hhi"
           },
-          "maior_nome": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Maior Nome"
-          },
           "maior_participacao": {
             "anyOf": [
               {
@@ -111,6 +101,17 @@
             ],
             "title": "Maior Participacao"
           },
+          "maiores": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Maiores",
+            "type": "array"
+          },
+          "pessoas_fisicas": {
+            "title": "Pessoas Fisicas",
+            "type": "integer"
+          },
           "poucas_amostras": {
             "title": "Poucas Amostras",
             "type": "boolean"
@@ -118,7 +119,8 @@
         },
         "required": [
           "amostras",
-          "maior_nome",
+          "pessoas_fisicas",
+          "maiores",
           "maior_participacao",
           "hhi",
           "poucas_amostras"
@@ -159,6 +161,10 @@
             },
             "title": "Linhas",
             "type": "array"
+          },
+          "pessoas_fisicas": {
+            "title": "Pessoas Fisicas",
+            "type": "integer"
           },
           "poucas_amostras": {
             "title": "Poucas Amostras",
@@ -204,6 +210,7 @@
           "valor_minimo",
           "valor_maximo",
           "amostras",
+          "pessoas_fisicas",
           "poucas_amostras",
           "concorrentes",
           "incumbente",
@@ -224,6 +231,10 @@
               }
             ],
             "title": "Desconto Mediano"
+          },
+          "descontos": {
+            "title": "Descontos",
+            "type": "integer"
           },
           "nome": {
             "title": "Nome",
@@ -253,6 +264,7 @@
           "porte",
           "vitorias",
           "desconto_mediano",
+          "descontos",
           "ultimo"
         ],
         "title": "ConcorrenteOut",
@@ -1097,9 +1109,21 @@
         "type": "object"
       },
       "IncumbenteOut": {
+        "description": "Último vencedor do órgão numa linha do edital, de qualquer valor.",
         "properties": {
           "contrato": {
             "$ref": "#/components/schemas/ContratoVencidoOut"
+          },
+          "na_faixa": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Na Faixa"
           },
           "nome": {
             "title": "Nome",
@@ -1120,7 +1144,8 @@
         "required": [
           "nome",
           "porte",
-          "contrato"
+          "contrato",
+          "na_faixa"
         ],
         "title": "IncumbenteOut",
         "type": "object"
@@ -1811,6 +1836,10 @@
             ],
             "title": "Desconto Mediano"
           },
+          "descontos": {
+            "title": "Descontos",
+            "type": "integer"
+          },
           "nome": {
             "title": "Nome",
             "type": "string"
@@ -1835,7 +1864,8 @@
           "nome",
           "porte",
           "vitorias",
-          "desconto_mediano"
+          "desconto_mediano",
+          "descontos"
         ],
         "title": "VencedorOut",
         "type": "object"
