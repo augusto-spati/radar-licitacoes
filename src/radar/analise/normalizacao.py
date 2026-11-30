@@ -556,6 +556,9 @@ _VALORES_RESTRITIVOS = {
 }
 
 
+_PLURAL = re.compile(r"\((?:s|es|ns|is|as|os)\)", re.IGNORECASE)
+
+
 def _dobrar(texto: str) -> tuple[str, list[int]]:
     """Texto sem acento, minúsculo e com espaços colapsados; e, por caractere, o índice no
     original."""
@@ -573,6 +576,10 @@ def _dobrar(texto: str) -> tuple[str, list[int]]:
             if texto[indice + 1 : indice + 2] == "\n" and seguinte[:1].islower():
                 hifen = True
                 continue
+        if espaco and caractere == "(" and saida[-1].isalpha() and _PLURAL.match(texto, indice):
+            # "atestado (s)" e "atestado(s)" são a mesma coisa: o edital escreve de um jeito e
+            # o modelo copia do outro (rodada 2, percentual-da-quantidade).
+            espaco = False
         if espaco:
             saida.append(" ")
             indices.append(indice)
@@ -997,12 +1004,33 @@ class Pertinencia:
     excecao: re.Pattern[str] | None = None
 
 
-_VOCABULARIO_DE_GARANTIA = re.compile(r"garantia|cauca|seguro|fianca|titulos? da divida")
+# Campos que decidem o veredito: sem o vocabulário, o achado fica marcado (sem número, em
+# dúvida, `verificar`), não é descartado. Consórcio e subcontratação ficam de fora: o
+# vocabulário deles é a própria palavra, sem a qual o trecho não pode ser a regra (OE-345/26,
+# "a subcontratação não será permitida" lida como vedação de consórcio). O atestado tem a
+# gradação própria.
+CAMPOS_MARCADOS_FORA_DO_CAMPO = frozenset(
+    {
+        "capital_social_minimo",
+        "patrimonio_liquido_minimo",
+        "garantia_proposta",
+        "garantia_contratual",
+        "visita_tecnica",
+        "me_epp",
+        "documento_habilitacao",
+    }
+)
+_VOCABULARIO_DE_GARANTIA = re.compile(
+    r"garantia|cauca|seguro|fianca|titulos? da divida|apolice|\bart\.? ?96\b|modalidades"
+    r"|recolhimento|\bquantia\b"
+)
 _JANELA_CURTA = 400
 PERTINENCIA: dict[str, Pertinencia] = {
     "atestado_tecnico": Pertinencia(_COMPROVACAO_DE_HABILITACAO, JANELA_DE_HABILITACAO),
-    "capital_social_minimo": Pertinencia(re.compile(r"\bcapita(?:l|is)\b"), _JANELA_CURTA),
-    "patrimonio_liquido_minimo": Pertinencia(re.compile(r"patrimonio|\bpl\b"), _JANELA_CURTA),
+    "capital_social_minimo": Pertinencia(
+        re.compile(r"\bcapita(?:l|is)\b|integraliz"), _JANELA_CURTA
+    ),
+    "patrimonio_liquido_minimo": Pertinencia(re.compile(r"patrimonio|\bp\.? ?l\b"), _JANELA_CURTA),
     "garantia_proposta": Pertinencia(_VOCABULARIO_DE_GARANTIA, _JANELA_CURTA),
     "garantia_contratual": Pertinencia(_VOCABULARIO_DE_GARANTIA, _JANELA_CURTA),
     "prazo_execucao": Pertinencia(
@@ -1015,14 +1043,16 @@ PERTINENCIA: dict[str, Pertinencia] = {
     "visita_tecnica": Pertinencia(
         re.compile(
             r"visita|vistoria|conhecimento d[aeo]s? (?:local|locais|condicoes)"
-            r"|(?:avaliacao|inspecao) previa do local"
+            r"|(?:avaliacao|inspecao) previa do local|percorr|reconhecimento"
+            r"|conhecimento d[aeo]s? objeto|pleno conhecimento"
         ),
         _JANELA_CURTA,
     ),
     "consorcio": Pertinencia(re.compile(r"consorci"), compacto=True),
     "me_epp": Pertinencia(
         re.compile(
-            r"\bme\b|\bepp?\b|\bmei\b|microempre|pequeno porte|123/2006|complementar n?\W*123"
+            r"\bme\b|\bepp?\b|\bmei\b|microempre|pequeno porte|\b123/(?:20)?06\b"
+            r"|(?:complementar|\blc)\W*(?:no?\W*)?123\b"
             r"|tratamento (?:diferenciado|favorecido)|cota|exclusiv|ampla (?:participacao"
             r"|concorrencia)|participacao ampla"
         ),
@@ -1035,7 +1065,7 @@ PERTINENCIA: dict[str, Pertinencia] = {
             r"|faturamento|rentabilidade|alvara|\bcnpj\b|cadastr|\bsicaf\b|document|falenc"
             r"|fgts|trabalhist|tribut|fiscal|fazenda|receita|menor|cedula|\bcpf\b|\brg\b"
             r"|procurac|empresari|sociedade|junta comercial|conselho|crea\b|indice|liquidez"
-            r"|fundo de garantia|xxxiii"
+            r"|fundo de garantia|xxxiii|licenc|ambiental|outorga|atestad|vistoria|visita"
         ),
         _JANELA_CURTA,
     ),
@@ -1125,8 +1155,11 @@ def _pertinente(campo: str, texto: _Texto, inicio: int, fim: int, anterior: str 
         alvo, _ = _janela(texto, inicio, fim, regra.janela, anterior)
     else:
         alvo = texto.dobrado[inicio:fim]
-    if regra.excecao is not None and regra.excecao.search(texto.dobrado[inicio:fim]):
-        return False
+    trecho = texto.dobrado[inicio:fim]
+    if regra.excecao is not None and regra.excecao.search(trecho):
+        # A exceção não vence o vocabulário escrito no próprio trecho ("multa de 0,5% por dia
+        # em caso de atraso no pagamento dos salários", revisão I3).
+        return bool(regra.vocabulario.search(trecho))
     if regra.vocabulario.search(alvo):
         return True
     return regra.compacto and bool(regra.vocabulario.search(re.sub(r"[-\s]", "", alvo)))
@@ -1285,12 +1318,18 @@ def ancorar(
                     continue
                 inicio = negacao
                 achado = achado.model_copy(update={"trecho": dobrado.literal(inicio, fim)})
+        fora_marcado = False
         if achado.campo != "atestado_tecnico" and not _pertinente(
             achado.campo, dobrado, inicio, fim, contexto
         ):
-            descartados += 1
-            _descartar("fora_do_campo", achado.campo)
-            continue
+            if achado.campo not in CAMPOS_MARCADOS_FORA_DO_CAMPO:
+                descartados += 1
+                _descartar("fora_do_campo", achado.campo)
+                continue
+            # Campo que decide o veredito: descartar tiraria o item da comparação (e daria
+            # "apto" por omissão). Fica sem número e em dúvida: a comparação dá `verificar`.
+            fora_marcado = sem_lastro = True
+            logger.info("fora_do_campo_marcado", extra={"campo": achado.campo})
         if not _dado_tem_lastro(achado):
             descartados += 1
             _descartar("dado_sem_lastro", achado.campo)
@@ -1322,14 +1361,14 @@ def ancorar(
                 # Começo do pedaço: sem como conferir a seção, o achado fica (as regras de
                 # pontos contestáveis ainda conferem o vocabulário e a unidade do trecho).
                 logger.info("atestado_sem_janela_de_habilitacao", extra={"campo": achado.campo})
-        duvida = False
+        duvida = fora_marcado
         if achado.campo == "consorcio" and _categoria(achado.valor) == "vedado":
             classe = classe_da_vedacao_de_consorcio(achado.trecho)
             if classe == "consorciada":
                 descartados += 1
                 _descartar("regra_de_consorciada", achado.campo)
                 continue
-            duvida = classe == "duvida"
+            duvida = duvida or classe == "duvida"
             comeco, termino = _frase(dobrado.dobrado, inicio, fim)
             depois = _JUSTIFICATIVA_DA_VEDACAO.search(dobrado.dobrado, fim, termino)
             antes = _JUSTIFICATIVA_DA_VEDACAO.search(dobrado.dobrado, comeco, inicio)
@@ -1804,8 +1843,10 @@ _MAX_DESCRICAO_DO_TRECHO = 240
 
 
 def descricao_do_trecho(trecho: str) -> str:
-    """O trecho do edital como descrição: espaços colapsados, cortado na palavra."""
+    """O trecho do edital como descrição: espaços colapsados, só a primeira oração (até o
+    primeiro ";" ou ". "), cortado na palavra."""
     texto = _ESPACOS.sub(" ", trecho).strip()
+    texto = re.split(r";|\.\s", texto, maxsplit=1)[0].strip()
     if len(texto) <= _MAX_DESCRICAO_DO_TRECHO:
         return texto
     return texto[:_MAX_DESCRICAO_DO_TRECHO].rsplit(" ", 1)[0].rstrip(",;:") + "…"
@@ -2313,7 +2354,10 @@ def juntar(
                 if outra.startswith(f"{valor}:") and (plano in anterior or anterior in plano):
                     return
         documentos.setdefault(
-            chave, CategoriaEvidencia(valor=valor, trecho=a.trecho, pagina=item.pagina)
+            chave,
+            CategoriaEvidencia(
+                valor=valor, trecho=a.trecho, pagina=item.pagina, duvida=item.duvida
+            ),
         )
 
     # O mesmo trecho pode estar em dois pedaços (a página de sobreposição): num, com a janela
@@ -2328,10 +2372,12 @@ def juntar(
         if sem_acento(_colapsar(a.trecho)) in fora_da_habilitacao and not item.numero_sem_lastro:
             item = replace(item, numero_sem_lastro=True)
             a = a.model_copy(update={"numero": None})
-        if not resumo_sustentado(a.valor, a.trecho):
+        descricao_sem_lastro = not resumo_sustentado(a.valor, a.trecho)
+        if descricao_sem_lastro:
             # Descrição com palavra que o trecho não tem ("atestado_tecnico", "equipamentos"
-            # para um trecho de substituição de peças): vale o texto do edital, também para o
-            # casamento por termo da comparação. A quantidade tem lastro próprio.
+            # para um trecho de substituição de peças): mostra a primeira oração do edital, e a
+            # comparação nunca dá `atende` por ela (o casamento por termo num texto largo casa
+            # demais, revisão I4). A quantidade tem lastro próprio.
             logger.info("resumo_sem_lastro", extra={"campo": a.campo})
             a = a.model_copy(update={"valor": descricao_do_trecho(a.trecho)})
         numero = _decimal(a.numero)
@@ -2347,6 +2393,7 @@ def juntar(
             trecho=a.trecho,
             pagina=item.pagina,
             quantidade_sem_lastro=item.numero_sem_lastro,
+            descricao_sem_lastro=descricao_sem_lastro,
         )
         anterior = atestados.get(chave)
         # O de quantidade que não conferiu vence o igual sem quantidade: a junção nunca troca

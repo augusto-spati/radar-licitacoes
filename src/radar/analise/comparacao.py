@@ -234,8 +234,13 @@ def _garantia(campo: str, exigido: ValorEvidencia, maxima: Decimal) -> ItemCompa
     )  # fmt: skip
 
 
+_FORA_DO_CAMPO = "o trecho não fala do assunto com clareza: confira"
+
+
 def _visita(exigido: CategoriaEvidencia, perfil: Perfil) -> ItemComparacao:
     faz = "faz visita técnica" if perfil.faz_visita_tecnica else "não faz visita técnica"
+    if exigido.duvida:
+        return _item("visita_tecnica", "verificar", exigido.valor, faz, _FORA_DO_CAMPO, exigido)
     if exigido.valor == "obrigatoria" and not perfil.faz_visita_tecnica:
         return _item(
             "visita_tecnica", "nao_atende", exigido.valor, faz, "visita obrigatória", exigido
@@ -259,6 +264,8 @@ def _consorcio(exigido: CategoriaEvidencia, perfil: Perfil) -> ItemComparacao:
 
 def _me_epp(exigido: CategoriaEvidencia, perfil: Perfil) -> ItemComparacao:
     porte = f"porte {perfil.porte}"
+    if exigido.duvida:
+        return _item("me_epp", "verificar", exigido.valor, porte, _FORA_DO_CAMPO, exigido)
     if exigido.valor == "exclusiva" and perfil.porte == "demais":
         return _item("me_epp", "nao_atende", exigido.valor, porte, "exclusiva para ME/EPP", exigido)
     if exigido.valor == "cota" and perfil.porte == "demais":
@@ -402,6 +409,9 @@ def _documentos(exigidos: list[CategoriaEvidencia], perfil: Perfil) -> ItemCompa
         motivos.append(f"o perfil não lista: {', '.join(faltam)} (dá para tirar)")
     if a_conferir:
         motivos.append("faturamento ou rentabilidade mínimos: confira o valor no trecho")
+    em_duvida = [v for v in valores if any(d.duvida for d in exigidos if d.valor == v)]
+    if em_duvida:
+        motivos.append(f"trecho sem o assunto do documento: confira {', '.join(em_duvida)}")
     if motivos:
         return _item(
             "documentos", "verificar", exigido, ", ".join(perfil.documentos),
@@ -423,6 +433,11 @@ def _atestado(exigido: Atestado, perfil: Perfil) -> ItemComparacao:
         return _item(
             "atestados", "verificar", texto_exigido, "-",
             "a quantidade citada não confere com o trecho do edital: confira", exigido,
+        )  # fmt: skip
+    if exigido.descricao_sem_lastro:
+        return _item(
+            "atestados", "verificar", texto_exigido, "-",
+            "o serviço exigido veio do trecho, sem descrição conferida: confira", exigido,
         )  # fmt: skip
     if exigido.quantidade is not None:
         texto_exigido += f" ({_numero(exigido.quantidade)} {exigido.unidade or ''})".rstrip()

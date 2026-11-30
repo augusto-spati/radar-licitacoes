@@ -2,11 +2,14 @@
 vocabulário do campo; sem ele, o achado é descartado como `fora_do_campo`."""
 
 import logging
+from decimal import Decimal
 
 import pytest
 
+from radar.analise.comparacao import comparar
 from radar.analise.exigencias import CAMPOS, Achado
-from radar.analise.normalizacao import PERTINENCIA, ancorar, juntar
+from radar.analise.normalizacao import PERTINENCIA, _dobrar, ancorar, juntar
+from radar.analise.perfil import AtestadoPerfil, Perfil
 
 
 def _ancorar(
@@ -46,7 +49,7 @@ def test_todo_campo_tem_vocabulario_menos_o_municipio() -> None:
         (
             "penalidade",
             "No caso de atraso pelo Contratante, os valores devidos ao contratado serão"
-            " atualizados monetariamente, sem prejuízo da multa",
+            " atualizados monetariamente, mediante aplicação do INPC",
         ),
         (
             "reajuste",
@@ -136,3 +139,144 @@ def test_descricao_do_atestado_sem_lastro_vira_o_texto_do_edital() -> None:
     descricoes = sorted(a.descricao for a in exigencias.atestados)
     assert descricoes == [trecho, "rede de distribuição de água"]
     assert all(a.quantidade is not None for a in exigencias.atestados)
+
+
+# Rodada 2 (revisão adversária): campos do veredito marcam, não descartam.
+PERFIL = Perfil(
+    porte="demais",
+    capital_social=Decimal("1000000"),
+    patrimonio_liquido=Decimal("1000000"),
+    garantia_maxima_percentual=Decimal("10"),
+    faz_visita_tecnica=False,
+    depende_de_consorcio=False,
+    documentos=["licenca_ambiental"],
+    atestados=[
+        AtestadoPerfil(descricao="rede", termos=["rede"], quantidade=Decimal("1"), unidade="km")
+    ],
+)
+ENCHIMENTO = "Texto qualquer do edital sem o assunto. " * 15
+
+
+def _situacoes(achados: list[Achado], texto: str) -> dict[str, str]:
+    ancorados, _ = ancorar(achados, f"[[pagina 5]]\n{ENCHIMENTO}{texto}", 5)
+    exigencias, _ = juntar(ancorados, None)
+    return {i.campo: i.situacao for i in comparar(exigencias, PERFIL, False).itens}
+
+
+@pytest.mark.parametrize(
+    ("campo", "valor", "trecho", "item"),
+    [
+        (
+            "visita_tecnica",
+            "obrigatoria",
+            "É obrigatório comparecer ao endereço das obras antes da proposta.",
+            "visita_tecnica",
+        ),
+        (
+            "me_epp",
+            "exclusiva",
+            "Itens reservados conforme o art. 48 da norma das contratações locais.",
+            "me_epp",
+        ),
+        (
+            "documento_habilitacao",
+            "outro",
+            "Recibo de quitação da taxa anual do órgão regulador do setor.",
+            "documentos",
+        ),
+    ],
+)
+def test_campo_do_veredito_sem_vocabulario_fica_em_verificar(
+    campo: str, valor: str, trecho: str, item: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    achado = Achado(campo=campo, valor=valor, numero=None, unidade="", trecho=trecho)
+    with caplog.at_level(logging.INFO, logger="radar.analise.normalizacao"):
+        situacoes = _situacoes([achado], trecho)
+    assert situacoes[item] == "verificar"
+    assert any(r.msg == "fora_do_campo_marcado" for r in caplog.records)
+
+
+def test_garantia_sem_vocabulario_fica_sem_numero() -> None:
+    trecho = "A contratada prestará a importância de 5% do valor do contrato até a assinatura."
+    achado = Achado(campo="garantia_contratual", valor="", numero=5, unidade="%", trecho=trecho)
+    ancorados, descartados = ancorar([achado], f"[[pagina 5]]\n{ENCHIMENTO}{trecho}", 5)
+    assert descartados == 0
+    assert ancorados[0].numero_sem_lastro and ancorados[0].achado.numero is None
+
+
+@pytest.mark.parametrize(
+    ("campo", "trecho"),
+    [
+        (
+            "capital_social_minimo",
+            "valor mínimo de 10% do valor estimado, devidamente integralizado",
+        ),
+        ("patrimonio_liquido_minimo", "Comprovação de P.L. mínimo de 10% do valor estimado"),
+        ("garantia_contratual", "apresentará apólice no valor de 5% do contrato"),
+        ("garantia_contratual", "em uma das modalidades previstas no art. 96 da Lei 14.133"),
+        ("garantia_proposta", "comprovação do recolhimento de quantia correspondente a 1%"),
+        ("visita_tecnica", "declarar que tem pleno conhecimento do objeto e das condições"),
+        ("visita_tecnica", "o reconhecimento prévio do local é obrigatório"),
+        ("documento_habilitacao", "Licença de operação emitida pela CETESB, válida"),
+        ("me_epp", "Aplicam-se os benefícios da LC nº 123/06 aos licitantes"),
+        (
+            "me_epp",
+            "Não se aplica o disposto nos arts. 42 a 49 da Lei Complementar nº 123, de 2006",
+        ),
+        ("me_epp", "conforme a LC 123/06 e alterações"),
+    ],
+)
+def test_redacoes_da_revisao_tem_vocabulario(campo: str, trecho: str) -> None:
+    alvo = _dobrar(trecho)[0]
+    assert PERTINENCIA[campo].vocabulario.search(alvo)
+
+
+@pytest.mark.parametrize(
+    "trecho",
+    [
+        "multa de 0,5% por dia em caso de atraso no pagamento dos salários dos empregados",
+        "A multa aplicada será descontada da garantia ou cobrada judicialmente, com atualização"
+        " monetária",
+    ],
+)
+def test_excecao_da_penalidade_nao_vence_multa_escrita(
+    trecho: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    ancorados, motivos = _ancorar("penalidade", trecho, trecho, caplog, valor="multa")
+    assert ancorados == [trecho] and motivos == []
+
+
+def test_descricao_do_atestado_sem_lastro_nunca_da_atende() -> None:
+    """Descrição trocada pelo trecho, sem quantidade: o termo "rede" do perfil casa no texto
+    largo, mas a comparação fica em `verificar` (revisão I4)."""
+    trecho = (
+        "Atestado de capacidade técnica de execução de rede de distribuição de água; e ligações"
+        " domiciliares."
+    )
+    texto = f"8.2 Qualificação técnica: {trecho}"
+    achado = Achado(
+        campo="atestado_tecnico", valor="atestado_tecnico", numero=None, unidade="", trecho=trecho
+    )
+    ancorados, _ = ancorar([achado], f"[[pagina 5]]\n{texto}", 5)
+    exigencias, _ = juntar(ancorados, None)
+    (atestado,) = exigencias.atestados
+    assert atestado.descricao_sem_lastro
+    assert atestado.descricao == (
+        "Atestado de capacidade técnica de execução de rede de distribuição de água"
+    )
+    itens = [i for i in comparar(exigencias, PERFIL, False).itens if i.campo == "atestados"]
+    assert [i.situacao for i in itens] == ["verificar"]
+
+
+def test_plural_entre_parenteses_com_ou_sem_espaco_ancora() -> None:
+    """O edital escreve "atestado (s)" e o modelo copia "atestado(s)" (rodada 2)."""
+    texto = (
+        "16.5 Qualificação técnica: apresentação de atestado (s) fornecido (s) por pessoas"
+        " jurídicas."
+    )
+    trecho = "apresentação de atestado(s) fornecido(s) por pessoas jurídicas."
+    achado = Achado(
+        campo="atestado_tecnico", valor="atestado", numero=None, unidade="", trecho=trecho
+    )
+    ancorados, descartados = ancorar([achado], f"[[pagina 5]]\n{texto}", 5)
+    assert descartados == 0 and len(ancorados) == 1

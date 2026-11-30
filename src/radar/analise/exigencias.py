@@ -209,6 +209,9 @@ class Atestado(BaseModel):
     pagina: int
     # A quantidade citada não confere com o edital e foi zerada: conferir, não "sem quantidade".
     quantidade_sem_lastro: bool = False
+    # A descrição do modelo tinha palavra que o trecho não tem e foi trocada pela primeira
+    # oração do trecho: o casamento por termo não dá `atende` por ela.
+    descricao_sem_lastro: bool = False
     # Verificação cruzada por um segundo modelo (`Verificacao`). Vazio: não verificado.
     verificacao: Verificacao = ""
 
