@@ -72,10 +72,12 @@ def test_prompt_enviado_tem_a_regra_do_atestado() -> None:
     assert provedor.pedidos
     for pedido in provedor.pedidos:
         sistema = " ".join(pedido.sistema.split())
-        # Definição positiva: o que é atestado, e o que fazer quando a quantidade não serve.
-        assert "comprovar que já executou serviço parecido com o objeto" in sistema
-        assert "percentual da quantidade ou da execução" in sistema
-        assert "devolva-o com `numero` null" in sistema
+        # Rodada 5: a regra 12 volta ao texto da main; só fica o atestado sem quantidade
+        # (CAT, só o serviço), que o Nova Lite deixava de extrair.
+        assert "Atestado com quantidade mínima" in sistema
+        assert "Atestado exigido sem quantidade escrita" in sistema
+        assert "com `numero` null" in sistema
+        assert "comprovar que já executou serviço parecido" not in sistema
         # Rodada 2 (revisão I2 e I3): nada de lista de assuntos proibidos nem de "nunca prazo,
         # pessoas"; o trecho não é mais esticado até o título do quadro.
         assert "nunca é atestado" not in sistema
@@ -97,7 +99,7 @@ def test_prompt_novo_invalida_o_cache() -> None:
     )
     antigo = Pedido(
         modelo=MODELO,
-        sistema=SISTEMA.replace("comprovar que já executou serviço parecido", "comprovar"),
+        sistema=SISTEMA.replace("Atestado exigido sem quantidade escrita", "Atestado"),
         texto="t",
         esquema=esquema_resposta(),
         max_tokens=4096,

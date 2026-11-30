@@ -934,6 +934,31 @@ def contexto_anterior(paginas: list[str], pagina_inicial: int) -> str:
     return "\n".join(paginas[: max(0, pagina_inicial - 1)])[-2 * JANELA_LONGA :]
 
 
+# Atestado citado com uma palavra trocada no fim ("item(ns) oferecido(s)" por "ofertado(s)",
+# rodada 5 do P3, 11040912-000017): o quase literal só aceita erro de digitação da mesma
+# palavra, e o achado inteiro sumia, e com ele o item da comparação ("apto" por omissão).
+# Para o atestado, vale a frase inicial mais longa que ancora exata: o achado fica com o
+# trecho do edital e sem lastro (a quantidade só fica se estiver nesse prefixo; sempre
+# `verificar`).
+_FRASES_DO_CITADO = re.compile(r"(?<=[.;:])\s+")
+PREFIXO_MINIMO = 2 * MINIMO_TRECHO
+# O prefixo precisa ser a maior parte do citado: um pedaço curto do começo pode ser o fim do
+# item anterior ("perdas reais em Sistemas de Abastecimento de Água; E • Execução de ...").
+FRACAO_MINIMA_DO_PREFIXO = 0.6
+
+
+def _prefixo_que_ancora(citado: str, texto: _Texto) -> tuple[int, int] | None:
+    frases = _FRASES_DO_CITADO.split(citado)
+    for k in range(len(frases) - 1, 0, -1):
+        prefixo = " ".join(frases[:k]).rstrip(".;:, ")
+        if len(prefixo) < max(PREFIXO_MINIMO, FRACAO_MINIMA_DO_PREFIXO * len(citado)):
+            return None
+        inicio = _achar(texto.dobrado, prefixo)
+        if inicio >= 0:
+            return texto.palavras_inteiras(inicio, inicio + len(prefixo))
+    return None
+
+
 def _descartar(motivo: str, campo: str) -> None:
     logger.info("achado_descartado", extra={"motivo": motivo, "campo": campo})
 
@@ -1004,6 +1029,14 @@ def ancorar(
             continue
         else:
             encaixe = _ancorar_aproximado(achado.trecho, dobrado)
+            prefixo = (
+                _prefixo_que_ancora(citado, dobrado)
+                if encaixe is None and achado.campo == "atestado_tecnico"
+                else None
+            )
+            if prefixo is not None:
+                encaixe = (*prefixo, True)
+                logger.info("atestado_ancorado_pelo_prefixo", extra={"campo": achado.campo})
             if encaixe is None:
                 descartados += 1
                 _descartar("trecho_sem_lastro", achado.campo)

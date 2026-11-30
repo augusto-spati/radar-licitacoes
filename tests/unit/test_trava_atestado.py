@@ -242,3 +242,46 @@ def test_janela_longa_atravessa_o_pedaco_anterior() -> None:
     assert descartados == 0 and ancorados[0].fora_da_habilitacao
     _, sem_contexto = ancorar([_achado(FINAL, 3000)], texto, 9)
     assert sem_contexto == 1
+
+
+# --- Rodada 5: atestado com palavra trocada no fim do trecho --------------------------------
+
+CITADO_PELO_MODELO = (
+    "Apresentação de um ou mais atestado (s) fornecido (s) por pessoas jurídicas de direito"
+    " público ou privado, que comprove que a empresa licitante forneceu ou está fornecendo, de"
+    " maneira satisfatória e a contento, produtos da natureza e similares com o objeto da"
+    " presente licitação. A quantidade fornecida deverá ser de pelo menos 1% da quantidade ora"
+    " citada no total do(s) item(ns) oferecido(s)."
+)
+
+
+def test_atestado_com_palavra_trocada_fica_pela_frase_inicial() -> None:
+    """Resposta real do Nova Lite (rodada 4, caso `percentual-da-quantidade`): "oferecido(s)"
+    no lugar de "ofertado(s)" descartava o atestado inteiro (`trecho_sem_lastro`). Fica a
+    frase inicial, que ancora exata, sem a quantidade e marcado sem lastro (`verificar`)."""
+    from radar.analise.evals import ler_casos
+
+    [caso] = [c for c in ler_casos(RAIZ / "evals") if c.nome == "percentual-da-quantidade"]
+    texto = "\n".join(f"[[pagina {i}]]\n{p}" for i, p in enumerate(caso.paginas, start=1))
+    achado = _achado(CITADO_PELO_MODELO, 1, "%")
+
+    ancorados, descartados = ancorar([achado], texto, 1)
+
+    assert descartados == 0
+    [ancorado] = ancorados
+    assert ancorado.achado.trecho.endswith("com o objeto da presente licitação")
+    assert ancorado.achado.numero is None and ancorado.numero_sem_lastro
+
+
+def test_prefixo_so_vale_para_o_atestado_e_frase_longa() -> None:
+    texto = "[[pagina 1]]\nA visita técnica é facultativa. Será feita com agendamento prévio."
+    visita = Achado(
+        campo="visita_tecnica",
+        valor="facultativa",
+        numero=None,
+        unidade="",
+        trecho="A visita técnica é facultativa. Será feita sem agendamento.",
+    )
+    assert ancorar([visita], texto, 1) == ([], 1)
+    curto = _achado("Atestado de rede. Com extensão mínima de 9.999 m de PEAD novo.", 9999)
+    assert ancorar([curto], "[[pagina 1]]\nAtestado de rede. Outro texto qualquer.", 1)[1] == 1
