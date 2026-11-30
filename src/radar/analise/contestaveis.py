@@ -26,10 +26,10 @@ from typing import Any, Literal, get_args
 from pydantic import BaseModel, ConfigDict, Field
 
 # Os dois regimes que o catálogo conhece (chaves de força, prazo e texto)...
-Regime = Literal["14133", "13303-analogia"]
+Regime = Literal["lei_14133", "lei_13303"]
 REGIMES: tuple[Regime, ...] = get_args(Regime)
 # ...e o que se sabe do órgão do edital: quando não dá para dizer, não se presume nenhum.
-RegimeDoEdital = Literal["14133", "13303-analogia", "nao-identificado"]
+RegimeDoEdital = Literal["lei_14133", "lei_13303", "nao_identificado"]
 Forca = Literal["forte", "media", "fraca"]
 StatusCitacao = Literal["verificado", "secundario"]
 TipoPedido = Literal["impugnacao", "esclarecimento"]
@@ -56,8 +56,8 @@ AVISO_PRAZO_SEM_REGIME = (
     " usam o mais restritivo. Confirme o regime no edital."
 )
 AVISO_PRAZO_EDITAL_MAIS_CURTO = (
-    " O trecho do edital indica prazo mais curto que o da lei; o Radar manteve o da lei, mais"
-    " restritivo. Confira no edital."
+    " O trecho do edital indica menos antecedência que o prazo legal considerado; o Radar"
+    " manteve o legal, mais restritivo. Confira no edital."
 )
 
 
@@ -122,7 +122,7 @@ class Entrada(BaseModel):
     texto_condicional_13303: str | None = None
 
     def modelo_para(self, regime: str, condicional: bool = False) -> str | None:
-        estatal = regime == "13303-analogia"
+        estatal = regime == "lei_13303"
         if condicional:
             proprio = self.texto_condicional_13303 if estatal else None
             return proprio or self.texto_condicional
@@ -380,21 +380,21 @@ def regime_do_edital(
     1. Estatal: a fonte ou a sigla da lista compartilhada (`radar/editais/estatais.toml`), as
        estatais a mais do catálogo e "Companhia/Empresa ... de Saneamento/Água/Esgoto".
     2. Lei 14.133: administração direta, autarquia ou fundação pelo nome.
-    3. O resto não é presumido: sai `nao-identificado`, e o prazo usa o mais restritivo.
+    3. O resto não é presumido: sai `nao_identificado`, e o prazo usa o mais restritivo.
     """
     regras = catalogo.regimes
     if fonte in catalogo.estatais.fontes:
-        return "13303-analogia", "fonte"
+        return "lei_13303", "fonte"
     nome = _plano(orgao_nome or "")
     conhecido = any(
         re.search(rf"(?<![a-z0-9]){re.escape(_plano(orgao))}(?![a-z0-9])", nome)
         for orgao in [*catalogo.estatais.siglas, *regras.orgaos_13303]
     )
     if conhecido or any(re.search(padrao, nome) for padrao in regras.padroes_orgao_13303):
-        return "13303-analogia", "nome_orgao"
+        return "lei_13303", "nome_orgao"
     if any(re.search(padrao, nome) for padrao in regras.padroes_orgao_14133):
-        return "14133", "nome_orgao"
-    return "nao-identificado", "padrao"
+        return "lei_14133", "nome_orgao"
+    return "nao_identificado", "padrao"
 
 
 # --------------------------------------------------------------------------------------------
@@ -543,7 +543,7 @@ class PontoContestavel(BaseModel):
 
 class Contestaveis(BaseModel):
     versao_catalogo: str
-    # Com `nao-identificado`, os pontos saem com o texto e a força do regime estatal (o que
+    # Com `nao_identificado`, os pontos saem com o texto e a força do regime estatal (o que
     # afirma menos) e não há minuta.
     regime: RegimeDoEdital
     regime_origem: OrigemRegime
@@ -676,8 +676,9 @@ def _percentual(fracao: Decimal, limite: Decimal | None = None) -> str:
     return f"{_numero(arredondado)}%"
 
 
-# Uma palavra só de letras (m, km, m², m3, un, ligações): "LC 123" não é unidade.
-_UNIDADE_SEGURA = re.compile(r"[A-Za-zÀ-ÿ²³/%]{1,10}[23]?")
+# Até três palavras de letras ("m", "m3", "unid.", "metros lineares", "ligações de água").
+# Da segunda em diante só minúsculas e sem algarismo: "LC 123" e "CF 88" não são unidade.
+_UNIDADE_SEGURA = re.compile(r"[A-Za-zÀ-ÿ²³/%]{1,12}[23]?\.?(?: [a-zà-ÿ²³/%]{1,12}){0,2}\.?")
 
 
 def _quantidade(valor: Decimal, unidade: Any) -> str:
@@ -861,7 +862,14 @@ _PERMITE_SOMATORIO = re.compile(
     r"|\bvedad[oa] (?:apenas|somente|so|unicamente|exclusivamente)\b"
 )
 # "Caso apresente no mínimo 2 atestados, poderá somá-los": hipótese, não exigência.
-_HIPOTESE = re.compile(r"\bcaso\b|\bpodera(?:o)?\b|\bfacultad\w*|\bse (?:a|o) licitante\b")
+# Só quando a hipótese vem ANTES do mínimo e a frase não impõe nada ("deverá", "exige"):
+# "deverá apresentar no mínimo 2 atestados, que poderão ser de obras distintas" é exigência.
+_HIPOTESE = re.compile(
+    r"\b(?:caso|se)\b[^,;]{0,60}?\b(?:no minimo|minimo de|pelo menos|ao menos) "
+    r"(?:\d+|\w+)(?: \(\w+\))? atestados\b"
+)
+# Orações da frase: a negação de uma não desfaz a vedação da outra.
+_ORACOES = re.compile(r",|\bmas\b|\bporem\b|\bcontudo\b|\btodavia\b|\bentretanto\b")
 _ATESTADO_UNICO = re.compile(r"\bum unico atestado\b|\batestado unico\b")
 # A frase abre alternativa: não é imposição.
 _ALTERNATIVA = re.compile(r"\bsomatorio\b|\bpodera(?:o)?\b|\bfacultad\w*|\badmitid\w*|\bou\b")
@@ -878,14 +886,22 @@ def atestado_com_numero_minimo(ctx: Contexto, entrada: Entrada) -> list[Disparo]
         for frase in _frases(atestado):
             if _NEGA.search(frase):
                 continue
-            if (m := _MINIMO_ATESTADOS.search(frase)) and not _HIPOTESE.search(frase):
+            hipotese = _HIPOTESE.search(frase) and not _IMPOE.search(frase)
+            if (m := _MINIMO_ATESTADOS.search(frase)) and not hipotese:
                 minimo = int(m[1]) if m[1].isdigit() else _POR_EXTENSO.get(m[1], 0)
                 if minimo >= 2:
                     restricoes.append(f"número mínimo de {minimo} atestados")
-            if _NAO_VEDA.search(frase) or _PERMITE_SOMATORIO.search(frase):
-                continue
-            if _SEM_SOMATORIO.search(frase):
+            # Oração a oração: "não é vedada a subcontratação, mas é vedado o somatório" veda.
+            veda = any(
+                _SEM_SOMATORIO.search(oracao)
+                and not _NAO_VEDA.search(oracao)
+                and not _PERMITE_SOMATORIO.search(oracao)
+                for oracao in _ORACOES.split(frase)
+            )
+            if veda:
                 restricoes.append("vedação ao somatório de atestados")
+            elif _NAO_VEDA.search(frase) or _PERMITE_SOMATORIO.search(frase):
+                continue
             elif (
                 _ATESTADO_UNICO.search(frase)
                 and _IMPOE.search(frase)
@@ -1203,7 +1219,7 @@ def calcular_prazo(
     sessao, origem_sessao = data_do_certame(
         edital.fonte, edital.data_abertura, edital.data_encerramento, catalogo
     )
-    considerados: tuple[Regime, ...] = REGIMES if regime == "nao-identificado" else (regime,)
+    considerados: tuple[Regime, ...] = REGIMES if regime == "nao_identificado" else (regime,)
     opcoes = [
         OpcaoDePrazo(
             regime=r,
@@ -1242,15 +1258,15 @@ def calcular_prazo(
             dias, limite, origem = dias_edital, limite_edital, "edital"
 
     aviso = AVISO_PRAZO
-    if regime == "nao-identificado":
+    if regime == "nao_identificado":
         por_regime = {o.regime: o for o in opcoes}
         aviso += AVISO_PRAZO_SEM_REGIME.format(
-            dias_estatal=por_regime["13303-analogia"].dias_uteis_antes,
-            fundamento_estatal=por_regime["13303-analogia"].fundamento.texto,
-            dias_direta=por_regime["14133"].dias_uteis_antes,
-            fundamento_direta=por_regime["14133"].fundamento.texto,
+            dias_estatal=por_regime["lei_13303"].dias_uteis_antes,
+            fundamento_estatal=por_regime["lei_13303"].fundamento.texto,
+            dias_direta=por_regime["lei_14133"].dias_uteis_antes,
+            fundamento_direta=por_regime["lei_14133"].fundamento.texto,
         )
-    elif regime == "13303-analogia" and origem == "lei":
+    elif regime == "lei_13303" and origem == "lei":
         aviso += AVISO_PRAZO_ESTATAL.format(
             dias=legal.dias_uteis_antes, fundamento=legal.fundamento.texto
         )
@@ -1291,7 +1307,7 @@ def avaliar(
     do_edital, origem = regime_do_edital(edital.fonte, edital.orgao_nome, catalogo)
     # Sem saber o regime, vale o texto que afirma menos: o da estatal (analogia, pede
     # justificativa). A minuta não sai nesse caso.
-    regime: Regime = "13303-analogia" if do_edital == "nao-identificado" else do_edital
+    regime: Regime = "lei_13303" if do_edital == "nao_identificado" else do_edital
     ctx = Contexto(exigencias=dados, edital=edital, regime=regime)
     pontos: list[PontoContestavel] = []
     for entrada in catalogo.entradas:

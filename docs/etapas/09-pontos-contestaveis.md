@@ -54,9 +54,11 @@ Sanepar, Compesa, Caesb e DAE S/A Jundiaí são estatais: seguem a Lei 13.303/20
 2. **Lei 14.133**: administração direta, autarquia ou fundação pelo nome (prefeitura, secretaria, serviço autônomo, comando, batalhão...);
 3. **não identificado**: o resto. Uma estatal fora da lista não cai na 14.133 em silêncio: a tela mostra os dois prazos, o limite e a data segura usam o mais restritivo (5 dias úteis), os pontos saem com o texto que afirma menos (o da estatal) e não há minuta.
 
+Os nomes de regime são os mesmos de `radar.editais.regime_do_orgao` (`lei_13303`, `lei_14133`, `nao_identificado`), e a lista de fontes e siglas é o mesmo arquivo. As regras por nome não são idênticas: lá, "S.A." no fim do nome e "EMPRESA" no começo já dão estatal (serve ao limite de inexequibilidade); aqui eles ficam `nao_identificado`, porque o regime decide o texto de uma peça, e aqui há mais nomes de autarquia de saneamento (SAMAE, DMAE, SANEP, SEMASA, "Serviço Municipal", "Superintendência"). Num mesmo edital o bloco do histórico pode dizer "estatal" e este, "não identificado"; o prazo sai pelo mais restritivo nos dois casos.
+
 "Companhia" ou "S.A." soltos não decidem nada: "Companhia de Engenharia de Combate" é administração direta e "Companhia Docas" fica não identificada.
 
-No regime `13303-analogia` a Lei 14.133/2021 não rege a contratação. O texto diz isso e só a invoca "como argumento por analogia"; o pedido vira "solicita-se a justificativa" e a força cai. O carregamento do catálogo recusa texto de estatal que cite a 14.133 sem a palavra "analogia".
+No regime `lei_13303` a Lei 14.133/2021 não rege a contratação. O texto diz isso e só a invoca "como argumento por analogia"; o pedido vira "solicita-se a justificativa" e a força cai. O carregamento do catálogo recusa texto de estatal que cite a 14.133 sem a palavra "analogia".
 
 ## Prazo
 

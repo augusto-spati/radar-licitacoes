@@ -21,13 +21,13 @@ const fundamento164: NonNullable<Contestaveis['prazo']['fundamento']> = {
   por_analogia: false,
 };
 const opcao164: Contestaveis['prazo']['opcoes'][number] = {
-  regime: '14133',
+  regime: 'lei_14133',
   dias_uteis_antes: 3,
   data_limite: '2026-12-04',
   fundamento: fundamento164,
 };
 const opcao87: Contestaveis['prazo']['opcoes'][number] = {
-  regime: '13303-analogia',
+  regime: 'lei_13303',
   dias_uteis_antes: 5,
   data_limite: '2026-12-02',
   fundamento: {
@@ -97,7 +97,7 @@ const dados = (parcial: Partial<Contestaveis> = {}): Contestaveis => ({
   id_publico: 'pncp~1-1-1/2026',
   analisado: true,
   versao_catalogo: '2026-11-29',
-  regime: '14133',
+  regime: 'lei_14133',
   regime_origem: 'padrao',
   aviso: 'Triagem automática por regras: não é parecer jurídico.',
   prazo: prazo(),
@@ -193,7 +193,7 @@ describe('PontosContestaveis', () => {
       forca: 'fraca',
       fundamentos: [{...ponto().fundamentos[0], por_analogia: true}],
     });
-    montar(pronto({regime: '13303-analogia', pontos_contestaveis: [condicional]}));
+    montar(pronto({regime: 'lei_13303', pontos_contestaveis: [condicional]}));
     expect(screen.getByText('A verificar')).toBeTruthy();
     expect(screen.queryByText(/Caminho sugerido/)).toBeNull();
     expect(
@@ -203,7 +203,7 @@ describe('PontosContestaveis', () => {
   });
 
   it('pede confirmação quando o regime veio do nome do órgão', () => {
-    montar(pronto({regime: '13303-analogia', regime_origem: 'nome_orgao'}));
+    montar(pronto({regime: 'lei_13303', regime_origem: 'nome_orgao'}));
     expect(
       screen.getByText(/O regime foi deduzido do nome do órgão: confirme no edital\./),
     ).toBeTruthy();
@@ -213,7 +213,7 @@ describe('PontosContestaveis', () => {
     const motivo = 'Minuta indisponível: o Radar não identificou se o órgão é estatal.';
     montar(
       pronto({
-        regime: 'nao-identificado',
+        regime: 'nao_identificado',
         regime_origem: 'padrao',
         prazo: prazo({
           data_limite: '2026-12-02',

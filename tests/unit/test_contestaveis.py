@@ -218,7 +218,7 @@ def test_catalogo_recusa_fundamento_regra_e_prazo_incoerentes() -> None:
         dados["entradas"][0]["regra"] = "inventada"
 
     def prazo(dados: dict[str, Any]) -> None:
-        dados["prazo"]["regimes"]["13303-analogia"]["fundamento"] = "ac-825-2019-plenario"
+        dados["prazo"]["regimes"]["lei_13303"]["fundamento"] = "ac-825-2019-plenario"
 
     with pytest.raises(CatalogoInvalido, match="fora do catálogo"):
         ler_catalogo(_catalogo_com(fundamento))
@@ -311,6 +311,30 @@ def test_atestado_sem_quantidade_ou_sem_lastro_nao_dispara(catalogo: Catalogo) -
     assert "atestado-acima-50" not in _ids(_avaliar(catalogo, exigencias))
 
 
+@pytest.mark.parametrize(
+    ("unidade", "esperado"),
+    [
+        ("m", "600 m"),
+        ("m3", "600 m3"),
+        ("unid.", "600 unid."),
+        ("metros lineares", "600 metros lineares"),
+        ("ligações de água", "600 ligações de água"),
+        # Não é unidade: sai só o número.
+        ("LC 123", "600,"),
+        ("CF 88", "600,"),
+        ("Ac 1", "600,"),
+        ("km (Súmula 999)", "600,"),
+    ],
+)
+def test_unidade_do_atestado_no_argumento(catalogo: Catalogo, unidade: str, esperado: str) -> None:
+    atestado = _atestado(quantidade="600", unidade=unidade)
+
+    ponto = _ponto(_avaliar(catalogo, {"atestados": [atestado]}), "atestado-acima-50")
+
+    assert f"quantidade mínima de {esperado}" in ponto.argumento
+    assert citacoes_fora_do_catalogo(ponto.argumento, catalogo) == []
+
+
 def test_texto_da_ia_nao_entra_no_argumento(catalogo: Catalogo) -> None:
     # `descricao` e `unidade` vêm do modelo: a descrição nunca entra; a unidade, só se for
     # curta e sem cara de citação.
@@ -382,6 +406,21 @@ def test_limite_so_na_observacao_ou_na_descricao_da_ia_nao_dispara(catalogo: Cat
         ("não será admitido o somatório de atestados", "vedação ao somatório"),
         ("é vedado o somatório de atestados para a parcela", "vedação ao somatório"),
         ("a quantidade deverá ser comprovada em um único atestado", "um único atestado"),
+        # "poderá" e "se" na frase não calam a exigência (terceira revisão).
+        (
+            "A licitante deverá apresentar no mínimo 2 atestados, que poderão ser de obras"
+            " distintas",
+            "número mínimo de 2",
+        ),
+        (
+            "Se a licitante for consórcio, deverá apresentar no mínimo 3 atestados",
+            "número mínimo de 3",
+        ),
+        # A negação de uma oração não desfaz a vedação da outra.
+        (
+            "Não é vedada a subcontratação, mas é vedado o somatório de atestados",
+            "vedação ao somatório",
+        ),
     ],
 )
 def test_numero_minimo_de_atestados_dispara(
@@ -671,43 +710,62 @@ def test_aceita_o_modelo_exigencias_de_hoje(catalogo: Catalogo) -> None:
 @pytest.mark.parametrize(
     ("fonte", "orgao", "esperado"),
     [
-        ("sanepar", "SANEPAR", ("13303-analogia", "fonte")),
-        ("compesa", "COMPESA", ("13303-analogia", "fonte")),
-        ("caesb", "CAESB", ("13303-analogia", "fonte")),
-        ("dae_jundiai", "DAE S/A - ÁGUA E ESGOTO (JUNDIAÍ)", ("13303-analogia", "fonte")),
-        ("pncp", "DAE S/A - ÁGUA E ESGOTO (JUNDIAÍ)", ("13303-analogia", "nome_orgao")),
-        ("pncp", "Copasa MG", ("13303-analogia", "nome_orgao")),
-        ("pncp", "SABESP - Unidade de Negócio Norte", ("13303-analogia", "nome_orgao")),
-        ("pncp", "Empresa Brasileira de Correios e Telégrafos", ("13303-analogia", "nome_orgao")),
-        ("pncp", "Empresa Brasileira de Correios", ("13303-analogia", "nome_orgao")),
-        ("pncp", "EBCT - Superintendência Estadual", ("13303-analogia", "nome_orgao")),
-        ("pncp", "Companhia de Saneamento de Exemplo", ("13303-analogia", "nome_orgao")),
-        ("pncp", "Companhia Pernambucana de Saneamento", ("13303-analogia", "nome_orgao")),
-        ("pncp", "Companhia de Água e Esgoto do Ceará", ("13303-analogia", "nome_orgao")),
-        ("pncp", "Companhia Catarinense de Águas e Saneamento", ("13303-analogia", "nome_orgao")),
+        ("sanepar", "SANEPAR", ("lei_13303", "fonte")),
+        ("compesa", "COMPESA", ("lei_13303", "fonte")),
+        ("caesb", "CAESB", ("lei_13303", "fonte")),
+        ("dae_jundiai", "DAE S/A - ÁGUA E ESGOTO (JUNDIAÍ)", ("lei_13303", "fonte")),
+        ("pncp", "DAE S/A - ÁGUA E ESGOTO (JUNDIAÍ)", ("lei_13303", "nome_orgao")),
+        ("pncp", "Copasa MG", ("lei_13303", "nome_orgao")),
+        ("pncp", "SABESP - Unidade de Negócio Norte", ("lei_13303", "nome_orgao")),
+        ("pncp", "Empresa Brasileira de Correios e Telégrafos", ("lei_13303", "nome_orgao")),
+        ("pncp", "Empresa Brasileira de Correios", ("lei_13303", "nome_orgao")),
+        ("pncp", "EBCT - Superintendência Estadual", ("lei_13303", "nome_orgao")),
+        ("pncp", "Companhia de Saneamento de Exemplo", ("lei_13303", "nome_orgao")),
+        ("pncp", "Companhia Pernambucana de Saneamento", ("lei_13303", "nome_orgao")),
+        ("pncp", "Companhia de Água e Esgoto do Ceará", ("lei_13303", "nome_orgao")),
+        ("pncp", "Companhia Catarinense de Águas e Saneamento", ("lei_13303", "nome_orgao")),
         # Órgãos militares e siglas parecidas são administração direta (frases da revisão).
-        ("pncp", "1ª Companhia de Engenharia de Combate", ("14133", "nome_orgao")),
-        ("pncp", "Cia de Comando da 5ª Região Militar", ("14133", "nome_orgao")),
-        ("pncp", "Secretaria de Estado da Saúde - S.A.S", ("14133", "nome_orgao")),
-        ("pncp", "Município de Exemplo", ("14133", "nome_orgao")),
-        ("pncp", "Agência Reguladora de Águas de Exemplo", ("14133", "nome_orgao")),
-        ("pncp", "Serviço Autônomo de Água e Esgoto", ("14133", "nome_orgao")),
+        ("pncp", "1ª Companhia de Engenharia de Combate", ("lei_14133", "nome_orgao")),
+        ("pncp", "Cia de Comando da 5ª Região Militar", ("lei_14133", "nome_orgao")),
+        ("pncp", "Secretaria de Estado da Saúde - S.A.S", ("lei_14133", "nome_orgao")),
+        ("pncp", "Município de Exemplo", ("lei_14133", "nome_orgao")),
+        ("pncp", "Agência Reguladora de Águas de Exemplo", ("lei_14133", "nome_orgao")),
+        ("pncp", "Serviço Autônomo de Água e Esgoto", ("lei_14133", "nome_orgao")),
+        # Autarquias e serviços municipais de saneamento (terceira revisão).
+        ("pncp", "SAMAE de Blumenau", ("lei_14133", "nome_orgao")),
+        ("pncp", "Serviço Municipal Autônomo de Água e Esgoto", ("lei_14133", "nome_orgao")),
+        ("pncp", "Serviço Municipal de Água e Esgoto", ("lei_14133", "nome_orgao")),
+        ("pncp", "DMAE", ("lei_14133", "nome_orgao")),
+        ("pncp", "SANEP", ("lei_14133", "nome_orgao")),
+        ("pncp", "SEMASA Itajaí", ("lei_14133", "nome_orgao")),
+        (
+            "pncp",
+            "Superintendência de Água e Esgotos de Ituiutaba",
+            ("lei_14133", "nome_orgao"),
+        ),
+        ("pncp", "Departamento Municipal de Água e Esgoto", ("lei_14133", "nome_orgao")),
+        ("pncp", "Conselho Regional de Engenharia", ("lei_14133", "nome_orgao")),
+        ("pncp", "Assembleia Legislativa", ("lei_14133", "nome_orgao")),
+        ("pncp", "Hospital de Clínicas", ("lei_14133", "nome_orgao")),
+        # O nome do PNCP vem sem o ponto final da sigla.
+        ("pncp", "DAE S.A - Água e Esgoto", ("lei_13303", "nome_orgao")),
+        ("pncp", "DAE SA Jundiaí", ("lei_13303", "nome_orgao")),
         # Siglas da lista compartilhada (radar/editais/estatais.toml).
-        ("pncp", "EMBASA", ("13303-analogia", "nome_orgao")),
-        ("pncp", "Saneago - Saneamento de Goiás S.A.", ("13303-analogia", "nome_orgao")),
-        ("pncp", "SANESUL", ("13303-analogia", "nome_orgao")),
-        ("pncp", "Empresa Baiana de Águas e Saneamento S.A.", ("13303-analogia", "nome_orgao")),
+        ("pncp", "EMBASA", ("lei_13303", "nome_orgao")),
+        ("pncp", "Saneago - Saneamento de Goiás S.A.", ("lei_13303", "nome_orgao")),
+        ("pncp", "SANESUL", ("lei_13303", "nome_orgao")),
+        ("pncp", "Empresa Baiana de Águas e Saneamento S.A.", ("lei_13303", "nome_orgao")),
         # Estatal fora da lista não cai na Lei 14.133 em silêncio (frases da re-revisão).
-        ("pncp", "Petrobras", ("nao-identificado", "padrao")),
-        ("pncp", "Banco do Brasil S.A.", ("nao-identificado", "padrao")),
-        ("pncp", "Companhia Docas do Pará", ("nao-identificado", "padrao")),
+        ("pncp", "Petrobras", ("nao_identificado", "padrao")),
+        ("pncp", "Banco do Brasil S.A.", ("nao_identificado", "padrao")),
+        ("pncp", "Companhia Docas do Pará", ("nao_identificado", "padrao")),
         (
             "pncp",
             "Companhia de Desenvolvimento dos Vales do São Francisco",
-            ("nao-identificado", "padrao"),
+            ("nao_identificado", "padrao"),
         ),
-        ("pncp", None, ("nao-identificado", "padrao")),
-        ("fonte_nova", "", ("nao-identificado", "padrao")),
+        ("pncp", None, ("nao_identificado", "padrao")),
+        ("fonte_nova", "", ("nao_identificado", "padrao")),
     ],
 )
 def test_regime_pela_fonte_ou_pelo_nome_do_orgao(
@@ -724,7 +782,7 @@ def test_estatal_cita_a_14133_como_analogia_moderada_e_com_forca_menor(
     direta = _avaliar(catalogo, exigencias, fonte="pncp")
     estatal = _avaliar(catalogo, exigencias, fonte="sanepar")
 
-    assert (direta.regime, estatal.regime) == ("14133", "13303-analogia")
+    assert (direta.regime, estatal.regime) == ("lei_14133", "lei_13303")
     pl_direta = _ponto(direta, "capital-pl-acima-10")
     pl_estatal = _ponto(estatal, "capital-pl-acima-10")
     assert (pl_direta.forca, pl_estatal.forca) == ("forte", "fraca")
@@ -893,7 +951,7 @@ def test_prazo_do_edital_mais_curto_que_o_legal_nao_prevalece(
 
     assert (prazo.origem, prazo.dias_uteis_antes, prazo.data_limite) == ("lei", dias, limite)
     assert prazo.edital_mais_curto and prazo.evidencia is not None
-    assert "o Radar manteve o da lei, mais restritivo" in prazo.aviso
+    assert "o Radar manteve o legal, mais restritivo" in prazo.aviso
     assert citacoes_fora_do_catalogo(prazo.aviso, catalogo) == []
 
 
@@ -905,10 +963,10 @@ def test_regime_nao_identificado_mostra_os_dois_prazos_e_usa_o_mais_restritivo(
     )
     prazo = resultado.prazo
 
-    assert (resultado.regime, resultado.regime_origem) == ("nao-identificado", "padrao")
+    assert (resultado.regime, resultado.regime_origem) == ("nao_identificado", "padrao")
     assert {(o.regime, o.dias_uteis_antes, o.data_limite) for o in prazo.opcoes} == {
-        ("14133", 3, date(2026, 12, 4)),
-        ("13303-analogia", 5, date(2026, 12, 2)),
+        ("lei_14133", 3, date(2026, 12, 4)),
+        ("lei_13303", 5, date(2026, 12, 2)),
     }
     # O limite e a data segura são os do prazo mais restritivo (5 dias úteis).
     assert (prazo.dias_uteis_antes, prazo.data_limite) == (5, date(2026, 12, 2))
@@ -933,8 +991,8 @@ def test_regime_conhecido_tem_uma_opcao_de_prazo_so(catalogo: Catalogo) -> None:
     direta = avaliar({}, _edital(), catalogo, HOJE).prazo
     estatal = avaliar({}, _edital("sanepar"), catalogo, HOJE).prazo
 
-    assert [(o.regime, o.dias_uteis_antes) for o in direta.opcoes] == [("14133", 3)]
-    assert [(o.regime, o.dias_uteis_antes) for o in estatal.opcoes] == [("13303-analogia", 5)]
+    assert [(o.regime, o.dias_uteis_antes) for o in direta.opcoes] == [("lei_14133", 3)]
+    assert [(o.regime, o.dias_uteis_antes) for o in estatal.opcoes] == [("lei_13303", 5)]
 
 
 def test_prazo_em_data_por_extenso_lida_no_edital_prevalece(catalogo: Catalogo) -> None:

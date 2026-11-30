@@ -25,8 +25,8 @@ from radar.analise.contestaveis import (
 CABECALHO = "Rascunho — revisão jurídica obrigatória antes de protocolar"
 CORTE = "NOTAS INTERNAS — NÃO PROTOCOLAR (apague daqui para baixo)"
 _ROTULO_REGIME = {
-    "14133": "Lei nº 14.133/2021",
-    "13303-analogia": (
+    "lei_14133": "Lei nº 14.133/2021",
+    "lei_13303": (
         "Lei nº 13.303/2016 e regulamento interno de licitações da empresa; os dispositivos da"
         " Lei nº 14.133/2021 não regem diretamente a contratação e só são invocados como"
         " argumento por analogia"
@@ -151,7 +151,7 @@ def gerar_minuta(
     """
     firmes = [p for p in contestaveis.pontos if not p.condicional]
     # Sem saber se o órgão é estatal não há como dizer que lei rege a peça: não sai.
-    if not firmes or contestaveis.regime == "nao-identificado":
+    if not firmes or contestaveis.regime == "nao_identificado":
         return None
     esclarecimentos = [p for p in firmes if p.tipo_pedido == "esclarecimento"]
     impugnacoes = [p for p in firmes if p.tipo_pedido == "impugnacao"]

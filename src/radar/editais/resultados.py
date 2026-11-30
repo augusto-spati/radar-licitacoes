@@ -17,7 +17,9 @@ from sqlalchemy import and_, delete, false, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from radar.comum.desconto import RAZAO_PLAUSIVEL_MAX, RAZAO_PLAUSIVEL_MIN
 from radar.editais.filtro import Criterios, _casamentos, _modalidade_aceita
+from radar.editais.fornecedor import PESSOA_FISICA, cnpj, eh_pessoa_fisica, sem_cpf
 from radar.editais.modelos import Edital, Fonte, ResultadoBusca, ResultadoItem
 
 logger = logging.getLogger(__name__)
@@ -25,7 +27,8 @@ logger = logging.getLogger(__name__)
 FUSO = ZoneInfo("America/Sao_Paulo")
 JANELA_DIAS = 180
 REBUSCA_DIAS = 7
-PESSOA_FISICA = "Pessoa física"
+# homologado ÷ estimado fora de RAZAO_PLAUSIVEL_MIN/MAX (`radar.comum.desconto`) é erro no
+# dado: a contratação fica sem desconto.
 _ID_PNCP = re.compile(r"^(\d{14})-\d+-(\d+)/(\d{4})$")
 _REBUSCAVEIS = ("parcial", "em_andamento", "sem_itens")
 
@@ -192,13 +195,16 @@ def _campos_vencedor(resultados: list[dict[str, Any]]) -> dict[str, Any]:
     if not resultados:
         return {}
     melhor = max(resultados, key=lambda r: _decimal(r.get("valorTotalHomologado")) or Decimal(0))
-    ni = "".join(c for c in str(melhor.get("niFornecedor") or "") if c.isdigit())
-    pessoa_fisica = len(ni) == 11
+    # Pessoa física (LGPD): `tipoPessoa` PF, CPF, ou documento mascarado/ausente com nome de
+    # pessoa (`radar.editais.fornecedor`). Só um CNPJ de 14 dígitos é gravado; MEI sem o CPF.
+    nome = melhor.get("nomeRazaoSocialFornecedor")
+    ni = melhor.get("niFornecedor")
+    pessoa_fisica = eh_pessoa_fisica(ni, nome, melhor.get("tipoPessoa"))
     return {
-        "fornecedor_ni": None if pessoa_fisica else (ni or None),
+        "fornecedor_ni": None if pessoa_fisica else cnpj(ni),
         "fornecedor_nome": PESSOA_FISICA
         if pessoa_fisica
-        else melhor.get("nomeRazaoSocialFornecedor"),
+        else (sem_cpf(str(nome)) if nome else None),
         "fornecedor_porte": melhor.get("porteFornecedorNome"),
         "quantidade_homologada": _soma(
             [_decimal(r.get("quantidadeHomologada")) for r in resultados]
@@ -273,7 +279,8 @@ def resumir(itens: list[ItemResultado]) -> ResumoContratacao:
     if pares:
         estimado = sum((e for e, _ in pares), Decimal(0))
         homologado = sum((h for _, h in pares), Decimal(0))
-        desconto = (1 - homologado / estimado).quantize(Decimal("0.0001"))
+        if RAZAO_PLAUSIVEL_MIN <= homologado / estimado <= RAZAO_PLAUSIVEL_MAX:
+            desconto = (1 - homologado / estimado).quantize(Decimal("0.0001"))
     totais: dict[tuple[str, str | int], Decimal] = {}
     quem: dict[tuple[str, str | int], ItemResultado] = {}
     for i in homologados:

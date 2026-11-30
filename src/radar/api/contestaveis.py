@@ -94,7 +94,7 @@ class ContestaveisOut(BaseModel):
     # Falso: o edital ainda não foi analisado por IA; só o prazo vem preenchido.
     analisado: bool
     versao_catalogo: str
-    # `nao-identificado`: nem estatal conhecida nem administração direta pelo nome; a tela
+    # `nao_identificado`: nem estatal conhecida nem administração direta pelo nome; a tela
     # mostra os dois prazos e não há minuta.
     regime: RegimeDoEdital
     # `nome_orgao`: o regime saiu do nome do órgão, não da fonte; a tela pede confirmação.
@@ -154,7 +154,7 @@ def _minuta(
         return None, None
     if edital.situacao_normalizada != "aberta":
         return None, MINUTA_EDITAL_FECHADO
-    if resultado.regime == "nao-identificado":
+    if resultado.regime == "nao_identificado":
         return None, MINUTA_SEM_REGIME
     link = link_http(edital.link_origem) or link_reserva(edital.fonte, edital.id_na_fonte)
     try:

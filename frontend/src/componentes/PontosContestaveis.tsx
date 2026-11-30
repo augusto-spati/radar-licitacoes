@@ -30,10 +30,10 @@ const PEDIDOS: Record<PontoContestavel['tipo_pedido'], string> = {
 };
 
 const REGIMES: Record<Contestaveis['regime'], string> = {
-  '14133': 'Lei 14.133/2021',
-  '13303-analogia':
+  'lei_14133': 'Lei 14.133/2021',
+  'lei_13303':
     'estatal (Lei 13.303/2016 e regulamento próprio); a Lei 14.133/2021 vale por analogia',
-  'nao-identificado':
+  'nao_identificado':
     'não identificado. O Radar não sabe se o órgão é estatal (Lei 13.303/2016) ou administração direta (Lei 14.133/2021): confirme no edital',
 };
 
@@ -74,8 +74,8 @@ export function textoDaSessao(prazo: PrazoContestavel): string | null {
 }
 
 const NOMES_REGIME: Record<PrazoContestavel['opcoes'][number]['regime'], string> = {
-  '14133': 'Se for administração direta, autarquia ou fundação',
-  '13303-analogia': 'Se for empresa pública ou sociedade de economia mista',
+  'lei_14133': 'Se for administração direta, autarquia ou fundação',
+  'lei_13303': 'Se for empresa pública ou sociedade de economia mista',
 };
 
 /** Regime não identificado: o prazo de cada lei, para a pessoa ver os dois. */
@@ -205,7 +205,7 @@ function Resultado({dados}: {dados: Contestaveis}) {
       <PrazoLimite prazo={dados.prazo} />
       <Text type="supporting" color="secondary">
         Regime considerado: {REGIMES[dados.regime]}.
-        {dados.regime === '13303-analogia' && dados.regime_origem === 'nome_orgao'
+        {dados.regime === 'lei_13303' && dados.regime_origem === 'nome_orgao'
           ? ' O regime foi deduzido do nome do órgão: confirme no edital.'
           : ''}
       </Text>

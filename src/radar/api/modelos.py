@@ -19,6 +19,8 @@ from radar.analise import (
 from radar.api.identidade import nome_de_exibicao
 from radar.coleta import FalhaColeta
 from radar.editais import (
+    Concorrencia,
+    ContratoVencido,
     EditalDetalhe,
     EditalResumo,
     Fonte,
@@ -335,7 +337,9 @@ class VencedorOut(BaseModel):
     nome: str
     porte: str | None
     vitorias: int
+    # Nula com menos de 3 descontos; `descontos` é quantos entram nela.
     desconto_mediano: str | None
+    descontos: int
 
 
 class ReguaOut(BaseModel):
@@ -349,6 +353,119 @@ class ReguaOut(BaseModel):
     poucos_casos: bool
 
 
+class ContratoVencidoOut(BaseModel):
+    id_publico: str
+    orgao_nome: str
+    data: str | None
+    valor_homologado: str | None
+    desconto: str | None
+    origem: OrigemHistorico
+
+
+class ConcorrenteOut(BaseModel):
+    nome: str
+    porte: str | None
+    vitorias: int
+    desconto_mediano: str | None  # nula com menos de 3 descontos
+    descontos: int
+    ultimo: ContratoVencidoOut
+
+
+class IncumbenteOut(BaseModel):
+    """Último vencedor do órgão numa linha do edital, de qualquer valor."""
+
+    nome: str
+    porte: str | None
+    contrato: ContratoVencidoOut
+    na_faixa: bool | None  # o estimado daquela contratação cabe nos ±50%? nulo sem faixa
+
+
+class ConcentracaoOut(BaseModel):
+    """Vitórias de empresa no órgão; participação e HHI só com 5 ou mais."""
+
+    amostras: int
+    pessoas_fisicas: int
+    maiores: list[str]  # mais de um no empate
+    maior_participacao: str | None
+    hhi: str | None
+    poucas_amostras: bool
+
+
+class ConcorrenciaOut(BaseModel):
+    """Quem costuma ganhar serviço parecido (linhas do edital, mesma UF, estimado ±50%)."""
+
+    linhas: list[str]
+    uf: str | None
+    valor_minimo: str | None
+    valor_maximo: str | None
+    amostras: int
+    pessoas_fisicas: int  # das amostras; não aparecem na lista
+    poucas_amostras: bool  # menos de 3 contratações de empresa
+    concorrentes: list[ConcorrenteOut]
+    incumbente: IncumbenteOut | None
+    concentracao: ConcentracaoOut
+
+
+def _data_brasilia(data: datetime | None) -> str | None:
+    # Data do resultado (com fuso) ou, sem ela, o encerramento (hora de Brasília sem fuso).
+    if data is None:
+        return None
+    return (data.astimezone(FUSO) if data.tzinfo else data.replace(tzinfo=FUSO)).isoformat()
+
+
+def _contrato_vencido_out(c: ContratoVencido) -> ContratoVencidoOut:
+    return ContratoVencidoOut(
+        id_publico=c.id_publico,
+        orgao_nome=c.orgao_nome,
+        data=_data_brasilia(c.data),
+        valor_homologado=_decimal(c.valor_homologado),
+        desconto=_decimal(c.desconto),
+        origem=c.origem,
+    )
+
+
+def concorrencia_out(c: Concorrencia) -> ConcorrenciaOut:
+    k = c.concentracao
+    return ConcorrenciaOut(
+        linhas=c.linhas,
+        uf=c.uf,
+        valor_minimo=_decimal(c.valor_minimo),
+        valor_maximo=_decimal(c.valor_maximo),
+        amostras=c.amostras,
+        pessoas_fisicas=c.pessoas_fisicas,
+        poucas_amostras=c.poucas_amostras,
+        concorrentes=[
+            ConcorrenteOut(
+                nome=v.nome,
+                porte=v.porte,
+                vitorias=v.vitorias,
+                desconto_mediano=_decimal(v.desconto_mediano),
+                descontos=v.descontos,
+                ultimo=_contrato_vencido_out(v.ultimo),
+            )
+            for v in c.concorrentes
+        ],
+        incumbente=(
+            None
+            if c.incumbente is None
+            else IncumbenteOut(
+                nome=c.incumbente.nome,
+                porte=c.incumbente.porte,
+                contrato=_contrato_vencido_out(c.incumbente.contrato),
+                na_faixa=c.incumbente.na_faixa,
+            )
+        ),
+        concentracao=ConcentracaoOut(
+            amostras=k.amostras,
+            pessoas_fisicas=k.pessoas_fisicas,
+            maiores=k.maiores,
+            maior_participacao=_decimal(k.maior_participacao),
+            hhi=_decimal(k.hhi),
+            poucas_amostras=k.poucas_amostras,
+        ),
+    )
+
+
 class HistoricoOut(BaseModel):
     orgao_cnpj: str | None
     orgao_nome: str
@@ -357,7 +474,11 @@ class HistoricoOut(BaseModel):
     ultimas: list[ContratacaoPassadaOut]
     vencedores: list[VencedorOut]
     reguas: list[ReguaOut]
+    # `lei_13303` (estatal), `lei_14133` (administração direta, autarquia) ou `nao_identificado`.
+    regime: Literal["lei_13303", "lei_14133", "nao_identificado"]
     limite_inexequivel: str
+    # Dossiê de concorrência (sem IA); nulo só em resposta montada sem ele.
+    concorrencia: ConcorrenciaOut | None
 
 
 def historico_out(historico: HistoricoOrgao) -> HistoricoOut:
@@ -389,6 +510,7 @@ def historico_out(historico: HistoricoOrgao) -> HistoricoOut:
                 porte=v.porte,
                 vitorias=v.vitorias,
                 desconto_mediano=_decimal(v.desconto_mediano),
+                descontos=v.descontos,
             )
             for v in historico.vencedores
         ],
@@ -405,7 +527,11 @@ def historico_out(historico: HistoricoOrgao) -> HistoricoOut:
             )
             for r in historico.reguas
         ],
+        regime=historico.regime,
         limite_inexequivel=str(historico.limite_inexequivel),
+        concorrencia=(
+            None if historico.concorrencia is None else concorrencia_out(historico.concorrencia)
+        ),
     )
 
 
@@ -428,11 +554,18 @@ class ReferenciaOut(BaseModel):
     processos_estimado: int
     itens_estimado: int
     mediana_estimado: str | None
+    # Dispersão das medianas por processo do estimado: mínimo, P25, P75 e máximo.
+    minimo_estimado: str | None
+    p25_estimado: str | None
+    p75_estimado: str | None
+    maximo_estimado: str | None
     processos_contratado: int
     itens_contratado: int
     mediana_contratado: str | None
     # Estimado dos mesmos itens que têm contratado.
     mediana_estimado_contratados: str | None
+    # 1 − contratado ÷ estimado (TCE-PE), mediana por processo; fração ("0.1800" = 18%).
+    desconto_mediano: str | None
     # Menos de 3 processos do estimado.
     poucos_casos: bool
     data_base_inicio: str | None
@@ -463,10 +596,15 @@ def precos_out(uf: str | None, referencias: list[Referencia]) -> PrecosOut:
                 processos_estimado=r.processos_estimado,
                 itens_estimado=r.itens_estimado,
                 mediana_estimado=_decimal(r.mediana_estimado),
+                minimo_estimado=_decimal(r.minimo_estimado),
+                p25_estimado=_decimal(r.p25_estimado),
+                p75_estimado=_decimal(r.p75_estimado),
+                maximo_estimado=_decimal(r.maximo_estimado),
                 processos_contratado=r.processos_contratado,
                 itens_contratado=r.itens_contratado,
                 mediana_contratado=_decimal(r.mediana_contratado),
                 mediana_estimado_contratados=_decimal(r.mediana_estimado_contratados),
+                desconto_mediano=_decimal(r.desconto_mediano),
                 poucos_casos=r.poucos_casos,
                 data_base_inicio=None
                 if r.data_base_inicio is None

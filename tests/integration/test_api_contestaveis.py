@@ -140,9 +140,9 @@ def test_sem_analise_devolve_so_o_prazo(cliente: TestClient, sessao: Session) ->
     assert corpo["minuta_indisponivel"] is None
     assert corpo["prazo"]["data_limite"] == "2026-12-04"
     assert corpo["prazo"]["dias_uteis_restantes"] == 5 and corpo["prazo"]["vencido"] is False
-    assert corpo["regime"] == "14133"
+    assert corpo["regime"] == "lei_14133"
     assert [(o["regime"], o["data_limite"]) for o in corpo["prazo"]["opcoes"]] == [
-        ("14133", "2026-12-04")
+        ("lei_14133", "2026-12-04")
     ]
 
 
@@ -235,11 +235,11 @@ def test_orgao_de_regime_nao_identificado_tem_os_dois_prazos_e_nao_tem_minuta(
 
     corpo = cliente.get(ROTA).json()
 
-    assert (corpo["regime"], corpo["regime_origem"]) == ("nao-identificado", "padrao")
+    assert (corpo["regime"], corpo["regime_origem"]) == ("nao_identificado", "padrao")
     prazo = corpo["prazo"]
     assert {(o["regime"], o["dias_uteis_antes"], o["data_limite"]) for o in prazo["opcoes"]} == {
-        ("14133", 3, "2026-12-04"),
-        ("13303-analogia", 5, "2026-12-02"),
+        ("lei_14133", 3, "2026-12-04"),
+        ("lei_13303", 5, "2026-12-02"),
     }
     assert (prazo["data_limite"], prazo["data_segura"]) == ("2026-12-02", "2026-12-01")
     assert len(corpo["pontos_contestaveis"]) == 1 and corpo["minuta"] is None
