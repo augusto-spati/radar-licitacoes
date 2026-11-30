@@ -4,10 +4,12 @@ import hashlib
 import json
 import logging
 import re
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from decimal import Decimal
+from functools import partial
 from typing import Any, Protocol
 
 from sqlalchemy import func, select, update
@@ -31,6 +33,7 @@ from radar.analise.comparacao import comparar
 from radar.analise.custos import custo, engine_da_sessao, gasto_do_mes
 from radar.analise.exigencias import Exigencias, esquema_resposta
 from radar.analise.extracao import (
+    PRAZO_MAXIMO_S,
     ErroExtracao,
     TextoExtraido,
     eh_docx,
@@ -67,6 +70,18 @@ class Baixador(Protocol):
 
 
 ZIP_SEM_DOCUMENTO_UTIL = "ZIP sem edital, termo de referência ou habilitação em PDF ou Word"
+# Status com texto que entra na análise. `parcial`: o PDF foi lido só até o prazo; o texto lido
+# entra, mas a análise fica incompleta (nunca "apto" por omissão).
+COM_TEXTO = ("extraido", "parcial")
+# Mínimo de prazo de um PDF quando ainda sobra orçamento do edital (lê ao menos o começo).
+PRAZO_MINIMO_S = 30.0
+# Orçamento do edital esgotado: os documentos seguintes não são baixados (a análise fica
+# incompleta; o texto já guardado de antes ainda é usado).
+SEM_ORCAMENTO = "não lido: o tempo dos documentos do edital acabou antes dele"
+# Erro gravado pela extração antiga, que jogava fora o texto lido quando passava de 120 s.
+# Edital com documento assim é analisado de novo uma vez (`ja_analisado`).
+ERRO_PRAZO_ANTIGO = "extração passou do prazo de %"
+_relogio_documentos = time.monotonic
 
 
 class SemDocumentos(Exception):
@@ -101,6 +116,12 @@ class Dependencias:
     documentos_caesb: DocumentosCaesb | None = None
     # Verificação cruzada (`[verificacao]` de config/ia.toml). None ou desligada: não roda.
     verificacao: ConfigVerificacao | None = None
+    # Teto do prazo de extração de um PDF (`RADAR_PRAZO_EXTRACAO_MAX_S`); o prazo de cada um é
+    # proporcional às páginas (`extracao.prazo_para`).
+    prazo_extracao_max_s: float = PRAZO_MAXIMO_S
+    # Tempo dos documentos de um edital (downloads e extrações): o prazo de cada PDF não passa
+    # do que sobra dele (`RADAR_ORCAMENTO_DOCUMENTOS_EDITAL_S`).
+    orcamento_documentos_s: float = 1200.0
 
 
 # dae_jundiai ainda não entra de propósito: os anexos dela se baixam por postback
@@ -235,19 +256,34 @@ def versao_prompt_atual(verificacao: ConfigVerificacao | None = None) -> str:
 
 
 def ja_analisado(sessao: Session, alvo: AlvoAnalise, modelo: str, versao: str) -> bool:
-    """Há análise do modelo na `versao` e a coleta não a marcou como desatualizada."""
-    return (
-        sessao.scalar(
-            select(AnaliseEdital.id).where(
-                AnaliseEdital.fonte == alvo.fonte,
-                AnaliseEdital.id_na_fonte == alvo.id_na_fonte,
-                AnaliseEdital.modelo == modelo,
-                AnaliseEdital.versao_prompt == versao,
-                AnaliseEdital.desatualizada_em.is_(None),
-            )
+    """Já tem análise do modelo na versão, não marcada como desatualizada pela coleta.
+
+    Exceção: documento que falhou por prazo na extração antiga (texto jogado fora) na rodada
+    dessa análise ou depois: analisa de novo, uma vez (a nova rodada regrava o documento ou, se
+    ele saiu da lista, ele fica com data anterior)."""
+    criada_em = sessao.scalar(
+        select(AnaliseEdital.criada_em).where(
+            AnaliseEdital.fonte == alvo.fonte,
+            AnaliseEdital.id_na_fonte == alvo.id_na_fonte,
+            AnaliseEdital.modelo == modelo,
+            AnaliseEdital.versao_prompt == versao,
+            AnaliseEdital.desatualizada_em.is_(None),
         )
-        is not None
     )
+    if criada_em is None:
+        return False
+    prazo_antigo = sessao.scalar(
+        select(DocumentoEdital.id)
+        .where(
+            DocumentoEdital.fonte == alvo.fonte,
+            DocumentoEdital.id_na_fonte == alvo.id_na_fonte,
+            DocumentoEdital.status == "falha",
+            DocumentoEdital.erro.like(ERRO_PRAZO_ANTIGO),
+            DocumentoEdital.baixado_em >= criada_em,
+        )
+        .limit(1)
+    )
+    return prazo_antigo is None
 
 
 def _hash_documentos(linhas: list[_Documento]) -> str:
@@ -321,7 +357,11 @@ def _upsert_documento(sessao: Session, valores: dict[str, Any]) -> None:
 def _texto_guardado(
     sessao: Session, alvo: AlvoAnalise, arquivo: ArquivoPNCP, armazem: Armazem, pagina: int
 ) -> tuple[_Documento, list[str]] | None:
-    """Documento já extraído antes e com o texto no armazém: não baixa de novo."""
+    """Documento já extraído antes e com o texto no armazém: não baixa de novo.
+
+    `parcial` só vale como guardado na Caesb, que nunca baixa de novo uma URL tentada: sem
+    isso o texto lido sumiria da reanálise. Nas outras fontes o parcial é baixado e lido de
+    novo (com o PDFium, em geral inteiro)."""
     anterior = sessao.execute(
         select(DocumentoEdital.id, DocumentoEdital.status, DocumentoEdital.sha256,
                DocumentoEdital.url, DocumentoEdital.pagina_inicial)
@@ -332,7 +372,8 @@ def _texto_guardado(
         )
     ).first()  # fmt: skip
     sessao.commit()  # fecha a leitura antes de ir ao armazém (S3)
-    if anterior is None or anterior.status != "extraido" or not anterior.sha256:
+    aceitos = COM_TEXTO if alvo.fonte == "caesb" else ("extraido",)
+    if anterior is None or anterior.status not in aceitos or not anterior.sha256:
         return None
     if anterior.url != arquivo.url:
         return None
@@ -347,7 +388,7 @@ def _texto_guardado(
             .values(pagina_inicial=pagina)
         )
         sessao.commit()
-    return _Documento(arquivo.sequencial, anterior.sha256, "extraido"), paginas
+    return _Documento(arquivo.sequencial, anterior.sha256, anterior.status), paginas
 
 
 def _processar_documento(
@@ -358,8 +399,11 @@ def _processar_documento(
     agora: datetime,
     pagina: int,
     cliente: Baixador,
+    teto_extracao_s: float | None = PRAZO_MAXIMO_S,
 ) -> tuple[_Documento, list[str]]:
-    """Baixa, extrai e grava um documento. `pagina` = onde ele começaria no texto juntado."""
+    """Baixa, extrai e grava um documento. `pagina` = onde ele começaria no texto juntado.
+    `teto_extracao_s`: teto do prazo de leitura do PDF; None = orçamento do edital esgotado
+    (não baixa; só o texto já guardado vale)."""
     guardado = _texto_guardado(sessao, alvo, arquivo, dep.armazem, pagina)
     if guardado is not None:
         return guardado
@@ -374,6 +418,7 @@ def _processar_documento(
         "tamanho": None,
         "paginas": None,
         "paginas_sem_texto": None,
+        "paginas_total": None,
         "pagina_inicial": None,
         "erro": None,
         "baixado_em": agora,
@@ -381,6 +426,8 @@ def _processar_documento(
     paginas: list[str] = []
     status: StatusDocumento
     try:
+        if teto_extracao_s is None:
+            raise ErroArquivos(SEM_ORCAMENTO)
         dados = _abrir_se_pacote(cliente.baixar(arquivo.url), valores, eh_minuta(arquivo))
     except GrandeDemais as erro:
         status, valores["erro"] = "grande_demais", str(erro)
@@ -389,7 +436,7 @@ def _processar_documento(
     else:
         sha = hashlib.sha256(dados).hexdigest()
         valores.update(sha256=sha, tamanho=len(dados))
-        extrator = _extrator(dados)
+        extrator = _extrator(dados, teto_extracao_s)
         if extrator is None:
             status = "nao_pdf"
         else:
@@ -399,13 +446,17 @@ def _processar_documento(
                 status, valores["erro"] = "falha", str(erro)
             else:
                 status = status_do_texto(texto)
+                # `paginas`: as lidas (as que entram no texto juntado; `pagina_no_documento`
+                # depende disso). Leitura parcial: `paginas_total` diz quantas o PDF tem.
                 valores.update(
-                    paginas=len(texto.paginas), paginas_sem_texto=texto.paginas_sem_texto
+                    paginas=len(texto.paginas),
+                    paginas_sem_texto=texto.paginas_sem_texto,
+                    paginas_total=texto.paginas_total if texto.parcial else None,
                 )
                 dep.armazem.guardar(_chave_pdf(sha), dados)
                 corpo = json.dumps(texto.paginas, ensure_ascii=False).encode("utf-8")
                 dep.armazem.guardar(_chave_texto(sha), corpo)
-                if status == "extraido":
+                if status in COM_TEXTO:
                     paginas = texto.paginas
                     valores["pagina_inicial"] = pagina
     valores["status"] = status
@@ -449,10 +500,13 @@ def _abrir_se_pacote(dados: bytes, valores: dict[str, Any], minuta: bool = False
     return ler_entrada(pacote, nome)
 
 
-def _extrator(dados: bytes) -> Callable[[bytes], TextoExtraido] | None:
-    """PDF ou Word (.docx, edital de obra da Compesa); o resto fica como `nao_pdf`."""
+def _extrator(
+    dados: bytes, teto_s: float = PRAZO_MAXIMO_S
+) -> Callable[[bytes], TextoExtraido] | None:
+    """PDF (lido com prazo de até `teto_s`) ou Word (.docx, edital de obra da Compesa); o resto
+    fica como `nao_pdf`."""
     if eh_pdf(dados):
-        return extrair_paginas
+        return partial(extrair_paginas, teto_s=teto_s)
     if eh_docx(dados):
         return extrair_paginas_docx
     return None
@@ -583,20 +637,56 @@ def _documentos(
         raise SemDocumentos(f"{alvo.fonte}~{alvo.id_na_fonte}")
     resultado = _Documentos()
     lidos: list[tuple[ArquivoPNCP, list[str]]] = []
+    comeco = _relogio_documentos()
     for arquivo in escolhidos:
         inicio = sum(len(paginas) for _, paginas in lidos) + 1
+        # O prazo de cada PDF não passa do que sobra do orçamento do edital (a trava da análise
+        # dura 60 min e precisa cobrir downloads, extrações e o Bedrock).
+        restante = dep.orcamento_documentos_s - (_relogio_documentos() - comeco)
+        teto = (
+            max(PRAZO_MINIMO_S, min(dep.prazo_extracao_max_s, restante)) if restante > 0 else None
+        )
         documento, paginas = _processar_documento(
-            sessao, alvo, arquivo, dep, agora, inicio, cliente
+            sessao, alvo, arquivo, dep, agora, inicio, cliente, teto
         )
         resultado.linhas.append(
             replace(documento, informativo=eh_minuta(arquivo), comunicado=eh_comunicado(arquivo))
         )
         lidos.append((arquivo, paginas))
+    if alvo.fonte == "caesb":
+        vistos = {d.sequencial for d in resultado.linhas}
+        resultado.linhas += _caesb_nao_lidos(sessao, alvo, vistos)
     preparadas = preparar_paginas(lidos)
     resultado.paginas = preparadas.paginas
     resultado.retificacao = preparadas.retificacao
     resultado.informativas = preparadas.informativas
     return resultado
+
+
+def _caesb_nao_lidos(sessao: Session, alvo: AlvoAnalise, vistos: set[int]) -> list[_Documento]:
+    """Documentos da Caesb gravados sem texto (falha, sem texto, grande demais) que a listagem
+    não devolve: a Caesb nunca baixa de novo uma URL tentada, então eles sumiriam da análise e
+    ela sairia completa (até "apto"). Entram como linhas não lidas: a análise fica incompleta.
+    ZIP só com anexos (memorial, planilha) não falta: fica de fora."""
+    linhas = sessao.execute(
+        select(
+            DocumentoEdital.sequencial,
+            DocumentoEdital.sha256,
+            DocumentoEdital.status,
+            DocumentoEdital.erro,
+            DocumentoEdital.tipo_nome,
+        ).where(
+            DocumentoEdital.fonte == alvo.fonte,
+            DocumentoEdital.id_na_fonte == alvo.id_na_fonte,
+            DocumentoEdital.status.not_in(COM_TEXTO),
+        )
+    ).all()
+    sessao.commit()
+    return [
+        _Documento(sequencial, sha, status, informativo="minuta" in tipo.lower())
+        for sequencial, sha, status, erro, tipo in linhas
+        if sequencial not in vistos and not (status == "nao_pdf" and erro == ZIP_SEM_DOCUMENTO_UTIL)
+    ]
 
 
 def _colunas_dados_do_edital(exigencias: Exigencias) -> dict[str, Any]:
@@ -633,7 +723,7 @@ def analisar_edital(
     custo_antes = _custo_da_rodada(dep.provedor)
     try:
         documentos = _documentos(sessao, alvo, dep, agora)
-        extraidos = [d for d in documentos.linhas if d.status == "extraido"]
+        extraidos = [d for d in documentos.linhas if d.status in COM_TEXTO]
         if all(d.comunicado for d in documentos.linhas):
             # Só comunicados: o edital não está entre os documentos. Espera por ele.
             raise SemDocumentos(f"{alvo.fonte}~{alvo.id_na_fonte}")

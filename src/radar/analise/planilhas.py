@@ -146,6 +146,9 @@ class Busca:
 
 
 Baixar = Callable[[str, int], bytes]
+# Teto do prazo de leitura de um PDF de planilha (o da análise é 600 s): planilha é tabela,
+# o PDFium lê centenas de páginas em segundos; o teto só segura PDF patológico.
+PRAZO_EXTRACAO_PLANILHA_S = 180.0
 
 
 def _sha(dados: bytes) -> str:
@@ -156,10 +159,16 @@ def _documento(nome: str, dados: bytes) -> DocumentoPlanilha | None:
     if not eh_pdf(dados):
         return None
     try:
-        texto = extrair_paginas(dados)
+        texto = extrair_paginas(dados, teto_s=PRAZO_EXTRACAO_PLANILHA_S)
     except ErroExtracao:
         logger.warning("planilha_pdf_ilegivel", extra={"documento": nome})
         return None
+    if texto.parcial:
+        # As linhas das páginas lidas valem; as do resto do PDF ficam de fora.
+        logger.warning(
+            "planilha_pdf_parcial",
+            extra={"documento": nome, "lidas": len(texto.paginas), "paginas": texto.paginas_total},
+        )
     return DocumentoPlanilha(nome, _sha(dados), texto.paginas)
 
 

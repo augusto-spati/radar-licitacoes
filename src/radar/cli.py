@@ -1418,6 +1418,8 @@ def analisar(
                         perfil=perfil,
                         modelo=modelo,
                         verificacao=verificacao,
+                        prazo_extracao_max_s=ambiente.prazo_extracao_max_s,
+                        orcamento_documentos_s=ambiente.orcamento_documentos_edital_s,
                     )
                     inicio = _relogio_rodada()
                     try:

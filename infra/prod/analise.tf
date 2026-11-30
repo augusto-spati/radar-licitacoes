@@ -159,6 +159,13 @@ resource "aws_scheduler_schedule" "analisar_diario" {
       }
       Overrides = {
         TaskRoleArn = aws_iam_role.analisador_task.arn
+        # 0,5 vCPU so na analise (a familia do coletor fica em 0,25): a extracao de PDF e a
+        # normalizacao do texto sao CPU. Com o PDFium um PDF de 835 paginas leva ~3 s no
+        # notebook (~10 s estimados em 0,25 vCPU); o pypdf de reserva leva ~40 s no notebook.
+        # Custo: US$ 0,0247/h contra US$ 0,0146/h (us-east-2, x86: US$ 0,04048 por vCPU-h e
+        # US$ 0,004445 por GB-h); ~30 min por dia = ~US$ 0,15/mes a mais.
+        Cpu    = "512"
+        Memory = "1024"
         ContainerOverrides = [{
           Name = "coletor"
           # As quatro fontes; o padrao do comando (pncp,sanepar) e o de quem roda sem dizer.

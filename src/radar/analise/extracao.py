@@ -1,13 +1,23 @@
-"""Texto por página de um PDF (pypdf; OCR fica fora desta etapa).
+"""Texto por página de um PDF (pypdfium2, com o pypdf de reserva; OCR fica fora desta etapa).
 
-Limite de tempo da extração: um PDF patológico pode prender o pypdf por muito tempo. O limite
-usa `signal.setitimer`/SIGALRM, que só existe em POSIX e só vale na thread principal; é o caso
-da produção (task Linux do ECS rodando `radar analisar`). No Windows e fora da thread
-principal a extração roda sem limite (a rodada ainda tem o orçamento de tempo do `analisar`).
-Subprocesso daria o limite em toda plataforma, mas custa um processo por documento e o fork
-de um processo com threads (boto3) não é seguro.
+Biblioteca: pypdfium2 (PDFium, o leitor do Chrome; Apache-2.0/BSD-3). Medido em 30/11/2026 num
+edital real do PNCP de 10 MB e 835 páginas, num notebook: pypdf 39,5 s, pypdfium2 2,7 s, mesmo
+texto (as mesmas 10 páginas vazias). Na task Fargate de 0,25 vCPU o pypdf passava dos 120 s do
+prazo antigo. O pypdf fica para o PDF que o PDFium não abre. PyMuPDF é AGPL: fora.
 
-O sinal levanta `_PrazoEsgotado`, que herda de BaseException: o pypdf captura `Exception` em
+Leitura incremental com orçamento: as páginas são lidas uma a uma e, passado o prazo, a leitura
+para e devolve o que já leu (`TextoExtraido.paginas_total` diz quantas o documento tem). O prazo
+é proporcional ao número de páginas (`prazo_para`), com teto. Só um documento sem nenhuma página
+lida no prazo vira `ErroExtracao`.
+
+Página presa: o relógio só é olhado entre páginas. Contra uma página que prende o pypdf, um
+alarme (`signal.setitimer`/SIGALRM, só POSIX e só na thread principal, que é o caso da task
+Linux do ECS) interrompe a página e a leitura fica com as anteriores. O alarme não interrompe
+código C: uma página que prenda o PDFium só para quando ele voltar (o PDFium é o leitor do
+Chrome, testado contra PDF malformado). Subprocesso daria o limite em toda plataforma, mas custa
+um processo por documento e o fork de um processo com threads (boto3) não é seguro.
+
+O alarme levanta `_PrazoEsgotado`, que herda de BaseException: o pypdf captura `Exception` em
 volta de cada objeto e seguiria lendo. Só `com_prazo` a captura e a converte em
 `ErroExtracao` (nenhum outro código deve capturá-la).
 """
@@ -18,6 +28,7 @@ import re
 import signal
 import sys
 import threading
+import time
 import zipfile
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -27,13 +38,27 @@ from typing import Literal
 logger = logging.getLogger(__name__)
 
 MINIMO_CARACTERES = 200
-PRAZO_EXTRACAO_S = 120.0
+# Prazo de um documento: PRAZO_BASE_S + PRAZO_POR_PAGINA_S por página, até o teto (padrão
+# PRAZO_MAXIMO_S; `RADAR_PRAZO_EXTRACAO_MAX_S` muda o da análise). No Fargate de 0,25 vCPU o
+# PDFium lê ~13 ms por página e o pypdf ~200 ms (estimado: 4x o notebook): 0,5 s por página
+# cobre o pypdf de reserva e sobra muito para o PDFium.
+PRAZO_BASE_S = 60.0
+PRAZO_POR_PAGINA_S = 0.5
+PRAZO_MAXIMO_S = 600.0
+# O alarme contra página presa dispara um pouco depois do prazo (a leitura normal para antes).
+FOLGA_ALARME_S = 30.0
 
 
 @dataclass(frozen=True)
 class TextoExtraido:
     paginas: list[str]
     paginas_sem_texto: int
+    # Páginas do documento quando a leitura parou no prazo antes do fim; None = lido inteiro.
+    paginas_total: int | None = None
+
+    @property
+    def parcial(self) -> bool:
+        return self.paginas_total is not None and len(self.paginas) < self.paginas_total
 
 
 class ErroExtracao(Exception):
@@ -42,6 +67,11 @@ class ErroExtracao(Exception):
 
 def eh_pdf(dados: bytes) -> bool:
     return dados[:4] == b"%PDF"
+
+
+def prazo_para(paginas: int, teto_s: float = PRAZO_MAXIMO_S) -> float:
+    """Prazo da leitura de um PDF de `paginas` páginas: proporcional, até `teto_s`."""
+    return max(0.0, min(teto_s, PRAZO_BASE_S + PRAZO_POR_PAGINA_S * paginas))
 
 
 class _PrazoEsgotado(BaseException):
@@ -69,44 +99,134 @@ def com_prazo[T](funcao: Callable[[], T], prazo_s: float) -> T:
         signal.signal(signal.SIGALRM, anterior)
 
 
-def extrair_paginas(dados: bytes, prazo_s: float = PRAZO_EXTRACAO_S) -> TextoExtraido:
-    """Uma string por página. Página que falha vira texto vazio (e conta como sem texto).
+@dataclass(frozen=True)
+class _Leitor:
+    """Um PDF aberto: quantas páginas, o texto de cada uma e como fechar."""
 
-    Passou de `prazo_s` (onde há SIGALRM) → `ErroExtracao`.
-    """
-    return com_prazo(lambda: _extrair(dados), prazo_s)
+    paginas: int
+    texto: Callable[[int], str]
+    fechar: Callable[[], None]
 
 
-def _extrair(dados: bytes) -> TextoExtraido:
-    import pypdf  # só quem extrai paga o import
+def _abrir_pdfium(dados: bytes) -> _Leitor:
+    import pypdfium2 as pdfium  # type: ignore[import-untyped]  # só quem extrai paga o import
 
+    documento = pdfium.PdfDocument(dados)
+
+    def texto(indice: int) -> str:
+        pagina = documento[indice]
+        try:
+            pagina_texto = pagina.get_textpage()
+            try:
+                # `get_text_range`, não `get_text_bounded`: este corta o texto fora da caixa da
+                # página, que o pypdf sempre devolveu (linhas de planilha além da margem).
+                bruto: str = pagina_texto.get_text_range()
+            finally:
+                pagina_texto.close()
+        finally:
+            pagina.close()
+        # U+FFFE é a hifenização de fim de linha do PDFium ("consór\ufffecio"): volta à forma
+        # do pypdf ("consór-\ncio"), que a normalização da ancoragem já desfaz.
+        return (
+            bruto.replace("\r\n", "\n")
+            .replace("\r", "\n")
+            .replace("\x00", "")
+            .replace("\ufffe", "-\n")
+        )
+
+    return _Leitor(len(documento), texto, documento.close)
+
+
+def _abrir_pypdf(dados: bytes) -> _Leitor:
+    import pypdf
+
+    leitor = pypdf.PdfReader(io.BytesIO(dados))
+    if leitor.is_encrypted:
+        leitor.decrypt("")
+    paginas = list(leitor.pages)
+    return _Leitor(len(paginas), lambda i: paginas[i].extract_text() or "", lambda: None)
+
+
+def _abrir(dados: bytes, prazo_s: float) -> _Leitor:
+    """PDFium; se ele recusar, o pypdf, cuja abertura (reconstrução de xref e da árvore de
+    páginas de PDF malformado) fica sob o alarme de `prazo_s`. O PDFium é código C: o alarme
+    não o interrompe, mas ele também roda sob `com_prazo` para o caso de voltar ao Python."""
     try:
-        leitor = pypdf.PdfReader(io.BytesIO(dados))
-        if leitor.is_encrypted:
-            leitor.decrypt("")
-        paginas_pdf = list(leitor.pages)
+        return com_prazo(lambda: _abrir_pdfium(dados), prazo_s)
     except ErroExtracao:
-        raise
+        raise ErroExtracao(f"abertura do PDF passou do prazo de {prazo_s:g} s") from None
+    except Exception as erro:  # o PDFium recusou: tenta o pypdf
+        logger.info("pdfium_nao_abriu", extra={"erro": f"{type(erro).__name__}: {erro}"})
+    try:
+        return com_prazo(lambda: _abrir_pypdf(dados), prazo_s)
+    except ErroExtracao:
+        # Mensagem própria: "extração passou do prazo" é a da extração antiga (retentativa).
+        raise ErroExtracao(f"abertura do PDF passou do prazo de {prazo_s:g} s") from None
     except Exception as erro:  # pypdf levanta tipos variados para PDF corrompido
         raise ErroExtracao(f"{type(erro).__name__}: {erro}") from erro
-    paginas: list[str] = []
-    for numero, pagina in enumerate(paginas_pdf, start=1):
-        try:
-            paginas.append(pagina.extract_text() or "")
-        except ErroExtracao:
-            raise
-        except Exception as erro:  # uma página ruim não derruba o documento
-            logger.warning("pagina_sem_extracao", extra={"pagina": numero, "erro": str(erro)})
-            paginas.append("")
+
+
+def extrair_paginas(
+    dados: bytes,
+    prazo_s: float | None = None,
+    teto_s: float = PRAZO_MAXIMO_S,
+    relogio: Callable[[], float] = time.monotonic,
+) -> TextoExtraido:
+    """Uma string por página. Página que falha vira texto vazio (e conta como sem texto).
+
+    `prazo_s` None = `prazo_para(páginas, teto_s)`. Passado o prazo, devolve as páginas já
+    lidas, com `paginas_total` (leitura parcial). Nenhuma lida no prazo → `ErroExtracao`.
+    A abertura tem prazo próprio: PRAZO_BASE_S, ou menos se o teto (ou `prazo_s`) for menor.
+    """
+    abertura = min(PRAZO_BASE_S, teto_s if prazo_s is None else max(prazo_s, 1.0))
+    leitor = _abrir(dados, abertura)
+    try:
+        prazo = prazo_para(leitor.paginas, teto_s) if prazo_s is None else prazo_s
+        paginas = _ler(leitor, prazo, relogio)
+    finally:
+        leitor.fechar()
+    total = leitor.paginas
+    if total and not paginas:
+        raise ErroExtracao(f"nenhuma das {total} páginas lida no prazo de {prazo:g} s")
     sem_texto = sum(1 for p in paginas if len(p.strip()) < MINIMO_CARACTERES)
+    if len(paginas) < total:
+        logger.warning(
+            "extracao_parcial", extra={"lidas": len(paginas), "paginas": total, "prazo_s": prazo}
+        )
+        return TextoExtraido(paginas, sem_texto, paginas_total=total)
     return TextoExtraido(paginas=paginas, paginas_sem_texto=sem_texto)
 
 
-def status_do_texto(texto: TextoExtraido) -> Literal["extraido", "sem_texto"]:
-    """Mais da metade das páginas sem texto (ou nenhuma página) → `sem_texto`."""
+def _ler(leitor: _Leitor, prazo_s: float, relogio: Callable[[], float]) -> list[str]:
+    """As páginas lidas até o prazo (olhado entre páginas; o alarme pega a página presa)."""
+    paginas: list[str] = []
+    inicio = relogio()
+
+    def ler() -> None:
+        for indice in range(leitor.paginas):
+            if relogio() - inicio >= prazo_s:
+                return
+            try:
+                paginas.append(leitor.texto(indice))
+            except Exception as erro:  # uma página ruim não derruba o documento
+                logger.warning(
+                    "pagina_sem_extracao", extra={"pagina": indice + 1, "erro": str(erro)}
+                )
+                paginas.append("")
+
+    try:
+        com_prazo(ler, prazo_s + FOLGA_ALARME_S)
+    except ErroExtracao:
+        logger.warning("pagina_presa", extra={"pagina": len(paginas) + 1})
+    return paginas
+
+
+def status_do_texto(texto: TextoExtraido) -> Literal["extraido", "sem_texto", "parcial"]:
+    """Mais da metade das páginas lidas sem texto (ou nenhuma página) → `sem_texto`; lida só
+    até o prazo → `parcial`."""
     if not texto.paginas or texto.paginas_sem_texto * 2 > len(texto.paginas):
         return "sem_texto"
-    return "extraido"
+    return "parcial" if texto.parcial else "extraido"
 
 
 # --- Word (.docx) -------------------------------------------------------------------------

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import httpx
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from pdf_minimo import pdf_com_texto
@@ -659,3 +659,199 @@ def test_verificacao_cruzada_com_modelo_fora_do_ar_nao_bloqueia(
 
     assert analise.veredito == "apto"
     assert analise.exigencias["capital_social_minimo"]["verificacao"] == ""
+
+
+# --- Leitura parcial de PDF grande (extração com prazo) -----------------------------------
+
+
+def _parcial(monkeypatch: pytest.MonkeyPatch, tetos: list[float] | None = None) -> None:
+    """O PDF do seq. 1 lido só até o prazo: 2 de 835 páginas."""
+    import radar.analise.pipeline as pipeline
+    from radar.analise.extracao import TextoExtraido, extrair_paginas
+
+    def falso(dados: bytes, teto_s: float = 600.0) -> TextoExtraido:
+        if tetos is not None:
+            tetos.append(teto_s)
+        texto = extrair_paginas(dados)
+        if dados != PDF_TEXTO:
+            return texto
+        return TextoExtraido(texto.paginas, texto.paginas_sem_texto, paginas_total=835)
+
+    monkeypatch.setattr(pipeline, "extrair_paginas", falso)
+
+
+def test_pdf_lido_em_parte_entra_no_texto_mas_deixa_a_analise_incompleta(
+    sessao: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _parcial(monkeypatch)
+    provedor = ProvedorFalso()
+    analise = analisar_edital(sessao, ALVO, _dep(Rede({1: PDF_TEXTO}), tmp_path, provedor), AGORA)
+
+    assert provedor.chamadas == 1  # o texto lido foi para o modelo
+    assert analise.exigencias["capital_social_minimo"]["pagina"] == 1
+    # Tudo o que foi lido atende, mas faltou ler o resto: nunca "apto" por omissão.
+    assert analise.incompleta
+    assert analise.veredito == "verificar"
+    [documento] = sessao.scalars(select(DocumentoEdital)).all()
+    assert (documento.status, documento.paginas, documento.paginas_total) == ("parcial", 2, 835)
+    assert documento.pagina_inicial == 1
+
+
+def test_documento_parcial_e_extraido_de_novo_na_reanalise(
+    sessao: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _parcial(monkeypatch)
+    rede = Rede({1: PDF_TEXTO})
+    analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+    rede.caminhos.clear()
+    analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+    assert len(rede.caminhos) == 2  # lista e baixa: parcial não vale como texto guardado
+
+
+def test_prazo_de_cada_pdf_respeita_o_teto_e_o_orcamento_do_edital(
+    sessao: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import radar.analise.pipeline as pipeline
+
+    tetos: list[float] = []
+    _parcial(monkeypatch, tetos)
+    # Cada leitura do relógio anda 400 s: o orçamento de 1.000 s acaba no 3º documento.
+    agora = [0.0]
+
+    def relogio() -> float:
+        agora[0] += 400
+        return agora[0]
+
+    monkeypatch.setattr(pipeline, "_relogio_documentos", relogio)
+    rede = Rede({1: PDF_TEXTO, 2: PDF_TEXTO, 3: PDF_TEXTO})
+    dep = replace(
+        _dep(rede, tmp_path, ProvedorFalso()),
+        prazo_extracao_max_s=500,
+        orcamento_documentos_s=1000,
+    )
+    analise = analisar_edital(sessao, ALVO, dep, AGORA)
+    # restante: 1000-400=600 → teto 500; 1000-800=200; 1000-1200 → esgotado: o 3º nem é baixado.
+    assert tetos == [500, 200]
+    assert not any(c.endswith("/arquivos/3") for c in rede.caminhos)
+    terceiro = sessao.scalars(select(DocumentoEdital).where(DocumentoEdital.sequencial == 3)).one()
+    assert (terceiro.status, terceiro.erro, terceiro.sha256) == (
+        "falha",
+        pipeline.SEM_ORCAMENTO,
+        None,
+    )
+    assert analise.incompleta and analise.veredito == "verificar"
+
+
+def test_pequeno_minimo_de_prazo_quando_sobra_pouco_orcamento(
+    sessao: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import radar.analise.pipeline as pipeline
+
+    tetos: list[float] = []
+    _parcial(monkeypatch, tetos)
+    agora = [0.0]
+
+    def relogio() -> float:
+        agora[0] += 495
+        return agora[0]
+
+    monkeypatch.setattr(pipeline, "_relogio_documentos", relogio)
+    dep = replace(_dep(Rede({1: PDF_TEXTO}), tmp_path, ProvedorFalso()), orcamento_documentos_s=500)
+    analisar_edital(sessao, ALVO, dep, AGORA)
+    assert tetos == [pipeline.PRAZO_MINIMO_S]  # sobravam 5 s: lê ao menos 30 s
+
+
+def _documento_falho_por_prazo(sessao: Session, baixado_em: datetime) -> None:
+    sessao.execute(
+        update(DocumentoEdital)
+        .where(DocumentoEdital.sequencial == 2)
+        .values(status="falha", erro="extração passou do prazo de 120 s", baixado_em=baixado_em)
+    )
+    sessao.commit()
+
+
+def test_falha_por_prazo_da_extracao_antiga_e_analisada_de_novo_uma_vez(
+    sessao: Session, tmp_path: Path
+) -> None:
+    from radar.analise import ja_analisado
+
+    versao = versao_prompt_atual()
+    rede = Rede({1: PDF_TEXTO, 2: PDF_TEXTO})
+    analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+    assert ja_analisado(sessao, ALVO, MODELO, versao)
+
+    # Como em produção: a parte 2 falhou por prazo na mesma rodada da análise.
+    _documento_falho_por_prazo(sessao, AGORA)
+    assert not ja_analisado(sessao, ALVO, MODELO, versao)
+
+    depois = datetime(2026, 11, 28, 12, tzinfo=UTC)
+    analise = analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), depois)
+    assert not analise.incompleta
+    status = {d.sequencial: d.status for d in sessao.scalars(select(DocumentoEdital))}
+    assert status == {1: "extraido", 2: "extraido"}
+    assert ja_analisado(sessao, ALVO, MODELO, versao)
+
+
+def test_falha_por_prazo_mais_antiga_que_a_analise_nao_reanalisa(
+    sessao: Session, tmp_path: Path
+) -> None:
+    # Documento que saiu da lista do PNCP e ficou com a falha antiga: não reanalisa todo dia.
+    from radar.analise import ja_analisado
+
+    rede = Rede({1: PDF_TEXTO, 2: PDF_TEXTO})
+    analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+    _documento_falho_por_prazo(sessao, datetime(2026, 11, 26, 12, tzinfo=UTC))
+    assert ja_analisado(sessao, ALVO, MODELO, versao_prompt_atual())
+
+
+def test_falha_de_extracao_que_nao_e_o_prazo_antigo_nao_reanalisa(
+    sessao: Session, tmp_path: Path
+) -> None:
+    from radar.analise import ja_analisado
+
+    rede = Rede({1: PDF_TEXTO, 2: b"%PDF-1.4 corrompido"})
+    analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+    assert ja_analisado(sessao, ALVO, MODELO, versao_prompt_atual())
+
+
+# --- Caesb: documento sem texto completo não some na reanálise (revisão, I1) ----------------
+
+
+def test_caesb_parcial_continua_na_reanalise_e_a_analise_incompleta(
+    sessao: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _parcial(monkeypatch)
+    resposta = httpx.Response(200, content=_zip({"Edital LC 198-2026.pdf": PDF_TEXTO}))
+    pedidos, desfechos = _rodadas_caesb(sessao, tmp_path, resposta, 2)
+
+    assert pedidos == [URL_CAESB]  # a Caesb nunca baixa de novo
+    assert desfechos == ["verificar", "verificar"]  # nunca "apto" com leitura parcial
+    [documento] = sessao.scalars(
+        select(DocumentoEdital).where(DocumentoEdital.fonte == "caesb")
+    ).all()
+    assert (documento.status, documento.paginas_total) == ("parcial", 835)
+    analise = sessao.scalars(select(AnaliseEdital).where(AnaliseEdital.fonte == "caesb")).one()
+    assert analise.incompleta
+    # O texto lido em parte foi usado na reanálise (o capital vem da página 1 dele).
+    assert analise.exigencias["capital_social_minimo"]["pagina"] == 1
+
+
+def test_caesb_documento_sem_texto_deixa_a_reanalise_incompleta(
+    sessao: Session, tmp_path: Path
+) -> None:
+    resposta = httpx.Response(
+        200,
+        content=_zip(
+            {"Edital LC 198-2026.pdf": PDF_TEXTO, "Termo de Referencia.pdf": PDF_ESCANEADO}
+        ),
+    )
+    pedidos, desfechos = _rodadas_caesb(sessao, tmp_path, resposta, 2)
+
+    assert pedidos == [URL_CAESB]
+    status = sorted(
+        d.status
+        for d in sessao.scalars(select(DocumentoEdital).where(DocumentoEdital.fonte == "caesb"))
+    )
+    assert status == ["extraido", "sem_texto"]
+    # Antes, a 2ª rodada listava só o edital extraído e saía completa ("apto").
+    assert desfechos == ["verificar", "verificar"]

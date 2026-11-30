@@ -40,8 +40,9 @@ def test_cadeia_inteira_sobe_desce_e_sobe(banco_migracao: tuple[AlembicConfig, E
     colunas = {c["name"] for c in inspect(alvo).get_columns("analise_edital")}
     assert not {"desatualizada_em", "documentos_lidos", "execucoes"} & colunas
     assert "aderencia" not in {c["name"] for c in inspect(alvo).get_columns("perfil_resumo")}
+    assert "paginas_total" not in {c["name"] for c in inspect(alvo).get_columns("documento_edital")}
 
     command.downgrade(config, "base")
     command.upgrade(config, "head")
     with alvo.connect() as conexao:
-        assert conexao.scalar(text("SELECT version_num FROM alembic_version")) == "0030"
+        assert conexao.scalar(text("SELECT version_num FROM alembic_version")) == "0031"

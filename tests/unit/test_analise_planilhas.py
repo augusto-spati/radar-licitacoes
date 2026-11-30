@@ -308,3 +308,23 @@ def test_zip_publicado_como_edital_e_aberto_no_passo_1() -> None:
     assert [d.nome for d in busca.planilhas] == ["Anexo IV/Planilha Orçamentária.pdf"]
     # O edital em PDF continua para o passo 2.
     assert [seq for seq, _ in baixar.pedidos] == [2]
+
+
+def test_planilha_le_com_teto_proprio_e_avisa_a_leitura_parcial(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    from radar.analise import planilhas
+    from radar.analise.extracao import TextoExtraido
+
+    tetos: list[float] = []
+
+    def parcial(dados: bytes, teto_s: float) -> TextoExtraido:
+        tetos.append(teto_s)
+        return TextoExtraido(["R$ 1,00"] * 3, 3, paginas_total=900)
+
+    monkeypatch.setattr(planilhas, "extrair_paginas", parcial)
+    with caplog.at_level("WARNING", logger="radar.analise.planilhas"):
+        documento = planilhas._documento("Planilha.pdf", pdf_com_texto([["x"]]))
+    assert documento is not None and len(documento.paginas) == 3
+    assert tetos == [planilhas.PRAZO_EXTRACAO_PLANILHA_S] and tetos[0] < 600
+    assert [r.message for r in caplog.records] == ["planilha_pdf_parcial"]

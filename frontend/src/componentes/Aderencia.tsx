@@ -34,11 +34,25 @@ const SITUACOES: Record<Situacao, {rotulo: string; cor: CorToken}> = {
 
 const STATUS_DOCUMENTO: Record<DocumentoAnalise['status'], string | null> = {
   extraido: null,
+  parcial: 'texto extraído só em parte',
   sem_texto: 'sem texto (PDF escaneado)',
   nao_pdf: 'formato não lido (nem PDF nem Word)',
   grande_demais: 'grande demais para ler',
   falha: 'falhou ao baixar',
 };
+
+/** O motivo real de um documento não lido (ou lido em parte); null quando foi lido inteiro. */
+function problemaDoDocumento(documento: DocumentoAnalise): string | null {
+  const {status, paginas, paginas_total: total} = documento;
+  if (status === 'parcial' && paginas !== null && total !== null) {
+    return `texto extraído em parte: ${paginas} de ${total} páginas`;
+  }
+  if (status === 'falha' && documento.baixado) return 'baixado, mas o texto não foi extraído';
+  if (status === 'nao_pdf' && documento.zip_sem_edital) {
+    return 'ZIP sem edital, termo de referência ou habilitação';
+  }
+  return STATUS_DOCUMENTO[status];
+}
 
 // Grupos da ficha "Riscos e pagamento", na ordem em que aparecem.
 const GRUPOS_RISCO: Record<RiscoAnalise['campo'], string> = {
@@ -108,8 +122,9 @@ function Exigencia({item}: {item: ItemAnalise}) {
 }
 
 function Documento({documento}: {documento: DocumentoAnalise}) {
-  const problema = STATUS_DOCUMENTO[documento.status];
-  const paginas = documento.paginas === null ? '' : ` (${documento.paginas} páginas)`;
+  const problema = problemaDoDocumento(documento);
+  const quantas = documento.paginas_total ?? documento.paginas;
+  const paginas = quantas === null ? '' : ` (${quantas} páginas)`;
   const destino = linkHttp(documento.url);
   const titulo = `${documento.titulo}${paginas}`;
   return (

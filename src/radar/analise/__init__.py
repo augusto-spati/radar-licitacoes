@@ -90,6 +90,7 @@ from radar.analise.perfil_resumo import ResumoDoPerfil, gravar_perfil_resumo, le
 from radar.analise.pipeline import (
     FONTES_ANALISADAS,
     FONTES_PADRAO,
+    ZIP_SEM_DOCUMENTO_UTIL,
     AlvoAnalise,
     AnaliseLida,
     Dependencias,
@@ -264,6 +265,7 @@ __all__ = [
     "RespostaLLM",
     "SituacaoItem",
     "StatusDocumento",
+    "ZIP_SEM_DOCUMENTO_UTIL",
     "TetoAtingido",
     "TextoEval",
     "ValorEvidencia",

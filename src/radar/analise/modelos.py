@@ -26,7 +26,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from radar.comum import Base
 
-StatusDocumento = Literal["extraido", "sem_texto", "nao_pdf", "grande_demais", "falha"]
+# `parcial`: PDF lido só até o prazo de extração (o texto lido entra; a análise fica incompleta).
+StatusDocumento = Literal["extraido", "parcial", "sem_texto", "nao_pdf", "grande_demais", "falha"]
 STATUS_DOCUMENTO: tuple[str, ...] = get_args(StatusDocumento)
 Veredito = Literal["apto", "inapto", "verificar"]
 VEREDITOS: tuple[str, ...] = get_args(Veredito)
@@ -58,6 +59,8 @@ class DocumentoEdital(Base):
     tamanho: Mapped[int | None] = mapped_column(BigInteger)
     paginas: Mapped[int | None] = mapped_column(Integer)
     paginas_sem_texto: Mapped[int | None] = mapped_column(Integer)
+    # Só na leitura parcial (`parcial`): quantas páginas o PDF tem (`paginas` = as lidas).
+    paginas_total: Mapped[int | None] = mapped_column(Integer)
     # Onde o documento começa no texto juntado dos documentos do edital (as páginas das
     # análises são desse texto); nulo se o documento não entrou no texto (sem texto, zip...).
     pagina_inicial: Mapped[int | None] = mapped_column(Integer)
