@@ -23,7 +23,7 @@ from test_api import (
 from radar.api.app import criar_app
 from radar.api.identidade import Identidade
 from radar.coleta.modelos import ColetaRetrato
-from radar.editais import registrar
+from radar.editais import TalvezInteresse, registrar
 
 ALVO = "00394460000141-1-000123/2026"
 ID_PUB = f"pncp~{ALVO}"
@@ -52,6 +52,13 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
     ("delete", "DELETE", "/api/triagem/{id_publico:path}", f"/api/triagem/{ID_PUB}", {}),
     ("preferencias", "GET", "/api/preferencias", "/api/preferencias", {}),
     ("preferencias_put", "PUT", "/api/preferencias", "/api/preferencias", {"json": PRIORIDADE}),
+    (
+        "talvez",
+        "GET",
+        "/api/talvez-interesse",
+        "/api/talvez-interesse",
+        {"params": {"todos": "true"}},
+    ),
 ]
 EXERCITADAS = {(metodo, rota) for _, metodo, rota, _, _ in CHAMADAS}
 
@@ -70,6 +77,20 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     _perfil_real(sessao)
     sessao.add(
         ColetaRetrato(fonte="sanepar", status="falha", iniciado_em=AGORA - timedelta(hours=1))
+    )
+    # Uma linha no talvez: a rota lê o cabeçalho e faz as junções (edital, triagem, análise).
+    sessao.add(
+        TalvezInteresse(
+            fonte="pncp",
+            id_na_fonte=ALVO,
+            score=0.5,
+            similaridade=0.5,
+            parecido_fonte="pncp",
+            parecido_id_na_fonte="velho/2026",
+            metodo="vizinho",
+            rotulos=1,
+            calculado_em=AGORA,
+        )
     )
     sessao.flush()
     sessao.execute(text("SET LOCAL ROLE radar_api"))
