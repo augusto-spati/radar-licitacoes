@@ -830,19 +830,35 @@ _HABILITACAO_TECNICA = re.compile(
 )
 
 
-def _em_habilitacao_tecnica(texto: _Texto, inicio: int, fim: int) -> bool | None:
+def _janela(texto: _Texto, inicio: int, fim: int, tamanho: int, anterior: str) -> tuple[str, bool]:
+    """Do começo da janela de `tamanho` caracteres antes do trecho até o fim dele, já dobrado.
+    Quando a janela passa do começo do pedaço, completa com o fim de `anterior` (o texto que
+    vem antes do pedaço, já dobrado: só contexto, nunca enviado ao modelo nem lastro). O
+    segundo valor diz se a janela esbarrou no começo do texto disponível (do documento, ou do
+    pedaço quando não há `anterior`)."""
+    piso = inicio - tamanho
+    if piso >= 0:
+        return texto.dobrado[piso:fim], False
+    falta = -piso
+    antes = anterior[-falta:] if anterior else ""
+    return f"{antes} {texto.dobrado[:fim]}", len(antes) < falta
+
+
+def _em_habilitacao_tecnica(
+    texto: _Texto, inicio: int, fim: int, anterior: str = ""
+) -> bool | None:
     """Há menção de habilitação técnica no próprio trecho ou nos `JANELA_DE_HABILITACAO`
     caracteres antes dele (`JANELA_COM_LOTES` quando o trecho está num quadro por lotes)?
-    `None`: não há, mas a janela esbarrou no começo do pedaço enviado (o título do quadro pode
-    ter ficado no pedaço anterior), então não dá para dizer."""
-    piso = max(0, inicio - JANELA_DE_HABILITACAO)
-    if _HABILITACAO_TECNICA.search(texto.dobrado, piso, fim):
+    A janela atravessa o começo do pedaço pelo texto `anterior`. `None`: não há, mas a janela
+    esbarrou no começo do texto disponível, então não dá para dizer."""
+    janela, no_comeco = _janela(texto, inicio, fim, JANELA_DE_HABILITACAO, anterior)
+    if _HABILITACAO_TECNICA.search(janela):
         return True
-    if _CABECALHO_DE_LOTE.search(texto.dobrado, piso, fim):
-        piso = max(0, inicio - JANELA_COM_LOTES)
-        if _HABILITACAO_TECNICA.search(texto.dobrado, piso, fim):
+    if _CABECALHO_DE_LOTE.search(janela):
+        janela, no_comeco = _janela(texto, inicio, fim, JANELA_COM_LOTES, anterior)
+        if _HABILITACAO_TECNICA.search(janela):
             return True
-    return None if piso == 0 else False
+    return None if no_comeco else False
 
 
 # Trava (rodada 2 do P3): o prompt sozinho não segurou o Nova Lite (evals de 2026-11-30, US$
@@ -853,32 +869,55 @@ def _em_habilitacao_tecnica(texto: _Texto, inicio: int, fim: int) -> bool | None
 # execução, serviço similar, técnico-operacional... Quem passa aqui e não lá fica marcado.
 _COMPROVACAO_DE_HABILITACAO = re.compile(
     r"\batestad[oa]s?\b(?! de (?:visita|vistoria|saude)\b| medic)"
-    r"|\bacervo\b|\bcat\b|\bcao\b|\bcertidao de acervo"
-    r"|\baptidao\b|\bexperiencia\b"
+    r"|\bacervo\b|\bcat\b|\bcao\b|\bcertidao de acervo|\baptidao\b"
+    # "Experiência" solta é larga ("o encarregado deverá ter experiência em obras", re-revisão
+    # N3): só a anterior, prévia, mínima, comprovada ou a da licitante.
+    r"|\bexperiencia (?:anterior|previa|minima|comprovada|similar|compativel"
+    r"|d[aoe]s? (?:licitante|proponente|empresa|profissiona|concorrente))"
     r"|\bcapacidade (?:tecnic|operacional|profissional)|\btecnico[- ](?:operacional|profissional)"
     r"|\b(?:qualificacao|capacitacao|habilitacao) tecnic"
-    r"|\bparcelas? de maior relevancia|\bquantitativos? minimos?\b|\bquadro de quantitativos\b"
+    r"|\bmaior relevancia\b|\bquantitativos? minimos?\b|\bquadro de quantitativos\b"
+    r"|\bcomprovacao minima\b|\bunidades?\W{1,5}quantidades? minimas?\b"
+    r"|\bquantidades? minimas? (?:exigid|a (?:ser )?comprovad|comprovad)"
     r"|\b(?:ter|haver|tenha|tenham|ja) (?:executado|realizado|prestado|fornecido)"
+    r"|\bja (?:prestou|executou|forneceu|realizou)\b"
+    r"|\bdeclaracao\b[^.;]{0,60}?\b(?:executou|prestou|forneceu|realizou)\b"
     r"|\b(?:servicos?|obras?|fornecimentos?) (?:similares|semelhantes|compativeis|equivalentes)"
     r"|\bcaracteristicas (?:similares|semelhantes)"
+    r"|\b(?:prova|certificado|comprovante) de (?:execucao|fornecimento|prestacao)\b"
+    r"|\bcontratos (?:ja |anteriormente )?executados\b"
+    # "que demonstre(m) a execução de": o subjuntivo é da habilitação; o "demonstrar" da
+    # contratada (relatório) fica de fora.
+    r"|\bdemonstrem?\b[^.;]{0,80}?\b(?:execu|forneci|prest)\w*"
     # "comprove que a empresa licitante forneceu", "comprovação de execução de ...": o verbo
-    # sozinho é largo demais (recolhimento do FGTS, medição).
+    # sozinho é largo demais (recolhimento do FGTS, medição), e "comprovar a realização dos
+    # ensaios" é da contratada (re-revisão N3).
     r"|\bcomprov\w*\b[^.;]{0,80}?\b(?:aptidao|capacidade|experiencia|execu\w*|execut\w*"
-    r"|fornec\w*|prest\w*|realiz\w*|desempenh\w*)"
+    r"|fornec\w*|desempenh\w*)"
 )
 
 
-def _com_linguagem_de_habilitacao(texto: _Texto, inicio: int, fim: int) -> bool:
+def _com_linguagem_de_habilitacao(texto: _Texto, inicio: int, fim: int, anterior: str = "") -> bool:
     """Há linguagem de comprovação de habilitação no trecho ou na janela antes dele (a mesma
-    da guarda de seção, mais longa em quadro por lotes)? Janela cortada no começo do pedaço
-    conta com o que houver: o pedaço anterior, que se sobrepõe, tem a janela inteira."""
-    piso = max(0, inicio - JANELA_DE_HABILITACAO)
-    if _COMPROVACAO_DE_HABILITACAO.search(texto.dobrado, piso, fim):
+    da guarda de seção, mais longa em quadro por lotes)? A janela atravessa o começo do
+    pedaço pelo texto `anterior` (re-revisão B1: o item de um quadro por lotes da segunda
+    página do pedaço em diante não está em nenhum outro pedaço, e o título ficou no
+    anterior). Sem `anterior` (começo do documento, ou texto curto), conta o que houver."""
+    janela, _ = _janela(texto, inicio, fim, JANELA_DE_HABILITACAO, anterior)
+    if _COMPROVACAO_DE_HABILITACAO.search(janela):
         return True
-    if _CABECALHO_DE_LOTE.search(texto.dobrado, piso, fim):
-        piso = max(0, inicio - JANELA_COM_LOTES)
-        return bool(_COMPROVACAO_DE_HABILITACAO.search(texto.dobrado, piso, fim))
+    if _CABECALHO_DE_LOTE.search(janela):
+        janela, _ = _janela(texto, inicio, fim, JANELA_COM_LOTES, anterior)
+        return bool(_COMPROVACAO_DE_HABILITACAO.search(janela))
     return False
+
+
+def contexto_anterior(paginas: list[str], pagina_inicial: int) -> str:
+    """O fim do texto que vem antes do pedaço (as páginas anteriores à primeira dele), do
+    tamanho da maior janela: só para as guardas de seção da ancoragem. Não vai ao modelo, não
+    entra na chave do cache e nunca é lastro de trecho."""
+    # O dobrado colapsa espaços: com o dobro, a janela continua inteira depois de dobrar.
+    return "\n".join(paginas[: max(0, pagina_inicial - 1)])[-2 * JANELA_COM_LOTES :]
 
 
 def _descartar(motivo: str, campo: str) -> None:
@@ -886,7 +925,7 @@ def _descartar(motivo: str, campo: str) -> None:
 
 
 def ancorar(
-    achados: list[Achado], texto_trecho: str, pagina_inicial: int
+    achados: list[Achado], texto_trecho: str, pagina_inicial: int, anterior: str = ""
 ) -> tuple[list[AchadoAncorado], int]:
     """Mantém só os achados cujo trecho existe no texto enviado; a página sai da posição.
 
@@ -916,6 +955,8 @@ def ancorar(
     """
     texto = _colapsar(texto_trecho)
     dobrado: _Texto | None = None  # só quando preciso: o caminho exato é o comum
+    # O texto antes do pedaço, dobrado: só para a janela das guardas do atestado.
+    contexto = _dobrar(_MARCADOR.sub(" ", anterior))[0] if anterior else ""
     ancorados: list[AchadoAncorado] = []
     descartados = 0
     for achado in achados:
@@ -983,13 +1024,13 @@ def ancorar(
             continue
         fora_da_habilitacao = False
         if achado.campo == "atestado_tecnico" and not _com_linguagem_de_habilitacao(
-            dobrado, inicio, fim
+            dobrado, inicio, fim, contexto
         ):
             descartados += 1
             _descartar("atestado_sem_habilitacao", achado.campo)
             continue
         if achado.campo == "atestado_tecnico":
-            na_habilitacao = _em_habilitacao_tecnica(dobrado, inicio, fim)
+            na_habilitacao = _em_habilitacao_tecnica(dobrado, inicio, fim, contexto)
             if na_habilitacao is False:
                 # Não descarta: sem quantidade e marcado, o item continua na comparação.
                 fora_da_habilitacao = sem_lastro = True
