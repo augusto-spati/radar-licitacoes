@@ -149,14 +149,16 @@ function MercadoDoEdital({id}: {id: string}) {
   const dados = carga.estado === 'pronto' ? carga.dados : null;
   const municipio = dados?.municipio ?? null;
   if (municipio === null) return null;
-  // O do órgão pode ser só a sede (companhia estadual): o rótulo diz de onde veio.
-  const rotulo =
-    dados?.origem === 'edital'
-      ? `Mercado de ${municipio.municipio} (município do edital)`
-      : `Mercado de ${municipio.municipio} (município do órgão)`;
+  // O do órgão pode ser só a sede (companhia estadual): o valor diz de onde veio. O rótulo fica
+  // curto porque a coluna dos rótulos acompanha o maior deles e, no celular, um rótulo longo
+  // espreme os valores de todas as linhas.
+  const origem = dados?.origem === 'edital' ? 'município do edital' : 'município do órgão';
   return (
-    <MetadataListItem label={rotulo}>
-      <SeloMercado municipio={municipio} />
+    <MetadataListItem label="Mercado">
+      <VStack gap={1}>
+        <Text type="body">{`${municipio.municipio} (${origem})`}</Text>
+        <SeloMercado municipio={municipio} />
+      </VStack>
     </MetadataListItem>
   );
 }

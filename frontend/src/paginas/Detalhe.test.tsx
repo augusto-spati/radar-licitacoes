@@ -1223,7 +1223,7 @@ describe('Detalhe: mercado do município', () => {
       ),
     ).toBeTruthy();
     expect(screen.getByText('potencial (Radar): 82')).toBeTruthy();
-    expect(screen.getByText('Mercado de Holambra (município do edital)')).toBeTruthy();
+    expect(screen.getByText('Holambra (município do edital)')).toBeTruthy();
     expect(mercadoDoEdital).toHaveBeenCalledWith(ID);
   });
 
@@ -1240,7 +1240,7 @@ describe('Detalhe: mercado do município', () => {
       ),
     ).toBeTruthy();
     expect(screen.getByText('potencial (Radar): dados insuficientes')).toBeTruthy();
-    expect(screen.getByText('Mercado de Holambra (município do órgão)')).toBeTruthy();
+    expect(screen.getByText('Holambra (município do órgão)')).toBeTruthy();
   });
 
   it('sem indicador para o município, a linha não aparece', async () => {
