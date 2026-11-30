@@ -5,6 +5,7 @@ import {Token} from '@astryxdesign/core/Token';
 import {formatarData, formatarPercentual, formatarValor} from '../dados/formatos';
 import type {ContratacaoPassada, Historico, Vencedor} from '../dados/tipos';
 import type {Carga} from '../dados/useCarga';
+import {ConcorrentesProvaveis} from './ConcorrentesProvaveis';
 import {Carregando, ErroAoCarregar} from './EstadoCarga';
 import {ReguaDesconto} from './ReguaDesconto';
 
@@ -51,9 +52,11 @@ function QuemVence({vencedor}: {vencedor: Vencedor}) {
   const detalhes = [
     vencedor.porte,
     plural(vencedor.vitorias, 'vitória', 'vitórias'),
+    // A API só manda a mediana com 3 descontos ou mais; o n vai junto.
     vencedor.desconto_mediano === null
       ? null
-      : `desconto mediano ${formatarPercentual(vencedor.desconto_mediano)}`,
+      : `desconto mediano ${formatarPercentual(vencedor.desconto_mediano)} ` +
+        `(${plural(vencedor.descontos, 'caso', 'casos')})`,
   ].filter(d => d !== null);
   return <ListItem label={vencedor.nome} description={detalhes.join(' · ')} />;
 }
@@ -156,6 +159,9 @@ export function HistoricoOrgao({carga, onTentarDeNovo}: Props) {
       )}
       {carga.estado === 'pronto' &&
         (carga.dados === null ? SEM_HISTORICO : <Resumo historico={carga.dados} />)}
+      {carga.estado === 'pronto' && carga.dados !== null && (
+        <ConcorrentesProvaveis concorrencia={carga.dados.concorrencia} />
+      )}
     </VStack>
   );
 }

@@ -290,7 +290,7 @@ def test_sem_linha_com_servico_ou_sem_dados_devolve_vazio(sessao: Session) -> No
 
 def test_desconto_fora_da_faixa_plausivel_fica_de_fora(sessao: Session) -> None:
     _item(sessao, "hidrometro", "100", contratado="80", processo="a")
-    # Contratado zero (desconto de 100%) e fator trocado (−900%): erro de carga.
+    # Contratado zero (100%) e fator trocado (−900%): fora de [−50%, 70%], erro de carga.
     _item(sessao, "hidrometro", "250", contratado="0", processo="b")
     _item(sessao, "hidrometro", "10", contratado="100", processo="c")
 
