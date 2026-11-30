@@ -1,3 +1,4 @@
+import * as stylex from '@stylexjs/stylex';
 import {useSearchParams} from 'react-router';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {Grid} from '@astryxdesign/core/Grid';
@@ -5,12 +6,14 @@ import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
 import {Button} from '@astryxdesign/core/Button';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Heading, Text} from '@astryxdesign/core/Text';
+import {spacingVars} from '@astryxdesign/core/theme/tokens.stylex';
 import {ToggleButton} from '@astryxdesign/core/ToggleButton';
 import {AvisoDesatualizado} from '../componentes/AvisoDesatualizado';
 import {CartaoEdital} from '../componentes/CartaoEdital';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {FiltrosEditais} from '../componentes/FiltrosEditais';
 import {PrioridadeCriterios} from '../componentes/PrioridadeCriterios';
+import {TabelaEditais} from '../componentes/TabelaEditais';
 import type {Filtros} from '../dados/fonte';
 import {useFonte} from '../dados/FonteContext';
 import {ROTULOS_TRIAGEM, ehFiltroTriagem, ehFiltroVeredito, ehLinha, ehUF} from '../dados/formatos';
@@ -21,6 +24,13 @@ import {useTriagem} from '../dados/useTriagem';
 
 // Uma coluna no celular (390 px), mais colunas conforme a tela abre.
 const COLUNAS = {minWidth: 280, max: 3} as const;
+
+// Alvo de toque de 44 px no botão da tabela: --spacing-11 (2,75rem).
+const estilos = stylex.create({alvo: {minHeight: spacingVars['--spacing-11']}});
+
+// `?visao=tabela` mostra a tabela compacta; sem ela (o padrão), os cartões. É só apresentação:
+// não vai para a API nem recarrega a lista.
+const VISAO = 'visao';
 
 // "Mostrar todos" tira o recorte; o `nao_vamos` tem o próprio botão e fica.
 const CHAVES_RECORTE = ['encerra_em_dias', 'novos', 'veredito', 'triagem'];
@@ -50,6 +60,7 @@ export function Lista() {
   const vereditos = consulta.getAll('veredito').filter(ehFiltroVeredito);
   const triagens = consulta.getAll('triagem').filter(ehFiltroTriagem);
   const naoVamos = consulta.get('nao_vamos') === 'true';
+  const emTabela = consulta.get(VISAO) === 'tabela';
   const filtros: Filtros = {ufs};
   if (linha !== null) filtros.linha = linha;
   if (dias !== null) filtros.encerraEmDias = dias;
@@ -72,10 +83,12 @@ export function Lista() {
     triagens.length === 0 ? null : `triagem: ${triagens.map(rotuloFiltroTriagem).join(', ')}`,
   ].filter(parte => parte !== null);
   const texto = consulta.toString();
+  const semVisao = new URLSearchParams(consulta);
+  semVisao.delete(VISAO);
   // Trocar a prioridade recarrega sem tirar os cartões da tela (`suave`); filtro novo, não.
   const {carga, atualizando, tentarDeNovo} = useCarga(
     () => fonte.listar(filtros),
-    texto,
+    semVisao.toString(),
     prioridade.estado !== 'carregando',
     prioridade.ordem.join(','),
   );
@@ -85,6 +98,7 @@ export function Lista() {
       ? carga.dados.editais.filter(e => mostraDescartados || triagem.de(e)?.estado !== 'nao_vamos')
       : [];
   const sufixo = texto === '' ? '' : `?${texto}`;
+  const hrefDe = (e: {id_publico: string}) => `/edital/${encodeURIComponent(e.id_publico)}${sufixo}`;
 
   const mudar = (chave: string, valores: string[]) =>
     setConsulta(atual => {
@@ -128,7 +142,14 @@ export function Lista() {
               onLinha={l => mudar('linha', l === null ? [] : [l])}
               onUfs={u => mudar('uf', u)}
             />
-            <HStack gap={2}>
+            <HStack gap={2} wrap="wrap">
+              <ToggleButton
+                label="Ver em tabela"
+                size="lg"
+                xstyle={estilos.alvo}
+                isPressed={emTabela}
+                onPressedChange={marcado => mudar(VISAO, marcado ? ['tabela'] : [])}
+              />
               <ToggleButton
                 label="Mostrar os que não vamos"
                 size="lg"
@@ -156,6 +177,14 @@ export function Lista() {
                   title="Nenhum edital aberto com esses filtros"
                   description="Troque a linha de serviço ou as UFs para ver mais editais."
                 />
+              ) : emTabela ? (
+                <TabelaEditais
+                  editais={visiveis}
+                  agora={agora}
+                  hrefDe={hrefDe}
+                  comAderencia={!carga.dados.perfil_exemplo}
+                  triagem={triagem}
+                />
               ) : (
                 <Grid columns={COLUNAS} gap={4} aria-busy={atualizando}>
                   {visiveis.map(e => (
@@ -165,7 +194,7 @@ export function Lista() {
                       agora={agora}
                       comAderencia={!carga.dados.perfil_exemplo}
                       triagem={triagem}
-                      href={`/edital/${encodeURIComponent(e.id_publico)}${sufixo}`}
+                      href={hrefDe(e)}
                     />
                   ))}
                 </Grid>

@@ -199,8 +199,14 @@ export const nomeUnidade = (unidade: string): string => UNIDADES[unidade] ?? uni
  * nulo ou inválido vira travessão.
  */
 export function formatarPrecoUnitario(v: string | null, unidade: string): string {
-  const n = v === null || v.trim() === '' ? NaN : Number(v);
-  return Number.isFinite(n) ? `${reais(n)}/${nomeUnidade(unidade)}` : '—';
+  const valor = formatarReais(v);
+  return valor === '—' ? valor : `${valor}/${nomeUnidade(unidade)}`;
+}
+
+/** Reais por extenso, com centavos e sem "mil"/"mi": "R$ 1.234,50"; nulo ou inválido, travessão. */
+export function formatarReais(v: string | number | null): string {
+  const n = v === null || (typeof v === 'string' && v.trim() === '') ? NaN : Number(v);
+  return Number.isFinite(n) ? reais(n) : '—';
 }
 
 /** "05/2025" de uma data ISO ("2025-05-01"): só mês e ano, sem fuso. */
@@ -297,6 +303,16 @@ const CAMPOS: Record<string, string> = {
 };
 
 export const nomeCampo = (campo: string): string => CAMPOS[campo] ?? campo;
+
+/** O selo de aderência em texto: "apto", "verificar: Visita técnica", "sem análise · conferir edital". */
+export function rotuloAderencia(
+  veredito: EditalResumo['veredito'],
+  motivo: string | null,
+): string {
+  if (veredito === null) return 'sem análise · conferir edital';
+  if (veredito === 'verificar' && motivo !== null) return `verificar: ${nomeCampo(motivo)}`;
+  return veredito;
+}
 
 /** Ordem padrão dos critérios de prioridade (a mesma do back). */
 export const ORDEM_PADRAO: readonly Criterio[] = ['prazo', 'aderencia', 'valor', 'local'];
