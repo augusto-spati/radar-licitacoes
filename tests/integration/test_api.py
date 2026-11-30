@@ -357,11 +357,55 @@ def test_analise_com_barra_no_id(cliente: TestClient, sessao: Session) -> None:
             "titulo": "edital.pdf",
             "url": "https://pncp.gov.br/pncp-api/v1/orgaos/1/compras/2026/298/arquivos/1",
             "paginas": 12,
+            "paginas_total": None,
             "status": "extraido",
+            "baixado": True,
+            "zip_sem_edital": False,
         }
     ]
     codificado = cliente.get("/api/analises/pncp~78200482000110-1-000298%2F2026")
     assert codificado.status_code == 200
+
+
+def test_analise_diz_o_motivo_real_do_documento_nao_lido(
+    cliente: TestClient, sessao: Session
+) -> None:
+    from radar.analise import ZIP_SEM_DOCUMENTO_UTIL, DocumentoEdital
+
+    _gravar_analise(sessao, "motivo/2026")
+    base = {
+        "fonte": "pncp",
+        "id_na_fonte": "motivo/2026",
+        "tipo_nome": "Edital",
+        "url": "https://pncp.gov.br/x",
+        "baixado_em": AGORA,
+    }
+    sessao.add_all(
+        [
+            DocumentoEdital(**base, sequencial=2, titulo="parte 2", sha256="a", paginas=300,
+                            paginas_total=835, pagina_inicial=13, status="parcial"),
+            DocumentoEdital(**base, sequencial=3, titulo="parte 3", sha256="b",
+                            status="falha", erro="extração passou do prazo de 120 s"),
+            DocumentoEdital(**base, sequencial=4, titulo="aviso", status="falha",
+                            erro="HTTP 500"),
+            DocumentoEdital(**base, sequencial=5, titulo="anexos.zip", sha256="c",
+                            status="nao_pdf", erro=ZIP_SEM_DOCUMENTO_UTIL),
+        ]
+    )  # fmt: skip
+    sessao.flush()
+
+    documentos = cliente.get("/api/analises/pncp~motivo/2026").json()["documentos"]
+
+    resumo = {
+        d["titulo"]: (d["status"], d["paginas"], d["paginas_total"], d["baixado"],
+                       d["zip_sem_edital"])
+        for d in documentos
+    }  # fmt: skip
+    assert resumo["parte 2"] == ("parcial", 300, 835, True, False)
+    assert resumo["parte 3"] == ("falha", None, None, True, False)
+    assert resumo["aviso"] == ("falha", None, None, False, False)
+    assert resumo["anexos.zip"] == ("nao_pdf", None, None, True, True)
+    assert "prazo" not in str(documentos) and "HTTP" not in str(documentos)
 
 
 def test_analise_sem_config_ia_da_503_e_o_resto_funciona(

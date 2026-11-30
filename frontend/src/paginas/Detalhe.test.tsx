@@ -272,13 +272,19 @@ const analise = (parcial: Partial<Analise> = {}): Analise => ({
       titulo: 'Edital',
       url: 'https://pncp.gov.br/pncp-api/v1/arquivo/1',
       paginas: 40,
+      paginas_total: null,
       status: 'extraido',
+      baixado: true,
+      zip_sem_edital: false,
     },
     {
       titulo: 'Projeto',
       url: 'https://pncp.gov.br/pncp-api/v1/arquivo/2',
       paginas: null,
+      paginas_total: null,
       status: 'sem_texto',
+      baixado: true,
+      zip_sem_edital: false,
     },
   ],
   ...parcial,
@@ -333,6 +339,28 @@ describe('Detalhe: aderência (análise por IA)', () => {
     expect(await screen.findByText('Conferido por um 2º modelo')).toBeTruthy();
     expect(screen.getByText('Divergência entre modelos — verificar')).toBeTruthy();
     expect(screen.getAllByText(/2º modelo|entre modelos/)).toHaveLength(2);
+  });
+
+  it('documento não lido mostra o motivo real: parcial, sem extração, download e ZIP', async () => {
+    const [edital] = analise().documentos;
+    const doc = (titulo: string, mudanca: Partial<typeof edital>) => ({...edital, titulo, ...mudanca});
+    abrirCom(async () =>
+      analise({
+        incompleta: true,
+        documentos: [
+          doc('Parte 2', {status: 'parcial', paginas: 300, paginas_total: 835}),
+          doc('Parte 3', {status: 'falha', paginas: null}),
+          doc('Aviso', {status: 'falha', paginas: null, baixado: false}),
+          doc('Anexos', {status: 'nao_pdf', paginas: null, zip_sem_edital: true}),
+        ],
+      }),
+    );
+    expect(await screen.findByText('texto extraído em parte: 300 de 835 páginas')).toBeTruthy();
+    expect(screen.getByRole('link', {name: 'Parte 2 (835 páginas)'})).toBeTruthy();
+    expect(screen.getByText('baixado, mas o texto não foi extraído')).toBeTruthy();
+    expect(screen.getByText('falhou ao baixar')).toBeTruthy();
+    expect(screen.getByText('ZIP sem edital, termo de referência ou habilitação')).toBeTruthy();
+    expect(screen.getByText(/não pôde ser lido por inteiro/)).toBeTruthy();
   });
 
   it('veredito inapto e análise incompleta aparecem no aviso', async () => {

@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 from pydantic import BaseModel, StringConstraints, model_validator
 
 from radar.analise import (
+    ZIP_SEM_DOCUMENTO_UTIL,
     AnaliseLida,
     CampoRisco,
     SituacaoItem,
@@ -273,8 +274,14 @@ class ItemAnaliseOut(BaseModel):
 class DocumentoAnaliseOut(BaseModel):
     titulo: str
     url: str
+    # As páginas lidas. Na leitura parcial (`parcial`), `paginas_total` é quantas o PDF tem.
     paginas: int | None
+    paginas_total: int | None
     status: StatusDocumento
+    # O download funcionou (há o arquivo): `falha` com `baixado` é texto não extraído.
+    baixado: bool
+    # `nao_pdf` de um ZIP sem edital, termo de referência ou habilitação dentro.
+    zip_sem_edital: bool
 
 
 class RiscoOut(BaseModel):
@@ -403,7 +410,10 @@ def analise_out(lida: AnaliseLida) -> AnaliseOut:
                 titulo=d.titulo,
                 url=d.url,
                 paginas=d.paginas,
+                paginas_total=d.paginas_total,
                 status=d.status,  # type: ignore[arg-type]
+                baixado=d.sha256 is not None,
+                zip_sem_edital=d.status == "nao_pdf" and d.erro == ZIP_SEM_DOCUMENTO_UTIL,
             )
             for d in lida.documentos
         ],

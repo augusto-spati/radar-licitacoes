@@ -593,6 +593,10 @@
       },
       "DocumentoAnaliseOut": {
         "properties": {
+          "baixado": {
+            "title": "Baixado",
+            "type": "boolean"
+          },
           "paginas": {
             "anyOf": [
               {
@@ -604,9 +608,21 @@
             ],
             "title": "Paginas"
           },
+          "paginas_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paginas Total"
+          },
           "status": {
             "enum": [
               "extraido",
+              "parcial",
               "sem_texto",
               "nao_pdf",
               "grande_demais",
@@ -622,13 +638,20 @@
           "url": {
             "title": "Url",
             "type": "string"
+          },
+          "zip_sem_edital": {
+            "title": "Zip Sem Edital",
+            "type": "boolean"
           }
         },
         "required": [
           "titulo",
           "url",
           "paginas",
-          "status"
+          "paginas_total",
+          "status",
+          "baixado",
+          "zip_sem_edital"
         ],
         "title": "DocumentoAnaliseOut",
         "type": "object"

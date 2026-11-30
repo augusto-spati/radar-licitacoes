@@ -401,17 +401,23 @@ export interface components {
         Criterio: "prazo" | "aderencia" | "valor" | "local";
         /** DocumentoAnaliseOut */
         DocumentoAnaliseOut: {
+            /** Baixado */
+            baixado: boolean;
             /** Paginas */
             paginas: number | null;
+            /** Paginas Total */
+            paginas_total: number | null;
             /**
              * Status
              * @enum {string}
              */
-            status: "extraido" | "sem_texto" | "nao_pdf" | "grande_demais" | "falha";
+            status: "extraido" | "parcial" | "sem_texto" | "nao_pdf" | "grande_demais" | "falha";
             /** Titulo */
             titulo: string;
             /** Url */
             url: string;
+            /** Zip Sem Edital */
+            zip_sem_edital: boolean;
         };
         /** EditalDetalheOut */
         EditalDetalheOut: {
