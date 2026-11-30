@@ -320,6 +320,12 @@ SAO_SIMAO_2_10_4 = (
         "Não poderão participar empresas reunidas em consórcio, a menos que o anexo I o admita.",
         "É vedada a participação de empresas reunidas em consórcio, salvo disposição em"
         " contrário no preâmbulo.",
+        "Salvo se autorizado no quadro do preâmbulo, é vedada a participação de consórcio.",
+        "É vedada a participação de empresas em consórcio, salvo no caso de o quadro do"
+        " preâmbulo autorizar.",
+        "2.10. Não será permitida a participação do licitante: 2.10.3. entidades do terceiro"
+        " setor; 2.10.4. reunido em consórcio, salvo se autorizado no quadro constante do"
+        " preâmbulo deste edital.",
     ],
 )
 def test_vedacao_com_ressalva_condicional_vira_hipotese(catalogo: Catalogo, trecho: str) -> None:
@@ -351,6 +357,18 @@ def test_sao_simao_titulo_e_texto_nao_afirmam_a_vedacao(catalogo: Catalogo) -> N
         # "Salvo" sem condição ("salvo o disposto") não é ressalva da vedação do consórcio.
         "É vedada a participação de empresas reunidas em consórcio, salvo o disposto no art. 14.",
         "Não será admitida a participação de empresas reunidas em consórcio.",
+        # Revisão adversária de 30/11/2026 (I1): a ressalva é de outro item da lista.
+        "Não poderão participar: a) empresas reunidas em consórcio; b) empresas estrangeiras,"
+        " salvo se autorizadas a funcionar no País.",
+        "Não será permitida a participação de empresas reunidas em consórcio. A subcontratação"
+        " é vedada, exceto quando autorizada pela fiscalização.",
+        "Não será permitida a participação de empresa: em recuperação judicial, salvo se"
+        " apresentar plano homologado; reunida em consórcio.",
+        "Não será permitida a participação de empresas reunidas em consórcio. Não se admite a"
+        " participação de empresa em recuperação judicial, salvo mediante apresentação de plano"
+        " de recuperação homologado.",
+        "É vedada a participação de empresas reunidas em consórcio, de pessoas físicas e de"
+        " empresas suspensas, a menos que reabilitadas.",
     ],
 )
 def test_vedacao_sem_ressalva_continua_firme(catalogo: Catalogo, trecho: str) -> None:

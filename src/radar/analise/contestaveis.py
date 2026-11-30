@@ -1445,14 +1445,28 @@ _VEDA_O_CONSORCIO = re.compile(r"\bvedad|\bproibid|\bnao (?:sera|serao|e|se|pode
 # constante do preâmbulo deste edital" (São Simão 000087/2026, auditoria de 30/11/2026). Se o
 # consórcio é admitido depende de outra parte do edital, que o Radar não leu: hipótese, não
 # vedação firme. "Salvo" solto não basta ("salvo o disposto no art. 14" é outra coisa).
-_VEDACAO_COM_RESSALVA = re.compile(
-    r"\b(?:salvo|exceto|ressalvad[oa]s?)\s+(?:se|quando|caso|nos casos|na hipotese|mediante)\b"
+_RESSALVA = (
+    r"\b(?:salvo|exceto|ressalvad[oa]s?)\s+(?:se|quando|caso|nos? casos?|na hipotese|mediante"
+    r"|(?:as|nas) hipoteses)\b"
     r"|\b(?:salvo|exceto)\s+(?:expressa\s+|previa\s+)?"
     r"(?:autorizacao|permissao|previsao|disposicao em contrario|indicacao)\b"
     r"|\b(?:salvo|exceto)\s+(?:se\s+|quando\s+)?(?:expressamente\s+)?"
     r"(?:autorizad|permitid|admitid|previst)\w*"
     r"|\ba menos que\b"
 )
+# A ressalva tem de ser do consórcio: logo depois dele ("em consórcio, salvo se autorizado") ou
+# abrindo a frase que o veda ("Salvo se autorizado no preâmbulo, é vedado o consórcio"). Em
+# lista de impedidos, a ressalva de outro item ("b) estrangeiras, salvo se autorizadas";
+# "recuperação judicial, salvo mediante plano"; "suspensas, a menos que reabilitadas") não conta
+# (revisão adversária de 30/11/2026).
+_VEDACAO_COM_RESSALVA = re.compile(
+    rf"consorci\w*(?: de empresas)?\s*,?\s*(?:{_RESSALVA})"
+    rf"|^\W*(?:[a-z]\)\s*)?(?:{_RESSALVA})[^,]{{0,160}},[^,]{{0,80}}consorci"
+)
+
+
+def _ressalva_do_consorcio(item: Mapping[str, Any]) -> bool:
+    return any(_VEDACAO_COM_RESSALVA.search(frase) for frase in _frases(item))
 
 
 def _admite_consorcio_em_outro_item(exigencias: Mapping[str, Any]) -> bool:
@@ -1485,7 +1499,7 @@ def consorcio_vedado(ctx: Contexto, entrada: Entrada) -> list[Disparo]:
         return []
     if _admite_consorcio_em_outro_item(ctx.exigencias):
         return []
-    if _VEDACAO_COM_RESSALVA.search(_texto(consorcio)) and entrada.texto_condicional:
+    if _ressalva_do_consorcio(consorcio) and entrada.texto_condicional:
         return [
             Disparo(
                 resumo=(
