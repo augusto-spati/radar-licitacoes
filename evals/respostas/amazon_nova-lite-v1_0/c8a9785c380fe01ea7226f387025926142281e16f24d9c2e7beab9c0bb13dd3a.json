@@ -1,0 +1,9 @@
+{
+  "chave": "c8a9785c380fe01ea7226f387025926142281e16f24d9c2e7beab9c0bb13dd3a",
+  "custo_usd": "0.0008349",
+  "latencia_ms": 2082,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRÍTERO DE JULGAMENTO: Menor Preço por Item\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 9.000,00\", \"numero\": 9000, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL DA CONTRATAÇÃO R$ 9.000,00 (nove mil reais)\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"AGUANIL\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PREFEITURA MUNICIPAL DE AGUANIL ESTADO DE MINAS GERAIS\"}]}",
+  "tokens_entrada": 12959,
+  "tokens_saida": 239
+}

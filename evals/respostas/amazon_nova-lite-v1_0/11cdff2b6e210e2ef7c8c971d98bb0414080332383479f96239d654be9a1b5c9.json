@@ -1,0 +1,9 @@
+{
+  "chave": "11cdff2b6e210e2ef7c8c971d98bb0414080332383479f96239d654be9a1b5c9",
+  "custo_usd": "0.00097854",
+  "latencia_ms": 4602,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O orçamento estimado é sigiloso.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Cambuí/MG\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Aquisição de tubos de PVC DEFOFO, com Junta Elástica Integrada – JEI, classe de pressão 1,0 MPa, DN 150 mm, conforme ABNT NBR 7665, destinados à execução de duas adutoras de água tratada do Sistema de Abastecimento Público do Município de Cambuí/MG, sendo a Adutora do Bairro Jardim Américo e a Adutora de Interligação do Reservatório da Pedreira.\"}, {\"campo\": \"pagamento\", \"valor\": \"boleto ou depósito em conta corrente\", \"numero\": 15, \"unidade\": \"dias\", \"trecho\": \"A autarquia disporá de até 15 (quinze) dias contados do atesto da respectiva nota fiscal/fatura para efetuar o (s) pagamento (s);\"}, {\"campo\": \"penalidade\", \"valor\": \"multa\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A Administração poderá, garantida a prévia defesa, aplicar aos licitantes e/ou adjudicatários as seguintes sanções, sem prejuízo das responsabilidades civil e criminal: a) Advertência; b) Multa;\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnação\", \"numero\": 3, \"unidade\": \"dias úteis\", \"trecho\": \"Qualquer pessoa é parte legítima para impugnar o Edital ou solicitar esclarecimentos, devendo protocolar o pedido no prazo de até 3 (três) dias úteis antes da data da abertura do certame.\"}]}",
+  "tokens_entrada": 13613,
+  "tokens_saida": 674
+}

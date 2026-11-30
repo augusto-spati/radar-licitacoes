@@ -1,0 +1,9 @@
+{
+  "chave": "82053e05e6b25692e946373dd2c5dda18fb4f336d5b729b6ee7d3f510d933100",
+  "custo_usd": "0.00086334",
+  "latencia_ms": 2367,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"meramente estimativo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O valor acima é meramente estimativo, de forma que os pagamentos devidos à CONTRATADA dependerão dos quantitativos efetivamente recebidos de forma definitiva.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"nas comunidades rurais do Município de Trindade/PE, para atender às necessidades das Secretarias Municipais de Obras, Urbanismo e Serviços e de Agricultura.\"}, {\"campo\": \"pagamento\", \"valor\": \"por meio de ordem bancária, para crédito no Banco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O pagamento será realizado por meio de ordem bancária, para crédito no Banco\"}, {\"campo\": \"prazo_processo\", \"valor\": \"05 (cinco) dias\", \"numero\": 5, \"unidade\": \"dias\", \"trecho\": \"Recebido o Termo de Recebimento Definitivo e a respectiva nota fiscal ou documento de cobrança equivalente, correrá o prazo de 05 (cinco) dias para fins de liquidação, na forma desta seção, prorrogáveis por igual período.\"}]}",
+  "tokens_entrada": 13109,
+  "tokens_saida": 320
+}

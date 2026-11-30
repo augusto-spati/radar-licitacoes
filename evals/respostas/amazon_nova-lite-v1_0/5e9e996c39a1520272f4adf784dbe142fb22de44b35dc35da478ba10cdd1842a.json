@@ -1,0 +1,9 @@
+{
+  "chave": "5e9e996c39a1520272f4adf784dbe142fb22de44b35dc35da478ba10cdd1842a",
+  "custo_usd": "0.00081834",
+  "latencia_ms": 2930,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O pregão será conduzido na modalidade PREGÃO, na forma ELETRÔNICA, nos termos da Lei nº 14.133, de 2021, bem como Decreto Municipal 039/2023, Decreto Municipal 045/2023 e Decreto Municipal 047/2023, e demais legislações aplicáveis e, ainda, de acordo com as condições estabelecidas neste Edital.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRÍTERO DE JULGAMENTO: Menor preço por ITEM\"}]}",
+  "tokens_entrada": 12527,
+  "tokens_saida": 278
+}

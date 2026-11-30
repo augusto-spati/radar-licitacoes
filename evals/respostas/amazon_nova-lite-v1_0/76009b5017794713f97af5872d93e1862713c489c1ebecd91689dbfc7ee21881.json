@@ -1,0 +1,9 @@
+{
+  "chave": "76009b5017794713f97af5872d93e1862713c489c1ebecd91689dbfc7ee21881",
+  "custo_usd": "0.00093324",
+  "latencia_ms": 3692,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"É vedada a subcontratação.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"12\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"O prazo de vigência do contrato e execução dos serviços será de 12 (doze) meses,\"}, {\"campo\": \"pagamento\", \"valor\": \"até 15 (dias) contados da liquidação da respectiva Nota Fiscal\", \"numero\": 15, \"unidade\": \"dias\", \"trecho\": \"O pagamento dar-se-á em até 15 (dias) contados da liquidação da respectiva Nota Fiscal,\"}, {\"campo\": \"penalidade\", \"valor\": \"retenção ou glosa no pagamento\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será indicada a retenção ou glosa no pagamento, proporcional à irregularidade verificada,\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipe\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Alocar os empregados necessários, com habilitação e conhecimento adequados,\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"Após o interregno de um ano, mediante pedido justificado da CONTRATADA e desde que deferido o pedido pela CONTRATANTE, os preços iniciais poderão ser reajustados, mediante a aplicação, pelo contratante, do índice IPCA,\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"seguro-garantia\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A contratação conta com garantia de execução, nos moldes dos arts. 96 e ss. da Lei nº 14.133, de 2021, em valor correspondente a 5% (cinco por cento) do valor inicial/total/anual do contrato.\"}]}",
+  "tokens_entrada": 13522,
+  "tokens_saida": 508
+}
