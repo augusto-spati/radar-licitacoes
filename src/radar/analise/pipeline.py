@@ -3,8 +3,9 @@
 import hashlib
 import json
 import logging
+import re
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from decimal import Decimal
 from typing import Any, Protocol
@@ -24,7 +25,7 @@ from radar.analise.arquivos_pncp import (
     chave_pncp,
     escolher_documentos,
 )
-from radar.analise.arquivos_sanepar import DocumentosSanepar
+from radar.analise.arquivos_sanepar import TIPO_COMUNICADO, DocumentosSanepar
 from radar.analise.cache import versao_prompt
 from radar.analise.comparacao import comparar
 from radar.analise.custos import custo
@@ -40,6 +41,7 @@ from radar.analise.extracao import (
 )
 from radar.analise.extrator import SISTEMA, extrair_exigencias
 from radar.analise.modelos import AnaliseEdital, DocumentoEdital, StatusDocumento
+from radar.analise.normalizacao import VERSAO_DO_POS_PROCESSAMENTO, sem_acento
 from radar.analise.pacotes import (
     base_do_nome,
     escolher_no_pacote,
@@ -49,6 +51,7 @@ from radar.analise.pacotes import (
 )
 from radar.analise.perfil import Perfil
 from radar.analise.provedor import ConfigIA, Provedor, Resposta
+from radar.analise.trechos import sem_cabecalho_e_rodape
 
 logger = logging.getLogger(__name__)
 
@@ -115,16 +118,105 @@ class _Documento:
     # ZIP só com anexos que a análise não lê (memorial, planilha, BDI): não falta nada nele, então
     # não deixa a análise incompleta.
     sem_documento_util: bool = False
+    # Minuta do contrato: só alimenta a ficha de risco. Se falhar, a análise não fica incompleta.
+    informativo: bool = False
+    # Comunicado ou errata: sozinho, sem edital nem termo de referência, não é analisado.
+    comunicado: bool = False
 
 
 @dataclass
 class _Documentos:
     linhas: list[_Documento] = field(default_factory=list)
     paginas: list[str] = field(default_factory=list)
+    # Páginas (do texto juntado) de comunicado, errata ou resposta a impugnação.
+    retificacao: frozenset[int] = frozenset()
+    # Páginas da minuta do contrato.
+    informativas: frozenset[int] = frozenset()
+
+
+def eh_minuta(arquivo: ArquivoPNCP) -> bool:
+    """Tipo "Minuta do Contrato" do PNCP ou "Minuta do contrato" dos ZIPs."""
+    return "minuta" in arquivo.tipo_nome.lower()
+
+
+def _paginas_do_tipo(
+    arquivos: list[tuple[ArquivoPNCP, int]], do_tipo: Callable[[ArquivoPNCP], bool]
+) -> frozenset[int]:
+    paginas: set[int] = set()
+    inicio = 1
+    for arquivo, quantas in arquivos:
+        if do_tipo(arquivo):
+            paginas.update(range(inicio, inicio + quantas))
+        inicio += quantas
+    return frozenset(paginas)
+
+
+def eh_comunicado(arquivo: ArquivoPNCP) -> bool:
+    return arquivo.tipo_nome == TIPO_COMUNICADO
+
+
+def paginas_de_retificacao(arquivos: list[tuple[ArquivoPNCP, int]]) -> frozenset[int]:
+    """As páginas do texto juntado que vêm de comunicado ou errata, dados os documentos na
+    ordem em que entram e quantas páginas cada um trouxe."""
+    return _paginas_do_tipo(arquivos, eh_comunicado)
+
+
+# Norma anexada ao comunicado (o Comunicado 1 da LE 269/2026 tem 1 página de comunicado e 11 da
+# Resolução 689/2026, com a tabela de patrimônio e índices de TODAS as categorias de compra).
+# Só norma: "Anexo" e "Parecer" podem ser o próprio texto alterado ("fica alterado o Anexo II,
+# conforme a página seguinte") e ficam.
+_INICIO_DE_ANEXO = re.compile(r"^(resolucao|lei\b|decreto|instrucao normativa|portaria)")
+
+
+def sem_anexo_normativo(paginas: list[str]) -> list[str]:
+    """As páginas de um comunicado sem a norma anexa: da primeira página (depois da 1ª) que
+    começa por "Resolução", "Lei", "Decreto", "Portaria" ou "Instrução normativa" em diante, o
+    texto fica vazio (e o corte é logado). A quantidade de páginas não muda. O que a norma diz
+    para outras categorias de compra não é exigência deste edital, e o modelo não tem como
+    saber qual linha da tabela vale."""
+    for indice, pagina in enumerate(paginas):
+        if indice and _INICIO_DE_ANEXO.match(sem_acento(pagina)[:200]):
+            logger.info(
+                "norma_anexa_cortada", extra={"a_partir_de": indice + 1, "paginas": len(paginas)}
+            )
+            return paginas[:indice] + [""] * (len(paginas) - indice)
+    return paginas
+
+
+@dataclass(frozen=True)
+class PaginasPreparadas:
+    """O texto que vai para a extração e as páginas de comunicado e de minuta dentro dele."""
+
+    paginas: list[str]
+    retificacao: frozenset[int]
+    informativas: frozenset[int]
+
+
+def preparar_paginas(lidos: list[tuple[ArquivoPNCP, list[str]]]) -> PaginasPreparadas:
+    """Dos documentos lidos, na ordem, ao texto juntado: o comunicado perde a norma anexa e
+    cada documento perde o cabeçalho e o rodapé repetidos (o texto guardado no armazém fica
+    cru). A quantidade de páginas de cada documento não muda."""
+    paginas: list[str] = []
+    for arquivo, do_documento in lidos:
+        if eh_comunicado(arquivo):
+            do_documento = sem_anexo_normativo(do_documento)
+        paginas.extend(sem_cabecalho_e_rodape(do_documento))
+    quantas = [(arquivo, len(do_documento)) for arquivo, do_documento in lidos]
+    return PaginasPreparadas(
+        paginas, paginas_de_retificacao(quantas), _paginas_do_tipo(quantas, eh_minuta)
+    )
+
+
+def leitura_parcial_de_comunicados(documentos: DocumentosSanepar | None) -> bool:
+    """Havia mais comunicados do que vagas: algum que altera o edital pode ter ficado de fora."""
+    return documentos is not None and documentos.comunicados_nao_lidos > 0
 
 
 def versao_prompt_atual() -> str:
-    return versao_prompt(SISTEMA, esquema_resposta())
+    """A versão da análise: o prompt, o esquema e o pós-processamento (guardas e limpeza em
+    código). Mudou qualquer um, os editais abertos são analisados de novo; as respostas pagas
+    têm chave própria (`chave_cache`) e continuam valendo quando o prompt não mudou."""
+    return versao_prompt(f"{SISTEMA}\n{VERSAO_DO_POS_PROCESSAMENTO}", esquema_resposta())
 
 
 def ja_analisado(sessao: Session, alvo: AlvoAnalise, modelo: str, versao: str) -> bool:
@@ -274,7 +366,7 @@ def _processar_documento(
     paginas: list[str] = []
     status: StatusDocumento
     try:
-        dados = _abrir_se_pacote(cliente.baixar(arquivo.url), valores)
+        dados = _abrir_se_pacote(cliente.baixar(arquivo.url), valores, eh_minuta(arquivo))
     except GrandeDemais as erro:
         status, valores["erro"] = "grande_demais", str(erro)
     except ErroArquivos as erro:
@@ -317,17 +409,23 @@ def _processar_documento(
     return _Documento(arquivo.sequencial, valores["sha256"], status, sem_util), paginas
 
 
-def _abrir_se_pacote(dados: bytes, valores: dict[str, Any]) -> bytes:
+def _abrir_se_pacote(dados: bytes, valores: dict[str, Any], minuta: bool = False) -> bytes:
     """Documento que é ZIP (não .docx): o edital, TR ou habilitação de dentro dele.
 
     O PNCP aceita ZIP como documento: a Prefeitura de Patrocínio Paulista publicou a
     Concorrência 03/2026 em 12 ZIPs, todos do tipo "Edital", com o PDF do edital dentro do 1º.
-    Sem nada que sirva dentro, os bytes voltam como estão e o documento fica `nao_pdf`.
+    Sem nada que sirva dentro, os bytes voltam como estão e o documento fica `nao_pdf`. ZIP só
+    com a minuta do contrato não serve de edital: só é aberto quando o documento pedido é a
+    minuta (`minuta`).
     """
     if dados[:4] != b"PK" or eh_docx(dados):
         return dados
     pacote = ler_pacote(dados)
-    escolhidos = [] if pacote is None else escolher_no_pacote(pacote.namelist(), limite=1)
+    escolhidos = (
+        []
+        if pacote is None
+        else escolher_no_pacote(pacote.namelist(), limite=1, minuta_sozinha=minuta)
+    )
     if pacote is None or not escolhidos:
         valores["erro"] = ZIP_SEM_DOCUMENTO_UTIL
         return dados
@@ -469,13 +567,20 @@ def _documentos(
     if not escolhidos:
         raise SemDocumentos(f"{alvo.fonte}~{alvo.id_na_fonte}")
     resultado = _Documentos()
+    lidos: list[tuple[ArquivoPNCP, list[str]]] = []
     for arquivo in escolhidos:
-        inicio = len(resultado.paginas) + 1
+        inicio = sum(len(paginas) for _, paginas in lidos) + 1
         documento, paginas = _processar_documento(
             sessao, alvo, arquivo, dep, agora, inicio, cliente
         )
-        resultado.linhas.append(documento)
-        resultado.paginas.extend(paginas)
+        resultado.linhas.append(
+            replace(documento, informativo=eh_minuta(arquivo), comunicado=eh_comunicado(arquivo))
+        )
+        lidos.append((arquivo, paginas))
+    preparadas = preparar_paginas(lidos)
+    resultado.paginas = preparadas.paginas
+    resultado.retificacao = preparadas.retificacao
+    resultado.informativas = preparadas.informativas
     return resultado
 
 
@@ -514,6 +619,9 @@ def analisar_edital(
     try:
         documentos = _documentos(sessao, alvo, dep, agora)
         extraidos = [d for d in documentos.linhas if d.status == "extraido"]
+        if all(d.comunicado for d in documentos.linhas):
+            # Só comunicados: o edital não está entre os documentos. Espera por ele.
+            raise SemDocumentos(f"{alvo.fonte}~{alvo.id_na_fonte}")
         if not extraidos and all(d.sem_documento_util for d in documentos.linhas):
             # Só ZIPs de anexos (memorial, planilha): o edital ainda não está publicado.
             raise SemDocumentos(f"{alvo.fonte}~{alvo.id_na_fonte}")
@@ -524,8 +632,10 @@ def analisar_edital(
         if igual is not None:
             return igual
         docs_incompletos = any(
-            d.status != "extraido" and not d.sem_documento_util for d in documentos.linhas
+            d.status != "extraido" and not d.sem_documento_util and not d.informativo
+            for d in documentos.linhas
         )
+        ficha_incompleta = any(d.status != "extraido" and d.informativo for d in documentos.linhas)
         if not extraidos:
             logger.info(
                 "analise_sem_texto",
@@ -541,13 +651,23 @@ def analisar_edital(
             incompleta = True
         else:
             extracao = extrair_exigencias(
-                documentos.paginas, dep.provedor, dep.modelo, dep.config, alvo.valor_estimado
+                documentos.paginas,
+                dep.provedor,
+                dep.modelo,
+                dep.config,
+                alvo.valor_estimado,
+                paginas_de_retificacao=documentos.retificacao,
+                paginas_informativas=documentos.informativas,
             )
+            ficha_incompleta = ficha_incompleta or extracao.ficha_incompleta
             exigencias = extracao.exigencias
             trechos, invalidos = extracao.trechos, extracao.trechos_invalidos
             descartados, truncado = extracao.achados_descartados, extracao.truncado
             entrada, saida = extracao.tokens_entrada, extracao.tokens_saida
             incompleta = extracao.incompleta or docs_incompletos
+        if alvo.fonte == "sanepar" and leitura_parcial_de_comunicados(dep.documentos_sanepar):
+            # Mais comunicados do que vagas: o que ficou de fora pode alterar a habilitação.
+            incompleta = True
         comparacao = comparar(exigencias, dep.perfil, incompleta)
         custo_depois = _custo_da_rodada(dep.provedor)
         if custo_antes is not None and custo_depois is not None:
@@ -602,6 +722,8 @@ def analisar_edital(
             "modelo": dep.modelo,
             "veredito": comparacao.veredito,
             "incompleta": incompleta,
+            # A minuta do contrato falhou ou foi cortada: não muda o veredito, só a ficha.
+            "ficha_incompleta": ficha_incompleta,
             "trechos": trechos,
             "custo_usd": str(custo_usd),
         },

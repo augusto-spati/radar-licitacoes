@@ -107,11 +107,13 @@ class ResumoResultados:
 
 
 def linhas_do_objeto(objeto: str, criterios: Criterios) -> list[str]:
-    """Linhas do `filtro.toml` com algum termo no objeto (sem acento, mesma regra do TCE-PE)."""
+    """Linhas do `filtro.toml` com algum termo no objeto (sem acento, mesma regra do TCE-PE):
+    termos soltos e os das `[[regras]]`, sem exigir o contexto (a lista da Sanepar já é de
+    saneamento)."""
     return [
         nome
-        for nome, termos in criterios.linhas.items()
-        if processo_de_saneamento({"objeto": objeto}, termos)
+        for nome in criterios.linhas
+        if processo_de_saneamento({"objeto": objeto}, criterios.termos_da_linha(nome))
     ]
 
 

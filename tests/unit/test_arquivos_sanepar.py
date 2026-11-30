@@ -41,7 +41,13 @@ def test_filtra_por_nome_ordena_pelo_id_e_limita_a_tres() -> None:
         {"nome": "Edital anexo II", "id": "12"},
     ]
     escolhidos = arquivos_sanepar(_bruto(anexos))
-    assert [a.sequencial for a in escolhidos] == [8, 9, 11]
+    # A errata entra na vaga dos comunicados, antes do edital (correção da auditoria de 29/11).
+    assert [(a.sequencial, a.tipo_nome) for a in escolhidos] == [
+        (10, "Comunicado"),
+        (8, "Edital"),
+        (9, "Edital"),
+        (11, "Edital"),
+    ]
 
 
 @pytest.mark.parametrize(

@@ -14,7 +14,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from radar.analise.exigencias import DOCUMENTOS
+from radar.analise.exigencias import DOCUMENTOS, INDICES, QUALIFICACOES
 
 logger = logging.getLogger(__name__)
 
@@ -102,6 +102,15 @@ class AderenciaPerfil(BaseModel):
         return pesos
 
 
+class IndicesPerfil(BaseModel):
+    """Índices contábeis do último balanço (`[empresa.indices_contabeis]`); todos opcionais."""
+
+    lg: Decimal | None = None  # liquidez geral
+    lc: Decimal | None = None  # liquidez corrente
+    sg: Decimal | None = None  # solvência geral
+    eg: Decimal | None = None  # endividamento geral
+
+
 class Perfil(BaseModel):
     porte: Literal["me", "epp", "demais"]
     capital_social: Decimal | None = None
@@ -116,6 +125,12 @@ class Perfil(BaseModel):
     uf_sede: str | None = Field(default=None, pattern=r"^[A-Z]{2}$")
     valor_maximo_obra: Decimal | None = None
     aderencia: AderenciaPerfil | None = None
+    # Opcionais (frente ia-campos). Sem o dado, a exigência correspondente dá `verificar`.
+    indices_contabeis: IndicesPerfil = IndicesPerfil()
+    # Quanto do contrato a empresa precisa subcontratar, em % (0 = executa tudo sozinha).
+    subcontratacao_percentual: Decimal | None = Field(default=None, ge=0, le=100)
+    # Itens de QUALIFICACOES que a empresa cumpre (CREA, ABENDI, responsável técnico...).
+    qualificacoes: list[str] | None = None
 
 
 def carregar_perfil(caminho: Path) -> Perfil:
@@ -143,6 +158,9 @@ def ler_perfil(conteudo: bytes) -> Perfil:
     invalidos = sorted(set(empresa.get("documentos", [])) - set(DOCUMENTOS))
     if invalidos:
         raise ValueError(f"documentos desconhecidos no perfil: {', '.join(invalidos)}")
+    fora = sorted(set(empresa.get("qualificacoes") or []) - set(QUALIFICACOES))
+    if fora:
+        raise ValueError(f"qualificações desconhecidas no perfil: {', '.join(fora)}")
     # Sem extra="forbid": o perfil privado não pode quebrar por campo a mais. Só os nomes no log.
     desconhecidos = sorted(set(empresa) - set(Perfil.model_fields))
     if desconhecidos:
@@ -156,7 +174,15 @@ def ler_perfil(conteudo: bytes) -> Perfil:
         "patrimonio_liquido",
         "garantia_maxima_percentual",
         "valor_maximo_obra",
+        "subcontratacao_percentual",
     ):
         if isinstance(empresa.get(campo), float):
             empresa[campo] = Decimal(str(empresa[campo]))
+    indices = empresa.get("indices_contabeis")
+    if isinstance(indices, dict):
+        empresa["indices_contabeis"] = {
+            nome: Decimal(str(valor)) if isinstance(valor, float) else valor
+            for nome, valor in indices.items()
+            if nome in INDICES
+        }
     return Perfil.model_validate(empresa)

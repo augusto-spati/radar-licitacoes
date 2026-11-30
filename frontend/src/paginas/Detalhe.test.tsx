@@ -287,6 +287,8 @@ const analise = (parcial: Partial<Analise> = {}): Analise => ({
       pagina: null,
     },
   ],
+  riscos: [],
+  prazos_processo: [],
   documentos: [
     {
       titulo: 'Edital',
@@ -379,6 +381,116 @@ describe('Detalhe: aderência (análise por IA)', () => {
     abrirCom(async () => analise({veredito: 'apto', itens: [{...item, campo: 'campo_novo'}]}));
     expect(await screen.findByText('Atende ao perfil da FR')).toBeTruthy();
     expect(screen.getByText('campo_novo')).toBeTruthy();
+  });
+
+  it('itens de habilitação novos entram na lista de exigências com nome legível', async () => {
+    const [item] = analise().itens;
+    abrirCom(async () =>
+      analise({
+        itens: [
+          {...item, campo: 'indice_eg', situacao: 'nao_atende', exigido: 'EG ≤ 0.5'},
+          {...item, campo: 'subcontratacao', exigido: 'até 30%'},
+          {...item, campo: 'qualificacao_pessoal', exigido: 'registro_crea'},
+        ],
+      }),
+    );
+    expect(await screen.findByText('Endividamento geral (EG)')).toBeTruthy();
+    expect(screen.getByText('Exigido: EG ≤ 0.5')).toBeTruthy();
+    expect(screen.getByText('Não atende')).toBeTruthy();
+    expect(screen.getByText('Subcontratação')).toBeTruthy();
+    expect(screen.getByText('Qualificação do profissional')).toBeTruthy();
+  });
+
+  it('seção Riscos e pagamento mostra prazos e condições com trecho e página', async () => {
+    const local = {documento: 'Minuta do contrato', pagina: 3};
+    const risco = {tipo: '', numero: null, unidade: '', conflito: false, numero_a_conferir: false};
+    const prazo = {data: null, hora: null, data_hora: null, data_fim: null, dias_antes: null};
+    abrirCom(async () =>
+      analise({
+        riscos: [
+          {
+            ...risco,
+            ...local,
+            campo: 'penalidade',
+            tipo: 'multa',
+            texto: 'multa por dia de atraso: 0,5%',
+            trecho: 'Multa de 0,5% por dia de atraso',
+          },
+          {
+            ...risco,
+            ...local,
+            campo: 'pagamento',
+            texto: 'medição mensal; prazo de 30 dias',
+            trecho: 'pagamento em até 30 dias após a medição',
+          },
+          {
+            ...risco,
+            campo: 'bdi_referencia',
+            texto: 'BDI de referência',
+            numero_a_conferir: true,
+            trecho: 'BDI de 24,18%',
+            documento: null,
+            pagina: null,
+          },
+        ],
+        prazos_processo: [
+          {
+            ...prazo,
+            tipo: 'sessao',
+            data: '2026-12-10',
+            hora: '09:30',
+            data_hora: '2026-12-10T09:30:00-03:00',
+            dias_uteis: false,
+            trecho: 'A sessão pública será aberta às 09h30 do dia 10/12/2026',
+            documento: 'Edital',
+            pagina: 2,
+          },
+          {
+            ...prazo,
+            tipo: 'impugnacao',
+            dias_antes: 3,
+            dias_uteis: true,
+            trecho: 'até 3 (três) dias úteis antes da data de abertura',
+            documento: 'Edital',
+            pagina: 4,
+          },
+        ],
+      }),
+    );
+    expect(await screen.findByRole('heading', {name: 'Riscos e pagamento'})).toBeTruthy();
+    expect(screen.getByText(/Informativo: não muda o veredito/)).toBeTruthy();
+    expect(screen.getByText('Sessão pública')).toBeTruthy();
+    expect(screen.getByText('10/12/2026 às 09:30')).toBeTruthy();
+    expect(screen.getByText('Limite para impugnação')).toBeTruthy();
+    expect(screen.getByText('até 3 dias úteis antes da abertura')).toBeTruthy();
+    // Pagamento vem antes de penalidade, qualquer que seja a ordem da API.
+    const grupos = screen.getAllByText(/^(Pagamento|Penalidade|BDI do orçamento do órgão)$/);
+    expect(grupos.map(g => g.textContent)).toEqual([
+      'Pagamento',
+      'BDI do orçamento do órgão',
+      'Penalidade',
+    ]);
+    expect(screen.getByText('medição mensal; prazo de 30 dias')).toBeTruthy();
+    expect(
+      screen.getByText('“pagamento em até 30 dias após a medição” (Minuta do contrato, página 3)'),
+    ).toBeTruthy();
+    expect(screen.getByText('“BDI de 24,18%”')).toBeTruthy();
+    expect(screen.getByText('Conferir')).toBeTruthy();
+    expect(screen.getByText(/O número que a IA citou não está no trecho/)).toBeTruthy();
+    // O veredito continua o da análise: a ficha é só leitura.
+    expect(screen.getByText('Verificar antes de participar')).toBeTruthy();
+  });
+
+  it('seção Riscos e pagamento vazia diz que nada foi achado', async () => {
+    abrirCom(async () => analise());
+    expect(await screen.findByRole('heading', {name: 'Riscos e pagamento'})).toBeTruthy();
+    expect(screen.getByText(/A IA não achou prazos do processo/)).toBeTruthy();
+  });
+
+  it('sem análise a seção Riscos e pagamento não aparece', async () => {
+    abrirCom(async () => null);
+    expect(await screen.findByText(/Este edital ainda não foi analisado/)).toBeTruthy();
+    expect(screen.queryByRole('heading', {name: 'Riscos e pagamento'})).toBeNull();
   });
 
   it('erro na análise não derruba o edital e oferece tentar de novo', async () => {

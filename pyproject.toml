@@ -129,6 +129,8 @@ forbidden_modules = [
     "radar.analise.evals",
     "radar.analise.planilhas",
     "radar.analise.embeddings",
+    "radar.analise.ficha",
+    "radar.analise.datas",
     "radar.analise.contestaveis",
     "radar.analise.minuta_contestaveis",
     "radar.precos.modelos",

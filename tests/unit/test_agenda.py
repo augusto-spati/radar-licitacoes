@@ -120,6 +120,37 @@ def test_prazos_do_processo_com_data_viram_eventos_e_relativos_nao() -> None:
     assert "DTSTART:20261130T210000Z" in ics
 
 
+def test_prazos_gravados_pela_extracao_viram_eventos() -> None:
+    """Contrato com a correcoes-auditoria: o JSONB é o `model_dump(mode="json")` de
+    `PrazoProcesso` (data ISO, hora "HH:MM", `data_fim` e os campos de evidência)."""
+    from radar.analise.exigencias import PrazoProcesso
+
+    prazos: list[Any] = [
+        PrazoProcesso(
+            tipo="impugnacao", data=date(2026, 11, 30), hora="18:00", trecho="t", pagina=3
+        ).model_dump(mode="json"),
+        PrazoProcesso(
+            tipo="visita_tecnica",
+            data=date(2026, 12, 1),
+            data_fim=date(2026, 12, 2),
+            trecho="t",
+            pagina=4,
+        ).model_dump(mode="json"),
+        PrazoProcesso(
+            tipo="esclarecimento", dias_antes=3, dias_uteis=True, trecho="t", pagina=5
+        ).model_dump(mode="json"),
+    ]
+    eventos = eventos_do_edital(edital(), prazos)
+    assert sorted(e.uid.split("-")[0] for e in eventos) == [
+        "encerramento",
+        "impugnacao",
+        "visita_tecnica",
+    ]
+    ics = _linhas_logicas(gerar_ics(eventos, AGORA))
+    assert "DTSTART:20261130T210000Z" in ics
+    assert "DTSTART;VALUE=DATE:20261201" in ics and "DTEND;VALUE=DATE:20261203" in ics
+
+
 def test_sem_prazos_do_processo_so_o_encerramento() -> None:
     assert len(eventos_do_edital(edital(), [])) == 1
 

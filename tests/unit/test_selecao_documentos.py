@@ -40,10 +40,12 @@ def test_sanepar_republicado_entra_na_reanalise() -> None:
     assert [a.sequencial for a in arquivos_sanepar(bruto, depois_de=102)] == [100, 101, 150]
 
 
-def test_sanepar_errata_nova_entra_so_com_depois_de() -> None:
+def test_sanepar_errata_entra_sempre_na_vaga_de_comunicado() -> None:
+    """Com os comunicados da correcoes-auditoria, a errata da Sanepar não espera a reanálise:
+    entra sempre, antes do edital e da mais nova para a mais antiga, com ou sem `depois_de`."""
     bruto = _bruto(("Edital.pdf", "100"), ("Errata 01.pdf", "120"), ("Errata antiga.pdf", "90"))
-    assert [a.sequencial for a in arquivos_sanepar(bruto)] == [100]
-    assert [a.sequencial for a in arquivos_sanepar(bruto, depois_de=100)] == [100, 120]
+    assert [a.sequencial for a in arquivos_sanepar(bruto)] == [120, 90, 100]
+    assert [a.sequencial for a in arquivos_sanepar(bruto, depois_de=100)] == [120, 90, 100]
 
 
 def test_pncp_alteracoes_novas_nao_tiram_o_edital() -> None:
@@ -68,4 +70,8 @@ def test_sanepar_republicado_entra_mesmo_com_tres_alteracoes_novas() -> None:
         ("Esclarecimento 02.pdf", "112"),
         ("Edital republicado.pdf", "150"),
     )
-    assert [a.sequencial for a in arquivos_sanepar(bruto, depois_de=101)] == [111, 112, 150]
+    # A resposta (ato da Sanepar) vai na vaga de comunicado; o esclarecimento solto é a petição
+    # do licitante e fica fora. As 3 vagas de edital: o republicado e os dois originais.
+    assert [a.sequencial for a in arquivos_sanepar(bruto, depois_de=101)] == [111, 100, 101, 150]
+    # Sem `depois_de` dá o mesmo: 100, 101 e 150 são os únicos editais e cabem nas 3 vagas.
+    assert [a.sequencial for a in arquivos_sanepar(bruto)] == [111, 100, 101, 150]

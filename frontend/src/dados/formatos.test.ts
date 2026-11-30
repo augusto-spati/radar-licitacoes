@@ -13,6 +13,7 @@ import {
   formatarCnpj,
   formatarData,
   formatarDataHora,
+  formatarDia,
   formatarHora,
   formatarPercentual,
   formatarReais,
@@ -30,6 +31,7 @@ import {
   quemTriou,
   ordemAplicavel,
   porEmPrimeiro,
+  textoDoPrazo,
 } from './formatos';
 
 // 26/11/2026 12:00 em Brasília.
@@ -117,6 +119,42 @@ describe('formatarData', () => {
   it('mostra dd/mm/aaaa no relógio de Brasília', () => {
     expect(formatarData('2026-11-26T01:30:00Z')).toBe('25/11/2026');
     expect(formatarData(null)).toBe('—');
+  });
+});
+
+describe('textoDoPrazo', () => {
+  const prazo = {
+    tipo: 'sessao' as const,
+    data: null,
+    hora: null,
+    data_hora: null,
+    data_fim: null,
+    dias_antes: null,
+    dias_uteis: false,
+    trecho: 't',
+    documento: null,
+    pagina: null,
+  };
+  it('data com e sem hora, sem passar por fuso', () => {
+    expect(textoDoPrazo({...prazo, data: '2026-12-10', hora: '09:30'})).toBe(
+      '10/12/2026 às 09:30',
+    );
+    expect(textoDoPrazo({...prazo, data: '2026-12-01'})).toBe('01/12/2026');
+    expect(formatarDia('2026-01-31')).toBe('31/01/2026');
+  });
+  it('período da visita e prazo relativo', () => {
+    expect(textoDoPrazo({...prazo, data: '2026-12-01', data_fim: '2026-12-05'})).toBe(
+      'de 01/12/2026 a 05/12/2026',
+    );
+    expect(textoDoPrazo({...prazo, dias_antes: 3, dias_uteis: true})).toBe(
+      'até 3 dias úteis antes da abertura',
+    );
+    expect(textoDoPrazo({...prazo, dias_antes: 1, dias_uteis: true})).toBe(
+      'até 1 dia útil antes da abertura',
+    );
+    expect(textoDoPrazo({...prazo, data: '2026-12-04', dias_antes: 2})).toBe(
+      '04/12/2026; até 2 dias antes da abertura',
+    );
   });
 });
 

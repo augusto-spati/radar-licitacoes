@@ -40,6 +40,10 @@ _ALTERACAO = re.compile(
     r"\b(errata|retifica\w*|esclarecimento\w*|resposta\w*|adendo\w*|republica(cao|do|da))\b"
 )
 
+# Tipo "Minuta do Contrato" do PNCP: penalidades, medição, pagamento e reajuste moram lá.
+_TIPO_MINUTA = "minuta do contrato"
+MAX_MINUTAS = 1
+
 
 def altera_o_edital(texto: str) -> bool:
     return _ALTERACAO.search(sem_acento(texto)) is not None
@@ -133,14 +137,20 @@ def selecionar(
 def escolher_documentos(
     arquivos: list[ArquivoPNCP], depois_de: int | None = None
 ) -> list[ArquivoPNCP]:
-    """Edital ou termo de referência (tipo sem acento), até 3 (`selecionar`)."""
+    """Edital ou termo de referência (tipo sem acento), até 3 (`selecionar`, que na reanálise
+    abre vaga para o documento novo); depois deles, a minuta do contrato (até `MAX_MINUTAS`),
+    numa vaga própria: como vai por último, é ela que sobra se o edital estourar `max_trechos`."""
+    por_sequencial = sorted(arquivos, key=lambda a: a.sequencial)
     elegiveis = [
-        a for a in arquivos if any(t in sem_acento(a.tipo_nome) for t in _TIPOS_ANALISADOS)
+        a for a in por_sequencial if any(t in sem_acento(a.tipo_nome) for t in _TIPOS_ANALISADOS)
     ]
+    minutas = [a for a in por_sequencial if _TIPO_MINUTA in sem_acento(a.tipo_nome)]
     extras = [
-        a for a in arquivos if a not in elegiveis and altera_o_edital(f"{a.tipo_nome} {a.titulo}")
+        a
+        for a in por_sequencial
+        if a not in elegiveis and a not in minutas and altera_o_edital(f"{a.tipo_nome} {a.titulo}")
     ]
-    return selecionar(elegiveis, extras, depois_de)
+    return selecionar(elegiveis, extras, depois_de) + minutas[:MAX_MINUTAS]
 
 
 class ClienteArquivosPNCP:
