@@ -323,6 +323,17 @@ Em produção, as partes 2 e 3 de um edital do PNCP dividido em PDFs de ~10 MB f
 
 Preocupações registradas e abertas: trecho citado que atravessa a quebra de página não ancora, porque o texto tem o marcador no meio; mudar o prompt muda a `versao_prompt` e invalida as respostas em cache; o lease de 60 minutos não cobre o pior caso teórico de um edital (15 chamadas com tentativas de 300 s); e, com vários documentos, a página mostrada é a do texto juntado quando o documento não tem `pagina_inicial` (linhas antigas ficam sem).
 
+## Contenção dos campos sem acerto medido (30/11/2026)
+
+O que não tem acerto medido não aparece como fato. O registro único é a seção `[campos_medidos]` de `config/ia.toml` (lida por `radar.analise.medicao`); campo fora da lista vale como "lido pela IA, ainda não conferido". Sem o arquivo ou sem a seção, nenhum campo é medido; nome desconhecido falha.
+
+- **Fora da lista:** os 12 campos novos do PR #72 (subcontratação, qualificação do profissional, índices contábeis, pagamento, penalidade, mobilização, exigência operacional, reajuste, critério de julgamento, modo de disputa, prazos do processo, BDI de referência), o capital ou patrimônio exigido em % (`capital_pl_percentual`) e os antigos que não decidem o veredito (prazo de execução, valor estimado, município).
+- **Na lista, por decisão e não por F1:** atestado, capital e patrimônio em reais, garantias, visita técnica, consórcio, ME/EPP e documentos. Decidem o veredito desde a etapa 6 e passaram pelas rodadas de guardas. Nenhum gabarito foi conferido ainda (`evals/linha_de_base.json` vazio).
+- **Veredito:** `comparar` nunca deixa um campo não medido em `nao_atende`: no máximo `verificar`, com o motivo dizendo isso. A API aplica o mesmo registro na leitura, inclusive sobre análise gravada antes (o `inapto` que só esse item sustentava sai `verificar`). A lista e a nota de aderência leem o veredito gravado: depois do deploy, rodar `radar recomparar`.
+- **Pontos contestáveis:** ponto que se apoia em campo não medido vira hipótese (`condicional`: força fraca, sem fundamento, fora da peça).
+- **API e tela:** `medido` em cada item, risco e prazo do processo. No detalhe, o não medido fica na seção recolhida "Lido pela IA, ainda não conferido (pode ter erros)", com o selo "A conferir". Na agenda (.ics), o prazo lido pela IA leva "(a conferir)".
+- **Para tirar da contenção:** medir o campo nos evals (gabarito conferido, F1 na linha de base) e, com a aprovação do Augusto, pôr o nome na lista.
+
 ## O que depende do Augusto
 
 1. **Conferir os 12 gabaritos marcados "não conferido".** Para cada um, ler o edital, corrigir o JSON e mudar `conferido` para `true`, com nome e data. Vários itens estão anotados como "conferir" nas observações. Um ponto já sinalizado: capital e patrimônio alternativos (editais 249, 118 e 119) ficaram com o mesmo valor nos dois campos, e a decisão é dele.
