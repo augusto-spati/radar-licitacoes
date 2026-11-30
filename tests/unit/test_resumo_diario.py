@@ -40,8 +40,9 @@ def test_so_prazos_dos_triados_por_faixa() -> None:
         edital("confirmar", encerramento=None, prazo_a_confirmar=True),
     ]
     resumo = montar_resumo(editais, AGORA, desde=DESDE, considerar_veredito=True)
-    assert (resumo.prazos, resumo.novos, resumo.alterados) == (4, 0, 0)
-    assert resumo.assunto == "Radar 30/11: 4 prazos críticos"
+    # "Data a confirmar" é listado, mas não conta como prazo crítico.
+    assert (resumo.prazos, resumo.novos, resumo.alterados) == (3, 0, 0)
+    assert resumo.assunto == "Radar 30/11: 3 prazos críticos"
     texto = resumo.texto
     assert texto.index("D-1:") < texto.index("D-3:") < texto.index("D-7:")
     assert texto.index("Data a confirmar:") > texto.index("D-7:")
@@ -167,3 +168,75 @@ def test_lista_de_novos_corta_em_30() -> None:
     resumo = montar_resumo(editais, AGORA, desde=DESDE, considerar_veredito=True)
     assert resumo.novos == 35
     assert "e mais 5 no painel" in resumo.texto
+
+
+def test_data_a_confirmar_nao_conta_no_assunto() -> None:
+    adiado = edital("c", encerramento=None, prazo_a_confirmar=True)
+    resumo = montar_resumo([adiado], AGORA, desde=DESDE, considerar_veredito=True)
+    assert resumo.prazos == 0 and resumo.assunto == "Radar 30/11: nada novo"
+    assert "Data a confirmar:" in resumo.texto
+
+
+def test_so_mudancas_relevantes_entram() -> None:
+    from radar.editais.resumo_diario import mudanca_relevante
+
+    def m(campo: str, novo: str) -> Mudanca:
+        return Mudanca("pncp", "m", AGORA, campo, "a", novo)
+
+    assert mudanca_relevante(m("situacao", "Suspensa"))
+    assert not mudanca_relevante(m("situacao", "Encerrada"))
+    assert mudanca_relevante(m("valor_estimado", "1"))
+    alvo = edital("m", encerramento=datetime(2026, 12, 20, 10, 0))
+    resumo = montar_resumo(
+        [alvo],
+        AGORA,
+        desde=DESDE,
+        considerar_veredito=True,
+        mudancas=[m("situacao", "Em julgamento")],
+    )
+    assert resumo.alterados == 0
+
+
+def test_valor_formatado_pelo_campo() -> None:
+    valor = Mudanca("pncp", "x", AGORA, "valor_estimado", "20261231", "1369661.52")
+    assert descrever_mudanca(valor) == "valor estimado: R$ 20.261.231,00 → R$ 1.369.661,52"
+    objeto = Mudanca("pncp", "x", AGORA, "objeto", "2026-12-31", "Rede")
+    assert descrever_mudanca(objeto) == "objeto: 2026-12-31 → Rede"
+
+
+def test_triado_fora_dos_abertos_entra_em_alterados() -> None:
+    from radar.editais import EditalDetalhe
+
+    base = edital("s", encerramento=datetime(2026, 12, 3, 10, 0))
+    suspenso = EditalDetalhe(
+        **base.__dict__,
+        orgao_cnpj=None,
+        situacao_nome="Suspensa",
+        situacao_normalizada="outra",
+        data_publicacao=None,
+        data_abertura_proposta=None,
+    )
+    # Sem registro de mudanças: entra pela situação atual.
+    sem_registro = montar_resumo(
+        [], AGORA, desde=DESDE, considerar_veredito=True, editais_fora=[suspenso]
+    )
+    assert sem_registro.alterados == 1 and not sem_registro.vazio
+    assert "[Vamos participar] SAAE Exemplo (SP)" in sem_registro.texto
+    assert "saiu dos abertos: Suspensa" in sem_registro.texto
+    # Com registro e sem mudança desde o último resumo: não repete.
+    assert (
+        montar_resumo(
+            [], AGORA, desde=DESDE, considerar_veredito=True, mudancas=[], editais_fora=[suspenso]
+        ).alterados
+        == 0
+    )
+    mudanca = Mudanca("pncp", "s", AGORA, "situacao", "Divulgada no PNCP", "Suspensa")
+    com_registro = montar_resumo(
+        [],
+        AGORA,
+        desde=DESDE,
+        considerar_veredito=True,
+        mudancas=[mudanca],
+        editais_fora=[suspenso],
+    )
+    assert "situação: Divulgada no PNCP → Suspensa" in com_registro.texto

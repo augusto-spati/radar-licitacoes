@@ -11,6 +11,8 @@ bloco `VTIMEZONE`. O `UID` é estável por edital e tipo de prazo, e o `SEQUENCE
 """
 
 import hashlib
+import re
+import unicodedata
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta
@@ -21,7 +23,15 @@ from sqlalchemy import column, select, table, tuple_
 from sqlalchemy.dialects.postgresql import JSONB, distinct_on
 from sqlalchemy.orm import Session
 
-from radar.editais.filtro import FUSO, EditalResumo
+from radar.editais.filtro import (
+    FUSO,
+    Criterios,
+    EditalDetalhe,
+    EditalResumo,
+    Recorte,
+    filtrar,
+    obter_edital,
+)
 from radar.editais.modelos import Edital
 
 ESTADOS_ACOMPANHADOS = ("avaliando", "participar")
@@ -30,6 +40,16 @@ DURACAO_EVENTO = timedelta(minutes=30)
 ALARMES_ENCERRAMENTO = (timedelta(days=3), timedelta(days=1))
 _EPOCA_SEQUENCIA = datetime(2020, 1, 1)
 LIMITE_OCTETOS = 75
+# Acompanhado que saiu dos abertos com situação anormal continua na agenda (cancelado) e no
+# resumo até uma semana depois do prazo.
+JANELA_FORA_DOS_ABERTOS = timedelta(days=7)
+# Situação "anormal" (texto original da fonte, sem acento): suspensão, revogação, anulação,
+# cancelamento, adiamento, impugnação, republicação, deserta, fracassada, retificação. A marcha
+# natural (divulgada, em julgamento, encerrada, homologada) não conta.
+_SITUACAO_ANORMAL = re.compile(
+    r"suspens|revog|anul|cancel|adia|impugn|republic|desert|fracass|retific|sem efeito"
+)
+_CONTROLE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 ROTULOS_PRAZO = {
     "encerramento": "Encerramento das propostas",
@@ -63,6 +83,58 @@ class Evento:
     # Último dia (inclusive) de um evento de dia inteiro com período (visita "de 01/12 a 05/12").
     fim: date | None = None
     alarmes: tuple[timedelta, ...] = field(default_factory=tuple)
+    # STATUS:CANCELLED (edital suspenso, revogado, anulado...): o evento sai do calendário de
+    # quem importou, em vez de ficar lá com a data velha.
+    cancelado: bool = False
+
+
+def situacao_anormal(situacao: str | None) -> bool:
+    """A situação da fonte foge da marcha natural (suspensa, revogada, anulada, adiada...)."""
+    if not situacao:
+        return False
+    decomposto = unicodedata.normalize("NFKD", situacao)
+    plano = "".join(c for c in decomposto if not unicodedata.combining(c)).casefold()
+    return _SITUACAO_ANORMAL.search(plano) is not None
+
+
+def fora_dos_abertos(edital: EditalResumo) -> bool:
+    """Edital (detalhe) que já não está aberto na fonte."""
+    return isinstance(edital, EditalDetalhe) and edital.situacao_normalizada != "aberta"
+
+
+def acompanhados_fora_dos_abertos(
+    sessao: Session, criterios: Criterios, agora: datetime, modelo: str | None
+) -> list[EditalDetalhe]:
+    """Triados Avaliando/Vamos participar que saíram dos abertos por situação anormal
+    (suspenso, revogado, anulado, adiado...), com prazo até uma semana atrás ou nulo.
+
+    A base do painel só tem abertos: sem isto o edital que o diretor ia disputar sumiria do
+    resumo e da agenda sem aviso.
+    """
+    recorte = Recorte(triagens=frozenset(ESTADOS_ACOMPANHADOS))
+    triados = filtrar(
+        sessao,
+        criterios,
+        agora,
+        somente_abertos=False,
+        limite=None,
+        modelo_analise=modelo,
+        recorte=recorte,
+    )
+    corte = (agora - JANELA_FORA_DOS_ABERTOS).astimezone(FUSO).replace(tzinfo=None)
+    achados: list[EditalDetalhe] = []
+    for resumo in triados:
+        prazo = resumo.data_encerramento_proposta
+        if prazo is not None and prazo < corte:
+            continue
+        detalhe = obter_edital(sessao, resumo.fonte, resumo.id_na_fonte, criterios, modelo)
+        if (
+            detalhe is not None
+            and detalhe.situacao_normalizada != "aberta"
+            and situacao_anormal(detalhe.situacao_nome)
+        ):
+            achados.append(detalhe)
+    return achados
 
 
 def selecionar_acompanhados(
@@ -127,7 +199,10 @@ def eventos_do_edital(
     atualizado: datetime | None = None,
     url_painel: str | None = None,
 ) -> list[Evento]:
-    """Os eventos de um edital. `prazos_processo` é a lista crua do JSONB (pode faltar)."""
+    """Os eventos de um edital. `prazos_processo` é a lista crua do JSONB (pode faltar).
+
+    Edital fora dos abertos (`fora_dos_abertos`) sai com os eventos cancelados."""
+    cancelado = fora_dos_abertos(edital)
     link = link_do_edital(url_painel, edital.id_publico)
     sequencia = _sequencia(atualizado)
     cabecalho = f"{edital.orgao_nome}{f' ({edital.uf})' if edital.uf else ''}"
@@ -146,7 +221,8 @@ def eventos_do_edital(
                 inicio=encerramento,
                 sequencia=sequencia,
                 url=link,
-                alarmes=ALARMES_ENCERRAMENTO,
+                alarmes=() if cancelado else ALARMES_ENCERRAMENTO,
+                cancelado=cancelado,
             )
         )
     vistos: dict[str, int] = {}
@@ -174,6 +250,7 @@ def eventos_do_edital(
                 sequencia=sequencia,
                 url=link,
                 fim=fim if fim is not None and fim >= dia else None,
+                cancelado=cancelado,
             )
         )
     return eventos
@@ -243,9 +320,11 @@ def eventos_da_agenda(
 
 
 def escapar_texto(valor: str) -> str:
-    """TEXT (RFC 5545 3.3.11): barra, ponto e vírgula, vírgula e quebra de linha."""
+    """TEXT (RFC 5545 3.3.11): barra, ponto e vírgula, vírgula e quebra de linha; os outros
+    caracteres de controle (proibidos em TEXT, salvo HTAB) viram espaço."""
     return (
-        valor.replace("\\", "\\\\")
+        _CONTROLE.sub(" ", valor.replace("\r\n", "\n"))
+        .replace("\\", "\\\\")
         .replace(";", "\\;")
         .replace(",", "\\,")
         .replace("\r\n", "\\n")
@@ -303,6 +382,8 @@ def _linhas_evento(evento: Evento, carimbo: str) -> list[str]:
         linhas.append(f"DESCRIPTION:{escapar_texto(evento.descricao)}")
     if evento.url:
         linhas.append(f"URL:{evento.url}")
+    if evento.cancelado:
+        linhas.append("STATUS:CANCELLED")
     linhas.append("TRANSP:TRANSPARENT")
     for antes in evento.alarmes:
         linhas += [

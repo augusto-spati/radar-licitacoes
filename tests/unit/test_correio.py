@@ -83,3 +83,13 @@ def test_destinatarios_da_config(monkeypatch: pytest.MonkeyPatch) -> None:
     assert Config().destinatarios_do_resumo() == ["a@exemplo.com", "b@exemplo.com"]
     monkeypatch.delenv("RADAR_RESUMO_DESTINATARIOS")
     assert Config().destinatarios_do_resumo() == []
+
+
+def test_anexo_calendario_com_method_publish() -> None:
+    anexo = Anexo("radar.ics", "text/calendar", b"BEGIN:VCALENDAR\r\n", (("method", "PUBLISH"),))
+    mime = message_from_bytes(
+        montar_mime(MensagemEmail("r@exemplo.com", "d@exemplo.com", "a", "t", anexos=(anexo,))),
+        policy=policy.default,
+    )
+    (parte,) = list(mime.iter_attachments())
+    assert parte.get_param("method") == "PUBLISH"

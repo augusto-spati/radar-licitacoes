@@ -16,7 +16,8 @@ export interface paths {
          * @description Prazos dos editais acompanhados em iCalendar (RFC 5545), para baixar e importar.
          *
          *     Acompanhados: triados como Avaliando ou Vamos participar; sem nenhum triado, apto e
-         *     verificar (perfil real). Atrás do mesmo JWT das outras rotas: não serve para assinatura
+         *     verificar (perfil real). O triado que saiu dos abertos por situação anormal vem com
+         *     STATUS:CANCELLED. Atrás do mesmo JWT das outras rotas: não serve para assinatura
          *     por URL no calendário (o app de calendário não manda o token).
          */
         get: operations["agenda_api_agenda_ics_get"];

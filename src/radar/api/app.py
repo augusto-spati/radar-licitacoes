@@ -45,6 +45,7 @@ from radar.editais import (
     Fonte,
     Prioridade,
     Recorte,
+    acompanhados_fora_dos_abertos,
     apagar_triagem,
     carregar_criterios,
     criterios_disponiveis,
@@ -249,7 +250,8 @@ def criar_app(
         """Prazos dos editais acompanhados em iCalendar (RFC 5545), para baixar e importar.
 
         Acompanhados: triados como Avaliando ou Vamos participar; sem nenhum triado, apto e
-        verificar (perfil real). Atrás do mesmo JWT das outras rotas: não serve para assinatura
+        verificar (perfil real). O triado que saiu dos abertos por situação anormal vem com
+        STATUS:CANCELLED. Atrás do mesmo JWT das outras rotas: não serve para assinatura
         por URL no calendário (o app de calendário não manda o token).
         """
         agora = relogio()
@@ -258,7 +260,11 @@ def criar_app(
             sessao, criterios, agora, limite=None, modelo_analise=modelo_padrao, recorte=Recorte()
         )
         acompanhados, _ = selecionar_acompanhados(editais, _considerar_veredito(resumo))
-        eventos = eventos_da_agenda(sessao, acompanhados, modelo_padrao, config.url_painel)
+        # O triado suspenso, revogado ou anulado sai como evento cancelado (não some).
+        fora = acompanhados_fora_dos_abertos(sessao, criterios, agora, modelo_padrao)
+        eventos = eventos_da_agenda(
+            sessao, [*acompanhados, *fora], modelo_padrao, config.url_painel
+        )
         return Response(
             content=gerar_ics(eventos, agora),
             media_type="text/calendar; charset=utf-8",

@@ -83,6 +83,7 @@ from radar.editais import (
     Fonte,
     Recorte,
     VencedorExterno,
+    acompanhados_fora_dos_abertos,
     alvo_historico_tcepe,
     alvo_planilha,
     alvos_planilha,
@@ -94,6 +95,7 @@ from radar.editais import (
     casos_externos_gravados,
     contratos_do_processo,
     datas_sessao_dae_jundiai,
+    editais_das_mudancas,
     eventos_da_agenda,
     gerar_ics,
     gravar_casos_externos,
@@ -2111,6 +2113,8 @@ def resumo_enviar(
     if not dry_run and (not destinatarios or not ambiente.resumo_remetente):
         typer.echo("resumo: falta RADAR_RESUMO_DESTINATARIOS ou RADAR_RESUMO_REMETENTE", err=True)
         raise typer.Exit(code=2)
+    if dry_run and not destinatarios:
+        typer.echo("aviso: nenhum destinatário configurado; o envio sairia com 2", err=True)
     criterios = carregar_criterios(config)
     agora = _agora()
     dia = agora.astimezone(FUSO).date()
@@ -2122,6 +2126,10 @@ def resumo_enviar(
             (falha.fonte, falha.motivo)
             for falha in falhas_de_coleta(sessao, agora, [fonte.value for fonte in Fonte])
         ]
+        # Triado que saiu dos abertos por situação anormal: entra em "Alterados" e na
+        # agenda como evento cancelado.
+        fora = acompanhados_fora_dos_abertos(sessao, criterios, agora, modelo)
+        conhecidos = [(e.fonte, e.id_na_fonte) for e in editais]
         sessao.rollback()
         alvos: list[str | None] = list(destinatarios) if destinatarios else [None]
         correio = None if dry_run else _criar_correio()
@@ -2136,8 +2144,20 @@ def resumo_enviar(
                 url_painel=ambiente.url_painel,
                 falhas=falhas,
                 mudancas=mudancas,
+                editais_fora=[
+                    *fora,
+                    *editais_das_mudancas(
+                        sessao,
+                        criterios,
+                        mudancas,
+                        [*conhecidos, *((e.fonte, e.id_na_fonte) for e in fora)],
+                        modelo,
+                    ),
+                ],
             )
-            eventos = eventos_da_agenda(sessao, resumo.acompanhados, modelo, ambiente.url_painel)
+            eventos = eventos_da_agenda(
+                sessao, [*resumo.acompanhados, *fora], modelo, ambiente.url_painel
+            )
             ics = gerar_ics(eventos, agora)
             if dry_run or correio is None or destinatario is None:
                 sessao.rollback()
@@ -2155,7 +2175,14 @@ def resumo_enviar(
                 assunto=resumo.assunto,
                 texto=resumo.texto,
                 html=resumo.html,
-                anexos=(Anexo("radar.ics", "text/calendar", ics.encode("utf-8")),),
+                anexos=(
+                    Anexo(
+                        "radar.ics",
+                        "text/calendar",
+                        ics.encode("utf-8"),
+                        (("method", "PUBLISH"),),
+                    ),
+                ),
             )
             try:
                 id_mensagem = correio.enviar(mensagem)

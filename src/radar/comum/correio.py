@@ -17,6 +17,8 @@ class Anexo:
     # "text/calendar", "application/pdf"...
     tipo: str
     conteudo: bytes
+    # Parâmetros do Content-Type (`text/calendar; method=PUBLISH`, RFC 6047).
+    parametros: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -53,7 +55,11 @@ def montar_mime(mensagem: MensagemEmail) -> bytes:
     for anexo in mensagem.anexos:
         principal, _, secundario = anexo.tipo.partition("/")
         mime.add_attachment(
-            anexo.conteudo, maintype=principal, subtype=secundario, filename=anexo.nome
+            anexo.conteudo,
+            maintype=principal,
+            subtype=secundario,
+            filename=anexo.nome,
+            params=dict(anexo.parametros),
         )
     return mime.as_bytes()
 

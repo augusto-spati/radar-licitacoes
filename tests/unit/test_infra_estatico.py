@@ -587,3 +587,15 @@ def test_resumo_so_envia_pelas_identidades_ses_e_sem_email_no_repo() -> None:
     assert "local.email_remetente" in resumo and "local.emails_resumo" in resumo
     # O resumo não cria métrica nem alarme (catálogo do CloudWatch esgotado).
     assert "aws_cloudwatch_metric_alarm" not in resumo and "cloudwatch" not in resumo.lower()
+
+
+def test_resumo_from_so_o_remetente_e_plan_recusa_lista_vazia() -> None:
+    resumo = re.sub(r"\s+", " ", _tf("resumo.tf"))
+    assert 'variable = "ses:FromAddress"' in resumo
+    assert "values = [local.email_remetente]" in resumo
+    assert "condition = !var.resumo_agendado || length(local.emails_resumo) > 0" in resumo
+
+
+def test_api_tem_o_endereco_do_painel_para_a_agenda() -> None:
+    api = re.sub(r"\s+", " ", _tf("api.tf"))
+    assert 'RADAR_URL_PAINEL = "https://${aws_cloudfront_distribution.site.domain_name}"' in api

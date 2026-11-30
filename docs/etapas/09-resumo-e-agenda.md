@@ -5,9 +5,9 @@ O diretor não abre o painel toda manhã: ele lê o que chega. O resumo diário 
 ## O que foi feito
 
 - **`src/radar/editais/resumo_diario.py`**: `montar_resumo(...)` é pura e devolve assunto, texto puro e HTML simples. A base é a mesma do `GET /api/painel` (todos os abertos, sem corte). Os blocos vêm nesta ordem:
-  1. **Prazos críticos (D-1, D-3, D-7)** dos editais triados como Avaliando ou Vamos participar. Se nenhum edital estiver triado e o perfil for real, valem os aptos e os "verificar". "Data a confirmar" aparece à parte.
+  1. **Prazos críticos (D-1, D-3, D-7)** dos editais triados como Avaliando ou Vamos participar. Se nenhum edital estiver triado e o perfil for real, valem os aptos e os "verificar". "Data a confirmar" aparece à parte e não conta no assunto (o adiado sem data nova não vira "prazo crítico" todo dia).
   2. **Novos desde o último resumo**: sem triagem, com veredito e motivo curto ("verificar: atestado", "inapto pelo perfil", "análise pendente"). Sem envio anterior, vale a janela de novos do painel (3 dias). A lista corta em 30.
-  3. **Alterados**: só aparece se a tabela `edital_mudanca` (frente "o que mudou") existir. Sem ela, o bloco some sem aviso (`to_regclass`).
+  3. **Alterados**: lê `edital_mudanca` (frente "o que mudou") desde o último resumo, só com as mudanças relevantes: datas, valor, objeto, modalidade e documento novo sempre; situação só quando é anormal (suspensa, revogada, anulada, cancelada, adiada, impugnada, republicada, deserta, fracassada, retificada). A marcha natural (divulgada, em julgamento, encerrada) não entra. Se a tabela ganhar a coluna booleana `relevante`, ela filtra antes. Os editais das mudanças são carregados **sem o filtro de aberto** (o acompanhado ou o que casa com as linhas e UFs), para o suspenso ou revogado não sumir. Além disso, o triado Avaliando/Vamos participar que saiu dos abertos por situação anormal (até 7 dias depois do prazo) aparece com "saiu dos abertos: <situação>". Sem a tabela, ele aparece pela situação atual todos os dias dessa janela; com a tabela, só no dia da mudança.
   4. **Coleta com problema**: as mesmas falhas do painel.
   5. **Link do painel** (`RADAR_URL_PAINEL`, links `#/edital/<id>`).
 
@@ -27,7 +27,8 @@ O diretor não abre o painel toda manhã: ele lê o que chega. O resumo diário 
   - Agenda `radar-resumo-diario`, `cron(40 9 ? * MON-FRI *)` em `America/Sao_Paulo`: 09:40, depois do `radar analisar` das 09:00, para os novos já chegarem com veredito.
   - A agenda usa a família e a rede do coletor e uma role própria, `radar-resumo-task`, que só tem `ses:SendEmail`/`ses:SendRawEmail` nas identidades SES do radar.
   - Desligada por padrão (`resumo_agendado = false`).
-  - Destinatários: `emails_resumo` no `terraform.tfvars` (vazio = `emails_com_acesso`), com precondição de estarem entre as identidades SES. O remetente é o do login. Nenhum e-mail fica no repositório.
+  - Destinatários: `emails_resumo` no `terraform.tfvars` (vazio = `emails_com_acesso`), com precondição de estarem entre as identidades SES. Com `resumo_agendado = true` e a lista vazia, o `plan` falha (outra precondição); o `--dry-run` avisa. O remetente é o do login, e a role só pode usá-lo no `From` (`ses:FromAddress`). Nenhum e-mail fica no repositório.
+  - A Lambda da API recebe `RADAR_URL_PAINEL` (domínio do CloudFront): o `.ics` baixado tem os mesmos links do anexo.
 
 ## Configuração
 
@@ -46,6 +47,11 @@ O diretor não abre o painel toda manhã: ele lê o que chega. O resumo diário 
 
 ## Decisões e limites
 
+- **Faixas D-1/D-3/D-7, não alertas pontuais**: o edital aparece em todo resumo enquanto faltarem até 7 dias (D-7 = 4 a 7 dias, D-3 = 2 a 3, D-1 = hoje ou amanhã). Alertar só no dia exato falharia quando o D-3 cai no sábado (o resumo só sai em dia útil). O edital muda de faixa conforme o prazo se aproxima.
+- **Agenda cancela em vez de sumir**: o triado que saiu dos abertos por situação anormal continua no `.ics` com `STATUS:CANCELLED`, sem alarmes e com o mesmo `UID` (o `SEQUENCE` cresce porque a `data_atualizacao` mudou). Assim o calendário que importou o tira em vez de mantê-lo com a data velha.
+- **Caracteres de controle** do objeto (VT, NUL...) viram espaço no `.ics` (RFC 5545 proíbe CTL em TEXT, salvo HTAB).
+- **Anexo** `text/calendar; method=PUBLISH` (RFC 6047), coerente com o `METHOD:PUBLISH` do arquivo.
+- **Envio "pelo menos uma vez"**: se o SES aceitar e o commit da trava falhar logo depois (conexão do Neon caindo, task morta), a linha é desfeita e uma reexecução manual no mesmo dia envia de novo. A agenda não retenta, então a duplicata só aparece em reexecução manual. Aceito como está; a correção seria uma reserva em duas fases (`enviando` → `enviado`).
 - **Dias úteis = segunda a sexta** (pela agenda). Feriado não é tratado. A CLI à mão envia em qualquer dia.
 - **Um e-mail por destinatário**, cada um com a própria trava e o próprio "desde o último resumo".
 - **Sem retentativa automática** na agenda (`maximum_retry_attempts = 0`). A trava impediria o envio duplo, mas um resumo que falhou no SES fica para a execução manual.

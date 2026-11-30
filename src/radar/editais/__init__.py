@@ -2,6 +2,7 @@
 
 from radar.editais.agenda import (
     Evento,
+    acompanhados_fora_dos_abertos,
     eventos_da_agenda,
     gerar_ics,
     selecionar_acompanhados,
@@ -101,6 +102,7 @@ from radar.editais.resultados import (
 from radar.editais.resumo_diario import (
     Mudanca,
     Resumo,
+    editais_das_mudancas,
     inicio_padrao,
     marcar_id_mensagem,
     montar_resumo,
@@ -112,6 +114,8 @@ from radar.editais.triagem import EstadoTriagem, TriagemResumo, apagar_triagem, 
 
 __all__ = [
     "Evento",
+    "acompanhados_fora_dos_abertos",
+    "editais_das_mudancas",
     "Mudanca",
     "Resumo",
     "ResumoEnviado",

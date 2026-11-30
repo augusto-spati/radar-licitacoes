@@ -260,3 +260,94 @@ def test_agenda_le_prazos_do_processo_da_analise(sessao: Session) -> None:
     assert sorted(e.uid.split("-")[0] for e in eventos) == ["encerramento", "visita_tecnica"]
     # Sem análise do modelo: só o encerramento.
     assert len(eventos_da_agenda(sessao, editais, "outro-modelo", None)) == 1
+
+
+def _suspender(fabrica: sessionmaker[Session], id_na_fonte: str) -> None:
+    with fabrica() as sessao:
+        sessao.execute(
+            update(Edital)
+            .where(Edital.id_na_fonte == id_na_fonte)
+            .values(situacao_normalizada="outra", situacao_original="Suspensa")
+        )
+        sessao.commit()
+
+
+def test_triado_suspenso_entra_em_alterados_e_cancela_na_agenda(
+    fabrica: sessionmaker[Session],
+    correio: CorreioMemoria,
+    config_filtro: Path,  # noqa: F811
+) -> None:
+    """I1: sem a tabela de mudanças, o triado que saiu dos abertos aparece pela situação."""
+    _base(fabrica)
+    _suspender(fabrica, PERTO)
+
+    resultado = _enviar(config_filtro)
+
+    assert resultado.exit_code == 0, resultado.output  # type: ignore[attr-defined]
+    mensagem = correio.enviadas[0]
+    assert mensagem.assunto == "Radar 26/11: 1 novo, 1 alterado"
+    assert "[Vamos participar] " in mensagem.texto
+    assert "saiu dos abertos: Suspensa" in mensagem.texto
+    ics = mensagem.anexos[0].conteudo.decode("utf-8")
+    assert ics.count("BEGIN:VEVENT") == 1 and "STATUS:CANCELLED" in ics
+
+
+def test_mudanca_de_situacao_de_triado_fora_dos_abertos_com_tabela(
+    fabrica: sessionmaker[Session],
+    correio: CorreioMemoria,
+    engine: Engine,
+    config_filtro: Path,  # noqa: F811
+) -> None:
+    """I1 com a frente "o que mudou": a mudança do edital suspenso entra; a natural, não."""
+    _base(fabrica)
+    _suspender(fabrica, PERTO)
+    with engine.begin() as conexao:
+        conexao.execute(
+            text(
+                "CREATE TABLE edital_mudanca (fonte text, id_na_fonte text, momento timestamptz,"
+                " campo text, valor_anterior text, valor_novo text)"
+            )
+        )
+        conexao.execute(
+            text(
+                "INSERT INTO edital_mudanca VALUES "
+                "('pncp', :perto, :quando, 'situacao', 'Divulgada no PNCP', 'Suspensa'),"
+                "('pncp', :longe, :quando, 'situacao', 'Divulgada no PNCP', 'Em julgamento')"
+            ),
+            {"perto": PERTO, "longe": LONGE, "quando": AGORA - timedelta(hours=1)},
+        )
+    try:
+        assert _enviar(config_filtro).exit_code == 0  # type: ignore[attr-defined]
+    finally:
+        with engine.begin() as conexao:
+            conexao.execute(text("DROP TABLE edital_mudanca"))
+    texto = correio.enviadas[0].texto
+    assert "ALTERADOS (1)" in texto
+    assert "situação: Divulgada no PNCP → Suspensa" in texto
+    assert "Em julgamento" not in texto
+
+
+def test_varios_destinatarios_com_falha_parcial(
+    fabrica: sessionmaker[Session],
+    monkeypatch: pytest.MonkeyPatch,
+    config_filtro: Path,  # noqa: F811
+) -> None:
+    from radar.comum import ErroCorreio, MensagemEmail
+
+    class _FalhaNoPrimeiro(CorreioMemoria):
+        def enviar(self, mensagem: MensagemEmail) -> str:
+            if mensagem.destinatario == "a@exemplo.com":
+                raise ErroCorreio("falha simulada")
+            return super().enviar(mensagem)
+
+    correio = _FalhaNoPrimeiro()
+    monkeypatch.setattr(cli, "_criar_correio", lambda: correio)
+    monkeypatch.setenv("RADAR_RESUMO_DESTINATARIOS", "a@exemplo.com,b@exemplo.com")
+    _base(fabrica)
+
+    resultado = _enviar(config_filtro)
+
+    assert resultado.exit_code == 1  # type: ignore[attr-defined]
+    assert [m.destinatario for m in correio.enviadas] == ["b@exemplo.com"]
+    with fabrica() as sessao:
+        assert sessao.scalars(select(ResumoEnviado.destinatario)).all() == ["b@exemplo.com"]

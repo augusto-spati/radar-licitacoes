@@ -1561,7 +1561,7 @@
   "paths": {
     "/api/agenda.ics": {
       "get": {
-        "description": "Prazos dos editais acompanhados em iCalendar (RFC 5545), para baixar e importar.\n\nAcompanhados: triados como Avaliando ou Vamos participar; sem nenhum triado, apto e\nverificar (perfil real). Atrás do mesmo JWT das outras rotas: não serve para assinatura\npor URL no calendário (o app de calendário não manda o token).",
+        "description": "Prazos dos editais acompanhados em iCalendar (RFC 5545), para baixar e importar.\n\nAcompanhados: triados como Avaliando ou Vamos participar; sem nenhum triado, apto e\nverificar (perfil real). O triado que saiu dos abertos por situação anormal vem com\nSTATUS:CANCELLED. Atrás do mesmo JWT das outras rotas: não serve para assinatura\npor URL no calendário (o app de calendário não manda o token).",
         "operationId": "agenda_api_agenda_ics_get",
         "responses": {
           "200": {

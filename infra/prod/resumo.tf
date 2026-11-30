@@ -27,6 +27,13 @@ data "aws_iam_policy_document" "resumo_task" {
     sid       = "EnviarResumo"
     actions   = ["ses:SendEmail", "ses:SendRawEmail"]
     resources = [for i in aws_sesv2_email_identity.email : i.arn]
+
+    # So o remetente do radar no From: a role nao se passa por um usuario.
+    condition {
+      test     = "StringEquals"
+      variable = "ses:FromAddress"
+      values   = [local.email_remetente]
+    }
   }
 }
 
@@ -94,6 +101,12 @@ resource "aws_scheduler_schedule" "resumo_diario" {
   }
 
   lifecycle {
+    # Ligado sem ninguem para receber: falha no plan, nao as 09:40.
+    precondition {
+      condition     = !var.resumo_agendado || length(local.emails_resumo) > 0
+      error_message = "resumo_agendado = true exige emails_resumo ou emails_com_acesso nao vazio."
+    }
+
     precondition {
       condition     = alltrue([for e in local.emails_resumo : contains(tolist(local.identidades_ses), e)])
       error_message = "emails_resumo precisa estar entre as identidades SES (emails_com_acesso ou email_remetente): o SES esta no sandbox."

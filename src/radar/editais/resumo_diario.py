@@ -13,14 +13,21 @@ import html
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from radar.editais.agenda import link_do_edital, selecionar_acompanhados
-from radar.editais.filtro import FUSO, EditalResumo
+from radar.editais.agenda import (
+    ESTADOS_ACOMPANHADOS,
+    fora_dos_abertos,
+    link_do_edital,
+    selecionar_acompanhados,
+    situacao_anormal,
+)
+from radar.editais.filtro import FUSO, Criterios, EditalDetalhe, EditalResumo, obter_edital
 from radar.editais.modelos import ResumoEnviado
 from radar.editais.painel import dias_ate_encerrar, eh_novo
 
@@ -42,6 +49,18 @@ ROTULOS_CAMPO = {
     "documento_novo": "documento novo",
 }
 MOTIVOS_FALHA = {"atrasado": "sem dado novo há mais de 36 h", "falha": "a última leitura falhou"}
+# O que entra em "Alterados": datas, valor, objeto, modalidade e documento novo sempre; a
+# situação só quando foge da marcha natural (`situacao_anormal`: suspensa, revogada...).
+CAMPOS_RELEVANTES = frozenset(
+    {
+        "data_encerramento_proposta",
+        "data_abertura_proposta",
+        "valor_estimado",
+        "objeto",
+        "modalidade",
+        "documento_novo",
+    }
+)
 ORDEM_VEREDITO = {"apto": 0, "verificar": 1, None: 2, "inapto": 3}
 
 
@@ -106,23 +125,40 @@ def veredito_curto(edital: EditalResumo, considerar_veredito: bool) -> str:
     return edital.veredito
 
 
-def _valor_legivel(valor: str | None) -> str:
+def _reais(valor: Decimal) -> str:
+    inteiro, _, centavos = f"{valor:,.2f}".partition(".")
+    return f"R$ {inteiro.replace(',', '.')},{centavos}"
+
+
+def _valor_legivel(campo: str, valor: str | None) -> str:
+    """Data só nos campos `data_*`; reais no `valor_estimado`; o resto como texto."""
     if valor is None or valor == "":
         return "vazio"
-    try:
-        momento = datetime.fromisoformat(valor)
-    except ValueError:
-        return _curto(valor, 60)
-    return momento.strftime("%d/%m/%Y %H:%M")
+    if campo.startswith("data_"):
+        try:
+            return datetime.fromisoformat(valor).strftime("%d/%m/%Y %H:%M")
+        except ValueError:
+            return _curto(valor, 60)
+    if campo == "valor_estimado":
+        try:
+            return _reais(Decimal(valor))
+        except (InvalidOperation, ValueError):
+            return _curto(valor, 60)
+    return _curto(valor, 60)
+
+
+def mudanca_relevante(mudanca: "Mudanca") -> bool:
+    if mudanca.campo in CAMPOS_RELEVANTES:
+        return True
+    return mudanca.campo == "situacao" and situacao_anormal(mudanca.valor_novo)
 
 
 def descrever_mudanca(mudanca: Mudanca) -> str:
     campo = ROTULOS_CAMPO.get(mudanca.campo, mudanca.campo.replace("_", " "))
     if mudanca.campo == "documento_novo":
         return f"{campo}: {_curto(mudanca.valor_novo or '', 80)}"
-    return (
-        f"{campo}: {_valor_legivel(mudanca.valor_anterior)} → {_valor_legivel(mudanca.valor_novo)}"
-    )
+    antes = _valor_legivel(mudanca.campo, mudanca.valor_anterior)
+    return f"{campo}: {antes} → {_valor_legivel(mudanca.campo, mudanca.valor_novo)}"
 
 
 def _plural(n: int, singular: str, plural: str) -> str:
@@ -186,10 +222,11 @@ def _bloco_prazos(
             grupos.append((rotulo, [_item_prazo(e, agora, url_painel) for e in faixa]))
             total += len(faixa)
     if a_confirmar:
+        # Listado, mas fora da contagem do assunto: o adiado sem data nova ficaria dias seguidos
+        # como "prazo crítico".
         grupos.append(
             ("Data a confirmar", [_item_prazo(e, agora, url_painel) for e in a_confirmar])
         )
-        total += len(a_confirmar)
     if not grupos:
         return None, 0
     subtitulo = (
@@ -233,22 +270,36 @@ def _bloco_novos(
 
 
 def _bloco_alterados(
-    base: list[EditalResumo], mudancas: Sequence[Mudanca] | None, url_painel: str | None
+    base: list[EditalResumo],
+    fora: Sequence[EditalResumo],
+    mudancas: Sequence[Mudanca] | None,
+    url_painel: str | None,
 ) -> tuple[_Bloco | None, int]:
-    if not mudancas:
-        return None, 0
+    """Editais com mudança relevante, abertos ou não (`fora`: os que saíram dos abertos).
+
+    Sem registro de mudanças (`mudancas` None), o acompanhado que saiu dos abertos por situação
+    anormal entra assim mesmo, com a situação atual."""
     por_edital: dict[tuple[str, str], list[Mudanca]] = {}
-    for mudanca in sorted(mudancas, key=lambda m: m.momento):
-        por_edital.setdefault((mudanca.fonte, mudanca.id_na_fonte), []).append(mudanca)
+    for mudanca in sorted(mudancas or [], key=lambda m: m.momento):
+        if mudanca_relevante(mudanca):
+            por_edital.setdefault((mudanca.fonte, mudanca.id_na_fonte), []).append(mudanca)
+    vistos = {(e.fonte, e.id_na_fonte) for e in base}
+    candidatos = [*base, *(e for e in fora if (e.fonte, e.id_na_fonte) not in vistos)]
     itens = []
-    for edital in base:
-        lista = por_edital.get((edital.fonte, edital.id_na_fonte))
-        if not lista:
+    for edital in candidatos:
+        lista = por_edital.get((edital.fonte, edital.id_na_fonte), [])
+        saiu = fora_dos_abertos(edital)
+        if not lista and not (saiu and mudancas is None):
             continue
+        detalhes = [descrever_mudanca(m) for m in lista]
+        if saiu and isinstance(edital, EditalDetalhe):
+            detalhes.append(f"saiu dos abertos: {_curto(edital.situacao_nome, 60)}")
+        estado = edital.triagem.estado if edital.triagem else None
+        selo = f"[{ROTULOS_TRIAGEM[estado]}] " if estado in ROTULOS_TRIAGEM else ""
         itens.append(
             _Item(
-                f"{_orgao(edital)}: {_curto(edital.objeto, 80)}",
-                tuple(descrever_mudanca(m) for m in lista),
+                f"{selo}{_orgao(edital)}: {_curto(edital.objeto, 80)}",
+                tuple(detalhes),
                 link_do_edital(url_painel, edital.id_publico),
             )
         )
@@ -350,6 +401,7 @@ def montar_resumo(
     url_painel: str | None = None,
     falhas: Sequence[tuple[str, str]] = (),
     mudancas: Sequence[Mudanca] | None = None,
+    editais_fora: Sequence[EditalResumo] = (),
 ) -> Resumo:
     """O e-mail do dia a partir da base dos abertos (a mesma do `GET /api/painel`).
 
@@ -370,7 +422,8 @@ def montar_resumo(
         )
     ]
     bloco_prazos, prazos = _bloco_prazos(acompanhados, criterio, agora, url_painel)
-    bloco_alterados, alterados = _bloco_alterados(base, mudancas, url_painel)
+    fora = [e for e in editais_fora if not (e.triagem and e.triagem.estado == "nao_vamos")]
+    bloco_alterados, alterados = _bloco_alterados(base, fora, mudancas, url_painel)
     blocos = [
         b
         for b in (
@@ -431,18 +484,53 @@ def marcar_id_mensagem(sessao: Session, dia: date, destinatario: str, id_mensage
 
 
 def mudancas_desde(sessao: Session, desde: datetime) -> list[Mudanca] | None:
-    """As linhas de `edital_mudanca` depois de `desde`; None se a tabela não existe (a frente
-    "o que mudou" ainda não entrou): o resumo segue sem o bloco."""
+    """As mudanças relevantes (`mudanca_relevante`) de `edital_mudanca` depois de `desde`;
+    None se a tabela não existe (a frente "o que mudou" ainda não entrou): o resumo segue sem
+    o bloco. Se a tabela tiver a coluna booleana `relevante`, ela filtra antes."""
     if sessao.scalar(text("SELECT to_regclass('edital_mudanca')")) is None:
         return None
+    tem_relevante = sessao.scalar(
+        text(
+            "SELECT EXISTS (SELECT FROM information_schema.columns "
+            "WHERE table_name = 'edital_mudanca' AND column_name = 'relevante')"
+        )
+    )
+    filtro = " AND relevante" if tem_relevante else ""
     linhas: Any = sessao.execute(
         text(
             "SELECT fonte, id_na_fonte, momento, campo, valor_anterior, valor_novo "
-            "FROM edital_mudanca WHERE momento > :desde ORDER BY momento"
+            f"FROM edital_mudanca WHERE momento > :desde{filtro} ORDER BY momento"
         ),
         {"desde": desde},
     )
-    return [Mudanca(*linha) for linha in linhas]
+    return [m for m in (Mudanca(*linha) for linha in linhas) if mudanca_relevante(m)]
+
+
+def editais_das_mudancas(
+    sessao: Session,
+    criterios: Criterios,
+    mudancas: Sequence[Mudanca] | None,
+    conhecidos: Iterable[tuple[str, str]],
+    modelo: str | None,
+) -> list[EditalDetalhe]:
+    """Os editais das mudanças que não estão em `conhecidos` (a base dos abertos), sem o filtro
+    de aberto: o suspenso, revogado ou anulado não some do bloco "Alterados".
+
+    Entra o acompanhado (Avaliando/Vamos participar) e o sem triagem que casa com as linhas e
+    UFs do filtro; o "Não vamos" fica fora."""
+    vistos = set(conhecidos)
+    achados: list[EditalDetalhe] = []
+    for fonte, id_na_fonte in dict.fromkeys((m.fonte, m.id_na_fonte) for m in mudancas or []):
+        if (fonte, id_na_fonte) in vistos:
+            continue
+        edital = obter_edital(sessao, fonte, id_na_fonte, criterios, modelo)
+        if edital is None:
+            continue
+        estado = edital.triagem.estado if edital.triagem else None
+        no_filtro = bool(edital.linhas) and edital.uf in criterios.ufs
+        if estado in ESTADOS_ACOMPANHADOS or (estado is None and no_filtro):
+            achados.append(edital)
+    return achados
 
 
 def inicio_padrao(agora: datetime) -> datetime:

@@ -155,3 +155,40 @@ def test_evento_dia_inteiro_sem_hora() -> None:
 
 def test_eventos_da_agenda_sem_editais_nao_consulta() -> None:
     assert eventos_da_agenda(None, [], None, None) == []  # type: ignore[arg-type]
+
+
+def test_caracteres_de_controle_viram_espaco() -> None:
+    sujo = edital(objeto="Rede\x0bde\x00agua\x1f com\ttab\x7f")
+    ics = gerar_ics(eventos_do_edital(sujo), AGORA)
+    assert not any(c in ics for c in "\x00\x0b\x1f\x7f")
+    resumo = next(lin for lin in _linhas_logicas(ics) if lin.startswith("SUMMARY:"))
+    assert "Rede de agua  com\ttab " in resumo
+
+
+def test_situacao_anormal() -> None:
+    from radar.editais.agenda import situacao_anormal
+
+    for anormal in ("Suspensa", "Revogada", "Anulação", "Cancelado", "Adiada", "Deserta"):
+        assert situacao_anormal(anormal), anormal
+    for natural in ("Divulgada no PNCP", "Encerrada", "Homologada", "Em julgamento", None):
+        assert not situacao_anormal(natural), natural
+
+
+def test_edital_fora_dos_abertos_sai_cancelado_sem_alarme() -> None:
+    from radar.editais import EditalDetalhe
+
+    base = edital()
+    suspenso = EditalDetalhe(
+        **base.__dict__,
+        orgao_cnpj=None,
+        situacao_nome="Suspensa",
+        situacao_normalizada="outra",
+        data_publicacao=None,
+        data_abertura_proposta=None,
+    )
+    (evento,) = eventos_do_edital(suspenso)
+    assert evento.cancelado and evento.alarmes == ()
+    linhas = _linhas_logicas(gerar_ics([evento], AGORA))
+    assert "STATUS:CANCELLED" in linhas and "BEGIN:VALARM" not in linhas
+    # O mesmo UID do evento aberto: o calendário cancela em vez de duplicar.
+    assert evento.uid == eventos_do_edital(base)[0].uid
