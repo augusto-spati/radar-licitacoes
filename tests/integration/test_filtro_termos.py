@@ -170,3 +170,15 @@ def test_dispensa_desligada_ate_existir_retencao_da_pagina_bruta() -> None:
     assert CRITERIOS.modalidades_coleta == [4, 5, 6, 7]
     assert COM_DISPENSA.modalidades_coleta == [4, 5, 6, 7, MODALIDADE_DISPENSA]
     assert "supressao" in CRITERIOS.todos_os_termos()
+
+
+def test_termos_sem_contexto_somam_so_as_regras_que_bastam_sozinhas() -> None:
+    """Integração com a querido-diario: a busca nos diários usa os termos soltos e os das
+    regras com `contexto = []` (vazamento, religação); as de contexto padrão ficam de fora."""
+    criterios = carregar_criterios(Path(__file__).resolve().parents[2] / "config" / "filtro.toml")
+    termos = criterios.termos_sem_contexto()
+    assert set(termos) == set(criterios.linhas)
+    assert {"vazamento", "vazamentos"} <= set(termos["perdas"])
+    assert {"religacao", "corte e religacao"} <= set(termos["comercial"])
+    assert "fraude" not in termos["comercial"]
+    assert "reposicao de pavimento" not in termos["redes"]

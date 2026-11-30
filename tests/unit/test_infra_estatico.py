@@ -643,3 +643,17 @@ def test_contratos_tem_agenda_propria_0230_longe_da_coleta_do_pncp() -> None:
     variaveis = re.sub(r"\s+", " ", _tf("variables.tf"))
     assert re.search(r'variable "contratos_agendado" \{[^}]*default = false', variaveis)
     assert "pncp_contratos" not in "".join(re.findall(r"command\s*=\s*\[[^\]]*\]", coletor))
+
+
+def test_querido_diario_tem_agenda_diaria_desligada_por_padrao() -> None:
+    bloco = re.sub(r"\s+", " ", _tf("coletor.tf"))
+    assert 'resource "aws_scheduler_schedule" "querido_diario_diario"' in bloco
+    trecho = bloco[bloco.index('"querido_diario_diario"') :]
+    assert 'state = var.querido_diario_agendado ? "ENABLED" : "DISABLED"' in trecho
+    assert 'schedule_expression = "cron(0 7 * * ? *)"' in trecho
+    assert 'command = ["coletar", "querido-diario", "--dias", "3"]' in trecho
+    assert "role_arn = aws_iam_role.scheduler_coletor.arn" in trecho
+    assert "security_groups = [aws_security_group.coletor.id]" in trecho
+    variaveis = re.sub(r"\s+", " ", _tf("variables.tf"))
+    trecho_var = variaveis[variaveis.index('variable "querido_diario_agendado"') :]
+    assert "default = false" in trecho_var[:400]

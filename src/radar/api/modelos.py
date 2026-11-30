@@ -24,7 +24,7 @@ from radar.analise import (
 )
 from radar.api.identidade import nome_de_exibicao
 from radar.api.modelos_propostas import PropostaOut, propostas_out
-from radar.coleta import FalhaColeta, ListaContratos
+from radar.coleta import AvisoDiario, FalhaColeta, ListaContratos
 from radar.editais import (
     Aderencia,
     CampoMudanca,
@@ -1510,4 +1510,82 @@ def mercado_edital_out(achado: MercadoDoEdital) -> MercadoEditalOut:
 def mercado_out(mercado: Mercado) -> MercadoOut:
     return MercadoOut(
         total=mercado.total, municipios=[municipio_mercado_out(m) for m in mercado.municipios]
+    )
+
+
+class TipoAvisoDiario(StrEnum):
+    aviso_licitacao = "aviso_licitacao"
+    extrato_contrato = "extrato_contrato"
+    homologacao = "homologacao"
+    dispensa = "dispensa"
+    ratificacao = "ratificacao"
+
+
+class AvisoDiarioOut(BaseModel):
+    """Aviso de um diário oficial (Querido Diário). Não é edital: aponta para o diário."""
+
+    id: int
+    municipio: str
+    territorio_ibge: str
+    uf: str
+    data_diario: str
+    linha: str
+    termo: str
+    tipo: TipoAvisoDiario
+    url_diario: str | None
+    processo: str | None
+    modalidade: str | None
+    numero_modalidade: str | None
+    numero_contrato: str | None
+    data_sessao: str | None
+    # Órgão do cabeçalho por lista de permissão ("órgão não identificado" fora dela) e CNPJ.
+    orgao: str
+    orgao_cnpj: str | None
+    # Edital já no banco que é o mesmo ato (id público `<fonte>~<id>`), como casou e o objeto
+    # dele (do PNCP ou do portal da fonte). Do diário não sai texto nenhum, nem o objeto.
+    edital_id_publico: str | None
+    edital_objeto: str | None
+    casamento: Literal["processo", "modalidade", "objeto"] | None
+    primeiro_visto_em: str
+
+
+class AvisosDiarioOut(BaseModel):
+    # CC-BY 4.0: fonte, link da licença e o aviso de modificação (só campos extraídos).
+    atribuicao: str
+    licenca_url: str
+    nota: str
+    dias: int
+    # A lista para em 500 avisos: `cortada` diz que havia mais.
+    cortada: bool
+    avisos: list[AvisoDiarioOut]
+
+
+def aviso_diario_out(aviso: AvisoDiario, edital_objeto: str | None = None) -> AvisoDiarioOut:
+    edital = (
+        id_publico(aviso.edital_fonte, aviso.edital_id_na_fonte)
+        if aviso.edital_fonte and aviso.edital_id_na_fonte
+        else None
+    )
+    casamento = aviso.casamento if aviso.casamento in ("processo", "modalidade", "objeto") else None
+    return AvisoDiarioOut(
+        id=aviso.id,
+        municipio=aviso.municipio,
+        territorio_ibge=aviso.territorio_ibge,
+        uf=aviso.uf,
+        data_diario=aviso.data_diario.isoformat(),
+        linha=aviso.linha,
+        termo=aviso.termo,
+        tipo=TipoAvisoDiario(aviso.tipo),
+        url_diario=link_http(aviso.url_diario),
+        processo=aviso.processo,
+        modalidade=aviso.modalidade,
+        numero_modalidade=aviso.numero_modalidade,
+        numero_contrato=aviso.numero_contrato,
+        data_sessao=aviso.data_sessao.isoformat() if aviso.data_sessao else None,
+        orgao=aviso.orgao,
+        orgao_cnpj=aviso.orgao_cnpj,
+        edital_id_publico=edital,
+        edital_objeto=edital_objeto if edital else None,
+        casamento=casamento,  # type: ignore[arg-type]
+        primeiro_visto_em=iso_com_fuso(aviso.primeiro_visto_em) or "",
     )

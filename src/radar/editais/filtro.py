@@ -139,6 +139,18 @@ class Criterios:
         substring onde o contexto não se aplica (processos da Compesa no TCE-PE)."""
         return [*self.linhas[nome], *(t for r in self.regras if r.linha == nome for t in r.termos)]
 
+    def termos_sem_contexto(self) -> dict[str, list[str]]:
+        """Por linha: os termos soltos e os das regras que não exigem contexto (`contexto = []`,
+        só o `fora`), como vazamento e religação. Para quem busca por frase e aplica o próprio
+        contexto de saneamento (diários oficiais do Querido Diário)."""
+        return {
+            nome: [
+                *termos,
+                *(t for r in self.regras if r.linha == nome and r.contexto == [] for t in r.termos),
+            ]
+            for nome, termos in self.linhas.items()
+        }
+
     def todos_os_termos(self) -> list[str]:
         """Todos os termos (soltos e das regras): superconjunto para pré-filtro."""
         termos = {t for lista in self.linhas.values() for t in lista}

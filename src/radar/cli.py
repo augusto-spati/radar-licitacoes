@@ -29,11 +29,13 @@ from radar.coleta import (
     ClienteEducado,
     ClientePCA,
     ClientePNCP,
+    ClienteQueridoDiario,
     ClienteResultadosPNCP,
     ClienteTcepe,
     CriteriosContrato,
     ErroFonte,
     ErroPCA,
+    ErroQueridoDiario,
     ErroResultados,
     ErroTcepe,
     FonteDaeJundiai,
@@ -42,11 +44,13 @@ from radar.coleta import (
     carregar_historico,
     coletar_dias,
     coletar_pendentes,
+    coletar_querido_diario,
     consultar_termos,
     criar_http,
     criar_http_contratos,
     criar_http_educado,
     criar_http_pca,
+    criar_http_querido_diario,
     criar_http_resultados,
     criar_http_tcepe,
     executar_retrato,
@@ -215,7 +219,10 @@ app_planilhas = typer.Typer(
 )
 app.add_typer(app_planilhas, name="planilhas")
 app_coletar = typer.Typer(
-    help="Coletas avulsas (fora das janelas do PNCP): fontes por retrato e PCA.",
+    help=(
+        "Coletas avulsas (fora das janelas do PNCP): fontes por retrato, PCA e diários oficiais"
+        " (avisos, não editais)."
+    ),
     no_args_is_help=True,
 )
 app.add_typer(app_coletar, name="coletar")
@@ -322,6 +329,10 @@ def _criar_cliente_retrato(fonte: FonteRetrato) -> ClienteEducado:
     return ClienteEducado(
         criar_http_educado(), marcador_bloqueio=fonte.marcador_bloqueio, fonte=fonte.nome
     )
+
+
+def _criar_cliente_querido_diario() -> ClienteQueridoDiario:
+    return ClienteQueridoDiario(criar_http_querido_diario())
 
 
 def _criar_cliente_sqs(url: str) -> Any:
@@ -1473,6 +1484,56 @@ def historico_carregar(
 
 
 FALHAS_SEGUIDAS_PNCP = 5
+
+
+@app_coletar.command("querido-diario")
+def coletar_querido_diario_cmd(
+    dias: Annotated[
+        int,
+        typer.Option(min=1, max=31, help="Diários raspados nos últimos N dias (padrão: 3)."),
+    ] = 3,
+    max_textos: Annotated[
+        int, typer.Option(min=0, help="Máximo de textos integrais baixados na rodada.")
+    ] = 40,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Avisos de contratação nos diários oficiais municipais (Querido Diário, CC-BY 4.0).
+
+    Uma busca por linha de serviço do filtro nos municípios cobertos das UFs do filtro, com
+    prazo total de 20 min e disjuntor depois de 2 buscas seguidas com falha. Sai com 1 só se
+    todas as buscas feitas falharem (a API às vezes responde 520); falha parcial sai com 0,
+    aparece na contagem e cada busca que falha fica no log (`querido_diario_busca_falhou`).
+    """
+    configurar_logs()
+    criterios = carregar_criterios(config)
+    cliente = _criar_cliente_querido_diario()
+    with telemetria_do_processo("radar-querido-diario"), _criar_sessao() as sessao:
+        try:
+            resumo = coletar_querido_diario(
+                sessao,
+                cliente,
+                criterios.termos_sem_contexto(),
+                criterios.ufs,
+                _agora(),
+                dias,
+                max_textos,
+            )
+        except ErroQueridoDiario as erro:  # sem a lista de municípios não há rodada
+            typer.echo(f"querido-diario: falha: {erro}")
+            raise typer.Exit(code=1) from erro
+        finally:
+            cliente.fechar()
+    typer.echo(
+        f"querido-diario: {resumo.municipios} municípios, {resumo.consultas} buscas "
+        f"({resumo.falhas} com falha), {resumo.diarios} diários, {resumo.textos} textos, "
+        f"{resumo.avisos} avisos ({resumo.novos} novos), {resumo.casados} casados com edital, "
+        f"{cliente.requisicoes} requisições"
+        + (f", interrompida ({resumo.interrompida})" if resumo.interrompida else "")
+    )
+    for mensagem in resumo.erros:
+        typer.echo(f"  falha: {mensagem}")
+    if resumo.consultas and resumo.falhas == resumo.consultas:
+        raise typer.Exit(code=1)
 
 
 @app_resultados.command("atualizar")

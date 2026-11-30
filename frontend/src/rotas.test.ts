@@ -11,6 +11,7 @@ describe('rotas', () => {
       '/edital/:id',
       '/vai-sair',
       '/entrar',
+      '/diarios',
       '*',
     ]);
   });

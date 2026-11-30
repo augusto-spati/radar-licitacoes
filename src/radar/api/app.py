@@ -29,6 +29,7 @@ from radar.api.contestaveis import ContestaveisOut, contestaveis_out
 from radar.api.identidade import Identidade, identidade_do_evento
 from radar.api.modelos import (
     AnaliseOut,
+    AvisosDiarioOut,
     ContratosAVencerOut,
     Criterio,
     EditalDetalheOut,
@@ -52,6 +53,7 @@ from radar.api.modelos import (
     TriagemOut,
     VaiSairOut,
     analise_out,
+    aviso_diario_out,
     contratos_a_vencer_out,
     detalhe_out,
     historico_out,
@@ -68,7 +70,16 @@ from radar.api.modelos import (
     triagem_out,
 )
 from radar.api.modelos_propostas import ConcorrenciaPropostasOut, concorrencia_out
-from radar.coleta import contratos_a_vencer, falhas_de_coleta, ultima_atualizacao
+from radar.coleta import (
+    ATRIBUICAO_QUERIDO_DIARIO,
+    LICENCA_URL,
+    NOTA_MODIFICACAO,
+    contratos_a_vencer,
+    falhas_de_coleta,
+    listar_avisos,
+    objetos_dos_editais,
+    ultima_atualizacao,
+)
 from radar.comum import criar_engine, fabrica_sessao, obter_config
 from radar.editais import (
     Aderencia,
@@ -473,6 +484,38 @@ def criar_app(
             sessao, hoje, meses, [str(u) for u in uf] if uf else None, limite
         )
         return contratos_a_vencer_out(lidos, hoje, meses, limite)
+
+    @app.get("/api/avisos-diario")
+    def avisos_diario(
+        sessao: SessaoDep,
+        dias: Annotated[int, Query(ge=1, le=180)] = 30,
+        uf: UF | None = None,
+    ) -> AvisosDiarioOut:
+        """Avisos dos diários oficiais (Querido Diário, CC-BY 4.0) dos últimos `dias` dias.
+
+        Não são editais: cada um aponta para o diário e, quando casou, para o edital do mesmo
+        ato. Do diário mais novo para o mais antigo, até 500.
+        """
+        avisos, cortada = listar_avisos(sessao, relogio(), dias, None if uf is None else str(uf))
+        objetos = objetos_dos_editais(
+            sessao,
+            [
+                (a.edital_fonte, a.edital_id_na_fonte)
+                for a in avisos
+                if a.edital_fonte and a.edital_id_na_fonte
+            ],
+        )
+        return AvisosDiarioOut(
+            atribuicao=ATRIBUICAO_QUERIDO_DIARIO,
+            licenca_url=LICENCA_URL,
+            nota=NOTA_MODIFICACAO,
+            dias=dias,
+            cortada=cortada,
+            avisos=[
+                aviso_diario_out(a, objetos.get((a.edital_fonte or "", a.edital_id_na_fonte or "")))
+                for a in avisos
+            ],
+        )
 
     @app.get("/api/editais/{id_publico:path}")
     def detalhe(id_publico: str, sessao: SessaoDep) -> EditalDetalheOut:

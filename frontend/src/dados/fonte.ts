@@ -1,6 +1,7 @@
 import type {
   Analise,
   ContratosAVencer,
+  AvisosDiario,
   Contestaveis,
   Criterio,
   EditalDetalhe,
@@ -95,6 +96,8 @@ export interface Fonte {
   talvezInteresse(): Promise<TalvezInteresse>;
   /** Contratos do PNCP com vigência efetiva de hoje a `meses` à frente, do que vence antes. */
   contratosAVencer(f: FiltrosContratos): Promise<ContratosAVencer>;
+  /** Avisos dos diários oficiais dos últimos `dias` dias (não são editais). */
+  avisosDiario(dias: number): Promise<AvisosDiario>;
 }
 
 // VITE_FONTE='api' usa a API; qualquer outro valor (ou nenhum) usa o exemplo.

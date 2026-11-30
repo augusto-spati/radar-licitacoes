@@ -152,6 +152,10 @@ function Conteudo({
         ))}
       </VStack>
       <SecaoTalvez agora={agora} />
+      {/* Avisos dos diários oficiais (Querido Diário): página própria, fora do menu. */}
+      <Link href="/diarios" isStandalone>
+        Avisos dos diários oficiais
+      </Link>
     </VStack>
   );
 }

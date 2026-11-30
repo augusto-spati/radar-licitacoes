@@ -11,6 +11,7 @@ import {neutralTheme} from '@astryxdesign/theme-neutral/built';
 import {LinkDoRoteador} from '../App';
 import type {Fonte} from '../dados/fonte';
 import {FonteContext} from '../dados/FonteContext';
+import {ATRIBUICAO_DIARIOS} from '../dados/formatos';
 import type {Criterio, EditalDetalhe, MunicipioMercado} from '../dados/tipos';
 
 /** Relógio parado em `agora` em cada teste (só o Date; os timers seguem reais), com limpeza da tela. */
@@ -83,6 +84,7 @@ export function fonteFalsa(parcial: Partial<Fonte> = {}): Fonte {
     }),
     mercado: async () => ({total: 0, municipios: []}),
     mercadoDoEdital: async () => null,
+    avisosDiario: async dias => ({...ATRIBUICAO_DIARIOS, dias, cortada: false, avisos: []}),
     ...parcial,
   };
 }

@@ -63,3 +63,7 @@ export type Mercado = components['schemas']['MercadoOut'];
 export type MunicipioMercado = components['schemas']['MunicipioMercadoOut'];
 export type MercadoEdital = components['schemas']['MercadoEditalOut'];
 export type OrdenacaoMercado = components['schemas']['OrdenacaoMercado'];
+// Avisos dos diários oficiais (Querido Diário, CC-BY 4.0): não são editais.
+export type AvisosDiario = components['schemas']['AvisosDiarioOut'];
+export type AvisoDiario = components['schemas']['AvisoDiarioOut'];
+export type TipoAvisoDiario = components['schemas']['TipoAvisoDiario'];

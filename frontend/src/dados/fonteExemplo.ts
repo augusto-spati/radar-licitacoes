@@ -4,6 +4,7 @@ import exemploVaiSair from './exemplo-vai-sair.json';
 import {ErroFonte} from './fonteApi';
 import type {Fonte, Filtros} from './fonte';
 import {
+  ATRIBUICAO_DIARIOS,
   DIAS_DECIDIR,
   DIAS_RETA_FINAL,
   ORDEM_PADRAO,
@@ -315,6 +316,8 @@ export function criarFonteExemplo(
       rotulos: 0,
       itens: [],
     }),
+    // O exemplo não traz avisos de diário: a página mostra a lista vazia (com a atribuição).
+    avisosDiario: async dias => ({...ATRIBUICAO_DIARIOS, dias, cortada: false, avisos: []}),
     salvarPrioridade: async nova => {
       // Como PreferenciasIn: só uma permutação dos quatro critérios (a API responde 422).
       if (PERMUTACAO_ERRADA(nova)) throw erro422();

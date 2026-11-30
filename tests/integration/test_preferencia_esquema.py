@@ -33,6 +33,8 @@ LEITURA_API = (
     # 0025: o "Vai sair" lê o PCA.
     "pca_item",
     "pca_busca",
+    # 0030: os avisos dos diários oficiais (Querido Diário), só leitura.
+    "aviso_diario",
 )
 ESCRITA_API = {
     "triagem": {"SELECT", "INSERT", "UPDATE", "DELETE"},

@@ -661,3 +661,50 @@ resource "aws_cloudwatch_metric_alarm" "coletor_nao_rodou" {
   treat_missing_data  = "breaching"
   alarm_actions       = [aws_sns_topic.alertas.arn]
 }
+
+# Agenda do Querido Diario: todo dia 07:00, depois do atualizar das 06:00 (a API e outra, mas o
+# coletor nao disputa a task com ele). Busca os avisos dos diarios oficiais raspados nos
+# ultimos 3 dias (sobreposicao de proposito: raspador atrasado e retentativa; a gravacao
+# deduplica). A API leva de 15 a 80 s por busca: uma rodada leva uns 5 a 10 min. Falha so
+# quando todas as buscas falham (exitCode 1, regra radar-coletor-falhou). Desligada por
+# padrao (var.querido_diario_agendado). Mesmo alvo e role do atualizar_diario.
+resource "aws_scheduler_schedule" "querido_diario_diario" {
+  name                         = "radar-querido-diario-diario"
+  state                        = var.querido_diario_agendado ? "ENABLED" : "DISABLED"
+  schedule_expression          = "cron(0 7 * * ? *)"
+  schedule_expression_timezone = "America/Sao_Paulo"
+
+  flexible_time_window {
+    mode = "OFF"
+  }
+
+  target {
+    arn      = aws_ecs_cluster.radar.arn
+    role_arn = aws_iam_role.scheduler_coletor.arn
+
+    input = jsonencode({
+      containerOverrides = [{
+        name    = "coletor"
+        command = ["coletar", "querido-diario", "--dias", "3"]
+      }]
+    })
+
+    ecs_parameters {
+      task_definition_arn = local.arn_familia_coletor
+      launch_type         = "FARGATE"
+      task_count          = 1
+      platform_version    = "LATEST"
+
+      network_configuration {
+        subnets          = data.aws_subnets.padrao.ids
+        security_groups  = [aws_security_group.coletor.id]
+        assign_public_ip = true
+      }
+    }
+
+    retry_policy {
+      maximum_retry_attempts       = 1
+      maximum_event_age_in_seconds = 3600
+    }
+  }
+}

@@ -139,6 +139,7 @@ export const fonteApi: Fonte = {
   painel: ordem => lerJson(`/api/painel${consulta({ordem})}`),
   talvezInteresse: () => lerJson('/api/talvez-interesse'),
   preferencias: () => lerJson('/api/preferencias'),
+  avisosDiario: dias => lerJson(`/api/avisos-diario?dias=${dias}`),
   salvarPrioridade: async prioridade => {
     const controle = new AbortController();
     const prazo = setTimeout(() => controle.abort(), PRAZO_PRIORIDADE_MS);

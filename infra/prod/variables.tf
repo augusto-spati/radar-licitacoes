@@ -143,3 +143,9 @@ variable "contratos_agendado" {
   type        = bool
   default     = false
 }
+
+variable "querido_diario_agendado" {
+  description = "Liga a agenda diaria do `radar coletar querido-diario` (avisos dos diarios oficiais, API do Querido Diario). Desligada ate o controlador aplicar a 0030 no Neon e ver uma rodada manual."
+  type        = bool
+  default     = false
+}

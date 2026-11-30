@@ -223,3 +223,59 @@ class Contrato(Base):
     termos_consultados_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     primeiro_visto_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class AvisoDiario(Base):
+    """Um aviso de contratação achado num diário oficial municipal (Querido Diário, CC-BY 4.0).
+
+    Não é edital: é o sinal de que o município publicou algo (aviso, extrato, homologação,
+    dispensa, ratificação) com um termo das linhas de serviço. `chave` deduplica o mesmo ato
+    visto por linhas e rodadas diferentes; `edital_*` é o casamento com um edital já no banco
+    (mesmo município e número, ou objeto parecido), refeito a cada rodada enquanto faltar.
+    """
+
+    __tablename__ = "aviso_diario"
+    __table_args__ = (
+        UniqueConstraint("chave", name="uq_aviso_diario_chave"),
+        Index("ix_aviso_diario_data", "data_diario"),
+        Index("ix_aviso_diario_uf", "uf"),
+        Index("ix_aviso_diario_visto", "primeiro_visto_em"),
+        CheckConstraint(
+            "tipo IN ('aviso_licitacao', 'extrato_contrato', 'homologacao', 'dispensa', "
+            "'ratificacao')",
+            name="ck_aviso_diario_tipo",
+        ),
+        CheckConstraint(
+            "casamento IS NULL OR casamento IN ('processo', 'modalidade', 'objeto')",
+            name="ck_aviso_diario_casamento",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    chave: Mapped[str] = mapped_column(Text)
+    territorio_ibge: Mapped[str] = mapped_column(Text)
+    municipio: Mapped[str] = mapped_column(Text)
+    uf: Mapped[str] = mapped_column(Text)
+    data_diario: Mapped[date] = mapped_column(Date)
+    linha: Mapped[str] = mapped_column(Text)
+    termo: Mapped[str] = mapped_column(Text)
+    tipo: Mapped[str] = mapped_column(Text)
+    url_diario: Mapped[str] = mapped_column(Text)
+    txt_url: Mapped[str | None] = mapped_column(Text)
+    processo: Mapped[str | None] = mapped_column(Text)
+    modalidade: Mapped[str | None] = mapped_column(Text)
+    numero_modalidade: Mapped[str | None] = mapped_column(Text)
+    # Número do contrato ou da ata (extrato sem processo).
+    numero_contrato: Mapped[str | None] = mapped_column(Text)
+    data_sessao: Mapped[date | None] = mapped_column(Date)
+    # Órgão do cabeçalho por lista de permissão ("SAAE", "Prefeitura Municipal"... ou "órgão
+    # não identificado") e o CNPJ dele (formatado, dentro do ato, fora de rótulo de contratado).
+    # Nenhum texto livre do diário é gravado, nem o objeto (LGPD).
+    orgao: Mapped[str] = mapped_column(Text)
+    orgao_cnpj: Mapped[str | None] = mapped_column(Text)
+    edital_fonte: Mapped[str | None] = mapped_column(Text)
+    edital_id_na_fonte: Mapped[str | None] = mapped_column(Text)
+    casamento: Mapped[str | None] = mapped_column(Text)
+    raspado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    primeiro_visto_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    visto_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))

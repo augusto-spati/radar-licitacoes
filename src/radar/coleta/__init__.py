@@ -53,9 +53,21 @@ from radar.coleta.janelas import (
     planejar_janelas,
     ultima_atualizacao,
 )
-from radar.coleta.modelos import HistoricoCarga
+from radar.coleta.modelos import AvisoDiario, HistoricoCarga
 from radar.coleta.pca import ClientePCA, ErroPCA, criar_http_pca
 from radar.coleta.pncp import ClientePNCP, ErroPNCP, criar_http
+from radar.coleta.querido_diario import (
+    ATRIBUICAO_QUERIDO_DIARIO,
+    LICENCA_URL,
+    NOTA_MODIFICACAO,
+    ClienteQueridoDiario,
+    ErroQueridoDiario,
+    ResumoQueridoDiario,
+    coletar_querido_diario,
+    criar_http_querido_diario,
+    listar_avisos,
+    objetos_dos_editais,
+)
 from radar.coleta.resultados_pncp import (
     ClienteResultadosPNCP,
     ErroResultados,
@@ -122,6 +134,17 @@ __all__ = [
     "coletar_dias",
     "criar_http_contratos",
     "planejar_dias",
+    "ATRIBUICAO_QUERIDO_DIARIO",
+    "LICENCA_URL",
+    "NOTA_MODIFICACAO",
+    "AvisoDiario",
+    "ClienteQueridoDiario",
+    "ErroQueridoDiario",
+    "ResumoQueridoDiario",
+    "coletar_querido_diario",
+    "criar_http_querido_diario",
+    "listar_avisos",
+    "objetos_dos_editais",
     "LOTE_PADRAO",
     "RETENCAO_PADRAO_DIAS",
     "ResumoLimpeza",
