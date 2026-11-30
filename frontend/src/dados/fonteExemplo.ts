@@ -51,6 +51,9 @@ const dadosExemplo: Dados = {
   editais: (exemplo as {editais: Bruto[]}).editais.map(completar),
 };
 
+// Mesma atribuição de radar.coleta.querido_diario.ATRIBUICAO_QUERIDO_DIARIO.
+const ATRIBUICAO_QUERIDO_DIARIO = 'Fonte: Querido Diário (Open Knowledge Brasil), CC-BY 4.0';
+
 // Mesmo tamanho de seção do painel do back (radar.editais.painel.LIMITE_SECAO).
 const LIMITE_SECAO = 30;
 // E o de "Não vamos" recentes (radar.editais.painel.LIMITE_NAO_VAMOS).
@@ -292,6 +295,8 @@ export function criarFonteExemplo(
       };
     },
     preferencias: async () => preferencias(),
+    // O exemplo não traz avisos de diário: a página mostra a lista vazia (com a atribuição).
+    avisosDiario: async dias => ({atribuicao: ATRIBUICAO_QUERIDO_DIARIO, dias, avisos: []}),
     salvarPrioridade: async nova => {
       // Como PreferenciasIn: só uma permutação dos quatro critérios (a API responde 422).
       if (PERMUTACAO_ERRADA(nova)) throw erro422();

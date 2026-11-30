@@ -1,0 +1,90 @@
+// @vitest-environment jsdom
+import {cleanup, screen, within} from '@testing-library/react';
+import {afterEach, describe, expect, it} from 'vitest';
+import type {AvisoDiario, AvisosDiario} from '../dados/tipos';
+import {fonteFalsa, renderizar} from '../testes/apoio';
+import {DIAS_DIARIOS, Diarios} from './Diarios';
+
+afterEach(cleanup);
+
+const ATRIBUICAO = 'Fonte: Querido Diário (Open Knowledge Brasil), CC-BY 4.0';
+
+function aviso(parcial: Partial<AvisoDiario> = {}): AvisoDiario {
+  return {
+    id: 1,
+    municipio: 'Valinhos',
+    territorio_ibge: '3556206',
+    uf: 'SP',
+    data_diario: '2026-11-19',
+    linha: 'redes',
+    termo: 'adutora',
+    tipo: 'aviso_licitacao',
+    excerto: 'Concorrência Eletrônica n° 08/2026 Objeto: Execução de adutora',
+    url_diario: 'https://data.queridodiario.ok.org.br/3556206/2026-11-19/x.pdf',
+    processo: '485/2026',
+    modalidade: 'Concorrência eletrônica',
+    numero_modalidade: '08/2026',
+    data_sessao: '2026-12-15',
+    objeto: 'Execução de adutora de água tratada e rede de esgotos',
+    edital_id_publico: null,
+    casamento: null,
+    primeiro_visto_em: '2026-11-29T12:00:00-03:00',
+    ...parcial,
+  };
+}
+
+const mostrar = (avisos: AvisoDiario[], pedidos: number[] = []) =>
+  renderizar(<Diarios />, {
+    fonte: fonteFalsa({
+      avisosDiario: async (dias): Promise<AvisosDiario> => {
+        pedidos.push(dias);
+        return {atribuicao: ATRIBUICAO, dias, avisos};
+      },
+    }),
+  });
+
+describe('Diarios', () => {
+  it('mostra os avisos em tabela com o diário, o ato e a atribuição', async () => {
+    const pedidos: number[] = [];
+    mostrar([aviso()], pedidos);
+    expect(await screen.findByRole('heading', {level: 1, name: 'Diários oficiais'})).toBeTruthy();
+    const tabela = await screen.findByRole('table');
+    expect(within(tabela).getByText('19/11/2026')).toBeTruthy();
+    expect(within(tabela).getByText('Valinhos/SP')).toBeTruthy();
+    expect(within(tabela).getByText('Aviso de licitação')).toBeTruthy();
+    expect(
+      within(tabela).getByText('Concorrência eletrônica 08/2026 · processo 485/2026'),
+    ).toBeTruthy();
+    expect(within(tabela).getByText('15/12/2026')).toBeTruthy();
+    expect(within(tabela).getByText('Redes: “adutora”')).toBeTruthy();
+    const diario = within(tabela).getByRole('link', {name: /Diário/});
+    expect(diario.getAttribute('href')).toBe(aviso().url_diario);
+    expect(within(tabela).queryByRole('link', {name: 'Edital'})).toBeNull();
+    expect(document.body.textContent).toContain(ATRIBUICAO);
+    expect(pedidos).toEqual([DIAS_DIARIOS]);
+  });
+
+  it('aviso casado leva ao edital do mesmo ato', async () => {
+    mostrar([aviso({edital_id_publico: 'pncp~4624/2026', casamento: 'processo'})]);
+    const link = await screen.findByRole('link', {name: 'Edital'});
+    expect(link.getAttribute('href')).toBe('/edital/pncp~4624%2F2026');
+  });
+
+  it('sem avisos mostra o vazio e mantém a atribuição', async () => {
+    mostrar([]);
+    expect(await screen.findByText('Nenhum aviso nos diários')).toBeTruthy();
+    expect(screen.getByRole('link', {name: /queridodiario\.ok\.org\.br/})).toBeTruthy();
+  });
+
+  it('erro ao carregar oferece tentar de novo', async () => {
+    renderizar(<Diarios />, {
+      fonte: fonteFalsa({
+        avisosDiario: async () => {
+          throw new Error('A API respondeu 500');
+        },
+      }),
+    });
+    expect(await screen.findByText('Não foi possível carregar os avisos')).toBeTruthy();
+    expect(screen.getByRole('button', {name: 'Tentar de novo'})).toBeTruthy();
+  });
+});

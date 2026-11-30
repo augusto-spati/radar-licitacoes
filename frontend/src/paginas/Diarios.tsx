@@ -1,0 +1,149 @@
+import {EmptyState} from '@astryxdesign/core/EmptyState';
+import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
+import {Link} from '@astryxdesign/core/Link';
+import {VStack} from '@astryxdesign/core/Stack';
+import {Table} from '@astryxdesign/core/Table';
+import {Heading, Text} from '@astryxdesign/core/Text';
+import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
+import {useFonte} from '../dados/FonteContext';
+import {LINHAS, ehLinha} from '../dados/formatos';
+import type {AvisoDiario, AvisosDiario, TipoAvisoDiario} from '../dados/tipos';
+import {useCarga} from '../dados/useCarga';
+
+/** Janela da página: avisos com diário dos últimos 30 dias. */
+export const DIAS_DIARIOS = 30;
+const SITE_QUERIDO_DIARIO = 'https://queridodiario.ok.org.br';
+const TRECHO_MAX = 240;
+
+const TIPOS: Record<TipoAvisoDiario, string> = {
+  aviso_licitacao: 'Aviso de licitação',
+  extrato_contrato: 'Extrato de contrato ou ata',
+  homologacao: 'Homologação ou adjudicação',
+  dispensa: 'Dispensa ou inexigibilidade',
+  ratificacao: 'Ratificação',
+};
+
+// Data sem hora da API ("2026-11-19") lida como texto: como instante ela cairia no dia anterior
+// no fuso de Brasília.
+const dataCurta = (iso: string | null): string =>
+  iso === null ? '—' : iso.split('-').reverse().join('/');
+
+const cortar = (texto: string): string =>
+  texto.length <= TRECHO_MAX ? texto : `${texto.slice(0, TRECHO_MAX).trimEnd()}…`;
+
+function Ato({aviso}: {aviso: AvisoDiario}) {
+  const modalidade = [aviso.modalidade, aviso.numero_modalidade].filter(Boolean).join(' ');
+  const detalhes = [modalidade, aviso.processo && `processo ${aviso.processo}`]
+    .filter(Boolean)
+    .join(' · ');
+  return (
+    <VStack gap={1}>
+      <Text type="body">{TIPOS[aviso.tipo]}</Text>
+      {detalhes !== '' && (
+        <Text type="supporting" color="secondary">
+          {detalhes}
+        </Text>
+      )}
+    </VStack>
+  );
+}
+
+function Trecho({aviso}: {aviso: AvisoDiario}) {
+  const linha = ehLinha(aviso.linha) ? LINHAS[aviso.linha] : aviso.linha;
+  return (
+    <VStack gap={1}>
+      <Text type="body">{cortar(aviso.objeto ?? aviso.excerto)}</Text>
+      <Text type="supporting" color="secondary">
+        {`${linha}: “${aviso.termo}”`}
+      </Text>
+    </VStack>
+  );
+}
+
+function Links({aviso}: {aviso: AvisoDiario}) {
+  return (
+    <VStack gap={1}>
+      {aviso.url_diario !== null && (
+        <Link href={aviso.url_diario} isExternalLink newTabLabel="(abre em nova aba)">
+          Diário
+        </Link>
+      )}
+      {aviso.edital_id_publico !== null && (
+        <Link href={`/edital/${encodeURIComponent(aviso.edital_id_publico)}`}>Edital</Link>
+      )}
+    </VStack>
+  );
+}
+
+const COLUNAS = [
+  {key: 'data', header: 'Diário', renderCell: (a: AvisoDiario) => dataCurta(a.data_diario)},
+  {key: 'local', header: 'Município', renderCell: (a: AvisoDiario) => `${a.municipio}/${a.uf}`},
+  {key: 'ato', header: 'Ato', renderCell: (a: AvisoDiario) => <Ato aviso={a} />},
+  {key: 'trecho', header: 'Trecho', renderCell: (a: AvisoDiario) => <Trecho aviso={a} />},
+  {key: 'sessao', header: 'Sessão', renderCell: (a: AvisoDiario) => dataCurta(a.data_sessao)},
+  {key: 'links', header: 'Links', renderCell: (a: AvisoDiario) => <Links aviso={a} />},
+];
+
+function Conteudo({dados}: {dados: AvisosDiario}) {
+  return (
+    <VStack gap={4}>
+      <Text type="body" color="secondary">
+        {`Avisos de contratação publicados nos diários oficiais municipais nos últimos ${dados.dias} dias. Não são editais: confira no diário. Quando o mesmo ato já está no radar, o link leva ao edital.`}
+      </Text>
+      <Table
+        data={dados.avisos}
+        columns={COLUNAS}
+        idKey="id"
+        density="compact"
+        verticalAlign="top"
+        emptyState={
+          <EmptyState
+            title="Nenhum aviso nos diários"
+            description={`Nada encontrado nos últimos ${dados.dias} dias.`}
+            isCompact
+          />
+        }
+      />
+      <Text type="supporting" color="secondary">
+        {`${dados.atribuicao}. `}
+        <Link href={SITE_QUERIDO_DIARIO} isExternalLink newTabLabel="(abre em nova aba)">
+          queridodiario.ok.org.br
+        </Link>
+      </Text>
+    </VStack>
+  );
+}
+
+// Avisos dos diários oficiais (Querido Diário): tabela compacta, link para o diário e, quando
+// casou, para o edital do mesmo ato.
+export function Diarios() {
+  const fonte = useFonte();
+  const {carga, tentarDeNovo} = useCarga(
+    () => fonte.avisosDiario(DIAS_DIARIOS),
+    `diarios-${DIAS_DIARIOS}`,
+  );
+  return (
+    <Layout
+      header={
+        <LayoutHeader hasDivider padding={6}>
+          <Heading level={1}>Diários oficiais</Heading>
+        </LayoutHeader>
+      }
+      content={
+        <LayoutContent padding={6}>
+          {carga.estado === 'carregando' && (
+            <Carregando rotulo="Carregando os avisos dos diários" alturas={[48, 160]} />
+          )}
+          {carga.estado === 'erro' && (
+            <ErroAoCarregar
+              titulo="Não foi possível carregar os avisos"
+              descricao="Verifique a conexão e tente de novo."
+              onTentarDeNovo={tentarDeNovo}
+            />
+          )}
+          {carga.estado === 'pronto' && <Conteudo dados={carga.dados} />}
+        </LayoutContent>
+      }
+    />
+  );
+}

@@ -31,3 +31,7 @@ export type ReferenciaPreco = components['schemas']['ReferenciaOut'];
 // Prioridade da ordenação (etapa 8c): critérios fechados e a preferência de quem usa.
 export type Criterio = components['schemas']['Criterio'];
 export type Preferencias = components['schemas']['PreferenciasOut'];
+// Avisos dos diários oficiais (Querido Diário, CC-BY 4.0): não são editais.
+export type AvisosDiario = components['schemas']['AvisosDiarioOut'];
+export type AvisoDiario = components['schemas']['AvisoDiarioOut'];
+export type TipoAvisoDiario = components['schemas']['TipoAvisoDiario'];

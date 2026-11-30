@@ -67,6 +67,7 @@ describe('Painel', () => {
     expect(hrefDe('3 para decidir')).toBe(DECIDIR_REAL);
     expect(hrefDe('1 novos')).toBe('/editais?novos=true&triagem=sem');
     expect(hrefDe('5 abertos ao todo')).toBe('/editais');
+    expect(hrefDe('Avisos dos diários oficiais')).toBe('/diarios');
     expect(screen.queryByText('Aderência indisponível: perfil não carregado.')).toBeNull();
     // Cartão sem a consulta do painel: o detalhe não herda filtros.
     expect(

@@ -11,10 +11,11 @@ export type Rota = {
 };
 
 // O painel e a lista são a porta de entrada e vêm no pacote inicial (sem ida e volta a
-// mais). Detalhe e login viram pedaços próprios do build (import dinâmico):
+// mais). Detalhe, login e diários viram pedaços próprios do build (import dinâmico):
 // quem abre a lista não baixa os dois. O App põe o <Suspense> em volta.
 const Detalhe = lazy(() => import('./paginas/Detalhe').then(m => ({default: m.Detalhe})));
 const Entrar = lazy(() => import('./paginas/Entrar').then(m => ({default: m.Entrar})));
+const Diarios = lazy(() => import('./paginas/Diarios').then(m => ({default: m.Diarios})));
 
 // Lista fechada das rotas da v1. É o único arquivo que importa páginas e
 // também alimenta o menu do Shell. Rota nova só com pedido explícito.
@@ -23,6 +24,8 @@ export const rotas: readonly Rota[] = [
   {caminho: '/editais', nome: 'Editais', noMenu: true, elemento: Lista},
   {caminho: '/edital/:id', nome: 'Edital', noMenu: false, elemento: Detalhe},
   {caminho: '/entrar', nome: 'Entrar', noMenu: false, elemento: Entrar},
+  // Avisos dos diários oficiais (Querido Diário): fora do menu, com link no painel.
+  {caminho: '/diarios', nome: 'Diários oficiais', noMenu: false, elemento: Diarios},
   // Captura todo o resto (fica por último, fora do menu).
   {caminho: '*', nome: 'Página não encontrada', noMenu: false, elemento: NaoEncontrada},
 ];

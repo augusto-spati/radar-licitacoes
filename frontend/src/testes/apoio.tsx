@@ -64,6 +64,11 @@ export function fonteFalsa(parcial: Partial<Fonte> = {}): Fonte {
       disponiveis: TODOS_OS_CRITERIOS,
     }),
     salvarPrioridade: async prioridade => ({prioridade, disponiveis: TODOS_OS_CRITERIOS}),
+    avisosDiario: async dias => ({
+      atribuicao: 'Fonte: Querido Diário (Open Knowledge Brasil), CC-BY 4.0',
+      dias,
+      avisos: [],
+    }),
     ...parcial,
   };
 }

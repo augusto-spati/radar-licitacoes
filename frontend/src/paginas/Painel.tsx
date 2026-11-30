@@ -1,6 +1,7 @@
 import {Navigate, useSearchParams} from 'react-router';
 import {Grid} from '@astryxdesign/core/Grid';
 import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
+import {Link} from '@astryxdesign/core/Link';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {AvisoColeta} from '../componentes/AvisoColeta';
@@ -134,6 +135,10 @@ function Conteudo({
           />
         ))}
       </VStack>
+      {/* Avisos dos diários oficiais (Querido Diário): página própria, fora do menu. */}
+      <Link href="/diarios" isStandalone>
+        Avisos dos diários oficiais
+      </Link>
     </VStack>
   );
 }
