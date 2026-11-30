@@ -1,0 +1,147 @@
+"""Rodada do coletor do Querido Diário contra o banco, com a API simulada pelas fixtures reais."""
+
+import json
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfo
+
+import httpx
+from sqlalchemy import func, select, text
+from sqlalchemy.orm import Session
+
+from radar.coleta import AvisoDiario, ClienteQueridoDiario, coletar_querido_diario, listar_avisos
+from radar.coleta.querido_diario import casar_pendentes
+
+DADOS = Path(__file__).resolve().parents[1] / "dados" / "querido_diario"
+AGORA = datetime(2026, 11, 29, 12, 0, tzinfo=ZoneInfo("America/Sao_Paulo"))
+LINHAS = {
+    "perdas": ["vazamento", "hidrometro"],
+    "redes": ["rede de esgoto", "ligacao de agua", "adutora"],
+}
+TEXTOS = {
+    "3556206/2026-11-19": "valinhos-2026-11-19.txt",
+    "3543907/2026-11-27": "rio-claro-2026-11-27.txt",
+    "3545209/2026-11-09": "salto-2026-11-09.txt",
+}
+
+
+def _json(nome: str) -> Any:
+    return json.loads((DADOS / nome).read_text(encoding="utf-8"))
+
+
+class _ApiFalsa:
+    """`/cities`, `/gazettes` (busca de perdas ou de redes pela consulta) e os textos."""
+
+    def __init__(self, falhar_perdas: bool = False) -> None:
+        self.falhar_perdas = falhar_perdas
+        self.caminhos: list[str] = []
+
+    def __call__(self, pedido: httpx.Request) -> httpx.Response:
+        self.caminhos.append(pedido.url.path)
+        if pedido.url.path == "/cities":
+            return httpx.Response(200, json=_json("cidades.json"))
+        if pedido.url.path == "/gazettes":
+            consulta = pedido.url.params["querystring"]
+            if "vazamento" in consulta:
+                if self.falhar_perdas:
+                    return httpx.Response(520)
+                return httpx.Response(200, json=_json("busca-perdas.json"))
+            return httpx.Response(200, json=_json("busca-redes.json"))
+        chave = "/".join(pedido.url.path.strip("/").split("/")[:2])
+        if chave in TEXTOS:
+            return httpx.Response(200, content=(DADOS / TEXTOS[chave]).read_bytes())
+        return httpx.Response(404)
+
+
+def _cliente(api: _ApiFalsa) -> ClienteQueridoDiario:
+    return ClienteQueridoDiario(
+        httpx.Client(transport=httpx.MockTransport(api)), dormir=lambda _: None, tentativas=1
+    )
+
+
+def _edital_pncp(sessao: Session, id_: str, objeto: str, bruto: dict[str, Any]) -> None:
+    sessao.execute(
+        text(
+            "INSERT INTO edital (fonte, id_na_fonte, objeto, orgao_nome, uf, municipio, "
+            "modalidade_nome, situacao_original, situacao_normalizada, data_publicacao, "
+            "data_atualizacao, bruto) VALUES ('pncp', :id, :objeto, 'DAEV', 'SP', 'Valinhos', "
+            "'Concorrência', 'Divulgada', 'aberta', :pub, :pub, CAST(:bruto AS jsonb))"
+        ),
+        {
+            "id": id_,
+            "objeto": objeto,
+            "pub": datetime(2026, 11, 22, 8, 0),
+            "bruto": json.dumps(bruto),
+        },
+    )
+
+
+def test_rodada_grava_avisos_sem_ruido_e_e_idempotente(sessao: Session) -> None:
+    api = _ApiFalsa()
+    resumo = coletar_querido_diario(sessao, _cliente(api), LINHAS, ["SP", "MG"], AGORA, dias=8)
+
+    avisos = sessao.scalars(select(AvisoDiario).order_by(AvisoDiario.municipio)).all()
+    assert {(a.municipio, a.tipo) for a in avisos} == {
+        ("Lavínia", "extrato_contrato"),
+        ("Rio Claro", "extrato_contrato"),
+        ("Salto", "extrato_contrato"),
+        ("Valinhos", "aviso_licitacao"),
+    }
+    valinhos = next(a for a in avisos if a.municipio == "Valinhos")
+    assert (valinhos.linha, valinhos.termo, valinhos.uf) == ("redes", "adutora", "SP")
+    assert valinhos.processo == "485/2026"
+    assert valinhos.data_sessao == date(2026, 12, 15)
+    assert valinhos.url_diario.endswith(".pdf")
+    assert resumo.novos == 4 and resumo.falhas == 0
+    # Só os diários que passaram no pré-filtro tiveram o texto baixado (os três com fixture).
+    assert resumo.textos == 3
+
+    de_novo = coletar_querido_diario(sessao, _cliente(_ApiFalsa()), LINHAS, ["SP"], AGORA, dias=8)
+    assert de_novo.novos == 0
+    assert sessao.scalar(select(func.count()).select_from(AvisoDiario)) == 4
+
+
+def test_linha_que_falha_nao_derruba_as_outras(sessao: Session) -> None:
+    resumo = coletar_querido_diario(
+        sessao, _cliente(_ApiFalsa(falhar_perdas=True)), LINHAS, ["SP"], AGORA, dias=8
+    )
+    assert resumo.falhas == 1 and resumo.consultas == 2
+    assert "perdas" in resumo.erros[0]
+    assert {a.municipio for a in sessao.scalars(select(AvisoDiario))} == {
+        "Lavínia",
+        "Rio Claro",
+        "Valinhos",
+    }
+
+
+def test_casa_com_edital_que_chega_depois(sessao: Session) -> None:
+    coletar_querido_diario(sessao, _cliente(_ApiFalsa()), LINHAS, ["SP"], AGORA, dias=8)
+    valinhos = sessao.scalars(select(AvisoDiario).where(AvisoDiario.municipio == "Valinhos")).one()
+    assert valinhos.edital_id_na_fonte is None
+
+    # O edital chega ao PNCP dias depois do diário: a próxima rodada casa.
+    _edital_pncp(
+        sessao,
+        "46247808000101-1-000008/2026",
+        "Execução de adutora de água tratada e rede de esgotos - Residencial Nova Valinhos",
+        {"unidadeOrgao": {"codigoIbge": "3556206"}, "processo": "485/2026"},
+    )
+    assert casar_pendentes(sessao, AGORA) == 1
+    sessao.refresh(valinhos)
+    assert (valinhos.edital_fonte, valinhos.edital_id_na_fonte, valinhos.casamento) == (
+        "pncp",
+        "46247808000101-1-000008/2026",
+        "processo",
+    )
+
+
+def test_listar_avisos_por_dias_e_uf(sessao: Session) -> None:
+    coletar_querido_diario(sessao, _cliente(_ApiFalsa()), LINHAS, ["SP"], AGORA, dias=8)
+
+    todos = listar_avisos(sessao, AGORA, dias=30)
+    assert [a.data_diario for a in todos] == sorted((a.data_diario for a in todos), reverse=True)
+    assert len(todos) == 4
+    assert len(listar_avisos(sessao, AGORA, dias=2)) == 1  # só Rio Claro (27/11)
+    assert listar_avisos(sessao, AGORA, dias=30, uf="MG") == []
+    assert all(a.data_diario >= AGORA.date() - timedelta(days=30) for a in todos)

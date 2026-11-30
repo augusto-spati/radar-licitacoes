@@ -1,0 +1,84 @@
+{
+ "cities": [
+  {
+   "territory_id": "1100114",
+   "territory_name": "Jaru",
+   "state_code": "RO",
+   "publication_urls": [
+    "https://doe.jaru.ro.gov.br"
+   ],
+   "level": "3",
+   "availability_date": "2024-03-28"
+  },
+  {
+   "territory_id": "3111200",
+   "territory_name": "Campo Belo",
+   "state_code": "MG",
+   "publication_urls": [
+    "https://www.campobelo.mg.gov.br/portal/diario-oficial"
+   ],
+   "level": "3",
+   "availability_date": "2022-12-22"
+  },
+  {
+   "territory_id": "3526506",
+   "territory_name": "Lavínia",
+   "state_code": "SP",
+   "publication_urls": [
+    "https://www.lavinia.sp.gov.br/portal/diario-oficial"
+   ],
+   "level": "3",
+   "availability_date": "2023-10-06"
+  },
+  {
+   "territory_id": "3543907",
+   "territory_name": "Rio Claro",
+   "state_code": "SP",
+   "publication_urls": [
+    "https://www.imprensaoficialmunicipal.com.br/rio_claro"
+   ],
+   "level": "3",
+   "availability_date": "2023-10-03"
+  },
+  {
+   "territory_id": "3545209",
+   "territory_name": "Salto",
+   "state_code": "SP",
+   "publication_urls": [
+    "https://imprensaoficialmunicipal.com.br/salto"
+   ],
+   "level": "3",
+   "availability_date": "2023-10-06"
+  },
+  {
+   "territory_id": "3548500",
+   "territory_name": "Santos",
+   "state_code": "SP",
+   "publication_urls": [
+    "https://diariooficial.santos.sp.gov.br/"
+   ],
+   "level": "3",
+   "availability_date": "2023-05-16"
+  },
+  {
+   "territory_id": "3556206",
+   "territory_name": "Valinhos",
+   "state_code": "SP",
+   "publication_urls": [
+    "https://www.valinhos.sp.gov.br/portal/diario-oficial"
+   ],
+   "level": "3",
+   "availability_date": "2022-08-29"
+  },
+  {
+   "territory_id": "5300108",
+   "territory_name": "Brasília",
+   "state_code": "DF",
+   "publication_urls": [
+    "http://www.dodf.df.gov.br/"
+   ],
+   "level": "3",
+   "availability_date": "2021-12-16"
+  }
+ ]
+}

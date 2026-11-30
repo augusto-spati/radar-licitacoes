@@ -40,8 +40,17 @@ from radar.coleta.janelas import (
     planejar_janelas,
     ultima_atualizacao,
 )
-from radar.coleta.modelos import HistoricoCarga
+from radar.coleta.modelos import AvisoDiario, HistoricoCarga
 from radar.coleta.pncp import ClientePNCP, ErroPNCP, criar_http
+from radar.coleta.querido_diario import (
+    ATRIBUICAO_QUERIDO_DIARIO,
+    ClienteQueridoDiario,
+    ErroQueridoDiario,
+    ResumoQueridoDiario,
+    coletar_querido_diario,
+    criar_http_querido_diario,
+    listar_avisos,
+)
 from radar.coleta.resultados_pncp import (
     ClienteResultadosPNCP,
     ErroResultados,
@@ -71,6 +80,14 @@ from radar.coleta.tcepe import ClienteTcepe, ErroTcepe, NumeroSemBusca, criar_ht
 from radar.coleta.trava import liberar_trava, obter_trava, trava_fonte
 
 __all__ = [
+    "ATRIBUICAO_QUERIDO_DIARIO",
+    "AvisoDiario",
+    "ClienteQueridoDiario",
+    "ErroQueridoDiario",
+    "ResumoQueridoDiario",
+    "coletar_querido_diario",
+    "criar_http_querido_diario",
+    "listar_avisos",
     "LEASE_S",
     "LIMITE_ATRASO_H",
     "ORCAMENTO_LAMBDA_S",
