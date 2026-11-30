@@ -99,6 +99,15 @@ def extrair(
     return exigencias.model_dump(mode="json"), descartados
 
 
+def so_marcado_fora_da_habilitacao(exigencias: dict[str, Any]) -> bool:
+    """A guarda não descarta: o atestado fica, sem quantidade e com `quantidade_sem_lastro`
+    (a comparação dá `verificar`; os pontos contestáveis o ignoram)."""
+    atestados = exigencias["atestados"]
+    return len(atestados) == 1 and all(
+        a["quantidade"] is None and a["quantidade_sem_lastro"] for a in atestados
+    )
+
+
 def pontos(resultado: Contestaveis) -> dict[str, str]:
     """id da entrada -> "firme" ou "hipotese" (a hipótese é o ponto condicional)."""
     return {p.id: HIPOTESE if p.condicional else FIRME for p in resultado.pontos}
@@ -1114,7 +1123,7 @@ def test_holdout_das_regras(
     [(CBUQ, 3, "cm"), (VALA, 100, "m")],
     ids=["H09 CBUQ com 3 cm", "H10 100 m de vala aberta"],
 )
-def test_holdout_unidade_fisica_em_clausula_de_execucao_sai_na_ancoragem(
+def test_holdout_unidade_fisica_em_clausula_de_execucao_e_marcada_na_ancoragem(
     catalogo: Catalogo,
     trecho: str,
     numero: float,
@@ -1123,14 +1132,14 @@ def test_holdout_unidade_fisica_em_clausula_de_execucao_sai_na_ancoragem(
 ) -> None:
     # "3 cm de CBUQ" e "100 m de vala" são unidades físicas: pelo trecho, a regra não as
     # separa de um atestado. Quem separa é a seção: nenhuma menção de habilitação técnica na
-    # janela antes do trecho, o achado é descartado na ancoragem, e logado.
+    # janela antes do trecho, o achado perde a quantidade na ancoragem, e é logado.
     achado = ach("atestado_tecnico", "serviço", numero, unidade, trecho)
 
     with caplog.at_level(logging.INFO, logger="radar.analise.normalizacao"):
         exigencias, descartados = extrair([achado], SECAO_DE_EXECUCAO + trecho)
 
-    assert descartados == 1 and exigencias["atestados"] == []
-    assert any(getattr(r, "motivo", None) == "atestado_fora_da_habilitacao" for r in caplog.records)
+    assert descartados == 0 and so_marcado_fora_da_habilitacao(exigencias)
+    assert any(r.getMessage() == "atestado_fora_da_habilitacao" for r in caplog.records)
     assert avaliado(catalogo, exigencias) == {}
 
 
@@ -1205,7 +1214,7 @@ def test_atestado_que_nao_e_de_capacidade_tecnica_nao_segura_o_achado(falsa_menc
 
     exigencias, descartados = extrair([achado], SECAO_DE_EXECUCAO + falsa_mencao + VALA)
 
-    assert descartados == 1 and exigencias["atestados"] == []
+    assert descartados == 0 and so_marcado_fora_da_habilitacao(exigencias)
 
 
 def test_mencao_de_habilitacao_fora_da_janela_nao_segura_o_achado() -> None:
@@ -1213,7 +1222,7 @@ def test_mencao_de_habilitacao_fora_da_janela_nao_segura_o_achado() -> None:
 
     exigencias, descartados = extrair([achado], TITULO_DO_QUADRO + SECAO_DE_EXECUCAO + VALA)
 
-    assert descartados == 1 and exigencias["atestados"] == []
+    assert descartados == 0 and so_marcado_fora_da_habilitacao(exigencias)
 
 
 def test_a_guarda_so_vale_para_o_atestado() -> None:
@@ -1240,8 +1249,11 @@ def test_cabo_de_aco_com_fios_partidos_nao_vira_atestado_acima_de_50(
     achado = ach("atestado_tecnico", "substituição de cabos de aço", 5, "porcentagem", FIOS)
 
     # 1ª barreira, na extração: a cláusula está na seção de segurança, longe da habilitação.
+    # O achado não é descartado (a comparação continua vendo o item, como "verificar"): perde
+    # a quantidade e fica marcado, e ponto nenhum sai dele.
     exigencias, descartados = extrair([achado], SECAO_DE_EXECUCAO + FIOS)
-    assert descartados == 1 and exigencias["atestados"] == []
+    assert descartados == 0 and so_marcado_fora_da_habilitacao(exigencias)
+    assert avaliado(catalogo, exigencias) == {}
 
     # 2ª barreira, na regra: a análise já gravada (antes da guarda) também não gera ponto,
     # nem com "porcentagem" nem com "%".
@@ -1379,8 +1391,12 @@ def test_oe_269_atestados_fisicos_indices_e_pl_sem_a_meta_nem_o_somatorio(
     exigencias, descartados = extrair([*OE269_ATESTADOS, *OE269_DEMAIS, OE269_META], texto, None)
     resultado = avaliar(exigencias, SANEPAR, catalogo, HOJE)
 
-    # A meta de remuneração sai na ancoragem (seção de execução).
-    assert descartados == 1
+    # A meta de remuneração é marcada na ancoragem (seção de execução): fica na comparação,
+    # sem quantidade, e fora dos pontos.
+    assert descartados == 0
+    [meta] = [a for a in exigencias["atestados"] if a["trecho"] == META]
+    assert meta["quantidade"] is None and meta["quantidade_sem_lastro"] is True
+    assert sum(a["quantidade_sem_lastro"] for a in exigencias["atestados"]) == 1
     assert pontos(resultado) == {IC: FIRME, A50: HIPOTESE, CP: HIPOTESE}
     do_atestado = next(p for p in resultado.pontos if p.id == A50)
     assert "50 %" not in do_atestado.resumo and "30 cv" in do_atestado.resumo
@@ -1600,16 +1616,18 @@ def test_precedentes_de_estatal_so_valem_no_regime_estatal_e_sao_a_conferir(
     assert {"ac-2032-2020-plenario", "ac-1378-2023-plenario"} <= {
         f.chave for f in estatal.fundamentos
     }
-    assert (direta.origem, estatal.origem) == ("lei", "tcu")
+    # Os precedentes de estatal são só de limite temporal e estão a conferir; o texto se
+    # apoia na analogia, e é isso que a tela diz.
+    assert (direta.origem, estatal.origem) == ("lei", "analogia")
 
 
-def test_resumo_da_vistoria_nao_diz_o_que_a_lei_nao_diz(catalogo: Catalogo) -> None:
-    # O art. 63, § 2º, permite exigir que o licitante ateste conhecer o local e assegura o
-    # direito à vistoria; "só quando imprescindível" era a tese do TCU sob a lei anterior.
+def test_resumo_da_vistoria_traz_a_condicao_que_esta_na_lei(catalogo: Catalogo) -> None:
+    # O art. 63, § 2º, começa por "Quando a avaliação prévia do local de execução for
+    # imprescindível": a condição é da lei, não só tese do TCU, e o resumo e o texto a levam.
     resumo = catalogo.citacoes["l14133-art63-p2"].resumo
-    assert "imprescindível" not in resumo and "ateste conhecer o local" in resumo
-    visita = catalogo.entrada(VT)
-    assert "imprescindível" not in visita.texto_modelo
+    assert resumo.startswith("Quando a avaliação prévia do local for imprescindível")
+    assert "ateste conhecer o local" in resumo and "vistoria prévia" in resumo
+    assert "for imprescindível" in catalogo.entrada(VT).texto_modelo
 
 
 def test_toda_entrada_diz_a_origem_do_argumento_e_hipotese_tem_titulo_proprio(

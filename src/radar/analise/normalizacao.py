@@ -5,7 +5,7 @@ import re
 import unicodedata
 from collections import Counter
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from difflib import SequenceMatcher
 
@@ -47,6 +47,10 @@ class AchadoAncorado:
     # Ancorado em página de comunicado, errata ou resposta da Sanepar (quem marca é o extrator).
     # É achado comum: nunca substitui o do edital (`juntar`).
     comunicado: bool = False
+    # Atestado sem menção de habilitação técnica por perto (`_em_habilitacao_tecnica`): parece
+    # cláusula de execução. Fica sem quantidade e com `numero_sem_lastro`; na junção, vale
+    # também para o mesmo trecho ancorado em outro pedaço (a página de sobreposição).
+    fora_da_habilitacao: bool = False
 
 
 @dataclass(frozen=True)
@@ -67,7 +71,8 @@ class Sinal:
 # (`cache.chave_cache`) é feita do modelo, do prompt, do esquema e do texto enviado, e esta
 # versão não entra nela. Reanalisar por causa dela não chama a IA de novo.
 # 2026-11-30.2: guarda de habilitação técnica do atestado (`_em_habilitacao_tecnica`).
-VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.2"
+# 2026-11-30.3: a guarda marca em vez de descartar; vocabulário e quadro por lotes.
+VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.3"
 
 
 def sem_acento(texto: str) -> str:
@@ -777,27 +782,44 @@ def sem_paginas(texto_trecho: str, pagina_inicial: int, excluidas: frozenset[int
 # partidos", "serviços com mais de 50 funcionários", multa, aditivo, meta). O trecho sozinho
 # nem sempre separa as duas coisas ("vala de 100 m" é física nas duas); a seção separa: o
 # quadro de atestados vem logo depois de "atestado", "capacidade técnica", "qualificação
-# técnica", "acervo técnico", "parcelas de maior relevância" ou "experiência anterior". Nos
+# técnica", "acervo técnico", "parcelas de maior relevância", "comprovação de aptidão"... Nos
 # editais reais conferidos (auditoria de 2026-11-30) os atestados verdadeiros ficam a até
 # 1.500 caracteres de uma dessas menções, e as cláusulas de execução, a mais de 3.000.
+#
+# O achado sem a menção NÃO é descartado: perde a quantidade e fica com `numero_sem_lastro`
+# (a comparação dá `verificar`; os pontos contestáveis o ignoram). Descartar tiraria o item da
+# comparação, e um atestado verdadeiro de seção com outro título viraria "apto" por omissão.
 JANELA_DE_HABILITACAO = 3000
-# "Atestado de visita", atestado médico e o "Atestado de Execução dos Serviços" que a
-# contratante emite no fim do contrato não são habilitação técnica.
+# Quadro de quantitativos por lote, com o título só no alto: os itens dos últimos lotes ficam
+# além da janela. Com um cabeçalho de lote na janela, a busca do título vai mais longe.
+JANELA_COM_LOTES = 4 * JANELA_DE_HABILITACAO
+_CABECALHO_DE_LOTE = re.compile(r"\blote (?:n[o.º]* ?)?\d+\b")
+# "Atestado de visita", atestado médico e o "Atestado de Execução dos Serviços" (ou "de
+# Obras") que a contratante emite no fim do contrato não são habilitação técnica.
 _HABILITACAO_TECNICA = re.compile(
-    r"\batestad[oa]s?\b(?! de (?:visita|vistoria|saude|execucao d[eo]s? servicos)\b| medic)"
-    r"|\bcapacidade tecnic|\bcapacitacao tecnic|\bqualificacao tecnic|\bacervo tecnic"
-    r"|\bparcelas? de maior relevancia"
-    r"|\bexperiencia (?:anterior|d[ao]s? (?:proponente|licitante|profissiona|empresa))"
+    r"\batestad[oa]s?\b"
+    r"(?! de (?:visita|vistoria|saude|execucao d[eao]s? (?:servicos|obras))\b| medic"
+    r"| (?:da|pela) fiscalizacao)"
+    r"|\bcapacidade (?:tecnic|operacional)|\bcapacitacao tecnic|\bqualificacao tecnic"
+    r"|\bhabilitacao tecnic|\bacervo (?:tecnic|operacional)|\bcat\b|\bcao\b"
+    r"|\bcomprovacao de aptidao|\baptidao (?:tecnic|para (?:o )?desempenho|para (?:a )?execucao)"
+    r"|\bparcelas? de maior relevancia|\bquantitativos? minimos?\b|\bquadro de quantitativos\b"
+    r"|\bexperiencia (?:anterior|previa|d[ao]s? (?:proponente|licitante|profissiona|empresa))"
 )
 
 
 def _em_habilitacao_tecnica(texto: _Texto, inicio: int, fim: int) -> bool | None:
     """Há menção de habilitação técnica no próprio trecho ou nos `JANELA_DE_HABILITACAO`
-    caracteres antes dele? `None`: não há, mas a janela esbarrou no começo do pedaço enviado
-    (o título do quadro pode ter ficado no pedaço anterior), então não dá para dizer."""
+    caracteres antes dele (`JANELA_COM_LOTES` quando o trecho está num quadro por lotes)?
+    `None`: não há, mas a janela esbarrou no começo do pedaço enviado (o título do quadro pode
+    ter ficado no pedaço anterior), então não dá para dizer."""
     piso = max(0, inicio - JANELA_DE_HABILITACAO)
     if _HABILITACAO_TECNICA.search(texto.dobrado, piso, fim):
         return True
+    if _CABECALHO_DE_LOTE.search(texto.dobrado, piso, fim):
+        piso = max(0, inicio - JANELA_COM_LOTES)
+        if _HABILITACAO_TECNICA.search(texto.dobrado, piso, fim):
+            return True
     return None if piso == 0 else False
 
 
@@ -823,8 +845,9 @@ def ancorar(
     categóricos, um "não" até
     3 palavras antes do trecho, na mesma oração, entra no trecho; se ele inverte o sentido
     contra o valor (`_negacao_contradiz`), o achado é descartado. Atestado sem menção de
-    habilitação técnica no trecho nem na janela anterior (`_em_habilitacao_tecnica`) é cláusula
-    de execução classificada errado: descartado. Nos campos numéricos, número
+    habilitação técnica no trecho nem na janela anterior (`_em_habilitacao_tecnica`) parece
+    cláusula de execução classificada errado: fica, sem quantidade e marcado
+    (`fora_da_habilitacao`), para a comparação dar `verificar`. Nos campos numéricos, número
     que não está escrito no trecho vira nulo (a comparação dá `verificar`). A página é a do
     último marcador `[[pagina N]]` antes do trecho (ou `pagina_inicial`), nunca a que o modelo
     disser.
@@ -898,13 +921,14 @@ def ancorar(
             descartados += 1
             _descartar("dado_sem_lastro", achado.campo)
             continue
+        fora_da_habilitacao = False
         if achado.campo == "atestado_tecnico":
             na_habilitacao = _em_habilitacao_tecnica(dobrado, inicio, fim)
             if na_habilitacao is False:
-                descartados += 1
-                _descartar("atestado_fora_da_habilitacao", achado.campo)
-                continue
-            if na_habilitacao is None:
+                # Não descarta: sem quantidade e marcado, o item continua na comparação.
+                fora_da_habilitacao = sem_lastro = True
+                logger.info("atestado_fora_da_habilitacao", extra={"campo": achado.campo})
+            elif na_habilitacao is None:
                 # Começo do pedaço: sem como conferir a seção, o achado fica (as regras de
                 # pontos contestáveis ainda conferem o vocabulário e a unidade do trecho).
                 logger.info("atestado_sem_janela_de_habilitacao", extra={"campo": achado.campo})
@@ -923,7 +947,13 @@ def ancorar(
             achado = achado.model_copy(update={"numero": None})
         pagina = _pagina_em(texto_trecho, dobrado.indices[inicio], pagina_inicial)
         ancorados.append(
-            AchadoAncorado(achado, pagina, numero_sem_lastro=sem_lastro, duvida=duvida)
+            AchadoAncorado(
+                achado,
+                pagina,
+                numero_sem_lastro=sem_lastro,
+                duvida=duvida,
+                fora_da_habilitacao=fora_da_habilitacao,
+            )
         )
     return ancorados, descartados
 
@@ -1822,8 +1852,18 @@ def juntar(
             valor, CategoriaEvidencia(valor=valor, trecho=a.trecho, pagina=item.pagina)
         )
 
+    # O mesmo trecho pode estar em dois pedaços (a página de sobreposição): num, com a janela
+    # inteira, a guarda o marcou; no outro, no começo do pedaço, não havia o que olhar. Vale a
+    # marca.
+    fora_da_habilitacao = {
+        sem_acento(_colapsar(i.achado.trecho)) for i in achados if i.fora_da_habilitacao
+    }
+
     def atestado(item: AchadoAncorado) -> None:
         a = item.achado
+        if sem_acento(_colapsar(a.trecho)) in fora_da_habilitacao and not item.numero_sem_lastro:
+            item = replace(item, numero_sem_lastro=True)
+            a = a.model_copy(update={"numero": None})
         numero = _decimal(a.numero)
         unidade: str | None = None
         if a.unidade.strip():

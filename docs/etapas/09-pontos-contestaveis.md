@@ -81,7 +81,7 @@ Se a extração trouxer o prazo de impugnação do próprio edital (`prazos_proc
 ## API e tela
 
 - `GET /api/contestaveis/{id_publico}`: `pontos_contestaveis` (força, `origem` do argumento, `ressalva`, fundamentos, evidências com documento e página do PDF), `prazo`, `regime`, `minuta` e `minuta_indisponivel`. É calculado na leitura, sem tabela nem migração: muda com o catálogo e com o dia, e por isso as correções de regra valem na hora para as análises já gravadas. Edital sem análise devolve só o prazo; edital que não está aberto ou de regime não identificado não tem minuta, e `minuta_indisponivel` diz por quê; sem catálogo, 503 e o resto da API funciona.
-- O catálogo é lido de `RADAR_CONFIG_CONTESTAVEIS` ou, sem ela, do arquivo ao lado do `filtro.toml`. Código e catálogo sobem juntos: o código novo recusa o catálogo antigo (falta `origem`).
+- O catálogo é lido de `RADAR_CONFIG_CONTESTAVEIS` ou, sem ela, do arquivo ao lado do `filtro.toml`. Código e catálogo sobem juntos: o código novo recusa o catálogo antigo (falta `origem`). API e front também sobem juntos, no mesmo deploy do CI: o front novo com a API antiga quebraria o bloco (o ponto viria sem `origem`).
 - Front: `src/componentes/PontosContestaveis.tsx`, com os botões de copiar e baixar a minuta (`.md`). A tela separa por caminho, não por força:
   - **Vale impugnar**: ponto firme de impugnação, de tese forte ou média;
   - **Vale perguntar**: pedido de esclarecimento (a exigência é legítima quando justificada no processo, que o Radar não vê). Aparece mesmo com força fraca: perguntar não afirma tese;
@@ -96,7 +96,7 @@ O bloco entrou em produção e mostrou este cartão: "Atestado com quantidade m�
 
 Duas auditorias adversárias (jurídica e técnica: bateria de 62 casos, holdout de 16 e dois editais reais) viraram estas correções, com três barreiras independentes para o caso de origem:
 
-1. **Extração** (`normalizacao.ancorar`): achado de `atestado_tecnico` só é aceito com menção de habilitação técnica (atestado, capacidade técnica, qualificação técnica, acervo técnico, parcela de maior relevância, experiência anterior) no próprio trecho ou nos 3.000 caracteres antes dele. Sem ela é cláusula de execução: descartado e logado (`atestado_fora_da_habilitacao`). No começo do pedaço enviado à IA a janela não tem o que olhar e o achado fica. Mudou o pós-processamento (`VERSAO_DO_POS_PROCESSAMENTO`): os editais abertos são analisados de novo **sem custo de IA**, porque a chave do cache de respostas (`cache.chave_cache`) é feita do modelo, do prompt, do esquema e do texto, e a versão não entra nela.
+1. **Extração** (`normalizacao.ancorar`): achado de `atestado_tecnico` só é aceito com menção de habilitação técnica (atestado, capacidade técnica, qualificação técnica, acervo técnico, parcela de maior relevância, experiência anterior) no próprio trecho ou nos 3.000 caracteres antes dele. Sem ela parece cláusula de execução: o achado **não é descartado**, perde a quantidade e fica marcado (`quantidade_sem_lastro`, log `atestado_fora_da_habilitacao`). Assim o item continua na comparação e dá `verificar`, nunca "apto" por omissão; os pontos contestáveis o ignoram. O vocabulário cobre também "comprovação de aptidão", "habilitação técnica", CAT, CAO, "capacidade operacional", "acervo operacional", "experiência prévia" e "quantitativos mínimos"; "atestado de visita", atestado médico, "atestado da fiscalização" e o "Atestado de Execução dos Serviços/de Obras" do fim do contrato não contam. Em quadro de quantitativos por lote (cabeçalho "Lote N" na janela), a busca do título vai até 12.000 caracteres. No começo do pedaço enviado à IA a janela não tem o que olhar e o achado fica; se o mesmo trecho foi marcado em outro pedaço (a página de sobreposição), na junção vale a marca. Mudou o pós-processamento (`VERSAO_DO_POS_PROCESSAMENTO`): os editais abertos são analisados de novo **sem custo de IA**, porque a chave do cache de respostas (`cache.chave_cache`) é feita do modelo, do prompt, do esquema e do texto, e a versão não entra nela.
 2. **Regra** (`contestaveis.py`): atestado só com unidade física de serviço e sem vocabulário de execução; capital e patrimônio só se o trecho falar deles; visita só se o trecho disser que é obrigatória; vínculo só do profissional da habilitação; e assim por diante. Vale na leitura, para tudo o que já está gravado.
 3. **Tela**: hipótese recolhida, sem fundamento e com título que não afirma.
 
@@ -105,11 +105,30 @@ O que as auditorias mudaram no catálogo:
 - A súmula 263 não fixa percentual e trata da capacidade da empresa: o limite de 50% vem da lei atual (art. 67, § 2º) e, sob a lei anterior, de acórdãos como o 2924/2019-Plenário. O texto deixou de apresentá-la como fonte do número.
 - Entraram os precedentes próprios de estatais (1621/2021, 2032/2020 e 1378/2023 do Plenário; 4506/2022 da 1ª Câmara), todos "a conferir": só o enunciado foi lido. O texto de estatal abre com a Lei 13.303 (art. 58) quando a entrada tem fundamento nela.
 - Saíram o 7982/2017 e o 2923/2024 da 2ª Câmara, que não sustentavam a entrada de índices (item de ciência sobre liquidez acima de 2; capital circulante).
-- O resumo do art. 63, § 2º, dizia a tese do TCU sob a lei antiga ("só quando imprescindível"); agora diz o que o parágrafo diz.
+- O resumo do art. 63, § 2º, diz o que o parágrafo diz: quando a avaliação prévia do local for imprescindível, o edital pode exigir que o licitante ateste conhecer o local, assegurado o direito à vistoria.
 - Faturamento mínimo e índice de rentabilidade são entradas separadas: a súmula 289 só fala do segundo.
 - Cada entrada tem `ressalva` (o que limita a tese, inclusive jurisprudência contrária em `contrarios`), que aparece na tela e nas notas internas, nunca na peça.
 
-Testes: `tests/unit/test_contestaveis_bateria.py` (a bateria, o holdout e os casos reais) e `tests/unit/test_contestaveis.py`.
+Testes: `tests/unit/test_contestaveis_bateria.py` (a bateria, o holdout e os casos reais), `tests/unit/test_contestaveis_revisao.py` (os 49 casos da revisão e a guarda de extração) e `tests/unit/test_contestaveis.py`.
+
+### Revisão adversária da branch
+
+Uma revisão com 49 casos novos achou 17 falsos positivos e 10 falsos negativos na primeira versão das correções. Depois dos consertos sobram 1 falso positivo (hipótese, recolhida na tela) e 3 falsos negativos, todos marcados como `xfail` estrito no teste:
+
+- "recobrimento mínimo de 0,80 m": especificação de execução com unidade física e sem vocabulário de execução. A regra sozinha emite a hipótese; a guarda de extração a marca quando há texto em volta. Conserto de verdade: o prompt;
+- "data de emissão não superior a 180 dias" e "no máximo 3 atestados": padrões que as regras não têm;
+- "engenheiro civil ou sanitarista ... CTPS": o "ou" solto afasta o ponto de vínculo, de propósito.
+
+O que mudou com a revisão:
+
+- **Percentual do atestado** só é ponto firme quando a frase impõe o percentual do quantitativo como piso ("no mínimo", "deverá", "comprovem a execução de"), sem negação. "Não se exigirá ... superior a 60%" e "somados, alcancem 100% do quantitativo" não disparam; "60% do prazo previsto" não é percentual do quantitativo; sem linguagem de exigência, vira hipótese.
+- **Faturamento mínimo** exige valor ou percentual explícito na frase. A conferência da declaração de contratos com a receita bruta da DRE (cláusula-padrão dos editais de terceirização) não dispara.
+- **Capital e patrimônio**: o percentual gravado tem de estar ligado a "capital social" ou "patrimônio líquido" na frase, sem outra grandeza no meio (capital circulante, multa, garantia). O teto de consórcio só sobe em regra que é só do consórcio.
+- **Visita**: "não é obrigatória" não dispara; alternativa recusada ("não sendo aceita declaração", "não sendo dispensada") não cala.
+- **Tempo e local**: "ou em qualquer outro", "ou em outro", "de qualquer época, não se limitando" não são limite.
+- **Vínculo**: CTPS pedida como prova de experiência não é exigência de vínculo.
+- **Somatório**: "não se admitirá a recusa do somatório" não é vedação; a exceção de unidade localizada vale frase a frase.
+- **Ressalva** que cita decisão de que só o enunciado foi lido leva o aviso "a conferir no inteiro teor", na tela e nas notas da minuta.
 
 ### Próximo passo: o prompt da extração
 

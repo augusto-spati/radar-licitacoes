@@ -215,7 +215,7 @@ function Triagem({pontos}: {pontos: PontoContestavel[]}) {
       )}
       <Grupo
         titulo="Vale impugnar"
-        explicacao="O trecho de habilitação passa de um limite: confira o trecho no edital e leve à revisão jurídica."
+        explicacao="O trecho parece passar de um limite: confira o trecho no edital e leve à revisão jurídica."
         pontos={impugnar}
       />
       <Grupo
