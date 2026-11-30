@@ -1,28 +1,27 @@
 import {describe, expect, it} from 'vitest';
-import {celula, csvVaiSair} from './csv';
-import exemplo from './exemplo-vai-sair.json';
-import type {ItemVaiSair} from './tipos';
+import {numeroCsv, paraCsv, textoCsv} from './csv';
 
-describe('csv do "Vai sair"', () => {
-  it('põe aspas só quando precisa', () => {
-    expect(celula('simples')).toBe('simples');
-    expect(celula('a;b')).toBe('"a;b"');
-    expect(celula('diz "oi"')).toBe('"diz ""oi"""');
-    expect(celula(null)).toBe('');
-    expect(celula(2027)).toBe('2027');
+describe('csv', () => {
+  it('põe BOM, separa com ";", termina em CRLF e escapa aspas, ";" e quebra de linha', () => {
+    expect(paraCsv(['a', 'b'], [['x;y', 'diz "oi"'], ['linha\nnova', 'ok']])).toBe(
+      '﻿a;b\r\n"x;y";"diz ""oi"""\r\n"linha\nnova";ok\r\n',
+    );
   });
 
-  it('cabeçalho, uma linha por item, vírgula decimal e BOM', () => {
-    const itens = exemplo.itens as ItemVaiSair[];
-    const texto = csvVaiSair(itens);
-    const linhas = texto.replace('﻿', '').trimEnd().split('\r\n');
+  it('número com vírgula decimal e sem milhar; nulo ou inválido fica vazio', () => {
+    expect(numeroCsv('845000')).toBe('845000,00');
+    expect(numeroCsv('1234.567')).toBe('1234,57');
+    expect(numeroCsv(null)).toBe('');
+    expect(numeroCsv('abc')).toBe('');
+  });
 
-    expect(texto.startsWith('﻿')).toBe(true);
-    expect(linhas).toHaveLength(itens.length + 1);
-    expect(linhas[0].split(';')[0]).toBe('Mês desejado');
-    expect(linhas[1]).toContain('03/2027');
-    expect(linhas[1]).toContain('5684829,0');
-    expect(linhas[1]).toContain('Perdas');
-    expect(linhas[1].endsWith('previsto;')).toBe(true);
+  it('texto que começa com =, +, -, @, TAB ou CR ganha apóstrofo (injeção de fórmula)', () => {
+    for (const perigoso of ['=1+1', '+5', '-2', '@SOMA(A1)', '\tx', '\rx', '＝1+1', '＋5', '－2', '＠SOMA']) {
+      expect(textoCsv(perigoso)).toBe(`'${perigoso}`);
+    }
+    expect(textoCsv('Rede de água')).toBe('Rede de água');
+    expect(textoCsv('a=b')).toBe('a=b');
+    // O apóstrofo vem antes das aspas do CSV, que continuam valendo.
+    expect(paraCsv(['x'], [[textoCsv('=A1;"B"')]])).toBe('\uFEFFx\r\n\x22\'=A1;\x22\x22B\x22\x22\x22\r\n');
   });
 });

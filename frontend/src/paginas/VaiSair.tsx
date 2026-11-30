@@ -8,15 +8,10 @@ import {Heading, Text} from '@astryxdesign/core/Text';
 import {ToggleButton, ToggleButtonGroup} from '@astryxdesign/core/ToggleButton';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {FiltrosEditais} from '../componentes/FiltrosEditais';
-import {ROTULOS_MOTIVO_PCA, baixarArquivo, csvVaiSair} from '../dados/csv';
+import {baixarCsv} from '../dados/csv';
+import {ROTULOS_MOTIVO_PCA, csvVaiSair, lugarPca, situacaoPca} from '../dados/csvVaiSair';
 import {useFonte} from '../dados/FonteContext';
-import {
-  formatarDataHora,
-  formatarMesAno,
-  formatarValor,
-  localidade,
-  nomeLinha,
-} from '../dados/formatos';
+import {formatarDataHora, formatarMesAno, formatarValor, nomeLinha} from '../dados/formatos';
 import type {ItemVaiSair} from '../dados/tipos';
 import {useCarga} from '../dados/useCarga';
 import {useFiltrosDaUrl} from '../dados/useFiltrosDaUrl';
@@ -38,7 +33,7 @@ const COLUNAS: TableColumn<ItemVaiSair>[] = [
       <VStack gap={0}>
         <Text>{i.orgao_nome}</Text>
         <Text type="supporting" color="secondary">
-          {localidade(i.municipio, i.uf)}
+          {lugarPca(i)}
         </Text>
       </VStack>
     ),
@@ -61,11 +56,12 @@ const COLUNAS: TableColumn<ItemVaiSair>[] = [
   {
     key: 'publicado',
     header: 'Situação',
+    // "Possível edital" (casamento na dúvida) também leva ao edital: quem decide é a pessoa.
     renderCell: i =>
-      i.edital_id === null ? (
-        'previsto'
+      i.edital_id === null || i.casamento === null ? (
+        situacaoPca(i)
       ) : (
-        <Link href={`/edital/${encodeURIComponent(i.edital_id)}`}>edital publicado</Link>
+        <Link href={`/edital/${encodeURIComponent(i.edital_id)}`}>{situacaoPca(i)}</Link>
       ),
   },
 ];
@@ -77,16 +73,18 @@ export function VaiSair() {
   const {consulta, mudar, linha, ufs, linhaEUfs} = useFiltrosDaUrl();
   const meses = lerMeses(consulta.get('meses'));
   const soPrevistos = consulta.get('previstos') === 'true';
+  // Todos os filtros vão para a API (antes do corte): a chave carrega todos eles.
   const {carga, tentarDeNovo} = useCarga(
-    () => fonte.vaiSair({meses, ufs}),
-    `${meses}|${ufs.join(',')}`,
+    () =>
+      fonte.vaiSair({
+        meses,
+        ufs,
+        ...(linha === null ? {} : {linha}),
+        ...(soPrevistos ? {previstos: true} : {}),
+      }),
+    `${meses}|${ufs.join(',')}|${linha ?? ''}|${soPrevistos}`,
   );
-  const itens =
-    carga.estado === 'pronto'
-      ? carga.dados.itens
-          .filter(i => linha === null || i.linhas.includes(linha))
-          .filter(i => !soPrevistos || !i.publicado)
-      : [];
+  const itens = carga.estado === 'pronto' ? carga.dados.itens : [];
 
   return (
     <Layout
@@ -125,7 +123,7 @@ export function VaiSair() {
                 label="Baixar CSV"
                 variant="secondary"
                 isDisabled={itens.length === 0}
-                onClick={() => baixarArquivo(`vai-sair-${meses}-meses.csv`, csvVaiSair(itens))}
+                onClick={() => baixarCsv(`vai-sair-${meses}-meses.csv`, csvVaiSair(itens))}
               />
             </HStack>
             {carga.estado === 'carregando' && (
@@ -141,8 +139,14 @@ export function VaiSair() {
             {carga.estado === 'pronto' && (
               <VStack gap={2}>
                 <Text type="supporting" color="secondary">
-                  {`${itens.length} itens · PCA lido em ${formatarDataHora(carga.dados.lido_em)}`}
+                  {`${carga.dados.total} itens · PCA lido em ${formatarDataHora(carga.dados.lido_em)}`}
                 </Text>
+                {carga.dados.truncado && (
+                  <Text type="supporting">
+                    {`Mostrando os ${itens.length} primeiros de ${carga.dados.total}, pela data desejada: ` +
+                      'diminua o período ou filtre por linha e UF para ver o resto.'}
+                  </Text>
+                )}
                 <Table
                   data={itens}
                   columns={COLUNAS}

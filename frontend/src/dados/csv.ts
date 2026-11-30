@@ -1,56 +1,44 @@
-import {formatarMesAno, nomeLinha} from './formatos';
-import type {ItemVaiSair} from './tipos';
-
-// Planilha em pt-BR: ponto e vírgula entre colunas, vírgula decimal e BOM para o Excel ler UTF-8.
-const SEPARADOR = ';';
+// CSV para o Excel em português: separador ";" (a vírgula é a casa decimal), BOM UTF-8
+// (sem ele o Excel lê os acentos como Latin-1) e fim de linha CRLF.
 const BOM = '﻿';
+const SEPARADOR = ';';
 
-/** Aspas em volta quando precisa (separador, aspas ou quebra de linha), com aspas dobradas. */
-export function celula(valor: string | number | null): string {
-  if (valor === null) return '';
-  const texto = String(valor);
-  return /[;"\n\r]/.test(texto) ? `"${texto.replaceAll('"', '""')}"` : texto;
+/** Campo entre aspas quando tem separador, aspas ou quebra de linha; aspas viram "". */
+function campo(valor: string): string {
+  return /[;"\r\n]/.test(valor) ? `"${valor.replace(/"/g, '""')}"` : valor;
 }
 
-const decimal = (v: string | null): string | null => (v === null ? null : v.replace('.', ','));
-
-export const ROTULOS_MOTIVO_PCA: Record<ItemVaiSair['motivo'], string> = {
-  termo: 'termo da linha',
-  classificacao: 'classificação de saneamento',
-  orgao_agua: 'engenharia de órgão de água',
-};
-
-const COLUNAS: [string, (i: ItemVaiSair) => string | number | null][] = [
-  ['Mês desejado', i => formatarMesAno(i.data_desejada)],
-  ['Órgão', i => i.orgao_nome],
-  ['CNPJ', i => i.orgao_cnpj],
-  ['Município', i => i.municipio],
-  ['UF', i => i.uf],
-  ['Ano do PCA', i => i.ano],
-  ['Item', i => i.descricao],
-  ['Classificação', i => i.classificacao],
-  ['Categoria', i => i.categoria],
-  ['Valor estimado (R$)', i => decimal(i.valor_estimado)],
-  ['Linhas', i => i.linhas.map(nomeLinha).join(', ')],
-  ['Por que entrou', i => ROTULOS_MOTIVO_PCA[i.motivo]],
-  ['Situação', i => (i.publicado ? 'edital publicado' : 'previsto')],
-  ['Edital', i => i.edital_id],
-];
-
-export function csvVaiSair(itens: ItemVaiSair[]): string {
-  const linhas = [
-    COLUNAS.map(([titulo]) => celula(titulo)).join(SEPARADOR),
-    ...itens.map(i => COLUNAS.map(([, valor]) => celula(valor(i))).join(SEPARADOR)),
-  ];
-  return BOM + linhas.join('\r\n') + '\r\n';
+/** O texto do arquivo: cabeçalho e linhas, já com o BOM na frente. */
+export function paraCsv(cabecalho: readonly string[], linhas: readonly (readonly string[])[]): string {
+  return BOM + [cabecalho, ...linhas].map(l => l.map(campo).join(SEPARADOR)).join('\r\n') + '\r\n';
 }
 
-/** Entrega `texto` como download (sem elemento na tela: o link é criado só para o clique). */
-export function baixarArquivo(nome: string, texto: string, tipo = 'text/csv;charset=utf-8'): void {
-  const url = URL.createObjectURL(new Blob([texto], {type: tipo}));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = nome;
-  link.click();
-  URL.revokeObjectURL(url);
+// Célula que começa com um destes vira fórmula no Excel e no LibreOffice, mesmo entre aspas,
+// inclusive nas variantes de largura total (＝ ＋ － ＠).
+const INICIO_DE_FORMULA = /^[=+\-@\t\r\uFF1D\uFF0B\uFF0D\uFF20]/;
+
+/**
+ * Texto livre (objeto, órgão: vêm de fontes externas) neutralizado contra injeção de fórmula
+ * (OWASP, CSV injection): um apóstrofo na frente quando começa com =, +, -, @, TAB ou CR
+ * (ou ＝ ＋ － ＠).
+ * Número não passa por aqui (use `numeroCsv`).
+ */
+export const textoCsv = (valor: string): string =>
+  INICIO_DE_FORMULA.test(valor) ? `'${valor}` : valor;
+
+/** Número da API ("845000.5") com vírgula decimal e sem milhar ("845000,50"); nulo vira vazio. */
+export function numeroCsv(valor: string | null, casas = 2): string {
+  const n = valor === null || valor.trim() === '' ? NaN : Number(valor);
+  return Number.isFinite(n) ? n.toFixed(casas).replace('.', ',') : '';
+}
+
+/** Baixa `conteudo` como arquivo, gerado no próprio navegador (nada vai ao servidor). */
+export function baixarCsv(nome: string, conteudo: string): void {
+  const url = URL.createObjectURL(new Blob([conteudo], {type: 'text/csv;charset=utf-8'}));
+  const ancora = document.createElement('a');
+  ancora.href = url;
+  ancora.download = nome;
+  ancora.click();
+  // Revogar na hora pode cancelar o download em navegadores antigos.
+  setTimeout(() => URL.revokeObjectURL(url), 0);
 }

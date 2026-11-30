@@ -35,8 +35,11 @@ export type Filtros = {
   ordem?: Criterio[];
 };
 
-/** Recorte do "Vai sair": meses à frente (1 a 24) e UFs (vazio = todas). */
-export type FiltrosVaiSair = {meses: number; ufs?: UF[]};
+/**
+ * Recorte do "Vai sair", todo aplicado no servidor (antes do corte): meses à frente (1 a 24),
+ * UFs (vazio = todas; item de UF desconhecida sempre entra), linha e "só os previstos".
+ */
+export type FiltrosVaiSair = {meses: number; ufs?: UF[]; linha?: Linha; previstos?: boolean};
 
 export interface Fonte {
   listar(f: Filtros): Promise<Lista>;

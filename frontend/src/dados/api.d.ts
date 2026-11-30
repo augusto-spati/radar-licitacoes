@@ -206,6 +206,9 @@ export interface paths {
          * Vai Sair Lista
          * @description Itens do PCA (o que os órgãos planejam contratar) com data desejada até `meses` à
          *     frente, mais os atrasados de até 90 dias; ordem: data desejada, depois maior valor.
+         *
+         *     Filtros no servidor, antes do corte: `uf` (item de UF desconhecida sempre entra),
+         *     `linha`, e `previstos` (tira os que já viraram edital; o "possível edital" fica).
          */
         get: operations["vai_sair_lista_api_vai_sair_get"];
         put?: never;
@@ -244,6 +247,12 @@ export interface components {
             /** Versao Prompt */
             versao_prompt: string;
         };
+        /**
+         * CasamentoPca
+         * @description O item virou edital? `publicado`: objeto parecido de verdade; `possivel`: na dúvida.
+         * @enum {string}
+         */
+        CasamentoPca: "publicado" | "possivel";
         /** ContadoresOut */
         ContadoresOut: {
             /** Abertos */
@@ -508,6 +517,7 @@ export interface components {
             ano: number;
             /** Atualizado Em */
             atualizado_em: string | null;
+            casamento: components["schemas"]["CasamentoPca"] | null;
             /** Categoria */
             categoria: string | null;
             /** Classificacao */
@@ -702,6 +712,10 @@ export interface components {
             lido_em: string | null;
             /** Meses */
             meses: number;
+            /** Total */
+            total: number;
+            /** Truncado */
+            truncado: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -1073,6 +1087,8 @@ export interface operations {
             query?: {
                 meses?: number;
                 uf?: components["schemas"]["UF"][] | null;
+                linha?: components["schemas"]["Linha"] | null;
+                previstos?: boolean;
             };
             header?: never;
             path?: never;

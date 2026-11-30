@@ -333,8 +333,9 @@ export function criarFonteExemplo(
       exigir(id);
       triagens.delete(id);
     },
-    // Como GET /api/vai-sair: data desejada de 90 dias atrás até `meses` à frente, por data.
-    vaiSair: async ({meses, ufs}) => {
+    // Como GET /api/vai-sair: data desejada de 90 dias atrás até `meses` à frente, por data;
+    // UF desconhecida entra com qualquer UF; "previstos" tira só o publicado.
+    vaiSair: async ({meses, ufs, linha, previstos}) => {
       const hoje = agora();
       const inicio = new Date(hoje.getTime() - DIAS_ATRASO_PCA * DIA_MS).toISOString().slice(0, 10);
       const fim = new Date(hoje.getFullYear(), hoje.getMonth() + meses, hoje.getDate())
@@ -343,9 +344,11 @@ export function criarFonteExemplo(
       const pedidas = new Set<string>(ufs ?? []);
       const itens = (exemploVaiSair.itens as ItemVaiSair[])
         .filter(i => i.data_desejada >= inicio && i.data_desejada <= fim)
-        .filter(i => pedidas.size === 0 || (i.uf !== null && pedidas.has(i.uf)))
+        .filter(i => pedidas.size === 0 || i.uf === null || pedidas.has(i.uf))
+        .filter(i => linha === undefined || i.linhas.includes(linha))
+        .filter(i => previstos !== true || i.casamento !== 'publicado')
         .sort((a, b) => a.data_desejada.localeCompare(b.data_desejada));
-      return {lido_em: exemploVaiSair.lido_em, meses, itens};
+      return {lido_em: exemploVaiSair.lido_em, meses, total: itens.length, truncado: false, itens};
     },
   };
 }
