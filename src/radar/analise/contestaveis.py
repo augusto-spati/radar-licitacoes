@@ -1441,6 +1441,18 @@ _CONSORCIO_ADMITIDO = re.compile(
     r"|\b(?:termo|compromisso) de (?:compromisso de )?constituicao d[eo] consorcio"
 )
 _VEDA_O_CONSORCIO = re.compile(r"\bvedad|\bproibid|\bnao (?:sera|serao|e|se|podera|poderao) ")
+# A vedação traz a própria exceção: "reunido em consórcio, salvo se autorizado no quadro
+# constante do preâmbulo deste edital" (São Simão 000087/2026, auditoria de 30/11/2026). Se o
+# consórcio é admitido depende de outra parte do edital, que o Radar não leu: hipótese, não
+# vedação firme. "Salvo" solto não basta ("salvo o disposto no art. 14" é outra coisa).
+_VEDACAO_COM_RESSALVA = re.compile(
+    r"\b(?:salvo|exceto|ressalvad[oa]s?)\s+(?:se|quando|caso|nos casos|na hipotese|mediante)\b"
+    r"|\b(?:salvo|exceto)\s+(?:expressa\s+|previa\s+)?"
+    r"(?:autorizacao|permissao|previsao|disposicao em contrario|indicacao)\b"
+    r"|\b(?:salvo|exceto)\s+(?:se\s+|quando\s+)?(?:expressamente\s+)?"
+    r"(?:autorizad|permitid|admitid|previst)\w*"
+    r"|\ba menos que\b"
+)
 
 
 def _admite_consorcio_em_outro_item(exigencias: Mapping[str, Any]) -> bool:
@@ -1473,6 +1485,19 @@ def consorcio_vedado(ctx: Contexto, entrada: Entrada) -> list[Disparo]:
         return []
     if _admite_consorcio_em_outro_item(ctx.exigencias):
         return []
+    if _VEDACAO_COM_RESSALVA.search(_texto(consorcio)) and entrada.texto_condicional:
+        return [
+            Disparo(
+                resumo=(
+                    'O trecho restringe o consórcio com uma ressalva ("salvo se", "exceto'
+                    ' quando"): se a exceção vale nesta licitação depende de outra parte do'
+                    " edital, que o Radar não leu. Confira se o consórcio é admitido antes de"
+                    " perguntar."
+                ),
+                evidencias=[_evidencia("consorcio", consorcio)],
+                condicional=True,
+            )
+        ]
     return [
         Disparo(
             resumo=(

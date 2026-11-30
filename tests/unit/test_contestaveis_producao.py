@@ -298,6 +298,65 @@ def test_pains_trecho_cortado_ja_gravado_ainda_dispara_ate_a_reanalise(
     assert avaliado(catalogo, exigencias) == {CV: FIRME}
 
 
+# São Simão 000087/2026, item 2.10 ("não será permitida a participação do licitante: ...
+# 2.10.4. reunido em consórcio, salvo se autorizado no quadro constante do preâmbulo deste
+# edital."), p. 3. O trecho é o gravado em produção. O quadro do preâmbulo sai do PDF como
+# "Sim X Não": a vedação depende dele e o título não pode afirmá-la.
+SAO_SIMAO_2_10_4 = (
+    "reunido em consórcio, salvo se autorizado no quadro constante do preâmbulo deste edital."
+)
+
+
+@pytest.mark.parametrize(
+    "trecho",
+    [
+        SAO_SIMAO_2_10_4,
+        "É vedada a participação de empresas reunidas em consórcio, salvo se autorizado no"
+        " quadro constante do preâmbulo.",
+        "Não será admitida a participação de consórcio, exceto quando expressamente previsto"
+        " no Termo de Referência.",
+        "Fica vedada a participação de empresas em consórcio, salvo autorização expressa da"
+        " autoridade competente.",
+        "Não poderão participar empresas reunidas em consórcio, a menos que o anexo I o admita.",
+        "É vedada a participação de empresas reunidas em consórcio, salvo disposição em"
+        " contrário no preâmbulo.",
+    ],
+)
+def test_vedacao_com_ressalva_condicional_vira_hipotese(catalogo: Catalogo, trecho: str) -> None:
+    exigencias = {"consorcio": cat("vedado", trecho, 3)}
+
+    for edital in (pncp("MUNICIPIO DE SAO SIMAO"), SANEPAR):
+        assert avaliado(catalogo, exigencias, edital) == {CV: HIPOTESE}
+
+
+def test_sao_simao_titulo_e_texto_nao_afirmam_a_vedacao(catalogo: Catalogo) -> None:
+    exigencias = {"consorcio": cat("vedado", SAO_SIMAO_2_10_4, 3)}
+    resultado = avaliar(exigencias, pncp("MUNICIPIO DE SAO SIMAO"), catalogo, HOJE)
+
+    [ponto] = resultado.pontos
+    assert ponto.condicional
+    assert ponto.forca == "fraca"
+    assert ponto.fundamentos == []
+    assert "vedado" not in ponto.titulo.lower()
+    assert "conferir" in ponto.titulo.lower()
+    assert "veda a participação" not in ponto.argumento
+    assert "ressalva" in ponto.argumento
+    assert ponto.evidencias[0].trecho == SAO_SIMAO_2_10_4
+
+
+@pytest.mark.parametrize(
+    "trecho",
+    [
+        OE306_12_2_E,
+        # "Salvo" sem condição ("salvo o disposto") não é ressalva da vedação do consórcio.
+        "É vedada a participação de empresas reunidas em consórcio, salvo o disposto no art. 14.",
+        "Não será admitida a participação de empresas reunidas em consórcio.",
+    ],
+)
+def test_vedacao_sem_ressalva_continua_firme(catalogo: Catalogo, trecho: str) -> None:
+    assert avaliado(catalogo, {"consorcio": cat("vedado", trecho)}, SANEPAR) == {CV: FIRME}
+
+
 # --------------------------------------------------------------------------------------------
 # 4. Contagem de atestados não é quantidade de serviço
 # --------------------------------------------------------------------------------------------
