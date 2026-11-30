@@ -35,20 +35,21 @@ from radar.coleta.sanepar import BASE, TIPO, LinhaLista, ler_detalhe, ler_lista,
 logger = logging.getLogger(__name__)
 
 SITUACAO_CONCLUIDO = "Concluido"
-# Termos do `Objeto=` da lista de encerradas (a busca do site é por trecho do objeto, sem
-# acento, como os objetos vêm). Cobrem as linhas de `config/filtro.toml` que a Sanepar contrata
-# por OE; o recorte fino é o filtro das linhas, aplicado depois (quem chama).
+# Termos do `Objeto=` da lista de encerradas. A busca do site é por UMA palavra do objeto (sem
+# acento, como os objetos vêm; "REDE" pega "REDES"; "REDE DE AGUA" não acha nada), conferido em
+# 29/11/2026. HIDROMETRO não tem nada em OE (hidrometria deve estar em BS, fora do coletor).
+# O recorte fino é o filtro das linhas de `config/filtro.toml`, aplicado depois (quem chama).
 TERMOS_BUSCA = (
     "VAZAMENTO",
     "PERDAS",
-    "HIDROMETR",
-    "MACROMEDICAO",
     "PITOMETRIA",
     "SETORIZACAO",
-    "REDE DE AGUA",
-    "REDE DE ESGOTO",
+    "MACROMEDIDORES",
     "LIGACAO",
     "LIGACOES",
+    "RAMAIS",
+    "REDE",
+    "ADUTORA",
 )
 MAX_PAGINAS_BUSCA = 30  # trava por termo (VAZAMENTO tem 2 páginas)
 
