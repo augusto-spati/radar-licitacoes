@@ -25,6 +25,7 @@ from radar.analise import (
     avaliar_contestaveis,
     gerar_minuta,
     pagina_no_documento,
+    pontos_da_peca,
 )
 from radar.analise import EvidenciaContestavel as Evidencia
 from radar.analise import PrazoContestavel as Prazo
@@ -110,7 +111,8 @@ class ContestaveisOut(BaseModel):
     aviso: str
     prazo: PrazoOut
     pontos_contestaveis: list[PontoContestavelOut]
-    # Rascunho em Markdown (por template, sem IA); nulo sem ponto firme ou quando reprovado.
+    # Rascunho em Markdown (por template, sem IA), só com os pontos que a tela mostra; nulo
+    # sem ponto para a peça ou quando reprovado.
     minuta: str | None
     # Por que não há minuta apesar de haver ponto firme (para a tela dizer).
     minuta_indisponivel: str | None
@@ -157,8 +159,9 @@ def _nome_do_arquivo(id_publico: str) -> str:
 def _minuta(
     edital: EditalDetalhe, resultado: Contestaveis, catalogo: Catalogo, hoje: date
 ) -> tuple[str | None, str | None]:
-    """(minuta, por que não há). Sem ponto firme não há minuta nem motivo a dar."""
-    if not any(not p.condicional for p in resultado.pontos):
+    """(minuta, por que não há). Sem ponto para a peça (só hipótese ou tese fraca de
+    impugnação, que a tela esconde) não há minuta nem motivo a dar."""
+    if not pontos_da_peca(resultado.pontos):
         return None, None
     if edital.situacao_normalizada != "aberta":
         return None, MINUTA_EDITAL_FECHADO

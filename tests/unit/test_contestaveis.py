@@ -33,6 +33,7 @@ from radar.analise.minuta_contestaveis import (
     CitacaoForaDoCatalogo,
     DadosMinuta,
     gerar_minuta,
+    pontos_da_peca,
 )
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -1387,10 +1388,67 @@ def test_minuta_usa_todas_as_entradas_e_so_cita_o_catalogo(catalogo: Catalogo, f
             assert linha.startswith("> ")
     assert "## Pedido de esclarecimento" in minuta and "## Impugnação" in minuta
     assert ("argumento por analogia" in minuta) == (fonte == "sanepar")
+    # Entram os pontos que a tela mostra; a hipótese, só nas notas internas.
     for ponto in resultado.pontos:
+        if _escondido_na_tela(ponto):
+            continue
         assert ponto.titulo in minuta and ponto.argumento in minuta
         for evidencia in ponto.evidencias:
             assert f"> {evidencia.trecho}" in minuta
+
+
+def _escondido_na_tela(ponto: PontoContestavel) -> bool:
+    """A regra da tela (`agrupar` em `PontosContestaveis.tsx`), escrita de novo aqui: some o
+    ponto firme de impugnação com tese fraca. Pergunta aparece sempre; hipótese fica recolhida."""
+    return not ponto.condicional and ponto.tipo_pedido == "impugnacao" and ponto.forca == "fraca"
+
+
+@pytest.mark.parametrize("fonte", ["pncp", "sanepar"])
+def test_minuta_nunca_contem_ponto_que_a_tela_esconde(catalogo: Catalogo, fonte: str) -> None:
+    resultado = _avaliar(catalogo, _tudo(), fonte=fonte)
+    escondidos = [p for p in resultado.pontos if _escondido_na_tela(p)]
+    hipoteses = [p for p in resultado.pontos if p.condicional]
+    # Na estatal as teses por analogia são fracas: é lá que há o que esconder.
+    assert bool(escondidos) == (fonte == "sanepar") and hipoteses
+    assert pontos_da_peca(resultado.pontos) == [
+        p for p in resultado.pontos if not p.condicional and not _escondido_na_tela(p)
+    ]
+
+    minuta = gerar_minuta(resultado, DADOS_MINUTA, catalogo, HOJE)
+    assert minuta is not None
+    peca, notas = minuta.split(f"## {CORTE}")
+
+    visiveis = {p.titulo for p in resultado.pontos if not _escondido_na_tela(p)}
+    for ponto in escondidos:
+        # Nem na peça nem nas notas internas: título, argumento e trecho só dele.
+        assert ponto.titulo not in visiveis
+        assert ponto.titulo not in minuta and ponto.argumento not in minuta, ponto.id
+    # Hipótese não entra na peça; fica nas notas, fora do pedido.
+    for ponto in hipoteses:
+        assert ponto.titulo not in peca and ponto.argumento not in peca, ponto.id
+        assert ponto.titulo in notas
+    # Esclarecimento e impugnação em seções separadas, cada ponto na sua.
+    assert peca.index("## Pedido de esclarecimento") < peca.index("## Impugnação")
+    esclarecimento = peca[peca.index("## Pedido de esclarecimento") : peca.index("## Impugnação")]
+    impugnacao = peca[peca.index("## Impugnação") :]
+    for ponto in pontos_da_peca(resultado.pontos):
+        propria, outra = (
+            (esclarecimento, impugnacao)
+            if ponto.tipo_pedido == "esclarecimento"
+            else (impugnacao, esclarecimento)
+        )
+        assert ponto.argumento in propria and ponto.argumento not in outra, ponto.id
+        assert ponto.tipo_pedido == "esclarecimento" or ponto.forca != "fraca"
+
+
+def test_so_tese_fraca_de_impugnacao_nao_gera_minuta(catalogo: Catalogo) -> None:
+    # Vínculo de emprego em estatal é tese por analogia, fraca: a tela esconde, não há peça.
+    exigencias = _vinculo("o vínculo do responsável técnico deverá ser comprovado por CTPS")
+    resultado = _avaliar(catalogo, exigencias, fonte="sanepar")
+    assert [(p.forca, p.condicional) for p in resultado.pontos] == [("fraca", False)]
+
+    assert pontos_da_peca(resultado.pontos) == []
+    assert gerar_minuta(resultado, DADOS_MINUTA, catalogo, HOJE) is None
 
 
 @pytest.mark.parametrize("fonte", ["pncp", "sanepar"])

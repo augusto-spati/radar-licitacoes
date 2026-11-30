@@ -282,3 +282,25 @@ def test_sem_catalogo_da_503_e_o_resto_funciona(
 
     assert cliente.get(ROTA).status_code == 503
     assert cliente.get("/api/status").status_code == 200
+
+
+def test_so_tese_fraca_de_impugnacao_nao_gera_minuta_nem_motivo(
+    cliente: TestClient, sessao: Session
+) -> None:
+    # Em estatal o vínculo de emprego é tese por analogia, fraca: a tela esconde o ponto e a
+    # minuta segue a mesma regra. O ponto continua na resposta, para a tela contar.
+    _registrar(sessao, orgao="Companhia de Saneamento de Exemplo")
+    vinculo = {
+        "valor": "vinculo_profissional",
+        "trecho": "O responsável técnico deverá comprovar vínculo por CTPS.",
+        "pagina": 8,
+    }
+    _analisar(sessao, {"qualificacao_pessoal": [vinculo]})
+
+    corpo = cliente.get(ROTA).json()
+
+    assert corpo["regime"] == "lei_13303"
+    assert [(p["id"], p["forca"]) for p in corpo["pontos_contestaveis"]] == [
+        ("vinculo-empregaticio", "fraca")
+    ]
+    assert corpo["minuta"] is None and corpo["minuta_indisponivel"] is None

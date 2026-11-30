@@ -146,6 +146,7 @@ from radar.analise.minuta_contestaveis import (  # isort: skip
     gerar_minuta,
 )
 from radar.analise.minuta_contestaveis import CABECALHO as CABECALHO_MINUTA  # isort: skip
+from radar.analise.minuta_contestaveis import pontos_da_peca  # isort: skip
 
 __all__ = [
     "CampoRisco",
@@ -282,6 +283,7 @@ __all__ = [
     "citacoes_fora_do_catalogo",
     "data_do_certame",
     "CABECALHO_MINUTA",
+    "pontos_da_peca",
     "CitacaoForaDoCatalogo",
     "DadosMinuta",
     "gerar_minuta",

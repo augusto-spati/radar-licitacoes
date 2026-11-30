@@ -148,18 +148,32 @@ def _nota_do_ponto(numero: int, ponto: PontoContestavel) -> list[str]:
     return [*linhas, ""]
 
 
+def pontos_da_peca(pontos: list[PontoContestavel]) -> list[PontoContestavel]:
+    """Os pontos que entram na minuta: a mesma regra de visibilidade da tela.
+
+    Entram os pedidos de esclarecimento firmes (qualquer força: perguntar não afirma tese) e
+    as impugnações firmes de tese forte ou média. Tese fraca de impugnação, que a tela
+    esconde, não entra em parte nenhuma da minuta; hipótese a conferir não entra na peça (fica
+    só nas notas internas, como na tela fica recolhida)."""
+    return [
+        p
+        for p in pontos
+        if not p.condicional and (p.tipo_pedido == "esclarecimento" or p.forca != "fraca")
+    ]
+
+
 def gerar_minuta(
     contestaveis: Contestaveis,
     dados: DadosMinuta,
     catalogo: Catalogo,
     hoje: date,
 ) -> str | None:
-    """A minuta em Markdown; `None` se não há ponto firme (só pontos "a verificar" não fazem
-    peça) ou se o regime do órgão não foi identificado.
+    """A minuta em Markdown; `None` se não há ponto para a peça (`pontos_da_peca`: hipótese
+    e tese fraca de impugnação não fazem peça) ou se o regime do órgão não foi identificado.
 
     Levanta `CitacaoForaDoCatalogo` se o texto montado trouxer citação que o catálogo não tem.
     """
-    firmes = [p for p in contestaveis.pontos if not p.condicional]
+    firmes = pontos_da_peca(contestaveis.pontos)
     # Sem saber se o órgão é estatal não há como dizer que lei rege a peça: não sai.
     if not firmes or contestaveis.regime == "nao_identificado":
         return None

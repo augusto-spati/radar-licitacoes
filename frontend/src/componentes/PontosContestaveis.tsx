@@ -36,7 +36,8 @@ type Grupos = {
 /**
  * Vale impugnar: limite violado no texto do edital. Vale perguntar: a exigência é legítima se
  * justificada no processo, que o Radar não vê. Hipótese: o Radar não tem o dado que decide.
- * Tese fraca de impugnação não aparece (só é contada): fica para a equipe, na minuta.
+ * Tese fraca de impugnação não aparece (só é contada), nem na tela nem na minuta: a API
+ * aplica a mesma regra (`pontos_da_peca`).
  */
 export function agrupar(pontos: PontoContestavel[]): Grupos {
   const firmes = pontos.filter(p => !p.condicional);
@@ -225,8 +226,8 @@ function Triagem({pontos}: {pontos: PontoContestavel[]}) {
       {fracas > 0 && (
         <Text type="supporting" color="secondary">
           {fracas === 1
-            ? 'Mais 1 tese fraca ficou fora desta tela: só aparece na minuta, para a equipe avaliar.'
-            : `Mais ${fracas} teses fracas ficaram fora desta tela: só aparecem na minuta, para a equipe avaliar.`}
+            ? 'Mais 1 tese fraca de impugnação ficou fora desta tela e da minuta.'
+            : `Mais ${fracas} teses fracas de impugnação ficaram fora desta tela e da minuta.`}
         </Text>
       )}
       {hipoteses.length > 0 && (

@@ -264,7 +264,9 @@ describe('PontosContestaveis', () => {
     expect(screen.getByText('Ressalva: Vedar consórcio é decisão discricionária.')).toBeTruthy();
     // A tese fraca de impugnação não aparece; a tela só diz que ela existe.
     expect(screen.queryByText('Vínculo empregatício exigido do responsável técnico')).toBeNull();
-    expect(screen.getByText(/Mais 1 tese fraca ficou fora desta tela/)).toBeTruthy();
+    expect(
+      screen.getByText('Mais 1 tese fraca de impugnação ficou fora desta tela e da minuta.'),
+    ).toBeTruthy();
     expect(screen.queryByText(/^Tese fraca$/)).toBeNull();
     expect(screen.queryByText(/Nenhum ponto firme/)).toBeNull();
   });

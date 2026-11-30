@@ -86,7 +86,8 @@ Se a extração trouxer o prazo de impugnação do próprio edital (`prazos_proc
   - **Vale impugnar**: ponto firme de impugnação, de tese forte ou média;
   - **Vale perguntar**: pedido de esclarecimento (a exigência é legítima quando justificada no processo, que o Radar não vê). Aparece mesmo com força fraca: perguntar não afirma tese;
   - **Hipóteses a conferir**: os pontos condicionais, recolhidos, com título próprio que não afirma ("conferir se passa de 50%") e sem linha de fundamento;
-  - tese fraca de impugnação não aparece: a tela só diz quantas ficaram de fora (estão na minuta, para a equipe).
+  - tese fraca de impugnação não aparece: a tela só diz quantas ficaram de fora.
+- A minuta segue a mesma regra de visibilidade (`pontos_da_peca`): pedidos de esclarecimento numa seção própria, impugnações de tese forte ou média em outra; tese fraca de impugnação não entra em parte nenhuma, e hipótese só nas notas internas, fora do pedido. Um teste confere que a minuta nunca traz ponto que a tela esconde.
 - O cartão mostra a **origem do argumento** no lugar de "tese forte/média": "Limite da lei", "Entendimento do TCU" ou "Analogia (estatal)". "Tese forte" ao lado de "TCU" sugeria precedente no caso concreto, que o Radar nunca tem.
 
 ## Auditorias de 30/11/2026
@@ -125,7 +126,6 @@ Outros casos para o mesmo eval: "serviços com mais de 50 funcionários devem te
 - Mudança do prompt da extração (acima), campo próprio para faturamento, e separar no dado o atestado do profissional (CAT) do da empresa: quantidade mínima no acervo do profissional é outra tese e hoje cai na hipótese dos 50%.
 - Índice com `conflito` (dois valores no edital, ou comunicado que muda o índice) continua calado, sem virar hipótese.
 - Três estados de citação (lei, enunciado, secundário): os enunciados lidos continuam como "secundário" até alguém abrir o inteiro teor.
-- A minuta ainda inclui as teses fracas de impugnação que a tela esconde.
 - Entradas sem campo ou sem citação segura: atestado para itens abaixo de 4% do valor, quantitativo no atestado do profissional, registro ou certificado não previsto em lei e a súmula TCU 272.
 - Inteiro teor dos acórdãos, regulamento interno de cada estatal, feriados estaduais e municipais e a licença dos dados abertos do TCU.
 - Súmulas e jurisprudência de TCE-SP e TCE-PR.
