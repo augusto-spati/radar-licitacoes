@@ -12,12 +12,11 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import Integer, Numeric, column, func, select, table
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
-from radar.analise.modelos import VEREDITOS, AnaliseEdital, DocumentoEdital, RespostaLLM
-from radar.analise.pipeline import ZIP_SEM_DOCUMENTO_UTIL
+from radar.analise.modelos import VEREDITOS, AnaliseEdital
 
 JANELAS = (7, 30)
 TODAS = "todas"
@@ -30,21 +29,14 @@ _VALORES = (
     "prazo_execucao_dias",
     "valor_estimado",
 )
-
-
-def documento_disponivel(status: str, erro: str | None) -> bool:
-    """ZIP só com anexos que a análise não lê (memorial, planilha) não é documento a ler."""
-    return not (status == "nao_pdf" and erro == ZIP_SEM_DOCUMENTO_UTIL)
-
-
-def cobertura_de_leitura(documentos: Iterable[tuple[str, str | None]]) -> tuple[int, int]:
-    """(lidos, disponíveis) de pares (status, erro): lido = `extraido`."""
-    lidos = disponiveis = 0
-    for status, erro in documentos:
-        if documento_disponivel(status, erro):
-            disponiveis += 1
-            lidos += status == "extraido"
-    return lidos, disponiveis
+# View da 0027: `resposta_llm` agregada por hora, sem chave nem resposta (a API lê esta).
+GASTO_POR_HORA = table(
+    "gasto_llm_por_hora",
+    column("hora"),
+    column("custo_usd", Numeric()),
+    column("chamadas", Integer()),
+    column("invalidas", Integer()),
+)
 
 
 @dataclass
@@ -62,7 +54,9 @@ class Metricas:
     """Uma janela × uma fonte (ou `todas`)."""
 
     editais: int = 0
-    custo_usd: Decimal = Decimal(0)
+    # Soma do `custo_usd` gravado na análise atual de cada edital. Não é o gasto: a reanálise
+    # sobrescreve o custo anterior e a análise servida do cache custa ~0 (gasto em `gasto_llm`).
+    custo_registrado_usd: Decimal = Decimal(0)
     vereditos: dict[str, int] = field(default_factory=lambda: dict.fromkeys(VEREDITOS, 0))
     incompletas: int = 0
     truncadas: int = 0
@@ -74,19 +68,22 @@ class Metricas:
     evidencias_numericas: int = 0
     sem_lastro: int = 0
     por_campo: dict[str, CampoVerificar] = field(default_factory=dict)
+    # Cobertura gravada na própria análise (0027); análise anterior fica "sem registro".
     documentos_disponiveis: int = 0
     documentos_lidos: int = 0
-    documentos_por_status: dict[str, int] = field(default_factory=dict)
     editais_leitura_parcial: int = 0
-    # Linhas de análise do modelo na janela além da mais nova de cada edital (outra versão do
-    # prompt): o edital foi analisado de novo.
-    reanalises: int = 0
+    editais_sem_registro_leitura: int = 0
+    # Linhas do modelo na janela além da mais nova de cada edital (outra versão do prompt).
+    reanalises_versao_nova: int = 0
+    # Regravações da linha atual na mesma versão (`execucoes - 1`), desde que ela existe.
+    reexecucoes_mesma_versao: int = 0
+    versao_antiga: int = 0
 
     @property
-    def custo_por_edital_usd(self) -> Decimal | None:
+    def custo_registrado_por_edital_usd(self) -> Decimal | None:
         if self.editais == 0:
             return None
-        return (self.custo_usd / self.editais).quantize(Decimal("0.000001"))
+        return (self.custo_registrado_usd / self.editais).quantize(Decimal("0.000001"))
 
     @property
     def taxa_sem_lastro(self) -> float | None:
@@ -103,17 +100,25 @@ class Metricas:
         return None if d == 0 else self.documentos_lidos / d
 
     @property
-    def documentos_com_falha(self) -> int:
-        return self.documentos_por_status.get("falha", 0)
+    def documentos_nao_lidos(self) -> int:
+        return self.documentos_disponiveis - self.documentos_lidos
+
+
+@dataclass
+class Gasto:
+    """Da view `gasto_llm_por_hora`: todas as chamadas pagas, inclusive reanálise e inválidas."""
+
+    custo_usd: Decimal = Decimal(0)
+    chamadas: int = 0
+    invalidas: int = 0
 
 
 @dataclass
 class Versoes:
-    """Versões do prompt nas análises mais novas (todas, sem janela)."""
+    """Versões do prompt nas análises mais novas de todos os editais (sem janela)."""
 
     atual: str
     por_versao: dict[str, int] = field(default_factory=dict)
-    # Editais cuja análise mais nova não é da versão atual, por fonte.
     antigos_por_fonte: dict[str, int] = field(default_factory=dict)
 
     @property
@@ -128,10 +133,7 @@ class SaudeIA:
     # janela (dias) → fonte (ou `todas`) → métricas
     janelas: dict[int, dict[str, Metricas]]
     versoes: Versoes
-    # De `resposta_llm` (todas as chamadas, inclusive de reanálise e resposta inutilizável).
-    # None quando não lido (a API não tem grant nessa tabela).
-    gasto_llm_usd: dict[int, Decimal] | None = None
-    respostas_invalidas: dict[int, int] | None = None
+    gasto_llm: dict[int, Gasto] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -149,6 +151,9 @@ class AnaliseGravada:
     exigencias: dict[str, Any]
     comparacao: dict[str, Any]
     criada_em: datetime
+    documentos_lidos: int | None = None
+    documentos_disponiveis: int | None = None
+    execucoes: int = 1
 
 
 def _sem_lastro(exigencias: dict[str, Any]) -> tuple[int, int]:
@@ -165,14 +170,9 @@ def _sem_lastro(exigencias: dict[str, Any]) -> tuple[int, int]:
     return total, sem
 
 
-def _somar(
-    m: Metricas,
-    a: AnaliseGravada,
-    documentos: list[tuple[str, str | None]],
-    linhas_na_janela: int,
-) -> None:
+def _somar(m: Metricas, a: AnaliseGravada, linhas_na_janela: int, versao_atual: str) -> None:
     m.editais += 1
-    m.custo_usd += a.custo_usd
+    m.custo_registrado_usd += a.custo_usd
     m.vereditos[a.veredito] = m.vereditos.get(a.veredito, 0) + 1
     m.incompletas += a.incompleta
     m.truncadas += a.truncado
@@ -183,28 +183,33 @@ def _somar(
     m.evidencias_numericas += total
     m.sem_lastro += sem
     for item in a.comparacao.get("itens") or []:
-        campo = m.por_campo.setdefault(str(item.get("campo")), CampoVerificar())
+        if not item.get("campo"):
+            continue
+        campo = m.por_campo.setdefault(str(item["campo"]), CampoVerificar())
         campo.itens += 1
         campo.verificar += item.get("situacao") == "verificar"
-    lidos, disponiveis = cobertura_de_leitura(documentos)
-    m.documentos_lidos += lidos
-    m.documentos_disponiveis += disponiveis
-    m.editais_leitura_parcial += lidos < disponiveis
-    for status, _ in documentos:
-        m.documentos_por_status[status] = m.documentos_por_status.get(status, 0) + 1
-    m.reanalises += max(linhas_na_janela - 1, 0)
+    if a.documentos_lidos is None or a.documentos_disponiveis is None:
+        m.editais_sem_registro_leitura += 1
+    else:
+        m.documentos_lidos += a.documentos_lidos
+        m.documentos_disponiveis += a.documentos_disponiveis
+        m.editais_leitura_parcial += a.documentos_lidos < a.documentos_disponiveis
+    m.reanalises_versao_nova += max(linhas_na_janela - 1, 0)
+    m.reexecucoes_mesma_versao += max(a.execucoes - 1, 0)
+    m.versao_antiga += a.versao_prompt != versao_atual
 
 
 def calcular(
     ultimas: list[AnaliseGravada],
-    documentos: dict[tuple[str, str], list[tuple[str, str | None]]],
+    versoes: Iterable[tuple[str, str, int]],
     linhas_por_janela: dict[int, Counter[tuple[str, str]]],
     agora: datetime,
     versao_atual: str,
     modelo: str,
     janelas: tuple[int, ...] = JANELAS,
 ) -> SaudeIA:
-    """Parte pura: `ultimas` = a análise mais nova de cada edital (todas as datas)."""
+    """Parte pura. `ultimas` = a análise mais nova de cada edital (basta a maior janela);
+    `versoes` = (versão, fonte, editais) sobre as mais novas de todos os editais."""
     resultado: dict[int, dict[str, Metricas]] = {}
     for dias in janelas:
         inicio = agora - timedelta(days=dias)
@@ -213,57 +218,47 @@ def calcular(
         for a in ultimas:
             if a.criada_em < inicio:
                 continue
-            chave = (a.fonte, a.id_na_fonte)
-            docs = documentos.get(chave, [])
+            n = linhas.get((a.fonte, a.id_na_fonte), 1)
             for alvo in (TODAS, a.fonte):
-                _somar(por_fonte.setdefault(alvo, Metricas()), a, docs, linhas.get(chave, 1))
+                _somar(por_fonte.setdefault(alvo, Metricas()), a, n, versao_atual)
         resultado[dias] = por_fonte
-    versoes = Versoes(atual=versao_atual)
-    for a in ultimas:
-        versoes.por_versao[a.versao_prompt] = versoes.por_versao.get(a.versao_prompt, 0) + 1
-        if a.versao_prompt != versao_atual:
-            versoes.antigos_por_fonte[a.fonte] = versoes.antigos_por_fonte.get(a.fonte, 0) + 1
-    return SaudeIA(modelo=modelo, gerado_em=agora, janelas=resultado, versoes=versoes)
+    v = Versoes(atual=versao_atual)
+    for versao, fonte, n in versoes:
+        v.por_versao[versao] = v.por_versao.get(versao, 0) + n
+        if versao != versao_atual:
+            v.antigos_por_fonte[fonte] = v.antigos_por_fonte.get(fonte, 0) + n
+    return SaudeIA(modelo=modelo, gerado_em=agora, janelas=resultado, versoes=v)
 
 
-def _ultimas(sessao: Session, modelo: str) -> list[AnaliseGravada]:
+def _mais_novas(modelo: str) -> Any:
+    """Subquery: a linha mais nova de cada edital do modelo (`ix_analise_edital_ultima`)."""
     a = AnaliseEdital
-    consulta = (
-        select(
-            a.fonte, a.id_na_fonte, a.versao_prompt, a.veredito, a.incompleta, a.truncado,
-            a.trechos, a.trechos_invalidos, a.achados_descartados, a.custo_usd, a.exigencias,
-            a.comparacao, a.criada_em,
-        )
+    return (
+        select(a)
         .where(a.modelo == modelo)
         .ext(distinct_on(a.fonte, a.id_na_fonte))
         .order_by(a.fonte, a.id_na_fonte, a.criada_em.desc(), a.id.desc())
-    )  # fmt: skip
+        .subquery()
+    )
+
+
+def _ultimas(sessao: Session, modelo: str, inicio: datetime) -> list[AnaliseGravada]:
+    """Só as que caem na janela: o JSONB de fora dela não sai do banco."""
+    u = _mais_novas(modelo).c
+    consulta = select(
+        u.fonte, u.id_na_fonte, u.versao_prompt, u.veredito, u.incompleta, u.truncado,
+        u.trechos, u.trechos_invalidos, u.achados_descartados, u.custo_usd, u.exigencias,
+        u.comparacao, u.criada_em, u.documentos_lidos, u.documentos_disponiveis, u.execucoes,
+    ).where(u.criada_em >= inicio)  # fmt: skip
     return [AnaliseGravada(**linha._asdict()) for linha in sessao.execute(consulta).all()]
 
 
-def _documentos(
-    sessao: Session, inicio: datetime, modelo: str
-) -> dict[tuple[str, str], list[tuple[str, str | None]]]:
-    """Documentos dos editais com alguma análise do modelo desde `inicio`."""
-    com_analise = (
-        select(AnaliseEdital.fonte, AnaliseEdital.id_na_fonte)
-        .where(AnaliseEdital.modelo == modelo, AnaliseEdital.criada_em >= inicio)
-        .distinct()
-        .subquery()
-    )
-    d = DocumentoEdital
-    linhas = list(
-        sessao.execute(
-            select(d.fonte, d.id_na_fonte, d.status, d.erro).join(
-                com_analise,
-                (com_analise.c.fonte == d.fonte) & (com_analise.c.id_na_fonte == d.id_na_fonte),
-            )
-        ).all()
-    )
-    resultado: dict[tuple[str, str], list[tuple[str, str | None]]] = {}
-    for fonte, id_na_fonte, status, erro in linhas:
-        resultado.setdefault((fonte, id_na_fonte), []).append((status, erro))
-    return resultado
+def _versoes(sessao: Session, modelo: str) -> list[tuple[str, str, int]]:
+    u = _mais_novas(modelo).c
+    linhas = sessao.execute(
+        select(u.versao_prompt, u.fonte, func.count()).group_by(u.versao_prompt, u.fonte)
+    ).all()
+    return [(versao, fonte, int(n)) for versao, fonte, n in linhas]
 
 
 def _linhas_na_janela(sessao: Session, inicio: datetime, modelo: str) -> Counter[tuple[str, str]]:
@@ -272,18 +267,22 @@ def _linhas_na_janela(sessao: Session, inicio: datetime, modelo: str) -> Counter
         select(a.fonte, a.id_na_fonte, func.count())
         .where(a.modelo == modelo, a.criada_em >= inicio)
         .group_by(a.fonte, a.id_na_fonte)
+        .having(func.count() > 1)
     ).all()
     return Counter({(fonte, id_na_fonte): n for fonte, id_na_fonte, n in linhas})
 
 
-def _gasto_llm(sessao: Session, inicio: datetime) -> tuple[Decimal, int]:
-    total, invalidas = sessao.execute(
+def _gasto_llm(sessao: Session, inicio: datetime) -> Gasto:
+    """Horas cheias a partir de `inicio` (a view agrega por hora: a hora do corte fica fora)."""
+    g = GASTO_POR_HORA.c
+    custo, chamadas, invalidas = sessao.execute(
         select(
-            func.coalesce(func.sum(RespostaLLM.custo_usd), 0),
-            func.count().filter(RespostaLLM.invalida.is_(True)),
-        ).where(RespostaLLM.criada_em >= inicio)
+            func.coalesce(func.sum(g.custo_usd), 0),
+            func.coalesce(func.sum(g.chamadas), 0),
+            func.coalesce(func.sum(g.invalidas), 0),
+        ).where(g.hora >= inicio)
     ).one()
-    return Decimal(total or 0), int(invalidas or 0)
+    return Gasto(Decimal(custo or 0), int(chamadas or 0), int(invalidas or 0))
 
 
 def saude_da_ia(
@@ -292,23 +291,19 @@ def saude_da_ia(
     modelo: str,
     versao_atual: str,
     janelas: tuple[int, ...] = JANELAS,
-    ler_respostas_llm: bool = True,
 ) -> SaudeIA:
-    """Lê o banco e calcula. `ler_respostas_llm=False` na API (sem grant em `resposta_llm`)."""
+    """Lê o banco (`analise_edital` e a view `gasto_llm_por_hora`) e calcula."""
     maior = agora - timedelta(days=max(janelas))
     saude = calcular(
-        _ultimas(sessao, modelo),
-        _documentos(sessao, maior, modelo),
+        _ultimas(sessao, modelo, maior),
+        _versoes(sessao, modelo),
         {d: _linhas_na_janela(sessao, agora - timedelta(days=d), modelo) for d in janelas},
         agora,
         versao_atual,
         modelo,
         janelas,
     )
-    if ler_respostas_llm:
-        gastos = {d: _gasto_llm(sessao, agora - timedelta(days=d)) for d in janelas}
-        saude.gasto_llm_usd = {d: g for d, (g, _) in gastos.items()}
-        saude.respostas_invalidas = {d: n for d, (_, n) in gastos.items()}
+    saude.gasto_llm = {d: _gasto_llm(sessao, agora - timedelta(days=d)) for d in janelas}
     return saude
 
 
@@ -328,8 +323,8 @@ def para_texto(saude: SaudeIA) -> str:
         cols = [por_fonte[f] for f in fontes]
         tabela: list[tuple[str, list[str]]] = [
             ("editais analisados", [str(m.editais) for m in cols]),
-            ("custo total", [_usd(m.custo_usd) for m in cols]),
-            ("custo por edital", [_usd(m.custo_por_edital_usd) for m in cols]),
+            ("custo registrado da análise atual", [_usd(m.custo_registrado_usd) for m in cols]),
+            ("  por edital", [_usd(m.custo_registrado_por_edital_usd) for m in cols]),
             *((f"veredito {v}", [str(m.vereditos.get(v, 0)) for m in cols]) for v in VEREDITOS),
             ("incompletas", [str(m.incompletas) for m in cols]),
             ("truncadas", [str(m.truncadas) for m in cols]),
@@ -342,8 +337,10 @@ def para_texto(saude: SaudeIA) -> str:
             ),
             ("cobertura de leitura", [_pct(m.cobertura_leitura) for m in cols]),
             ("editais com leitura parcial", [str(m.editais_leitura_parcial) for m in cols]),
-            ("documentos com falha", [str(m.documentos_com_falha) for m in cols]),
-            ("reanálises", [str(m.reanalises) for m in cols]),
+            ("sem registro de leitura", [str(m.editais_sem_registro_leitura) for m in cols]),
+            ("reanálises (versão nova)", [str(m.reanalises_versao_nova) for m in cols]),
+            ("reexecuções (mesma versão)", [str(m.reexecucoes_mesma_versao) for m in cols]),
+            ("em versão antiga do prompt", [str(m.versao_antiga) for m in cols]),
         ]
         campos = sorted({c for m in cols for c in m.por_campo})
         for campo in campos:
@@ -354,20 +351,20 @@ def para_texto(saude: SaudeIA) -> str:
             tabela.append((f"verificar: {campo}", valores))
         largura = max(len(r) for r, _ in tabela)
         larguras = [max(len(f), *(len(v[i]) for _, v in tabela)) for i, f in enumerate(fontes)]
-        linhas += ["", f"## Últimos {dias} dias", ""]
+        linhas += ["", f"## Últimos {dias} dias (até agora, não dias de calendário)", ""]
         titulos = "  ".join(f.rjust(w) for f, w in zip(fontes, larguras, strict=True))
-        cabecalho = " " * largura + "  " + titulos
-        linhas.append(cabecalho)
+        linhas.append(" " * largura + "  " + titulos)
         for rotulo, valores in tabela:
             celulas = "  ".join(v.rjust(w) for v, w in zip(valores, larguras, strict=True))
             linhas.append(f"{rotulo.ljust(largura)}  {celulas}")
-        if saude.gasto_llm_usd is not None and saude.respostas_invalidas is not None:
+        gasto = saude.gasto_llm.get(dias)
+        if gasto is not None:
             linhas.append(
-                f"gasto no provedor (todas as chamadas): {_usd(saude.gasto_llm_usd[dias])}; "
-                f"respostas cobradas e inutilizáveis: {saude.respostas_invalidas[dias]}"
+                f"gasto no provedor (todas as chamadas, horas cheias): {_usd(gasto.custo_usd)} "
+                f"em {gasto.chamadas} chamadas; cobradas e inutilizáveis: {gasto.invalidas}"
             )
     v = saude.versoes
-    linhas += ["", f"## Versões do prompt (atual: {v.atual})", ""]
+    linhas += ["", f"## Versões do prompt, todos os editais (atual: {v.atual})", ""]
     for versao, n in sorted(v.por_versao.items(), key=lambda par: -par[1]):
         marca = " (atual)" if versao == v.atual else ""
         linhas.append(f"{versao}: {n} editais{marca}")

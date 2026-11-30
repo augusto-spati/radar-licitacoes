@@ -17,6 +17,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy import false as sa_false
 from sqlalchemy.dialects.postgresql import JSONB
@@ -72,6 +73,7 @@ class AnaliseEdital(Base):
         ),
         # Ascendente: o btree é varrido de trás para frente e serve o ORDER BY ... DESC.
         Index("ix_analise_edital_ultima", "fonte", "id_na_fonte", "modelo", "criada_em", "id"),
+        Index("ix_analise_edital_modelo_criada_em", "modelo", "criada_em"),
         CheckConstraint(f"veredito IN ({_lista_sql(VEREDITOS)})", name="ck_analise_veredito"),
     )
 
@@ -98,6 +100,12 @@ class AnaliseEdital(Base):
     valor_estimado_edital: Mapped[Decimal | None] = mapped_column(Numeric)
     orcamento_sigiloso: Mapped[bool] = mapped_column(Boolean, server_default=sa_false())
     municipio_edital: Mapped[str | None] = mapped_column(Text)
+    # O que esta análise leu, gravado na hora (nulo nas anteriores à 0027): documentos com texto
+    # (`extraido`) de quantos havia para ler (ZIP só com anexos que a análise não lê não conta).
+    documentos_lidos: Mapped[int | None] = mapped_column(Integer)
+    documentos_disponiveis: Mapped[int | None] = mapped_column(Integer)
+    # Vezes que a linha foi gravada: a reanálise na mesma versão do prompt sobrescreve a linha.
+    execucoes: Mapped[int] = mapped_column(Integer, server_default=text("1"))
     criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

@@ -1914,6 +1914,8 @@ def avaliar_preparar(
                 "titulo": titulo,
                 "url": arquivo.url,
                 "sha256": hashlib.sha256(baixado).hexdigest(),
+                # O do conteúdo depois de abrir o ZIP: é o que entra no `hash_documentos`.
+                "sha256_aberto": hashlib.sha256(dados).hexdigest(),
             }
             if extrator is None:
                 item["status"] = "nao_pdf"
@@ -2080,11 +2082,15 @@ def ia_saude(
 @app_evals.command("relatorio")
 def evals_relatorio(
     modelo: Annotated[str | None, typer.Option(help="Padrão: modelo_padrao.")] = None,
+    conjunto: Annotated[
+        str, typer.Option(help="ajuste (padrão) ou teste: o teste só no fim, uma vez.")
+    ] = "ajuste",
     raiz: OpcaoRaizEvals = RAIZ_EVALS,
 ) -> None:
     """Recall por campo, precisão do lastro e falso apto das análises gravadas (sem IA).
 
-    Usa só os gabaritos conferidos; sem nenhum, diz isso e sai sem abrir o banco.
+    Usa só os gabaritos conferidos do conjunto; sem nenhum, diz isso e sai sem abrir o banco.
+    Análise em outra versão do prompt ou sobre outros documentos sai como incomparável.
     """
     from radar.analise import (
         AnaliseParaEval,
@@ -2096,14 +2102,18 @@ def evals_relatorio(
         gravadas_para_texto,
         obter_analise,
         relatorio_gravadas,
+        versao_prompt_atual,
     )
 
+    if conjunto not in ("ajuste", "teste"):
+        typer.echo("use --conjunto ajuste|teste", err=True)
+        raise typer.Exit(code=2)
     configurar_logs("WARNING")
     ambiente = obter_config()
     modelo = modelo or carregar_config_ia(ambiente.config_ia).modelo_padrao
-    gabaritos = gabaritos_conferidos(raiz)
+    gabaritos = [g for g in gabaritos_conferidos(raiz) if g.conjunto == conjunto]
     if not gabaritos:
-        typer.echo(gravadas_para_texto(RelatorioGravadas(), modelo), nl=False)
+        typer.echo(gravadas_para_texto(RelatorioGravadas(conjunto=conjunto), modelo), nl=False)
         return
     perfil = carregar_perfil_de(ambiente.config_perfil)
     analises: dict[str, AnaliseParaEval] = {}
@@ -2113,9 +2123,22 @@ def evals_relatorio(
             chave = separar_id_publico(gabarito.edital)
             lida = None if chave is None else obter_analise(sessao, *chave, modelo)
             if lida is not None:
+                a = lida.analise
                 analises[gabarito.edital] = AnaliseParaEval(
-                    Exigencias.model_validate(lida.analise.exigencias), lida.analise.incompleta
+                    exigencias=Exigencias.model_validate(a.exigencias),
+                    incompleta=a.incompleta,
+                    versao_prompt=a.versao_prompt,
+                    hash_documentos=a.hash_documentos,
+                    veredito=a.veredito,
                 )
     finally:
         sessao.close()
-    typer.echo(gravadas_para_texto(relatorio_gravadas(raiz, gabaritos, analises, perfil), modelo))
+    relatorio = relatorio_gravadas(
+        raiz,
+        gabaritos,
+        analises,
+        perfil,
+        versao_prompt_atual(),
+        conjunto,  # type: ignore[arg-type]  # validado acima
+    )
+    typer.echo(gravadas_para_texto(relatorio, modelo))

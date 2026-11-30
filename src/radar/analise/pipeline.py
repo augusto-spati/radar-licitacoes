@@ -500,11 +500,15 @@ def analisar_edital(
             "tokens_saida": saida,
             "custo_usd": custo_usd,
             **_colunas_dados_do_edital(exigencias),
+            "documentos_lidos": len(extraidos),
+            "documentos_disponiveis": sum(not d.sem_documento_util for d in documentos.linhas),
             "criada_em": agora,
         }
-        atualizar = {
+        atualizar: dict[str, Any] = {
             k: v for k, v in valores.items() if k not in ("fonte", "id_na_fonte", "modelo")
         }
+        # Reanálise na mesma versão sobrescreve a linha: o contador é o rastro dela.
+        atualizar["execucoes"] = AnaliseEdital.execucoes + 1
         analise: AnaliseEdital = sessao.scalars(
             insert(AnaliseEdital)
             .values(**valores)

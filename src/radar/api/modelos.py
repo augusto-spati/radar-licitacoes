@@ -15,7 +15,6 @@ from radar.analise import (
     SituacaoItem,
     StatusDocumento,
     Veredito,
-    cobertura_de_leitura,
     pagina_no_documento,
 )
 from radar.api.identidade import nome_de_exibicao
@@ -278,10 +277,11 @@ class AnaliseOut(BaseModel):
     veredito: Veredito
     incompleta: bool
     aviso: str
-    # Cobertura da leitura: documentos com texto lido (`extraido`) de quantos havia para ler
-    # (ZIP só com anexos que a análise não lê não conta). Lidos < disponíveis = leitura parcial.
-    documentos_lidos: int
-    documentos_disponiveis: int
+    # Cobertura da leitura gravada na hora da análise: documentos com texto lido (`extraido`) de
+    # quantos havia para ler (ZIP só com anexos que a análise não lê não conta). Nulos nas
+    # análises anteriores à 0027. Lidos < disponíveis = leitura parcial.
+    documentos_lidos: int | None
+    documentos_disponiveis: int | None
     itens: list[ItemAnaliseOut]
     documentos: list[DocumentoAnaliseOut]
 
@@ -296,10 +296,9 @@ def _item_out(item: dict[str, object], lida: AnaliseLida) -> ItemAnaliseOut:
 
 def analise_out(lida: AnaliseLida) -> AnaliseOut:
     analise = lida.analise
-    lidos, disponiveis = cobertura_de_leitura((d.status, d.erro) for d in lida.documentos)
     return AnaliseOut(
-        documentos_lidos=lidos,
-        documentos_disponiveis=disponiveis,
+        documentos_lidos=analise.documentos_lidos,
+        documentos_disponiveis=analise.documentos_disponiveis,
         id_publico=id_publico(analise.fonte, analise.id_na_fonte),
         modelo=analise.modelo,
         versao_prompt=analise.versao_prompt,
@@ -547,12 +546,16 @@ class CampoVerificarOut(BaseModel):
 
 
 class MetricasIAOut(BaseModel):
-    """Uma janela × uma fonte (`todas` = soma). Taxas de 0 a 1; nulas sem denominador."""
+    """Uma janela × uma fonte (`todas` = soma). Taxas de 0 a 1; nulas sem denominador.
+
+    `custo_registrado_usd` é a soma do custo gravado na análise atual de cada edital, não o
+    gasto (a reanálise sobrescreve o custo e a análise do cache custa ~0): gasto em `gasto`.
+    """
 
     fonte: str
     editais: int
-    custo_usd: str
-    custo_por_edital_usd: str | None
+    custo_registrado_usd: str
+    custo_registrado_por_edital_usd: str | None
     vereditos: dict[str, int]
     incompletas: int
     truncadas: int
@@ -566,13 +569,24 @@ class MetricasIAOut(BaseModel):
     documentos_disponiveis: int
     documentos_lidos: int
     cobertura_leitura: float | None
-    documentos_por_status: dict[str, int]
     editais_leitura_parcial: int
-    reanalises: int
+    editais_sem_registro_leitura: int
+    reanalises_versao_nova: int
+    reexecucoes_mesma_versao: int
+    versao_antiga: int
+
+
+class GastoIAOut(BaseModel):
+    """Todas as chamadas pagas ao provedor na janela (horas cheias), da view agregada."""
+
+    custo_usd: str
+    chamadas: int
+    invalidas: int
 
 
 class JanelaIAOut(BaseModel):
     dias: int
+    gasto: GastoIAOut | None
     fontes: list[MetricasIAOut]
 
 
@@ -604,8 +618,8 @@ def saude_ia_out(saude: SaudeIA) -> SaudeIAOut:
                 MetricasIAOut(
                     fonte=fonte,
                     editais=m.editais,
-                    custo_usd=str(m.custo_usd),
-                    custo_por_edital_usd=_decimal(m.custo_por_edital_usd),
+                    custo_registrado_usd=str(m.custo_registrado_usd),
+                    custo_registrado_por_edital_usd=_decimal(m.custo_registrado_por_edital_usd),
                     vereditos=m.vereditos,
                     incompletas=m.incompletas,
                     truncadas=m.truncadas,
@@ -622,12 +636,20 @@ def saude_ia_out(saude: SaudeIA) -> SaudeIAOut:
                     documentos_disponiveis=m.documentos_disponiveis,
                     documentos_lidos=m.documentos_lidos,
                     cobertura_leitura=m.cobertura_leitura,
-                    documentos_por_status=m.documentos_por_status,
                     editais_leitura_parcial=m.editais_leitura_parcial,
-                    reanalises=m.reanalises,
+                    editais_sem_registro_leitura=m.editais_sem_registro_leitura,
+                    reanalises_versao_nova=m.reanalises_versao_nova,
+                    reexecucoes_mesma_versao=m.reexecucoes_mesma_versao,
+                    versao_antiga=m.versao_antiga,
                 )
             )
-        janelas.append(JanelaIAOut(dias=dias, fontes=fontes))
+        g = saude.gasto_llm.get(dias)
+        gasto = (
+            None
+            if g is None
+            else GastoIAOut(custo_usd=str(g.custo_usd), chamadas=g.chamadas, invalidas=g.invalidas)
+        )
+        janelas.append(JanelaIAOut(dias=dias, gasto=gasto, fontes=fontes))
     v = saude.versoes
     return SaudeIAOut(
         modelo=saude.modelo,

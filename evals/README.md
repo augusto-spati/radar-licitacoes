@@ -35,5 +35,7 @@ Conjuntos: `ajuste` (pode olhar ao mexer no prompt) e `teste` (só no fim, uma v
 - `uv run radar avaliar rodar` (replay, modelo padrão, todos os conjuntos).
 - `RADAR_IA_PROVEDOR=bedrock uv run radar avaliar rodar --modo gravar --modelo <id> --teto-usd 1.0`
   (chama o Bedrock com o perfil AWS da máquina; commite `respostas/`).
-- `uv run radar evals relatorio` (sem IA): recall por campo, precisão do lastro e falso "apto" das
-  análises gravadas no banco, contra os gabaritos conferidos. Sem nenhum conferido, diz isso.
+- `uv run radar evals relatorio [--conjunto teste]` (sem IA): recall por campo, precisão do lastro e
+  falso "apto" das análises gravadas no banco, contra os gabaritos conferidos (padrão: só `ajuste`).
+  Análise de outra versão do prompt ou de outros documentos sai como incomparável. Sem nenhum
+  conferido, diz isso.

@@ -1,5 +1,6 @@
 """Evals da extração: gabarito feito à mão, precisão e recall por campo, replay sem custo."""
 
+import hashlib
 import json
 import re
 import statistics
@@ -18,7 +19,7 @@ from radar.analise.custos import custo
 from radar.analise.exigencias import DOCUMENTOS, Atestado, Exigencias
 from radar.analise.extracao import MINIMO_CARACTERES, TextoExtraido, status_do_texto
 from radar.analise.extrator import extrair_exigencias
-from radar.analise.normalizacao import normalizar_unidade
+from radar.analise.normalizacao import normalizar_unidade, numeros_do_texto, sem_acento
 from radar.analise.perfil import Perfil
 from radar.analise.provedor import ConfigIA, Pedido, Provedor, Resposta
 
@@ -468,32 +469,117 @@ class AnaliseParaEval:
 
     exigencias: Exigencias
     incompleta: bool
+    versao_prompt: str
+    hash_documentos: str
+    veredito: str
+
+
+def hash_dos_documentos(texto: TextoEval) -> str:
+    """O `hash_documentos` que o pipeline gravaria para os documentos do texto do eval.
+
+    O pipeline usa o sha256 do conteúdo depois de abrir o ZIP; `preparar` grava esse em
+    `sha256_aberto` (textos antigos só têm o do arquivo baixado: ZIP aberto não bate e o edital
+    sai como incomparável, nunca comparado com o texto errado).
+    """
+    partes = []
+    for d in texto.documentos:
+        sha = d.get("sha256_aberto") or d.get("sha256") or ""
+        partes.append(f"{d.get('sequencial')}:{sha}")
+    return hashlib.sha256("|".join(partes).encode()).hexdigest()
 
 
 @dataclass
 class RelatorioGravadas:
+    conjunto: str = "ajuste"
     conferidos: int = 0
     # id_publico de gabarito conferido sem análise gravada do modelo (fica fora das métricas).
     sem_analise: list[str] = field(default_factory=list)
+    # id_publico → motivo: análise que não corresponde ao texto do gabarito (fora das métricas).
+    incomparaveis: dict[str, str] = field(default_factory=dict)
     por_campo: dict[str, Contagem] = field(default_factory=dict)
     editais: int = 0
-    # Lastro: trecho citado pela análise está, literal, na página que ela indica do texto do eval.
-    trechos_conferidos: int = 0
-    trechos_com_lastro: int = 0
-    sem_texto: list[str] = field(default_factory=list)
-    # Falso apto: a IA (refeita com o perfil atual) diz apto e o gabarito, com o mesmo perfil,
-    # não diz apto.
+    # Lastro: nos pares (mesmo campo na IA e no gabarito), o número do gabarito está escrito no
+    # trecho que a IA citou e a página é a do gabarito. Categóricos e documentos: só a página.
+    lastro_pares: int = 0
+    lastro_certo: int = 0
+    pagina_pares: int = 0
+    pagina_certa: int = 0
+    # Integridade (não é qualidade): o trecho gravado está na página dele no texto do eval.
+    # O pipeline já garante isso no texto de produção; cair aqui = os textos divergiram.
+    integridade_trechos: int = 0
+    integridade_ok: int = 0
+    # Falso apto causado pela extração: a IA (refeita com o perfil atual) diz apto e o
+    # gabarito, com o mesmo perfil e o mesmo comparador, não diz.
     aptos_ia: int = 0
     falsos_aptos: list[str] = field(default_factory=list)
+    # Veredito gravado diferente do refeito com o perfil atual (falta `radar recomparar`).
+    veredito_desatualizado: list[str] = field(default_factory=list)
 
     @property
     def precisao_lastro(self) -> float | None:
-        n = self.trechos_conferidos
-        return None if n == 0 else self.trechos_com_lastro / n
+        return None if self.lastro_pares == 0 else self.lastro_certo / self.lastro_pares
+
+    @property
+    def acerto_pagina(self) -> float | None:
+        return None if self.pagina_pares == 0 else self.pagina_certa / self.pagina_pares
+
+    @property
+    def integridade_lastro(self) -> float | None:
+        n = self.integridade_trechos
+        return None if n == 0 else self.integridade_ok / n
 
 
 def gabaritos_conferidos(raiz: Path) -> list[Gabarito]:
     return [g for _, g in _gabaritos(raiz) if g.conferido]
+
+
+def _numero_no_trecho(trecho: str, esperados: set[Decimal]) -> bool:
+    return any(_perto(n, e) for n in numeros_do_texto(trecho) for e in esperados)
+
+
+def _mesmo_atestado(a: Atestado, b: Atestado) -> bool:
+    (ua, qa), (ub, qb) = _par_atestado(a), _par_atestado(b)
+    return ua == ub and _perto(qa, qb)
+
+
+def _lastro(r: RelatorioGravadas, ia: Exigencias, gab: Exigencias) -> None:
+    for campo in ESCALARES:
+        m, g = getattr(ia, campo), getattr(gab, campo)
+        if m is not None and g is not None and g.numero is not None:
+            r.lastro_pares += 1
+            r.lastro_certo += m.pagina == g.pagina and _numero_no_trecho(m.trecho, {g.numero})
+    restantes = list(ia.atestados)
+    for g_at in gab.atestados:
+        m_at = next((a for a in restantes if _mesmo_atestado(a, g_at)), None)
+        if m_at is None:
+            continue
+        restantes.remove(m_at)
+        if g_at.quantidade is None:
+            continue
+        canonica = _par_atestado(g_at)[1]
+        esperados = {g_at.quantidade} | ({canonica} if canonica is not None else set())
+        r.lastro_pares += 1
+        r.lastro_certo += m_at.pagina == g_at.pagina and _numero_no_trecho(m_at.trecho, esperados)
+    for campo in CATEGORICOS:
+        m, g = getattr(ia, campo), getattr(gab, campo)
+        if m is not None and g is not None and m.valor == g.valor:
+            r.pagina_pares += 1
+            r.pagina_certa += m.pagina == g.pagina
+    paginas_gab = {d.valor: d.pagina for d in gab.documentos}
+    for d in ia.documentos:
+        if d.valor in paginas_gab:
+            r.pagina_pares += 1
+            r.pagina_certa += d.pagina == paginas_gab[d.valor]
+
+
+def _integridade(r: RelatorioGravadas, ia: Exigencias, texto: TextoEval) -> None:
+    paginas = [sem_acento(_colapsar(p)) for p in texto.paginas]
+    for _, trecho, pagina in _evidencias(ia):
+        r.integridade_trechos += 1
+        alvo = sem_acento(_colapsar(trecho))
+        r.integridade_ok += bool(
+            alvo and 1 <= pagina <= len(paginas) and alvo in paginas[pagina - 1]
+        )
 
 
 def relatorio_gravadas(
@@ -501,37 +587,45 @@ def relatorio_gravadas(
     gabaritos: list[Gabarito],
     analises: dict[str, AnaliseParaEval],
     perfil: Perfil,
+    versao_atual: str,
+    conjunto: Literal["ajuste", "teste"] = "ajuste",
 ) -> RelatorioGravadas:
-    """Recall por campo, precisão do lastro e falso apto das análises gravadas.
+    """Recall por campo, lastro e falso apto das análises gravadas, num conjunto só.
 
-    `analises` por id_publico. Só entram gabaritos conferidos (os outros são ignorados aqui).
+    `analises` por id_publico. Entram só gabaritos conferidos do `conjunto`, e só análises na
+    `versao_atual` do prompt e feitas sobre os mesmos documentos do texto do eval; as outras
+    ficam em `incomparaveis`, com o motivo.
     """
-    r = RelatorioGravadas()
+    r = RelatorioGravadas(conjunto=conjunto)
     for gabarito in gabaritos:
-        if not gabarito.conferido:
+        if not gabarito.conferido or gabarito.conjunto != conjunto:
             continue
         r.conferidos += 1
         analise = analises.get(gabarito.edital)
         if analise is None:
             r.sem_analise.append(gabarito.edital)
             continue
+        try:
+            texto = ler_texto(raiz, gabarito.edital)
+        except FileNotFoundError:
+            r.incomparaveis[gabarito.edital] = "sem texto do eval"
+            continue
+        if analise.versao_prompt != versao_atual:
+            r.incomparaveis[gabarito.edital] = f"versão do prompt {analise.versao_prompt}"
+            continue
+        if analise.hash_documentos != hash_dos_documentos(texto):
+            r.incomparaveis[gabarito.edital] = "documentos diferentes dos do texto do eval"
+            continue
         r.editais += 1
         for campo, contagem in comparar_com_gabarito(
             analise.exigencias, gabarito.exigencias
         ).items():
             r.por_campo.setdefault(campo, Contagem()).somar(contagem)
-        try:
-            paginas = [_colapsar(p) for p in ler_texto(raiz, gabarito.edital).paginas]
-        except FileNotFoundError:
-            r.sem_texto.append(gabarito.edital)
-        else:
-            for _, trecho, pagina in _evidencias(analise.exigencias):
-                r.trechos_conferidos += 1
-                alvo = _colapsar(trecho)
-                r.trechos_com_lastro += bool(
-                    alvo and 1 <= pagina <= len(paginas) and alvo in paginas[pagina - 1]
-                )
+        _lastro(r, analise.exigencias, gabarito.exigencias)
+        _integridade(r, analise.exigencias, texto)
         veredito_ia = comparar(analise.exigencias, perfil, analise.incompleta).veredito
+        if veredito_ia != analise.veredito:
+            r.veredito_desatualizado.append(gabarito.edital)
         if veredito_ia == "apto":
             r.aptos_ia += 1
             if comparar(gabarito.exigencias, perfil, incompleta=False).veredito != "apto":
@@ -542,25 +636,36 @@ def relatorio_gravadas(
 def gravadas_para_texto(r: RelatorioGravadas, modelo: str) -> str:
     if r.conferidos == 0:
         return (
-            'Nenhum gabarito conferido (evals/gabarito/*.json com "conferido": true): '
-            "não há recall, lastro nem falso apto para calcular. "
+            f"Nenhum gabarito conferido no conjunto {r.conjunto} (evals/gabarito/*.json com "
+            '"conferido": true): não há recall, lastro nem falso apto para calcular. '
             'Veja evals/README.md, seção "Conferir um gabarito".\n'
         )
     linhas = [
-        f"# Evals das análises gravadas: {modelo}",
+        f"# Evals das análises gravadas: {modelo}, conjunto {r.conjunto}",
         "",
-        f"- gabaritos conferidos: {r.conferidos}; com análise gravada: {r.editais}",
+        f"- gabaritos conferidos: {r.conferidos}; comparados: {r.editais}",
     ]
     if r.sem_analise:
         linhas.append(f"- sem análise gravada (fora das métricas): {', '.join(r.sem_analise)}")
+    for edital, motivo in r.incomparaveis.items():
+        linhas.append(f"- incomparável: {edital} ({motivo})")
     if r.editais:
         linhas += [
-            f"- precisão do lastro: {_fmt(r.precisao_lastro)} "
-            f"({r.trechos_com_lastro} de {r.trechos_conferidos} trechos na página indicada)",
-            f"- falso apto: {len(r.falsos_aptos)} de {r.aptos_ia} aptos da IA"
+            f"- precisão do lastro: {_fmt(r.precisao_lastro)} ({r.lastro_certo} de "
+            f"{r.lastro_pares} números do gabarito no trecho citado, na página do gabarito)",
+            f"- página certa (categóricos e documentos): {_fmt(r.acerto_pagina)} "
+            f"({r.pagina_certa} de {r.pagina_pares})",
+            f"- falso apto causado pela extração: {len(r.falsos_aptos)} de {r.aptos_ia} aptos"
             + (f" ({', '.join(r.falsos_aptos)})" if r.falsos_aptos else ""),
+            "",
+            "Diagnóstico (não é qualidade):",
+            f"- integridade do lastro: {_fmt(r.integridade_lastro)} ({r.integridade_ok} de "
+            f"{r.integridade_trechos} trechos na página deles no texto do eval)",
         ]
-        if r.sem_texto:
-            linhas.append(f"- sem texto do eval (lastro não conferido): {', '.join(r.sem_texto)}")
+        if r.veredito_desatualizado:
+            linhas.append(
+                "- veredito gravado diferente do refeito com o perfil atual (rode "
+                f"`radar recomparar`): {', '.join(r.veredito_desatualizado)}"
+            )
         linhas += ["", "## Recall por campo", "", *_tabela(r.por_campo)]
     return "\n".join(linhas) + "\n"

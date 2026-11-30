@@ -26,12 +26,26 @@
             "type": "array"
           },
           "documentos_disponiveis": {
-            "title": "Documentos Disponiveis",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documentos Disponiveis"
           },
           "documentos_lidos": {
-            "title": "Documentos Lidos",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documentos Lidos"
           },
           "id_publico": {
             "title": "Id Publico",
@@ -789,6 +803,30 @@
         "title": "Fonte",
         "type": "string"
       },
+      "GastoIAOut": {
+        "description": "Todas as chamadas pagas ao provedor na janela (horas cheias), da view agregada.",
+        "properties": {
+          "chamadas": {
+            "title": "Chamadas",
+            "type": "integer"
+          },
+          "custo_usd": {
+            "title": "Custo Usd",
+            "type": "string"
+          },
+          "invalidas": {
+            "title": "Invalidas",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "custo_usd",
+          "chamadas",
+          "invalidas"
+        ],
+        "title": "GastoIAOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -956,10 +994,21 @@
             },
             "title": "Fontes",
             "type": "array"
+          },
+          "gasto": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GastoIAOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "dias",
+          "gasto",
           "fontes"
         ],
         "title": "JanelaIAOut",
@@ -1009,7 +1058,7 @@
         "type": "object"
       },
       "MetricasIAOut": {
-        "description": "Uma janela × uma fonte (`todas` = soma). Taxas de 0 a 1; nulas sem denominador.",
+        "description": "Uma janela × uma fonte (`todas` = soma). Taxas de 0 a 1; nulas sem denominador.\n\n`custo_registrado_usd` é a soma do custo gravado na análise atual de cada edital, não o\ngasto (a reanálise sobrescreve o custo e a análise do cache custa ~0): gasto em `gasto`.",
         "properties": {
           "achados_descartados": {
             "title": "Achados Descartados",
@@ -1026,7 +1075,7 @@
             ],
             "title": "Cobertura Leitura"
           },
-          "custo_por_edital_usd": {
+          "custo_registrado_por_edital_usd": {
             "anyOf": [
               {
                 "type": "string"
@@ -1035,10 +1084,10 @@
                 "type": "null"
               }
             ],
-            "title": "Custo Por Edital Usd"
+            "title": "Custo Registrado Por Edital Usd"
           },
-          "custo_usd": {
-            "title": "Custo Usd",
+          "custo_registrado_usd": {
+            "title": "Custo Registrado Usd",
             "type": "string"
           },
           "documentos_disponiveis": {
@@ -1049,19 +1098,16 @@
             "title": "Documentos Lidos",
             "type": "integer"
           },
-          "documentos_por_status": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "title": "Documentos Por Status",
-            "type": "object"
-          },
           "editais": {
             "title": "Editais",
             "type": "integer"
           },
           "editais_leitura_parcial": {
             "title": "Editais Leitura Parcial",
+            "type": "integer"
+          },
+          "editais_sem_registro_leitura": {
+            "title": "Editais Sem Registro Leitura",
             "type": "integer"
           },
           "evidencias_numericas": {
@@ -1076,8 +1122,12 @@
             "title": "Incompletas",
             "type": "integer"
           },
-          "reanalises": {
-            "title": "Reanalises",
+          "reanalises_versao_nova": {
+            "title": "Reanalises Versao Nova",
+            "type": "integer"
+          },
+          "reexecucoes_mesma_versao": {
+            "title": "Reexecucoes Mesma Versao",
             "type": "integer"
           },
           "sem_lastro": {
@@ -1120,13 +1170,17 @@
             },
             "title": "Verificar Por Campo",
             "type": "array"
+          },
+          "versao_antiga": {
+            "title": "Versao Antiga",
+            "type": "integer"
           }
         },
         "required": [
           "fonte",
           "editais",
-          "custo_usd",
-          "custo_por_edital_usd",
+          "custo_registrado_usd",
+          "custo_registrado_por_edital_usd",
           "vereditos",
           "incompletas",
           "truncadas",
@@ -1140,9 +1194,11 @@
           "documentos_disponiveis",
           "documentos_lidos",
           "cobertura_leitura",
-          "documentos_por_status",
           "editais_leitura_parcial",
-          "reanalises"
+          "editais_sem_registro_leitura",
+          "reanalises_versao_nova",
+          "reexecucoes_mesma_versao",
+          "versao_antiga"
         ],
         "title": "MetricasIAOut",
         "type": "object"
@@ -2286,7 +2342,7 @@
     },
     "/api/saude-ia": {
       "get": {
-        "description": "Saúde da IA (7 e 30 dias, por fonte) das análises gravadas do modelo padrão.\n\nSó lê `analise_edital` e `documento_edital`: o gasto no provedor (`resposta_llm`) fica\nno `radar ia saude`, porque a API não tem grant nessa tabela.",
+        "description": "Saúde da IA (7 e 30 dias, por fonte) das análises gravadas do modelo padrão.\n\nLê `analise_edital` e a view `gasto_llm_por_hora` (0027), nunca `resposta_llm`.",
         "operationId": "saude_ia_api_saude_ia_get",
         "responses": {
           "200": {

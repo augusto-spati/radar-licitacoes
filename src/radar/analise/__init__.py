@@ -113,8 +113,6 @@ from radar.analise.provedor import (
 from radar.analise.saude import (
     JANELAS,
     SaudeIA,
-    cobertura_de_leitura,
-    documento_disponivel,
     saude_da_ia,
 )
 from radar.analise.saude import para_texto as saude_para_texto
@@ -124,8 +122,6 @@ __all__ = [
     "JANELAS",
     "RelatorioGravadas",
     "SaudeIA",
-    "cobertura_de_leitura",
-    "documento_disponivel",
     "gabaritos_conferidos",
     "gravadas_para_texto",
     "relatorio_gravadas",

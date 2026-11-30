@@ -297,14 +297,11 @@ def criar_app(
     def saude_ia(sessao: SessaoDep, identidade: IdentidadeDep) -> SaudeIAOut:
         """Saúde da IA (7 e 30 dias, por fonte) das análises gravadas do modelo padrão.
 
-        Só lê `analise_edital` e `documento_edital`: o gasto no provedor (`resposta_llm`) fica
-        no `radar ia saude`, porque a API não tem grant nessa tabela.
+        Lê `analise_edital` e a view `gasto_llm_por_hora` (0027), nunca `resposta_llm`.
         """
         if modelo_padrao is None:
             raise HTTPException(status_code=503, detail="análise indisponível")
-        saude = saude_da_ia(
-            sessao, relogio(), modelo_padrao, versao_prompt_atual(), ler_respostas_llm=False
-        )
+        saude = saude_da_ia(sessao, relogio(), modelo_padrao, versao_prompt_atual())
         return saude_ia_out(saude)
 
     @app.put("/api/triagem/{id_publico:path}")

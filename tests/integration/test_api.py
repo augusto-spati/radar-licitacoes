@@ -265,7 +265,11 @@ def test_valor_e_municipio_tirados_do_edital_quando_a_fonte_nao_traz(
 
 
 def _gravar_analise(
-    sessao: Session, id_na_fonte: str, pagina: int = 4, segundo_documento: bool = False
+    sessao: Session,
+    id_na_fonte: str,
+    pagina: int = 4,
+    segundo_documento: bool = False,
+    leitura: tuple[int, int] | None = (1, 1),
 ) -> None:
     from radar.analise import AnaliseEdital, DocumentoEdital, carregar_config_ia
 
@@ -298,6 +302,8 @@ def _gravar_analise(
                 tokens_entrada=10,
                 tokens_saida=5,
                 custo_usd=0,
+                documentos_lidos=None if leitura is None else leitura[0],
+                documentos_disponiveis=None if leitura is None else leitura[1],
                 criada_em=datetime(2026, 11, 27, 12, tzinfo=UTC),
             ),
             DocumentoEdital(
@@ -1187,12 +1193,11 @@ def test_painel_ordena_dentro_de_cada_secao(cliente_escrita: TestClient, sessao:
     assert contadores_local == contadores_prazo
 
 
-def test_analise_leitura_parcial_expoe_lidos_e_disponiveis(
-    cliente: TestClient, sessao: Session
-) -> None:
+def test_analise_leitura_vem_da_propria_analise(cliente: TestClient, sessao: Session) -> None:
     from radar.analise import DocumentoEdital
 
-    _gravar_analise(sessao, "78200482000110-1-000298/2026")
+    _gravar_analise(sessao, "78200482000110-1-000298/2026", leitura=(1, 2))
+    # Documento que virou `falha` depois da análise não muda o que ela leu.
     sessao.add(
         DocumentoEdital(
             fonte="pncp",
@@ -1201,15 +1206,17 @@ def test_analise_leitura_parcial_expoe_lidos_e_disponiveis(
             titulo="projeto.pdf",
             tipo_nome="Projeto",
             url="https://pncp.gov.br/pncp-api/v1/orgaos/1/compras/2026/298/arquivos/2",
-            status="sem_texto",
-            baixado_em=datetime(2026, 11, 27, 12, tzinfo=UTC),
+            status="falha",
+            baixado_em=datetime(2026, 11, 28, 12, tzinfo=UTC),
         )
     )
-    sessao.flush()
+    _gravar_analise(sessao, "outra/2026", leitura=None)  # anterior à 0027
 
     corpo = cliente.get("/api/analises/pncp~78200482000110-1-000298/2026").json()
+    antiga = cliente.get("/api/analises/pncp~outra/2026").json()
 
     assert (corpo["documentos_lidos"], corpo["documentos_disponiveis"]) == (1, 2)
+    assert (antiga["documentos_lidos"], antiga["documentos_disponiveis"]) == (None, None)
 
 
 def test_saude_ia_conta_a_analise_mais_nova(
@@ -1227,6 +1234,8 @@ def test_saude_ia_conta_a_analise_mais_nova(
     assert (todas["fonte"], pncp["fonte"]) == ("todas", "pncp")
     assert todas["editais"] == 1 and todas["vereditos"]["apto"] == 1
     assert todas["documentos_lidos"] == 1 and todas["cobertura_leitura"] == 1.0
+    assert todas["custo_registrado_usd"] == "0.000000"
+    assert corpo["janelas"][0]["gasto"] == {"custo_usd": "0", "chamadas": 0, "invalidas": 0}
     # A versão gravada no teste não é a do prompt atual.
     assert corpo["editais_versao_antiga"] == 1
 
