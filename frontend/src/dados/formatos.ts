@@ -387,5 +387,6 @@ export const LEI_DO_PISO = {
 export const ATRIBUICAO_DIARIOS = {
   atribuicao: 'Fonte: Querido Diário (Open Knowledge Brasil), licença CC-BY 4.0',
   licenca_url: 'https://creativecommons.org/licenses/by/4.0/deed.pt_BR',
-  nota: 'Excertos recortados e com dados pessoais mascarados.',
+  nota:
+    'Só campos extraídos do diário: o texto não é reproduzido; objeto recortado e com dados pessoais mascarados.',
 } as const;

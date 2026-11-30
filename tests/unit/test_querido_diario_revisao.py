@@ -63,18 +63,21 @@ def test_ato_de_pessoal_no_paragrafo_e_ruido(palavra: str) -> None:
     assert analisar_trecho("rede de esgoto", texto) is None
 
 
-def test_excerto_para_no_ato_seguinte_e_mascara_cpf_sem_hifen() -> None:
-    texto = (
+def test_aviso_com_cpf_no_ato_nao_e_gravado_e_objeto_para_no_ato() -> None:
+    com_cpf = (
         "AVISO DE LICITAÇÃO\n"
         "Pregão Eletrônico nº 9/2026. Objeto: execução de rede de esgoto no bairro Jardim, "
         "SAAE. Responsável: CPF 123 456 789 01.\n"
+    )
+    assert analisar_trecho("rede de esgoto", com_cpf) is None
+    sem_cpf = (
+        "AVISO DE LICITAÇÃO\n"
+        "Pregão Eletrônico nº 9/2026. Objeto: execução de rede de esgoto no bairro Jardim, SAAE.\n"
         "PORTARIA Nº 77/2026\nNomeia PEDRO ALVES, CPF 98765432100, para o cargo de motorista."
     )
-    trecho = analisar_trecho("rede de esgoto", texto)
+    trecho = analisar_trecho("rede de esgoto", sem_cpf)
     assert trecho is not None
-    assert "PORTARIA" not in trecho.excerto and "PEDRO" not in trecho.excerto
-    assert "123 456 789 01" not in trecho.excerto
-    assert "***.***.***-**" in trecho.excerto
+    assert trecho.objeto == "execução de rede de esgoto no bairro Jardim, SAAE"
 
 
 # ---------- I1: ruído que passava ----------

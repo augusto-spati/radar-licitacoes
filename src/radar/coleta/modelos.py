@@ -179,7 +179,6 @@ class AvisoDiario(Base):
     linha: Mapped[str] = mapped_column(Text)
     termo: Mapped[str] = mapped_column(Text)
     tipo: Mapped[str] = mapped_column(Text)
-    excerto: Mapped[str] = mapped_column(Text)
     url_diario: Mapped[str] = mapped_column(Text)
     txt_url: Mapped[str | None] = mapped_column(Text)
     processo: Mapped[str | None] = mapped_column(Text)

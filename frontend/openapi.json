@@ -117,10 +117,6 @@
             ],
             "title": "Edital Id Publico"
           },
-          "excerto": {
-            "title": "Excerto",
-            "type": "string"
-          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -177,6 +173,17 @@
             ],
             "title": "Objeto"
           },
+          "orgao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orgao"
+          },
           "primeiro_visto_em": {
             "title": "Primeiro Visto Em",
             "type": "string"
@@ -228,7 +235,6 @@
           "linha",
           "termo",
           "tipo",
-          "excerto",
           "url_diario",
           "processo",
           "modalidade",
@@ -236,6 +242,7 @@
           "numero_contrato",
           "data_sessao",
           "objeto",
+          "orgao",
           "edital_id_publico",
           "casamento",
           "primeiro_visto_em"

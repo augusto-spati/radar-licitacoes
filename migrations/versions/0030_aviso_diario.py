@@ -7,8 +7,9 @@ Create Date: 2026-11-29 23:00:00.000000
 Avisos de contratação achados nos diários oficiais municipais pela API do Querido Diário (Open
 Knowledge Brasil, dados CC-BY 4.0). Tabela própria: o aviso não é edital, então `edital` e o
 `ck_edital_fonte` não mudam. A API só lê: `radar_api` (grupo do login `radar_api_lambda`)
-ganha SELECT; quem grava é o coletor, com o dono do banco. O excerto gravado já sai
-recortado no ato e com CPF e RG mascarados (`radar.comum.dados_pessoais`).
+ganha SELECT; quem grava é o coletor, com o dono do banco. Não há coluna de
+excerto: do diário só ficam campos estruturados e o objeto recortado e conferido (LGPD,
+`radar.comum.dados_pessoais`).
 """
 
 from collections.abc import Sequence
@@ -35,7 +36,6 @@ def upgrade() -> None:
         sa.Column("linha", sa.Text(), nullable=False),
         sa.Column("termo", sa.Text(), nullable=False),
         sa.Column("tipo", sa.Text(), nullable=False),
-        sa.Column("excerto", sa.Text(), nullable=False),
         sa.Column("url_diario", sa.Text(), nullable=False),
         sa.Column("txt_url", sa.Text(), nullable=True),
         sa.Column("processo", sa.Text(), nullable=True),

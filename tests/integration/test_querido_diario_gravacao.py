@@ -264,7 +264,8 @@ def test_api_avisos_diario(sessao: Session, tmp_path: Path) -> None:
         "Fonte: Querido Diário (Open Knowledge Brasil), licença CC-BY 4.0"
     )
     assert corpo["licenca_url"] == "https://creativecommons.org/licenses/by/4.0/deed.pt_BR"
-    assert corpo["nota"] == "Excertos recortados e com dados pessoais mascarados."
+    assert corpo["nota"].startswith("Só campos extraídos do diário")
+    assert all("excerto" not in a for a in corpo["avisos"])
     assert corpo["cortada"] is False
     assert [a["municipio"] for a in corpo["avisos"]][0] == "Rio Claro"  # o diário mais novo
     valinhos = next(a for a in corpo["avisos"] if a["municipio"] == "Valinhos")
@@ -277,3 +278,66 @@ def test_api_avisos_diario(sessao: Session, tmp_path: Path) -> None:
         cliente.get("/api/avisos-diario", params={"uf": "MG"}).status_code == 422
     )  # fora do filtro
     assert cliente.get("/api/avisos-diario", params={"dias": 0}).status_code == 422
+
+
+# Diário sintético com os casos da re-revisão: um aviso bom no meio de atos com pessoa física.
+_DIARIO_PESSOAS = (
+    "SERVIÇO AUTÔNOMO DE ÁGUA E ESGOTO\n\n"
+    "AVISO DE LICITAÇÃO\nPregão Eletrônico nº 21/2026. Objeto: execução de rede de esgoto no "
+    "bairro Jardim. Sessão em 15/12/2026.\n\n"
+    "Portaria nº 12/2026 - O Diretor concede gratificação a JOSÉ ALVES, RG 12.345.678 - 9, "
+    "encarregado de rede de esgoto.\n\n"
+    "EXTRATO DO CONTRATO Nº 6/2026\nContratada: JOÃO DA SILVA PEREIRA, CPF 123.456.789–01. "
+    "Objeto: reparo de rede de esgoto.\n\n"
+    "TERMO DE RATIFICAÇÃO\nRATIFICO a dispensa nº 3/2026 em favor de MARIA SOUZA, "
+    "CPF 123 . 456 . 789 - 01, para reparo de rede de esgoto.\n"
+)
+_EXCERTOS_PESSOAS = [
+    "Objeto: execução de rede de esgoto no bairro Jardim",
+    "gratificação a JOSÉ ALVES, RG 12.345.678 - 9, encarregado de rede de esgoto",
+    "Objeto: reparo de rede de esgoto",
+    "MARIA SOUZA, CPF 123 . 456 . 789 - 01, para reparo de rede de esgoto",
+]
+
+
+class _ApiPessoas(_ApiFalsa):
+    def __call__(self, pedido: httpx.Request) -> httpx.Response:
+        if pedido.url.path == "/gazettes":
+            if "esgoto" not in pedido.url.params["querystring"]:
+                return httpx.Response(200, json={"total_gazettes": 0, "gazettes": []})
+            gazeta = {
+                "territory_id": "3545209",
+                "territory_name": "Salto",
+                "state_code": "SP",
+                "date": "2026-11-25",
+                "scraped_at": "2026-11-26T01:00:00",
+                "url": "https://data.queridodiario.ok.org.br/3545209/2026-11-25/p.pdf",
+                "txt_url": "https://data.queridodiario.ok.org.br/3545209/2026-11-25/p.txt",
+                "excerpts": _EXCERTOS_PESSOAS,
+                "is_extra_edition": False,
+            }
+            return httpx.Response(200, json={"total_gazettes": 1, "gazettes": [gazeta]})
+        if pedido.url.path.endswith("/p.txt"):
+            return httpx.Response(200, content=_DIARIO_PESSOAS.encode("utf-8"))
+        return super().__call__(pedido)
+
+
+def test_nenhum_nome_nem_documento_chega_a_api(sessao: Session, tmp_path: Path) -> None:
+    linhas = {"redes": ["rede de esgoto"]}
+    resumo = coletar_querido_diario(sessao, _cliente(_ApiPessoas()), linhas, ["SP"], AGORA, dias=8)
+    assert resumo.textos == 1
+    fabrica = cast(Callable[[], Session], lambda: _SessaoEmprestada(sessao))
+    cliente = TestClient(criar_app(fabrica, _filtro(tmp_path), relogio=lambda: AGORA))
+    resposta = cliente.get("/api/avisos-diario", params={"dias": 30})
+    corpo = resposta.json()
+
+    # Só o aviso de licitação fica; os três atos com pessoa física não são gravados.
+    assert [(a["tipo"], a["numero_modalidade"]) for a in corpo["avisos"]] == [
+        ("aviso_licitacao", "21/2026")
+    ]
+    assert corpo["avisos"][0]["objeto"] == "execução de rede de esgoto no bairro Jardim"
+    texto = resposta.text
+    for nome in ("JOS", "ALVES", "JOÃO", "JO\u00c3O", "SILVA", "MARIA", "SOUZA", "PEREIRA"):
+        assert nome not in texto
+    for numero in ("123", "456", "789", "12.345.678"):
+        assert numero not in texto

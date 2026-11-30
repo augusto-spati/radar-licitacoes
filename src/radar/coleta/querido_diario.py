@@ -83,7 +83,10 @@ URL_API = "https://api.queridodiario.org.br"
 USER_AGENT = "radar-licitacoes-estudo (github.com/augusto-spati/radar-licitacoes)"
 ATRIBUICAO_QUERIDO_DIARIO = "Fonte: Querido Diário (Open Knowledge Brasil), licença CC-BY 4.0"
 LICENCA_URL = "https://creativecommons.org/licenses/by/4.0/deed.pt_BR"
-NOTA_MODIFICACAO = "Excertos recortados e com dados pessoais mascarados."
+NOTA_MODIFICACAO = (
+    "Só campos extraídos do diário: o texto não é reproduzido; objeto recortado e com dados "
+    "pessoais mascarados."
+)
 INTERVALO_S = 1.5
 TIMEOUT = httpx.Timeout(60.0, connect=10.0)
 TENTATIVAS = 2
@@ -523,7 +526,6 @@ def _texto_do_diario(
 
 _REVISTOS = (
     "tipo",
-    "excerto",
     "txt_url",
     "processo",
     "modalidade",
@@ -539,9 +541,9 @@ _REVISTOS = (
 def gravar_avisos(sessao: Session, avisos: list[AvisoNovo], agora: datetime) -> int:
     """Upsert por `chave`; devolve quantos eram novos.
 
-    Revisto: tipo e excerto são os da análise nova; os números, a data, o objeto e o órgão só
-    trocam por um valor preenchido (a rodada sem o texto integral não apaga o que a outra
-    achou). O excerto passa pela máscara de novo antes de gravar.
+    Revisto: o tipo é o da análise nova; os números, a data, o objeto e o órgão só trocam por
+    um valor preenchido (a rodada sem o texto integral não apaga o que a outra achou). Não há
+    excerto: do diário só ficam campos estruturados e o objeto conferido (LGPD).
     """
     novos = 0
     for aviso in avisos:
@@ -555,7 +557,6 @@ def gravar_avisos(sessao: Session, avisos: list[AvisoNovo], agora: datetime) -> 
             "linha": aviso.linha,
             "termo": t.termo,
             "tipo": t.tipo,
-            "excerto": mascarar(t.excerto),
             "url_diario": d.url,
             "txt_url": d.txt_url,
             "processo": t.processo,
@@ -575,7 +576,7 @@ def gravar_avisos(sessao: Session, avisos: list[AvisoNovo], agora: datetime) -> 
         tabela = AvisoDiario.__table__.c
         revisao: dict[str, Any] = {"visto_em": agora}
         for campo in _REVISTOS:
-            if campo in ("tipo", "excerto"):
+            if campo == "tipo":
                 revisao[campo] = novo[campo]
             elif campo == "cnpjs":
                 cheio = func.cardinality(novo[campo]) > 0

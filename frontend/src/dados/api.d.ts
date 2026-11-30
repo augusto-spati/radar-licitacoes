@@ -280,8 +280,6 @@ export interface components {
             data_sessao: string | null;
             /** Edital Id Publico */
             edital_id_publico: string | null;
-            /** Excerto */
-            excerto: string;
             /** Id */
             id: number;
             /** Linha */
@@ -296,6 +294,8 @@ export interface components {
             numero_modalidade: string | null;
             /** Objeto */
             objeto: string | null;
+            /** Orgao */
+            orgao: string | null;
             /** Primeiro Visto Em */
             primeiro_visto_em: string;
             /** Processo */

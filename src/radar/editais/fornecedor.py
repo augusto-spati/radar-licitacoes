@@ -13,12 +13,14 @@ Regras (LGPD e agrupamento; decisões em `docs/etapas/07-historico.md`, dossiê)
 import re
 import unicodedata
 
-from radar.comum.dados_pessoais import CPF
-
 PESSOA_FISICA = "Pessoa física"
 
-# O CPF em qualquer grafia (radar.comum.dados_pessoais): fora de um número maior (CNPJ).
-_CPF = CPF
+# 11 dígitos de CPF, juntos ou separados por ponto, hífen, barra ou espaço entre os grupos, que
+# não fazem parte de um número maior (um CNPJ).
+_SEP = r"[\s./-]?"
+_CPF = re.compile(
+    rf"(?<!\d)(?<!\d[\s./-])\d{{3}}{_SEP}\d{{3}}{_SEP}\d{{3}}{_SEP}\d{{2}}(?![\s./-]?\d)"
+)
 
 _SUFIXOS = {"LTDA", "LIMITADA", "EIRELI", "ME", "EPP", "SA", "MEI", "SS"}
 _MARCAS_EMPRESA = re.compile(

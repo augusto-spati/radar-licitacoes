@@ -18,7 +18,7 @@ from radar.analise import (
 )
 from radar.api.identidade import nome_de_exibicao
 from radar.coleta import AvisoDiario, FalhaColeta
-from radar.comum.dados_pessoais import mascarar_documentos
+from radar.comum.dados_pessoais import mascarar_documentos, tem_documento, tem_nome_de_pessoa
 from radar.editais import (
     Concorrencia,
     ContratoVencido,
@@ -689,14 +689,16 @@ class AvisoDiarioOut(BaseModel):
     linha: str
     termo: str
     tipo: TipoAvisoDiario
-    excerto: str
     url_diario: str | None
     processo: str | None
     modalidade: str | None
     numero_modalidade: str | None
     numero_contrato: str | None
     data_sessao: str | None
+    # Objeto recortado e conferido; nulo quando poderia mostrar pessoa (a tela diz "ver no
+    # diário").
     objeto: str | None
+    orgao: str | None
     # Edital já no banco que é o mesmo ato (id público `<fonte>~<id>`), e como casou.
     edital_id_publico: str | None
     casamento: Literal["processo", "modalidade", "objeto"] | None
@@ -704,7 +706,7 @@ class AvisoDiarioOut(BaseModel):
 
 
 class AvisosDiarioOut(BaseModel):
-    # CC-BY 4.0: fonte, link da licença e o aviso de que os excertos foram modificados.
+    # CC-BY 4.0: fonte, link da licença e o aviso de modificação (só campos extraídos).
     atribuicao: str
     licenca_url: str
     nota: str
@@ -712,6 +714,16 @@ class AvisosDiarioOut(BaseModel):
     # A lista para em 500 avisos: `cortada` diz que havia mais.
     cortada: bool
     avisos: list[AvisoDiarioOut]
+
+
+def _objeto_exibivel(objeto: str | None) -> str | None:
+    """Última barreira: o objeto gravado passa pela máscara e pela conferência de novo."""
+    if objeto is None:
+        return None
+    mascarado = mascarar_documentos(objeto)
+    if tem_documento(mascarado) or tem_nome_de_pessoa(mascarado):
+        return None
+    return mascarado
 
 
 def aviso_diario_out(aviso: AvisoDiario) -> AvisoDiarioOut:
@@ -730,14 +742,14 @@ def aviso_diario_out(aviso: AvisoDiario) -> AvisoDiarioOut:
         linha=aviso.linha,
         termo=aviso.termo,
         tipo=TipoAvisoDiario(aviso.tipo),
-        excerto=mascarar_documentos(aviso.excerto),
         url_diario=link_http(aviso.url_diario),
         processo=aviso.processo,
         modalidade=aviso.modalidade,
         numero_modalidade=aviso.numero_modalidade,
         numero_contrato=aviso.numero_contrato,
         data_sessao=aviso.data_sessao.isoformat() if aviso.data_sessao else None,
-        objeto=None if aviso.objeto is None else mascarar_documentos(aviso.objeto),
+        objeto=_objeto_exibivel(aviso.objeto),
+        orgao=aviso.orgao,
         edital_id_publico=edital,
         casamento=casamento,  # type: ignore[arg-type]
         primeiro_visto_em=iso_com_fuso(aviso.primeiro_visto_em) or "",

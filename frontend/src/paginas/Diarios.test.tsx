@@ -19,7 +19,7 @@ function aviso(parcial: Partial<AvisoDiario> = {}): AvisoDiario {
     linha: 'redes',
     termo: 'adutora',
     tipo: 'aviso_licitacao',
-    excerto: 'Concorrência Eletrônica n° 08/2026 Objeto: Execução de adutora',
+    orgao: 'daev',
     url_diario: 'https://data.queridodiario.ok.org.br/3556206/2026-11-19/x.pdf',
     processo: '485/2026',
     modalidade: 'Concorrência eletrônica',
@@ -101,9 +101,8 @@ describe('Diarios', () => {
     ).toBeTruthy();
   });
 
-  it('sem objeto, o trecho mostra o termo mesmo com excerto longo', async () => {
-    const longo = `${'texto anterior '.repeat(30)}execução de adutora no bairro${' depois'.repeat(20)}`;
-    mostrar([aviso({objeto: null, excerto: longo})]);
-    expect(await screen.findByText(/adutora no bairro/)).toBeTruthy();
+  it('sem objeto conferido, mostra ver no diário e nenhum texto do diário', async () => {
+    mostrar([aviso({objeto: null})]);
+    expect(await screen.findByText('Objeto: ver no diário')).toBeTruthy();
   });
 });

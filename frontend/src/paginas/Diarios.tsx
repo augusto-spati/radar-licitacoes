@@ -13,7 +13,6 @@ import {useCarga} from '../dados/useCarga';
 /** Janela da página: avisos com diário dos últimos 30 dias. */
 export const DIAS_DIARIOS = 30;
 const SITE_QUERIDO_DIARIO = 'https://queridodiario.ok.org.br';
-const TRECHO_MAX = 320;
 
 const TIPOS: Record<TipoAvisoDiario, string> = {
   aviso_licitacao: 'Aviso de licitação',
@@ -27,18 +26,6 @@ const TIPOS: Record<TipoAvisoDiario, string> = {
 // no fuso de Brasília.
 const dataCurta = (iso: string | null): string =>
   iso === null ? '—' : iso.split('-').reverse().join('/');
-
-const semAcento = (texto: string): string =>
-  texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-
-/** Até TRECHO_MAX caracteres, com o termo dentro: sem objeto, o excerto pode começar antes. */
-function cortar(texto: string, termo: string): string {
-  if (texto.length <= TRECHO_MAX) return texto;
-  const onde = semAcento(texto).indexOf(semAcento(termo));
-  const inicio = onde < TRECHO_MAX / 2 ? 0 : Math.min(onde - 80, texto.length - TRECHO_MAX);
-  const meio = texto.slice(inicio, inicio + TRECHO_MAX).trim();
-  return `${inicio > 0 ? '…' : ''}${meio}${inicio + TRECHO_MAX < texto.length ? '…' : ''}`;
-}
 
 function Ato({aviso}: {aviso: AvisoDiario}) {
   const modalidade = [aviso.modalidade, aviso.numero_modalidade].filter(Boolean).join(' ');
@@ -57,11 +44,14 @@ function Ato({aviso}: {aviso: AvisoDiario}) {
   );
 }
 
-function Trecho({aviso}: {aviso: AvisoDiario}) {
+function Objeto({aviso}: {aviso: AvisoDiario}) {
   const linha = ehLinha(aviso.linha) ? LINHAS[aviso.linha] : aviso.linha;
   return (
     <VStack gap={1}>
-      <Text type="body">{cortar(aviso.objeto ?? aviso.excerto, aviso.termo)}</Text>
+      {/* Só o objeto recortado e conferido: sem ele (poderia mostrar pessoa), "ver no diário". */}
+      <Text type="body" color={aviso.objeto === null ? 'secondary' : undefined}>
+        {aviso.objeto ?? 'Objeto: ver no diário'}
+      </Text>
       <Text type="supporting" color="secondary">
         {`${linha}: “${aviso.termo}”`}
       </Text>
@@ -88,7 +78,7 @@ const COLUNAS = [
   {key: 'data', header: 'Diário', renderCell: (a: AvisoDiario) => dataCurta(a.data_diario)},
   {key: 'local', header: 'Município', renderCell: (a: AvisoDiario) => `${a.municipio}/${a.uf}`},
   {key: 'ato', header: 'Ato', renderCell: (a: AvisoDiario) => <Ato aviso={a} />},
-  {key: 'trecho', header: 'Trecho', renderCell: (a: AvisoDiario) => <Trecho aviso={a} />},
+  {key: 'trecho', header: 'Objeto', renderCell: (a: AvisoDiario) => <Objeto aviso={a} />},
   {key: 'sessao', header: 'Sessão', renderCell: (a: AvisoDiario) => dataCurta(a.data_sessao)},
   {key: 'links', header: 'Links', renderCell: (a: AvisoDiario) => <Links aviso={a} />},
 ];
@@ -97,7 +87,7 @@ function Conteudo({dados}: {dados: AvisosDiario}) {
   return (
     <VStack gap={4}>
       <Text type="body" color="secondary">
-        {`Avisos de contratação publicados nos diários oficiais municipais nos últimos ${dados.dias} dias. Não são editais: confira no diário. Quando o mesmo ato já está no radar, o link leva ao edital.`}
+        {`Avisos de contratação publicados nos diários oficiais municipais nos últimos ${dados.dias} dias. Não são editais: confira no diário (o texto dele não é reproduzido aqui). Quando o mesmo ato já está no radar, o link leva ao edital.`}
       </Text>
       <Table
         data={dados.avisos}

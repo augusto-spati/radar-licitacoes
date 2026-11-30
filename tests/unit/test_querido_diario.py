@@ -128,7 +128,6 @@ def test_aviso_de_licitacao_da_daev_valinhos() -> None:
     assert trecho.processo == "485/2026"
     assert trecho.data_sessao == date(2026, 12, 15)
     assert trecho.objeto == "Execução de adutora de água tratada e rede de esgotos"
-    assert "Concorrência Eletrônica n° 08/2026" in trecho.excerto
 
 
 def test_extrato_de_contrato_do_daae_rio_claro() -> None:
@@ -218,7 +217,6 @@ def _aviso(**campos: Any) -> AvisoDiario:
         "processo": "485/2026",
         "numero_modalidade": "08/2026",
         "objeto": "Execução de adutora de água tratada e rede de esgotos",
-        "excerto": "Concorrência Eletrônica n° 08/2026 adutora",
         "modalidade": "Concorrência eletrônica",
         "orgao": "daev",
         "cnpjs": [],

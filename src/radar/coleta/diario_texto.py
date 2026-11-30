@@ -27,7 +27,12 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Literal
 
-from radar.comum.dados_pessoais import mascarar_documentos
+from radar.comum.dados_pessoais import (
+    mascarar_documentos,
+    tem_documento,
+    tem_marca_de_empresa,
+    tem_nome_de_pessoa,
+)
 
 TipoAviso = Literal["aviso_licitacao", "extrato_contrato", "homologacao", "dispensa", "ratificacao"]
 TIPOS: tuple[TipoAviso, ...] = (
@@ -44,9 +49,6 @@ ANTES_ATO = 4000
 DEPOIS_ATO = 900
 PERTO_RUIDO = 160  # marcador de ruído colado no termo
 PERTO_SANEAMENTO = 450
-EXCERTO_MAX = 700
-EXCERTO_ANTES = 200  # o excerto começa no máximo isto antes do termo (o termo aparece na tela)
-EXCERTO_DEPOIS = 400
 ATO_MAX = 3000  # o ato acaba no próximo cabeçalho ou, sem ele, isto depois do termo
 
 # ---------- dobra (minúsculas, sem acento, espaços colapsados) com mapa de posições ----------
@@ -170,8 +172,9 @@ _CABECALHOS: tuple[tuple[TipoAviso, re.Pattern[str]], ...] = (
     (
         "homologacao",
         re.compile(
-            r"\b(?:termo de homologacao|homologacao|adjudicacao"
-            r"|resultado d[ae] (?:licitacao|julgamento|pregao|concorrencia))\b"
+            r"\b(?:termo de homologacao|termo de adjudicacao|adjudicacao e homologacao"
+            r"|homologacao e adjudicacao|resultado d[ae] (?:licitacao|julgamento|pregao"
+            r"|concorrencia))\b"
         ),
     ),
     (
@@ -198,6 +201,9 @@ _CABECALHOS: tuple[tuple[TipoAviso, re.Pattern[str]], ...] = (
         ),
     ),
 )
+# "Homologação" ou "Adjudicação" sozinha só é cabeçalho em caixa alta E no começo da linha:
+# "Homologação: após a disputa" no corpo do aviso não troca o tipo.
+_HOMOLOGACAO_SOLTA = re.compile(r"\b(?:homologacao|adjudicacao)\b")
 # Cabeçalho fraco: modalidade com número solto ("Pregão Eletrônico nº 19/2026"). Também
 # aparece dentro de extratos e homologações; só vale (como aviso) sem cabeçalho forte no ato.
 _CABECALHO_FRACO = re.compile(
@@ -218,9 +224,9 @@ _MESES = {
     "novembro": 11,
     "dezembro": 12,
 }
-# Título de norma ou de ato de pessoal com número ("PORTARIA Nº 455/2026", "LEI Nº 4.567"): só
-# em caixa alta no original, porque a citação ("Lei nº 14.133/2021", "Portaria n.º 289/2026")
-# aparece no corpo de todo ato de contratação.
+# Título de norma ou de ato de pessoal com número ("PORTARIA Nº 455/2026", ou "Portaria nº
+# 12/2026" no começo da linha): em caixa alta ou no começo da linha do original, porque a
+# citação no corpo ("Lei nº 14.133/2021", "Portaria n.º 289/2026") aparece em todo ato.
 _TITULO_RUIDO = re.compile(
     r"\b(?:lei|lei complementar|decreto|portaria|resolucao|deliberacao|instrucao normativa)"
     r"(?: municipal| [a-z]{2,5})?\s+" + _N + r"\d"
@@ -231,14 +237,24 @@ _CABECALHOS_RUIDO = re.compile(
     r"|solicitando|indico|intimacao " + _N + r"\d|auto de infracao|edital de convocacao"
     r"|sessao (?:ordinaria|extraordinaria)|reuniao (?:ordinaria|extraordinaria)"
     r"|conselho municipal|supressao de arvore|abertura de inscric|nomei[ao]|nomear|nomeacao"
-    r"|exoner\w*)"
+    r"|exoner\w*|gratifica\w*|readapta\w*|contratacao temporaria|prazo determinado)"
 )
-# Ato de pessoal no parágrafo do termo (antes ou depois dele): descarta. Nomeação, exoneração,
-# designação, férias, servidor, candidato e inscrições trazem nome de pessoa física.
+# Ato de pessoal no ato do termo (antes ou depois dele): descarta. Trazem nome de pessoa
+# física: nomeação, exoneração, designação, gratificação, posse, convocação, lotação,
+# admissão, readaptação, contratação por prazo determinado, férias, servidor, candidato...
 _PESSOAL = re.compile(
     r"\b(?:nomei[ao]|nomear|nomeacao|exoner\w*|design(?:a|o|ar|ada|ado|acao)|ferias"
-    r"|servidor(?:a|es|as)?|candidat\w*|inscric(?:ao|oes)|aposentadoria|licenca[- ]premio)\b"
+    r"|servidor(?:a|es|as)?|candidat\w*|inscric(?:ao|oes)|aposentadoria|licenca[- ]premio"
+    r"|gratifica\w*|posse|convoc\w*|lotad[oa]s?|lotacao|admiti\w*|admissao|readapta\w*"
+    r"|funcionari[oa]s?|matricula|cargo em comissao|prazo determinado|contratacao temporaria"
+    r"|funcao de)\b"
 )
+# Pessoa física contratada: CPF no ato, "pessoa física", ou "em favor de" seguido de nome
+# sem marca de empresa (`_em_favor_de_pessoa`).
+_PESSOA_FISICA = re.compile(r"\bpessoas? fisicas?\b")
+_EM_FAVOR = re.compile(r"\bem favor d[aeo]s?\s+")
+# "fraude" só conta com contexto comercial de água: ligação, hidrômetro, medidor, consumo.
+_CONTEXTO_FRAUDE = re.compile(r"\b(?:ligac\w*|hidrometros?|medidor\w*|consumo|agua)\b")
 # Ruído colado no termo. Sem palavras soltas comuns em aviso ("Informações:", "demais dados no
 # edital"): só as frases que marcam outra coisa.
 _RUIDO_PERTO = re.compile(
@@ -304,7 +320,7 @@ _FIM_OBJETO = re.compile(
     r"\.\s|;|\s[-–—]\s|\b(?:contratante|contratada|contratado|valor|vigencia|prazo|modalidade"
     r"|data|assinatura|edital disponivel|fundamento)\b"
 )
-OBJETO_MAX = 400
+OBJETO_MAX = 300
 _MODALIDADES_NOMES = {
     "pregao eletronico": "Pregão eletrônico",
     "pregao presencial": "Pregão presencial",
@@ -333,7 +349,6 @@ class Trecho:
 
     termo: str
     tipo: TipoAviso
-    excerto: str  # já mascarado e recortado no ato
     processo: str | None
     modalidade: str | None
     numero_modalidade: str | None
@@ -411,18 +426,32 @@ def _eh_cabecalho(t: TextoDobrado, ini: int, fim: int) -> bool:
     return t.original[inicio_linha:origem].strip() == "" or _caixa_alta(t, ini, fim)
 
 
+def _no_comeco_da_linha(t: TextoDobrado, ini: int) -> bool:
+    origem = t.mapa[ini]
+    inicio_linha = t.original.rfind("\n", 0, origem) + 1
+    return t.original[inicio_linha:origem].strip() == ""
+
+
 def _cabecalhos_fortes(t: TextoDobrado, ini: int, fim: int) -> list[tuple[int, TipoAviso]]:
-    return [
+    fortes: list[tuple[int, TipoAviso]] = [
         (m.start(), tipo)
         for tipo, padrao in _CABECALHOS
         for m in padrao.finditer(t.dobrado, ini, fim)
         if _eh_cabecalho(t, m.start(), m.end())
     ]
+    fortes += [
+        (m.start(), "homologacao")
+        for m in _HOMOLOGACAO_SOLTA.finditer(t.dobrado, ini, fim)
+        if _no_comeco_da_linha(t, m.start()) and _caixa_alta(t, *m.span())
+    ]
+    return fortes
 
 
 def _ruidos(t: TextoDobrado, ini: int, fim: int) -> list[int]:
     titulos = [
-        m.start() for m in _TITULO_RUIDO.finditer(t.dobrado, ini, fim) if _caixa_alta(t, *m.span())
+        m.start()
+        for m in _TITULO_RUIDO.finditer(t.dobrado, ini, fim)
+        if _eh_cabecalho(t, m.start(), m.end())
     ]
     return titulos + [m.start() for m in _CABECALHOS_RUIDO.finditer(t.dobrado, ini, fim)]
 
@@ -518,7 +547,10 @@ def _sem_ruido_com_contexto(termo: str, dobrado: str, posicao: int, fim_termo: i
         return False
     if _RAIZES.search(dobrado, ini, fim) and not _DESOBSTRUCAO.search(dobrado, ini, fim):
         return False
-    if "hidrometro" in dobrar(termo) and _PECAS_HIDROMETRO.search(dobrado, ini, fim):
+    termo_d = dobrar(termo)
+    if "hidrometro" in termo_d and _PECAS_HIDROMETRO.search(dobrado, ini, fim):
+        return False
+    if "fraude" in termo_d and not _CONTEXTO_FRAUDE.search(dobrado, ini, fim):
         return False
     perto = (max(0, posicao - PERTO_SANEAMENTO), fim_termo + PERTO_SANEAMENTO)
     return bool(_SANEAMENTO.search(dobrado, *perto))
@@ -536,6 +568,32 @@ def pode_ser_aviso(termo: str, texto: str) -> bool:
     if posicao < 0:
         return False
     return _sem_ruido_com_contexto(termo, dobrado, posicao, posicao + len(termo_d))
+
+
+def _objeto_seguro(bruto: str) -> str | None:
+    """O objeto mascarado, ou None se ainda mostrar documento ou nome de pessoa (a tela mostra
+    "ver no diário")."""
+    objeto = mascarar(bruto.strip(" :-–—.;,"))[:OBJETO_MAX].strip()
+    if not objeto or tem_documento(objeto) or tem_nome_de_pessoa(objeto):
+        return None
+    return objeto
+
+
+def _pessoa_fisica_contratada(t: TextoDobrado, ini: int, fim: int, tipo: TipoAviso) -> bool:
+    """O ato contrata ou cita pessoa física: CPF ou documento, "pessoa física", ou "em favor
+    de" com nome sem marca de empresa. O aviso de licitação sem documento é a exceção (ele
+    pode dizer "vedada a participação de pessoa física")."""
+    original = _trecho_original(t, ini, fim)
+    documento = tem_documento(original)
+    if tipo == "aviso_licitacao" and not documento:
+        return False
+    if documento or _PESSOA_FISICA.search(t.dobrado, ini, fim):
+        return True
+    for m in _EM_FAVOR.finditer(t.dobrado, ini, fim):
+        seguinte = _trecho_original(t, m.end(), min(fim, m.end() + 80))
+        if not tem_marca_de_empresa(seguinte):
+            return True
+    return False
 
 
 def _numero(achado: _Achado | None, grupo: int) -> str | None:
@@ -590,7 +648,9 @@ def analisar_trecho(
     fim_ato = min([limite, *seguintes, *_ruidos(t, fim_termo, limite)])
     ini_par, fim_par = _paragrafo(t, posicao)
     paragrafo = (max(ini_par, inicio_ato), min(fim_par, fim_ato))
-    if _PESSOAL.search(dobrado, *paragrafo):
+    if _PESSOAL.search(dobrado, inicio_ato, fim_ato):
+        return None
+    if _pessoa_fisica_contratada(t, inicio_ato, fim_ato, tipo):
         return None
 
     modalidade = _escolher(_MODALIDADE, dobrado, posicao, paragrafo, inicio_ato)
@@ -603,18 +663,13 @@ def analisar_trecho(
         else None
     )
 
-    ini_excerto = max(paragrafo[0], inicio_ato, posicao - EXCERTO_ANTES)
-    fim_excerto = min(paragrafo[1], fim_ato, fim_termo + EXCERTO_DEPOIS)
-    excerto_final = _trecho_original(t, ini_excerto, fim_excerto)
-    if len(excerto_final) > EXCERTO_MAX:
-        excerto_final = excerto_final[:EXCERTO_MAX].rsplit(" ", 1)[0] + " …"
     texto_objeto = None
     if objeto is not None and objeto.fim < fim_ato:
         teto = min(objeto.fim + OBJETO_MAX, fim_ato)
         fim_objeto = _FIM_OBJETO.search(dobrado, objeto.fim + 10, teto)
-        texto_objeto = _trecho_original(
-            t, objeto.fim, teto if fim_objeto is None else fim_objeto.start()
-        ).strip(" :-–—.;,")
+        texto_objeto = _objeto_seguro(
+            _trecho_original(t, objeto.fim, teto if fim_objeto is None else fim_objeto.start())
+        )
 
     contexto = dobrado[max(0, inicio_ato - 600) : fim_ato]
     orgao = ORGAO_SANEAMENTO.search(contexto)
@@ -623,13 +678,12 @@ def analisar_trecho(
     return Trecho(
         termo=termo,
         tipo=tipo,
-        excerto=mascarar(excerto_final),
         processo=_numero(processo, 0),
         modalidade=None if modalidade is None else _MODALIDADES_NOMES[modalidade.grupos[0] or ""],
         numero_modalidade=_numero(modalidade, 1),
         numero_contrato=_numero(contrato, 0),
         data_sessao=data_sessao,
-        objeto=None if not texto_objeto else mascarar(texto_objeto),
+        objeto=texto_objeto,
         orgao=None if orgao is None else orgao.group(0),
         cnpjs=cnpjs,
         inicio_ato=inicio_ato,
