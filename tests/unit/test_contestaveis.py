@@ -122,9 +122,13 @@ def test_catalogo_nao_tem_os_acordaos_de_teor_trocado_ou_ambiguo(catalogo: Catal
 
     assert not numeros & {("1916", "2013"), ("234", "2015"), ("484", "2007"), ("138", "2024")}
     # Os do número mínimo de atestados e do somatório, conferidos no guia do TCU.
-    assert {("849", "2014"), ("825", "2019"), ("2291", "2021")} <= numeros
+    # O 849/2014 com esse teor é da 2ª Câmara, não do Plenário: saiu. O mesmo enunciado está
+    # na jurisprudência selecionada sob o 1095/2018-Plenário.
+    assert ("849", "2014") not in numeros
+    assert {("1095", "2018"), ("825", "2019"), ("2291", "2021")} <= numeros
+    assert catalogo.citacoes["ac-1095-2018-plenario"].colegiado == "Plenário"
     minimo = catalogo.entrada("atestado-numero-minimo")
-    assert {"ac-849-2014-plenario", "ac-825-2019-plenario", "ac-2291-2021-plenario"} <= set(
+    assert {"ac-1095-2018-plenario", "ac-825-2019-plenario", "ac-2291-2021-plenario"} <= set(
         minimo.fundamentos
     )
 
@@ -313,13 +317,14 @@ def test_texto_da_ia_nao_entra_no_argumento(catalogo: Catalogo) -> None:
     atestado = _atestado(
         descricao="rede nos termos do art. 30 da Lei 8.666",
         quantidade="10",
-        unidade="km (Súmula 999)",
+        unidade="LC 123",
     )
 
     ponto = _ponto(_avaliar(catalogo, {"atestados": [atestado]}), "atestado-acima-50")
 
     for texto in (ponto.argumento, ponto.resumo):
-        assert "8.666" not in texto and "999" not in texto and "rede nos termos" not in texto
+        assert "8.666" not in texto and "LC 123" not in texto
+        assert "rede nos termos" not in texto
     assert citacoes_fora_do_catalogo(ponto.argumento, catalogo) == []
 
 
@@ -351,6 +356,7 @@ def test_atestado_com_limite_de_tempo_ou_local_dispara(
         " realizada no município de Curitiba",
         "os serviços a serem executados no município de Curitiba exigem atestado de rede",
         "não será exigido que o atestado seja dos últimos 5 anos",
+        "atestado de obra já realizada no Estado ou fora dele",
         "o contrato terá vigência nos últimos 12 meses do exercício",
     ],
 )
@@ -396,6 +402,14 @@ def test_numero_minimo_de_atestados_dispara(
         "Não será aceito atestado sem registro no CREA, sendo admitido o somatório de atestados",
         "não será exigido no mínimo 3 atestados",
         "comprovado em um único atestado",
+        # Frases da re-revisão: dupla negação e vedação só de uma parte.
+        "Não é vedado o somatório de atestados",
+        "Não fica vedado o somatório de atestados",
+        "A quantidade poderá ser comprovada por mais de um atestado, não sendo vedado o somatório",
+        "Será permitido o somatório de atestados, sendo vedado apenas o somatório de atestados"
+        " de serviços não concomitantes",
+        "É permitido o somatório de atestados, sendo vedado apenas o de períodos distintos",
+        "Caso apresente no mínimo 2 atestados, a licitante poderá somá-los",
     ],
 )
 def test_numero_minimo_de_atestados_nao_dispara(catalogo: Catalogo, trecho: str) -> None:
@@ -510,6 +524,7 @@ def test_faturamento_ou_rentabilidade_dispara(catalogo: Catalogo, trecho: str) -
         "não será exigido faturamento mínimo das licitantes",
         "é vedada a exigência de comprovação de faturamento mínimo",
         "o faturamento mínimo mensal do contrato é de R$ 10.000,00",
+        "apresentar declaração de que o faturamento não ultrapassa o mínimo previsto para EPP",
     ],
 )
 def test_faturamento_nao_dispara(catalogo: Catalogo, trecho: str) -> None:
@@ -548,6 +563,17 @@ def test_capital_ou_pl_acima_de_10_por_cento_dispara(catalogo: Catalogo, campo: 
         (_valor("200000", numero_sem_lastro=True), "1000000"),
         (_valor(None), "1000000"),
         (_valor(None, percentual="10"), None),  # 10% fixado no edital: no limite
+        # Percentual sobre o valor da PROPOSTA (e como teto) não é o "mínimo" da lei: não é
+        # ponto firme (caso do edital da Sanepar citado na re-revisão).
+        (
+            _valor(
+                "1320815.25",
+                "patrimônio líquido de até 20% (vinte por cento) do valor da proposta",
+                percentual="20",
+            ),
+            "6604076.24",
+        ),
+        (_valor("200000", "patrimônio líquido de 20% do valor da proposta"), "1000000"),
     ],
 )
 def test_capital_ou_pl_nao_dispara(
@@ -660,13 +686,28 @@ def test_aceita_o_modelo_exigencias_de_hoje(catalogo: Catalogo) -> None:
         ("pncp", "Companhia de Água e Esgoto do Ceará", ("13303-analogia", "nome_orgao")),
         ("pncp", "Companhia Catarinense de Águas e Saneamento", ("13303-analogia", "nome_orgao")),
         # Órgãos militares e siglas parecidas são administração direta (frases da revisão).
-        ("pncp", "1ª Companhia de Engenharia de Combate", ("14133", "padrao")),
-        ("pncp", "Cia de Comando da 5ª Região Militar", ("14133", "padrao")),
-        ("pncp", "Secretaria de Estado da Saúde - S.A.S", ("14133", "padrao")),
-        ("pncp", "Município de Exemplo", ("14133", "padrao")),
-        ("pncp", "Agência Reguladora de Águas de Exemplo", ("14133", "padrao")),
-        ("pncp", "Serviço Autônomo de Água e Esgoto", ("14133", "padrao")),
-        ("pncp", None, ("14133", "padrao")),
+        ("pncp", "1ª Companhia de Engenharia de Combate", ("14133", "nome_orgao")),
+        ("pncp", "Cia de Comando da 5ª Região Militar", ("14133", "nome_orgao")),
+        ("pncp", "Secretaria de Estado da Saúde - S.A.S", ("14133", "nome_orgao")),
+        ("pncp", "Município de Exemplo", ("14133", "nome_orgao")),
+        ("pncp", "Agência Reguladora de Águas de Exemplo", ("14133", "nome_orgao")),
+        ("pncp", "Serviço Autônomo de Água e Esgoto", ("14133", "nome_orgao")),
+        # Siglas da lista compartilhada (radar/editais/estatais.toml).
+        ("pncp", "EMBASA", ("13303-analogia", "nome_orgao")),
+        ("pncp", "Saneago - Saneamento de Goiás S.A.", ("13303-analogia", "nome_orgao")),
+        ("pncp", "SANESUL", ("13303-analogia", "nome_orgao")),
+        ("pncp", "Empresa Baiana de Águas e Saneamento S.A.", ("13303-analogia", "nome_orgao")),
+        # Estatal fora da lista não cai na Lei 14.133 em silêncio (frases da re-revisão).
+        ("pncp", "Petrobras", ("nao-identificado", "padrao")),
+        ("pncp", "Banco do Brasil S.A.", ("nao-identificado", "padrao")),
+        ("pncp", "Companhia Docas do Pará", ("nao-identificado", "padrao")),
+        (
+            "pncp",
+            "Companhia de Desenvolvimento dos Vales do São Francisco",
+            ("nao-identificado", "padrao"),
+        ),
+        ("pncp", None, ("nao-identificado", "padrao")),
+        ("fonte_nova", "", ("nao-identificado", "padrao")),
     ],
 )
 def test_regime_pela_fonte_ou_pelo_nome_do_orgao(
@@ -750,7 +791,12 @@ def test_sessao_logo_depois_do_carnaval_nao_poe_o_limite_na_segunda_de_carnaval(
     sessao = datetime(2027, 2, 11, 10, 0)
     hoje = date(2027, 1, 20)
 
-    direta = avaliar({}, DadosEdital(fonte="pncp", data_encerramento=sessao), catalogo, hoje).prazo
+    direta = avaliar(
+        {},
+        DadosEdital(fonte="pncp", orgao_nome="Prefeitura", data_encerramento=sessao),
+        catalogo,
+        hoje,
+    ).prazo
     estatal = avaliar({}, DadosEdital(fonte="sanepar", data_abertura=sessao), catalogo, hoje).prazo
 
     assert (direta.data_limite, direta.data_segura) == (date(2027, 2, 4), date(2027, 2, 3))
@@ -796,6 +842,7 @@ def test_prazo_de_estatal_e_de_5_dias_uteis_pela_lei_13303(catalogo: Catalogo) -
     assert prazo.fundamento.texto == "art. 87, § 1º, da Lei nº 13.303/2016"
     assert prazo.fundamento.status == "verificado" and not prazo.fundamento.por_analogia
     assert "art. 87, § 1º, da Lei nº 13.303/2016" in prazo.aviso
+    assert "antes da data fixada para a ocorrência do certame" in prazo.aviso
     assert "regulamento interno da empresa e do edital, que prevalecem" in prazo.aviso
     assert "pedido de esclarecimento" in prazo.aviso
     assert citacoes_fora_do_catalogo(prazo.aviso, catalogo) == []
@@ -812,16 +859,82 @@ def _prazo_do_processo(**campos: Any) -> dict[str, Any]:
     return {**base, "trecho": "impugnações até...", "pagina": 2, **campos}
 
 
-def test_prazo_relativo_lido_no_edital_prevalece(catalogo: Catalogo) -> None:
-    prazos = [_prazo_do_processo(dias_antes=2, dias_uteis=True)]
+def test_prazo_relativo_lido_no_edital_prevalece_quando_e_mais_restritivo(
+    catalogo: Catalogo,
+) -> None:
+    prazos = [_prazo_do_processo(dias_antes=7, dias_uteis=True)]
 
     prazo = avaliar({"prazos_processo": prazos}, _edital("sanepar"), catalogo, HOJE).prazo
 
-    assert (prazo.origem, prazo.dias_uteis_antes) == ("edital", 2)
-    assert (prazo.data_limite, prazo.data_segura) == (date(2026, 12, 7), date(2026, 12, 4))
+    # Sessão na quarta 09/12: 7 dias úteis antes é 30/11.
+    assert (prazo.origem, prazo.dias_uteis_antes) == ("edital", 7)
+    assert (prazo.data_limite, prazo.data_segura) == (date(2026, 11, 30), date(2026, 11, 27))
     assert prazo.evidencia is not None and prazo.evidencia.trecho == "impugnações até..."
+    assert not prazo.edital_mais_curto
     # Com o prazo do próprio edital, o aviso não repete o prazo da lei.
     assert "5 dias úteis" not in prazo.aviso
+
+
+@pytest.mark.parametrize(
+    ("fonte", "prazos", "dias", "limite"),
+    [
+        # Estatal: "2 dias úteis" no edital não derruba os 5 da lei.
+        ("sanepar", [_prazo_do_processo(dias_antes=2, dias_uteis=True)], 5, date(2026, 12, 2)),
+        ("sanepar", [_prazo_do_processo(data="2026-12-07")], 5, date(2026, 12, 2)),
+        # Lei 14.133: "1 dia útil" no edital não derruba os 3 da lei.
+        ("pncp", [_prazo_do_processo(dias_antes=1, dias_uteis=True)], 3, date(2026, 12, 4)),
+        ("pncp", [_prazo_do_processo(dias_antes=1, dias_uteis=False)], 3, date(2026, 12, 4)),
+    ],
+)
+def test_prazo_do_edital_mais_curto_que_o_legal_nao_prevalece(
+    catalogo: Catalogo, fonte: str, prazos: Any, dias: int, limite: date
+) -> None:
+    prazo = avaliar({"prazos_processo": prazos}, _edital(fonte), catalogo, HOJE).prazo
+
+    assert (prazo.origem, prazo.dias_uteis_antes, prazo.data_limite) == ("lei", dias, limite)
+    assert prazo.edital_mais_curto and prazo.evidencia is not None
+    assert "o Radar manteve o da lei, mais restritivo" in prazo.aviso
+    assert citacoes_fora_do_catalogo(prazo.aviso, catalogo) == []
+
+
+def test_regime_nao_identificado_mostra_os_dois_prazos_e_usa_o_mais_restritivo(
+    catalogo: Catalogo,
+) -> None:
+    resultado = avaliar(
+        {"consorcio": _cat("vedado")}, _edital("pncp", orgao="Petrobras"), catalogo, HOJE
+    )
+    prazo = resultado.prazo
+
+    assert (resultado.regime, resultado.regime_origem) == ("nao-identificado", "padrao")
+    assert {(o.regime, o.dias_uteis_antes, o.data_limite) for o in prazo.opcoes} == {
+        ("14133", 3, date(2026, 12, 4)),
+        ("13303-analogia", 5, date(2026, 12, 2)),
+    }
+    # O limite e a data segura são os do prazo mais restritivo (5 dias úteis).
+    assert (prazo.dias_uteis_antes, prazo.data_limite) == (5, date(2026, 12, 2))
+    assert prazo.data_segura == date(2026, 12, 1)
+    assert prazo.fundamento is not None
+    assert prazo.fundamento.texto == "art. 87, § 1º, da Lei nº 13.303/2016"
+    for trecho in (
+        "não identificou se o órgão é estatal",
+        "5 dias úteis antes da data fixada para a ocorrência do certame",
+        "art. 164 da Lei nº 14.133/2021",
+        "usam o mais restritivo",
+    ):
+        assert trecho in prazo.aviso
+    assert citacoes_fora_do_catalogo(prazo.aviso, catalogo) == []
+    # Os pontos saem com o texto que afirma menos (o da estatal), e não há minuta.
+    ponto = _ponto(resultado, "consorcio-vedado")
+    assert ponto.forca == "fraca" and "argumento por analogia" in ponto.argumento
+    assert gerar_minuta(resultado, DADOS_MINUTA, catalogo, HOJE) is None
+
+
+def test_regime_conhecido_tem_uma_opcao_de_prazo_so(catalogo: Catalogo) -> None:
+    direta = avaliar({}, _edital(), catalogo, HOJE).prazo
+    estatal = avaliar({}, _edital("sanepar"), catalogo, HOJE).prazo
+
+    assert [(o.regime, o.dias_uteis_antes) for o in direta.opcoes] == [("14133", 3)]
+    assert [(o.regime, o.dias_uteis_antes) for o in estatal.opcoes] == [("13303-analogia", 5)]
 
 
 def test_prazo_em_data_por_extenso_lida_no_edital_prevalece(catalogo: Catalogo) -> None:
@@ -850,8 +963,9 @@ def test_prazo_em_dias_corridos_recua_para_dia_util(catalogo: Catalogo) -> None:
         [_prazo_do_processo(tipo="sessao", data="2026-12-01")],
         [_prazo_do_processo(dias_antes=99, dias_uteis=True)],
         [_prazo_do_processo()],
-        # Data "limite" depois da sessão é leitura errada.
+        # Data "limite" depois da sessão, ou anos antes dela, é leitura errada.
         [_prazo_do_processo(data="2026-12-20")],
+        [_prazo_do_processo(data="2020-12-01")],
         {"impugnacao": {"numero": 1}},
         "texto solto",
     ],
@@ -861,6 +975,7 @@ def test_prazo_do_edital_inaproveitavel_cai_no_do_catalogo(catalogo: Catalogo, p
 
     assert (prazo.origem, prazo.dias_uteis_antes) == ("lei", 3)
     assert prazo.data_limite == date(2026, 12, 4)
+    assert prazo.evidencia is None and not prazo.edital_mais_curto
 
 
 def test_data_da_sessao_por_fonte_e_a_mais_cedo_para_fonte_desconhecida(
@@ -910,6 +1025,19 @@ def test_data_da_sessao_por_fonte_e_a_mais_cedo_para_fonte_desconhecida(
         "REsp 1.234.567",
         "jurisprudência pacífica do TCU",
         "conforme o parágrafo único",
+        # Sufixo colado a uma citação do catálogo (re-revisão).
+        "Súmula TCU nº 2630",
+        "Súmula TCU nº 263/2011",
+        "Lei nº 14.133/2022",
+        "art. 15 da Lei nº 14.133/20210",
+        "Acórdão TCU nº 825/2019-Plenários",
+        "LC 123/2006",
+        "Ac 1234/2020",
+        "L. 8666",
+        "Orientação Normativa AGU 5",
+        "nos termos do Código Civil",
+        "Parecer 5/2020",
+        "conforme a CF",
         "nos termos do inciso II",
     ],
 )

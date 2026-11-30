@@ -10,11 +10,11 @@ O maior risco de uma peça gerada por modelo é o acórdão inventado: número p
   - `verificado`: lida na fonte primária ou oficial (planalto.gov.br para os artigos das Leis 14.133/2021 e 13.303/2016; CSV oficial de dados abertos do TCU para as súmulas 263 e 289);
   - `secundario`: número e enunciado vistos na mesma linha da tabela do guia do TCU, sem abrir o inteiro teor. É o caso de todos os acórdãos.
 - **O argumento só se apoia em citação verificada.** O texto-modelo de cada entrada cita por marcador (`{cit[chave]}`), e o carregamento do catálogo recusa marcador de citação secundária ou citação escrita à mão. As secundárias aparecem só nas notas internas da minuta, como "a conferir no inteiro teor antes de citar".
-- **Validador** (`citacoes_fora_do_catalogo`). Tira do texto as citações do catálogo, escritas exatamente como o catálogo as monta (lei, artigo e dispositivo juntos; tribunal e número da súmula; número, ano e colegiado do acórdão), e reprova o que sobrar com cara de citação: artigo, parágrafo, inciso, lei, súmula, acórdão, instrução normativa, decreto, recurso (REsp, RE...), tema, sigla de tribunal ou a palavra "jurisprudência". A minuta reprovada não sai, e a tela diz "Minuta indisponível".
+- **Validador** (`citacoes_fora_do_catalogo`). Tira do texto as citações do catálogo, escritas exatamente como o catálogo as monta e com fronteira ("Súmula TCU nº 2630" não passa por ser parecida com a 263) (lei, artigo e dispositivo juntos; tribunal e número da súmula; número, ano e colegiado do acórdão), e reprova o que sobrar com cara de citação: artigo, parágrafo, inciso, lei, súmula, acórdão, instrução normativa, decreto, recurso (REsp, RE...), tema, sigla de tribunal ou a palavra "jurisprudência". A minuta reprovada não sai, e a tela diz "Minuta indisponível".
 - **Texto de fora só em linha de citação.** O trecho do edital, o nome do órgão, o objeto e o título do documento entram como `> ...`, fora do alcance do validador: o edital pode citar o que quiser. Texto escrito pela IA (`descricao`, `observacao`) não entra na peça nem serve de gatilho.
 - **Minuta por template**, não por modelo de linguagem (`src/radar/analise/minuta_contestaveis.py`). Tem duas partes: o texto a protocolar e, depois de um corte, as **notas internas** (prazo, força de cada tese, fundamentos conferidos e a conferir, pontos a verificar), que não se protocolam.
 
-O erro que a primeira versão do catálogo trouxe mostra por que o status importa: três acórdãos vieram da pesquisa com o teor trocado (1916/2013, 234/2015 e 484/2007) e um quarto aparece no guia com dois enunciados diferentes (138/2024). Os quatro saíram. Para o número mínimo de atestados entraram o 849/2014, o 825/2019 e o 2291/2021, todos do Plenário, conferidos na página do guia.
+O erro que a primeira versão do catálogo trouxe mostra por que o status importa: três acórdãos vieram da pesquisa com o teor trocado (1916/2013, 234/2015 e 484/2007) e um quarto aparece no guia com dois enunciados diferentes (138/2024). Os quatro saíram. Para o número mínimo de atestados entraram o 1095/2018, o 825/2019 e o 2291/2021, todos do Plenário. O guia atribui o enunciado do 1095/2018 ao "849/2014-Plenário", mas o 849/2014 com esse teor é da 2ª Câmara; por isso o número foi conferido na jurisprudência selecionada do TCU, não só no guia.
 
 Para mudar o catálogo: abra a fonte, confira número, colegiado e teor, e atualize `status` e `verificado_em`. Revisão sugerida a cada trimestre (súmula pode ser cancelada; acórdão, superado).
 
@@ -41,13 +41,20 @@ Decisões:
 - **Sem o total, não há tese.** A regra dos 50% só dispara com a quantidade total da parcela, que a extração **ainda não produz**. Hoje ela só emite o ponto condicional "verificar quantidade total", que fica fora do pedido; sozinho, ele não gera minuta.
 - **Dado duvidoso não sustenta ponto.** Evidência com `conflito`, `numero_sem_lastro` ou `quantidade_sem_lastro` não dispara regra.
 - **A peça não afirma o que o Radar não leu.** A visita técnica sai como pedido de esclarecimento ("verificar se o edital admite declaração"): a alternativa pode estar em outro item.
+- **Percentual sobre a proposta não é ponto.** A lei fala do valor estimado; "até 20% do valor da proposta" é outra base e costuma ser teto. Com "proposta" no trecho, a regra do capital e do patrimônio líquido não dispara.
 - **Percentual não é arredondado para o limite.** 10,04% aparece como 10,04%, não como "10%" ao lado de um teto de 10%. O percentual do capital sobre o valor do cadastro avisa que a base muda em edital por lotes ou plurianual.
 - **Os limites dos índices contábeis são parâmetros de triagem**, não limites legais. O ponto pede a justificativa do índice.
 - **Sem entrada no catálogo**: subcontratação, critério de julgamento, ME/EPP e garantia (a combinação de patrimônio líquido com garantia saiu: a súmula 275 fala de garantia do contrato e a Lei 14.133 prevê as duas exigências).
 
 ## Regime jurídico
 
-Sanepar, Compesa, Caesb e DAE S/A Jundiaí são estatais: seguem a Lei 13.303/2016 e o regulamento interno. O regime vem de lista explícita no catálogo: a fonte do edital e, para o PNCP, o nome do órgão (essas quatro, Copasa, Sabesp, Correios/EBCT e o padrão "Companhia ... de Saneamento/Água/Esgoto"). "Companhia" ou "S.A." soltos não decidem nada: "Companhia de Engenharia de Combate" é administração direta. Quando o regime vem do nome, a tela pede confirmação.
+Sanepar, Compesa, Caesb e DAE S/A Jundiaí são estatais: seguem a Lei 13.303/2016 e o regulamento interno. O regime sai em três passos:
+
+1. **estatal**: a fonte ou a sigla está na lista explícita `src/radar/editais/estatais.toml`, a mesma que o módulo `editais` usa (uma fonte só da verdade; `analise` lê o arquivo, sem importar `editais`). O catálogo acrescenta os Correios e o padrão "Companhia/Empresa ... de Saneamento/Água/Esgoto". Quando o regime vem do nome, a tela pede confirmação;
+2. **Lei 14.133**: administração direta, autarquia ou fundação pelo nome (prefeitura, secretaria, serviço autônomo, comando, batalhão...);
+3. **não identificado**: o resto. Uma estatal fora da lista não cai na 14.133 em silêncio: a tela mostra os dois prazos, o limite e a data segura usam o mais restritivo (5 dias úteis), os pontos saem com o texto que afirma menos (o da estatal) e não há minuta.
+
+"Companhia" ou "S.A." soltos não decidem nada: "Companhia de Engenharia de Combate" é administração direta e "Companhia Docas" fica não identificada.
 
 No regime `13303-analogia` a Lei 14.133/2021 não rege a contratação. O texto diz isso e só a invoca "como argumento por analogia"; o pedido vira "solicita-se a justificativa" e a força cai. O carregamento do catálogo recusa texto de estatal que cite a 14.133 sem a palavra "analogia".
 
@@ -62,11 +69,11 @@ A tela mostra duas datas e a sessão considerada:
 - **data segura**: um dia útil antes do limite. Cobre feriado estadual ou municipal e a leitura mais restritiva da contagem regressiva;
 - **sessão considerada**: cada fonte grava a sessão num campo do cadastro (`prazo.sessao_por_fonte`: no PNCP e na Caesb é o encerramento das propostas; na Sanepar, na Compesa e no DAE, a abertura). Fonte fora da lista usa a mais cedo das duas datas, o lado seguro.
 
-Se a extração trouxer o prazo de impugnação do próprio edital (`prazos_processo` com `tipo = "impugnacao"`, em data ou em dias antes da sessão), ele substitui o da lei.
+Se a extração trouxer o prazo de impugnação do próprio edital (`prazos_processo` com `tipo = "impugnacao"`, em data ou em dias antes da sessão), ele substitui o da lei **só quando é igual ou mais restritivo**. Edital que dá menos antecedência que a lei (ou data lida muito longe da sessão) não vale: fica o prazo legal, com aviso.
 
 ## API e tela
 
-- `GET /api/contestaveis/{id_publico}`: `pontos_contestaveis` (força, fundamentos, evidências com documento e página do PDF), `prazo`, `regime`, `minuta` e `minuta_indisponivel`. É calculado na leitura, sem tabela nem migração: muda com o catálogo e com o dia. Edital sem análise devolve só o prazo; edital que não está aberto não tem minuta; sem catálogo, 503 e o resto da API funciona.
+- `GET /api/contestaveis/{id_publico}`: `pontos_contestaveis` (força, fundamentos, evidências com documento e página do PDF), `prazo`, `regime`, `minuta` e `minuta_indisponivel`. É calculado na leitura, sem tabela nem migração: muda com o catálogo e com o dia. Edital sem análise devolve só o prazo; edital que não está aberto ou de regime não identificado não tem minuta, e `minuta_indisponivel` diz por quê; sem catálogo, 503 e o resto da API funciona.
 - O catálogo é lido de `RADAR_CONFIG_CONTESTAVEIS` ou, sem ela, do arquivo ao lado do `filtro.toml`.
 - Front: `src/componentes/PontosContestaveis.tsx`, com os botões de copiar e baixar a minuta (`.md`).
 

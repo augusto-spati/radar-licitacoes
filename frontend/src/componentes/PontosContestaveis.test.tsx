@@ -4,7 +4,38 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 import type {Contestaveis, PontoContestavel} from '../dados/tipos';
 import type {Carga} from '../dados/useCarga';
 import {fonteFalsa, renderizar} from '../testes/apoio';
-import {PontosContestaveis, textoDaSessao, textoDoPrazo} from './PontosContestaveis';
+import {
+  PontosContestaveis,
+  textoDaOpcao,
+  textoDaSessao,
+  textoDoPrazo,
+} from './PontosContestaveis';
+
+const fundamento164: NonNullable<Contestaveis['prazo']['fundamento']> = {
+  chave: 'l14133-art164',
+  tipo: 'lei',
+  texto: 'art. 164 da Lei nº 14.133/2021',
+  status: 'verificado',
+  resumo: 'Até 3 dias úteis antes da abertura.',
+  fonte: 'https://www.planalto.gov.br/',
+  por_analogia: false,
+};
+const opcao164: Contestaveis['prazo']['opcoes'][number] = {
+  regime: '14133',
+  dias_uteis_antes: 3,
+  data_limite: '2026-12-04',
+  fundamento: fundamento164,
+};
+const opcao87: Contestaveis['prazo']['opcoes'][number] = {
+  regime: '13303-analogia',
+  dias_uteis_antes: 5,
+  data_limite: '2026-12-02',
+  fundamento: {
+    ...fundamento164,
+    chave: 'l13303-art87-p1',
+    texto: 'art. 87, § 1º, da Lei nº 13.303/2016',
+  },
+};
 
 const prazo = (parcial: Partial<Contestaveis['prazo']> = {}): Contestaveis['prazo'] => ({
   data_sessao: '2026-12-09T11:00:00',
@@ -15,16 +46,10 @@ const prazo = (parcial: Partial<Contestaveis['prazo']> = {}): Contestaveis['praz
   dias_uteis_restantes: 5,
   vencido: false,
   origem: 'lei',
-  fundamento: {
-    chave: 'l14133-art164',
-    tipo: 'lei',
-    texto: 'art. 164 da Lei nº 14.133/2021',
-    status: 'verificado',
-    resumo: 'Até 3 dias úteis antes da abertura.',
-    fonte: 'https://www.planalto.gov.br/',
-    por_analogia: false,
-  },
+  fundamento: fundamento164,
   evidencia: null,
+  opcoes: [opcao164],
+  edital_mais_curto: false,
   aviso: 'Estimativa: o prazo do edital prevalece.',
   ...parcial,
 });
@@ -143,6 +168,10 @@ describe('PontosContestaveis', () => {
     ).toBeTruthy();
     expect(screen.getByText('Estimativa: o prazo do edital prevalece.')).toBeTruthy();
     expect(screen.queryByText(/deduzido do nome do órgão/)).toBeNull();
+    cleanup();
+    // Administração direta reconhecida pelo nome não pede confirmação.
+    montar(pronto({regime_origem: 'nome_orgao'}));
+    expect(screen.queryByText(/deduzido do nome do órgão/)).toBeNull();
     expect(screen.getByText('Regime considerado: Lei 14.133/2021.')).toBeTruthy();
     expect(screen.getByText('Tese forte')).toBeTruthy();
     expect(screen.getByText('Caminho sugerido: impugnação.')).toBeTruthy();
@@ -178,6 +207,41 @@ describe('PontosContestaveis', () => {
     expect(
       screen.getByText(/O regime foi deduzido do nome do órgão: confirme no edital\./),
     ).toBeTruthy();
+  });
+
+  it('regime não identificado: mostra os dois prazos, pede confirmação e não oferece minuta', () => {
+    const motivo = 'Minuta indisponível: o Radar não identificou se o órgão é estatal.';
+    montar(
+      pronto({
+        regime: 'nao-identificado',
+        regime_origem: 'padrao',
+        prazo: prazo({
+          data_limite: '2026-12-02',
+          data_segura: '2026-12-01',
+          dias_uteis_antes: 5,
+          dias_uteis_restantes: 3,
+          fundamento: opcao87.fundamento,
+          opcoes: [opcao164, opcao87],
+        }),
+        minuta: null,
+        minuta_indisponivel: motivo,
+      }),
+    );
+    expect(screen.getByText(/Regime considerado: não identificado\./)).toBeTruthy();
+    expect(screen.getByText('Data segura para protocolar: 01/12/2026.')).toBeTruthy();
+    expect(screen.getByText(textoDaOpcao(opcao164))).toBeTruthy();
+    expect(screen.getByText(textoDaOpcao(opcao87))).toBeTruthy();
+    expect(textoDaOpcao(opcao87)).toBe(
+      'Se for empresa pública ou sociedade de economia mista: 5 dias úteis antes da sessão, limite 02/12/2026 (art. 87, § 1º, da Lei nº 13.303/2016).',
+    );
+    expect(textoDaOpcao({...opcao164, data_limite: null})).toContain('limite sem data de sessão');
+    expect(screen.getByText(motivo)).toBeTruthy();
+    expect(screen.queryByRole('button', {name: 'Copiar minuta'})).toBeNull();
+  });
+
+  it('regime conhecido não repete o prazo em linhas por regime', () => {
+    montar(pronto());
+    expect(screen.queryByText(/^Se for /)).toBeNull();
   });
 
   it('diz na tela quando a minuta foi reprovada ou não pode sair', () => {

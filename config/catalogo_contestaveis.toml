@@ -17,7 +17,7 @@
 # Origem: pesquisa de 2026-11-29 e revisão adversária do mesmo dia
 # (docs/etapas/09-pontos-contestaveis.md).
 
-versao = "2026-11-29.2"
+versao = "2026-11-29.3"
 
 # ---------------------------------------------------------------------------------------------
 # Regime jurídico. Sociedades de economia mista e empresas públicas seguem a Lei 13.303/2016 e
@@ -25,25 +25,27 @@ versao = "2026-11-29.2"
 # argumento por analogia. Lista explícita: a fonte do edital, depois o nome do órgão.
 # ---------------------------------------------------------------------------------------------
 [regimes]
-padrao = "14133"
-fontes_13303 = ["sanepar", "compesa", "caesb", "dae_jundiai"]
+# A lista de estatais de saneamento (fontes e siglas) é a compartilhada, em
+# `src/radar/editais/estatais.toml`: acrescente a estatal nova LÁ. Aqui só o que ela não tem.
 # Nomes (sem acento, minúsculas), casados como palavra inteira no nome do órgão.
 orgaos_13303 = [
-    "sanepar",
-    "compesa",
-    "caesb",
-    "dae s/a",
-    "dae s.a",
-    "copasa",
-    "sabesp",
     "correios",
     "ebct",
     "empresa brasileira de correios e telegrafos",
 ]
-# Expressões regulares sobre o nome sem acento. "Companhia" só vale com o ramo de saneamento:
-# "Companhia de Engenharia de Combate" e "Cia de Comando" são órgãos militares (Lei 14.133).
+# Expressões regulares sobre o nome sem acento. "Companhia" e "Empresa" só valem com o ramo de
+# saneamento: "Companhia de Engenharia de Combate" e "Cia de Comando" são órgãos militares.
 padroes_orgao_13303 = [
-    '\bcompanhia (?:[a-z]+ ){0,3}?(?:de |do |da |dos |das )?(?:saneamento|aguas?|esgotos?)\b',
+    '\b(?:companhia|empresa) (?:[a-z]+ ){0,3}?(?:de |do |da |dos |das )?(?:saneamento|aguas?|esgotos?)\b',
+]
+# Administração direta, autarquias e fundações (Lei 14.133). O que não casar com nada fica
+# "nao-identificado": o prazo usa o mais restritivo e a tela mostra os dois.
+padroes_orgao_14133 = [
+    '\b(?:municipio|prefeitura|camara|secretaria|estado d[eoa]|governo|ministerio)\b',
+    '\b(?:servico autonomo|saae|sae|semae|autarquia|departamento|fundo|fundacao)\b',
+    '\b(?:instituto|universidade|agencia|consorcio|tribunal|comando|policia)\b',
+    '\b(?:exercito|marinha|aeronautica|batalhao|regimento|brigada|regiao militar)\b',
+    '\bde combate\b',
 ]
 
 [regimes.leis]
@@ -271,16 +273,19 @@ verificado_em = "2026-11-29"
 
 # Acórdãos do TCU: número e enunciado conferidos na mesma linha da tabela do guia do TCU, sem o
 # inteiro teor. Todos secundários. Ficaram de fora os que a revisão achou com teor trocado ou
-# ambíguo no próprio guia (1916/2013, 234/2015, 484/2007 e 138/2024).
-[citacoes.ac-849-2014-plenario]
+# ambíguo no próprio guia (1916/2013, 234/2015, 484/2007, 138/2024 e 849/2014).
+# O guia do TCU atribui este enunciado ao "849/2014-Plenário", mas o 849/2014 com esse teor é
+# da 2ª Câmara (e lá a representação foi improcedente). O mesmo enunciado está na
+# jurisprudência selecionada do TCU sob o 1095/2018-Plenário, conferido em 2026-11-29.
+[citacoes.ac-1095-2018-plenario]
 tipo = "acordao"
 tribunal = "TCU"
-numero = "849"
-ano = "2014"
+numero = "1095"
+ano = "2018"
 colegiado = "Plenário"
 status = "secundario"
 resumo = "Vedado impor limite ou quantidade certa de atestados, salvo se a natureza e a complexidade do objeto o tornarem indispensável, com demonstração pela Administração."
-fonte = "https://licitacoesecontratos.tcu.gov.br/5-5-2-habilitacao-tecnica/"
+fonte = "https://pesquisa.apps.tcu.gov.br/pesquisa/jurisprudencia-selecionada"
 verificado_em = "2026-11-29"
 
 [citacoes.ac-825-2019-plenario]
@@ -445,7 +450,7 @@ aplicabilidade = ["14133", "13303-analogia"]
 forca = { "14133" = "media", "13303-analogia" = "fraca" }
 fundamentos = [
     "l14133-art67-caput",
-    "ac-849-2014-plenario",
+    "ac-1095-2018-plenario",
     "ac-825-2019-plenario",
     "ac-2291-2021-plenario",
 ]

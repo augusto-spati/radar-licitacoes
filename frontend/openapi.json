@@ -157,7 +157,8 @@
           "regime": {
             "enum": [
               "14133",
-              "13303-analogia"
+              "13303-analogia",
+              "nao-identificado"
             ],
             "title": "Regime",
             "type": "string"
@@ -1141,6 +1142,46 @@
         "title": "ListaOut",
         "type": "object"
       },
+      "OpcaoDePrazo": {
+        "description": "O prazo legal de um regime (um só quando o regime é conhecido; os dois quando não é).",
+        "properties": {
+          "data_limite": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Limite"
+          },
+          "dias_uteis_antes": {
+            "title": "Dias Uteis Antes",
+            "type": "integer"
+          },
+          "fundamento": {
+            "$ref": "#/components/schemas/FundamentoPonto"
+          },
+          "regime": {
+            "enum": [
+              "14133",
+              "13303-analogia"
+            ],
+            "title": "Regime",
+            "type": "string"
+          }
+        },
+        "required": [
+          "regime",
+          "dias_uteis_antes",
+          "data_limite",
+          "fundamento"
+        ],
+        "title": "OpcaoDePrazo",
+        "type": "object"
+      },
       "PainelOut": {
         "properties": {
           "atualizado_em": {
@@ -1315,6 +1356,10 @@
             ],
             "title": "Dias Uteis Restantes"
           },
+          "edital_mais_curto": {
+            "title": "Edital Mais Curto",
+            "type": "boolean"
+          },
           "evidencia": {
             "anyOf": [
               {
@@ -1334,6 +1379,13 @@
                 "type": "null"
               }
             ]
+          },
+          "opcoes": {
+            "items": {
+              "$ref": "#/components/schemas/OpcaoDePrazo"
+            },
+            "title": "Opcoes",
+            "type": "array"
           },
           "origem": {
             "title": "Origem",
@@ -1378,6 +1430,8 @@
           "origem",
           "fundamento",
           "evidencia",
+          "opcoes",
+          "edital_mais_curto",
           "aviso"
         ],
         "title": "PrazoOut",

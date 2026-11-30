@@ -53,7 +53,7 @@ def cliente(sessao: Session, tmp_path: Path) -> TestClient:
     return TestClient(criar_app(fabrica, filtro, relogio=lambda: AGORA))
 
 
-def _registrar(sessao: Session, situacao: int = 1) -> None:
+def _registrar(sessao: Session, situacao: int = 1, orgao: str | None = None) -> None:
     registro = copy.deepcopy(AMOSTRA)
     registro["numeroControlePNCP"] = NUMERO
     registro["objetoCompra"] = "Pesquisa de vazamento"
@@ -61,6 +61,8 @@ def _registrar(sessao: Session, situacao: int = 1) -> None:
     registro["dataEncerramentoProposta"] = "2026-12-09T11:00:00"
     registro["valorTotalEstimado"] = 1000000.0
     registro["situacaoCompraId"] = situacao
+    if orgao is not None:
+        registro["orgaoEntidade"]["razaoSocial"] = orgao
     registrar(sessao, [registro])
 
 
@@ -139,6 +141,9 @@ def test_sem_analise_devolve_so_o_prazo(cliente: TestClient, sessao: Session) ->
     assert corpo["prazo"]["data_limite"] == "2026-12-04"
     assert corpo["prazo"]["dias_uteis_restantes"] == 5 and corpo["prazo"]["vencido"] is False
     assert corpo["regime"] == "14133"
+    assert [(o["regime"], o["data_limite"]) for o in corpo["prazo"]["opcoes"]] == [
+        ("14133", "2026-12-04")
+    ]
 
 
 def test_pontos_com_evidencia_na_pagina_do_pdf_e_minuta(
@@ -220,6 +225,25 @@ def test_minuta_reprovada_pelo_validador_aparece_na_resposta(
 
     assert corpo["minuta"] is None and len(corpo["pontos_contestaveis"]) == 1
     assert corpo["minuta_indisponivel"].startswith("Minuta indisponível: o texto montado")
+
+
+def test_orgao_de_regime_nao_identificado_tem_os_dois_prazos_e_nao_tem_minuta(
+    cliente: TestClient, sessao: Session
+) -> None:
+    _registrar(sessao, orgao="PETROBRAS")
+    _analisar(sessao, CONSORCIO_VEDADO)
+
+    corpo = cliente.get(ROTA).json()
+
+    assert (corpo["regime"], corpo["regime_origem"]) == ("nao-identificado", "padrao")
+    prazo = corpo["prazo"]
+    assert {(o["regime"], o["dias_uteis_antes"], o["data_limite"]) for o in prazo["opcoes"]} == {
+        ("14133", 3, "2026-12-04"),
+        ("13303-analogia", 5, "2026-12-02"),
+    }
+    assert (prazo["data_limite"], prazo["data_segura"]) == ("2026-12-02", "2026-12-01")
+    assert len(corpo["pontos_contestaveis"]) == 1 and corpo["minuta"] is None
+    assert "não identificou se o órgão é estatal" in corpo["minuta_indisponivel"]
 
 
 def test_so_ponto_a_verificar_nao_gera_minuta_nem_motivo(

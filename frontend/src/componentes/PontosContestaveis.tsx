@@ -33,6 +33,8 @@ const REGIMES: Record<Contestaveis['regime'], string> = {
   '14133': 'Lei 14.133/2021',
   '13303-analogia':
     'estatal (Lei 13.303/2016 e regulamento próprio); a Lei 14.133/2021 vale por analogia',
+  'nao-identificado':
+    'não identificado. O Radar não sabe se o órgão é estatal (Lei 13.303/2016) ou administração direta (Lei 14.133/2021): confirme no edital',
 };
 
 /** "AAAA-MM-DD" em "dd/mm/aaaa" (data pura, sem fuso). */
@@ -71,6 +73,17 @@ export function textoDaSessao(prazo: PrazoContestavel): string | null {
   return `Sessão considerada: ${sessao} (${SESSOES[prazo.origem_sessao]}). Confira no edital.`;
 }
 
+const NOMES_REGIME: Record<PrazoContestavel['opcoes'][number]['regime'], string> = {
+  '14133': 'Se for administração direta, autarquia ou fundação',
+  '13303-analogia': 'Se for empresa pública ou sociedade de economia mista',
+};
+
+/** Regime não identificado: o prazo de cada lei, para a pessoa ver os dois. */
+export function textoDaOpcao(opcao: PrazoContestavel['opcoes'][number]): string {
+  const limite = opcao.data_limite === null ? 'sem data de sessão' : dataPura(opcao.data_limite);
+  return `${NOMES_REGIME[opcao.regime]}: ${opcao.dias_uteis_antes} dias úteis antes da sessão, limite ${limite} (${opcao.fundamento.texto}).`;
+}
+
 function PrazoLimite({prazo}: {prazo: PrazoContestavel}) {
   const sessao = textoDaSessao(prazo);
   const contagem =
@@ -87,6 +100,12 @@ function PrazoLimite({prazo}: {prazo: PrazoContestavel}) {
       <Text type="body">{textoDoPrazo(prazo)}</Text>
       {sessao !== null && <Text type="supporting">{sessao}</Text>}
       {contagem !== null && <Text type="supporting">{contagem}</Text>}
+      {prazo.opcoes.length > 1 &&
+        prazo.opcoes.map(opcao => (
+          <Text key={opcao.regime} type="supporting">
+            {textoDaOpcao(opcao)}
+          </Text>
+        ))}
       <Text type="supporting" color="secondary">
         {prazo.aviso}
       </Text>
@@ -186,7 +205,7 @@ function Resultado({dados}: {dados: Contestaveis}) {
       <PrazoLimite prazo={dados.prazo} />
       <Text type="supporting" color="secondary">
         Regime considerado: {REGIMES[dados.regime]}.
-        {dados.regime_origem === 'nome_orgao'
+        {dados.regime === '13303-analogia' && dados.regime_origem === 'nome_orgao'
           ? ' O regime foi deduzido do nome do órgão: confirme no edital.'
           : ''}
       </Text>

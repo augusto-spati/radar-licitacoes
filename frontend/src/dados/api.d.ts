@@ -278,7 +278,7 @@ export interface components {
              * Regime
              * @enum {string}
              */
-            regime: "14133" | "13303-analogia";
+            regime: "14133" | "13303-analogia" | "nao-identificado";
             /**
              * Regime Origem
              * @enum {string}
@@ -582,6 +582,22 @@ export interface components {
             /** Perfil Exemplo */
             perfil_exemplo: boolean;
         };
+        /**
+         * OpcaoDePrazo
+         * @description O prazo legal de um regime (um só quando o regime é conhecido; os dois quando não é).
+         */
+        OpcaoDePrazo: {
+            /** Data Limite */
+            data_limite: string | null;
+            /** Dias Uteis Antes */
+            dias_uteis_antes: number;
+            fundamento: components["schemas"]["FundamentoPonto"];
+            /**
+             * Regime
+             * @enum {string}
+             */
+            regime: "14133" | "13303-analogia";
+        };
         /** PainelOut */
         PainelOut: {
             /** Atualizado Em */
@@ -635,8 +651,12 @@ export interface components {
             dias_uteis_antes: number | null;
             /** Dias Uteis Restantes */
             dias_uteis_restantes: number | null;
+            /** Edital Mais Curto */
+            edital_mais_curto: boolean;
             evidencia: components["schemas"]["EvidenciaOut"] | null;
             fundamento: components["schemas"]["FundamentoPonto"] | null;
+            /** Opcoes */
+            opcoes: components["schemas"]["OpcaoDePrazo"][];
             /** Origem */
             origem: string;
             /** Origem Sessao */

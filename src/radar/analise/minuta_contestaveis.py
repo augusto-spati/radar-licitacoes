@@ -145,12 +145,13 @@ def gerar_minuta(
     hoje: date,
 ) -> str | None:
     """A minuta em Markdown; `None` se não há ponto firme (só pontos "a verificar" não fazem
-    peça).
+    peça) ou se o regime do órgão não foi identificado.
 
     Levanta `CitacaoForaDoCatalogo` se o texto montado trouxer citação que o catálogo não tem.
     """
     firmes = [p for p in contestaveis.pontos if not p.condicional]
-    if not firmes:
+    # Sem saber se o órgão é estatal não há como dizer que lei rege a peça: não sai.
+    if not firmes or contestaveis.regime == "nao-identificado":
         return None
     esclarecimentos = [p for p in firmes if p.tipo_pedido == "esclarecimento"]
     impugnacoes = [p for p in firmes if p.tipo_pedido == "impugnacao"]

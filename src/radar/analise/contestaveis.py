@@ -19,13 +19,17 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from importlib import resources
 from pathlib import Path
 from typing import Any, Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field
 
+# Os dois regimes que o catálogo conhece (chaves de força, prazo e texto)...
 Regime = Literal["14133", "13303-analogia"]
-REGIMES: tuple[str, ...] = get_args(Regime)
+REGIMES: tuple[Regime, ...] = get_args(Regime)
+# ...e o que se sabe do órgão do edital: quando não dá para dizer, não se presume nenhum.
+RegimeDoEdital = Literal["14133", "13303-analogia", "nao-identificado"]
 Forca = Literal["forte", "media", "fraca"]
 StatusCitacao = Literal["verificado", "secundario"]
 TipoPedido = Literal["impugnacao", "esclarecimento"]
@@ -40,9 +44,20 @@ AVISO_PRAZO = (
     " útil: protocole até a data segura, em horário de expediente. O edital prevalece."
 )
 AVISO_PRAZO_ESTATAL = (
-    " Nas estatais, o prazo de {dias} dias úteis é o da impugnação ({fundamento}); o prazo do"
-    " pedido de esclarecimento e o canal de protocolo são os do regulamento interno da empresa"
-    " e do edital, que prevalecem."
+    " Nas estatais, o prazo de {dias} dias úteis antes da data fixada para a ocorrência do"
+    " certame é o da impugnação ({fundamento}); o prazo do pedido de esclarecimento e o canal"
+    " de protocolo são os do regulamento interno da empresa e do edital, que prevalecem."
+)
+AVISO_PRAZO_SEM_REGIME = (
+    " O Radar não identificou se o órgão é estatal. Se for empresa pública ou sociedade de"
+    " economia mista, o prazo é de {dias_estatal} dias úteis antes da data fixada para a"
+    " ocorrência do certame ({fundamento_estatal}); se for administração direta, autarquia ou"
+    " fundação, de {dias_direta} dias úteis ({fundamento_direta}). O limite e a data segura"
+    " usam o mais restritivo. Confirme o regime no edital."
+)
+AVISO_PRAZO_EDITAL_MAIS_CURTO = (
+    " O trecho do edital indica prazo mais curto que o da lei; o Radar manteve o da lei, mais"
+    " restritivo. Confira no edital."
 )
 
 
@@ -117,11 +132,22 @@ class Entrada(BaseModel):
 class ConfigRegimes(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    padrao: Regime
-    fontes_13303: list[str]
+    # Estatais fora da lista compartilhada (`radar/editais/estatais.toml`), por nome.
     orgaos_13303: list[str]
     padroes_orgao_13303: list[str]
+    # Administração direta, autarquias e fundações, pelo nome.
+    padroes_orgao_14133: list[str]
     leis: dict[Regime, str]
+
+
+class Estatais(BaseModel):
+    """A lista explícita de estatais, compartilhada com `radar.editais` (uma fonte só da
+    verdade): fontes que são portal de estatal e siglas procuradas no nome do órgão."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    fontes: list[str]
+    siglas: list[str]
 
 
 class PrazoDoRegime(BaseModel):
@@ -145,6 +171,7 @@ class Catalogo(BaseModel):
     versao: str
     regimes: ConfigRegimes
     prazo: ConfigPrazo
+    estatais: Estatais
     citacoes: dict[str, Citacao]
     entradas: list[Entrada]
 
@@ -225,8 +252,15 @@ def _conferir_entrada(entrada: Entrada, catalogo: Catalogo) -> None:
         raise CatalogoInvalido(f"entrada {entrada.id}: citação escrita à mão no título")
 
 
-def ler_catalogo(conteudo: bytes) -> Catalogo:
+def _estatais_compartilhadas() -> bytes:
+    """`radar/editais/estatais.toml`, lido como arquivo do pacote: `analise` não importa
+    `editais`, só lê a mesma lista."""
+    return resources.files("radar").joinpath("editais", "estatais.toml").read_bytes()
+
+
+def ler_catalogo(conteudo: bytes, estatais: bytes | None = None) -> Catalogo:
     dados = tomllib.loads(conteudo.decode("utf-8"))
+    dados["estatais"] = tomllib.loads((estatais or _estatais_compartilhadas()).decode("utf-8"))
     dados["citacoes"] = {
         chave: {**valor, "chave": chave} for chave, valor in dados.get("citacoes", {}).items()
     }
@@ -239,7 +273,10 @@ def ler_catalogo(conteudo: bytes) -> Catalogo:
         base = catalogo.citacoes.get(prazo.fundamento)
         if base is None or base.status != "verificado" or not base.vale_em(regime):
             raise CatalogoInvalido(f"prazo {regime}: fundamento ausente ou não verificado")
-    for padrao in catalogo.regimes.padroes_orgao_13303:
+    for padrao in [
+        *catalogo.regimes.padroes_orgao_13303,
+        *catalogo.regimes.padroes_orgao_14133,
+    ]:
         try:
             re.compile(padrao)
         except re.error as erro:
@@ -269,8 +306,11 @@ _SUSPEITO = re.compile(
     | §
     | \binciso\b | \bal[ií]nea\b | \bpar[áa]grafo\b | \bcaput\b
     | \blei\b(?:\s+(?:federal|complementar|estadual|municipal))?\s*(?:n[ºo°.]*\s*)?\d
-    | \bs[úu]mula | \bac[óo]rd[ãa]o | \bac\.\s*(?:n[ºo°.]*\s*)?\d
+    | \bs[úu]mula | \bac[óo]rd[ãa]o
     | \binstru[çc][ãa]o\s+normativa | \bdecreto | \bresolu[çc][ãa]o\b | \bportaria\b
+    | \borienta[çc][ãa]o\s+normativa | \bconstitui[çc][ãa]o\b
+    | \bc[óo]digo\s+(?:civil|penal|de\s+processo|tribut[áa]rio)
+    | \bparecer\b\s*(?:\w+\s+)?(?:n[ºo°.]*\s*)?\d
     | \benunciado | \bjurisprud[êe]ncia | \bprecedente
     | \btema\s+(?:n[ºo°.]*\s*)?\d
     """,
@@ -281,6 +321,9 @@ _SIGLA = re.compile(
     r"\b(?:STF|STJ|TST|TCU|TCE|TCM|TRF\d?|TJ[A-Z]{2}|REsp|AREsp|AgRg|AgInt|RMS|ADI|ADPF)\b"
     r"|\bRE\s+(?:n[ºo°.]*\s*)?\d|\bMS\s+(?:n[ºo°.]*\s*)?\d"
     r"|\bIN\b\s*(?:[A-Z][\w/-]*\s+)?(?:n[ºo°.]*\s*)?\d"
+    # "Ac 1234/2020", "Ac. 1234/2020", "LC 123/2006", "L. 8666", "CF", "RILC".
+    r"|\bAc\b\.?\s*(?:n[ºo°.]*\s*)?\d|\bLC\b\s*(?:n[ºo°.]*\s*)?\d|\bL\.\s*\d"
+    r"|\bCF\b|\bRILC\b"
 )
 
 
@@ -310,7 +353,8 @@ def citacoes_fora_do_catalogo(texto: str, catalogo: Catalogo) -> list[str]:
     """
     proprio = "\n".join(linha for linha in texto.splitlines() if not linha.lstrip().startswith(">"))
     for forma in _permitidas(catalogo):
-        proprio = proprio.replace(forma, " ◦ ")
+        # Com fronteira: "Súmula TCU nº 2630" e "Lei nº 14.133/2022" não são as do catálogo.
+        proprio = re.sub(rf"(?<!\w){re.escape(forma)}(?![\w/])", " ◦ ", proprio)
     fora = [m[0].strip() for m in _SUSPEITO.finditer(proprio)]
     fora.extend(m[0].strip() for m in _SIGLA.finditer(proprio))
     return fora
@@ -329,23 +373,28 @@ def _plano(texto: str) -> str:
 
 def regime_do_edital(
     fonte: str, orgao_nome: str | None, catalogo: Catalogo
-) -> tuple[Regime, OrigemRegime]:
-    """Estatal (Lei 13.303 + regulamento próprio) ou Lei 14.133, e de onde veio a resposta.
+) -> tuple[RegimeDoEdital, OrigemRegime]:
+    """Estatal (Lei 13.303 + regulamento próprio), Lei 14.133 ou não identificado, e de onde
+    veio a resposta.
 
-    Lista explícita: a fonte, depois o nome do órgão (estatais conhecidas e "Companhia de
-    Saneamento/Água/Esgoto"). "Companhia" ou "S.A." soltos não decidem nada.
+    1. Estatal: a fonte ou a sigla da lista compartilhada (`radar/editais/estatais.toml`), as
+       estatais a mais do catálogo e "Companhia/Empresa ... de Saneamento/Água/Esgoto".
+    2. Lei 14.133: administração direta, autarquia ou fundação pelo nome.
+    3. O resto não é presumido: sai `nao-identificado`, e o prazo usa o mais restritivo.
     """
     regras = catalogo.regimes
-    if fonte in regras.fontes_13303:
+    if fonte in catalogo.estatais.fontes:
         return "13303-analogia", "fonte"
     nome = _plano(orgao_nome or "")
     conhecido = any(
-        re.search(rf"(?<![a-z0-9]){re.escape(orgao)}(?![a-z0-9])", nome)
-        for orgao in regras.orgaos_13303
+        re.search(rf"(?<![a-z0-9]){re.escape(_plano(orgao))}(?![a-z0-9])", nome)
+        for orgao in [*catalogo.estatais.siglas, *regras.orgaos_13303]
     )
     if conhecido or any(re.search(padrao, nome) for padrao in regras.padroes_orgao_13303):
         return "13303-analogia", "nome_orgao"
-    return regras.padrao, "padrao"
+    if any(re.search(padrao, nome) for padrao in regras.padroes_orgao_14133):
+        return "14133", "nome_orgao"
+    return "nao-identificado", "padrao"
 
 
 # --------------------------------------------------------------------------------------------
@@ -444,6 +493,15 @@ class FundamentoPonto(BaseModel):
     por_analogia: bool
 
 
+class OpcaoDePrazo(BaseModel):
+    """O prazo legal de um regime (um só quando o regime é conhecido; os dois quando não é)."""
+
+    regime: Regime
+    dias_uteis_antes: int
+    data_limite: date | None
+    fundamento: FundamentoPonto
+
+
 class Prazo(BaseModel):
     """Último dia para impugnar. Sempre estimativa: duas datas, a estimada e a segura."""
 
@@ -461,6 +519,11 @@ class Prazo(BaseModel):
     origem: Literal["lei", "edital"]
     fundamento: FundamentoPonto | None
     evidencia: Evidencia | None
+    # Os prazos legais considerados; com regime não identificado, os dois, e `data_limite`
+    # é o do mais restritivo.
+    opcoes: list[OpcaoDePrazo]
+    # O edital indicava prazo mais curto que o legal e o Radar ficou com o legal.
+    edital_mais_curto: bool
     aviso: str
 
 
@@ -480,7 +543,9 @@ class PontoContestavel(BaseModel):
 
 class Contestaveis(BaseModel):
     versao_catalogo: str
-    regime: Regime
+    # Com `nao-identificado`, os pontos saem com o texto e a força do regime estatal (o que
+    # afirma menos) e não há minuta.
+    regime: RegimeDoEdital
     regime_origem: OrigemRegime
     prazo: Prazo
     pontos: list[PontoContestavel]
@@ -611,7 +676,8 @@ def _percentual(fracao: Decimal, limite: Decimal | None = None) -> str:
     return f"{_numero(arredondado)}%"
 
 
-_UNIDADE_SEGURA = re.compile(r"[A-Za-zÀ-ÿ0-9²³/%]{1,12}(?: [A-Za-zÀ-ÿ0-9²³/%]{1,12})?")
+# Uma palavra só de letras (m, km, m², m3, un, ligações): "LC 123" não é unidade.
+_UNIDADE_SEGURA = re.compile(r"[A-Za-zÀ-ÿ²³/%]{1,10}[23]?")
 
 
 def _quantidade(valor: Decimal, unidade: Any) -> str:
@@ -749,7 +815,8 @@ def atestado_com_limite_de_tempo_ou_local(ctx: Contexto, entrada: Entrada) -> li
                 continue
             if _LIMITE_TEMPO.search(frase):
                 limites.append("limite de tempo")
-            if _LIMITE_LOCAL.search(frase):
+            # "no Estado ou fora dele" não restringe local nenhum.
+            if _LIMITE_LOCAL.search(frase) and "ou fora" not in frase:
                 limites.append("limite de local")
         if not limites:
             continue
@@ -780,6 +847,21 @@ _SEM_SOMATORIO = re.compile(
     r"|\bsomatorio\b[^,]{0,40}?\b(?:nao sera(?:o)? (?:admitid|aceit|permitid)\w*"
     r"|nao e (?:admitid|aceit|permitid)\w*|e vedad[oa]|e proibid[oa])"
 )
+# "Não é vedado o somatório", "não sendo vedado": a negação desfaz a vedação.
+_NAO_VEDA = re.compile(
+    r"\bnao (?:e|fica|ficara|sendo|sera|serao|esta|estara|ha|havera) (?:\w+ )?"
+    r"(?:vedad|proibid|vedacao|proibicao)\w*"
+    r"|\bnao se (?:veda|proibe)\b|\bsem vedacao\b"
+)
+# A frase permite o somatório (e, se veda algo, veda só uma parte).
+_PERMITE_SOMATORIO = re.compile(
+    r"(?<!nao )(?<!nao sera )(?<!nao serao )(?<!nao e )(?<!nao se )"
+    r"\b(?:permitid[oa]|admitid[oa]|aceit[oa]|facultad[oa]|permite|admite|aceita)\b"
+    r"[^,]{0,30}?\bsomatorio\b"
+    r"|\bvedad[oa] (?:apenas|somente|so|unicamente|exclusivamente)\b"
+)
+# "Caso apresente no mínimo 2 atestados, poderá somá-los": hipótese, não exigência.
+_HIPOTESE = re.compile(r"\bcaso\b|\bpodera(?:o)?\b|\bfacultad\w*|\bse (?:a|o) licitante\b")
 _ATESTADO_UNICO = re.compile(r"\bum unico atestado\b|\batestado unico\b")
 # A frase abre alternativa: não é imposição.
 _ALTERNATIVA = re.compile(r"\bsomatorio\b|\bpodera(?:o)?\b|\bfacultad\w*|\badmitid\w*|\bou\b")
@@ -796,10 +878,12 @@ def atestado_com_numero_minimo(ctx: Contexto, entrada: Entrada) -> list[Disparo]
         for frase in _frases(atestado):
             if _NEGA.search(frase):
                 continue
-            if m := _MINIMO_ATESTADOS.search(frase):
+            if (m := _MINIMO_ATESTADOS.search(frase)) and not _HIPOTESE.search(frase):
                 minimo = int(m[1]) if m[1].isdigit() else _POR_EXTENSO.get(m[1], 0)
                 if minimo >= 2:
                     restricoes.append(f"número mínimo de {minimo} atestados")
+            if _NAO_VEDA.search(frase) or _PERMITE_SOMATORIO.search(frase):
+                continue
             if _SEM_SOMATORIO.search(frase):
                 restricoes.append("vedação ao somatório de atestados")
             elif (
@@ -897,7 +981,8 @@ _PISO = re.compile(
 # "Faturamento" que não é requisito de habilitação: cobrança do contrato ou porte da empresa.
 _FATURAMENTO_ALHEIO = re.compile(
     r"\bmedic\w*|\bnotas? fisca\w*|\bpagamento\w*|\btratamento diferenciado\b|\bmicroempresa\w*"
-    r"|\bpequeno porte\b|\blimite legal\b|\bme/epp\b|\bemitid\w*|\bemissao\b"
+    r"|\bpequeno porte\b|\blimite legal\b|\bme/epp\b|\bepp\b|\bemitid\w*|\bemissao\b"
+    r"|\bnao ultrapass\w*|\bnao exced\w*"
 )
 _RENTABILIDADE = re.compile(r"\b(?:indices?|grau|taxa) de (?:rentabilidade|lucratividade)\b")
 
@@ -951,6 +1036,10 @@ def capital_ou_pl_acima_do_teto(ctx: Contexto, entrada: Entrada) -> list[Disparo
     for campo, rotulo in _ROTULOS_CAPITAL.items():
         exigido = _mapa(ctx.exigencias.get(campo))
         if exigido is None or not _confiavel(exigido):
+            continue
+        # Percentual sobre o valor da PROPOSTA não é o da lei (que fala do valor estimado), e
+        # costuma ser teto ("até 20% do valor da proposta"): sem base certa, não é ponto.
+        if any("proposta" in frase for frase in _frases(exigido)):
             continue
         do_edital = _decimal(exigido.get("percentual"))
         numero = _decimal(exigido.get("numero"))
@@ -1083,40 +1172,90 @@ def _prazo_do_edital(exigencias: Mapping[str, Any]) -> _PrazoDoEdital | None:
     return None
 
 
+def _limite_do_edital(
+    do_edital: _PrazoDoEdital, sessao: datetime | None, hoje: date
+) -> tuple[date | None, int | None, bool]:
+    """(limite, dias úteis antes, aproveitável) do prazo lido no edital."""
+    if do_edital.data is not None:
+        # Data por extenso depois da sessão, ou muito longe dela, é leitura errada.
+        referencia = hoje if sessao is None else sessao.date()
+        longe = abs((referencia - do_edital.data).days) > 60
+        depois = sessao is not None and do_edital.data > sessao.date()
+        return do_edital.data, None, not (longe or depois)
+    dias = do_edital.dias_antes
+    if dias is None:
+        return None, None, False
+    if do_edital.dias_uteis:
+        return (None if sessao is None else dias_uteis_antes(sessao.date(), dias)), dias, True
+    if sessao is None:
+        return None, None, False
+    # Dias corridos: se cair em dia sem expediente, o útil anterior.
+    return _util_ou_anterior(sessao.date() - timedelta(days=dias)), None, True
+
+
 def calcular_prazo(
     exigencias: Mapping[str, Any],
     edital: DadosEdital,
-    regime: Regime,
+    regime: RegimeDoEdital,
     catalogo: Catalogo,
     hoje: date,
 ) -> Prazo:
     sessao, origem_sessao = data_do_certame(
         edital.fonte, edital.data_abertura, edital.data_encerramento, catalogo
     )
-    do_regime = catalogo.prazo.regimes[regime]
-    fundamento = _fundamento(catalogo.citacoes[do_regime.fundamento], regime, catalogo)
-    do_edital = _prazo_do_edital(exigencias)
-    # Data por extenso depois da sessão é leitura errada: vale a contagem do catálogo.
-    if do_edital and do_edital.data and sessao and do_edital.data > sessao.date():
-        do_edital = None
+    considerados: tuple[Regime, ...] = REGIMES if regime == "nao-identificado" else (regime,)
+    opcoes = [
+        OpcaoDePrazo(
+            regime=r,
+            dias_uteis_antes=catalogo.prazo.regimes[r].dias_uteis_antes,
+            data_limite=(
+                None
+                if sessao is None
+                else dias_uteis_antes(sessao.date(), catalogo.prazo.regimes[r].dias_uteis_antes)
+            ),
+            fundamento=_fundamento(
+                catalogo.citacoes[catalogo.prazo.regimes[r].fundamento], r, catalogo
+            ),
+        )
+        for r in considerados
+    ]
+    # O prazo legal que vale: o mais restritivo dos considerados.
+    legal = max(opcoes, key=lambda o: o.dias_uteis_antes)
+    dias: int | None = legal.dias_uteis_antes
+    limite = legal.data_limite
+    origem: Literal["lei", "edital"] = "lei"
+    mais_curto = False
 
-    dias: int | None = do_regime.dias_uteis_antes
-    limite: date | None = None
-    if do_edital is not None and do_edital.data is not None:
-        dias, limite = None, do_edital.data
-    elif do_edital is not None and do_edital.dias_antes is not None:
-        dias = do_edital.dias_antes if do_edital.dias_uteis else None
-        if sessao is not None and not do_edital.dias_uteis:
-            # Dias corridos: se cair em dia sem expediente, o útil anterior.
-            limite = _util_ou_anterior(sessao.date() - timedelta(days=do_edital.dias_antes))
-    if limite is None and sessao is not None and dias is not None:
-        limite = dias_uteis_antes(sessao.date(), dias)
+    do_edital = _prazo_do_edital(exigencias)
+    if do_edital is not None:
+        limite_edital, dias_edital, aproveitavel = _limite_do_edital(do_edital, sessao, hoje)
+        if not aproveitavel:
+            do_edital = None
+        elif (limite_edital is not None and limite is not None and limite_edital > limite) or (
+            limite_edital is None
+            and dias_edital is not None
+            and dias_edital < legal.dias_uteis_antes
+        ):
+            # O edital dá menos antecedência que a lei: prevalece o mais restritivo.
+            mais_curto = True
+        else:
+            dias, limite, origem = dias_edital, limite_edital, "edital"
 
     aviso = AVISO_PRAZO
-    if regime == "13303-analogia" and do_edital is None:
-        aviso += AVISO_PRAZO_ESTATAL.format(
-            dias=do_regime.dias_uteis_antes, fundamento=fundamento.texto
+    if regime == "nao-identificado":
+        por_regime = {o.regime: o for o in opcoes}
+        aviso += AVISO_PRAZO_SEM_REGIME.format(
+            dias_estatal=por_regime["13303-analogia"].dias_uteis_antes,
+            fundamento_estatal=por_regime["13303-analogia"].fundamento.texto,
+            dias_direta=por_regime["14133"].dias_uteis_antes,
+            fundamento_direta=por_regime["14133"].fundamento.texto,
         )
+    elif regime == "13303-analogia" and origem == "lei":
+        aviso += AVISO_PRAZO_ESTATAL.format(
+            dias=legal.dias_uteis_antes, fundamento=legal.fundamento.texto
+        )
+    if mais_curto:
+        aviso += AVISO_PRAZO_EDITAL_MAIS_CURTO
     return Prazo(
         data_sessao=sessao,
         origem_sessao=origem_sessao,
@@ -1129,9 +1268,11 @@ def calcular_prazo(
         dias_uteis_antes=dias,
         dias_uteis_restantes=None if limite is None else dias_uteis_entre(hoje, limite),
         vencido=None if limite is None else hoje > limite,
-        origem="lei" if do_edital is None else "edital",
-        fundamento=fundamento,
+        origem=origem,
+        fundamento=legal.fundamento,
         evidencia=None if do_edital is None else do_edital.evidencia,
+        opcoes=opcoes,
+        edital_mais_curto=mais_curto,
         aviso=aviso,
     )
 
@@ -1147,7 +1288,10 @@ def avaliar(
     if isinstance(exigencias, BaseModel):
         exigencias = exigencias.model_dump(mode="json")
     dados: Mapping[str, Any] = exigencias or {}
-    regime, origem = regime_do_edital(edital.fonte, edital.orgao_nome, catalogo)
+    do_edital, origem = regime_do_edital(edital.fonte, edital.orgao_nome, catalogo)
+    # Sem saber o regime, vale o texto que afirma menos: o da estatal (analogia, pede
+    # justificativa). A minuta não sai nesse caso.
+    regime: Regime = "13303-analogia" if do_edital == "nao-identificado" else do_edital
     ctx = Contexto(exigencias=dados, edital=edital, regime=regime)
     pontos: list[PontoContestavel] = []
     for entrada in catalogo.entradas:
@@ -1176,8 +1320,8 @@ def avaliar(
     pontos.sort(key=lambda p: (p.condicional, _ORDEM_FORCA[p.forca]))
     return Contestaveis(
         versao_catalogo=catalogo.versao,
-        regime=regime,
+        regime=do_edital,
         regime_origem=origem,
-        prazo=calcular_prazo(dados, edital, regime, catalogo, hoje),
+        prazo=calcular_prazo(dados, edital, do_edital, catalogo, hoje),
         pontos=pontos,
     )

@@ -16,9 +16,10 @@ from radar.analise import (
     DadosMinuta,
     Forca,
     FundamentoPonto,
+    OpcaoDePrazo,
     OrigemRegime,
     OrigemSessao,
-    Regime,
+    RegimeDoEdital,
     TipoPedido,
     avaliar_contestaveis,
     gerar_minuta,
@@ -41,6 +42,11 @@ MINUTA_SEM_CITACAO_SEGURA = (
     " não foi gerado. Os pontos acima continuam valendo como triagem."
 )
 MINUTA_EDITAL_FECHADO = "Minuta indisponível: o edital não está aberto."
+MINUTA_SEM_REGIME = (
+    "Minuta indisponível: o Radar não identificou se o órgão é estatal (Lei 13.303/2016) ou"
+    " administração direta (Lei 14.133/2021), e a peça depende disso. Confirme o regime no"
+    " edital."
+)
 
 
 class EvidenciaOut(BaseModel):
@@ -64,6 +70,10 @@ class PrazoOut(BaseModel):
     origem: str
     fundamento: FundamentoPonto | None
     evidencia: EvidenciaOut | None
+    # Os prazos legais considerados: um, ou os dois quando o regime não foi identificado
+    # (`data_limite` e `data_segura` são então os do mais restritivo).
+    opcoes: list[OpcaoDePrazo]
+    edital_mais_curto: bool
     aviso: str
 
 
@@ -84,7 +94,9 @@ class ContestaveisOut(BaseModel):
     # Falso: o edital ainda não foi analisado por IA; só o prazo vem preenchido.
     analisado: bool
     versao_catalogo: str
-    regime: Regime
+    # `nao-identificado`: nem estatal conhecida nem administração direta pelo nome; a tela
+    # mostra os dois prazos e não há minuta.
+    regime: RegimeDoEdital
     # `nome_orgao`: o regime saiu do nome do órgão, não da fonte; a tela pede confirmação.
     regime_origem: OrigemRegime
     aviso: str
@@ -124,6 +136,8 @@ def _prazo_out(prazo: Prazo) -> PrazoOut:
         origem=prazo.origem,
         fundamento=prazo.fundamento,
         evidencia=None if prazo.evidencia is None else _evidencia_out(prazo.evidencia),
+        opcoes=prazo.opcoes,
+        edital_mais_curto=prazo.edital_mais_curto,
         aviso=prazo.aviso,
     )
 
@@ -140,6 +154,8 @@ def _minuta(
         return None, None
     if edital.situacao_normalizada != "aberta":
         return None, MINUTA_EDITAL_FECHADO
+    if resultado.regime == "nao-identificado":
+        return None, MINUTA_SEM_REGIME
     link = link_http(edital.link_origem) or link_reserva(edital.fonte, edital.id_na_fonte)
     try:
         minuta = gerar_minuta(
