@@ -195,6 +195,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/vai-sair": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Vai Sair Lista
+         * @description Itens do PCA (o que os órgãos planejam contratar) com data desejada até `meses` à
+         *     frente, mais os atrasados de até 90 dias; ordem: data desejada, depois maior valor.
+         */
+        get: operations["vai_sair_lista_api_vai_sair_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -481,6 +502,42 @@ export interface components {
             /** Trecho */
             trecho: string | null;
         };
+        /** ItemVaiSairOut */
+        ItemVaiSairOut: {
+            /** Ano */
+            ano: number;
+            /** Atualizado Em */
+            atualizado_em: string | null;
+            /** Categoria */
+            categoria: string | null;
+            /** Classificacao */
+            classificacao: string | null;
+            /** Data Desejada */
+            data_desejada: string;
+            /** Descricao */
+            descricao: string | null;
+            /** Edital Id */
+            edital_id: string | null;
+            /** Id */
+            id: string;
+            /** Linhas */
+            linhas: string[];
+            motivo: components["schemas"]["MotivoPca"];
+            /** Municipio */
+            municipio: string | null;
+            /** Orgao Cnpj */
+            orgao_cnpj: string;
+            /** Orgao Nome */
+            orgao_nome: string;
+            /** Publicado */
+            publicado: boolean;
+            /** Uf */
+            uf: string | null;
+            /** Unidade Nome */
+            unidade_nome: string | null;
+            /** Valor Estimado */
+            valor_estimado: string | null;
+        };
         /**
          * Linha
          * @enum {string}
@@ -495,6 +552,12 @@ export interface components {
             /** Perfil Exemplo */
             perfil_exemplo: boolean;
         };
+        /**
+         * MotivoPca
+         * @description Por que o item do PCA entrou: termo da linha, classificação ou órgão de água.
+         * @enum {string}
+         */
+        MotivoPca: "termo" | "classificacao" | "orgao_agua";
         /** PainelOut */
         PainelOut: {
             /** Atualizado Em */
@@ -631,6 +694,15 @@ export interface components {
          * @enum {string}
          */
         UF: "SP" | "PR" | "PE" | "MG" | "DF";
+        /** VaiSairOut */
+        VaiSairOut: {
+            /** Itens */
+            itens: components["schemas"]["ItemVaiSairOut"][];
+            /** Lido Em */
+            lido_em: string | null;
+            /** Meses */
+            meses: number;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -984,6 +1056,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    vai_sair_lista_api_vai_sair_get: {
+        parameters: {
+            query?: {
+                meses?: number;
+                uf?: components["schemas"]["UF"][] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VaiSairOut"];
+                };
             };
             /** @description Validation Error */
             422: {

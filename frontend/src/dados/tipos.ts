@@ -31,3 +31,7 @@ export type ReferenciaPreco = components['schemas']['ReferenciaOut'];
 // Prioridade da ordenação (etapa 8c): critérios fechados e a preferência de quem usa.
 export type Criterio = components['schemas']['Criterio'];
 export type Preferencias = components['schemas']['PreferenciasOut'];
+// "Vai sair": itens do Plano de Contratações Anual (PCA) dos órgãos, antes do edital.
+export type VaiSair = components['schemas']['VaiSairOut'];
+export type ItemVaiSair = components['schemas']['ItemVaiSairOut'];
+export type MotivoPca = components['schemas']['MotivoPca'];

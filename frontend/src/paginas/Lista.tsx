@@ -1,4 +1,3 @@
-import {useSearchParams} from 'react-router';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {Grid} from '@astryxdesign/core/Grid';
 import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
@@ -13,9 +12,10 @@ import {FiltrosEditais} from '../componentes/FiltrosEditais';
 import {PrioridadeCriterios} from '../componentes/PrioridadeCriterios';
 import type {Filtros} from '../dados/fonte';
 import {useFonte} from '../dados/FonteContext';
-import {ROTULOS_TRIAGEM, ehFiltroTriagem, ehFiltroVeredito, ehLinha, ehUF} from '../dados/formatos';
+import {ROTULOS_TRIAGEM, ehFiltroTriagem, ehFiltroVeredito} from '../dados/formatos';
 import type {FiltroTriagem} from '../dados/tipos';
 import {useCarga} from '../dados/useCarga';
+import {useFiltrosDaUrl} from '../dados/useFiltrosDaUrl';
 import {usePrioridade} from '../dados/usePrioridade';
 import {useTriagem} from '../dados/useTriagem';
 
@@ -40,11 +40,8 @@ function lerDias(valor: string | null): number | null {
 // (#/editais?linha=redes&uf=SP&uf=PR), para o "Voltar" do detalhe trazê-los de volta.
 export function Lista() {
   const fonte = useFonte();
-  const [consulta, setConsulta] = useSearchParams();
   // Só valores do contrato da API: o resto da URL é ignorado (a API daria 422).
-  const pedida = consulta.get('linha');
-  const linha = pedida !== null && ehLinha(pedida) ? pedida : null;
-  const ufs = consulta.getAll('uf').filter(ehUF);
+  const {consulta, setConsulta, mudar, linha, ufs, linhaEUfs} = useFiltrosDaUrl();
   const dias = lerDias(consulta.get('encerra_em_dias'));
   const novos = consulta.get('novos') === 'true';
   const vereditos = consulta.getAll('veredito').filter(ehFiltroVeredito);
@@ -86,14 +83,6 @@ export function Lista() {
       : [];
   const sufixo = texto === '' ? '' : `?${texto}`;
 
-  const mudar = (chave: string, valores: string[]) =>
-    setConsulta(atual => {
-      const nova = new URLSearchParams(atual);
-      nova.delete(chave);
-      for (const v of valores) nova.append(chave, v);
-      return nova;
-    });
-
   const mostrarTodos = () =>
     setConsulta(atual => {
       const nova = new URLSearchParams(atual);
@@ -122,12 +111,7 @@ export function Lista() {
                 <Button label="Mostrar todos" variant="secondary" onClick={mostrarTodos} />
               </HStack>
             )}
-            <FiltrosEditais
-              linha={linha}
-              ufs={ufs}
-              onLinha={l => mudar('linha', l === null ? [] : [l])}
-              onUfs={u => mudar('uf', u)}
-            />
+            <FiltrosEditais {...linhaEUfs} />
             <HStack gap={2}>
               <ToggleButton
                 label="Mostrar os que não vamos"

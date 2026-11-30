@@ -10,6 +10,7 @@ Antes de criar um componente: `astryx search`, depois `src/componentes/`; compon
   - `/`: painel (primeiro no menu)
   - `/editais`: lista de editais (no menu)
   - `/edital/:id`: detalhe
+  - `/vai-sair`: itens do Plano de Contratações Anual (PCA) dos órgãos, em tabela com filtros e CSV (no menu)
   - `/entrar`: login por código no e-mail (Cognito, `src/dados/sessao.ts`); com a fonte de exemplo é só visual
   - `*`: 404 ("Página não encontrada", com link para a lista (`/editais`)); captura o resto, fica por último e fora do menu
 
