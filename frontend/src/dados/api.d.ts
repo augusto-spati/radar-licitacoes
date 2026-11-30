@@ -47,6 +47,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/contestaveis/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Contestaveis
+         * @description Pontos contestáveis (regras sobre um catálogo fechado, sem IA), prazo-limite estimado
+         *     e a minuta por template. Edital sem análise: só o prazo, com `analisado` falso.
+         */
+        get: operations["contestaveis_api_contestaveis__id_publico__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/editais": {
         parameters: {
             query?: never;
@@ -371,6 +392,38 @@ export interface components {
             /** Reta Final */
             reta_final: number;
         };
+        /** ContestaveisOut */
+        ContestaveisOut: {
+            /** Analisado */
+            analisado: boolean;
+            /** Aviso */
+            aviso: string;
+            /** Id Publico */
+            id_publico: string;
+            /** Minuta */
+            minuta: string | null;
+            /** Minuta Arquivo */
+            minuta_arquivo: string;
+            /** Minuta Cabecalho */
+            minuta_cabecalho: string;
+            /** Minuta Indisponivel */
+            minuta_indisponivel: string | null;
+            /** Pontos Contestaveis */
+            pontos_contestaveis: components["schemas"]["PontoContestavelOut"][];
+            prazo: components["schemas"]["PrazoOut"];
+            /**
+             * Regime
+             * @enum {string}
+             */
+            regime: "lei_14133" | "lei_13303" | "nao_identificado";
+            /**
+             * Regime Origem
+             * @enum {string}
+             */
+            regime_origem: "fonte" | "nome_orgao" | "padrao";
+            /** Versao Catalogo */
+            versao_catalogo: string;
+        };
         /** ContratacaoPassadaOut */
         ContratacaoPassadaOut: {
             /** Data */
@@ -561,6 +614,17 @@ export interface components {
          * @enum {string}
          */
         EstadoTriagem: "avaliando" | "participar" | "nao_vamos";
+        /** EvidenciaOut */
+        EvidenciaOut: {
+            /** Campo */
+            campo: string;
+            /** Documento */
+            documento: string | null;
+            /** Pagina */
+            pagina: number | null;
+            /** Trecho */
+            trecho: string;
+        };
         /** FalhaColetaOut */
         FalhaColetaOut: {
             /** Dados De */
@@ -588,6 +652,29 @@ export interface components {
          * @enum {string}
          */
         Fonte: "pncp" | "sanepar" | "compesa" | "dae_jundiai" | "caesb";
+        /** FundamentoPonto */
+        FundamentoPonto: {
+            /** Chave */
+            chave: string;
+            /** Fonte */
+            fonte: string;
+            /** Por Analogia */
+            por_analogia: boolean;
+            /** Resumo */
+            resumo: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "verificado" | "secundario";
+            /** Texto */
+            texto: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "lei" | "sumula" | "acordao";
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -669,6 +756,22 @@ export interface components {
             /** Perfil Exemplo */
             perfil_exemplo: boolean;
         };
+        /**
+         * OpcaoDePrazo
+         * @description O prazo legal de um regime (um só quando o regime é conhecido; os dois quando não é).
+         */
+        OpcaoDePrazo: {
+            /** Data Limite */
+            data_limite: string | null;
+            /** Dias Uteis Antes */
+            dias_uteis_antes: number;
+            fundamento: components["schemas"]["FundamentoPonto"];
+            /**
+             * Regime
+             * @enum {string}
+             */
+            regime: "lei_14133" | "lei_13303";
+        };
         /** PainelOut */
         PainelOut: {
             /** Atualizado Em */
@@ -680,6 +783,60 @@ export interface components {
             perfil_exemplo: boolean;
             /** Secoes */
             secoes: components["schemas"]["SecaoPainelOut"][];
+        };
+        /** PontoContestavelOut */
+        PontoContestavelOut: {
+            /** Argumento */
+            argumento: string;
+            /** Condicional */
+            condicional: boolean;
+            /** Evidencias */
+            evidencias: components["schemas"]["EvidenciaOut"][];
+            /**
+             * Forca
+             * @enum {string}
+             */
+            forca: "forte" | "media" | "fraca";
+            /** Fundamentos */
+            fundamentos: components["schemas"]["FundamentoPonto"][];
+            /** Id */
+            id: string;
+            /** Resumo */
+            resumo: string;
+            /**
+             * Tipo Pedido
+             * @enum {string}
+             */
+            tipo_pedido: "impugnacao" | "esclarecimento";
+            /** Titulo */
+            titulo: string;
+        };
+        /** PrazoOut */
+        PrazoOut: {
+            /** Aviso */
+            aviso: string;
+            /** Data Limite */
+            data_limite: string | null;
+            /** Data Segura */
+            data_segura: string | null;
+            /** Data Sessao */
+            data_sessao: string | null;
+            /** Dias Uteis Antes */
+            dias_uteis_antes: number | null;
+            /** Dias Uteis Restantes */
+            dias_uteis_restantes: number | null;
+            /** Edital Mais Curto */
+            edital_mais_curto: boolean;
+            evidencia: components["schemas"]["EvidenciaOut"] | null;
+            fundamento: components["schemas"]["FundamentoPonto"] | null;
+            /** Opcoes */
+            opcoes: components["schemas"]["OpcaoDePrazo"][];
+            /** Origem */
+            origem: string;
+            /** Origem Sessao */
+            origem_sessao: ("abertura" | "encerramento" | "mais_cedo") | null;
+            /** Vencido */
+            vencido: boolean | null;
         };
         /** PrecosOut */
         PrecosOut: {
@@ -905,6 +1062,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AvisosDiarioOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    contestaveis_api_contestaveis__id_publico__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContestaveisOut"];
                 };
             };
             /** @description Validation Error */
