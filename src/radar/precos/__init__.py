@@ -14,9 +14,22 @@ from radar.precos.modelos import (
     GastoPlanilha,
     Origem,
     PlanilhaEdital,
+    PlanilhaLinha,
+    PlanilhaLinhaNova,
     PrecoItem,
     PrecoItemNovo,
     StatusPlanilha,
+)
+from radar.precos.planilha_completa import (
+    POR_PAGINA,
+    LinhaABC,
+    ResumoClasse,
+    TabelaCustos,
+    curva_abc,
+    gravar_linhas,
+    linhas_completas,
+    planilha_do_edital,
+    planilhas_para_regravar,
 )
 from radar.precos.planilha_leitura import (
     LinhaPlanilha,
@@ -75,6 +88,17 @@ from radar.precos.tcepe import (
 
 __all__ = [
     "EditalPlanilha",
+    "LinhaABC",
+    "POR_PAGINA",
+    "PlanilhaLinha",
+    "PlanilhaLinhaNova",
+    "ResumoClasse",
+    "TabelaCustos",
+    "curva_abc",
+    "gravar_linhas",
+    "linhas_completas",
+    "planilha_do_edital",
+    "planilhas_para_regravar",
     "Gravacao",
     "LinhaPlanilha",
     "apagar_planilha",

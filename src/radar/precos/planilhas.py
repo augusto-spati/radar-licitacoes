@@ -44,7 +44,13 @@ from radar.precos.modelos import (
     StatusPlanilha,
 )
 from radar.precos.planilha_leitura import LinhaPlanilha, bdi_plausivel
-from radar.precos.servicos import Servico, classificar, contexto_da_obra, secao_de_ramal
+from radar.precos.servicos import (
+    Classificacao,
+    Servico,
+    classificar,
+    contexto_da_obra,
+    secao_de_ramal,
+)
 from radar.precos.tcepe import gravar_precos
 
 logger = logging.getLogger(__name__)
@@ -98,6 +104,19 @@ def _bdi(linha: LinhaPlanilha) -> tuple[Decimal | None, bool]:
     return None, True
 
 
+def bdi_da_linha(linha: LinhaPlanilha) -> Decimal | None:
+    """O BDI que se grava da linha (fração), ou None quando ela não diz ou não é plausível."""
+    return _bdi(linha)[0]
+
+
+def classificar_linha(
+    objeto: str, linha: LinhaPlanilha, servicos: tuple[Servico, ...] | None = None
+) -> Classificacao | None:
+    """Serviço-padrão da linha, com o contexto da obra (seção da planilha, senão o objeto)."""
+    contexto = replace(contexto_da_obra(linha.secao, objeto), ramal=secao_de_ramal(linha.secao))
+    return classificar(linha.descricao, linha.unidade, servicos, contexto)
+
+
 def itens_da_planilha(
     edital: EditalPlanilha,
     sha256: str,
@@ -108,10 +127,7 @@ def itens_da_planilha(
     novos: list[PrecoItemNovo] = []
     chaves: set[str] = set()
     for posicao, linha in enumerate(linhas, start=1):
-        contexto = replace(
-            contexto_da_obra(linha.secao, edital.objeto), ramal=secao_de_ramal(linha.secao)
-        )
-        classificacao = classificar(linha.descricao, linha.unidade, servicos, contexto)
+        classificacao = classificar_linha(edital.objeto, linha, servicos)
         if classificacao is None:
             continue
         base = f"{edital.id_pncp}#{sha256[:12]}#{linha.item or f'pos{posicao}'}"

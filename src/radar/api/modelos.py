@@ -29,7 +29,7 @@ from radar.editais import (
     TriagemResumo,
     id_publico,
 )
-from radar.precos import Abrangencia, Origem, Referencia
+from radar.precos import Abrangencia, Origem, Referencia, TabelaCustos
 
 FUSO = ZoneInfo("America/Sao_Paulo")
 
@@ -474,6 +474,123 @@ def precos_out(uf: str | None, referencias: list[Referencia]) -> PrecosOut:
                 data_base_fim=None if r.data_base_fim is None else r.data_base_fim.isoformat(),
             )
             for r in referencias
+        ],
+    )
+
+
+class LinhaPlanilhaOut(BaseModel):
+    # Posição na planilha (a partir de 1); a lista vem na ordem da curva ABC.
+    ordem: int
+    item: str | None
+    # Código e fonte de referência como a planilha traz (SINAPI, SICRO, SABESP, próprio).
+    codigo_referencia: str | None
+    fonte_referencia: str | None
+    data_base: str | None
+    secao: str | None
+    descricao: str
+    unidade: str
+    quantidade: str
+    preco_sem_bdi: str | None
+    # Preço unitário com BDI e total da linha.
+    preco_unitario: str
+    preco_total: str
+    bdi: str | None
+    # quantidade × preço unitário ≈ total (0,3%).
+    conferida: bool
+    # Serviço-padrão (os oito das referências), nulo fora deles.
+    servico: str | None
+    pagina_documento: int | None
+    # Frações do total da planilha (0.2481): da linha e acumulado na curva até ela.
+    percentual: str
+    percentual_acumulado: str
+    classe: Literal["A", "B", "C"]
+
+
+class ClasseAbcOut(BaseModel):
+    classe: Literal["A", "B", "C"]
+    linhas: int
+    valor: str
+    percentual: str
+
+
+class BdiDeclaradoOut(BaseModel):
+    # Fração (0.2484) e quantas linhas declaram esse BDI.
+    bdi: str
+    linhas: int
+
+
+class PlanilhaOut(BaseModel):
+    """Tabela de custos do edital: a planilha orçamentária inteira, com curva ABC e totais.
+
+    Sem planilha lida, `linhas` vem vazia e `total_linhas` é 0 (`status` diz o estado da
+    leitura, nulo se o edital nunca foi processado). ABC, totais e BDI são da planilha
+    inteira; só `linhas` é paginado (`por_pagina` por página, na ordem da curva).
+    """
+
+    status: str | None
+    documento: str | None
+    metodo: str | None
+    total_linhas: int
+    linhas_conferidas: int
+    linhas_com_servico: int
+    total_planilha: str
+    valor_estimado: str | None
+    # total ÷ estimado; `confere_estimado` a ±2%. Nulos sem estimado ou sem linhas.
+    razao_estimado: str | None
+    confere_estimado: bool | None
+    abc: list[ClasseAbcOut]
+    bdis: list[BdiDeclaradoOut]
+    pagina: int
+    paginas: int
+    por_pagina: int
+    linhas: list[LinhaPlanilhaOut]
+
+
+def planilha_out(tabela: TabelaCustos) -> PlanilhaOut:
+    return PlanilhaOut(
+        status=tabela.status,
+        documento=tabela.documento,
+        metodo=tabela.metodo,
+        total_linhas=tabela.total_linhas,
+        linhas_conferidas=tabela.linhas_conferidas,
+        linhas_com_servico=tabela.linhas_com_servico,
+        total_planilha=str(tabela.total_planilha),
+        valor_estimado=_decimal(tabela.valor_estimado),
+        razao_estimado=_decimal(tabela.razao_estimado),
+        confere_estimado=tabela.confere_estimado,
+        abc=[
+            ClasseAbcOut(
+                classe=c.classe, linhas=c.linhas, valor=str(c.valor), percentual=str(c.percentual)
+            )
+            for c in tabela.abc
+        ],
+        bdis=[BdiDeclaradoOut(bdi=str(b), linhas=n) for b, n in tabela.bdis],
+        pagina=tabela.pagina,
+        paginas=tabela.paginas,
+        por_pagina=tabela.por_pagina,
+        linhas=[
+            LinhaPlanilhaOut(
+                ordem=c.linha.ordem,
+                item=c.linha.item,
+                codigo_referencia=c.linha.codigo_referencia,
+                fonte_referencia=c.linha.fonte_referencia,
+                data_base=None if c.linha.data_base is None else c.linha.data_base.isoformat(),
+                secao=c.linha.secao,
+                descricao=c.linha.descricao,
+                unidade=c.linha.unidade,
+                quantidade=str(c.linha.quantidade),
+                preco_sem_bdi=_decimal(c.linha.preco_sem_bdi),
+                preco_unitario=str(c.linha.preco_unitario),
+                preco_total=str(c.linha.preco_total),
+                bdi=_decimal(c.linha.bdi),
+                conferida=c.linha.conferida,
+                servico=c.linha.servico,
+                pagina_documento=c.linha.pagina,
+                percentual=str(c.percentual),
+                percentual_acumulado=str(c.acumulado),
+                classe=c.classe,
+            )
+            for c in tabela.linhas
         ],
     )
 

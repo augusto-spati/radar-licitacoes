@@ -110,6 +110,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/planilhas/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Planilha
+         * @description Tabela de custos: a planilha orçamentária inteira do edital, com curva ABC e totais.
+         *
+         *     Vazia (não 404) quando o edital não tem planilha lida; só editais do PNCP têm (7b.2).
+         *     `linhas` vem em páginas de 500, na ordem da curva ABC; o resto é da planilha inteira.
+         */
+        get: operations["planilha_api_planilhas__id_publico__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/precos/{id_publico}": {
         parameters: {
             query?: never;
@@ -222,6 +245,27 @@ export interface components {
             veredito: "apto" | "inapto" | "verificar";
             /** Versao Prompt */
             versao_prompt: string;
+        };
+        /** BdiDeclaradoOut */
+        BdiDeclaradoOut: {
+            /** Bdi */
+            bdi: string;
+            /** Linhas */
+            linhas: number;
+        };
+        /** ClasseAbcOut */
+        ClasseAbcOut: {
+            /**
+             * Classe
+             * @enum {string}
+             */
+            classe: "A" | "B" | "C";
+            /** Linhas */
+            linhas: number;
+            /** Percentual */
+            percentual: string;
+            /** Valor */
+            valor: string;
         };
         /** ContadoresOut */
         ContadoresOut: {
@@ -486,6 +530,50 @@ export interface components {
          * @enum {string}
          */
         Linha: "redes" | "perdas" | "comercial" | "consultoria";
+        /** LinhaPlanilhaOut */
+        LinhaPlanilhaOut: {
+            /** Bdi */
+            bdi: string | null;
+            /**
+             * Classe
+             * @enum {string}
+             */
+            classe: "A" | "B" | "C";
+            /** Codigo Referencia */
+            codigo_referencia: string | null;
+            /** Conferida */
+            conferida: boolean;
+            /** Data Base */
+            data_base: string | null;
+            /** Descricao */
+            descricao: string;
+            /** Fonte Referencia */
+            fonte_referencia: string | null;
+            /** Item */
+            item: string | null;
+            /** Ordem */
+            ordem: number;
+            /** Pagina Documento */
+            pagina_documento: number | null;
+            /** Percentual */
+            percentual: string;
+            /** Percentual Acumulado */
+            percentual_acumulado: string;
+            /** Preco Sem Bdi */
+            preco_sem_bdi: string | null;
+            /** Preco Total */
+            preco_total: string;
+            /** Preco Unitario */
+            preco_unitario: string;
+            /** Quantidade */
+            quantidade: string;
+            /** Secao */
+            secao: string | null;
+            /** Servico */
+            servico: string | null;
+            /** Unidade */
+            unidade: string;
+        };
         /** ListaOut */
         ListaOut: {
             /** Atualizado Em */
@@ -506,6 +594,48 @@ export interface components {
             perfil_exemplo: boolean;
             /** Secoes */
             secoes: components["schemas"]["SecaoPainelOut"][];
+        };
+        /**
+         * PlanilhaOut
+         * @description Tabela de custos do edital: a planilha orçamentária inteira, com curva ABC e totais.
+         *
+         *     Sem planilha lida, `linhas` vem vazia e `total_linhas` é 0 (`status` diz o estado da
+         *     leitura, nulo se o edital nunca foi processado). ABC, totais e BDI são da planilha
+         *     inteira; só `linhas` é paginado (`por_pagina` por página, na ordem da curva).
+         */
+        PlanilhaOut: {
+            /** Abc */
+            abc: components["schemas"]["ClasseAbcOut"][];
+            /** Bdis */
+            bdis: components["schemas"]["BdiDeclaradoOut"][];
+            /** Confere Estimado */
+            confere_estimado: boolean | null;
+            /** Documento */
+            documento: string | null;
+            /** Linhas */
+            linhas: components["schemas"]["LinhaPlanilhaOut"][];
+            /** Linhas Com Servico */
+            linhas_com_servico: number;
+            /** Linhas Conferidas */
+            linhas_conferidas: number;
+            /** Metodo */
+            metodo: string | null;
+            /** Pagina */
+            pagina: number;
+            /** Paginas */
+            paginas: number;
+            /** Por Pagina */
+            por_pagina: number;
+            /** Razao Estimado */
+            razao_estimado: string | null;
+            /** Status */
+            status: string | null;
+            /** Total Linhas */
+            total_linhas: number;
+            /** Total Planilha */
+            total_planilha: string;
+            /** Valor Estimado */
+            valor_estimado: string | null;
         };
         /** PrecosOut */
         PrecosOut: {
@@ -815,6 +945,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PainelOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    planilha_api_planilhas__id_publico__get: {
+        parameters: {
+            query?: {
+                pagina?: number;
+            };
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanilhaOut"];
                 };
             };
             /** @description Validation Error */

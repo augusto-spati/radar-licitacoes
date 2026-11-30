@@ -103,13 +103,16 @@ from radar.precos import (
     apagar_processos,
     contratados_gravados,
     gasto_planilhas_do_mes,
+    gravar_linhas,
     gravar_planilha,
     gravar_precos,
     itens_da_planilha,
     itens_de_processo,
     ler_planilha,
+    linhas_completas,
     linhas_da_ia,
     planilhas_a_ignorar,
+    planilhas_para_regravar,
     processo_de_saneamento,
     processo_homologado,
     processos_gravados,
@@ -1566,30 +1569,24 @@ def _texto_ia(
     return documento, texto_para_ia(documento.paginas, config)
 
 
-def _planilha_de_um_edital(
-    sessao: Session,
-    cliente: "ClienteArquivosPNCP",
-    provedor: "ProvedorComCache | None",
-    config_ia: "ConfigIA",
-    config: "ConfigPlanilhas",
-    alvo: AlvoPlanilha,
-    gasto_mes: Decimal,
-    rodada: _Rodada,
-) -> str:
-    """Acha, lê e grava a planilha de um edital; commita e devolve o desfecho."""
-    from radar.analise import (
-        PlanilhaIAInvalida,
-        PuladoTeto,
-        documentos_do_edital,
-        extrair_planilha_ia,
-    )
+type _Lida = tuple[
+    list["DocumentoPlanilha"],
+    list["DocumentoPlanilha"],
+    "DocumentoPlanilha | None",
+    list[LinhaPlanilha],
+]
+
+
+def _ler_documentos(
+    cliente: "ClienteArquivosPNCP", config: "ConfigPlanilhas", alvo: AlvoPlanilha
+) -> _Lida:
+    """Baixa e lê sem IA: as planilhas pelo nome e, se não bastarem, o edital e o TR.
+
+    Devolve (planilhas pelo nome, documentos do edital, melhor documento, linhas dele).
+    """
+    from radar.analise import documentos_do_edital
     from radar.analise import procurar_planilhas as procurar
 
-    edital = _edital_planilha(alvo)
-    if edital is None:
-        registrar_planilha(sessao, alvo.id_na_fonte, "falhou", motivo="edital sem UF")
-        sessao.commit()
-        return "falhou"
     arquivos = cliente.listar(alvo.cnpj, alvo.ano, alvo.sequencial)
 
     def baixar(url: str, limite: int) -> bytes:
@@ -1603,10 +1600,32 @@ def _planilha_de_um_edital(
         doc_edital, linhas_edital = _melhor(editais, True, config.minimo_rs_por_pagina)
         if len(linhas_edital) > len(linhas):
             documento, linhas = doc_edital, linhas_edital
+    return busca.planilhas, editais, documento, linhas
+
+
+def _planilha_de_um_edital(
+    sessao: Session,
+    cliente: "ClienteArquivosPNCP",
+    provedor: "ProvedorComCache | None",
+    config_ia: "ConfigIA",
+    config: "ConfigPlanilhas",
+    alvo: AlvoPlanilha,
+    gasto_mes: Decimal,
+    rodada: _Rodada,
+) -> str:
+    """Acha, lê e grava a planilha de um edital; commita e devolve o desfecho."""
+    from radar.analise import PlanilhaIAInvalida, PuladoTeto, extrair_planilha_ia
+
+    edital = _edital_planilha(alvo)
+    if edital is None:
+        registrar_planilha(sessao, alvo.id_na_fonte, "falhou", motivo="edital sem UF")
+        sessao.commit()
+        return "falhou"
+    busca_planilhas, editais, documento, linhas = _ler_documentos(cliente, config, alvo)
     metodo: Literal["deterministico", "ia"] = "deterministico"
     custo = Decimal(0)
     if len(linhas) < config.minimo_linhas:
-        alvo_ia, texto = _texto_ia(busca.planilhas, editais, config)
+        alvo_ia, texto = _texto_ia(busca_planilhas, editais, config)
         if alvo_ia is not None and texto.strip() and provedor is not None:
             try:
                 resposta = extrair_planilha_ia(
@@ -1676,6 +1695,15 @@ def _planilha_de_um_edital(
         documento=documento.nome,
         linhas_lidas=len(linhas),
         custo_usd=custo,
+    )
+    # A planilha inteira (todas as linhas lidas), na mesma transação.
+    gravar_linhas(
+        sessao,
+        edital.id_pncp,
+        documento=documento.nome,
+        sha256=documento.sha256,
+        metodo=metodo,
+        linhas=linhas_completas(edital.objeto, linhas),
     )
     sessao.commit()
     rodada.linhas_gravadas += gravacao.gravadas
@@ -1863,6 +1891,152 @@ def planilhas_atualizar(
         )
     )
     _sair_sem_resultado(falhas + int(teto))
+
+
+LIMITE_REGRAVAR = 20
+
+
+def _alvos_regravar(sessao: Session, edital: str | None, todas: bool, limite: int) -> list[str]:
+    id_pncp = None
+    if edital is not None:
+        chave = separar_id_publico(edital)
+        if chave is None or chave[0] != "pncp":
+            typer.echo(f"só editais do PNCP: {edital}", err=True)
+            raise typer.Exit(code=2)
+        id_pncp = chave[1]
+    return planilhas_para_regravar(sessao, id_pncp, todas, limite)
+
+
+def _regravar_um(
+    sessao: Session,
+    cliente: "ClienteArquivosPNCP",
+    replay: "ProvedorComCache | None",
+    config_ia: "ConfigIA",
+    config: "ConfigPlanilhas",
+    id_pncp: str,
+) -> tuple[str, int]:
+    """Lê de novo a planilha de um edital e troca as linhas dele em `planilha_linha`.
+
+    A IA só pelo cache (`replay`): nunca uma chamada paga. Devolve (desfecho, linhas).
+    """
+    from radar.analise import PlanilhaIAInvalida, PuladoTeto, RespostaAusente, extrair_planilha_ia
+
+    alvo = alvo_planilha(sessao, f"pncp~{id_pncp}")
+    sessao.rollback()  # nada aberto durante a rede
+    if alvo is None:
+        return "sem_edital", 0
+    busca_planilhas, editais, documento, linhas = _ler_documentos(cliente, config, alvo)
+    metodo: Literal["deterministico", "ia"] = "deterministico"
+    if len(linhas) < config.minimo_linhas and replay is not None:
+        alvo_ia, texto = _texto_ia(busca_planilhas, editais, config)
+        if alvo_ia is not None and texto.strip():
+            try:
+                resposta = extrair_planilha_ia(
+                    texto, replay, config_ia.modelo_padrao, config_ia, config, Decimal(0)
+                )
+            except (RespostaAusente, PuladoTeto, PlanilhaIAInvalida):
+                if not linhas:
+                    return "sem_cache", 0
+            else:
+                linhas_ia = linhas_da_ia(resposta.linhas, texto, resposta.total_planilha)
+                if len(linhas_ia) > len(linhas):
+                    documento, linhas, metodo = alvo_ia, linhas_ia, "ia"
+    if documento is None or not linhas:
+        return "sem_linhas", 0
+    gravadas = gravar_linhas(
+        sessao,
+        id_pncp,
+        documento=documento.nome,
+        sha256=documento.sha256,
+        metodo=metodo,
+        linhas=linhas_completas(alvo.objeto, linhas),
+    )
+    sessao.commit()
+    return "regravada", gravadas
+
+
+@app_planilhas.command("regravar")
+def planilhas_regravar(
+    limite: Annotated[
+        int, typer.Option(min=1, help="Máximo de editais (cada um baixa de novo do PNCP).")
+    ] = LIMITE_REGRAVAR,
+    edital: Annotated[
+        str | None, typer.Option(help="Só este id_publico (pncp~...), mesmo já regravado.")
+    ] = None,
+    todas: Annotated[
+        bool, typer.Option("--todas", help="Inclui os editais que já têm a planilha inteira.")
+    ] = False,
+) -> None:
+    """Grava a planilha inteira (`planilha_linha`) dos editais que a 7b.2 já leu.
+
+    Os PDFs não ficam guardados: baixa de novo do PNCP e lê sem IA. Planilha que só a IA leu
+    vem do cache das respostas (modo replay, custo zero); sem a resposta no cache, o edital é
+    pulado (`sem cache`), nunca há chamada paga. Não mexe em `preco_item` nem no estado da 7b.2.
+    """
+    from radar.analise import (
+        CacheBanco,
+        ErroArquivos,
+        ProvedorComCache,
+        carregar_config_ia,
+        carregar_config_planilhas,
+    )
+
+    configurar_logs()
+    ambiente = obter_config()
+    config_ia = carregar_config_ia(ambiente.config_ia)
+    config_planilhas = carregar_config_planilhas(ambiente.config_ia)
+    contagem: dict[str, int] = {}
+    alvos: list[str] = []
+    linhas_total = falhas = seguidas = 0
+    interrompida = False
+    dono = uuid4()
+    with _criar_sessao() as sessao:
+        if not obter_trava(sessao, TRAVA_PLANILHAS, dono, DURACAO_TRAVA_PLANILHAS):
+            typer.echo("planilhas regravar: outra rodada em andamento; nada feito")
+            return
+        try:
+            alvos = _alvos_regravar(sessao, edital, todas, limite)
+            sessao.rollback()
+            replay = ProvedorComCache(None, CacheBanco(sessao), "replay", config_ia)
+            cliente = _criar_cliente_arquivos()
+            try:
+                for id_pncp in alvos:
+                    if not obter_trava(sessao, TRAVA_PLANILHAS, dono, DURACAO_TRAVA_PLANILHAS):
+                        typer.echo("trava das planilhas perdida: rodada interrompida", err=True)
+                        falhas += 1
+                        break
+                    try:
+                        desfecho, gravadas = _regravar_um(
+                            sessao, cliente, replay, config_ia, config_planilhas, id_pncp
+                        )
+                    except Exception as erro:  # um edital ruim não para a rodada
+                        sessao.rollback()
+                        logger.exception("planilha_regravar_falhou", extra={"id_pncp": id_pncp})
+                        falhas += 1
+                        seguidas = seguidas + 1 if isinstance(erro, ErroArquivos) else 0
+                        if seguidas >= FALHAS_SEGUIDAS_PLANILHAS:
+                            interrompida = True
+                            break
+                        continue
+                    seguidas = 0
+                    contagem[desfecho] = contagem.get(desfecho, 0) + 1
+                    linhas_total += gravadas
+            finally:
+                cliente.fechar()
+        finally:
+            liberar_trava(sessao, TRAVA_PLANILHAS, dono)
+    typer.echo(
+        f"planilhas regravar: {len(alvos)} editais, {contagem.get('regravada', 0)} regravados, "
+        f"{contagem.get('sem_cache', 0)} sem cache da IA, "
+        f"{contagem.get('sem_linhas', 0) + contagem.get('sem_edital', 0)} sem linhas, "
+        f"{falhas} falhas, {linhas_total} linhas gravadas"
+        + (
+            f" (interrompida após {FALHAS_SEGUIDAS_PLANILHAS} falhas seguidas do PNCP)"
+            if interrompida
+            else ""
+        )
+    )
+    _sair_sem_resultado(falhas)
 
 
 OpcaoRaizEvals = Annotated[Path, typer.Option("--raiz", help="Pasta do corpus de evals.")]

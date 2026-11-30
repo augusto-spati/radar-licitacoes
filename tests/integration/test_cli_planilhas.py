@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 import pytest
-from sqlalchemy import Engine, func, select, text
+from sqlalchemy import Engine, delete, func, select, text
 from sqlalchemy.orm import Session, sessionmaker
 from typer.testing import CliRunner
 
@@ -29,6 +29,7 @@ from radar.editais import registrar
 from radar.precos import (
     GastoPlanilha,
     PlanilhaEdital,
+    PlanilhaLinha,
     PrecoItem,
     gasto_planilhas_do_mes,
     registrar_gasto_planilha,
@@ -541,3 +542,100 @@ def test_so_obra_entra_compra_e_projeto_ficam_fora(
     assert not set(fora) & set(estados), resultado.output
     assert set(dentro) <= set(estados), resultado.output
     assert not any(c.startswith(n[:14]) for c in rede_.caminhos for n in fora)
+
+
+def _linhas_completas(fabrica: sessionmaker[Session]) -> dict[str, tuple[int, set[str], int]]:
+    """Por edital: (linhas, métodos, linhas com serviço-padrão) em `planilha_linha`."""
+    with fabrica() as sessao:
+        linhas = sessao.scalars(select(PlanilhaLinha)).all()
+    resumo: dict[str, tuple[int, set[str], int]] = {}
+    for linha in linhas:
+        n, metodos, com_servico = resumo.get(linha.id_pncp, (0, set(), 0))
+        resumo[linha.id_pncp] = (
+            n + 1,
+            metodos | {linha.metodo},
+            com_servico + (linha.servico is not None),
+        )
+    return resumo
+
+
+def _regravar(*args: str) -> Any:
+    return runner.invoke(cli.app, ["planilhas", "regravar", *args])
+
+
+def test_atualizar_grava_a_planilha_inteira(
+    rede: tuple[sessionmaker[Session], Rede], config_filtro: Path
+) -> None:
+    fabrica, _ = rede
+    _popular(fabrica)
+    assert _atualizar(config_filtro).exit_code == 0
+
+    with fabrica() as sessao:
+        coletor = sessao.get(PlanilhaEdital, COLETOR)
+        assert coletor is not None
+        lidas = coletor.linhas_lidas
+        ordens = sessao.scalars(
+            select(PlanilhaLinha.ordem)
+            .where(PlanilhaLinha.id_pncp == COLETOR)
+            .order_by(PlanilhaLinha.ordem)
+        ).all()
+    # Todas as linhas lidas (não só as 3 de serviço-padrão), na ordem do documento.
+    assert lidas > 3
+    assert list(ordens) == list(range(1, lidas + 1))
+    assert _linhas_completas(fabrica) == {
+        COLETOR: (lidas, {"deterministico"}, 3),
+        ADUTORA: (3, {"ia"}, 0),
+    }
+
+
+def test_regravar_sem_chamada_paga_e_sem_cache_pula(
+    rede: tuple[sessionmaker[Session], Rede], config_filtro: Path, engine: Engine
+) -> None:
+    fabrica, _ = rede
+    _popular(fabrica)
+    assert _atualizar(config_filtro).exit_code == 0
+    esperado = _linhas_completas(fabrica)
+    with fabrica() as sessao:
+        precos_antes = sessao.scalar(select(func.count()).select_from(PrecoItem))
+        sessao.execute(delete(PlanilhaLinha))
+        sessao.commit()
+    ProvedorFalso.pedidos = []
+
+    resultado = _regravar()
+
+    assert resultado.exit_code == 0, resultado.output
+    assert (
+        resultado.output.strip()
+        .splitlines()[-1]
+        .startswith(
+            "planilhas regravar: 2 editais, 2 regravados, 0 sem cache da IA, 0 sem linhas, 0 falhas"
+        )
+    )
+    assert _linhas_completas(fabrica) == esperado
+    assert ProvedorFalso.pedidos == []  # a adutora veio do cache (replay)
+    with fabrica() as sessao:
+        assert sessao.scalar(select(func.count()).select_from(PrecoItem)) == precos_antes
+
+    # Já regravados: a rodada seguinte não tem o que fazer.
+    assert _regravar().output.strip().splitlines()[-1].startswith("planilhas regravar: 0 editais")
+
+    # Sem a resposta no cache, a planilha da IA é pulada, nunca comprada de novo.
+    with engine.begin() as conexao:
+        conexao.execute(text("DELETE FROM resposta_llm"))
+    resultado = _regravar("--todas", "--limite", "5")
+    assert resultado.exit_code == 0, resultado.output
+    assert "1 regravados, 1 sem cache da IA" in resultado.output
+    assert ProvedorFalso.pedidos == []
+    assert _linhas_completas(fabrica)[ADUTORA] == esperado[ADUTORA]  # a antiga ficou
+
+
+def test_regravar_um_edital(rede: tuple[sessionmaker[Session], Rede], config_filtro: Path) -> None:
+    fabrica, _ = rede
+    _popular(fabrica)
+    assert _atualizar(config_filtro).exit_code == 0
+
+    resultado = _regravar("--edital", f"pncp~{COLETOR}")
+
+    assert resultado.exit_code == 0, resultado.output
+    assert "1 editais, 1 regravados" in resultado.output
+    assert _regravar("--edital", "sanepar~x").exit_code == 2

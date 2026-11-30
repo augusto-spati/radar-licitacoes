@@ -19,6 +19,7 @@ from test_api import (
     _SessaoEmprestada,
     config_filtro,  # noqa: F401 (fixture)
 )
+from test_api_planilha import _gravar_planilha
 
 from radar.api.app import criar_app
 from radar.api.identidade import Identidade
@@ -41,6 +42,7 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
     ("detalhe", "GET", "/api/editais/{id_publico:path}", f"/api/editais/{ID_PUB}", {}),
     ("historico", "GET", "/api/historicos/{id_publico:path}", f"/api/historicos/{ID_PUB}", {}),
     ("precos", "GET", "/api/precos/{id_publico:path}", f"/api/precos/{ID_PUB}", {}),
+    ("planilha", "GET", "/api/planilhas/{id_publico:path}", f"/api/planilhas/{ID_PUB}", {}),
     ("analise", "GET", "/api/analises/{id_publico:path}", f"/api/analises/{ID_PUB}", {}),
     (
         "put",
@@ -67,6 +69,7 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     _gravar_analise(sessao, ALVO)
     _gravar_resultado(sessao, "velho/2026")
     _gravar_preco(sessao, "h0", "100")
+    _gravar_planilha(sessao, ALVO)
     _perfil_real(sessao)
     sessao.add(
         ColetaRetrato(fonte="sanepar", status="falha", iniciado_em=AGORA - timedelta(hours=1))
@@ -96,6 +99,7 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     assert sessao.scalar(text("SELECT current_user")) == "radar_api"
     assert respostas["historico"].json()["total"] >= 1
     assert respostas["precos"].json()["referencias"]
+    assert respostas["planilha"].json()["total_linhas"] == 2
     assert respostas["preferencias_put"].json()["prioridade"][0] == "local"
     assert respostas["preferencias"].json()["disponiveis"] == [
         "prazo",

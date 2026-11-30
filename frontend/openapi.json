@@ -72,6 +72,57 @@
         "title": "AnaliseOut",
         "type": "object"
       },
+      "BdiDeclaradoOut": {
+        "properties": {
+          "bdi": {
+            "title": "Bdi",
+            "type": "string"
+          },
+          "linhas": {
+            "title": "Linhas",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bdi",
+          "linhas"
+        ],
+        "title": "BdiDeclaradoOut",
+        "type": "object"
+      },
+      "ClasseAbcOut": {
+        "properties": {
+          "classe": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "title": "Classe",
+            "type": "string"
+          },
+          "linhas": {
+            "title": "Linhas",
+            "type": "integer"
+          },
+          "percentual": {
+            "title": "Percentual",
+            "type": "string"
+          },
+          "valor": {
+            "title": "Valor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "classe",
+          "linhas",
+          "valor",
+          "percentual"
+        ],
+        "title": "ClasseAbcOut",
+        "type": "object"
+      },
       "ContadoresOut": {
         "properties": {
           "abertos": {
@@ -921,6 +972,177 @@
         "title": "Linha",
         "type": "string"
       },
+      "LinhaPlanilhaOut": {
+        "properties": {
+          "bdi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bdi"
+          },
+          "classe": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "title": "Classe",
+            "type": "string"
+          },
+          "codigo_referencia": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Referencia"
+          },
+          "conferida": {
+            "title": "Conferida",
+            "type": "boolean"
+          },
+          "data_base": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Base"
+          },
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "fonte_referencia": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fonte Referencia"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item"
+          },
+          "ordem": {
+            "title": "Ordem",
+            "type": "integer"
+          },
+          "pagina_documento": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagina Documento"
+          },
+          "percentual": {
+            "title": "Percentual",
+            "type": "string"
+          },
+          "percentual_acumulado": {
+            "title": "Percentual Acumulado",
+            "type": "string"
+          },
+          "preco_sem_bdi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preco Sem Bdi"
+          },
+          "preco_total": {
+            "title": "Preco Total",
+            "type": "string"
+          },
+          "preco_unitario": {
+            "title": "Preco Unitario",
+            "type": "string"
+          },
+          "quantidade": {
+            "title": "Quantidade",
+            "type": "string"
+          },
+          "secao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secao"
+          },
+          "servico": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Servico"
+          },
+          "unidade": {
+            "title": "Unidade",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ordem",
+          "item",
+          "codigo_referencia",
+          "fonte_referencia",
+          "data_base",
+          "secao",
+          "descricao",
+          "unidade",
+          "quantidade",
+          "preco_sem_bdi",
+          "preco_unitario",
+          "preco_total",
+          "bdi",
+          "conferida",
+          "servico",
+          "pagina_documento",
+          "percentual",
+          "percentual_acumulado",
+          "classe"
+        ],
+        "title": "LinhaPlanilhaOut",
+        "type": "object"
+      },
       "ListaOut": {
         "properties": {
           "atualizado_em": {
@@ -997,6 +1219,146 @@
           "coleta"
         ],
         "title": "PainelOut",
+        "type": "object"
+      },
+      "PlanilhaOut": {
+        "description": "Tabela de custos do edital: a planilha orçamentária inteira, com curva ABC e totais.\n\nSem planilha lida, `linhas` vem vazia e `total_linhas` é 0 (`status` diz o estado da\nleitura, nulo se o edital nunca foi processado). ABC, totais e BDI são da planilha\ninteira; só `linhas` é paginado (`por_pagina` por página, na ordem da curva).",
+        "properties": {
+          "abc": {
+            "items": {
+              "$ref": "#/components/schemas/ClasseAbcOut"
+            },
+            "title": "Abc",
+            "type": "array"
+          },
+          "bdis": {
+            "items": {
+              "$ref": "#/components/schemas/BdiDeclaradoOut"
+            },
+            "title": "Bdis",
+            "type": "array"
+          },
+          "confere_estimado": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confere Estimado"
+          },
+          "documento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documento"
+          },
+          "linhas": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaPlanilhaOut"
+            },
+            "title": "Linhas",
+            "type": "array"
+          },
+          "linhas_com_servico": {
+            "title": "Linhas Com Servico",
+            "type": "integer"
+          },
+          "linhas_conferidas": {
+            "title": "Linhas Conferidas",
+            "type": "integer"
+          },
+          "metodo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metodo"
+          },
+          "pagina": {
+            "title": "Pagina",
+            "type": "integer"
+          },
+          "paginas": {
+            "title": "Paginas",
+            "type": "integer"
+          },
+          "por_pagina": {
+            "title": "Por Pagina",
+            "type": "integer"
+          },
+          "razao_estimado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Razao Estimado"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "total_linhas": {
+            "title": "Total Linhas",
+            "type": "integer"
+          },
+          "total_planilha": {
+            "title": "Total Planilha",
+            "type": "string"
+          },
+          "valor_estimado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Estimado"
+          }
+        },
+        "required": [
+          "status",
+          "documento",
+          "metodo",
+          "total_linhas",
+          "linhas_conferidas",
+          "linhas_com_servico",
+          "total_planilha",
+          "valor_estimado",
+          "razao_estimado",
+          "confere_estimado",
+          "abc",
+          "bdis",
+          "pagina",
+          "paginas",
+          "por_pagina",
+          "linhas"
+        ],
+        "title": "PlanilhaOut",
         "type": "object"
       },
       "PrecosOut": {
@@ -1910,6 +2272,58 @@
           }
         },
         "summary": "Painel"
+      }
+    },
+    "/api/planilhas/{id_publico}": {
+      "get": {
+        "description": "Tabela de custos: a planilha orçamentária inteira do edital, com curva ABC e totais.\n\nVazia (não 404) quando o edital não tem planilha lida; só editais do PNCP têm (7b.2).\n`linhas` vem em páginas de 500, na ordem da curva ABC; o resto é da planilha inteira.",
+        "operationId": "planilha_api_planilhas__id_publico__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_publico",
+            "required": true,
+            "schema": {
+              "title": "Id Publico",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Pagina",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanilhaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Planilha"
       }
     },
     "/api/precos/{id_publico}": {
