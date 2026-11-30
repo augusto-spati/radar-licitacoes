@@ -1,14 +1,17 @@
 """Extração das exigências em trechos: um pedido por trecho, ancoragem e junção no fim."""
 
+import copy
 import logging
 import re
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from importlib import resources
+from typing import Any
 
 from pydantic import ValidationError
 
-from radar.analise.exigencias import Exigencias, RespostaExtracao, esquema_resposta
+from radar.analise.exigencias import Achado, Exigencias, RespostaExtracao, esquema_resposta
 from radar.analise.normalizacao import (
     AchadoAncorado,
     Sinal,
@@ -25,6 +28,55 @@ logger = logging.getLogger(__name__)
 SISTEMA: str = (
     resources.files("radar.analise").joinpath("prompts/extracao.md").read_text(encoding="utf-8")
 )
+
+
+# Extração dividida (`[extracao_dividida]` de config/ia.toml, só nos evals por enquanto): o
+# mesmo prompt com este aviso no fim e o esquema com `campo` restrito ao grupo.
+AVISO_GRUPO = (
+    "\n\nNesta chamada, devolva só achados destes campos: {campos}. Os outros campos são "
+    "extraídos em outra chamada: ignore-os."
+)
+LeitorAchados = Callable[[str], list[Achado]]
+
+
+def ler_achados(texto: str) -> list[Achado]:
+    """A resposta da extração (`{"achados": [...]}`) validada; ValidationError se não serve."""
+    return RespostaExtracao.model_validate_json(texto).achados
+
+
+@dataclass(frozen=True)
+class Chamada:
+    """Um pedido por trecho: o prompt, o esquema e quais campos valem na resposta."""
+
+    sistema: str
+    esquema: dict[str, Any]
+    campos: frozenset[str] | None = None  # None: todos
+
+
+def esquema_do_grupo(esquema: dict[str, Any], campos: tuple[str, ...]) -> dict[str, Any]:
+    """O esquema da extração com o `enum` de `campo` restrito a `campos`."""
+    restrito = copy.deepcopy(esquema)
+    achado = restrito["properties"]["achados"]["items"]
+    achado["properties"]["campo"]["enum"] = list(campos)
+    return restrito
+
+
+def chamadas_divididas(
+    grupos: Mapping[str, tuple[str, ...]],
+    sistema: str = "",
+    esquema: dict[str, Any] | None = None,
+) -> list[Chamada]:
+    """Uma chamada por grupo de campos, na ordem do config."""
+    base = esquema if esquema is not None else esquema_resposta()
+    texto = sistema or SISTEMA
+    return [
+        Chamada(
+            sistema=texto + AVISO_GRUPO.format(campos=", ".join(f"`{c}`" for c in campos)),
+            esquema=esquema_do_grupo(base, campos),
+            campos=frozenset(campos),
+        )
+        for campos in grupos.values()
+    ]
 
 
 def delimitar(texto: str, tag: str = "edital") -> str:
@@ -118,6 +170,8 @@ def extrair_exigencias(
     valor_estimado: Decimal | None,
     paginas_de_retificacao: frozenset[int] = frozenset(),
     paginas_informativas: frozenset[int] = frozenset(),
+    chamadas: list[Chamada] | None = None,
+    leitor: LeitorAchados = ler_achados,
 ) -> Extracao:
     """Divide, pede cada trecho, valida, ancora e junta. `TetoAtingido` e `RespostaAusente`
     propagam; resposta que não valida ou cortada em `max_tokens` conta em `trechos_invalidos`,
@@ -128,7 +182,12 @@ def extrair_exigencias(
     campo dá `verificar` com os dois valores; se só consta delas, não promove a `atende`.
     `paginas_informativas`: as da minuta do contrato, que não deixam a análise incompleta. Os
     sinais que o código lê direto do texto (`sinais_do_texto`) entram mesmo quando a resposta
-    do trecho não serve."""
+    do trecho não serve.
+
+    `chamadas`: os pedidos de cada trecho (padrão: um, com o prompt e o esquema da produção).
+    Nos evals: o prompt "professor" do gabarito de referência ou a extração dividida (uma
+    chamada por grupo de campos; se alguma falhar, o trecho conta como inválido e os achados
+    das outras valem). `leitor`: como a resposta vira achados."""
     todos = dividir(paginas, config.caracteres_por_trecho)
     trechos = todos[: config.max_trechos]
     truncado = len(todos) > len(trechos)
@@ -136,7 +195,7 @@ def extrair_exigencias(
         _so_informativo(todos[i], paginas_informativas, todos[i - 1])
         for i in range(len(trechos), len(todos))
     )
-    esquema = esquema_resposta()
+    pedidos = chamadas or [Chamada(sistema=SISTEMA, esquema=esquema_resposta())]
     ancorados: list[AchadoAncorado] = []
     sinais: list[Sinal] = []
     invalidos = informativos = descartados = entrada = saida = 0
@@ -150,45 +209,58 @@ def extrair_exigencias(
         informativo = _so_informativo(
             trecho, paginas_informativas, trechos[indice - 2] if indice > 1 else None
         )
-        try:
-            resposta = provedor.gerar(
-                Pedido(
-                    modelo=modelo,
-                    sistema=SISTEMA,
-                    texto=delimitar(trecho.texto),
-                    esquema=esquema,
-                    max_tokens=config.max_tokens,
-                    # Resposta cortada pode validar com menos achados (os do fim do trecho
-                    # somem): recusada, o trecho conta como inválido e a análise, incompleta.
-                    recusar_truncada=True,
+        achados: list[Achado] = []
+        falhou = False
+        for chamada in pedidos:
+            try:
+                resposta = provedor.gerar(
+                    Pedido(
+                        modelo=modelo,
+                        sistema=chamada.sistema,
+                        texto=delimitar(trecho.texto),
+                        esquema=chamada.esquema,
+                        max_tokens=config.max_tokens,
+                        # Resposta cortada pode validar com menos achados (os do fim do trecho
+                        # somem): recusada, o trecho conta como inválido e a análise, incompleta.
+                        recusar_truncada=True,
+                    )
                 )
-            )
-        except ErroProvedor as erro:
+            except ErroProvedor as erro:
+                falhou = True
+                if erro.resposta is not None:
+                    entrada += erro.resposta.tokens_entrada
+                    saida += erro.resposta.tokens_saida
+                logger.warning(
+                    "trecho_invalido", extra={"trecho": indice, "erro_provedor": str(erro)}
+                )
+                continue
+            entrada += resposta.tokens_entrada
+            saida += resposta.tokens_saida
+            try:
+                lidos = leitor(resposta.texto)
+            except ValidationError as erro:
+                falhou = True
+                logger.warning(
+                    "trecho_invalido",
+                    # Sem o texto da resposta: o log group é o do coletor, e um "resultado:"
+                    # vindo do modelo calaria o alarme "coletor não rodou".
+                    extra={
+                        "trecho": indice,
+                        "erros": erro.error_count(),
+                        "tamanho": len(resposta.texto),
+                    },
+                )
+                continue
+            if chamada.campos is not None:
+                fora = [a for a in lidos if a.campo not in chamada.campos]
+                descartados += len(fora)
+                lidos = [a for a in lidos if a.campo in chamada.campos]
+            achados.extend(lidos)
+        if falhou:
             invalidos += 1
             informativos += informativo
-            if erro.resposta is not None:
-                entrada += erro.resposta.tokens_entrada
-                saida += erro.resposta.tokens_saida
-            logger.warning("trecho_invalido", extra={"trecho": indice, "erro_provedor": str(erro)})
-            continue
-        entrada += resposta.tokens_entrada
-        saida += resposta.tokens_saida
-        try:
-            achados = RespostaExtracao.model_validate_json(resposta.texto).achados
-        except ValidationError as erro:
-            invalidos += 1
-            informativos += informativo
-            logger.warning(
-                "trecho_invalido",
-                # Sem o texto da resposta: o log group é o do coletor, e um "resultado:" vindo
-                # do modelo calaria o alarme "coletor não rodou".
-                extra={
-                    "trecho": indice,
-                    "erros": erro.error_count(),
-                    "tamanho": len(resposta.texto),
-                },
-            )
-            continue
+            if len(pedidos) == 1:
+                continue
         # O texto antes do pedaço entra só na janela das guardas do atestado (o título do
         # quadro que ficou no pedaço anterior): não vai ao modelo nem à chave do cache.
         anterior = trecho.antes

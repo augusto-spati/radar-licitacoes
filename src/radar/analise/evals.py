@@ -4,7 +4,7 @@ import hashlib
 import json
 import re
 import statistics
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
@@ -16,9 +16,19 @@ from pydantic import BaseModel, ValidationError
 from radar.analise.cache import RespostaAusente
 from radar.analise.comparacao import comparar
 from radar.analise.custos import custo
-from radar.analise.exigencias import DOCUMENTOS, Atestado, Exigencias
+from radar.analise.exigencias import (
+    CAMPOS_RISCO,
+    DOCUMENTOS,
+    QUALIFICACOES,
+    Atestado,
+    CategoriaEvidencia,
+    Exigencias,
+    IndiceContabil,
+    ItemRisco,
+    PrazoProcesso,
+)
 from radar.analise.extracao import MINIMO_CARACTERES, TextoExtraido, status_do_texto
-from radar.analise.extrator import extrair_exigencias
+from radar.analise.extrator import Chamada, extrair_exigencias
 from radar.analise.normalizacao import normalizar_unidade, numeros_do_texto, sem_acento
 from radar.analise.perfil import Perfil
 from radar.analise.provedor import ConfigIA, Pedido, Provedor, Resposta
@@ -31,9 +41,45 @@ ESCALARES = (
     "garantia_proposta_percentual",
     "garantia_contratual_percentual",
     "prazo_execucao_dias",
+    "valor_estimado",
 )
-CATEGORICOS = ("visita_tecnica", "consorcio", "me_epp")
-CAMPOS_EVAL = (*ESCALARES, *CATEGORICOS, "atestados", "documentos")
+CATEGORICOS = ("visita_tecnica", "consorcio", "me_epp", "subcontratacao", "municipio_execucao")
+# Os campos que os 12 gabaritos feitos à mão anotam (antes dos campos novos de 29/11/2026).
+# Gabarito sem `campos` só é medido nestes: o resto ele não anotou, e o modelo que acerta um
+# campo novo não pode contar como alucinação.
+CAMPOS_ORIGINAIS = (*ESCALARES[:5], *CATEGORICOS[:3], "atestados", "documentos")
+RISCOS_EVAL = tuple(f"riscos.{campo}" for campo in CAMPOS_RISCO)
+CAMPOS_EVAL = (
+    *ESCALARES,
+    *CATEGORICOS,
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    *RISCOS_EVAL,
+    "prazos_processo",
+)
+# Cada campo do achado (`exigencias.Campo`) → a métrica do eval que o mede. Campo novo no
+# esquema sem entrada aqui faz o teste de cobertura falhar (tests/unit/test_cobertura_evals.py).
+METRICA_DO_CAMPO: dict[str, str] = {
+    "atestado_tecnico": "atestados",
+    "capital_social_minimo": "capital_social_minimo",
+    "patrimonio_liquido_minimo": "patrimonio_liquido_minimo",
+    "garantia_proposta": "garantia_proposta_percentual",
+    "garantia_contratual": "garantia_contratual_percentual",
+    "visita_tecnica": "visita_tecnica",
+    "consorcio": "consorcio",
+    "me_epp": "me_epp",
+    "prazo_execucao": "prazo_execucao_dias",
+    "documento_habilitacao": "documentos",
+    "valor_estimado": "valor_estimado",
+    "municipio_execucao": "municipio_execucao",
+    "subcontratacao": "subcontratacao",
+    "qualificacao_pessoal": "qualificacao_pessoal",
+    "indice_contabil": "indices_contabeis",
+    **{campo: f"riscos.{campo}" for campo in CAMPOS_RISCO},
+    "prazo_processo": "prazos_processo",
+}
 INSTRUCAO_GRAVAR = "rode `radar avaliar rodar --modo gravar`"
 
 
@@ -74,6 +120,23 @@ class Gabarito(BaseModel):
     conferido_em: date | None
     observacoes: str
     exigencias: Exigencias
+    # "" = feito à mão (evals/gabarito/); "referencia:<modelo>" = rascunho do modelo forte
+    # (evals/referencia/), que só vale como régua relativa enquanto não conferido.
+    origem: str = ""
+    # As métricas (CAMPOS_EVAL) que o gabarito anota; None = CAMPOS_ORIGINAIS.
+    campos: list[str] | None = None
+    # Conferência por amostragem (`radar avaliar aplicar`): ids dos itens que o humano olhou
+    # (`conferencia.id_item`) e as métricas já conferidas por inteiro (todo item e a ausência).
+    itens_conferidos: list[str] = []
+    campos_conferidos: list[str] = []
+
+    def cobertos(self) -> tuple[str, ...]:
+        if self.campos is None:
+            return CAMPOS_ORIGINAIS
+        return tuple(c for c in CAMPOS_EVAL if c in self.campos)
+
+    def campo_conferido(self, campo: str) -> bool:
+        return self.conferido or campo in self.campos_conferidos
 
 
 # Campos de `Exigencias` que são listas: os que um caso pode limitar (`CasoEval.maximo`).
@@ -113,6 +176,10 @@ class TextoEval(BaseModel):
     valor_estimado: Decimal | None = None
     documentos: list[dict[str, object]] = []
     paginas: list[str]
+    # Como no pipeline (`preparar_paginas`): páginas de comunicado ou errata (Sanepar) e da
+    # minuta do contrato. Textos antigos não têm: vazio.
+    paginas_de_retificacao: list[int] = []
+    paginas_informativas: list[int] = []
 
 
 def slug(id_publico: str) -> str:
@@ -201,7 +268,68 @@ def _contar_atestados(previstos: list[Atestado], esperados: list[Atestado]) -> C
     return c
 
 
-def comparar_com_gabarito(previsto: Exigencias, gabarito: Exigencias) -> dict[str, Contagem]:
+def _contar_itens[T](
+    previstos: Sequence[T], esperados: Sequence[T], iguais: Callable[[T, T], bool]
+) -> Contagem:
+    """Pareia cada previsto com um esperado igual ainda livre (como nos atestados)."""
+    c = Contagem(ausentes=0 if esperados else 1)
+    restantes = list(esperados)
+    for item in previstos:
+        par = next((e for e in restantes if iguais(item, e)), None)
+        if par is None:
+            c.fp += 1
+        else:
+            c.vp += 1
+            restantes.remove(par)
+    c.fn = len(restantes)
+    if not esperados and previstos:
+        c.alucinacoes = 1
+    return c
+
+
+def _contar_conjunto(
+    previstos: set[str], esperados: set[str], vocabulario: tuple[str, ...]
+) -> Contagem:
+    return Contagem(
+        vp=len(previstos & esperados),
+        fp=len(previstos - esperados),
+        fn=len(esperados - previstos),
+        ausentes=len(set(vocabulario) - esperados),
+        alucinacoes=len(previstos - esperados),
+    )
+
+
+def _texto_igual(a: str, b: str) -> bool:
+    return sem_acento(_colapsar(a)) == sem_acento(_colapsar(b))
+
+
+def _mesmo_indice(a: IndiceContabil, b: IndiceContabil) -> bool:
+    return a.indice == b.indice and a.operador == b.operador and _perto(a.numero, b.numero)
+
+
+def _mesmo_risco(a: ItemRisco, b: ItemRisco) -> bool:
+    """Pagamento e BDI: o número; reajuste: o índice e a periodicidade; os demais: a
+    categoria (`tipo`) e o número."""
+    if a.campo in ("pagamento", "bdi_referencia"):
+        return _perto(a.numero, b.numero)
+    if a.campo == "reajuste":
+        return _texto_igual(a.descricao, b.descricao) and _perto(a.numero, b.numero)
+    return a.tipo == b.tipo and _perto(a.numero, b.numero)
+
+
+def _mesmo_prazo(a: PrazoProcesso, b: PrazoProcesso) -> bool:
+    return a.tipo == b.tipo and a.data == b.data and a.dias_antes == b.dias_antes
+
+
+def _valor_categorico(campo: str, item: CategoriaEvidencia) -> str:
+    return sem_acento(_colapsar(item.valor)) if campo == "municipio_execucao" else item.valor
+
+
+def comparar_com_gabarito(
+    previsto: Exigencias, gabarito: Exigencias, campos: Sequence[str] = CAMPOS_EVAL
+) -> dict[str, Contagem]:
+    """Contagem por métrica de `CAMPOS_EVAL`, só nas `campos` pedidas (as que o gabarito
+    anota)."""
     contagens: dict[str, Contagem] = {}
     for campo in ESCALARES:
         m, g = getattr(previsto, campo), getattr(gabarito, campo)
@@ -209,25 +337,54 @@ def comparar_com_gabarito(previsto: Exigencias, gabarito: Exigencias) -> dict[st
         contagens[campo] = _contar(m is not None, g is not None, iguais)
     for campo in CATEGORICOS:
         m, g = getattr(previsto, campo), getattr(gabarito, campo)
-        iguais = m is not None and g is not None and m.valor == g.valor
+        iguais = (
+            m is not None
+            and g is not None
+            and _valor_categorico(campo, m) == _valor_categorico(campo, g)
+        )
         contagens[campo] = _contar(m is not None, g is not None, iguais)
     contagens["atestados"] = _contar_atestados(previsto.atestados, gabarito.atestados)
-    m_docs = {d.valor for d in previsto.documentos}
-    g_docs = {d.valor for d in gabarito.documentos}
-    docs = Contagem(
-        vp=len(m_docs & g_docs),
-        fp=len(m_docs - g_docs),
-        fn=len(g_docs - m_docs),
-        ausentes=len(set(DOCUMENTOS) - g_docs),
-        alucinacoes=len(m_docs - g_docs),
+    contagens["documentos"] = _contar_conjunto(
+        {d.valor for d in previsto.documentos}, {d.valor for d in gabarito.documentos}, DOCUMENTOS
     )
-    contagens["documentos"] = docs
-    return contagens
+    contagens["qualificacao_pessoal"] = _contar_conjunto(
+        {q.valor for q in previsto.qualificacao_pessoal},
+        {q.valor for q in gabarito.qualificacao_pessoal},
+        QUALIFICACOES,
+    )
+    contagens["indices_contabeis"] = _contar_itens(
+        previsto.indices_contabeis, gabarito.indices_contabeis, _mesmo_indice
+    )
+    for campo in CAMPOS_RISCO:
+        contagens[f"riscos.{campo}"] = _contar_itens(
+            [r for r in previsto.riscos if r.campo == campo],
+            [r for r in gabarito.riscos if r.campo == campo],
+            _mesmo_risco,
+        )
+    contagens["prazos_processo"] = _contar_itens(
+        previsto.prazos_processo, gabarito.prazos_processo, _mesmo_prazo
+    )
+    return {campo: contagens[campo] for campo in campos}
+
+
+PASTA_GABARITO = "gabarito"
+PASTA_REFERENCIA = "referencia"
+PREFIXO_ORIGEM_REFERENCIA = "referencia:"
+Contra = Literal["gabarito", "referencia"]
 
 
 @dataclass
 class Relatorio:
     modelo: str
+    # Contra o quê: "gabarito" (feito à mão, evals/gabarito/) ou "referencia" (rascunho do
+    # modelo forte, evals/referencia/). `estrategia`: "unica" ou "dividida".
+    contra: str = PASTA_GABARITO
+    estrategia: str = "unica"
+    # As `origem` dos gabaritos usados ("referencia:<modelo>").
+    origens: set[str] = field(default_factory=set)
+    # Custo só dos editais (sem os casos), para o custo por edital.
+    custo_editais_usd: Decimal = Decimal(0)
+    editais_medidos: int = 0
     por_campo: dict[str, dict[str, Contagem]] = field(default_factory=dict)
     nao_conferidos: dict[str, Contagem] = field(default_factory=dict)
     custo_usd: Decimal = Decimal(0)
@@ -281,8 +438,8 @@ class _Medidor:
         return resposta
 
 
-def _gabaritos(raiz: Path) -> Iterator[tuple[Path, Gabarito]]:
-    for caminho in sorted((raiz / "gabarito").glob("*.json")):
+def _gabaritos(raiz: Path, pasta: str = PASTA_GABARITO) -> Iterator[tuple[Path, Gabarito]]:
+    for caminho in sorted((raiz / pasta).glob("*.json")):
         yield caminho, Gabarito.model_validate_json(caminho.read_text(encoding="utf-8"))
 
 
@@ -325,44 +482,64 @@ def avaliar(
     config: ConfigIA,
     conjunto: Literal["ajuste", "teste", "todos"],
     replay: bool = True,
+    contra: Contra = "gabarito",
+    chamadas: list[Chamada] | None = None,
+    estrategia: str = "unica",
 ) -> Relatorio:
-    """Roda a extração sobre o corpus e compara com o gabarito.
+    """Roda a extração sobre o corpus e compara com o gabarito (`contra`: os feitos à mão em
+    evals/gabarito/ ou os de referência em evals/referencia/).
 
     Com `replay`, junta todas as respostas ausentes em `ausentes` em vez de parar na primeira
-    (o edital com falta fica fora das métricas).
+    (o edital com falta fica fora das métricas). Cada métrica de um gabarito vai para o
+    conjunto dele se estiver conferida (o gabarito inteiro ou o campo, `campos_conferidos`),
+    senão para `nao_conferidos`. `chamadas`: a extração dividida (`chamadas_divididas`).
     """
-    relatorio = Relatorio(modelo=modelo)
+    relatorio = Relatorio(modelo=modelo, contra=contra, estrategia=estrategia)
     medidor = _Medidor(provedor, config, coletar_ausentes=replay)
-    for _, gabarito in _gabaritos(raiz):
+    for _, gabarito in _gabaritos(raiz, contra):
         if conjunto != "todos" and gabarito.conjunto != conjunto:
             continue
         texto = ler_texto(raiz, gabarito.edital)
+        custo_antes = medidor.custo_usd
         if _sem_texto(texto.paginas):
             previsto = Exigencias()  # como no pipeline: sem texto, sem chamada
         else:
             faltas_antes = len(medidor.ausentes)
             extracao = extrair_exigencias(
-                texto.paginas, medidor, modelo, config, texto.valor_estimado
+                texto.paginas,
+                medidor,
+                modelo,
+                config,
+                texto.valor_estimado,
+                paginas_de_retificacao=frozenset(texto.paginas_de_retificacao),
+                paginas_informativas=frozenset(texto.paginas_informativas),
+                chamadas=chamadas,
             )
             if len(medidor.ausentes) > faltas_antes:
                 continue
             previsto = extracao.exigencias
             relatorio.achados_descartados += extracao.achados_descartados
             relatorio.trechos_invalidos += extracao.trechos_invalidos
-        contagens = comparar_com_gabarito(previsto, gabarito.exigencias)
-        destino = (
-            relatorio.por_campo.setdefault(gabarito.conjunto, {})
-            if gabarito.conferido
-            else relatorio.nao_conferidos
-        )
+        relatorio.custo_editais_usd += medidor.custo_usd - custo_antes
+        relatorio.editais_medidos += 1
+        if gabarito.origem:
+            relatorio.origens.add(gabarito.origem)
+        contagens = comparar_com_gabarito(previsto, gabarito.exigencias, gabarito.cobertos())
         for campo, contagem in contagens.items():
+            destino = (
+                relatorio.por_campo.setdefault(gabarito.conjunto, {})
+                if gabarito.campo_conferido(campo)
+                else relatorio.nao_conferidos
+            )
             destino.setdefault(campo, Contagem()).somar(contagem)
         chave_editais = gabarito.conjunto if gabarito.conferido else "nao_conferido"
         relatorio.editais[chave_editais] = relatorio.editais.get(chave_editais, 0) + 1
     if conjunto != "teste":
         for caso in ler_casos(raiz):
             faltas_antes = len(medidor.ausentes)
-            extracao = extrair_exigencias(caso.paginas, medidor, modelo, config, None)
+            extracao = extrair_exigencias(
+                caso.paginas, medidor, modelo, config, None, chamadas=chamadas
+            )
             if len(medidor.ausentes) > faltas_antes:
                 continue
             relatorio.casos[caso.nome] = conferir_caso(caso, extracao.exigencias)
@@ -384,8 +561,8 @@ def _tabela(contagens: dict[str, Contagem]) -> list[str]:
         "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     total = Contagem()
-    for campo in CAMPOS_EVAL:
-        c = contagens.get(campo, Contagem())
+    for campo in (c for c in CAMPOS_EVAL if c in contagens):
+        c = contagens[campo]
         total.somar(c)
         linhas.append(
             f"| {campo} | {c.vp} | {c.fp} | {c.fn} | {_fmt(c.precisao)} | {_fmt(c.recall)} "
@@ -406,11 +583,28 @@ def _percentil(valores: list[int], p: float) -> str:
     return f"{statistics.quantiles(valores, n=100, method='inclusive')[int(p) - 1]:.0f}"
 
 
+def custo_por_edital(r: Relatorio) -> Decimal | None:
+    return None if r.editais_medidos == 0 else r.custo_editais_usd / r.editais_medidos
+
+
+def rotulo_nao_conferido(r: Relatorio) -> str:
+    if r.contra == PASTA_REFERENCIA:
+        origens = ", ".join(sorted(r.origens)) or "referência"
+        return (
+            f"Contra referência, não conferido ({origens}): régua relativa para comparar "
+            "modelos, não acerto absoluto"
+        )
+    return "Rascunho não conferido: métrica sem valor"
+
+
 def para_markdown(r: Relatorio) -> str:
+    por_edital = custo_por_edital(r)
+    estrategia = "" if r.estrategia == "unica" else f" (extração {r.estrategia})"
     linhas = [
-        f"# Evals: {r.modelo}",
+        f"# Evals: {r.modelo}{estrategia}, contra {r.contra}",
         "",
-        f"- custo das respostas: US$ {r.custo_usd:.4f}",
+        f"- custo das respostas: US$ {r.custo_usd:.4f}"
+        + ("" if por_edital is None else f" (US$ {por_edital:.4f} por edital)"),
         f"- latência por trecho: p50 {_percentil(r.latencias_ms, 50)} ms, "
         f"p95 {_percentil(r.latencias_ms, 95)} ms ({len(r.latencias_ms)} trechos)",
         f"- achados descartados: {r.achados_descartados}; trechos inválidos: {r.trechos_invalidos}",
@@ -426,8 +620,7 @@ def para_markdown(r: Relatorio) -> str:
     if r.nao_conferidos:
         linhas += [
             "",
-            f"## Rascunho não conferido: métrica sem valor "
-            f"({r.editais.get('nao_conferido', 0)} editais)",
+            f"## {rotulo_nao_conferido(r)} ({r.editais.get('nao_conferido', 0)} editais)",
             "",
             *_tabela(r.nao_conferidos),
         ]
@@ -468,13 +661,29 @@ def _evidencias(exigencias: Exigencias) -> Iterator[tuple[str, str, int]]:
         yield "atestados", atestado.trecho, atestado.pagina
     for documento in exigencias.documentos:
         yield f"documentos.{documento.valor}", documento.trecho, documento.pagina
+    for qualificacao in exigencias.qualificacao_pessoal:
+        yield f"qualificacao_pessoal.{qualificacao.valor}", qualificacao.trecho, qualificacao.pagina
+    for indice in exigencias.indices_contabeis:
+        yield f"indices_contabeis.{indice.indice}", indice.trecho, indice.pagina
+    for risco in exigencias.riscos:
+        yield f"riscos.{risco.campo}", risco.trecho, risco.pagina
+    for prazo in exigencias.prazos_processo:
+        yield f"prazos_processo.{prazo.tipo}", prazo.trecho, prazo.pagina
 
 
 def validar_gabaritos(raiz: Path) -> list[str]:
-    """Esquema, slug × `edital`, documentos válidos e todo trecho na página que o gabarito diz."""
+    """Esquema, slug × `edital`, documentos válidos e todo trecho na página que o gabarito diz
+    (nos feitos à mão e nos de referência)."""
     erros: list[str] = []
-    for caminho in sorted((raiz / "gabarito").glob("*.json")):
-        nome = caminho.name
+    for pasta in (PASTA_GABARITO, PASTA_REFERENCIA):
+        erros += _validar_pasta(raiz, pasta)
+    return erros + _validar_casos(raiz)
+
+
+def _validar_pasta(raiz: Path, pasta: str) -> list[str]:
+    erros: list[str] = []
+    for caminho in sorted((raiz / pasta).glob("*.json")):
+        nome = caminho.name if pasta == PASTA_GABARITO else f"{pasta}/{caminho.name}"
         try:
             gabarito = Gabarito.model_validate_json(caminho.read_text(encoding="utf-8"))
         except ValidationError as erro:
@@ -501,6 +710,28 @@ def validar_gabaritos(raiz: Path) -> list[str]:
                 onde = [i for i, p in enumerate(paginas, start=1) if alvo in p]
                 dica = f" (está na página {onde[0]})" if onde else " (não existe no texto)"
                 erros.append(f"{nome}: {campo}: trecho não está na página {pagina}{dica}")
+        erros += _validar_marcas(nome, pasta, gabarito)
+    return erros
+
+
+def _validar_marcas(nome: str, pasta: str, gabarito: Gabarito) -> list[str]:
+    """Origem coerente com a pasta e campos conhecidos."""
+    erros: list[str] = []
+    referencia = gabarito.origem.startswith(PREFIXO_ORIGEM_REFERENCIA)
+    if pasta == PASTA_REFERENCIA and not referencia:
+        erros.append(f"{nome}: origem precisa começar com {PREFIXO_ORIGEM_REFERENCIA!r}")
+    if pasta == PASTA_GABARITO and referencia:
+        erros.append(f"{nome}: gabarito de referência fora de {PASTA_REFERENCIA}/")
+    listas = {"campos": gabarito.campos or [], "campos_conferidos": gabarito.campos_conferidos}
+    for rotulo, lista in listas.items():
+        for campo in lista:
+            if campo not in CAMPOS_EVAL:
+                erros.append(f"{nome}: {rotulo} com campo desconhecido {campo}")
+    return erros
+
+
+def _validar_casos(raiz: Path) -> list[str]:
+    erros: list[str] = []
     # Os casos rodam com o conjunto `ajuste`: texto de edital do `teste` vazaria nele.
     conjuntos: dict[str, str] = {}
     for caminho in sorted((raiz / "gabarito").glob("*.json")):
@@ -754,7 +985,7 @@ def relatorio_gravadas(
             continue
         r.editais += 1
         for campo, contagem in comparar_com_gabarito(
-            analise.exigencias, gabarito.exigencias
+            analise.exigencias, gabarito.exigencias, gabarito.cobertos()
         ).items():
             r.por_campo.setdefault(campo, Contagem()).somar(contagem)
         paginas = [sem_acento(_colapsar(p)) for p in texto.paginas]
