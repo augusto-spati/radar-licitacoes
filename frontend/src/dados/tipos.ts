@@ -31,3 +31,5 @@ export type ReferenciaPreco = components['schemas']['ReferenciaOut'];
 // Prioridade da ordenação (etapa 8c): critérios fechados e a preferência de quem usa.
 export type Criterio = components['schemas']['Criterio'];
 export type Preferencias = components['schemas']['PreferenciasOut'];
+// Aderência à empresa (0-100, sem IA): quebra por critério e portas que mudam o rótulo.
+export type AderenciaEmpresa = components['schemas']['AderenciaOut'];

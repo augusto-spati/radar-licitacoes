@@ -64,6 +64,9 @@ export function CartaoEdital({edital, href, agora, comAderencia = false, triagem
           {comAderencia && (
             <SeloAderencia veredito={edital.veredito} motivo={edital.motivo_verificar} />
           )}
+          {edital.aderencia && (
+            <Token label={`aderência ${edital.aderencia.pontos}`} size="sm" color="blue" />
+          )}
           {edital.linhas.length > 0 && <TokensLinhas linhas={edital.linhas} />}
         </HStack>
       </VStack>
