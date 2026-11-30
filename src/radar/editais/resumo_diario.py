@@ -22,17 +22,25 @@ from sqlalchemy.orm import Session
 
 from radar.editais.agenda import (
     ESTADOS_ACOMPANHADOS,
+    JANELA_FORA_DOS_ABERTOS,
     fora_dos_abertos,
     link_do_edital,
     selecionar_acompanhados,
     situacao_anormal,
 )
-from radar.editais.filtro import FUSO, Criterios, EditalDetalhe, EditalResumo, obter_edital
+from radar.editais.filtro import (
+    FUSO,
+    Criterios,
+    EditalDetalhe,
+    EditalResumo,
+    obter_editais_nas_ufs,
+)
 from radar.editais.modelos import ResumoEnviado
 from radar.editais.painel import dias_ate_encerrar, eh_novo
 
 DIAS_CRITICOS = 7
 LIMITE_NOVOS = 30
+LIMITE_ALTERADOS = 30
 LIMITE_OBJETO = 140
 
 # Faixas dos prazos críticos: (rótulo, até quantos dias).
@@ -275,14 +283,14 @@ def _bloco_alterados(
     mudancas: Sequence[Mudanca] | None,
     url_painel: str | None,
 ) -> tuple[_Bloco | None, int]:
-    """Editais com mudança relevante, abertos ou não (`fora`: os que saíram dos abertos).
+    """Editais com mudança, abertos ou não (`fora`: os que saíram dos abertos). As mudanças
+    já vêm filtradas por relevância (`mudancas_desde`). Corta em 30.
 
     Sem registro de mudanças (`mudancas` None), o acompanhado que saiu dos abertos por situação
     anormal entra assim mesmo, com a situação atual."""
     por_edital: dict[tuple[str, str], list[Mudanca]] = {}
     for mudanca in sorted(mudancas or [], key=lambda m: m.momento):
-        if mudanca_relevante(mudanca):
-            por_edital.setdefault((mudanca.fonte, mudanca.id_na_fonte), []).append(mudanca)
+        por_edital.setdefault((mudanca.fonte, mudanca.id_na_fonte), []).append(mudanca)
     vistos = {(e.fonte, e.id_na_fonte) for e in base}
     candidatos = [*base, *(e for e in fora if (e.fonte, e.id_na_fonte) not in vistos)]
     itens = []
@@ -305,7 +313,13 @@ def _bloco_alterados(
         )
     if not itens:
         return None, 0
-    return _Bloco(f"Alterados ({len(itens)})", None, [(None, itens)]), len(itens)
+    total = len(itens)
+    if total > LIMITE_ALTERADOS:
+        itens = [
+            *itens[:LIMITE_ALTERADOS],
+            _Item(f"e mais {total - LIMITE_ALTERADOS} no painel", (), None),
+        ]
+    return _Bloco(f"Alterados ({total})", None, [(None, itens)]), total
 
 
 def _bloco_falhas(falhas: Sequence[tuple[str, str]]) -> _Bloco | None:
@@ -484,15 +498,19 @@ def marcar_id_mensagem(sessao: Session, dia: date, destinatario: str, id_mensage
 
 
 def mudancas_desde(sessao: Session, desde: datetime) -> list[Mudanca] | None:
-    """As mudanças relevantes (`mudanca_relevante`) de `edital_mudanca` depois de `desde`;
-    None se a tabela não existe (a frente "o que mudou" ainda não entrou): o resumo segue sem
-    o bloco. Se a tabela tiver a coluna booleana `relevante`, ela filtra antes."""
+    """As mudanças relevantes de `edital_mudanca` depois de `desde`; None se a tabela não
+    existe (a frente "o que mudou" ainda não entrou): o resumo segue sem o bloco.
+
+    Com a coluna booleana `relevante` (a da frente "o que mudou"), vale só ela: a reabertura
+    ("Divulgada no PNCP" de novo) é relevante lá e não casaria com o regex. Sem a coluna, a
+    reserva é `mudanca_relevante`."""
     if sessao.scalar(text("SELECT to_regclass('edital_mudanca')")) is None:
         return None
     tem_relevante = sessao.scalar(
         text(
             "SELECT EXISTS (SELECT FROM information_schema.columns "
-            "WHERE table_name = 'edital_mudanca' AND column_name = 'relevante')"
+            "WHERE table_schema = current_schema() AND table_name = 'edital_mudanca' "
+            "AND column_name = 'relevante')"
         )
     )
     filtro = " AND relevante" if tem_relevante else ""
@@ -503,7 +521,8 @@ def mudancas_desde(sessao: Session, desde: datetime) -> list[Mudanca] | None:
         ),
         {"desde": desde},
     )
-    return [m for m in (Mudanca(*linha) for linha in linhas) if mudanca_relevante(m)]
+    mudancas = [Mudanca(*linha) for linha in linhas]
+    return mudancas if tem_relevante else [m for m in mudancas if mudanca_relevante(m)]
 
 
 def editais_das_mudancas(
@@ -512,24 +531,30 @@ def editais_das_mudancas(
     mudancas: Sequence[Mudanca] | None,
     conhecidos: Iterable[tuple[str, str]],
     modelo: str | None,
+    agora: datetime,
 ) -> list[EditalDetalhe]:
     """Os editais das mudanças que não estão em `conhecidos` (a base dos abertos), sem o filtro
     de aberto: o suspenso, revogado ou anulado não some do bloco "Alterados".
 
     Entra o acompanhado (Avaliando/Vamos participar) e o sem triagem que casa com as linhas e
-    UFs do filtro; o "Não vamos" fica fora."""
+    UFs do filtro; o "Não vamos" fica fora. Uma consulta só, já nas UFs (a coleta do PNCP é
+    nacional); fora dos abertos, só com prazo nulo ou de até 7 dias atrás."""
     vistos = set(conhecidos)
+    chaves = [
+        chave
+        for chave in dict.fromkeys((m.fonte, m.id_na_fonte) for m in mudancas or [])
+        if chave not in vistos
+    ]
+    corte = (agora - JANELA_FORA_DOS_ABERTOS).astimezone(FUSO).replace(tzinfo=None)
     achados: list[EditalDetalhe] = []
-    for fonte, id_na_fonte in dict.fromkeys((m.fonte, m.id_na_fonte) for m in mudancas or []):
-        if (fonte, id_na_fonte) in vistos:
-            continue
-        edital = obter_edital(sessao, fonte, id_na_fonte, criterios, modelo)
-        if edital is None:
-            continue
+    for edital in obter_editais_nas_ufs(sessao, chaves, criterios, modelo):
         estado = edital.triagem.estado if edital.triagem else None
-        no_filtro = bool(edital.linhas) and edital.uf in criterios.ufs
-        if estado in ESTADOS_ACOMPANHADOS or (estado is None and no_filtro):
-            achados.append(edital)
+        if not (estado in ESTADOS_ACOMPANHADOS or (estado is None and edital.linhas)):
+            continue
+        prazo = edital.data_encerramento_proposta
+        if fora_dos_abertos(edital) and prazo is not None and prazo < corte:
+            continue
+        achados.append(edital)
     return achados
 
 

@@ -351,3 +351,96 @@ def test_varios_destinatarios_com_falha_parcial(
     assert [m.destinatario for m in correio.enviadas] == ["b@exemplo.com"]
     with fabrica() as sessao:
         assert sessao.scalars(select(ResumoEnviado.destinatario)).all() == ["b@exemplo.com"]
+
+
+def _tabela_mudanca(sessao: Session, schema: str = "public", relevante: bool = False) -> None:
+    coluna = ", relevante boolean NOT NULL" if relevante else ""
+    sessao.execute(
+        text(
+            f"CREATE TABLE {schema}.edital_mudanca (fonte text, id_na_fonte text, "
+            f"momento timestamptz, campo text, valor_anterior text, valor_novo text{coluna})"
+        )
+    )
+
+
+def test_com_coluna_relevante_vale_so_ela(sessao: Session) -> None:
+    """R2: a reabertura ("Divulgada no PNCP") é relevante para a frente "o que mudou" e não
+    casa com o regex; com a coluna, o resumo confia nela."""
+    _tabela_mudanca(sessao, relevante=True)
+    sessao.execute(
+        text(
+            "INSERT INTO edital_mudanca VALUES "
+            "('pncp', 'reaberto', :q, 'situacao', 'Suspensa', 'Divulgada no PNCP', true),"
+            "('pncp', 'natural', :q, 'situacao', 'Divulgada no PNCP', 'Em julgamento', false),"
+            "('pncp', 'irrelevante', :q, 'objeto', 'a', 'b', false)"
+        ),
+        {"q": AGORA},
+    )
+    mudancas = mudancas_desde(sessao, AGORA - timedelta(days=1)) or []
+    assert [m.id_na_fonte for m in mudancas] == ["reaberto"]
+
+
+def test_sem_coluna_relevante_o_regex_filtra_e_so_conta_o_schema_atual(sessao: Session) -> None:
+    """R3: uma `edital_mudanca` com `relevante` noutro schema não liga o filtro da coluna."""
+    sessao.execute(text("CREATE SCHEMA outro"))
+    _tabela_mudanca(sessao, schema="outro", relevante=True)
+    _tabela_mudanca(sessao)
+    sessao.execute(
+        text(
+            "INSERT INTO edital_mudanca VALUES "
+            "('pncp', 'suspenso', :q, 'situacao', 'Divulgada no PNCP', 'Suspensa'),"
+            "('pncp', 'natural', :q, 'situacao', 'Divulgada no PNCP', 'Em julgamento'),"
+            "('pncp', 'data', :q, 'data_encerramento_proposta', 'x', 'y')"
+        ),
+        {"q": AGORA},
+    )
+    mudancas = mudancas_desde(sessao, AGORA - timedelta(days=1)) or []
+    assert sorted(m.id_na_fonte for m in mudancas) == ["data", "suspenso"]
+
+
+def test_editais_das_mudancas_numa_consulta_nas_ufs_e_na_janela(
+    sessao: Session,
+    config_filtro: Path,  # noqa: F811
+) -> None:
+    """R1: só UFs do filtro, sem o "Não vamos", e fora dos abertos só com prazo recente."""
+    from radar.editais import Mudanca, carregar_criterios, editais_das_mudancas
+
+    registrar(
+        sessao,
+        [
+            _registro("sp/2026", "Troca de hidrometro"),
+            _registro("rj/2026", "Troca de hidrometro", uf="RJ"),
+            _registro("velho/2026", "Troca de hidrometro", encerramento="2026-08-01T10:00:00"),
+            _registro("recente/2026", "Troca de hidrometro", encerramento="2026-11-24T10:00:00"),
+            _registro("descartado/2026", "Troca de hidrometro"),
+            _registro("outra-linha/2026", "Compra de cadeiras"),
+        ],
+    )
+    sessao.execute(
+        update(Edital)
+        .where(Edital.id_na_fonte.in_(["velho/2026", "recente/2026"]))
+        .values(situacao_normalizada="encerrada", situacao_original="Revogada")
+    )
+    gravar_triagem(sessao, "pncp", "descartado/2026", "nao_vamos", None, "local", AGORA)
+    sessao.flush()
+    chaves = [
+        "sp/2026",
+        "rj/2026",
+        "velho/2026",
+        "recente/2026",
+        "descartado/2026",
+        "outra-linha/2026",
+        "inexistente/2026",
+    ]
+    mudancas = [Mudanca("pncp", c, AGORA, "objeto", "a", "b") for c in chaves]
+    criterios = carregar_criterios(config_filtro)
+
+    achados = editais_das_mudancas(sessao, criterios, mudancas, [], None, AGORA)
+
+    assert sorted(e.id_na_fonte for e in achados) == ["recente/2026", "sp/2026"]
+    # Os conhecidos (a base dos abertos) não são carregados de novo.
+    conhecidos = [("pncp", "sp/2026")]
+    assert [
+        e.id_na_fonte
+        for e in editais_das_mudancas(sessao, criterios, mudancas, conhecidos, None, AGORA)
+    ] == ["recente/2026"]

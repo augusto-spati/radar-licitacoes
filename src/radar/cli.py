@@ -2129,13 +2129,18 @@ def resumo_enviar(
         # Triado que saiu dos abertos por situação anormal: entra em "Alterados" e na
         # agenda como evento cancelado.
         fora = acompanhados_fora_dos_abertos(sessao, criterios, agora, modelo)
-        conhecidos = [(e.fonte, e.id_na_fonte) for e in editais]
-        sessao.rollback()
+        conhecidos = [(e.fonte, e.id_na_fonte) for e in [*editais, *fora]]
         alvos: list[str | None] = list(destinatarios) if destinatarios else [None]
+        # Desde quando e as mudanças de cada destinatário; os editais das mudanças saem numa
+        # consulta só (a união), fora do laço.
+        desdes = {d: ultimo_envio(sessao, d) for d in alvos}
+        mudancas_de = {d: mudancas_desde(sessao, desdes[d] or inicio_padrao(agora)) for d in alvos}
+        todas = [m for lista in mudancas_de.values() for m in lista or []]
+        extras = editais_das_mudancas(sessao, criterios, todas, conhecidos, modelo, agora)
+        sessao.rollback()
         correio = None if dry_run else _criar_correio()
         for destinatario in alvos:
-            desde = ultimo_envio(sessao, destinatario)
-            mudancas = mudancas_desde(sessao, desde or inicio_padrao(agora))
+            desde = desdes[destinatario]
             resumo = montar_resumo(
                 editais,
                 agora,
@@ -2143,17 +2148,8 @@ def resumo_enviar(
                 considerar_veredito=considerar,
                 url_painel=ambiente.url_painel,
                 falhas=falhas,
-                mudancas=mudancas,
-                editais_fora=[
-                    *fora,
-                    *editais_das_mudancas(
-                        sessao,
-                        criterios,
-                        mudancas,
-                        [*conhecidos, *((e.fonte, e.id_na_fonte) for e in fora)],
-                        modelo,
-                    ),
-                ],
+                mudancas=mudancas_de[destinatario],
+                editais_fora=[*fora, *extras],
             )
             eventos = eventos_da_agenda(
                 sessao, [*resumo.acompanhados, *fora], modelo, ambiente.url_painel

@@ -26,6 +26,7 @@ from sqlalchemy import (
     select,
     table,
     true,
+    tuple_,
 )
 from sqlalchemy.dialects.postgresql import JSONB, NUMERIC
 from sqlalchemy.orm import Session
@@ -550,6 +551,33 @@ def obter_edital(
     )
     linha = sessao.execute(consulta).first()
     return None if linha is None else _detalhe(linha, criterios)
+
+
+def obter_editais_nas_ufs(
+    sessao: Session,
+    chaves: list[tuple[str, str]],
+    criterios: Criterios,
+    modelo_analise: str | None = None,
+) -> list[EditalDetalhe]:
+    """Os editais das `chaves` nas UFs dos critérios, numa consulta só, sem filtro de aberto,
+    linha ou modalidade (como `obter_edital`)."""
+    if not chaves:
+        return []
+    colunas, lateral = _colunas_analise(modelo_analise)
+    consulta = (
+        select(
+            *_COLUNAS_RESUMO,
+            *_COLUNAS_TRIAGEM,
+            *colunas,
+            *_COLUNAS_DETALHE,
+            *_rotulos(_casamentos(criterios)),
+        )
+        .select_from(_origem(lateral))
+        .where(tuple_(Edital.fonte, Edital.id_na_fonte).in_(chaves))
+        .where(Edital.uf.in_(criterios.ufs))
+        .order_by(Edital.data_encerramento_proposta.asc().nulls_last(), Edital.id_na_fonte)
+    )
+    return [_detalhe(linha, criterios) for linha in sessao.execute(consulta)]
 
 
 def bruto_do_edital(sessao: Session, fonte: str, id_na_fonte: str) -> dict[str, Any] | None:

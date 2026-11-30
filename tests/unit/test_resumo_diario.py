@@ -186,15 +186,15 @@ def test_so_mudancas_relevantes_entram() -> None:
     assert mudanca_relevante(m("situacao", "Suspensa"))
     assert not mudanca_relevante(m("situacao", "Encerrada"))
     assert mudanca_relevante(m("valor_estimado", "1"))
-    alvo = edital("m", encerramento=datetime(2026, 12, 20, 10, 0))
-    resumo = montar_resumo(
-        [alvo],
-        AGORA,
-        desde=DESDE,
-        considerar_veredito=True,
-        mudancas=[m("situacao", "Em julgamento")],
-    )
-    assert resumo.alterados == 0
+
+
+def test_alterados_corta_em_30() -> None:
+    editais = [edital(f"a{i}", encerramento=datetime(2026, 12, 20, 10, 0)) for i in range(35)]
+    mudancas = [Mudanca("pncp", f"a{i}", AGORA, "objeto", "x", f"y{i}") for i in range(35)]
+    resumo = montar_resumo(editais, AGORA, desde=DESDE, considerar_veredito=True, mudancas=mudancas)
+    assert resumo.alterados == 35
+    assert "ALTERADOS (35)" in resumo.texto and "e mais 5 no painel" in resumo.texto
+    assert resumo.texto.count("objeto: x →") == 30
 
 
 def test_valor_formatado_pelo_campo() -> None:
