@@ -30,11 +30,11 @@ Cada achado tem `campo`, `valor`, `numero`, `unidade` e `trecho`. Os campos poss
 | `subcontratacao` | `permitida`, `parcial` (há limite) ou `vedada` | percentual máximo, se houver | `%` ou `""` |
 | `qualificacao_pessoal` | um destes: `registro_crea`, `registro_cau`, `certificacao_abendi`, `outra_certificacao`, `responsavel_tecnico`, `vinculo_profissional` | null | `""` |
 | `indice_contabil` | `lg` (liquidez geral), `lc` (liquidez corrente), `sg` (solvência geral) ou `eg` (endividamento geral) | o limite exigido | `>=`, `>`, `<=` ou `<` |
-| `pagamento` | a forma de pagamento em até 6 palavras, todas copiadas do trecho; `""` se o trecho só der o prazo | prazo para pagar, se houver | `dias` ou `dias uteis` |
-| `penalidade` | a penalidade e o motivo em até 6 palavras, todas copiadas do trecho | percentual da multa, se houver | `%` ou `""` |
+| `pagamento` | forma de pagamento em poucas palavras (ex.: `medição mensal`) | prazo para pagar, se houver | `dias` ou `dias uteis` |
+| `penalidade` | a penalidade em poucas palavras (ex.: `multa por dia de atraso`, `rescisão por paralisação`) | percentual da multa, se houver | `%` ou `""` |
 | `mobilizacao` | `prazo` (para iniciar ou mobilizar), `equipe`, `equipamento` ou `veiculo` (mínimos exigidos) | dias, ou quantidade mínima | `dias`, ou o que é contado, como no texto |
-| `exigencia_operacional` | `aplicativo`, `gps`, `relatorio`, `sla`, `produtividade` ou `quilometragem` | o número exigido, se houver | a unidade copiada do trecho |
-| `reajuste` | a sigla ou o nome do índice de reajuste copiado do trecho, ou `""` se o trecho não nomear o índice | periodicidade, se houver | `meses` |
+| `exigencia_operacional` | `aplicativo`, `gps`, `relatorio`, `sla`, `produtividade` ou `quilometragem` | o número exigido, se houver | a unidade como no texto (ex.: `horas`, `km`) |
+| `reajuste` | o índice de reajuste como o texto escreve (ex.: `IPCA`, `INCC`), ou `""` | periodicidade, se houver | `meses` |
 | `criterio_julgamento` | `menor_preco`, `maior_desconto`, `tecnica_e_preco`, `melhor_tecnica`, `maior_lance` ou `maior_retorno_economico` | null | `""` |
 | `modo_disputa` | `aberto`, `fechado`, `aberto_fechado` ou `fechado_aberto` | null | `""` |
 | `prazo_processo` | `impugnacao`, `esclarecimento`, `sessao` ou `visita_tecnica` | dias antes da abertura, se o prazo for relativo | `dias uteis`, `dias` ou `""` |
