@@ -245,14 +245,28 @@ def criar_app(
         sessao: SessaoDep,
         meses: Annotated[int, Query(ge=1, le=24)] = 12,
         uf: Annotated[list[UF] | None, Query()] = None,
+        linha: Linha | None = None,
+        previstos: bool = False,
     ) -> VaiSairOut:
         """Itens do PCA (o que os órgãos planejam contratar) com data desejada até `meses` à
-        frente, mais os atrasados de até 90 dias; ordem: data desejada, depois maior valor."""
-        itens = vai_sair(sessao, relogio().date(), meses, [str(u) for u in uf or []])
+        frente, mais os atrasados de até 90 dias; ordem: data desejada, depois maior valor.
+
+        Filtros no servidor, antes do corte: `uf` (item de UF desconhecida sempre entra),
+        `linha`, e `previstos` (tira os que já viraram edital; o "possível edital" fica)."""
+        resultado = vai_sair(
+            sessao,
+            relogio().date(),
+            meses,
+            [str(u) for u in uf or []],
+            None if linha is None else str(linha),
+            previstos,
+        )
         return VaiSairOut(
             lido_em=iso_com_fuso(ultima_leitura_pca(sessao)),
             meses=meses,
-            itens=[item_vai_sair_out(i) for i in itens],
+            total=resultado.total,
+            truncado=resultado.total > len(resultado.itens),
+            itens=[item_vai_sair_out(i) for i in resultado.itens],
         )
 
     @app.get("/api/editais/{id_publico:path}")

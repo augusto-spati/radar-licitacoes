@@ -540,11 +540,19 @@ class MotivoPca(StrEnum):
     orgao_agua = "orgao_agua"
 
 
+class CasamentoPca(StrEnum):
+    """O item virou edital? `publicado`: objeto parecido de verdade; `possivel`: na dúvida."""
+
+    publicado = "publicado"
+    possivel = "possivel"
+
+
 class ItemVaiSairOut(BaseModel):
     id: str
     orgao_cnpj: str
     orgao_nome: str
     unidade_nome: str | None
+    # Nula: UF desconhecida (órgão federal ou com editais em mais de uma UF).
     uf: str | None
     municipio: str | None
     ano: int
@@ -557,7 +565,9 @@ class ItemVaiSairOut(BaseModel):
     atualizado_em: str | None
     linhas: list[str]
     motivo: MotivoPca
+    # Só o `publicado` conta como "virou edital"; o `possivel` vem com link e não some.
     publicado: bool
+    casamento: CasamentoPca | None
     # Id público do edital que casou com o item (mesmo órgão, objeto parecido), se houver.
     edital_id: str | None
 
@@ -566,6 +576,9 @@ class VaiSairOut(BaseModel):
     # Última leitura do PCA (ISO com fuso), nula se nunca rodou.
     lido_em: str | None
     meses: int
+    # Quantos casam os filtros; `itens` para no limite da API (`truncado` avisa o corte).
+    total: int
+    truncado: bool
     itens: list[ItemVaiSairOut]
 
 
@@ -591,6 +604,9 @@ def item_vai_sair_out(item: ItemVaiSair) -> ItemVaiSairOut:
         atualizado_em=None if item.data_atualizacao is None else item.data_atualizacao.isoformat(),
         linhas=item.linhas,
         motivo=MotivoPca(item.motivo),
-        publicado=edital is not None,
+        publicado=edital is not None and item.casamento == "publicado",
+        casamento=None
+        if edital is None or item.casamento is None
+        else CasamentoPca(item.casamento),
         edital_id=edital,
     )

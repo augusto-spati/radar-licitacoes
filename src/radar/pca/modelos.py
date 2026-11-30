@@ -9,18 +9,21 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from radar.comum import Base
 
-# Por que o item entrou: termo de uma linha de serviço no texto, classificação de saneamento
-# do catálogo, ou item de engenharia/obra de um órgão de água e esgoto (o PCA muitas vezes vem
-# sem descrição, só com a classificação).
+# Por que o item entrou: termo de uma linha de serviço no texto, classificação de esgoto do
+# catálogo (lista fechada de códigos), ou item de engenharia/obra de um órgão de água e esgoto
+# (o PCA muitas vezes vem sem descrição, só com a classificação).
 MOTIVOS: tuple[str, ...] = ("termo", "classificacao", "orgao_agua")
+# Casamento com edital, refeito a cada rodada: `publicado` (objeto parecido de verdade) ou
+# `possivel` (na dúvida: mostrado com link, nunca escondido).
+CASAMENTOS: tuple[str, ...] = ("publicado", "possivel")
 
 
 class PcaItem(Base):
     """Um item relevante do PCA de um órgão. Chave natural do PNCP: CNPJ, ano, sequencial, item.
 
-    O PCA não traz UF nem município: vêm do edital mais recente do mesmo órgão no radar (é de
-    lá que sai a lista de órgãos consultados). `publicado_*` é o edital do mesmo órgão, com
-    objeto parecido, que o casamento achou depois.
+    O PCA não traz UF nem município: vêm da unidade do item nos editais do órgão no radar ou,
+    sem ela, do órgão quando todos os editais dele são de uma UF (e município) só; senão nulos
+    ("UF desconhecida"). `publicado_*` é o edital do mesmo órgão que o casamento achou.
     """
 
     __tablename__ = "pca_item"
@@ -28,6 +31,10 @@ class PcaItem(Base):
         CheckConstraint(
             "motivo IN (" + ", ".join(f"'{m}'" for m in MOTIVOS) + ")",
             name="ck_pca_item_motivo",
+        ),
+        CheckConstraint(
+            "casamento IS NULL OR casamento IN (" + ", ".join(f"'{c}'" for c in CASAMENTOS) + ")",
+            name="ck_pca_item_casamento",
         ),
         Index("ix_pca_item_data_desejada", "data_desejada"),
     )
@@ -37,6 +44,7 @@ class PcaItem(Base):
     sequencial: Mapped[int] = mapped_column(Integer, primary_key=True)
     numero_item: Mapped[int] = mapped_column(Integer, primary_key=True)
     orgao_nome: Mapped[str] = mapped_column(Text)
+    codigo_unidade: Mapped[str | None] = mapped_column(Text)
     unidade_nome: Mapped[str | None] = mapped_column(Text)
     uf: Mapped[str | None] = mapped_column(Text)
     municipio: Mapped[str | None] = mapped_column(Text)
@@ -49,6 +57,7 @@ class PcaItem(Base):
     data_atualizacao: Mapped[datetime | None] = mapped_column(DateTime())
     linhas: Mapped[list[str]] = mapped_column(ARRAY(Text))
     motivo: Mapped[str] = mapped_column(Text)
+    casamento: Mapped[str | None] = mapped_column(Text)
     publicado_fonte: Mapped[str | None] = mapped_column(Text)
     publicado_id_na_fonte: Mapped[str | None] = mapped_column(Text)
     publicado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -59,7 +68,11 @@ class PcaItem(Base):
 
 
 class PcaBusca(Base):
-    """Quando o PCA de um órgão num ano foi lido: a rodada lê primeiro os nunca lidos."""
+    """Quando o PCA de um órgão num ano foi lido: a rodada lê primeiro os nunca lidos.
+
+    `vazias_seguidas`: leituras seguidas sem plano nenhum (204). Os itens só são apagados na
+    segunda, para um 204 passageiro não sumir com o órgão.
+    """
 
     __tablename__ = "pca_busca"
 
@@ -69,3 +82,4 @@ class PcaBusca(Base):
     sequenciais: Mapped[int] = mapped_column(Integer)
     itens_lidos: Mapped[int] = mapped_column(Integer)
     itens_relevantes: Mapped[int] = mapped_column(Integer)
+    vazias_seguidas: Mapped[int] = mapped_column(Integer, default=0, server_default="0")

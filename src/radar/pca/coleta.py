@@ -1,20 +1,32 @@
 """O que entra do PCA: filtro dos itens, órgãos a consultar e gravação idempotente."""
 
+import logging
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any, cast
 
-from sqlalchemy import CursorResult, delete, false, func, or_, select, tuple_
-from sqlalchemy.dialects.postgresql import distinct_on, insert
+from sqlalchemy import CursorResult, and_, delete, false, func, or_, select, tuple_
+from sqlalchemy.dialects.postgresql import aggregate_order_by, distinct_on, insert
 from sqlalchemy.orm import Session
 
 from radar.editais import Criterios
 from radar.editais.filtro import _casamentos
 from radar.editais.modelos import Edital, Fonte
 from radar.pca.modelos import PcaBusca, PcaItem
+
+logger = logging.getLogger(__name__)
+
+# Classificação superior do catálogo de serviços (CPC) que entra sem termo: só a 941 (esgoto).
+# A 943 ("Serviços de saneamento e serviços similares") é limpeza urbana, varrição e desinfecção;
+# a 1190 ("Serviços de Água e Esgoto"), na amostra real, é a conta paga à concessionária. As
+# classes de construção (541 a 546) misturam rede com pavimentação e reforma: só pelo termo ou
+# num órgão de água. Conferido em 1.182 itens de 8 órgãos (29/11/2026): 941 não apareceu.
+CODIGOS_CLASSIFICACAO = frozenset({"941"})
+# Duas leituras seguidas sem plano (204) apagam os itens; uma só pode ser o PNCP oscilando.
+VAZIAS_PARA_APAGAR = 2
 
 
 def normalizar(texto: str | None) -> str:
@@ -26,38 +38,62 @@ def normalizar(texto: str | None) -> str:
     return " ".join(sem_acento.casefold().split())
 
 
-# Autarquias e companhias de água e esgoto pelo nome (SAAE, SEMAE, DMAE, DAE, "água e esgoto").
-_ORGAO_AGUA = re.compile(
-    r"\b(saae|saaej|semae|semasa|dmae|daae|daee|dae|sae|saemba|sas|sama|sanasa|sabesp|sanepar|"
-    r"copasa|compesa|caesb|aguas?|esgotos?|saneamento)\b"
+# Autarquia de água e esgoto: sigla própria ou "Serviço/Departamento/Superintendência ... de
+# Água(s)/Saneamento". Nunca o nome de município ("Município de Águas de Lindóia"), nem siglas
+# genéricas (SAS, SAMA, SAE).
+_SIGLA_AGUA = re.compile(r"\b(saae|semae|dae|daae)\b")
+_NOME_AGUA = re.compile(
+    r"\b(servicos?|departamento|superintendencia|autarquia)\b"
+    r"[\w ,]{0,40}?\bde (aguas?|saneamento)\b"
 )
+_NAO_AUTARQUIA = ("municipio ", "prefeitura", "camara ", "estado ", "secretaria ")
 
 
 def orgao_de_agua(nome: str | None) -> bool:
-    return _ORGAO_AGUA.search(normalizar(nome)) is not None
+    texto = normalizar(nome)
+    if not texto or texto.startswith(_NAO_AUTARQUIA):
+        return False
+    return bool(_SIGLA_AGUA.search(texto) or _NOME_AGUA.search(texto))
+
+
+def termos_do_texto(texto: str, criterios: Criterios) -> dict[str, set[str]]:
+    """Termos de cada linha que aparecem no texto (já normalizado); só as linhas que casam."""
+    achados: dict[str, set[str]] = {}
+    for linha, termos in criterios.linhas.items():
+        casados = {normalizar(t) for t in termos if normalizar(t) in texto}
+        if casados:
+            achados[linha] = casados
+    return achados
 
 
 def linhas_do_texto(texto: str, criterios: Criterios) -> list[str]:
-    """Linhas de serviço com algum termo no texto (já normalizado)."""
-    return [
-        linha
-        for linha, termos in criterios.linhas.items()
-        if any(normalizar(termo) in texto for termo in termos)
-    ]
+    return list(termos_do_texto(texto, criterios))
 
 
 @dataclass(frozen=True)
 class Orgao:
+    """Órgão-alvo. `uf`/`municipio` valem para o órgão inteiro (nulos se ele tem editais em
+    mais de um lugar, ou é federal); `unidades` dá o lugar de cada unidade conhecida."""
+
     cnpj: str
     nome: str
     uf: str | None
     municipio: str | None
+    unidades: dict[str, tuple[str | None, str | None]] = field(default_factory=dict)
+    # Quantos sequenciais pedir (indício: leitura anterior ou mais de uma unidade).
+    sequenciais: int = 1
+
+    def lugar(self, codigo_unidade: str | None) -> tuple[str | None, str | None]:
+        if codigo_unidade is not None and codigo_unidade in self.unidades:
+            return self.unidades[codigo_unidade]
+        return self.uf, self.municipio
 
 
 @dataclass(frozen=True)
 class ItemPca:
     sequencial: int
     numero_item: int
+    codigo_unidade: str | None
     unidade_nome: str | None
     descricao: str | None
     categoria: str | None
@@ -104,8 +140,8 @@ def interpretar_item(
     """O item, se interessa às linhas de serviço; None para o resto (e para material).
 
     Entra por: termo de uma linha na descrição, classificação ou PDM (`termo`); classificação
-    do catálogo de saneamento (`classificacao`); ou, num órgão de água e esgoto, item de
-    engenharia ou obra (`orgao_agua`), porque muitos PCAs vêm sem descrição nenhuma.
+    superior da lista fechada `CODIGOS_CLASSIFICACAO` (`classificacao`); ou, num órgão de água
+    e esgoto, item de engenharia ou obra (`orgao_agua`), porque muitos PCAs vêm sem descrição.
     """
     numero = bruto.get("numeroItem")
     if not isinstance(numero, int) or isinstance(numero, bool):
@@ -116,21 +152,24 @@ def interpretar_item(
         return None
     descricao = _texto(bruto.get("descricao") or bruto.get("descricaoItem"))
     classificacao = _texto(bruto.get("classificacaoSuperiorNome"))
+    codigo = _texto(bruto.get("classificacaoSuperiorCodigo"))
     texto = normalizar(
         " ".join(filter(None, [descricao, classificacao, bruto.get("pdmDescricao")]))
     )
     linhas = linhas_do_texto(texto, criterios)
     if linhas:
         motivo = "termo"
-    elif "saneamento" in normalizar(classificacao):
+    elif codigo in CODIGOS_CLASSIFICACAO:
         motivo = "classificacao"
     elif orgao_de_agua(orgao_nome) and ("engenharia" in categoria_n or "obra" in categoria_n):
         motivo = "orgao_agua"
     else:
         return None
+    unidade = bruto.get("codigoUnidade")
     return ItemPca(
         sequencial=sequencial,
         numero_item=numero,
+        codigo_unidade=None if unidade is None else str(unidade),
         unidade_nome=_texto(bruto.get("nomeUnidade")),
         descricao=descricao,
         categoria=categoria,
@@ -144,70 +183,138 @@ def interpretar_item(
     )
 
 
-def alvos_pca(sessao: Session, criterios: Criterios, ano: int, limite: int) -> list[Orgao]:
-    """Órgãos do PNCP, nas UFs do filtro, que já publicaram edital das linhas ou são de água.
+def _unico(valores: list[str | None] | None) -> str | None:
+    distintos = {v for v in valores or [] if v}
+    return distintos.pop() if len(distintos) == 1 else None
 
-    Nome, UF e município são os do edital mais recente do órgão. Primeiro os nunca lidos
-    naquele ano, depois os lidos há mais tempo; dentro disso, os de água e os com mais editais
-    das linhas.
+
+def alvos_pca(sessao: Session, criterios: Criterios, ano: int, limite: int) -> list[Orgao]:
+    """Órgãos do PNCP com edital nas UFs do filtro que publicam as linhas ou são de água.
+
+    Nome: o do edital mais recente. UF e município do órgão: só quando todos os editais dele
+    são de um lugar e ele não é federal; o de cada unidade vem de `unidades`. Primeiro os nunca
+    lidos naquele ano, depois os lidos há mais tempo; dentro disso, os de água e os com mais
+    editais das linhas.
     """
+    na_regiao = Edital.uf.in_(criterios.ufs)
     casa = or_(*_casamentos(criterios)) if criterios.linhas else false()
+    esfera = Edital.bruto["orgaoEntidade"]["esferaId"].astext
     por_orgao = (
-        select(Edital.orgao_cnpj, func.count().filter(casa))
+        select(
+            Edital.orgao_cnpj,
+            func.array_agg(
+                aggregate_order_by(Edital.orgao_nome, Edital.data_publicacao.desc().nulls_last())
+            )[1],
+            func.count().filter(and_(casa, na_regiao)),
+            func.bool_or(na_regiao),
+            func.array_agg(Edital.uf.distinct()),
+            func.array_agg(Edital.municipio.distinct()),
+            func.bool_or(esfera == "F"),
+        )
         .where(Edital.fonte == Fonte.pncp.value)
         .where(Edital.orgao_cnpj.isnot(None))
-        .where(Edital.uf.in_(criterios.ufs))
         .group_by(Edital.orgao_cnpj)
     )
-    contagens: dict[str, int] = {
-        cnpj: n for cnpj, n in sessao.execute(por_orgao).all() if cnpj is not None
-    }
-    buscas = dict(
-        sessao.execute(
-            select(PcaBusca.orgao_cnpj, PcaBusca.buscado_em).where(PcaBusca.ano == ano)
+    buscas = {
+        cnpj: (buscado, sequenciais)
+        for cnpj, buscado, sequenciais in sessao.execute(
+            select(PcaBusca.orgao_cnpj, PcaBusca.buscado_em, PcaBusca.sequenciais).where(
+                PcaBusca.ano == ano
+            )
         ).all()
-    )
+    }
     candidatos: list[tuple[tuple[Any, ...], Orgao]] = []
-    for cnpj, (nome, uf, municipio) in _ultimo_edital_por_orgao(sessao, list(contagens)).items():
-        agua = orgao_de_agua(nome)
-        if not (contagens[cnpj] or agua):
+    for cnpj, nome, n_casa, regiao, ufs, municipios, federal in sessao.execute(por_orgao):
+        if cnpj is None or not regiao:
             continue
-        buscado = buscas.get(cnpj)
+        agua = orgao_de_agua(nome)
+        if not (n_casa or agua):
+            continue
+        uf = None if federal else _unico(ufs)
+        municipio = _unico(municipios) if uf is not None else None
+        buscado, sequenciais = buscas.get(cnpj, (None, 1))
         chave = (
             buscado is not None,
             buscado.timestamp() if buscado is not None else 0.0,
             not agua,
-            -contagens[cnpj],
+            -n_casa,
             cnpj,
         )
-        candidatos.append((chave, Orgao(cnpj, nome, uf, municipio)))
+        candidatos.append((chave, Orgao(cnpj, nome or "", uf, municipio, {}, sequenciais)))
     candidatos.sort(key=lambda par: par[0])
-    return [orgao for _chave, orgao in candidatos[:limite]]
+    escolhidos = [orgao for _chave, orgao in candidatos[:limite]]
+    unidades = _unidades(sessao, [o.cnpj for o in escolhidos])
+    return [
+        Orgao(
+            o.cnpj,
+            o.nome,
+            o.uf,
+            o.municipio,
+            unidades.get(o.cnpj, {}),
+            max(o.sequenciais, 2 if len(unidades.get(o.cnpj, {})) > 1 else 1),
+        )
+        for o in escolhidos
+    ]
 
 
-def _ultimo_edital_por_orgao(
+def _unidades(
     sessao: Session, cnpjs: list[str]
-) -> dict[str, tuple[str, str | None, str | None]]:
+) -> dict[str, dict[str, tuple[str | None, str | None]]]:
+    """UF e município de cada unidade dos órgãos, pelo edital mais recente dela."""
     if not cnpjs:
         return {}
+    codigo = Edital.bruto["unidadeOrgao"]["codigoUnidade"].astext
     consulta = (
-        select(Edital.orgao_cnpj, Edital.orgao_nome, Edital.uf, Edital.municipio)
+        select(Edital.orgao_cnpj, codigo, Edital.uf, Edital.municipio)
         .where(Edital.fonte == Fonte.pncp.value)
         .where(Edital.orgao_cnpj.in_(cnpjs))
-        .ext(distinct_on(Edital.orgao_cnpj))
-        .order_by(Edital.orgao_cnpj, Edital.data_publicacao.desc().nulls_last())
+        .where(codigo.isnot(None))
+        .ext(distinct_on(Edital.orgao_cnpj, codigo))
+        .order_by(Edital.orgao_cnpj, codigo, Edital.data_publicacao.desc().nulls_last())
     )
-    return {
-        cnpj: (nome, uf, municipio)
-        for cnpj, nome, uf, municipio in sessao.execute(consulta)
-        if cnpj is not None
-    }
+    unidades: dict[str, dict[str, tuple[str | None, str | None]]] = {}
+    for cnpj, unidade, uf, municipio in sessao.execute(consulta):
+        if cnpj is not None and unidade is not None:
+            unidades.setdefault(cnpj, {})[unidade] = (uf, municipio)
+    return unidades
 
 
 @dataclass(frozen=True)
 class ResumoGravacao:
     gravados: int
     removidos: int
+
+
+def _gravar_busca(
+    sessao: Session,
+    orgao: Orgao,
+    ano: int,
+    planos: dict[int, list[dict[str, Any]]],
+    relevantes: int,
+    vazias: int,
+    agora: datetime,
+) -> None:
+    busca = insert(PcaBusca).values(
+        orgao_cnpj=orgao.cnpj,
+        ano=ano,
+        buscado_em=agora,
+        sequenciais=max(len(planos), 1),
+        itens_lidos=sum(len(b) for b in planos.values()),
+        itens_relevantes=relevantes,
+        vazias_seguidas=vazias,
+    )
+    colunas = (
+        "buscado_em",
+        "sequenciais",
+        "itens_lidos",
+        "itens_relevantes",
+        "vazias_seguidas",
+    )
+    sessao.execute(
+        busca.on_conflict_do_update(
+            index_elements=["orgao_cnpj", "ano"], set_={c: busca.excluded[c] for c in colunas}
+        )
+    )
 
 
 def gravar_pca(
@@ -220,8 +327,20 @@ def gravar_pca(
 ) -> ResumoGravacao:
     """Upsert dos itens relevantes do órgão no ano; some o que saiu do plano. Idempotente.
 
-    O casamento com edital (`publicado_*`) e o `primeiro_visto_em` não mudam no upsert.
+    Sem plano nenhum (204), só apaga na `VAZIAS_PARA_APAGAR`-ésima leitura seguida assim.
+    O casamento com edital e o `primeiro_visto_em` não mudam no upsert.
     """
+    base = delete(PcaItem).where(PcaItem.orgao_cnpj == orgao.cnpj, PcaItem.ano == ano)
+    if not planos:
+        anterior = sessao.get(PcaBusca, (orgao.cnpj, ano))
+        vazias = (anterior.vazias_seguidas if anterior else 0) + 1
+        removidos = 0
+        if vazias >= VAZIAS_PARA_APAGAR:
+            removidos = cast(CursorResult[Any], sessao.execute(base)).rowcount or 0
+        else:
+            logger.warning("pca_sumiu", extra={"orgao_cnpj": orgao.cnpj, "ano": ano})
+        _gravar_busca(sessao, orgao, ano, planos, 0, vazias, agora)
+        return ResumoGravacao(gravados=0, removidos=removidos)
     itens = [
         item
         for sequencial, brutos in planos.items()
@@ -229,34 +348,37 @@ def gravar_pca(
         if (item := interpretar_item(bruto, sequencial, orgao.nome, criterios)) is not None
     ]
     chaves = [(i.sequencial, i.numero_item) for i in itens]
-    sobra = delete(PcaItem).where(PcaItem.orgao_cnpj == orgao.cnpj, PcaItem.ano == ano)
+    sobra = base
     if chaves:
         sobra = sobra.where(tuple_(PcaItem.sequencial, PcaItem.numero_item).not_in(chaves))
     removidos = cast(CursorResult[Any], sessao.execute(sobra)).rowcount or 0
     if itens:
-        valores = [
-            {
-                "orgao_cnpj": orgao.cnpj,
-                "ano": ano,
-                "sequencial": i.sequencial,
-                "numero_item": i.numero_item,
-                "orgao_nome": orgao.nome,
-                "unidade_nome": i.unidade_nome,
-                "uf": orgao.uf,
-                "municipio": orgao.municipio,
-                "descricao": i.descricao,
-                "categoria": i.categoria,
-                "classificacao": i.classificacao,
-                "valor_estimado": i.valor_estimado,
-                "data_desejada": i.data_desejada,
-                "data_inclusao": i.data_inclusao,
-                "data_atualizacao": i.data_atualizacao,
-                "linhas": i.linhas,
-                "motivo": i.motivo,
-                "visto_em": agora,
-            }
-            for i in itens
-        ]
+        valores = []
+        for i in itens:
+            uf, municipio = orgao.lugar(i.codigo_unidade)
+            valores.append(
+                {
+                    "orgao_cnpj": orgao.cnpj,
+                    "ano": ano,
+                    "sequencial": i.sequencial,
+                    "numero_item": i.numero_item,
+                    "orgao_nome": orgao.nome,
+                    "codigo_unidade": i.codigo_unidade,
+                    "unidade_nome": i.unidade_nome,
+                    "uf": uf,
+                    "municipio": municipio,
+                    "descricao": i.descricao,
+                    "categoria": i.categoria,
+                    "classificacao": i.classificacao,
+                    "valor_estimado": i.valor_estimado,
+                    "data_desejada": i.data_desejada,
+                    "data_inclusao": i.data_inclusao,
+                    "data_atualizacao": i.data_atualizacao,
+                    "linhas": i.linhas,
+                    "motivo": i.motivo,
+                    "visto_em": agora,
+                }
+            )
         comando = insert(PcaItem).values(valores)
         fixos = {"orgao_cnpj", "ano", "sequencial", "numero_item"}
         comando = comando.on_conflict_do_update(
@@ -264,22 +386,5 @@ def gravar_pca(
             set_={c: comando.excluded[c] for c in valores[0] if c not in fixos},
         )
         sessao.execute(comando)
-    lidos = sum(len(b) for b in planos.values())
-    busca = insert(PcaBusca).values(
-        orgao_cnpj=orgao.cnpj,
-        ano=ano,
-        buscado_em=agora,
-        sequenciais=len(planos),
-        itens_lidos=lidos,
-        itens_relevantes=len(itens),
-    )
-    sessao.execute(
-        busca.on_conflict_do_update(
-            index_elements=["orgao_cnpj", "ano"],
-            set_={
-                c: busca.excluded[c]
-                for c in ("buscado_em", "sequenciais", "itens_lidos", "itens_relevantes")
-            },
-        )
-    )
+    _gravar_busca(sessao, orgao, ano, planos, len(itens), 0, agora)
     return ResumoGravacao(gravados=len(itens), removidos=removidos)

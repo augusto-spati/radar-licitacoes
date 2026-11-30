@@ -3,8 +3,9 @@
 Medido em 29/11/2026: as consultas globais do PCA (`/api/consulta/v1/pca/` por ano e
 classificação, e `/pca/atualizacao` sem `cnpj`) dão 500 depois de ~55 s mesmo com um dia de
 janela. Por órgão funciona: `/api/pncp/v1/orgaos/{cnpj}/pca/{ano}/{seq}/itens` devolve todos os
-itens do plano numa resposta (486 itens em 0,15 s) e 204 quando o plano não existe. O
-sequencial começa em 1; um órgão com mais de um plano no ano tem 2, 3...
+itens do plano (486 itens em 0,15 s) e 204 quando o plano não existe. Ele pagina de verdade
+(`pagina`/`tamanhoPagina`): o cliente segue até uma página incompleta. O sequencial começa em 1;
+um órgão com mais de um plano no ano tem 2, 3... (só pedidos quando há indício deles).
 """
 
 import logging
@@ -24,7 +25,7 @@ from tenacity import (
 logger = logging.getLogger(__name__)
 
 URL_BASE = "https://pncp.gov.br/api/pncp/v1"
-TIMEOUT_SEGUNDOS = 60.0
+TIMEOUT_SEGUNDOS = 20.0  # responde em ~0,15 s; PNCP degradado não segura a rodada
 USER_AGENT = "radar-licitacoes-estudo (github.com/augusto-spati/radar-licitacoes)"
 STATUS_RETENTAVEIS = frozenset({429, 500, 502, 503, 504})
 # Vi 429 a ~1,1 s entre requisições no PNCP: a pausa mínima entre duas é 1,5 s.
@@ -32,6 +33,7 @@ PAUSA_S = 1.5
 FATOR_ESPERA_429 = 12  # o 429 vem sem Retry-After
 TAMANHO_PAGINA = 1000
 MAX_SEQUENCIAIS = 5  # trava: nenhum órgão amostrado tinha mais de um plano por ano
+MAX_PAGINAS = 50  # trava: 50 mil itens num plano é paginação que não termina
 
 
 class ErroPCA(Exception):
@@ -73,10 +75,14 @@ class ClientePCA:
     def fechar(self) -> None:
         self._http.close()
 
-    def planos(self, cnpj: str, ano: int) -> dict[int, list[dict[str, Any]]]:
-        """Itens de cada plano do órgão no ano, por sequencial; vazio se não há PCA."""
+    def planos(self, cnpj: str, ano: int, sequenciais: int = 1) -> dict[int, list[dict[str, Any]]]:
+        """Itens de cada plano do órgão no ano, por sequencial; vazio se não há PCA.
+
+        Pede de 1 a `sequenciais` (o indício de quantos planos há: a leitura anterior ou as
+        unidades do órgão nos editais) e para no primeiro que não existe.
+        """
         planos: dict[int, list[dict[str, Any]]] = {}
-        for sequencial in range(1, MAX_SEQUENCIAIS + 1):
+        for sequencial in range(1, min(max(sequenciais, 1), MAX_SEQUENCIAIS) + 1):
             itens = self.itens(cnpj, ano, sequencial)
             if itens is None:
                 break
@@ -84,8 +90,25 @@ class ClientePCA:
         return planos
 
     def itens(self, cnpj: str, ano: int, sequencial: int) -> list[dict[str, Any]] | None:
-        """None quando o plano não existe (204/404)."""
+        """Todos os itens do plano, página a página; None quando o plano não existe (204/404).
+
+        Plano que não termina em `MAX_PAGINAS` é erro (nada é gravado nem apagado).
+        """
         caminho = f"/orgaos/{cnpj}/pca/{ano}/{sequencial}/itens"
+        itens: list[dict[str, Any]] = []
+        vistos: set[Any] = set()
+        for pagina in range(1, MAX_PAGINAS + 1):
+            lote = self._pagina(caminho, pagina)
+            if lote is None:
+                return None if pagina == 1 else itens
+            novos = [i for i in lote if i.get("numeroItem") not in vistos]
+            vistos.update(i.get("numeroItem") for i in novos)
+            itens.extend(novos)
+            if len(lote) < TAMANHO_PAGINA or not novos:
+                return itens
+        raise ErroPCA(f"mais de {MAX_PAGINAS} páginas em {caminho}")
+
+    def _pagina(self, caminho: str, pagina: int) -> list[dict[str, Any]] | None:
         tentativas = Retrying(
             stop=stop_after_attempt(self._tentativas),
             wait=self._esperar,
@@ -95,7 +118,7 @@ class ClientePCA:
             reraise=True,
         )
         try:
-            corpo = tentativas(self._obter, caminho)
+            corpo = tentativas(self._obter, caminho, pagina)
         except _FalhaTransitoria as falha:
             raise ErroPCA(f"PNCP (PCA) falhou após {self._tentativas} tentativas: {falha}") from (
                 falha
@@ -113,12 +136,12 @@ class ClientePCA:
                 self._dormir(restante)
         self._ultima = time.monotonic()
 
-    def _obter(self, caminho: str) -> Any:
+    def _obter(self, caminho: str, pagina: int) -> Any:
         self._pausar()
         self.requisicoes += 1
         try:
             resposta = self._http.get(
-                caminho, params={"pagina": 1, "tamanhoPagina": TAMANHO_PAGINA}
+                caminho, params={"pagina": pagina, "tamanhoPagina": TAMANHO_PAGINA}
             )
         except (httpx.TimeoutException, httpx.TransportError) as erro:
             raise _FalhaTransitoria(f"{type(erro).__name__}: {erro}") from erro

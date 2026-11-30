@@ -28,6 +28,7 @@ def upgrade() -> None:
         sa.Column("sequencial", sa.Integer(), nullable=False),
         sa.Column("numero_item", sa.Integer(), nullable=False),
         sa.Column("orgao_nome", sa.Text(), nullable=False),
+        sa.Column("codigo_unidade", sa.Text(), nullable=True),
         sa.Column("unidade_nome", sa.Text(), nullable=True),
         sa.Column("uf", sa.Text(), nullable=True),
         sa.Column("municipio", sa.Text(), nullable=True),
@@ -40,6 +41,7 @@ def upgrade() -> None:
         sa.Column("data_atualizacao", sa.DateTime(), nullable=True),
         sa.Column("linhas", postgresql.ARRAY(sa.Text()), nullable=False),
         sa.Column("motivo", sa.Text(), nullable=False),
+        sa.Column("casamento", sa.Text(), nullable=True),
         sa.Column("publicado_fonte", sa.Text(), nullable=True),
         sa.Column("publicado_id_na_fonte", sa.Text(), nullable=True),
         sa.Column("publicado_em", sa.DateTime(timezone=True), nullable=True),
@@ -54,6 +56,10 @@ def upgrade() -> None:
         sa.CheckConstraint(
             "motivo IN ('termo', 'classificacao', 'orgao_agua')", name="ck_pca_item_motivo"
         ),
+        sa.CheckConstraint(
+            "casamento IS NULL OR casamento IN ('publicado', 'possivel')",
+            name="ck_pca_item_casamento",
+        ),
     )
     op.create_index("ix_pca_item_data_desejada", "pca_item", ["data_desejada"])
     op.create_table(
@@ -64,6 +70,7 @@ def upgrade() -> None:
         sa.Column("sequenciais", sa.Integer(), nullable=False),
         sa.Column("itens_lidos", sa.Integer(), nullable=False),
         sa.Column("itens_relevantes", sa.Integer(), nullable=False),
+        sa.Column("vazias_seguidas", sa.Integer(), server_default="0", nullable=False),
         sa.PrimaryKeyConstraint("orgao_cnpj", "ano"),
     )
     op.execute(

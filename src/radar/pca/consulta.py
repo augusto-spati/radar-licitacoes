@@ -4,13 +4,14 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from radar.pca.modelos import PcaBusca, PcaItem
 
 # Itens com data desejada já passada, mas recente, continuam na lista: o edital pode atrasar.
 DIAS_ATRASO = 90
+LIMITE = 1000
 
 
 @dataclass(frozen=True)
@@ -31,6 +32,7 @@ class ItemVaiSair:
     data_atualizacao: datetime | None
     linhas: list[str]
     motivo: str
+    casamento: str | None
     publicado_fonte: str | None
     publicado_id_na_fonte: str | None
 
@@ -46,14 +48,41 @@ def _somar_meses(dia: date, meses: int) -> date:
     raise AssertionError("inalcançável")
 
 
+@dataclass(frozen=True)
+class ResultadoVaiSair:
+    itens: list[ItemVaiSair]
+    # Quantos casam os filtros; `itens` para em `limite` (a tela avisa o corte).
+    total: int
+
+
 def vai_sair(
-    sessao: Session, hoje: date, meses: int, ufs: list[str] | None = None, limite: int = 1000
-) -> list[ItemVaiSair]:
-    """Ordem: data desejada, depois maior valor. `ufs` vazio ou None = todas."""
+    sessao: Session,
+    hoje: date,
+    meses: int,
+    ufs: list[str] | None = None,
+    linha: str | None = None,
+    previstos: bool = False,
+    limite: int = LIMITE,
+) -> ResultadoVaiSair:
+    """Ordem: data desejada, depois maior valor. Filtros no SQL, antes do corte.
+
+    `ufs` vazio = todas; item de UF desconhecida (nula) entra com qualquer UF pedida.
+    `linha`: só os itens dessa linha. `previstos`: tira só os `publicado` (o `possivel` fica).
+    """
+    filtros = [
+        PcaItem.data_desejada >= hoje - timedelta(days=DIAS_ATRASO),
+        PcaItem.data_desejada <= _somar_meses(hoje, meses),
+    ]
+    if ufs:
+        filtros.append(or_(PcaItem.uf.in_(ufs), PcaItem.uf.is_(None)))
+    if linha is not None:
+        filtros.append(PcaItem.linhas.contains([linha]))
+    if previstos:
+        filtros.append(PcaItem.casamento.is_distinct_from("publicado"))
+    total = sessao.scalar(select(func.count()).select_from(PcaItem).where(*filtros)) or 0
     consulta = (
         select(PcaItem)
-        .where(PcaItem.data_desejada >= hoje - timedelta(days=DIAS_ATRASO))
-        .where(PcaItem.data_desejada <= _somar_meses(hoje, meses))
+        .where(*filtros)
         .order_by(
             PcaItem.data_desejada,
             func.coalesce(PcaItem.valor_estimado, 0).desc(),
@@ -62,8 +91,6 @@ def vai_sair(
         )
         .limit(limite)
     )
-    if ufs:
-        consulta = consulta.where(PcaItem.uf.in_(ufs))
     itens = []
     for p in sessao.scalars(consulta):
         assert p.data_desejada is not None
@@ -85,11 +112,12 @@ def vai_sair(
                 data_atualizacao=p.data_atualizacao,
                 linhas=list(p.linhas),
                 motivo=p.motivo,
+                casamento=p.casamento,
                 publicado_fonte=p.publicado_fonte,
                 publicado_id_na_fonte=p.publicado_id_na_fonte,
             )
         )
-    return itens
+    return ResultadoVaiSair(itens, total)
 
 
 def ultima_leitura_pca(sessao: Session) -> datetime | None:

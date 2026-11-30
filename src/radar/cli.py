@@ -1244,7 +1244,10 @@ def coletar_pca(
     config: OpcaoConfig = ARQUIVO_CONFIG,
 ) -> None:
     """Lê no PNCP o PCA dos órgãos que publicam editais das linhas (ou são de água e esgoto),
-    grava os itens relevantes e marca os que já viraram edital ("Vai sair")."""
+    grava os itens relevantes e refaz o casamento com os editais ("Vai sair").
+
+    Um órgão que falha fica de fora e a rodada segue; a saída é 1 só se ela foi interrompida
+    (5 falhas seguidas de qualquer tipo: PNCP ou banco fora)."""
     configurar_logs()
     criterios = carregar_criterios(config)
     orgaos = gravados = falhas = seguidas = 0
@@ -1257,7 +1260,7 @@ def coletar_pca(
                 sessao.rollback()  # só leitura: nada aberto durante a rede
                 for orgao in alvos:
                     try:
-                        planos = cliente.planos(orgao.cnpj, ano_pca)
+                        planos = cliente.planos(orgao.cnpj, ano_pca, orgao.sequenciais)
                         resumo = gravar_pca(sessao, orgao, ano_pca, planos, criterios, _agora())
                         sessao.commit()
                     except Exception as erro:  # um órgão ruim não para a rodada
@@ -1266,7 +1269,11 @@ def coletar_pca(
                             "pca_falhou", extra={"orgao_cnpj": orgao.cnpj, "ano": ano_pca}
                         )
                         falhas += 1
-                        seguidas = seguidas + 1 if isinstance(erro, ErroPCA) else 0
+                        seguidas += 1
+                        logger.warning(
+                            "pca_orgao_falhou",
+                            extra={"tipo": type(erro).__name__, "pncp": isinstance(erro, ErroPCA)},
+                        )
                         if seguidas >= FALHAS_SEGUIDAS_PNCP:
                             interrompida = True
                             break
@@ -1276,20 +1283,17 @@ def coletar_pca(
                     gravados += resumo.gravados
                 if interrompida:
                     break
-            marcados = marcar_publicados(sessao, criterios, _agora())
+            casamento = marcar_publicados(sessao, criterios, _agora())
             sessao.commit()
         finally:
             cliente.fechar()
     typer.echo(
-        f"pca: {orgaos} órgãos lidos, {gravados} itens relevantes, {marcados} publicados, "
-        f"{cliente.requisicoes} requisições, {falhas} falhas"
-        + (
-            f" (interrompida após {FALHAS_SEGUIDAS_PNCP} falhas seguidas do PNCP)"
-            if interrompida
-            else ""
-        )
+        f"pca: {orgaos} órgãos lidos, {gravados} itens relevantes, "
+        f"{casamento.publicados} publicados, {casamento.possiveis} possíveis, "
+        f"{casamento.desfeitos} desfeitos, {cliente.requisicoes} requisições, {falhas} falhas"
+        + (f" (interrompida após {FALHAS_SEGUIDAS_PNCP} falhas seguidas)" if interrompida else "")
     )
-    _sair_sem_resultado(falhas)
+    _sair_sem_resultado(int(interrompida))
 
 
 FALHAS_SEGUIDAS_TCEPE = 5

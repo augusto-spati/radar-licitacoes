@@ -72,6 +72,15 @@
         "title": "AnaliseOut",
         "type": "object"
       },
+      "CasamentoPca": {
+        "description": "O item virou edital? `publicado`: objeto parecido de verdade; `possivel`: na dúvida.",
+        "enum": [
+          "publicado",
+          "possivel"
+        ],
+        "title": "CasamentoPca",
+        "type": "string"
+      },
       "ContadoresOut": {
         "properties": {
           "abertos": {
@@ -928,6 +937,16 @@
             ],
             "title": "Atualizado Em"
           },
+          "casamento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CasamentoPca"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "categoria": {
             "anyOf": [
               {
@@ -1064,6 +1083,7 @@
           "linhas",
           "motivo",
           "publicado",
+          "casamento",
           "edital_id"
         ],
         "title": "ItemVaiSairOut",
@@ -1660,11 +1680,21 @@
           "meses": {
             "title": "Meses",
             "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "truncado": {
+            "title": "Truncado",
+            "type": "boolean"
           }
         },
         "required": [
           "lido_em",
           "meses",
+          "total",
+          "truncado",
           "itens"
         ],
         "title": "VaiSairOut",
@@ -2310,7 +2340,7 @@
     },
     "/api/vai-sair": {
       "get": {
-        "description": "Itens do PCA (o que os órgãos planejam contratar) com data desejada até `meses` à\nfrente, mais os atrasados de até 90 dias; ordem: data desejada, depois maior valor.",
+        "description": "Itens do PCA (o que os órgãos planejam contratar) com data desejada até `meses` à\nfrente, mais os atrasados de até 90 dias; ordem: data desejada, depois maior valor.\n\nFiltros no servidor, antes do corte: `uf` (item de UF desconhecida sempre entra),\n`linha`, e `previstos` (tira os que já viraram edital; o \"possível edital\" fica).",
         "operationId": "vai_sair_lista_api_vai_sair_get",
         "parameters": [
           {
@@ -2342,6 +2372,32 @@
                 }
               ],
               "title": "Uf"
+            }
+          },
+          {
+            "in": "query",
+            "name": "linha",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Linha"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Linha"
+            }
+          },
+          {
+            "in": "query",
+            "name": "previstos",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Previstos",
+              "type": "boolean"
             }
           }
         ],

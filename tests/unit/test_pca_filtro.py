@@ -9,10 +9,10 @@ from typing import Any
 import httpx
 import pytest
 
-from radar.coleta.pca import ClientePCA, ErroPCA
+from radar.coleta.pca import TAMANHO_PAGINA, ClientePCA, ErroPCA
 from radar.editais import Criterios, carregar_criterios
 from radar.pca import interpretar_item, orgao_de_agua
-from radar.pca.casamento import EditalCandidato, parecidos
+from radar.pca.casamento import EditalCandidato, avaliar
 
 RAIZ = Path(__file__).resolve().parent.parent.parent
 DADOS = RAIZ / "tests" / "dados" / "pca"
@@ -50,28 +50,48 @@ def test_filtro_de_um_semae_real() -> None:
     assert numeros.isdisjoint({i.numero_item for i in itens})
 
 
-def test_pca_sem_descricao_entra_pela_classificacao_ou_pelo_orgao() -> None:
+def test_pca_sem_descricao_entra_pelo_orgao_de_agua_e_nao_pela_limpeza_urbana() -> None:
     brutos = _itens("itens-sae-ituiutaba-2026.json")
     assert all(b["descricao"] is None for b in brutos)
 
     itens = [i for b in brutos if (i := interpretar_item(b, 1, SAE_ITUIUTABA, CRITERIOS))]
 
-    motivos = {i.classificacao: i.motivo for i in itens}
-    assert motivos["SERVIÇOS DE SANEAMENTO E SERVIÇOS SIMILARES"] == "classificacao"
-    assert motivos["SERVIÇOS DE ENGENHARIA"] == "orgao_agua"
+    # Num SAE, engenharia/obra sem descrição entra pelo órgão (a 943 também, como engenharia).
+    assert {i.motivo for i in itens} == {"orgao_agua"}
     assert len(itens) == len(brutos)
-    # Numa prefeitura qualquer, o mesmo item de engenharia sem descrição não entra.
-    prefeitura = [
-        i for b in brutos if (i := interpretar_item(b, 1, "MUNICIPIO DE MONTENEGRO", CRITERIOS))
-    ]
-    assert {i.motivo for i in prefeitura} == {"classificacao"}
+    # Numa prefeitura, nada disso entra: a 943 é limpeza urbana, não esgoto.
+    assert not [b for b in brutos if interpretar_item(b, 1, "MUNICIPIO DE MONTENEGRO", CRITERIOS)]
 
 
-def test_orgao_de_agua_por_palavra_inteira() -> None:
+def test_classificacao_so_pela_lista_fechada_de_codigos() -> None:
+    base = {
+        "numeroItem": 1,
+        "categoriaItemPcaNome": "Serviço",
+        "descricao": None,
+        "classificacaoSuperiorNome": "SERVIÇOS DE SANEAMENTO E SERVIÇOS SIMILARES",
+        "classificacaoSuperiorCodigo": "943",
+    }
+    assert interpretar_item(base, 1, "PREFEITURA MUNICIPAL DE X", CRITERIOS) is None
+    esgoto = {**base, "classificacaoSuperiorCodigo": "941", "classificacaoSuperiorNome": "ESGOTO"}
+    item = interpretar_item(esgoto, 1, "PREFEITURA MUNICIPAL DE X", CRITERIOS)
+    assert item is not None and item.motivo == "classificacao"
+    # A conta de água paga à concessionária (1190) também não.
+    conta = {**base, "classificacaoSuperiorCodigo": "1190", "classificacaoSuperiorNome": "Agua"}
+    assert interpretar_item(conta, 1, "PREFEITURA MUNICIPAL DE X", CRITERIOS) is None
+
+
+def test_orgao_de_agua_por_padrao_ancorado() -> None:
     assert orgao_de_agua("SERVICO AUTONOMO DE AGUA E ESGOTO DE CAPIVARI")
-    assert orgao_de_agua("DMAE Uberlândia")
+    assert orgao_de_agua("SERVICO DE AGUA E ESGOTO DO MUNICIPIO DE BARIRI SAEMBA")
+    assert orgao_de_agua("DEPARTAMENTO MUNICIPAL DE AGUA ESGOTO E SANEAMENTO")
     assert orgao_de_agua("Superintendência de Água e Esgotos")
+    assert orgao_de_agua("SERVICO AUTONOMO DE SANEAMENTO BASICO")
+    assert orgao_de_agua("SAAE de Guarulhos")
+    assert orgao_de_agua("DAE Jundiaí")
+    assert not orgao_de_agua("MUNICIPIO DE AGUAS DE LINDOIA")
+    assert not orgao_de_agua("PREFEITURA MUNICIPAL DE AGUAS BELAS")
     assert not orgao_de_agua("MUNICIPIO DE SANTOPOLIS DO AGUAPEI")
+    assert not orgao_de_agua("SECRETARIA MUNICIPAL DE ASSISTENCIA SOCIAL - SAS")
     assert not orgao_de_agua(None)
 
 
@@ -99,12 +119,48 @@ def test_cliente_le_os_planos_ate_o_primeiro_204() -> None:
         chamadas,
     )
 
-    planos = cliente.planos("04691691000178", 2026)
+    # Sem indício de segundo plano, só o seq 1.
+    assert list(cliente.planos("04691691000178", 2026)) == [1]
+    assert chamadas == [f"{base}/1/itens"]
 
+    # Com indício (2 planos lidos antes, ou 2 unidades), pede o 2 e para no 204.
+    planos = cliente.planos("04691691000178", 2026, sequenciais=3)
     assert list(planos) == [1]
     assert len(planos[1]) == len(itens)
-    assert chamadas == [f"{base}/1/itens", f"{base}/2/itens"]
-    assert cliente.requisicoes == 2
+    assert chamadas[1:] == [f"{base}/1/itens", f"{base}/2/itens"]
+    assert cliente.requisicoes == 3
+
+
+def test_cliente_pagina_ate_uma_pagina_incompleta() -> None:
+    paginas: list[int] = []
+
+    def tratar(pedido: httpx.Request) -> httpx.Response:
+        pagina = int(pedido.url.params["pagina"])
+        paginas.append(pagina)
+        tamanho = int(pedido.url.params["tamanhoPagina"])
+        inicio = (pagina - 1) * tamanho
+        fim = min(inicio + tamanho, TAMANHO_PAGINA + 3)
+        return httpx.Response(200, json=[{"numeroItem": n} for n in range(inicio + 1, fim + 1)])
+
+    http = httpx.Client(base_url="https://x", transport=httpx.MockTransport(tratar))
+    cliente = ClientePCA(http, pausa_s=0, espera_base=0, dormir=lambda _s: None)
+
+    itens = cliente.itens("1", 2026, 1)
+
+    assert itens is not None and len(itens) == TAMANHO_PAGINA + 3
+    assert paginas == [1, 2]
+
+
+def test_cliente_com_paginacao_sem_fim_e_erro() -> None:
+    def tratar(pedido: httpx.Request) -> httpx.Response:
+        pagina = int(pedido.url.params["pagina"])
+        base = (pagina - 1) * TAMANHO_PAGINA
+        return httpx.Response(200, json=[{"numeroItem": base + n} for n in range(TAMANHO_PAGINA)])
+
+    http = httpx.Client(base_url="https://x", transport=httpx.MockTransport(tratar))
+    cliente = ClientePCA(http, pausa_s=0, espera_base=0, dormir=lambda _s: None)
+    with pytest.raises(ErroPCA):
+        cliente.itens("1", 2026, 1)
 
 
 def test_cliente_tenta_de_novo_no_429_e_desiste_com_erro() -> None:
@@ -138,6 +194,7 @@ def test_cliente_respeita_a_pausa_minima() -> None:
     cliente = ClientePCA(http, dormir=esperas.append)
     cliente.planos("1", 2026)
     cliente.planos("1", 2027)
+    assert cliente.requisicoes == 2
 
     assert len(esperas) == 1 and 1.4 < esperas[0] <= 1.5
 
@@ -155,31 +212,43 @@ CRITERIOS_CURTOS = Criterios(
 )
 
 
-def test_parecidos_por_palavras_ou_linha() -> None:
+def test_publicado_exige_termo_especifico_comum_e_objeto_parecido() -> None:
     descricao = "Obras de Setorização e Integração de Redes no Sistema Alto Alegre"
-    assert parecidos(
+    forte = avaliar(
         descricao,
-        ["perdas"],
         None,
         _edital("Obras de setorização e integração de redes do sistema Alto Alegre"),
         CRITERIOS_CURTOS,
     )
-    # Mesma linha de serviço (perdas), palavras diferentes.
-    assert parecidos(
-        descricao, ["perdas"], None, _edital("Pesquisa de vazamento não visível"), CRITERIOS_CURTOS
+    assert forte is not None and forte.forca == "publicado"
+    # Mesma linha (perdas), termo diferente (vazamento x setorização): não casa.
+    assert (
+        avaliar(descricao, None, _edital("Pesquisa de vazamento não visível"), CRITERIOS_CURTOS)
+        is None
     )
-    assert not parecidos(
-        descricao, ["perdas"], None, _edital("Aquisição de uniformes"), CRITERIOS_CURTOS
+    assert avaliar(descricao, None, _edital("Aquisição de uniformes"), CRITERIOS_CURTOS) is None
+    # Termo comum, mas o resto do objeto é outro: só "possível".
+    fraco = avaliar(
+        "Setorização de redes",
+        None,
+        _edital(
+            "Obras de setorização, reforço de adutora, reservatório "
+            "e estação elevatória do bairro Jardim"
+        ),
+        CRITERIOS_CURTOS,
     )
+    assert fraco is not None and fraco.forca == "possivel"
 
 
-def test_parecidos_sem_descricao_exige_linha_e_valor_proximo() -> None:
+def test_item_sem_descricao_no_maximo_possivel() -> None:
     edital = _edital("Execução de rede de agua no bairro X", "800000")
-    assert parecidos(None, [], Decimal("1000000"), edital, CRITERIOS_CURTOS)
-    assert not parecidos(None, [], Decimal("3000000"), edital, CRITERIOS_CURTOS)
-    assert not parecidos(None, [], None, edital, CRITERIOS_CURTOS)
-    assert not parecidos(
-        None, [], Decimal("800000"), _edital("Reforma da escola", "800000"), CRITERIOS_CURTOS
+    perto = avaliar(None, Decimal("1000000"), edital, CRITERIOS_CURTOS)
+    assert perto is not None and perto.forca == "possivel"
+    assert avaliar(None, Decimal("3000000"), edital, CRITERIOS_CURTOS) is None
+    assert avaliar(None, None, edital, CRITERIOS_CURTOS) is None
+    assert (
+        avaliar(None, Decimal("800000"), _edital("Reforma da escola", "800000"), CRITERIOS_CURTOS)
+        is None
     )
 
 
