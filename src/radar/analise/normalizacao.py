@@ -680,6 +680,53 @@ def _so_erros_de_digitacao(citado: str, literal: str) -> tuple[bool, bool]:
     return True, numero_diferente
 
 
+# Hifenização de fim de linha no trecho que o painel mostra: a extração devolve "efe-\ntuar"
+# (U+FFFE do PDFium ou o hífen do pypdf), e o trecho com espaços colapsados saía "efe- tuar"
+# (SeMAE São Carlos, 30/11/2026). A regra é a mesma do `_dobrar` (letra, hífen, quebra de
+# linha, minúscula), então o trecho guardado continua ancorando exato no texto da página. O
+# texto extraído não muda (nem a chave do cache, que é feita do texto enviado ao modelo).
+# Hífen que é da palavra e caiu no fim da linha fica: "segunda-\nfeira", "e-\nmail" e o
+# pronome depois do verbo ("aplica-\nse", "apresentá-\nlo"). A regra olha só o par de
+# palavras, nunca o resto do documento: o mesmo trecho lido em dois pedaços (a página de
+# sobreposição) sai igual nos dois, e a junção não o repete.
+_HIFEN_ENTRE_LETRAS = re.compile(r"(?<=[a-z])- ?(?=[a-z])")
+_QUEBRA_COM_HIFEN = re.compile(r"([^\W\d_]+)-\n\s*([^\W\d_]+)")
+_SEGUNDA_PARTE_COM_HIFEN = frozenset({"feira", "feiras", "mail", "mails"})
+_PRONOME_SE = frozenset({"se", "lhe", "lhes"})
+_PRONOME_O = frozenset({"lo", "la", "los", "las"})
+_VOGAL_TONICA = frozenset("áéíóúâêô")
+
+
+def _hifen_da_palavra(esquerda: str, direita: str) -> bool:
+    """O hífen antes da quebra de linha é da palavra (composta ou verbo com pronome)?"""
+    e, d = esquerda.casefold(), direita.casefold()
+    if d in _SEGUNDA_PARTE_COM_HIFEN:
+        return True
+    if d in _PRONOME_SE:
+        # "aplica-se", "fazem-se", "realizar-se", "dá-se"; "ba-se", "clas-se", "análi-se" e
+        # "cri-se" são sílabas.
+        return e[-1] in _VOGAL_TONICA or (len(e) >= 4 and e[-1] in "aemr")
+    if d in _PRONOME_O:
+        # "apresentá-lo", "fazê-la"; "tabe-la" e "esco-la" são sílabas.
+        return e[-1] in _VOGAL_TONICA
+    return False
+
+
+def sem_hifenizacao(texto: str) -> str:
+    """Desfaz a hifenização de fim de linha ("efe-\\ntuar" vira "efetuar"); o hífen da
+    palavra fica, sem a quebra ("segunda-\\nfeira" vira "segunda-feira"). Hífen sem quebra
+    logo depois ("pré-moldado", "e-mail") e item de lista ("\\n- item") não mudam."""
+
+    def trocar(casamento: re.Match[str]) -> str:
+        esquerda, direita = casamento.group(1), casamento.group(2)
+        if not direita[0].islower():
+            return casamento.group(0)
+        hifen = "-" if _hifen_da_palavra(esquerda, direita) else ""
+        return f"{esquerda}{hifen}{direita}"
+
+    return _QUEBRA_COM_HIFEN.sub(trocar, texto)
+
+
 @dataclass(frozen=True)
 class _Texto:
     """O texto do trecho dobrado uma vez por chamada de `ancorar`."""
@@ -704,11 +751,17 @@ class _Texto:
             fim += 1
         return inicio, fim
 
+    def _bruto(self, inicio: int, fim: int) -> str:
+        return self.original[self.indices[inicio] : self.indices[fim - 1] + 1]
+
     def literal(self, inicio: int, fim: int) -> str:
-        """O original entre as posições dobradas [inicio, fim), espaços colapsados."""
-        return _ESPACOS.sub(
-            " ", self.original[self.indices[inicio] : self.indices[fim - 1] + 1]
-        ).strip()
+        """O original entre as posições dobradas [inicio, fim), espaços colapsados e a
+        hifenização de fim de linha desfeita (`sem_hifenizacao`)."""
+        return _ESPACOS.sub(" ", sem_hifenizacao(self._bruto(inicio, fim))).strip()
+
+    def tem_hifenizacao(self, inicio: int, fim: int) -> bool:
+        """O original entre as posições dobradas tem hífen de fim de linha."""
+        return _QUEBRA_COM_HIFEN.search(self._bruto(inicio, fim)) is not None
 
 
 def _ancorar_aproximado(trecho: str, texto: _Texto) -> tuple[int, int, bool] | None:
@@ -1018,16 +1071,36 @@ def ancorar(
         sem_lastro = False
         # Encaixe exato depois de dobrar (acento, caixa, espaços, hifenização do pypdf). O ponto
         # que o modelo põe ao cortar a frase ("...vistoriar o local.") não conta.
+        # Por último, sem o hífen entre letras: "aplica-se" (guardado por `sem_hifenizacao`) ou
+        # "executa- dos" (a quebra que o modelo copiou como espaço) de "aplica-" e "executa-"
+        # no fim da linha, que o dobrado do edital junta em "aplicase" e "executados".
         cortado = citado.rstrip(".;:, ")
-        inicio = _achar(dobrado.dobrado, citado)
-        if inicio < 0 and cortado != citado and len(cortado) >= MINIMO_TRECHO:
-            inicio, citado = _achar(dobrado.dobrado, cortado), cortado
+        candidatos = [citado]
+        if cortado != citado and len(cortado) >= MINIMO_TRECHO:
+            candidatos.append(cortado)
+        candidatos += [
+            _HIFEN_ENTRE_LETRAS.sub("", c) for c in candidatos if _HIFEN_ENTRE_LETRAS.search(c)
+        ]
+        inicio = -1
+        for candidato in candidatos:
+            inicio = _achar(dobrado.dobrado, candidato)
+            if inicio >= 0:
+                citado = candidato
+                break
+        else:
+            # Como antes: o prefixo do atestado parte do citado sem o ponto final.
+            citado = cortado if cortado in candidatos else citado
         if inicio >= 0:
             fim = inicio + len(citado)
             inteiro = dobrado.palavras_inteiras(inicio, fim)
-            if inteiro != (inicio, fim) or texto.find(trecho) < 0:
+            if (
+                inteiro != (inicio, fim)
+                or texto.find(trecho) < 0
+                or dobrado.tem_hifenizacao(*inteiro)
+            ):
                 # "xecução de rede..." citado de "Execução de rede...", ou sem acento: guarda o
-                # trecho do edital, com a palavra inteira.
+                # trecho do edital, com a palavra inteira. Com hífen de fim de linha, o do
+                # edital sem ele ("efe- tuar" vira "efetuar").
                 inicio, fim = inteiro
                 achado = achado.model_copy(update={"trecho": dobrado.literal(inicio, fim)})
         elif achado.campo in _SO_ENCAIXE_EXATO:
