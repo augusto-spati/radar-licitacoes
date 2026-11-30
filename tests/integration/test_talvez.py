@@ -303,7 +303,8 @@ def test_primeiro_triado_nao_derruba_as_sementes(sessao: Session, editais: None)
     # 1 positivo < minimo_por_classe (5): o triado entra com peso 1 e a semente com 0,5.
     assert (resumo.metodo, resumo.positivos, resumo.sementes) == ("sementes", 1, 1)
     (item,) = [
-        i for i in listar_talvez(sessao, CRITERIOS, AGORA, 30, 50).itens
+        i
+        for i in listar_talvez(sessao, CRITERIOS, AGORA, 30, 50).itens
         if i.edital.id_na_fonte == "agua2/2026"
     ]
     # agua2 é quase igual à semente (0,5 x ~1,0) e pouco parecido com o triado (~0,29).
@@ -471,8 +472,7 @@ def _truncar(engine: Engine) -> None:
     with engine.begin() as conexao:
         conexao.execute(
             text(
-                "TRUNCATE edital, triagem, edital_embedding, talvez_interesse, resposta_llm "
-                "CASCADE"
+                "TRUNCATE edital, triagem, edital_embedding, talvez_interesse, resposta_llm CASCADE"
             )
         )
 

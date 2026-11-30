@@ -245,9 +245,15 @@ function ConteudoTalvez({dados, agora}: {dados: TalvezInteresse; agora: Date}) {
 // nada some da Lista por causa dela. A triagem fica no detalhe do edital (link da linha).
 function SecaoTalvez({agora}: {agora: Date}) {
   const fonte = useFonte();
-  // Só busca quando aberta (e não busca de novo ao fechar e abrir).
+  // `aberta` abre e fecha; `jaAbriu` só liga (na 1ª abertura) e decide a busca: recolher não
+  // descarta os dados nem busca de novo ao reabrir.
   const [aberta, setAberta] = useState(false);
-  const {carga, tentarDeNovo} = useCarga(() => fonte.talvezInteresse(), 'talvez', aberta);
+  const [jaAbriu, setJaAbriu] = useState(false);
+  const {carga, tentarDeNovo} = useCarga(() => fonte.talvezInteresse(), 'talvez', jaAbriu);
+  const mudar = (abrir: boolean) => {
+    setAberta(abrir);
+    if (abrir) setJaAbriu(true);
+  };
   return (
     <VStack gap={3}>
       <VStack gap={1}>
@@ -259,8 +265,8 @@ function SecaoTalvez({agora}: {agora: Date}) {
       <Collapsible
         trigger="Mostrar talvez interesse"
         isOpen={aberta}
-        onOpenChange={abrir => abrir && setAberta(true)}>
-        {aberta && carga.estado === 'carregando' && (
+        onOpenChange={mudar}>
+        {jaAbriu && carga.estado === 'carregando' && (
           <Carregando rotulo="Carregando" alturas={[96]} />
         )}
         {carga.estado === 'erro' && (

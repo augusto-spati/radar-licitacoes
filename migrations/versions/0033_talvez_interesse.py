@@ -43,9 +43,7 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("fonte", "id_na_fonte", "modelo", name="pk_edital_embedding"),
         sa.CheckConstraint("cardinality(vetor) = dim", name="ck_edital_embedding_dim"),
     )
-    op.create_index(
-        "ix_edital_embedding_hash", "edital_embedding", ["modelo", "dim", "hash_texto"]
-    )
+    op.create_index("ix_edital_embedding_hash", "edital_embedding", ["modelo", "dim", "hash_texto"])
     op.create_table(
         "talvez_interesse",
         sa.Column("fonte", sa.Text(), nullable=False),

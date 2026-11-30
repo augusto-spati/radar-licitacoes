@@ -133,9 +133,7 @@ class ProvedorTitan:
         return Embedding(
             vetor=normalizar([float(v) for v in vetor]),
             # Sem a contagem (não devia faltar), a estimativa do pior caso: nunca custo zero.
-            tokens=int(
-                dados.get("inputTextTokenCount") or -(-len(texto) // CARACTERES_POR_TOKEN)
-            ),
+            tokens=int(dados.get("inputTextTokenCount") or -(-len(texto) // CARACTERES_POR_TOKEN)),
             latencia_ms=latencia_ms,
         )
 

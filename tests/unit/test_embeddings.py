@@ -72,9 +72,7 @@ def test_config_do_repositorio_e_titan_in_region() -> None:
         ("teto_mensal_usd = 50.0", "teto"),
     ],
 )
-def test_config_recusa_cross_region_dimensao_e_teto(
-    tmp_path: Path, trecho: str, erro: str
-) -> None:
+def test_config_recusa_cross_region_dimensao_e_teto(tmp_path: Path, trecho: str, erro: str) -> None:
     texto = (RAIZ / "config" / "ia.toml").read_text(encoding="utf-8")
     chave = trecho.split(" = ")[0]
     inicio = texto.index("[embeddings]")
@@ -187,9 +185,7 @@ def test_semente_pesa_menos_que_o_triado() -> None:
     positivos = {("pncp", "semente"): _v(1, 0), ("pncp", "triado"): _v(0.8, 0.6)}
     candidatos = {("pncp", "c"): _v(1, 0)}
 
-    (ponto,) = pontuar(
-        candidatos, positivos, {}, "sementes", k=1, pesos={("pncp", "semente"): 0.5}
-    )
+    (ponto,) = pontuar(candidatos, positivos, {}, "sementes", k=1, pesos={("pncp", "semente"): 0.5})
 
     # 0,5 x 1,0 < 1,0 x 0,8: o parecido é o triado, e a similaridade é o cosseno sem peso.
     assert ponto.parecido == ("pncp", "triado")

@@ -538,6 +538,26 @@ describe('Painel', () => {
       expect(screen.getByText(/^Comparados com 4 editais triados \(publicados nos últimos 30 dias/)).toBeTruthy();
     });
 
+    it('painel_talvez_fecha_de_novo_e_reabre_sem_buscar_outra_vez', async () => {
+      const chamada = vi.fn<Fonte['talvezInteresse']>(async () => talvez());
+      renderizar(<Painel />, {
+        fonte: fonteFalsa({painel: async () => painel(), talvezInteresse: chamada}),
+      });
+      await abrir();
+      const botao = screen.getByRole('button', {name: 'Mostrar talvez interesse'});
+      expect(botao.getAttribute('aria-expanded')).toBe('true');
+      await screen.findByRole('link', {name: 'Sistema de esgotamento sanitário em Olinda'});
+
+      fireEvent.click(botao);
+      expect(botao.getAttribute('aria-expanded')).toBe('false');
+      fireEvent.click(botao);
+      expect(botao.getAttribute('aria-expanded')).toBe('true');
+      expect(
+        screen.getByRole('link', {name: 'Sistema de esgotamento sanitário em Olinda'}),
+      ).toBeTruthy();
+      expect(chamada).toHaveBeenCalledTimes(1);
+    });
+
     it('painel_talvez_com_sementes_e_sem_calculo', async () => {
       mostrarTalvez(talvez({metodo: 'sementes', rotulos: 0, itens: []}));
       await abrir();
