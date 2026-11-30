@@ -5,12 +5,19 @@ import json
 import shutil
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
-from radar import cli
 from radar.analise.cache import CacheArquivos, ProvedorComCache, chave_cache
 from radar.analise.comparacao import comparar
-from radar.analise.evals import CasoEval, avaliar, ler_casos, para_markdown, validar_gabaritos
+from radar.analise.evals import (
+    CasoEval,
+    avaliar,
+    conferir_caso,
+    ler_casos,
+    para_markdown,
+    validar_gabaritos,
+)
 from radar.analise.exigencias import DOCUMENTOS, Achado, esquema_resposta
 from radar.analise.extrator import SISTEMA, extrair_exigencias
 from radar.analise.normalizacao import ancorar, juntar
@@ -119,7 +126,9 @@ def _raiz_so_com_casos(tmp_path: Path) -> Path:
     return raiz
 
 
-def test_eval_pega_o_atestado_do_cabo_de_aco(tmp_path: Path) -> None:
+def test_trava_segura_o_erro_de_producao_no_eval(tmp_path: Path) -> None:
+    """O modelo repete o erro (o atestado de 5% do cabo): a trava da ancoragem o descarta e o
+    caso passa, também no replay pelo cache em arquivos."""
     raiz = _raiz_so_com_casos(tmp_path)
     cache = CacheArquivos(raiz / "respostas")
     gravador = ProvedorComCache(ProvedorFalso(cabo=True), cache, "gravar", CONFIG)
@@ -128,17 +137,36 @@ def test_eval_pega_o_atestado_do_cabo_de_aco(tmp_path: Path) -> None:
     replay = ProvedorComCache(None, cache, "replay", CONFIG)
     relatorio = avaliar(raiz, replay, MODELO, CONFIG, "ajuste")
     assert relatorio.ausentes == []
-    assert relatorio.casos_falhos == ["cabo-de-aco"]
-    [falha] = relatorio.casos["cabo-de-aco"]
-    assert falha.startswith("atestados: 1 > 0")
-    assert relatorio.casos["clausulas-de-execucao"] == []
-    assert "FALHOU" in para_markdown(relatorio)
+    assert relatorio.casos["cabo-de-aco"] == []
 
-    resultado = runner.invoke(
-        cli.app, ["avaliar", "rodar", "--modo", "replay", "--raiz", str(raiz)]
+
+REAIS = RAIZ / "tests" / "dados" / "casos_respostas_reais"
+
+
+class RespostaGravada:
+    """Devolve a resposta real do Nova Lite (rodada de 2026-11-30 com o prompt de 5cee729),
+    qualquer que seja o prompt de agora: a trava é medida com o que o modelo de fato disse."""
+
+    def __init__(self, texto: str) -> None:
+        self.texto = texto
+
+    def gerar(self, pedido: Pedido) -> Resposta:
+        return Resposta(texto=self.texto, tokens_entrada=1, tokens_saida=1, latencia_ms=1)
+
+
+@pytest.mark.parametrize("nome", ["cabo-de-aco", "clausulas-de-execucao"])
+def test_respostas_reais_dos_casos_negativos_nao_deixam_atestado(nome: str) -> None:
+    gravada = json.loads((REAIS / f"{nome}.json").read_text(encoding="utf-8"))
+    devolvidos = [
+        a for a in json.loads(gravada["resposta"])["achados"] if a["campo"] == "atestado_tecnico"
+    ]
+    assert devolvidos  # o modelo errou: devolveu atestado
+    [caso] = [c for c in ler_casos(EVALS) if c.nome == nome]
+    extracao = extrair_exigencias(
+        caso.paginas, RespostaGravada(gravada["resposta"]), MODELO, CONFIG, None
     )
-    assert resultado.exit_code == 1
-    assert "casos que falharam: cabo-de-aco" in resultado.output
+    assert extracao.exigencias.atestados == []
+    assert conferir_caso(caso, extracao.exigencias) == []
 
 
 def test_eval_passa_quando_o_modelo_segue_a_regra(tmp_path: Path) -> None:

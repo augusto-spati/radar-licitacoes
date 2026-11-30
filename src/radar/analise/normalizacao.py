@@ -75,7 +75,8 @@ class Sinal:
 # 2026-11-30.3: a guarda marca em vez de descartar; vocabulário e quadro por lotes.
 # 2026-11-30.4: "capacidade operacional" de ficha de produto não vale; o trecho da vedação
 # de consórcio vai até a justificativa da mesma frase.
-# 2026-11-30.5: faturamento e rentabilidade (`faturamento_ou_rentabilidade`) ficam um por trecho.
+# 2026-11-30.5: faturamento e rentabilidade (`faturamento_ou_rentabilidade`) ficam um por trecho;
+# atestado sem linguagem de habilitação é descartado (`atestado_sem_habilitacao`).
 VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.5"
 
 
@@ -844,6 +845,42 @@ def _em_habilitacao_tecnica(texto: _Texto, inicio: int, fim: int) -> bool | None
     return None if piso == 0 else False
 
 
+# Trava (rodada 2 do P3): o prompt sozinho não segurou o Nova Lite (evals de 2026-11-30, US$
+# 0,05: "As ferramentas deverão ser apropriadas...", "30.13 Os serviços com mais de 50
+# funcionários..." voltaram como atestado). Sem NENHUMA linguagem de comprovação de
+# habilitação no trecho nem na janela anterior, o achado é descartado. O vocabulário é mais
+# largo que o da guarda acima (`_HABILITACAO_TECNICA`, que só marca): comprovação de
+# execução, serviço similar, técnico-operacional... Quem passa aqui e não lá fica marcado.
+_COMPROVACAO_DE_HABILITACAO = re.compile(
+    r"\batestad[oa]s?\b(?! de (?:visita|vistoria|saude)\b| medic)"
+    r"|\bacervo\b|\bcat\b|\bcao\b|\bcertidao de acervo"
+    r"|\baptidao\b|\bexperiencia\b"
+    r"|\bcapacidade (?:tecnic|operacional|profissional)|\btecnico[- ](?:operacional|profissional)"
+    r"|\b(?:qualificacao|capacitacao|habilitacao) tecnic"
+    r"|\bparcelas? de maior relevancia|\bquantitativos? minimos?\b|\bquadro de quantitativos\b"
+    r"|\b(?:ter|haver|tenha|tenham|ja) (?:executado|realizado|prestado|fornecido)"
+    r"|\b(?:servicos?|obras?|fornecimentos?) (?:similares|semelhantes|compativeis|equivalentes)"
+    r"|\bcaracteristicas (?:similares|semelhantes)"
+    # "comprove que a empresa licitante forneceu", "comprovação de execução de ...": o verbo
+    # sozinho é largo demais (recolhimento do FGTS, medição).
+    r"|\bcomprov\w*\b[^.;]{0,80}?\b(?:aptidao|capacidade|experiencia|execu\w*|execut\w*"
+    r"|fornec\w*|prest\w*|realiz\w*|desempenh\w*)"
+)
+
+
+def _com_linguagem_de_habilitacao(texto: _Texto, inicio: int, fim: int) -> bool:
+    """Há linguagem de comprovação de habilitação no trecho ou na janela antes dele (a mesma
+    da guarda de seção, mais longa em quadro por lotes)? Janela cortada no começo do pedaço
+    conta com o que houver: o pedaço anterior, que se sobrepõe, tem a janela inteira."""
+    piso = max(0, inicio - JANELA_DE_HABILITACAO)
+    if _COMPROVACAO_DE_HABILITACAO.search(texto.dobrado, piso, fim):
+        return True
+    if _CABECALHO_DE_LOTE.search(texto.dobrado, piso, fim):
+        piso = max(0, inicio - JANELA_COM_LOTES)
+        return bool(_COMPROVACAO_DE_HABILITACAO.search(texto.dobrado, piso, fim))
+    return False
+
+
 def _descartar(motivo: str, campo: str) -> None:
     logger.info("achado_descartado", extra={"motivo": motivo, "campo": campo})
 
@@ -865,8 +902,10 @@ def ancorar(
     menos de `MINIMO_TRECHO` caracteres é descartado (ancoraria em qualquer lugar). Nos campos
     categóricos, um "não" até
     3 palavras antes do trecho, na mesma oração, entra no trecho; se ele inverte o sentido
-    contra o valor (`_negacao_contradiz`), o achado é descartado. Atestado sem menção de
-    habilitação técnica no trecho nem na janela anterior (`_em_habilitacao_tecnica`) parece
+    contra o valor (`_negacao_contradiz`), o achado é descartado. Atestado sem nenhuma
+    linguagem de comprovação de habilitação no trecho nem na janela anterior
+    (`_com_linguagem_de_habilitacao`) é descartado. Atestado com ela, mas sem título de
+    habilitação técnica no trecho nem na janela anterior (`_em_habilitacao_tecnica`), parece
     cláusula de execução classificada errado: fica, sem quantidade e marcado
     (`fora_da_habilitacao`), para a comparação dar `verificar`. Nos campos numéricos, número
     que não está escrito no trecho vira nulo (a comparação dá `verificar`). A página é a do
@@ -943,6 +982,12 @@ def ancorar(
             _descartar("dado_sem_lastro", achado.campo)
             continue
         fora_da_habilitacao = False
+        if achado.campo == "atestado_tecnico" and not _com_linguagem_de_habilitacao(
+            dobrado, inicio, fim
+        ):
+            descartados += 1
+            _descartar("atestado_sem_habilitacao", achado.campo)
+            continue
         if achado.campo == "atestado_tecnico":
             na_habilitacao = _em_habilitacao_tecnica(dobrado, inicio, fim)
             if na_habilitacao is False:

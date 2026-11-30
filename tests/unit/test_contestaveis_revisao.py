@@ -895,9 +895,11 @@ def test_atestado_fora_da_habilitacao_continua_na_comparacao_como_verificar(
     catalogo: Catalogo,
 ) -> None:
     """O risco que a revisão apontou: descartado, o atestado sumia da comparação e o veredito
-    podia virar "apto" por omissão. Agora ele fica, sem quantidade e marcado."""
+    podia virar "apto" por omissão. Com linguagem de comprovação na janela (a trava deixa
+    passar) mas sem título de habilitação técnica, ele fica, sem quantidade e marcado."""
     achado = atestado_tecnico(VALA, 100, "m")
-    ancorados, descartados = ancorar([achado], f"[[pagina 7]]\n{EXECUCAO}{VALA}", 7)
+    perto = "Os serviços similares já executados serão considerados na medição. "
+    ancorados, descartados = ancorar([achado], f"[[pagina 7]]\n{EXECUCAO}{perto}{VALA}", 7)
     exigencias, _ = juntar(ancorados, Decimal(1_000_000), [])
 
     assert descartados == 0 and ancorados[0].fora_da_habilitacao
@@ -986,9 +988,8 @@ def test_cabecalho_de_lote_sem_titulo_de_habilitacao_nao_segura_a_clausula() -> 
 
     atestados, descartados = extrair([atestado_tecnico(VALA, 100, "m")], texto + VALA)
 
-    assert descartados == 0
-    [atestado] = atestados
-    assert atestado["quantidade"] is None and atestado["quantidade_sem_lastro"] is True
+    # Nem a linguagem larga de comprovação: a trava descarta.
+    assert descartados == 1 and atestados == []
 
 
 @pytest.mark.parametrize(
@@ -1025,10 +1026,12 @@ def test_trecho_na_pagina_de_sobreposicao_vale_a_marca_do_pedaco_com_janela_inte
 ) -> None:
     """A última página de um pedaço é a primeira do seguinte. No primeiro a cláusula tem a
     janela inteira e é marcada; no segundo está no começo e a guarda não tem o que olhar. Na
-    junção vale a marca: a quantidade não volta pelo segundo pedaço."""
-    achado = atestado_tecnico(VALA, 100, "m")
-    do_primeiro, _ = ancorar([achado], f"[[pagina 7]]\n{EXECUCAO}\n[[pagina 8]]\n{VALA}", 7)
-    do_segundo, _ = ancorar([achado], f"[[pagina 8]]\n{VALA}\n[[pagina 9]]\n{EXECUCAO}", 8)
+    junção vale a marca: a quantidade não volta pelo segundo pedaço. (A linguagem larga de
+    comprovação está no trecho, para a trava deixar os dois passarem.)"""
+    vala = f"Serviços similares: {VALA}"
+    achado = atestado_tecnico(vala, 100, "m")
+    do_primeiro, _ = ancorar([achado], f"[[pagina 7]]\n{EXECUCAO}\n[[pagina 8]]\n{vala}", 7)
+    do_segundo, _ = ancorar([achado], f"[[pagina 8]]\n{vala}\n[[pagina 9]]\n{EXECUCAO}", 8)
     assert do_primeiro[0].fora_da_habilitacao and not do_segundo[0].fora_da_habilitacao
     assert do_segundo[0].achado.numero == 100
 
