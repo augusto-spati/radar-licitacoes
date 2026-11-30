@@ -136,7 +136,8 @@ export function formatarValor(v: string | null): string {
   return reais(n);
 }
 
-const DO_EDITAL = ' (tirado do edital)';
+// Valor ou município que a IA leu no edital (a fonte não publica): sem acerto medido, a conferir.
+const DO_EDITAL = ' (lido pela IA no edital, a conferir)';
 
 type DadosDoEdital = Pick<
   EditalResumo,

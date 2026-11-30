@@ -79,8 +79,15 @@ AVISO_PRAZO_EDITAL_MAIS_CURTO = (
 
 # Ponto que se apoia em campo lido pela IA sem acerto medido (`radar.analise.medicao`).
 AVISO_NAO_MEDIDO = (
-    "Hipótese: o campo foi lido pela IA e ainda não tem acerto medido; confira no edital antes"
-    " de usar."
+    "Hipótese a conferir: o dado foi lido pela IA e ainda não tem acerto medido. Se a leitura"
+    " estiver certa:"
+)
+# Argumento do ponto contido: não pede nada nem cita fundamento (o Radar não decidiu).
+TEXTO_NAO_MEDIDO = (
+    "O Radar apontou este ponto a partir de um dado que a IA leu no edital e cuja leitura ainda"
+    " não tem acerto medido. Antes de qualquer pedido, confira no edital o trecho transcrito e"
+    " os valores do resumo; se o edital disser mesmo isso, avalie o pedido com os fundamentos"
+    " do catálogo. Se não disser, não há o que contestar."
 )
 
 
@@ -140,6 +147,9 @@ class Entrada(BaseModel):
     titulo: str
     # Título do ponto condicional (hipótese a conferir): nunca afirma o que não foi apurado.
     titulo_condicional: str | None = None
+    # Título do ponto que se apoia em dado lido pela IA sem acerto medido (hipótese). Sem ele,
+    # "A conferir: " + `titulo`.
+    titulo_nao_medido: str | None = None
     regra: str
     condicao: str
     tipo_pedido: TipoPedido
@@ -641,6 +651,9 @@ class DadosEdital:
     # As duas datas do cadastro; `data_do_certame` escolhe a da sessão conforme a fonte.
     data_abertura: datetime | None = None
     data_encerramento: datetime | None = None
+    # O valor estimado foi lido pela IA no edital (a fonte não publica): só sustenta ponto
+    # firme se `valor_estimado` tiver acerto medido.
+    valor_do_edital: bool = False
 
 
 def data_do_certame(
@@ -803,6 +816,8 @@ class Disparo:
     condicional: bool = False
     # Teto da força deste disparo (dado menos seguro que o do catálogo); nulo: a do catálogo.
     forca: Forca | None = None
+    # A conta usa o valor estimado do edital (`DadosEdital.valor_estimado`).
+    usa_valor_estimado: bool = False
 
 
 Regra = Callable[[Contexto, Entrada], list[Disparo]]
@@ -1837,6 +1852,7 @@ def capital_ou_pl_acima_do_teto(ctx: Contexto, entrada: Entrada) -> list[Disparo
                 evidencias=[_evidencia(campo, exigido)],
                 fatos={**fatos, "percentual": percentual},
                 forca=forca,
+                usa_valor_estimado=do_edital is None,
             )
         )
     return disparos
@@ -2135,15 +2151,25 @@ def avaliar(
             if catalogo.citacoes[chave].vale_em(regime)
         ]
         for disparo in REGRAS[entrada.regra](ctx, entrada):
-            if not disparo.condicional and any(
-                not medido(e.campo, medidos, dados) for e in disparo.evidencias
-            ):
+            valor_lido = (
+                disparo.usa_valor_estimado
+                and edital.valor_do_edital
+                and "valor_estimado" not in medidos
+            )
+            nao_medido = not disparo.condicional and (
+                valor_lido or any(not medido(e.campo, medidos, dados) for e in disparo.evidencias)
+            )
+            argumento = TEXTO_NAO_MEDIDO
+            if nao_medido:
                 disparo = replace(
-                    disparo, condicional=True, resumo=f"{disparo.resumo} {AVISO_NAO_MEDIDO}"
+                    disparo, condicional=True, resumo=f"{AVISO_NAO_MEDIDO} {disparo.resumo}"
                 )
-            titulo = entrada.titulo
-            if disparo.condicional and entrada.titulo_condicional:
-                titulo = entrada.titulo_condicional
+                titulo = entrada.titulo_nao_medido or f"A conferir: {entrada.titulo}"
+            else:
+                argumento = _argumento(entrada, disparo, regime, catalogo)
+                titulo = entrada.titulo
+                if disparo.condicional and entrada.titulo_condicional:
+                    titulo = entrada.titulo_condicional
             pontos.append(
                 PontoContestavel(
                     id=entrada.id,
@@ -2154,7 +2180,7 @@ def avaliar(
                     tipo_pedido=entrada.tipo_pedido,
                     regime=regime,
                     resumo=disparo.resumo,
-                    argumento=_argumento(entrada, disparo, regime, catalogo),
+                    argumento=argumento,
                     ressalva=_ressalva(entrada, catalogo),
                     # Hipótese não tem "fundamento": o Radar não decidiu se há o que contestar.
                     fundamentos=[] if disparo.condicional else fundamentos,

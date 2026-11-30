@@ -220,6 +220,7 @@ def contestaveis_out(
         fonte=edital.fonte,
         orgao_nome=edital.orgao_nome,
         valor_estimado=edital.valor_estimado,
+        valor_do_edital=edital.valor_do_edital,
         data_abertura=edital.data_abertura_proposta,
         data_encerramento=edital.data_encerramento_proposta,
     )

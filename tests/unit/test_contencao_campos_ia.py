@@ -2,6 +2,7 @@
 não tem acerto medido não aparece como fato, não elimina o edital e não sustenta ponto
 contestável firme."""
 
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -18,7 +19,13 @@ from radar.analise import (
     ler_campos_medidos,
 )
 from radar.analise.comparacao import comparar
-from radar.analise.contestaveis import Catalogo, DadosEdital, avaliar, carregar_catalogo
+from radar.analise.contestaveis import (
+    TEXTO_NAO_MEDIDO,
+    Catalogo,
+    DadosEdital,
+    avaliar,
+    carregar_catalogo,
+)
 from radar.analise.exigencias import CAMPOS
 from radar.analise.medicao import CHAVE_PERCENTUAL, TODOS, chave_do_campo, medido
 from radar.analise.perfil import IndicesPerfil, Perfil
@@ -217,6 +224,10 @@ def test_ponto_de_campo_sem_acerto_medido_vira_hipotese(
     [contido] = avaliar(exigencias, EDITAL, catalogo, HOJE, MEDIDOS).pontos
     assert (contido.id, contido.condicional, contido.forca) == (id_ponto, True, "fraca")
     assert contido.fundamentos == [] and "ainda não tem acerto medido" in contido.resumo
+    # Texto de hipótese: sem pedido, sem lacuna de fato e sem o título da hipótese da proposta.
+    assert contido.argumento == TEXTO_NAO_MEDIDO
+    assert "Requer" not in contido.argumento and "(não informado)" not in contido.argumento
+    assert "proposta" not in contido.titulo and "conferir" in contido.titulo.lower()
 
 
 def test_ponto_de_campo_medido_continua_firme(catalogo: Catalogo) -> None:
@@ -370,3 +381,21 @@ def test_prazo_de_impugnacao_lido_pela_ia_nao_vira_limite_nem_ja_passou(
     assert contido.limite_lido_a_conferir == date(2026, 11, 25)
     assert contido.evidencia is not None and contido.evidencia.trecho == "até 25/11/2026"
     assert "ainda não tem acerto medido" in contido.aviso
+
+
+def test_capital_em_reais_sobre_valor_lido_pela_ia_vira_hipotese(catalogo: Catalogo) -> None:
+    """O valor estimado que a IA leu (a fonte não publica) não sustenta a razão firme."""
+    exigencias = {
+        "patrimonio_liquido_minimo": {
+            "numero": "200000",
+            "trecho": "Patrimônio líquido mínimo de R$ 200.000,00",
+            "pagina": 3,
+        }
+    }
+    da_ia = replace(EDITAL, valor_do_edital=True)
+    [firme] = avaliar(exigencias, EDITAL, catalogo, HOJE, MEDIDOS).pontos
+    [contido] = avaliar(exigencias, da_ia, catalogo, HOJE, MEDIDOS).pontos
+    assert (firme.condicional, contido.condicional) == (False, True)
+    assert contido.argumento == TEXTO_NAO_MEDIDO and contido.fundamentos == []
+    medido_ = avaliar(exigencias, da_ia, catalogo, HOJE, MEDIDOS | {"valor_estimado"}).pontos
+    assert [p.condicional for p in medido_] == [False]

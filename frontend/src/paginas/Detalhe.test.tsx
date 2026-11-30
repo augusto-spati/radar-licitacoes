@@ -115,8 +115,8 @@ describe('Detalhe', () => {
     );
 
     await screen.findByText('Execução de rede de esgoto no bairro Centro');
-    expect(valorDe('Município/UF')).toBe('Curitiba/PR (tirado do edital)');
-    expect(valorDe('Valor estimado')).toBe('R$ 845 mil (tirado do edital)');
+    expect(valorDe('Município/UF')).toBe('Curitiba/PR (lido pela IA no edital, a conferir)');
+    expect(valorDe('Valor estimado')).toBe('R$ 845 mil (lido pela IA no edital, a conferir)');
   });
 
   it('detalhe_orcamento_sigiloso', async () => {
@@ -1215,7 +1215,7 @@ describe('Detalhe: preços de referência', () => {
       historico: async () => historico(),
       valorDoEdital: true,
     });
-    expect(await screen.findByText(/75% do estimado de R\$ 845\.000,00 \(valor tirado do edital\)\. Lei 14\.133/)).toBeTruthy();
+    expect(await screen.findByText(/75% do estimado de R\$ 845\.000,00 \(valor lido pela IA no edital, a conferir\)\. Lei 14\.133/)).toBeTruthy();
     cleanup();
 
     abrirCom(async () => ({uf: 'PE', referencias: [referencia()]}), {

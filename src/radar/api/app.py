@@ -288,6 +288,7 @@ def criar_app(
             modelo_analise=modelo_padrao,
             considerar_veredito=_considerar_veredito(resumo),
             cache=cache_descontos,
+            campos_ia_medidos=medidos,
         )
 
     def identidade_da_requisicao(request: Request) -> Identidade:

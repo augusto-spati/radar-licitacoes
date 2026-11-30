@@ -284,7 +284,7 @@ function Estimativas({edital, historico}: PropsEstimativas) {
     return SUPORTE('Sem valor estimado no edital: não dá para estimar o corte nem o piso.');
   }
   const {regime, reguas} = historico.dados;
-  const estimado = formatarReais(valor) + (edital.valor_do_edital ? ' (valor tirado do edital)' : '');
+  const estimado = formatarReais(valor) + (edital.valor_do_edital ? ' (valor lido pela IA no edital, a conferir)' : '');
   const linha = edital.linhas[0] ?? null;
   const {regua, casos: n} = reguaDoCorte(reguas, linha);
   const corte = regua === null ? null : vezes(valor, regua.mediana);
