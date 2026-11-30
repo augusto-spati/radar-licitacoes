@@ -34,11 +34,10 @@ from radar.analise.evals import (
     Gabarito,
     Proveniencia,
     TextoEval,
-    id_item,
+    itens_com_id,
     itens_por_metrica,
     ler_texto,
     slug,
-    todos_os_itens,
 )
 from radar.analise.exigencias import (
     DOCUMENTOS,
@@ -194,12 +193,11 @@ def cartoes(gabarito: Gabarito, texto: TextoEval | None) -> list[Cartao]:
     """Um cartão por item e um por métrica vazia (das métricas que o gabarito anota)."""
     saida: list[Cartao] = []
     com_item: set[str] = set()
-    for metrica, _, item in todos_os_itens(gabarito.exigencias):
+    for metrica, _, item, ident in itens_com_id(gabarito.exigencias):
         if metrica not in gabarito.cobertos() and metrica not in EXTRAS_AUDITADOS:
             continue
         com_item.add(metrica)
         url, pagina_pdf = pdf_da_pagina(texto, item.pagina)
-        ident = id_item(metrica, item.trecho, item.pagina)
         saida.append(
             Cartao(
                 edital=gabarito.edital,
@@ -474,8 +472,8 @@ def _trocar(exigencias: Exigencias, metrica: str, indice: int, novo: Any | None)
 
 
 def _localizar(exigencias: Exigencias, metrica: str, id_: str) -> tuple[int, Any] | None:
-    for m, indice, item in todos_os_itens(exigencias):
-        if m == metrica and id_item(m, item.trecho, item.pagina) == id_:
+    for m, indice, item, ident in itens_com_id(exigencias):
+        if m == metrica and ident == id_:
             return indice, item
     return None
 
@@ -484,8 +482,8 @@ def campos_conferidos(gabarito: Gabarito) -> list[str]:
     """As métricas com todos os itens conferidos (ou, vazias, com a ausência confirmada)."""
     vistos = set(gabarito.itens_conferidos)
     ids: dict[str, list[str]] = {}
-    for m, _, item in itens_por_metrica(gabarito.exigencias):
-        ids.setdefault(m, []).append(id_item(m, item.trecho, item.pagina))
+    for m, _, _, ident in itens_com_id(gabarito.exigencias):
+        ids.setdefault(m, []).append(ident)
     saida = []
     for metrica in gabarito.cobertos():
         lista = ids.get(metrica, [])

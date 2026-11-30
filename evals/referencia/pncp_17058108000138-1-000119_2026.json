@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 8 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 6 acrescenta, 38 confirma, 1 corrige. Nota do auditor: Todos os trechos conferem literalmente na página indicada. Erro relevante: os três índices contábeis (ILC, SG, ILG >= 1,00) ficaram de fora, e capital/PL foram registrados como exigência quando são alternativa aos índices. Os quantitativos dos atestados dependem de um 'Quadro de Parcelas de Maior Relevância' no Anexo III que não está no texto (Anexo III é arquivo independente); valor significativo = 4% do estimado (R$ 155.137,74). Riscos 9 e 11 são duplicatas (edital x minuta). Não há percentuais de multa de mora no texto (remetem à minuta, que não os traz).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 8 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [
       {
@@ -222,16 +222,6 @@
         "origem": "",
         "divergencia": "",
         "verificacao": ""
-      },
-      {
-        "valor": "outro",
-        "trecho": "Prova de inscrição no Cadastro Nacional da Pessoa Jurídica – CNPJ.",
-        "pagina": 21,
-        "conflito": false,
-        "duvida": false,
-        "origem": "",
-        "divergencia": "",
-        "verificacao": ""
       }
     ],
     "valor_estimado": {
@@ -291,67 +281,11 @@
         "origem": "",
         "divergencia": "",
         "verificacao": ""
-      },
-      {
-        "valor": "registro_crea",
-        "trecho": "Deverá ser apresentada a certidão de registro ou inscrição do profissional indicado perante o conselho competente, quando exigível para o exercício da atividade.",
-        "pagina": 23,
-        "conflito": false,
-        "duvida": false,
-        "origem": "",
-        "divergencia": "",
-        "verificacao": ""
       }
     ],
-    "indices_contabeis": [
-      {
-        "indice": "lc",
-        "operador": ">=",
-        "numero": "1.00",
-        "trecho": "Índice de Liquidez Corrente (ILC) IGUAL OU SUPERIOR A 1,00",
-        "pagina": 22,
-        "conflito": false,
-        "numero_sem_lastro": false,
-        "origem": "",
-        "divergencia": "",
-        "verificacao": ""
-      },
-      {
-        "indice": "sg",
-        "operador": ">=",
-        "numero": "1.00",
-        "trecho": "Índice de Solvência Geral (SG) IGUAL OU SUPERIOR A 1,00",
-        "pagina": 22,
-        "conflito": false,
-        "numero_sem_lastro": false,
-        "origem": "",
-        "divergencia": "",
-        "verificacao": ""
-      },
-      {
-        "indice": "lg",
-        "operador": ">=",
-        "numero": "1.00",
-        "trecho": "Índice de Liquidez Geral (ILG) IGUAL OU SUPERIOR a 1,00",
-        "pagina": 22,
-        "conflito": false,
-        "numero_sem_lastro": false,
-        "origem": "",
-        "divergencia": "",
-        "verificacao": ""
-      }
-    ],
+    "indices_contabeis": [],
     "soma_em_consorcio": [],
-    "alternativa_aos_indices": {
-      "valor": "patrimonio_liquido_minimo",
-      "trecho": "Caso o licitante apresente resultado inferior a 1,00 (um) em qualquer dos índices previstos no item 7.4.3, poderá comprovar sua qualificação econômico-financeira mediante apresentação de capital social mínimo ou patrimônio líquido mínimo equivalente a 10% (dez por cento) do valor estimado da contratação",
-      "pagina": 22,
-      "conflito": false,
-      "duvida": false,
-      "origem": "",
-      "divergencia": "",
-      "verificacao": ""
-    },
+    "alternativa_aos_indices": null,
     "riscos": [
       {
         "campo": "criterio_julgamento",
@@ -510,7 +444,7 @@
       {
         "tipo": "sessao",
         "data": "2026-11-17",
-        "hora": "08:00",
+        "hora": null,
         "data_fim": null,
         "dias_antes": null,
         "dias_uteis": false,
@@ -519,7 +453,7 @@
       }
     ]
   },
-  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -547,233 +481,5 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": [],
-  "auditoria": {
-    "8a45d4d6c550": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Capacidade técnico-profissional (7.5.2.1), comprovada por CAT (7.5.2.2); sem quantidade (7.5.2.4 dispensa quantitativos). Descrição truncada, mas correta."
-    },
-    "c587f447b82a": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Capacidade técnico-operacional (7.5.3.1). Os quantitativos remetem a um quadro no Anexo III que não está no texto extraído (Anexo III é a planilha, arquivo independente)."
-    },
-    "c4f1fcc35767": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "10% do valor estimado (R$ 387.844,36, item 7.4.4.1), mas só como ALTERNATIVA para quem fica abaixo de 1,00 nos índices; não é exigência cumulativa (7.4.4.3). O gabarito deveria marcar alternativa_aos_indices."
-    },
-    "16072c24fae5": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Idem capital: 10% do valor estimado, alternativa aos índices (capital OU PL, não cumulativos)."
-    },
-    "366dd8add72a": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "5% do valor inicial do contrato (item 11.x). Há ainda garantia adicional para proposta inexequível (5.13), não percentual fixo."
-    },
-    "0114ff8d9d58": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "10 meses de execução (1.7); 300 dias como conversão. Vigência é 12 meses (1.8), não confundida."
-    },
-    "96ead890b81f": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Vistoria facultativa (7.5.5.2), com declaração de conhecimento das condições locais."
-    },
-    "04df9ff931be": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Item 2.9 veda consórcio com justificativa; 2.4.9 também o lista entre os impedidos."
-    },
-    "3857fd14a51a": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Não exclusivo para ME/EPP, lote único aberto: ampla."
-    },
-    "14ef444426d2": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Contrato social (7.2.2)."
-    },
-    "950f9b89af13": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Certidão federal (7.3.3)."
-    },
-    "7b8aaf71112b": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Certidão estadual (7.3.4)."
-    },
-    "a8781986dc92": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Certidão municipal (7.3.5)."
-    },
-    "8c20220b2701": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "CRF do FGTS (7.3.6)."
-    },
-    "b1216cd3c79d": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "CNDT (7.3.7)."
-    },
-    "ff3d03369c94": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Certidão de falência (7.4.1)."
-    },
-    "5608e9ddde0e": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Balanço dos 2 últimos exercícios (7.4.2)."
-    },
-    "827da51c3991": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Registro da PJ no CREA (7.5.1.1)."
-    },
-    "22589e2f6223": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Declaração do art. 7º, XXXIII (7.6.1 d)."
-    },
-    "0a6b339a2f96": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "R$ 3.878.443,62 (1.9)."
-    },
-    "dcac87421226": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Obra no Município de João Monlevade/MG."
-    },
-    "23a9fcbac3d3": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Vedada a total, admitida parcial (11.5); sem percentual escrito."
-    },
-    "5bd8e93a4e71": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Declaração de responsabilidade técnica com indicação do RT (7.5.4.1)."
-    },
-    "1017ea105d27": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Formas de vínculo admitidas, inclusive contratação futura (7.5.2.5)."
-    },
-    "4ebf9dbd10b8": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Critério de julgamento: menor preço global, lote único."
-    },
-    "b3bdd6c062c2": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Modo de disputa aberto e fechado."
-    },
-    "520a6e41995d": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Multa compensatória de 10% por recusa em assinar (15.3.2)."
-    },
-    "20caa49ac902": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Impedimento de licitar, até 3 anos (15.2.3). Sanção genérica da lei, de baixo valor informativo."
-    },
-    "157ba382fe48": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Inidoneidade, 3 a 6 anos (15.2.4). Sanção genérica da lei."
-    },
-    "5ccc11a67218": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Reajuste após 12 meses da data-base do orçamento."
-    },
-    "5ec4500ca6a9": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Índice de reajuste INCC-DI."
-    },
-    "1ca51cff26e6": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Pagamento mensal por medição, até 30 dias corridos após a liquidação. O trecho junta dois subitens (3.2.1 e 3.2.2), mas existe literal."
-    },
-    "b180b5d60189": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Início em até 10 dias corridos da OS."
-    },
-    "9df22e138930": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Mesmo prazo de 10 dias repetido em outro anexo (duplicata do item 8)."
-    },
-    "90addaed183e": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Medições mensais (sem prazo de pagamento, que está no item 7)."
-    },
-    "1ee1b6074701": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Mesma multa de 10% por recusa, repetida na minuta (duplicata do item 2)."
-    },
-    "053f057a5000": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Impugnação até 3 dias úteis antes da abertura."
-    },
-    "deb7104687be": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Esclarecimento até 3 dias úteis antes da abertura."
-    },
-    "079a34f3160e": {
-      "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "Data certa, mas o trecho tem a hora ('às 08 horas') e o gabarito deixou hora nula. (antes: sessao)"
-    },
-    "89f21c4c236d": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Índice exigido para habilitação (7.4.3); gabarito veio com indices_contabeis vazio."
-    },
-    "3c221f6071b3": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Índice exigido (7.4.3)."
-    },
-    "7ee9bf4ca74b": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Índice exigido (7.4.3)."
-    },
-    "57b1cf79495b": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Capital/PL de 10% são alternativa a quem não atinge os índices (art. 69 da 14.133), não exigência autônoma."
-    },
-    "bdda64ac00de": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Registro do profissional no conselho (7.5.2.7)."
-    },
-    "11cad417fec0": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Documento de regularidade fiscal (7.3.1); menor importância."
-    }
-  },
-  "fora_da_metrica": ""
+  "campos_conferidos": []
 }

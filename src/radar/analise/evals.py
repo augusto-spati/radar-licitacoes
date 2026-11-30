@@ -274,6 +274,20 @@ def todos_os_itens(exigencias: Exigencias) -> Iterator[tuple[str, int, Any]]:
             yield campo, -1, valor
 
 
+def itens_com_id(exigencias: Exigencias) -> list[tuple[str, int, Any, str]]:
+    """(métrica, índice, item, id) de todo item (`todos_os_itens`). O id é `id_item`; dois
+    itens com a mesma métrica, página e trecho (documentos ou soma em consórcio que dividem a
+    frase) ganham um sufixo pela ordem ("-2", "-3")."""
+    vistos: dict[str, int] = {}
+    saida = []
+    for metrica, indice, item in todos_os_itens(exigencias):
+        base = id_item(metrica, item.trecho, item.pagina)
+        vistos[base] = vistos.get(base, 0) + 1
+        ident = base if vistos[base] == 1 else f"{base}-{vistos[base]}"
+        saida.append((metrica, indice, item, ident))
+    return saida
+
+
 def _perto(previsto: Decimal | None, esperado: Decimal | None) -> bool:
     if previsto is None or esperado is None:
         return previsto is esperado
@@ -406,8 +420,8 @@ def sem_duvidas(
         return previsto, esperado, set()
     pular: set[str] = set()
     tirar: dict[str, list[Any]] = {}
-    for metrica, indice, item in itens_por_metrica(esperado):
-        if id_item(metrica, item.trecho, item.pagina) not in duvidas:
+    for metrica, indice, item, ident in itens_com_id(esperado):
+        if ident not in duvidas or metrica in EXTRAS_AUDITADOS:
             continue
         if indice < 0:
             pular.add(metrica)
@@ -858,7 +872,7 @@ def _validar_marcas(nome: str, pasta: str, gabarito: Gabarito) -> list[str]:
         erros.append(f"{nome}: origem precisa começar com {PREFIXO_ORIGEM_REFERENCIA!r}")
     if pasta == PASTA_GABARITO and referencia:
         erros.append(f"{nome}: gabarito de referência fora de {PASTA_REFERENCIA}/")
-    atuais = {id_item(m, i.trecho, i.pagina) for m, _, i in todos_os_itens(gabarito.exigencias)}
+    atuais = {ident for _, _, _, ident in itens_com_id(gabarito.exigencias)}
     for ident in sorted(gabarito.ids_em_duvida() - atuais):
         erros.append(f"{nome}: item em dúvida {ident} não existe mais no gabarito")
     listas = {"campos": gabarito.campos or [], "campos_conferidos": gabarito.campos_conferidos}

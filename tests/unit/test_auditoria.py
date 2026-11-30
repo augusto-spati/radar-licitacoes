@@ -319,3 +319,18 @@ def test_pagina_da_auditoria_e_resposta_humana_resolvem_a_duvida(tmp_path: Path)
     novo = Gabarito.model_validate_json((raiz / "referencia" / original.name).read_text("utf-8"))
     assert novo.ids_em_duvida() == set()
     assert novo.auditoria[id_capital].fonte == "humano"
+
+
+def test_itens_com_o_mesmo_trecho_tem_ids_diferentes() -> None:
+    from radar.analise.evals import itens_com_id
+
+    trecho = "regularidade com a Fazenda Estadual ou Municipal"
+    exigencias = Exigencias(
+        documentos=[
+            CategoriaEvidencia(valor="certidao_estadual", trecho=trecho, pagina=3),
+            CategoriaEvidencia(valor="certidao_municipal", trecho=trecho, pagina=3),
+        ]
+    )
+    ids = [ident for _, _, _, ident in itens_com_id(exigencias)]
+    assert len(set(ids)) == 2
+    assert ids[1] == f"{ids[0]}-2"

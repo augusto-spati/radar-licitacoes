@@ -11,20 +11,9 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 2 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 5 acrescenta, 23 confirma, 1 duvida. Nota do auditor: Valor estimado não consta do texto (planilhas orçamentárias dos Anexos VI/VII são imagens sem texto; a minuta traz 'R$ 000,00'). Sem consórcio, garantia, visita, capital/PL ou índices. O atestado de fornecimento de materiais hidráulicos (sem quantidade) faltou no gabarito.",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 2 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
-    "atestados": [
-      {
-        "descricao": "fornecimento de materiais hidráulicos compatíveis em características e complexidade com o objeto",
-        "quantidade": null,
-        "unidade": null,
-        "trecho": "Comprovação de aptidão para fornecimento de materiais hidráulicos compatíveis em características e complexidade com o objeto licitado, mediante apresentação de atestado(s) de",
-        "pagina": 18,
-        "quantidade_sem_lastro": false,
-        "descricao_sem_lastro": false,
-        "verificacao": ""
-      }
-    ],
+    "atestados": [],
     "capital_social_minimo": null,
     "patrimonio_liquido_minimo": null,
     "garantia_proposta_percentual": null,
@@ -130,46 +119,6 @@
         "valor": "certidao_falencia",
         "trecho": "Certidão negativa de falência expedida pelo distribuidor da sede do fornecedor, com data de emissão de no máximo 30 (trinta) dias anteriores à data da abertura da sessão, ou que esteja dentro do prazo de validade expresso na própria certidão.",
         "pagina": 18,
-        "conflito": false,
-        "duvida": false,
-        "origem": "",
-        "divergencia": "",
-        "verificacao": ""
-      },
-      {
-        "valor": "outro",
-        "trecho": "Prova de Inscrição no Cadastro Nacional de Pessoa Jurídica (CNPJ) no Ministério da Fazenda;",
-        "pagina": 17,
-        "conflito": false,
-        "duvida": false,
-        "origem": "",
-        "divergencia": "",
-        "verificacao": ""
-      },
-      {
-        "valor": "outro",
-        "trecho": "Certidão de Regularidade na Contratação de Pessoas com Deficiência e Reabilitados, emitida de forma eletrônica pelo Ministério do Trabalho e Emprego (MTE)",
-        "pagina": 18,
-        "conflito": false,
-        "duvida": false,
-        "origem": "",
-        "divergencia": "",
-        "verificacao": ""
-      },
-      {
-        "valor": "outro",
-        "trecho": "Prova de Regularidade na Contratação de Aprendizes, mediante apresentação da Certidão de Regularidade emitida pelo Ministério do Trabalho e Previdência Social",
-        "pagina": 18,
-        "conflito": false,
-        "duvida": false,
-        "origem": "",
-        "divergencia": "",
-        "verificacao": ""
-      },
-      {
-        "valor": "declaracao_menor",
-        "trecho": "Não emprega menor de 18 anos em trabalho noturno, perigoso ou insalubre e não emprega menor de 16 anos",
-        "pagina": 3,
         "conflito": false,
         "duvida": false,
         "origem": "",
@@ -339,7 +288,7 @@
       }
     ]
   },
-  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -367,143 +316,5 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": [],
-  "auditoria": {
-    "e23ab4268b51": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Entrega em até 30 dias após a solicitação de fornecimento (TR 7.3.1)."
-    },
-    "7f81bf1d7b0f": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Só tratamento favorecido; nenhum item reservado: ampla."
-    },
-    "df773cc58a30": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Anexo II 1.2."
-    },
-    "767f35d9be69": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Anexo II 2.3."
-    },
-    "1eb91c340392": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Anexo II 2.4."
-    },
-    "89c3251cb82b": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Anexo II 2.5."
-    },
-    "88ca5beb4ffd": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Anexo II 2.6."
-    },
-    "2139cea0789f": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Anexo II 2.7."
-    },
-    "15c7336d758d": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Anexo II 3.1 (2 últimos exercícios)."
-    },
-    "33896dbb690c": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Anexo II 3.2."
-    },
-    "9878f3ce2b48": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Entrega e uso em Cambuí/MG."
-    },
-    "a54c0735af19": {
-      "fonte": "auditoria",
-      "veredito": "duvida",
-      "motivo": "O texto não veda: proíbe subcontratar 'sem prévia autorização por escrito' e trata da 'autorização de subcontratação concedida'. Logo é admitida mediante autorização, sem limite; 'vedada' é forte demais. Tende a 'permitida' (condicionada); o enum não tem valor para 'com autorização'. Sugestão do auditor: permitida."
-    },
-    "eaebe3d55f72": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Menor preço por item."
-    },
-    "93b5fc55aa51": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Modo aberto."
-    },
-    "ce8880a13f0f": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Multa 5% por inexecução parcial (tipo poderia ser 'multa')."
-    },
-    "802ded7f1bd3": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Mora 0,5% ao dia até 15 dias (falta descrição; tipo poderia ser 'multa')."
-    },
-    "cdbef870c56d": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Mora 1% ao dia a partir do 16º dia."
-    },
-    "c4ba98e30c8f": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Pagamento em até 15 dias do atesto (TR 11.3)."
-    },
-    "07ca47f23c88": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Reajuste INPC/IBGE a cada 12 meses (minuta)."
-    },
-    "3aa3bfef68aa": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Rescisão por não cumprimento do objeto."
-    },
-    "e7cfc8f9c12d": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Esclarecimento no mesmo prazo, mesmo trecho."
-    },
-    "00c23623f1d4": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Sessão 11/11/2026 às 8h30."
-    },
-    "00443d54f4f3": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Qualificação técnica do Anexo II item 4.1 (atestado sem quantidade) não foi extraída."
-    },
-    "f6441c04bfd9": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Anexo II 2.1."
-    },
-    "665ea0ae01d6": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Anexo II 2.8, exigência incomum (certidão MTE de cota PcD)."
-    },
-    "6c37d0e7ba24": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Anexo II 2.9, exigência incomum (cota de aprendizes)."
-    },
-    "f4a6522f5d19": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Declaração exigida no cadastramento da proposta (2.2.3)."
-    }
-  },
-  "fora_da_metrica": ""
+  "campos_conferidos": []
 }

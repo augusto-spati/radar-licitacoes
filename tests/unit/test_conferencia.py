@@ -20,7 +20,6 @@ from radar.analise.conferencia import (
     aplicar_respostas,
     cartoes,
     cartoes_do_lote,
-    id_item,
     pagina_html,
 )
 from radar.analise.evals import (
@@ -29,6 +28,7 @@ from radar.analise.evals import (
     Gabarito,
     Relatorio,
     comparativo_para_markdown,
+    id_item,
     ler_texto,
     validar_gabaritos,
 )

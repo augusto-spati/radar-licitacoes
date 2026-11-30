@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 7 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 16 confirma, 3 corrige, 2 remove. Removido pela auditoria: riscos.pagamento: pagamento por entrega do produto (30.0) (duplicata de riscos[2] (mesma condição repetida na minuta, p. 45); se mantida, a unidade é 'dias' e não 'dias úteis'). Removido pela auditoria: riscos.penalidade: multa por inexecução parcial do contrato (20.0) (duplicata de riscos[3] (mesma multa repetida na minuta, p. 48)). Nota do auditor: Registro de preços de FORNECIMENTO (kit de varetas para desobstrução), exclusivo ME/EPP, R$ 73 mil. Sem qualificação técnica, sem balanço/índices (dispensados expressamente, p. 12), sem garantia de execução (15.1) e sem subcontratação ('Não se aplica'). Os erros do gabarito são de enum (tipo 'outra' em multas) e unidade do pagamento.",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 7 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [],
     "capital_social_minimo": null,
@@ -33,16 +33,7 @@
       "verificacao": ""
     },
     "visita_tecnica": null,
-    "consorcio": {
-      "valor": "vedado",
-      "trecho": "entende-se que é conveniente a vedação de participação de empresas em “consórcio” no Pregão em tela.",
-      "pagina": 3,
-      "conflito": false,
-      "duvida": false,
-      "origem": "",
-      "divergencia": "",
-      "verificacao": ""
-    },
+    "consorcio": null,
     "me_epp": {
       "valor": "exclusiva",
       "trecho": "PROCESSO DESTINADO A PARTICIPAÇÃO EXCLUSIVA DE MICROEMPRESAS, EMPRESAS DE PEQUENO PORTE OU EQUIPARADAS.",
@@ -133,42 +124,9 @@
         "origem": "",
         "divergencia": "",
         "verificacao": ""
-      },
-      {
-        "valor": "outro",
-        "trecho": "Prova de inscrição no Cadastro Nacional de Pessoas Jurídicas (Cartão CNPJ);",
-        "pagina": 11,
-        "conflito": false,
-        "duvida": false,
-        "origem": "",
-        "divergencia": "",
-        "verificacao": ""
-      },
-      {
-        "valor": "outro",
-        "trecho": "Declaração de que cumpre as exigências de reserva de cargos para pessoa com deficiência e para reabilitado da Previdência Social",
-        "pagina": 12,
-        "conflito": false,
-        "duvida": false,
-        "origem": "",
-        "divergencia": "",
-        "verificacao": ""
       }
     ],
-    "valor_estimado": {
-      "numero": "73255.97",
-      "trecho": "VALOR TOTAL DA CONTRATAÇÃO: R$ 73.255,97 (setenta e três mil, duzentos e cinquenta e cinco",
-      "pagina": 1,
-      "conflito": false,
-      "observacao": "",
-      "numero_sem_lastro": false,
-      "percentual": null,
-      "base_percentual": "",
-      "teto_do_edital": false,
-      "origem": "",
-      "divergencia": "",
-      "verificacao": ""
-    },
+    "valor_estimado": null,
     "orcamento_sigiloso": null,
     "municipio_execucao": {
       "valor": "Muriaé",
@@ -211,9 +169,9 @@
       {
         "campo": "pagamento",
         "tipo": "",
-        "descricao": "após entrega e atesto da NF",
+        "descricao": "",
         "numero": "30.0",
-        "unidade": "dias",
+        "unidade": "dias úteis",
         "trecho": "O pagamento será efetuado no prazo de até 30 (trinta) dias, a contar do primeiro dia útil após o recebimento da Nota Fiscal/Fatura (inclusive arquivo XML – Nota Fiscal Eletrônica) pela Contratada que deverá corresponder aos produtos entregues e devidamente atestada pelo setor competente.",
         "pagina": 16,
         "conflito": false,
@@ -222,7 +180,7 @@
       {
         "campo": "penalidade",
         "tipo": "outra",
-        "descricao": "multa por inexecução parcial do contrato",
+        "descricao": "",
         "numero": "20.0",
         "unidade": "%",
         "trecho": "20% (vinte por cento) sobre o valor da parcela do objeto não executada, em caso de inexecução parcial do contrato;",
@@ -233,7 +191,7 @@
       {
         "campo": "penalidade",
         "tipo": "outra",
-        "descricao": "multa por fraude, declaração falsa ou inexecução total",
+        "descricao": "",
         "numero": "20.0",
         "unidade": "%",
         "trecho": "20% (vinte por cento) sobre o valor contratado, em caso de: a) apresentação de declaração ou documentação falsa exigida para o certame ou declaração falsa durante a licitação ou a execução do contrato; b) fraude à licitação ou prática de ato fraudulento na execução do contrato; c) comportamento inidôneo ou fraude de qualquer natureza; d) prática de atos ilícitos com vistas a frustrar os objetivos da licitação;",
@@ -251,6 +209,28 @@
         "pagina": 45,
         "conflito": false,
         "numero_sem_lastro": true
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "pagamento por entrega do produto",
+        "numero": "30.0",
+        "unidade": "dias úteis",
+        "trecho": "O CONTRATANTE efetuará o pagamento em até 30 (trinta) dias da entrega do produto, a contar do primeiro dia útil após o recebimento da Nota Fiscal/Fatura (inclusive arquivo XML – Nota Fiscal Eletrônica) devidamente atestada pelo setor competente",
+        "pagina": 45,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "multa por inexecução parcial do contrato",
+        "numero": "20.0",
+        "unidade": "%",
+        "trecho": "20% (vinte por cento) sobre o valor da parcela do objeto não executada, em caso de inexecução parcial do contrato",
+        "pagina": 48,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -276,7 +256,7 @@
       }
     ]
   },
-  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -304,123 +284,5 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": [],
-  "auditoria": {
-    "39080fb26526": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "registro de preços: entrega de cada pedido em até 30 dias (regra 7 do prompt)"
-    },
-    "77b9be2022e2": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
-    },
-    "acfe130ee5c4": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
-    },
-    "98096b0e0d5a": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
-    },
-    "4cfcf19593d4": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
-    },
-    "70e670648c40": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
-    },
-    "c85300bb96e6": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
-    },
-    "454a5bf2a780": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
-    },
-    "fe1a72b7ff9c": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
-    },
-    "c3f0a9712c00": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
-    },
-    "9574fa5f45aa": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
-    },
-    "768d2a7e7db3": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
-    },
-    "6d2a526e6903": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
-    },
-    "47f07f25284a": {
-      "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "prazo é de 30 dias corridos contados a partir do primeiro dia útil após o recebimento da NF; não são dias úteis (antes: 30.0)"
-    },
-    "237c3754f537": {
-      "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "é multa compensatória (item 18.3, III); tipo deveria ser 'multa' (antes: outra (20.0))"
-    },
-    "b5d1f5cc4f8e": {
-      "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "é multa compensatória (item 18.3, IV) de 20% do valor contratado por fraude/declaração falsa/inexecução total; tipo deveria ser 'multa' (antes: outra (20.0))"
-    },
-    "8aed51990573": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "reajuste anual pelo IPCA; 'um ano' escrito por extenso, sem número no trecho"
-    },
-    "42ae0d6d9206": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "item 19.1, 3 dias úteis antes da abertura (o texto está no topo da p. 20 do marcador)"
-    },
-    "b59f9b0bcbd3": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "sessão 19/11/2026 às 13h; a hora '13horas 00 minutos' não foi extraída pelo código (hora vazia), conferir"
-    },
-    "00a682876b46": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "nota explicativa do item 2.2 veda consórcio; campo decisivo ausente"
-    },
-    "6a78f40d0824": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "valor total da contratação está na capa"
-    },
-    "81028763fe9c": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "9.5.1 (menor importância)"
-    },
-    "b54e95c2972a": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "9.5.11 (menor importância)"
-    }
-  },
-  "fora_da_metrica": ""
+  "campos_conferidos": []
 }

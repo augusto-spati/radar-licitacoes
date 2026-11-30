@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 8 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 5 acrescenta, 31 confirma, 1 corrige, 1 remove. Removido pela auditoria: consorcio: permitido (Trecho é o impedimento do art. 14 (autor do projeto 'isoladamente ou em consórcio'), não admite consórcio. O edital não trata de consórcio em nenhum outro ponto.). Nota do auditor: Edital não pede índices contábeis nem garantia de proposta e não trata de subcontratação nem de consórcio. PL e capital social são alternativos (um OU outro, 10% do estimado). O atestado operacional pede 'no mínimo 50% do pretendido', mas a tabela fixa reparo em 150 un (34%).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 8 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [
       {
@@ -40,16 +40,6 @@
         "unidade": "un",
         "trecho": "Reparo de vazamentos em redes e ou ramais de água para abastecimento público. Quantidade mínima de 150 unidades (correspondente a 34%).",
         "pagina": 14,
-        "quantidade_sem_lastro": false,
-        "descricao_sem_lastro": false,
-        "verificacao": ""
-      },
-      {
-        "descricao": "Atestado acervado pelo CREA/CAU (capacidade técnico-profissional) em nome de profissional do quadro: fornecimento e instalação de medidor de vazão ultrassônico, comissionamento de macromedidores e pitometria; pesquisa de vazamentos não visíveis; reparo de vazamentos",
-        "quantidade": null,
-        "unidade": "",
-        "trecho": "Atestado acervado pelo CREA/CAU, em nome do profissional pertencente ao quadro da empresa, para fins de comprovação de capacidade técnico-profissional, que comprove o desempenho de atividades pertinentes e compatíveis com o objeto da licitação",
-        "pagina": 15,
         "quantidade_sem_lastro": false,
         "descricao_sem_lastro": false,
         "verificacao": ""
@@ -84,20 +74,7 @@
       "verificacao": ""
     },
     "garantia_proposta_percentual": null,
-    "garantia_contratual_percentual": {
-      "numero": "5.0",
-      "trecho": "Fica a Contratada obrigada a prestar uma caução equivalente a 5% (cinco por cento) sobre o valor do contrato",
-      "pagina": 19,
-      "conflito": false,
-      "observacao": "",
-      "numero_sem_lastro": false,
-      "percentual": null,
-      "base_percentual": "",
-      "teto_do_edital": false,
-      "origem": "",
-      "divergencia": "",
-      "verificacao": ""
-    },
+    "garantia_contratual_percentual": null,
     "prazo_execucao_dias": {
       "numero": "180.0",
       "trecho": "Prazo de execução da obra: até 06 (seis) meses contados da data constante da emissão da ordem de Serviços pelo setor responsável pela gestão do objeto.",
@@ -122,10 +99,9 @@
       "divergencia": "",
       "verificacao": ""
     },
-    "consorcio": null,
-    "me_epp": {
-      "valor": "ampla",
-      "trecho": "3. CONDIÇÕES DE PARTICIPAÇÃO - PARTICIPAÇÃO AMPLA",
+    "consorcio": {
+      "valor": "permitido",
+      "trecho": "3.2.4 - empresa, isoladamente ou em consórcio, responsável pela elaboração do projeto básico ou do projeto executivo, ou empresa da qual o autor do projeto seja dirigente, gerente, controlador, acionista ou detentor de mais de 5% (cinco por cento) do capital com direito a voto, responsável técnico ou subcontratado, quando a licitação versar sobre obra, serviços ou fornecimento de bens a ela necessários;",
       "pagina": 3,
       "conflito": false,
       "duvida": false,
@@ -133,6 +109,7 @@
       "divergencia": "",
       "verificacao": ""
     },
+    "me_epp": null,
     "documentos": [
       {
         "valor": "contrato_social",
@@ -233,16 +210,6 @@
         "origem": "",
         "divergencia": "",
         "verificacao": ""
-      },
-      {
-        "valor": "certidao_federal",
-        "trecho": "Prova de Regularidade para com a Fazenda Federal e Prova de Regularidade Relativa à Seguridade Social mediante apresentação de: Certidão Negativa de Débitos Relativos a",
-        "pagina": 13,
-        "conflito": false,
-        "duvida": false,
-        "origem": "",
-        "divergencia": "",
-        "verificacao": ""
       }
     ],
     "valor_estimado": {
@@ -276,16 +243,6 @@
         "valor": "registro_crea",
         "trecho": "Apresentar prova de Registro ou Inscrição na entidade profissional competente (CREA/CAU), tanto da empresa proponente como dos responsáveis técnicos, nos termos da Lei Federal nº 5.194/66",
         "pagina": 14,
-        "conflito": false,
-        "duvida": false,
-        "origem": "",
-        "divergencia": "",
-        "verificacao": ""
-      },
-      {
-        "valor": "vinculo_profissional",
-        "trecho": "A comprovação do vínculo do profissional que preencha os requisitos e se responsabilize tecnicamente pela execução dos serviços, com a empresa poderá ser comprovada mediante a apresentação dos seguintes documentos",
-        "pagina": 15,
         "conflito": false,
         "duvida": false,
         "origem": "",
@@ -355,10 +312,10 @@
       {
         "campo": "penalidade",
         "tipo": "outra",
-        "descricao": "descumprimento total por recusa em assinar o contrato",
+        "descricao": "perda da garantia de proposta por recusa em assinar contrato",
         "numero": null,
         "unidade": "",
-        "trecho": "A recusa injustificada do adjudicatário em assinar o contrato ou em aceitar ou retirar o instrumento equivalente no prazo estabelecido pela Administração, caracterizará o descumprimento total da obrigação assumida",
+        "trecho": "A recusa injustificada do adjudicatário em assinar o contrato ou em aceitar ou retirar o instrumento equivalente no prazo estabelecido pela Administração, caracterizará o descumprimento total da obrigação assumida e o sujeitará às penalidades e à imediata perda da garantia de proposta em favor da Administração.",
         "pagina": 23,
         "conflito": false,
         "numero_sem_lastro": false
@@ -430,7 +387,7 @@
       }
     ]
   },
-  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -458,193 +415,5 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": [],
-  "auditoria": {
-    "2bc673175d77": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Atestado técnico-operacional (10.4.3 b), 2 un de macromedidores >= 300mm; trecho na p. 14."
-    },
-    "120c836994a9": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Pesquisa de vazamentos não visíveis, mínimo 90 km; trecho na p. 14."
-    },
-    "f481aeef50a5": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Reparo de vazamentos, mínimo 150 un; trecho na p. 14."
-    },
-    "23177dbe02ee": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "10.4.4 c: PL OU capital social >= R$ 139.756,60 (10% do previsto); é alternativo ao PL, o mesmo trecho vale para os dois campos."
-    },
-    "bad330dc52d9": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Mesmo trecho; exigência alternativa (PL ou capital)."
-    },
-    "0a1330e42dd8": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "6.2.6: até 06 meses (180 dias) a partir da OS."
-    },
-    "3eb911d31691": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "6.5: visita facultada, com declaração substitutiva (Anexo VIII)."
-    },
-    "df4bdd1faf1e": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "10.4.1 b."
-    },
-    "cb16e266e59d": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "10.4.2 a, CNPJ como 'outro'."
-    },
-    "23ff5bbbdc02": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "10.4.2 d."
-    },
-    "44d53a7b10a0": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "10.4.2 e."
-    },
-    "c82b40b03d87": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "10.4.2 f."
-    },
-    "6acaf0e2bd88": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "10.4.2 g."
-    },
-    "90cd0c316fc6": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "10.4.3 a, registro da empresa no CREA/CAU."
-    },
-    "0a486a0b7585": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "10.4.4 a."
-    },
-    "a5650b3424a0": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "10.4.4 b."
-    },
-    "f07fdaa81da7": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "10.4.5 a."
-    },
-    "efe388c5e325": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "7.1: R$ 1.397.565,97."
-    },
-    "cd6b0d92156f": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Objeto no município de São Carlos."
-    },
-    "85f73a7a18e5": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Registro no CREA/CAU dos responsáveis técnicos."
-    },
-    "aefe63b349c8": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Critério maior desconto, p. 1."
-    },
-    "c15e0c162fb9": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Modo de disputa aberto."
-    },
-    "af4042fe963b": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Medição mensal, pagamento em até 30 dias."
-    },
-    "12f91679b5de": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Reajuste IPCA/IBGE após 12 meses."
-    },
-    "f817e9f7b97d": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Multa conforme art. 156 sobre o valor do contrato, sem percentual próprio."
-    },
-    "c96d30f56342": {
-      "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "O edital não exige garantia de proposta (cláusula padrão); a consequência real é o descumprimento total da obrigação, sujeito às penalidades. (antes: perda da garantia de proposta por recusa em assinar contrato)"
-    },
-    "1bfb5cc8710c": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Relatórios com resultados obtidos, item j da metodologia de pesquisa de vazamentos (TR)."
-    },
-    "2424bac346ff": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Início em 05 dias após a OS."
-    },
-    "62d805639d09": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "BDI adotado 25,00 no orçamento."
-    },
-    "7511deae438b": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Impugnação até 3 dias úteis antes."
-    },
-    "8a97222c7cd2": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Esclarecimento até 3 dias úteis antes."
-    },
-    "14341dc88377": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Sessão 08/12/2026 às 09h."
-    },
-    "862175d1da59": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "10.4.3 c: atestado técnico-profissional sem quantidade não foi extraído."
-    },
-    "21e2c5ee231d": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "12.3.1 do edital e cláusula sétima da minuta: garantia de 5% do valor do contrato."
-    },
-    "21ff3479175e": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Participação ampla, sem cota nem exclusividade; só tratamento favorecido da LC 123."
-    },
-    "4b85da88cd33": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "10.4.2 c, CND federal não extraída."
-    },
-    "7126033733ee": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "10.4.3 d: vínculo por sócio, diretor, empregado ou contrato de prestação de serviço."
-    }
-  },
-  "fora_da_metrica": ""
+  "campos_conferidos": []
 }

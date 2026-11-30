@@ -11,12 +11,12 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 3 acrescenta, 34 confirma, 8 corrige, 2 remove. Removido pela auditoria: soma_em_consorcio: patrimonio_liquido_minimo (Texto padrão condicional ('Quando permitida a participação de consórcio') num edital que veda consórcio (2.6.8): não há soma a aplicar.). Removido pela auditoria: soma_em_consorcio: capital_social_minimo (Idem: consórcio vedado.). Nota do auditor: Edital com 2 lotes (infraestrutura viária e iluminação) e exigências diferentes por lote. Capital/PL, garantia de proposta, prazo e atestados mudam por lote, mas o gabarito escalar guarda só o LOTE 01. Erros graves: (1) os quatro atestados de habilitação perderam as quantidades mínimas (530,40 m³; 106,08 m³; 8 un; 41 un) que estão no próprio trecho; (2) garantia_proposta_percentual recebeu reais (15509.2) num campo de percentual; (3) faltou o valor estimado. Os índices usam '>' estrito, e o gabarito está certo. Objeto é obra viária e elétrica, não saneamento.",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [
       {
-        "descricao": "Sub base ou base solo brita c/cim. 5% com transporte, espessura 20cm (LOTE 01)",
-        "quantidade": "530.40",
+        "descricao": "Sub base ou base solo brita c/cim",
+        "quantidade": null,
         "unidade": "m3",
         "trecho": "Sub base ou base solo brita c/cim. 5% com transp. Jazida até o local da aplicação – espessura 20cm: 530,40m³.",
         "pagina": 30,
@@ -25,8 +25,8 @@
         "verificacao": ""
       },
       {
-        "descricao": "Camada de rolamento em CBUQ, espessura 4cm (LOTE 01)",
-        "quantidade": "106.08",
+        "descricao": "Camada de rolamento em concreto betuminoso usinado quente – CBUQ – espessura 4cm: 106,08m³.",
+        "quantidade": null,
         "unidade": "m3",
         "trecho": "Camada de rolamento em concreto betuminoso usinado quente – CBUQ – espessura 4cm: 106,08m³.",
         "pagina": 30,
@@ -35,8 +35,8 @@
         "verificacao": ""
       },
       {
-        "descricao": "Poste de concreto circular, 200Kg, H=9,00m (LOTE 02)",
-        "quantidade": "8",
+        "descricao": "Poste de concreto circular, 200Kg, H=9,00m: 8 unidades.",
+        "quantidade": null,
         "unidade": "un",
         "trecho": "Poste de concreto circular, 200Kg, H=9,00m: 8 unidades.",
         "pagina": 31,
@@ -45,8 +45,8 @@
         "verificacao": ""
       },
       {
-        "descricao": "Luminária pública LED retangular para poste, 14200 a 18000 lm, 100 W/120 W (LOTE 02)",
-        "quantidade": "41",
+        "descricao": "Luminária pública LED retangular para poste, fluxo luminoso de 14200 a 18000 Im, eficiência mínima de 120 Im/W – potência de 100 W/120 W: 41 unidades.",
+        "quantidade": null,
         "unidade": "un",
         "trecho": "Luminária pública LED retangular para poste, fluxo luminoso de 14200 a 18000 Im, eficiência mínima de 120 Im/W – potência de 100 W/120 W: 41 unidades.",
         "pagina": 31,
@@ -94,12 +94,12 @@
       "verificacao": ""
     },
     "garantia_proposta_percentual": {
-      "numero": "1.0",
+      "numero": "15509.2",
       "trecho": "Documento que comprove a garantia da proposta no valor de R$ 15.509,20 (quinze mil e quinhentos e nove reais e vinte centavos) para o LOTE 01",
       "pagina": 30,
       "conflito": true,
-      "observacao": "valor em reais: R$ 15.509,20 (lote 01) e R$ 4.505,05 (lote 02) = 1% do estimado de cada lote; o % não está escrito",
-      "numero_sem_lastro": true,
+      "observacao": "",
+      "numero_sem_lastro": false,
       "percentual": null,
       "base_percentual": "",
       "teto_do_edital": false,
@@ -277,20 +277,7 @@
         "verificacao": ""
       }
     ],
-    "valor_estimado": {
-      "numero": "1550920.84",
-      "trecho": "LOTE 01 - R$ 1.550.920,84 (um milhão e quinhentos e cinquenta mil e novecentos e vinte reais e oitenta e quatro reais).",
-      "pagina": 1,
-      "conflito": true,
-      "observacao": "o edital só dá valor por lote: LOTE 02 R$ 450.505,01; total implícito R$ 2.001.425,85",
-      "numero_sem_lastro": false,
-      "percentual": null,
-      "base_percentual": "",
-      "teto_do_edital": false,
-      "origem": "",
-      "divergencia": "",
-      "verificacao": ""
-    },
+    "valor_estimado": null,
     "orcamento_sigiloso": null,
     "municipio_execucao": {
       "valor": "Igaraçu do Tietê",
@@ -329,16 +316,6 @@
         "valor": "vinculo_profissional",
         "trecho": "Comprovação do vínculo do profissional responsável técnico da empresa-licitante, que será feita mediante cópia do contrato de trabalho com a empresa, registro na carteira profissional ou ficha do empregado, nos termos da Súmula 25 do TCESP",
         "pagina": 31,
-        "conflito": false,
-        "duvida": false,
-        "origem": "",
-        "divergencia": "",
-        "verificacao": ""
-      },
-      {
-        "valor": "registro_crea",
-        "trecho": "Certidão, dentro do prazo de validade, comprovando o Registro da Pessoa Jurídica no Conselho Regional de Engenharia e Agronomia (CREA) ou no Conselho de Arquitetura e Urbanismo (CAU) e de seus responsáveis técnicos.",
-        "pagina": 30,
         "conflito": false,
         "duvida": false,
         "origem": "",
@@ -384,7 +361,28 @@
         "verificacao": ""
       }
     ],
-    "soma_em_consorcio": [],
+    "soma_em_consorcio": [
+      {
+        "valor": "patrimonio_liquido_minimo",
+        "trecho": "Quando permitida a participação de consórcio de empresas, a habilitação técnica, quando exigida, será feita por meio do somatório dos quantitativos de cada consorciado e, para efeito de habilitação econômico-financeira, quando exigida, será observado o somatório dos valores de cada consorciado.",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "capital_social_minimo",
+        "trecho": "Quando permitida a participação de consórcio de empresas, a habilitação técnica, quando exigida, será feita por meio do somatório dos quantitativos de cada consorciado e, para efeito de habilitação econômico-financeira, quando exigida, será observado o somatório dos valores de cada consorciado.",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
     "alternativa_aos_indices": null,
     "riscos": [
       {
@@ -445,7 +443,7 @@
       {
         "campo": "penalidade",
         "tipo": "outra",
-        "descricao": "multa por dia de atraso na entrega",
+        "descricao": "multa por atraso na entrega",
         "numero": "0.5",
         "unidade": "%",
         "trecho": "0,5% (meio por cento) ao dia, limitada a 30% (trinta por cento), sobre o valor total dos serviços, pelo atraso na entrega;",
@@ -456,7 +454,7 @@
       {
         "campo": "penalidade",
         "tipo": "outra",
-        "descricao": "multa por dia de atraso na execução",
+        "descricao": "multa por atraso na execução",
         "numero": "0.5",
         "unidade": "%",
         "trecho": "0,5% (meio por cento) ao dia, limitada a 30% (trinta por cento), sobre o valor total dos serviços, pelo atraso na execução;",
@@ -467,7 +465,7 @@
       {
         "campo": "penalidade",
         "tipo": "outra",
-        "descricao": "multa diária por execução em desacordo com as especificações",
+        "descricao": "multa por execução em desacordo com especificações técnicas",
         "numero": "0.5",
         "unidade": "%",
         "trecho": "0,5% (meio por cento) ao dia, limitada a 30% (trinta por cento), sobre o valor total dos serviços, por execução de serviços em desacordo com as especificações técnicas deste contrato.",
@@ -507,20 +505,10 @@
         "dias_uteis": false,
         "trecho": "A vistoria prévia no local da obra deverá ser efetuada pelo interessado até o dia 10 de dezembro de 2026, no horário normal de expediente da Prefeitura",
         "pagina": 20
-      },
-      {
-        "tipo": "impugnacao",
-        "data": null,
-        "hora": null,
-        "data_fim": null,
-        "dias_antes": 3,
-        "dias_uteis": true,
-        "trecho": "Qualquer pessoa é parte legítima para impugnar este Edital por irregularidade na aplicação da Lei nº 14.133/2021, devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.",
-        "pagina": 19
       }
     ]
   },
-  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -548,233 +536,5 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": [],
-  "auditoria": {
-    "47d24a621d6e": {
-      "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "O trecho traz o quantitativo mínimo (530,40 m³, 50% da parcela, item 8.32.2), mas o gabarito zerou a quantidade com quantidade_sem_lastro=true. Vale só para o LOTE 01. (antes: Sub base ou base solo brita c/cim)"
-    },
-    "06100ceab3db": {
-      "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "Quantidade de 106,08 m³ está no trecho e foi zerada (LOTE 01). (antes: Camada de rolamento em concreto betuminoso usinado quente – CBUQ – espessura 4cm: 106,08m³.)"
-    },
-    "28380241e182": {
-      "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "Quantidade de 8 unidades está no trecho e foi zerada (LOTE 02). (antes: Poste de concreto circular, 200Kg, H=9,00m: 8 unidades.)"
-    },
-    "6add77357386": {
-      "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "Quantidade de 41 unidades está no trecho e foi zerada (LOTE 02). (antes: Luminária pública LED retangular para poste, fluxo luminoso de 14200 a 18000 Im, eficiência mínima de 120 Im/W – potência de 100 W/120 W: 41 unidades.)"
-    },
-    "aaaad3eb7cab": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Atestado técnico-profissional do RT, certificado pelo CREA/CAU (8.32.3), sem quantidade."
-    },
-    "f42c4c1a4681": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "R$ 155.000,00 para o LOTE 01 (capital OU PL, art. 69 §4º). O LOTE 02 exige R$ 45.000,00, que o objeto escalar não guarda (conflito=true está certo)."
-    },
-    "a9b1d3772017": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Idem: R$ 155.000,00 no LOTE 01, R$ 45.000,00 no LOTE 02, alternativo ao capital."
-    },
-    "8c78987983e7": {
-      "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "O campo é PERCENTUAL e recebeu um valor em reais (15509.2). O edital dá R$ 15.509,20 (LOTE 01) e R$ 4.505,05 (LOTE 02), ambos 1% do estimado de cada lote, mas não escreve '1%'. Lido como percentual, '15509%' é absurdo. (antes: 15509.2)"
-    },
-    "ca5c133934e6": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "5% do valor do contrato."
-    },
-    "e6241f946501": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "8 meses no LOTE 01 (240 dias) e 4 meses no LOTE 02; conflito sinalizado. A vigência é de 12 meses, à parte."
-    },
-    "b7ed57ebacb0": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Vistoria recomendada, mas substituível por declaração (TR 1.5, art. 63 §3º): facultativa."
-    },
-    "3e66e4d75f79": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "2.6.8 lista 'pessoas jurídicas reunidas em consórcio' entre quem não pode disputar. O 7.3 é texto padrão ('quando permitida')."
-    },
-    "9a016cab1c90": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Só tratamento favorecido; nenhum lote reservado."
-    },
-    "c6f89da0cef9": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Contrato social."
-    },
-    "223d0bd3f657": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Certidão federal."
-    },
-    "de38f5eeca21": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "FGTS."
-    },
-    "f4881103f5d7": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "CNDT."
-    },
-    "c238f11702ee": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Certidão estadual."
-    },
-    "f3706577e91b": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Certidão municipal."
-    },
-    "a6e9f5429653": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Falência, até 90 dias."
-    },
-    "d7e4a7621e9c": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Balanço do último exercício."
-    },
-    "e3c33395eb08": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Registro da PJ e dos RTs no CREA/CAU."
-    },
-    "27ece3403757": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Declaração do art. 7º, XXXIII."
-    },
-    "577e537bfb0b": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Alvará de licença e localização (8.36)."
-    },
-    "1c576df9cb2a": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Igaraçu do Tietê/SP."
-    },
-    "9dd689e3c0e5": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Subcontratação não admitida."
-    },
-    "5d0e66531299": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Indica RT com atestado (8.32.3)."
-    },
-    "827ab622bf4e": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Vínculo por CTPS/contrato de trabalho ou contrato social (8.33)."
-    },
-    "aae2f4603c51": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "ILG > 1,00 (estrito)."
-    },
-    "fd1a1c8b07e4": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "ILC > 1,00 (estrito)."
-    },
-    "33b22c0699e5": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "IEG < 0,50."
-    },
-    "36c454d51175": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Menor preço."
-    },
-    "72a2997fd2fb": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Modo aberto."
-    },
-    "200fba97f415": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Multa de 0,5% a 15% para infrações do licitante (9.1.1 a 9.1.3); o número é o teto."
-    },
-    "03ff3d3de209": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Multa de 15% a 30% (9.1.4 a 9.1.8)."
-    },
-    "ad89c3e92018": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Pagamento em 30 dias da liquidação (medição mensal)."
-    },
-    "c0ba2c52a3ed": {
-      "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "É multa moratória; tipo 'outra' errado. (antes: multa por atraso na entrega (0.5))"
-    },
-    "412d0d63c8b2": {
-      "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "É multa moratória; tipo 'outra' errado. (antes: multa por atraso na execução (0.5))"
-    },
-    "c55ab17f787b": {
-      "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "É multa diária; tipo 'outra' errado. (antes: multa por execução em desacordo com especificações técnicas (0.5))"
-    },
-    "18b8b7850500": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Impedimento de até 3 anos mais multa de 10% sobre o saldo do contrato."
-    },
-    "d2e45c624d91": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Sessão em 11/12/2026, 09:00."
-    },
-    "e56b14533d25": {
-      "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "Vistoria até 10/12/2026."
-    },
-    "591eaf7f54ea": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Valor estimado ausente no gabarito; o texto só traz os valores por lote (regra 9)."
-    },
-    "70c098d707a7": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Prazo de impugnação (10.1)."
-    },
-    "c4439746b70f": {
-      "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Exige também o registro dos RTs no CREA/CAU, não só o da PJ."
-    }
-  },
-  "fora_da_metrica": ""
+  "campos_conferidos": []
 }

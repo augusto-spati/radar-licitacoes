@@ -27,8 +27,7 @@ from pydantic import BaseModel, TypeAdapter
 from radar.analise.evals import (
     Gabarito,
     Proveniencia,
-    id_item,
-    todos_os_itens,
+    itens_com_id,
 )
 from radar.analise.exigencias import Exigencias
 from radar.analise.normalizacao import (
@@ -173,7 +172,11 @@ def aplicar_auditoria(
         diferenca = {c: (esperados[c], vistos[c]) for c in set(vistos) | set(esperados)
                      if vistos[c] != esperados[c]}  # fmt: skip
         raise ValueError(f"{gabarito.edital}: auditoria não fecha com o gabarito {diferenca}")
-    proveniencia = dict(gabarito.auditoria)
+    # Proveniência por objeto (o id depende da posição, que muda): vira id no fim.
+    por_objeto: dict[int, Proveniencia] = {}
+    for _, _, item, ident in itens_com_id(exigencias):
+        if ident in gabarito.auditoria:
+            por_objeto[id(item)] = gabarito.auditoria[ident]
     removidos: list[str] = []
     novos: dict[str, Any] = {}
     listas: dict[str, list[Any]] = {}
@@ -195,7 +198,7 @@ def aplicar_auditoria(
                 raise ValueError(f"{rotulo}: corrige sem correção")
             dados = {**item.model_dump(mode="json"), **a.correcao}
             final = _convencao(a.campo, _validar(a.campo, dados), r.convencao, rotulo)
-            proveniencia[id_item(metrica, final.trecho, final.pagina)] = Proveniencia(
+            por_objeto[id(final)] = Proveniencia(
                 fonte="auditoria",
                 veredito="corrige",
                 motivo=f"{a.motivo} (antes: {_resumo(item)})",
@@ -216,7 +219,7 @@ def aplicar_auditoria(
                         "motivo": motivo,
                     }
                 )
-            proveniencia[id_item(metrica, item.trecho, item.pagina)] = Proveniencia(
+            por_objeto[id(item)] = Proveniencia(
                 fonte="auditoria", veredito=a.veredito, motivo=motivo
             )
         if a.indice is None:
@@ -245,15 +248,18 @@ def aplicar_auditoria(
             novos[f.campo] = item
         r.vereditos["acrescenta"] += 1
         r.por_campo[(metrica, "acrescenta")] += 1
-        proveniencia[id_item(metrica, item.trecho, item.pagina)] = Proveniencia(
+        por_objeto[id(item)] = Proveniencia(
             fonte="auditoria", veredito="acrescenta", motivo=f.motivo
         )
     atualizar: dict[str, Any] = dict(novos)
     for campo, itens in listas.items():
         atualizar[campo] = [i for i in itens if i is not None]
     nova = exigencias.model_copy(update=atualizar)
-    atuais = {id_item(m, i.trecho, i.pagina) for m, _, i in todos_os_itens(nova)}
-    proveniencia = {k: v for k, v in proveniencia.items() if k in atuais}
+    proveniencia = {
+        ident: por_objeto[id(item)]
+        for _, _, item, ident in itens_com_id(nova)
+        if id(item) in por_objeto
+    }
     contagem = ", ".join(f"{n} {v}" for v, n in sorted(r.vereditos.items()))
     partes = [
         gabarito.observacoes,
