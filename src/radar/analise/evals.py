@@ -789,6 +789,9 @@ def _evidencias(exigencias: Exigencias) -> Iterator[tuple[str, str, int]]:
         yield f"riscos.{risco.campo}", risco.trecho, risco.pagina
     for prazo in exigencias.prazos_processo:
         yield f"prazos_processo.{prazo.tipo}", prazo.trecho, prazo.pagina
+    for campo, _, item in todos_os_itens(exigencias):
+        if campo in EXTRAS_AUDITADOS:
+            yield campo, item.trecho, item.pagina
 
 
 def validar_gabaritos(raiz: Path) -> list[str]:

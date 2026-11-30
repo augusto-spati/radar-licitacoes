@@ -187,7 +187,13 @@ def gabarito_de_referencia(
 
 
 def ja_conferida(gabarito: Gabarito) -> bool:
-    return bool(gabarito.conferido or gabarito.itens_conferidos or gabarito.campos_conferidos)
+    return bool(
+        gabarito.conferido
+        or gabarito.itens_conferidos
+        or gabarito.campos_conferidos
+        or gabarito.auditoria
+        or gabarito.fora_da_metrica
+    )
 
 
 def caminho_referencia(raiz: Path, edital: str) -> Path:

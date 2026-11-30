@@ -17,6 +17,7 @@ from radar.analise.arquivos_pncp import ArquivoPNCP
 from radar.analise.evals import (
     CAMPOS_EVAL,
     Gabarito,
+    Proveniencia,
     TextoEval,
     ler_texto,
     validar_gabaritos,
@@ -175,6 +176,14 @@ def test_referencia_conferida_por_humano_nao_e_sobrescrita(tmp_path: Path) -> No
     conferido = gabarito.model_copy(update={"itens_conferidos": ["x"]})
     caminho.write_text(conferido.model_dump_json(), encoding="utf-8")
 
+    assert gravar_referencia(raiz, gabarito) == "mantida"
+    auditado = gabarito.model_copy(
+        update={
+            "origem": "referencia:x+auditoria:opus",
+            "auditoria": {"a": Proveniencia(fonte="auditoria", veredito="confirma")},
+        }
+    )
+    caminho.write_text(auditado.model_dump_json(), encoding="utf-8")
     assert gravar_referencia(raiz, gabarito) == "mantida"
     assert "itens_conferidos" in caminho.read_text(encoding="utf-8")
     with pytest.raises(ValueError):
