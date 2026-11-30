@@ -17,6 +17,7 @@ from radar.analise import ResumoDoPerfil, carregar_config_ia, ler_perfil_resumo,
 from radar.api.identidade import Identidade, identidade_do_evento
 from radar.api.modelos import (
     AnaliseOut,
+    AvisosDiarioOut,
     Criterio,
     EditalDetalheOut,
     FiltroTriagem,
@@ -31,6 +32,7 @@ from radar.api.modelos import (
     TriagemIn,
     TriagemOut,
     analise_out,
+    aviso_diario_out,
     detalhe_out,
     historico_out,
     iso_com_fuso,
@@ -39,7 +41,12 @@ from radar.api.modelos import (
     resumo_out,
     triagem_out,
 )
-from radar.coleta import falhas_de_coleta, ultima_atualizacao
+from radar.coleta import (
+    ATRIBUICAO_QUERIDO_DIARIO,
+    falhas_de_coleta,
+    listar_avisos,
+    ultima_atualizacao,
+)
 from radar.comum import criar_engine, fabrica_sessao, obter_config
 from radar.editais import (
     Fonte,
@@ -236,6 +243,24 @@ def criar_app(
         separado = separar_painel(editais, agora, considerar_veredito=not perfil_exemplo)
         falhas = falhas_de_coleta(sessao, agora, [f.value for f in Fonte])
         return painel_out(separado, ultima_atualizacao(sessao), perfil_exemplo, falhas)
+
+    @app.get("/api/avisos-diario")
+    def avisos_diario(
+        sessao: SessaoDep,
+        dias: Annotated[int, Query(ge=1, le=180)] = 30,
+        uf: UF | None = None,
+    ) -> AvisosDiarioOut:
+        """Avisos dos diários oficiais (Querido Diário, CC-BY 4.0) dos últimos `dias` dias.
+
+        Não são editais: cada um aponta para o diário e, quando casou, para o edital do mesmo
+        ato. Do diário mais novo para o mais antigo, até 500.
+        """
+        avisos = listar_avisos(sessao, relogio(), dias, None if uf is None else str(uf))
+        return AvisosDiarioOut(
+            atribuicao=ATRIBUICAO_QUERIDO_DIARIO,
+            dias=dias,
+            avisos=[aviso_diario_out(a) for a in avisos],
+        )
 
     @app.get("/api/editais/{id_publico:path}")
     def detalhe(id_publico: str, sessao: SessaoDep) -> EditalDetalheOut:

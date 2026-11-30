@@ -38,7 +38,7 @@ TIPOS: tuple[TipoAviso, ...] = (
 
 # Quanto do texto, antes e depois do termo, vale como "o ato" (o diário inteiro tem centenas
 # de atos; o cabeçalho do ato do termo costuma estar a menos de 3 mil caracteres).
-ANTES_ATO = 6000
+ANTES_ATO = 4000
 DEPOIS_ATO = 900
 PERTO_RUIDO = 160  # marcador de ruído colado no termo
 PERTO_SANEAMENTO = 450
@@ -212,13 +212,16 @@ _TITULO_NORMA = (
 )
 _CABECALHOS_RUIDO = re.compile(
     r"(?:" + _TITULO_NORMA + r"|concurso publico|processo seletivo|indicacao " + _N + r"\d"
-    r"|requerimento " + _N + r"\d|solicitando|indico|intimacao " + _N + r"\d|auto de infracao)"
+    r"|requerimento " + _N + r"\d|solicitando|indico|intimacao " + _N + r"\d|auto de infracao"
+    r"|notificacao|comunicado|edital de convocacao|sessao ordinaria|sessao extraordinaria"
+    r"|reuniao ordinaria|reuniao extraordinaria|conselho municipal|supressao de arvore)"
 )
 # Ruído colado no termo (vazamento de óleo, embalagem que não vaza...).
 _RUIDO_PERTO = re.compile(
     r"\b(?:oleo|oleos|combustive(?:l|is)|gas|gases|dados|informac(?:ao|oes)|telhado|calhas?"
     r"|embalage(?:m|ns)|frasco|produto quimico|ar das mangueiras|freios?|pneus?|tinta"
-    r"|residuos? infectante|bolsa|anvisa|lgpd|quimico)\b"
+    r"|residuos? infectante|bolsa|anvisa|lgpd|quimico|cadeira|abdutora|musculacao|arvores?"
+    r"|especie|poda|raizes)\b"
 )
 _SANEAMENTO = re.compile(
     r"\b(?:agua|aguas|esgoto|esgotos|esgotamento|saneamento|abastecimento|hidrometros?"

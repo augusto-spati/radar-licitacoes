@@ -24,8 +24,10 @@ from radar import __version__
 from radar.coleta import (
     ClienteEducado,
     ClientePNCP,
+    ClienteQueridoDiario,
     ClienteResultadosPNCP,
     ClienteTcepe,
+    ErroQueridoDiario,
     ErroResultados,
     ErroTcepe,
     FonteDaeJundiai,
@@ -33,8 +35,10 @@ from radar.coleta import (
     NumeroSemBusca,
     carregar_historico,
     coletar_pendentes,
+    coletar_querido_diario,
     criar_http,
     criar_http_educado,
+    criar_http_querido_diario,
     criar_http_resultados,
     criar_http_tcepe,
     executar_retrato,
@@ -156,6 +160,10 @@ app_planilhas = typer.Typer(
     help="Planilhas orçamentárias dos editais do PNCP (etapa 7b.2).", no_args_is_help=True
 )
 app.add_typer(app_planilhas, name="planilhas")
+app_coletar = typer.Typer(
+    help="Coletas que geram avisos (não editais): diários oficiais.", no_args_is_help=True
+)
+app.add_typer(app_coletar, name="coletar")
 
 UA_TCEPE = "radar-licitacoes-estudo (github.com/augusto-spati/radar-licitacoes)"
 URL_SONDA_TCEPE = (
@@ -244,6 +252,10 @@ def _criar_cliente_retrato(fonte: FonteRetrato) -> ClienteEducado:
     return ClienteEducado(
         criar_http_educado(), marcador_bloqueio=fonte.marcador_bloqueio, fonte=fonte.nome
     )
+
+
+def _criar_cliente_querido_diario() -> ClienteQueridoDiario:
+    return ClienteQueridoDiario(criar_http_querido_diario())
 
 
 def _criar_cliente_sqs(url: str) -> Any:
@@ -1149,6 +1161,48 @@ def historico_carregar(
 
 
 FALHAS_SEGUIDAS_PNCP = 5
+
+
+@app_coletar.command("querido-diario")
+def coletar_querido_diario_cmd(
+    dias: Annotated[
+        int,
+        typer.Option(min=1, max=31, help="Diários raspados nos últimos N dias (padrão: 3)."),
+    ] = 3,
+    max_textos: Annotated[
+        int, typer.Option(min=0, help="Máximo de textos integrais baixados na rodada.")
+    ] = 40,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Avisos de contratação nos diários oficiais municipais (Querido Diário, CC-BY 4.0).
+
+    Uma busca por linha de serviço do filtro nos municípios cobertos das UFs do filtro.
+    Sai com 1 só se todas as buscas falharem (a API às vezes responde 520); falha parcial
+    sai com 0 e aparece na contagem.
+    """
+    configurar_logs()
+    criterios = carregar_criterios(config)
+    cliente = _criar_cliente_querido_diario()
+    with telemetria_do_processo("radar-querido-diario"), _criar_sessao() as sessao:
+        try:
+            resumo = coletar_querido_diario(
+                sessao, cliente, criterios.linhas, criterios.ufs, _agora(), dias, max_textos
+            )
+        except ErroQueridoDiario as erro:  # sem a lista de municípios não há rodada
+            typer.echo(f"querido-diario: falha: {erro}")
+            raise typer.Exit(code=1) from erro
+        finally:
+            cliente.fechar()
+    typer.echo(
+        f"querido-diario: {resumo.municipios} municípios, {resumo.consultas} buscas "
+        f"({resumo.falhas} com falha), {resumo.diarios} diários, {resumo.textos} textos, "
+        f"{resumo.avisos} avisos ({resumo.novos} novos), {resumo.casados} casados com edital, "
+        f"{cliente.requisicoes} requisições"
+    )
+    for mensagem in resumo.erros:
+        typer.echo(f"  falha: {mensagem}")
+    if resumo.consultas and resumo.falhas == resumo.consultas:
+        raise typer.Exit(code=1)
 
 
 @app_resultados.command("atualizar")

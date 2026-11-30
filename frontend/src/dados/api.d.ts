@@ -24,6 +24,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/avisos-diario": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Avisos Diario
+         * @description Avisos dos diários oficiais (Querido Diário, CC-BY 4.0) dos últimos `dias` dias.
+         *
+         *     Não são editais: cada um aponta para o diário e, quando casou, para o edital do mesmo
+         *     ato. Do diário mais novo para o mais antigo, até 500.
+         */
+        get: operations["avisos_diario_api_avisos_diario_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/editais": {
         parameters: {
             query?: never;
@@ -222,6 +245,56 @@ export interface components {
             veredito: "apto" | "inapto" | "verificar";
             /** Versao Prompt */
             versao_prompt: string;
+        };
+        /**
+         * AvisoDiarioOut
+         * @description Aviso de um diário oficial (Querido Diário). Não é edital: aponta para o diário.
+         */
+        AvisoDiarioOut: {
+            /** Casamento */
+            casamento: ("processo" | "modalidade" | "objeto") | null;
+            /** Data Diario */
+            data_diario: string;
+            /** Data Sessao */
+            data_sessao: string | null;
+            /** Edital Id Publico */
+            edital_id_publico: string | null;
+            /** Excerto */
+            excerto: string;
+            /** Id */
+            id: number;
+            /** Linha */
+            linha: string;
+            /** Modalidade */
+            modalidade: string | null;
+            /** Municipio */
+            municipio: string;
+            /** Numero Modalidade */
+            numero_modalidade: string | null;
+            /** Objeto */
+            objeto: string | null;
+            /** Primeiro Visto Em */
+            primeiro_visto_em: string;
+            /** Processo */
+            processo: string | null;
+            /** Termo */
+            termo: string;
+            /** Territorio Ibge */
+            territorio_ibge: string;
+            tipo: components["schemas"]["TipoAvisoDiario"];
+            /** Uf */
+            uf: string;
+            /** Url Diario */
+            url_diario: string | null;
+        };
+        /** AvisosDiarioOut */
+        AvisosDiarioOut: {
+            /** Atribuicao */
+            atribuicao: string;
+            /** Avisos */
+            avisos: components["schemas"]["AvisoDiarioOut"][];
+            /** Dias */
+            dias: number;
         };
         /** ContadoresOut */
         ContadoresOut: {
@@ -610,6 +683,11 @@ export interface components {
             /** Atualizado Em */
             atualizado_em: string | null;
         };
+        /**
+         * TipoAvisoDiario
+         * @enum {string}
+         */
+        TipoAvisoDiario: "aviso_licitacao" | "extrato_contrato" | "homologacao" | "dispensa" | "ratificacao";
         /** TriagemIn */
         TriagemIn: {
             estado: components["schemas"]["EstadoTriagem"];
@@ -682,6 +760,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnaliseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    avisos_diario_api_avisos_diario_get: {
+        parameters: {
+            query?: {
+                dias?: number;
+                uf?: components["schemas"]["UF"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvisosDiarioOut"];
                 };
             };
             /** @description Validation Error */

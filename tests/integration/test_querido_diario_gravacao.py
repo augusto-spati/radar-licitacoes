@@ -1,17 +1,25 @@
 """Rodada do coletor do Querido Diário contra o banco, com a API simulada pelas fixtures reais."""
 
 import json
+from collections.abc import Callable, Iterator
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from zoneinfo import ZoneInfo
 
 import httpx
-from sqlalchemy import func, select, text
-from sqlalchemy.orm import Session
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, func, select, text
+from sqlalchemy.orm import Session, sessionmaker
+from test_api import _SessaoEmprestada
+from typer.testing import CliRunner
 
+from radar import cli
+from radar.api.app import criar_app
 from radar.coleta import AvisoDiario, ClienteQueridoDiario, coletar_querido_diario, listar_avisos
 from radar.coleta.querido_diario import casar_pendentes
+from radar.comum import fabrica_sessao
 
 DADOS = Path(__file__).resolve().parents[1] / "dados" / "querido_diario"
 AGORA = datetime(2026, 11, 29, 12, 0, tzinfo=ZoneInfo("America/Sao_Paulo"))
@@ -145,3 +153,82 @@ def test_listar_avisos_por_dias_e_uf(sessao: Session) -> None:
     assert len(listar_avisos(sessao, AGORA, dias=2)) == 1  # só Rio Claro (27/11)
     assert listar_avisos(sessao, AGORA, dias=30, uf="MG") == []
     assert all(a.data_diario >= AGORA.date() - timedelta(days=30) for a in todos)
+
+
+@pytest.fixture
+def fabrica(engine: Engine, monkeypatch: pytest.MonkeyPatch) -> Iterator[sessionmaker[Session]]:
+    """O CLI commita de verdade: limpa a tabela no fim em vez do savepoint."""
+    fabrica = fabrica_sessao(engine)
+    monkeypatch.setattr(cli, "_criar_sessao", lambda: fabrica())
+    monkeypatch.setattr(cli, "_agora", lambda: AGORA)
+    yield fabrica
+    with engine.begin() as conexao:
+        conexao.execute(text("DELETE FROM aviso_diario"))
+
+
+def _filtro(tmp_path: Path) -> Path:
+    caminho = tmp_path / "filtro.toml"
+    caminho.write_text(
+        'ufs = ["SP"]\nmodalidades = [6]\n\n[linhas]\n'
+        'perdas = ["vazamento", "hidrometro"]\nredes = ["rede de esgoto", "adutora"]\n',
+        encoding="utf-8",
+    )
+    return caminho
+
+
+def test_cli_coletar_querido_diario(
+    fabrica: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(cli, "_criar_cliente_querido_diario", lambda: _cliente(_ApiFalsa()))
+    saida = CliRunner().invoke(
+        cli.app, ["coletar", "querido-diario", "--dias", "8", "--config", str(_filtro(tmp_path))]
+    )
+    assert saida.exit_code == 0, saida.output
+    assert "2 buscas (0 com falha)" in saida.output
+    assert "(3 novos)" in saida.output  # Salto, Valinhos e Lavínia (Rio Claro é "ligação")
+    with fabrica() as sessao:
+        assert sessao.scalar(select(func.count()).select_from(AvisoDiario)) == 3
+
+
+def test_cli_sai_com_1_quando_todas_as_buscas_falham(
+    fabrica: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    class _TudoFalha(_ApiFalsa):
+        def __call__(self, pedido: httpx.Request) -> httpx.Response:
+            if pedido.url.path == "/gazettes":
+                return httpx.Response(520)
+            return super().__call__(pedido)
+
+    monkeypatch.setattr(cli, "_criar_cliente_querido_diario", lambda: _cliente(_TudoFalha()))
+    saida = CliRunner().invoke(
+        cli.app, ["coletar", "querido-diario", "--config", str(_filtro(tmp_path))]
+    )
+    assert saida.exit_code == 1
+    assert "falha: perdas" in saida.output
+
+
+def test_api_avisos_diario(sessao: Session, tmp_path: Path) -> None:
+    coletar_querido_diario(sessao, _cliente(_ApiFalsa()), LINHAS, ["SP"], AGORA, dias=8)
+    _edital_pncp(
+        sessao,
+        "46247808000101-1-000008/2026",
+        "Execução de adutora de água tratada e rede de esgotos",
+        {"unidadeOrgao": {"codigoIbge": "3556206"}, "processo": "485/2026"},
+    )
+    casar_pendentes(sessao, AGORA)
+    fabrica = cast(Callable[[], Session], lambda: _SessaoEmprestada(sessao))
+    cliente = TestClient(criar_app(fabrica, _filtro(tmp_path), relogio=lambda: AGORA))
+
+    corpo = cliente.get("/api/avisos-diario", params={"dias": 30}).json()
+    assert corpo["atribuicao"] == "Fonte: Querido Diário (Open Knowledge Brasil), CC-BY 4.0"
+    assert [a["municipio"] for a in corpo["avisos"]][0] == "Rio Claro"  # o diário mais novo
+    valinhos = next(a for a in corpo["avisos"] if a["municipio"] == "Valinhos")
+    assert valinhos["edital_id_publico"] == "pncp~46247808000101-1-000008/2026"
+    assert valinhos["casamento"] == "processo"
+    assert valinhos["data_sessao"] == "2026-12-15"
+    assert valinhos["url_diario"].startswith("https://")
+
+    assert (
+        cliente.get("/api/avisos-diario", params={"uf": "MG"}).status_code == 422
+    )  # fora do filtro
+    assert cliente.get("/api/avisos-diario", params={"dias": 0}).status_code == 422

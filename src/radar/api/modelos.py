@@ -17,7 +17,7 @@ from radar.analise import (
     pagina_no_documento,
 )
 from radar.api.identidade import nome_de_exibicao
-from radar.coleta import FalhaColeta
+from radar.coleta import AvisoDiario, FalhaColeta
 from radar.editais import (
     EditalDetalhe,
     EditalResumo,
@@ -528,4 +528,71 @@ def painel_out(
             FalhaColetaOut(fonte=Fonte(f.fonte), motivo=f.motivo, dados_de=iso_com_fuso(f.dados_de))
             for f in falhas
         ],
+    )
+
+
+class TipoAvisoDiario(StrEnum):
+    aviso_licitacao = "aviso_licitacao"
+    extrato_contrato = "extrato_contrato"
+    homologacao = "homologacao"
+    dispensa = "dispensa"
+    ratificacao = "ratificacao"
+
+
+class AvisoDiarioOut(BaseModel):
+    """Aviso de um diário oficial (Querido Diário). Não é edital: aponta para o diário."""
+
+    id: int
+    municipio: str
+    territorio_ibge: str
+    uf: str
+    data_diario: str
+    linha: str
+    termo: str
+    tipo: TipoAvisoDiario
+    excerto: str
+    url_diario: str | None
+    processo: str | None
+    modalidade: str | None
+    numero_modalidade: str | None
+    data_sessao: str | None
+    objeto: str | None
+    # Edital já no banco que é o mesmo ato (id público `<fonte>~<id>`), e como casou.
+    edital_id_publico: str | None
+    casamento: Literal["processo", "modalidade", "objeto"] | None
+    primeiro_visto_em: str
+
+
+class AvisosDiarioOut(BaseModel):
+    atribuicao: str
+    dias: int
+    avisos: list[AvisoDiarioOut]
+
+
+def aviso_diario_out(aviso: AvisoDiario) -> AvisoDiarioOut:
+    edital = (
+        id_publico(aviso.edital_fonte, aviso.edital_id_na_fonte)
+        if aviso.edital_fonte and aviso.edital_id_na_fonte
+        else None
+    )
+    casamento = aviso.casamento if aviso.casamento in ("processo", "modalidade", "objeto") else None
+    return AvisoDiarioOut(
+        id=aviso.id,
+        municipio=aviso.municipio,
+        territorio_ibge=aviso.territorio_ibge,
+        uf=aviso.uf,
+        data_diario=aviso.data_diario.isoformat(),
+        linha=aviso.linha,
+        termo=aviso.termo,
+        tipo=TipoAvisoDiario(aviso.tipo),
+        excerto=aviso.excerto,
+        url_diario=link_http(aviso.url_diario),
+        processo=aviso.processo,
+        modalidade=aviso.modalidade,
+        numero_modalidade=aviso.numero_modalidade,
+        data_sessao=aviso.data_sessao.isoformat() if aviso.data_sessao else None,
+        objeto=aviso.objeto,
+        edital_id_publico=edital,
+        casamento=casamento,  # type: ignore[arg-type]
+        primeiro_visto_em=iso_com_fuso(aviso.primeiro_visto_em) or "",
     )

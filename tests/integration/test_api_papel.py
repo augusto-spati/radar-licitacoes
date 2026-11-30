@@ -22,7 +22,7 @@ from test_api import (
 
 from radar.api.app import criar_app
 from radar.api.identidade import Identidade
-from radar.coleta.modelos import ColetaRetrato
+from radar.coleta.modelos import AvisoDiario, ColetaRetrato
 from radar.editais import registrar
 
 ALVO = "00394460000141-1-000123/2026"
@@ -37,6 +37,13 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
     ("lista", "GET", "/api/editais", "/api/editais", {"params": {"todos": "true"}}),
     ("lista_ordem", "GET", "/api/editais", "/api/editais", {"params": ORDEM}),
     ("painel", "GET", "/api/painel", "/api/painel", {}),
+    (
+        "avisos_diario",
+        "GET",
+        "/api/avisos-diario",
+        "/api/avisos-diario",
+        {"params": {"dias": "30", "uf": "SP"}},
+    ),
     ("painel_ordem", "GET", "/api/painel", "/api/painel", {"params": ORDEM}),
     ("detalhe", "GET", "/api/editais/{id_publico:path}", f"/api/editais/{ID_PUB}", {}),
     ("historico", "GET", "/api/historicos/{id_publico:path}", f"/api/historicos/{ID_PUB}", {}),
@@ -71,6 +78,22 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     sessao.add(
         ColetaRetrato(fonte="sanepar", status="falha", iniciado_em=AGORA - timedelta(hours=1))
     )
+    sessao.add(
+        AvisoDiario(
+            chave="k1",
+            territorio_ibge="3556206",
+            municipio="Valinhos",
+            uf="SP",
+            data_diario=AGORA.date(),
+            linha="redes",
+            termo="adutora",
+            tipo="aviso_licitacao",
+            excerto="Concorrência Eletrônica n° 08/2026 adutora",
+            url_diario="https://data.queridodiario.ok.org.br/3556206/x.pdf",
+            primeiro_visto_em=AGORA,
+            visto_em=AGORA,
+        )
+    )
     sessao.flush()
     sessao.execute(text("SET LOCAL ROLE radar_api"))
     assert sessao.scalar(text("SELECT current_user")) == "radar_api"
@@ -95,6 +118,7 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     assert all(s in (200, 204) for s in status.values()), status
     assert sessao.scalar(text("SELECT current_user")) == "radar_api"
     assert respostas["historico"].json()["total"] >= 1
+    assert len(respostas["avisos_diario"].json()["avisos"]) == 1
     assert respostas["precos"].json()["referencias"]
     assert respostas["preferencias_put"].json()["prioridade"][0] == "local"
     assert respostas["preferencias"].json()["disponiveis"] == [

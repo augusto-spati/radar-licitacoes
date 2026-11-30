@@ -72,6 +72,191 @@
         "title": "AnaliseOut",
         "type": "object"
       },
+      "AvisoDiarioOut": {
+        "description": "Aviso de um diário oficial (Querido Diário). Não é edital: aponta para o diário.",
+        "properties": {
+          "casamento": {
+            "anyOf": [
+              {
+                "enum": [
+                  "processo",
+                  "modalidade",
+                  "objeto"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Casamento"
+          },
+          "data_diario": {
+            "title": "Data Diario",
+            "type": "string"
+          },
+          "data_sessao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Sessao"
+          },
+          "edital_id_publico": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edital Id Publico"
+          },
+          "excerto": {
+            "title": "Excerto",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "linha": {
+            "title": "Linha",
+            "type": "string"
+          },
+          "modalidade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modalidade"
+          },
+          "municipio": {
+            "title": "Municipio",
+            "type": "string"
+          },
+          "numero_modalidade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero Modalidade"
+          },
+          "objeto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objeto"
+          },
+          "primeiro_visto_em": {
+            "title": "Primeiro Visto Em",
+            "type": "string"
+          },
+          "processo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processo"
+          },
+          "termo": {
+            "title": "Termo",
+            "type": "string"
+          },
+          "territorio_ibge": {
+            "title": "Territorio Ibge",
+            "type": "string"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoAvisoDiario"
+          },
+          "uf": {
+            "title": "Uf",
+            "type": "string"
+          },
+          "url_diario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url Diario"
+          }
+        },
+        "required": [
+          "id",
+          "municipio",
+          "territorio_ibge",
+          "uf",
+          "data_diario",
+          "linha",
+          "termo",
+          "tipo",
+          "excerto",
+          "url_diario",
+          "processo",
+          "modalidade",
+          "numero_modalidade",
+          "data_sessao",
+          "objeto",
+          "edital_id_publico",
+          "casamento",
+          "primeiro_visto_em"
+        ],
+        "title": "AvisoDiarioOut",
+        "type": "object"
+      },
+      "AvisosDiarioOut": {
+        "properties": {
+          "atribuicao": {
+            "title": "Atribuicao",
+            "type": "string"
+          },
+          "avisos": {
+            "items": {
+              "$ref": "#/components/schemas/AvisoDiarioOut"
+            },
+            "title": "Avisos",
+            "type": "array"
+          },
+          "dias": {
+            "title": "Dias",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "atribuicao",
+          "dias",
+          "avisos"
+        ],
+        "title": "AvisosDiarioOut",
+        "type": "object"
+      },
       "ContadoresOut": {
         "properties": {
           "abertos": {
@@ -1400,6 +1585,17 @@
         "title": "StatusOut",
         "type": "object"
       },
+      "TipoAvisoDiario": {
+        "enum": [
+          "aviso_licitacao",
+          "extrato_contrato",
+          "homologacao",
+          "dispensa",
+          "ratificacao"
+        ],
+        "title": "TipoAvisoDiario",
+        "type": "string"
+      },
       "TriagemIn": {
         "properties": {
           "estado": {
@@ -1597,6 +1793,65 @@
           }
         },
         "summary": "Analise"
+      }
+    },
+    "/api/avisos-diario": {
+      "get": {
+        "description": "Avisos dos diários oficiais (Querido Diário, CC-BY 4.0) dos últimos `dias` dias.\n\nNão são editais: cada um aponta para o diário e, quando casou, para o edital do mesmo\nato. Do diário mais novo para o mais antigo, até 500.",
+        "operationId": "avisos_diario_api_avisos_diario_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dias",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 180,
+              "minimum": 1,
+              "title": "Dias",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "uf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/UF"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvisosDiarioOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Avisos Diario"
       }
     },
     "/api/editais": {

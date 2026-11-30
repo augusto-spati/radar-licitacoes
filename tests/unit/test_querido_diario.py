@@ -312,3 +312,24 @@ def test_erro_4xx_nao_e_retentado() -> None:
 def test_diario_sem_fuso_no_scraped_at_vira_utc() -> None:
     g = _json("busca-perdas.json")["gazettes"][0]
     assert _diario(g).raspado_em == datetime.fromisoformat(g["scraped_at"]).replace(tzinfo=UTC)
+
+
+# Falsos positivos da rodada real de 29/11/2026 (dias=3): o cabeçalho de contratação existia
+# no diário, mas o termo era de outra coisa.
+CURITIBA = (
+    "EXTRATO DA ATA DE REGISTRO DE PREÇOS Nº 10/2026 Pregão Eletrônico nº 049/2025. Partes: "
+    "MUNICÍPIO DE CURITIBA EMPRESA: XWC ATACADISTA SERVIÇOS E TRANSPORTES LTDA Item 4: "
+    "CADEIRA ADUTORA/ABDUTORA demais especificações inseridas no termo de referência Valor "
+    "unitário: R$ 11.000,00; Quantidade: 10; abastecimento de água no ginásio."
+)
+BIRIGUI = (
+    "HOMOLOGAÇÃO Pregão Presencial nº 01/2026 permissão onerosa de uso dos quiosques. "
+    "AUTORIZAÇÃO DE SUPRESSÃO DE ÁRVORE substituição das árvores abaixo: Localização: Área "
+    "Verde Quantidade: (01) Espécie: Ficus, árvore inapropriada para o meio urbano e raízes "
+    "danificando a rede de esgoto Responsável pela execução do serviço: Funcionários Públicos."
+)
+
+
+@pytest.mark.parametrize(("termo", "texto"), [("adutora", CURITIBA), ("rede de esgoto", BIRIGUI)])
+def test_falsos_positivos_da_rodada_real(termo: str, texto: str) -> None:
+    assert analisar_trecho(termo, texto) is None
