@@ -399,3 +399,28 @@ def test_cli_coletar_pca_isola_o_orgao_que_falha(
     with fabrica() as sessao:
         assert _contar(sessao) == 2
         assert sessao.scalar(select(func.count()).where(PcaItem.casamento == "publicado")) == 1
+
+
+def test_casamento_estavel_entre_gemeos_em_varias_rodadas(sessao: Session) -> None:
+    gemeo = {**SETORIZACAO, "numeroItem": 901}
+    primeiro = {**SETORIZACAO, "numeroItem": 900}
+    gravar_pca(sessao, ORGAO, 2026, {1: [gemeo, primeiro]}, CRITERIOS, AGORA)
+    registrar(
+        sessao, [_registro(10, "Obras de setorização e integração de redes do sistema Alto Alegre")]
+    )
+
+    marcar_publicados(sessao, CRITERIOS, AGORA)
+    donos = {n for n, (c, _id) in _casamentos(sessao).items() if c is not None}
+    assert donos == {900}  # desempate pela chave natural: o menor número do item
+    marcado_em = _item(sessao, 900).publicado_em
+
+    for rodada in range(1, 5):
+        # Mexe só no vencedor (muda a ordem física) e às vezes relê o órgão (upsert).
+        sessao.execute(text("UPDATE pca_item SET visto_em = now() WHERE numero_item = 900"))
+        if rodada % 2:
+            gravar_pca(sessao, ORGAO, 2026, {1: [primeiro, gemeo]}, CRITERIOS, AGORA)
+        depois = AGORA + timedelta(days=rodada)
+        assert marcar_publicados(sessao, CRITERIOS, depois).desfeitos == 0
+        donos = {n for n, (c, _id) in _casamentos(sessao).items() if c is not None}
+        assert donos == {900}
+        assert _item(sessao, 900).publicado_em == marcado_em

@@ -102,9 +102,14 @@ class ClientePCA:
             if lote is None:
                 return None if pagina == 1 else itens
             novos = [i for i in lote if i.get("numeroItem") not in vistos]
+            if lote and not novos:
+                # O PNCP devolveu de novo o que já veio (ignorou `pagina`?): o plano pode estar
+                # incompleto, e gravar apagaria o resto. Erro: nada é gravado nem apagado.
+                logger.warning("pca_pagina_repetida", extra={"caminho": caminho, "pagina": pagina})
+                raise ErroPCA(f"página {pagina} repetida em {caminho}")
             vistos.update(i.get("numeroItem") for i in novos)
             itens.extend(novos)
-            if len(lote) < TAMANHO_PAGINA or not novos:
+            if len(lote) < TAMANHO_PAGINA:
                 return itens
         raise ErroPCA(f"mais de {MAX_PAGINAS} páginas em {caminho}")
 

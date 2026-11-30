@@ -265,3 +265,13 @@ def test_datas_ruins_viram_nulo() -> None:
     assert item is not None
     assert item.data_desejada is None and item.valor_estimado is None
     assert interpretar_item({"numeroItem": "1"}, 1, "x", CRITERIOS) is None
+
+
+def test_pagina_repetida_e_erro() -> None:
+    def tratar(_pedido: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=[{"numeroItem": n} for n in range(TAMANHO_PAGINA)])
+
+    http = httpx.Client(base_url="https://x", transport=httpx.MockTransport(tratar))
+    cliente = ClientePCA(http, pausa_s=0, espera_base=0, dormir=lambda _s: None)
+    with pytest.raises(ErroPCA, match="repetida"):
+        cliente.itens("1", 2026, 1)

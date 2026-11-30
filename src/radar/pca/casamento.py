@@ -136,7 +136,13 @@ class ResumoCasamento:
 
 def marcar_publicados(sessao: Session, criterios: Criterios, agora: datetime) -> ResumoCasamento:
     """Refaz o casamento de todos os itens; grava só o que mudou (marca ou desfaz)."""
-    itens = sessao.scalars(select(PcaItem)).all()
+    # Ordem pela chave natural: o desempate entre itens iguais não pode depender da ordem
+    # física das linhas (o UPDATE e o upsert a mudam), senão a marca oscila entre gêmeos.
+    itens = sessao.scalars(
+        select(PcaItem).order_by(
+            PcaItem.orgao_cnpj, PcaItem.ano, PcaItem.sequencial, PcaItem.numero_item
+        )
+    ).all()
     if not itens:
         return ResumoCasamento(0, 0, 0)
     cnpjs = sorted({i.orgao_cnpj for i in itens})
@@ -175,6 +181,7 @@ def marcar_publicados(sessao: Session, criterios: Criterios, agora: datetime) ->
                 -avaliacao.pontos,
             )
             pares.append((chave, indice, edital, avaliacao))
+    # `indice` segue a chave natural (consulta ordenada): desempate estável entre rodadas.
     pares.sort(key=lambda p: (p[0], p[1], p[2].fonte, p[2].id_na_fonte))
 
     escolha: dict[int, tuple[EditalCandidato, Avaliacao]] = {}
