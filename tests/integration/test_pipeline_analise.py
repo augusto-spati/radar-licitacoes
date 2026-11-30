@@ -557,7 +557,7 @@ def test_documento_do_tipo_minuta_em_zip_e_lido(sessao: Session, tmp_path: Path)
     assert status == {1: "extraido", 2: "extraido"}
 
 
-# --- Verificação cruzada (segundo modelo, outra família) ---
+# --- Verificação cruzada (segundo modelo, outra família, às cegas) ---
 
 VERIFICACAO = ConfigVerificacao(
     ativa=True,
@@ -567,34 +567,45 @@ VERIFICACAO = ConfigVerificacao(
     max_tokens=512,
     max_itens_por_edital=15,
 )
+CONSORCIO = "É vedada a participação de empresas reunidas em consórcio."
 
 
-def _responder_com_verificacao(sustenta_capital: bool) -> Callable[[Pedido], str]:
+def _responder_com_verificacao(consorcio: str) -> Callable[[Pedido], str]:
+    """A 2ª leitura acha o mesmo capital e lê o consórcio como `consorcio`."""
+
     def responder(pedido: Pedido) -> str:
         if pedido.modelo != VERIFICACAO.modelo:
             return _resposta_padrao(pedido)
-        sustenta = sustenta_capital or "Campo: capital" not in pedido.texto
-        return json.dumps({"sustenta": sustenta, "valor_no_trecho": "", "trecho": ""})
+        if "capital social" in pedido.texto.split("<edital>", 1)[0]:
+            leitura = {
+                "encontrado": True,
+                "numero": 250000,
+                "trecho": "capital social mínimo de R$ 250.000,00",
+            }
+        else:
+            leitura = {"encontrado": True, "valor": consorcio, "trecho": CONSORCIO}
+        return json.dumps(leitura, ensure_ascii=False)
 
     return responder
 
 
 def test_verificacao_cruzada_marca_e_contabiliza_no_gasto(sessao: Session, tmp_path: Path) -> None:
-    falso = ProvedorFalso(_responder_com_verificacao(sustenta_capital=False))
+    falso = ProvedorFalso(_responder_com_verificacao(consorcio="permitido"))
     provedor = ProvedorComCache(falso, CacheBanco(sessao), "gravar", CONFIG)
     dep = replace(_dep(Rede({1: PDF_TEXTO}), tmp_path, provedor), verificacao=VERIFICACAO)
 
     analise = analisar_edital(sessao, ALVO, dep, AGORA)
 
-    # Sem a verificação daria apto (ver test_analisa_e_grava_documento_e_analise): o capital
-    # divergiu e virou verificar, com o número intacto; o consórcio foi confirmado.
+    # Sem a verificação daria apto (ver test_analisa_e_grava_documento_e_analise): o consórcio
+    # divergiu e virou verificar; o capital foi confirmado, com o número intacto.
     assert analise.veredito == "verificar"
     capital = analise.exigencias["capital_social_minimo"]
-    assert (capital["numero"], capital["verificacao"]) == ("250000.0", "divergente")
-    assert analise.exigencias["consorcio"]["verificacao"] == "confirmada"
+    assert (capital["numero"], capital["verificacao"]) == ("250000.0", "confirmada")
+    assert analise.exigencias["consorcio"]["valor"] == "vedado"
+    assert analise.exigencias["consorcio"]["verificacao"] == "divergente"
     itens = {i["campo"]: i for i in analise.comparacao["itens"]}
-    assert itens["capital_social_minimo"]["situacao"] == "verificar"
-    assert itens["consorcio"]["verificacao"] == "confirmada"
+    assert itens["consorcio"]["situacao"] == "verificar"
+    assert itens["capital_social_minimo"]["verificacao"] == "confirmada"
     assert analise.versao_prompt == versao_prompt_atual(VERIFICACAO) != versao_prompt_atual()
     # Uma extração + duas verificações; o gasto da verificação entra em resposta_llm.
     assert falso.chamadas == 3
@@ -604,6 +615,27 @@ def test_verificacao_cruzada_marca_e_contabiliza_no_gasto(sessao: Session, tmp_p
     assert gasto == 2 * (1000 * Decimal("0.22") + 100 * Decimal("0.88")) / 1_000_000
     assert total > gasto
     assert analise.custo_usd == total
+
+
+def test_verificacao_desligada_nao_chama_o_segundo_modelo(sessao: Session, tmp_path: Path) -> None:
+    falso = ProvedorFalso(_responder_com_verificacao(consorcio="permitido"))
+    desligada = replace(VERIFICACAO, ativa=False)
+    dep = replace(_dep(Rede({1: PDF_TEXTO}), tmp_path, falso), verificacao=desligada)
+
+    analise = analisar_edital(sessao, ALVO, dep, AGORA)
+
+    assert falso.chamadas == 1
+    assert analise.veredito == "apto"
+    assert analise.versao_prompt == versao_prompt_atual()
+
+
+def test_verificacao_da_mesma_familia_do_extrator_nao_roda(sessao: Session, tmp_path: Path) -> None:
+    falso = ProvedorFalso(_responder_com_verificacao(consorcio="permitido"))
+    mesma = replace(VERIFICACAO, modelo="amazon.nova-pro-v1:0")
+    dep = replace(_dep(Rede({1: PDF_TEXTO}), tmp_path, falso), verificacao=mesma)
+
+    assert analisar_edital(sessao, ALVO, dep, AGORA).veredito == "apto"
+    assert falso.chamadas == 1
 
 
 def test_verificacao_cruzada_com_modelo_fora_do_ar_nao_bloqueia(

@@ -62,9 +62,9 @@ INDICES: tuple[str, ...] = ("lg", "lc", "sg", "eg")
 Operador = Literal[">=", ">", "<=", "<"]
 TipoPrazo = Literal["impugnacao", "esclarecimento", "sessao", "visita_tecnica"]
 TIPOS_PRAZO: tuple[str, ...] = get_args(TipoPrazo)
-# Verificação cruzada (`verificacao.py`): um segundo modelo, de outra família, leu a página
-# citada e disse se o trecho sustenta o valor. "confirmada": sustenta; "divergente": não
-# sustenta (a comparação dá `verificar`, o número fica); vazio: não verificado.
+# Verificação cruzada (`verificacao.py`): um segundo modelo, de outra família, releu às cegas
+# as páginas. "confirmada": o trecho dele existe no texto e o valor bate; "divergente": trecho
+# válido com outro valor (a comparação dá `verificar`, o número fica); vazio: sem selo.
 Verificacao = Literal["", "confirmada", "divergente"]
 
 DOCUMENTOS: tuple[str, ...] = (

@@ -55,6 +55,7 @@ from radar.analise.trechos import sem_cabecalho_e_rodape
 from radar.analise.verificacao import (
     VERSAO_VERIFICACAO,
     ConfigVerificacao,
+    familia,
     verificar_exigencias,
 )
 
@@ -607,7 +608,13 @@ def analisar_edital(
             # Mais comunicados do que vagas: o que ficou de fora pode alterar a habilitação.
             incompleta = True
         comparacao = comparar(exigencias, dep.perfil, incompleta)
-        if dep.verificacao is not None and dep.verificacao.ativa and extraidos:
+        if (
+            dep.verificacao is not None
+            and dep.verificacao.ativa
+            and extraidos
+            # Mesma família do modelo que extraiu não é segunda leitura (a CLI já recusa).
+            and familia(dep.verificacao.modelo) != familia(dep.modelo)
+        ):
             # Depois da normalização, antes da comparação final: marca as evidências que
             # decidem o veredito e compara de novo. Nunca levanta por causa do modelo.
             config_verificacao = dep.verificacao

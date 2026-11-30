@@ -1040,7 +1040,12 @@ def analisar(
     if modelo not in config_ia.modelos:
         typer.echo(f"modelo fora de config/ia.toml: {modelo}", err=True)
         raise typer.Exit(code=2)
-    verificacao = carregar_config_verificacao(ambiente.config_ia, config_ia)
+    try:
+        # A família é comparada com o modelo que de fato extrai nesta rodada (`--modelo`).
+        verificacao = carregar_config_verificacao(ambiente.config_ia, config_ia, modelo)
+    except ValueError as erro:
+        typer.echo(f"config da verificação cruzada inválida: {erro}", err=True)
+        raise typer.Exit(code=2) from erro
     perfil = carregar_perfil_de(ambiente.config_perfil)
     criterios = carregar_criterios(config)
     analisados = falhas = adiados = sem_documentos = 0

@@ -330,9 +330,9 @@ describe('Detalhe: aderência (análise por IA)', () => {
         ],
       }),
     );
-    expect(await screen.findByText('Conferido por 2 modelos')).toBeTruthy();
+    expect(await screen.findByText('Conferido por um 2º modelo')).toBeTruthy();
     expect(screen.getByText('Divergência entre modelos — verificar')).toBeTruthy();
-    expect(screen.getAllByText(/modelos/)).toHaveLength(2);
+    expect(screen.getAllByText(/2º modelo|entre modelos/)).toHaveLength(2);
   });
 
   it('veredito inapto e análise incompleta aparecem no aviso', async () => {

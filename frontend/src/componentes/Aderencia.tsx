@@ -77,9 +77,9 @@ function Trecho({trecho, local}: {trecho: string; local: Local}) {
   );
 }
 
-// Verificação cruzada: um segundo modelo, de outra família, leu a página citada.
+// Verificação cruzada: um segundo modelo, de outra família, releu as páginas sem ver a 1ª leitura.
 const VERIFICACOES: Record<Exclude<ItemAnalise['verificacao'], ''>, string> = {
-  confirmada: 'Conferido por 2 modelos',
+  confirmada: 'Conferido por um 2º modelo',
   divergente: 'Divergência entre modelos — verificar',
 };
 

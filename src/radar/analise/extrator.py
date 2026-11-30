@@ -1,6 +1,7 @@
 """Extração das exigências em trechos: um pedido por trecho, ancoragem e junção no fim."""
 
 import logging
+import re
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from importlib import resources
@@ -26,9 +27,11 @@ SISTEMA: str = (
 )
 
 
-def delimitar(texto: str) -> str:
-    """O trecho entre `<edital>` e `</edital>`; um fechamento dentro do texto é neutralizado."""
-    return f"<edital>\n{texto.replace('</edital>', '</ edital>')}\n</edital>"
+def delimitar(texto: str, tag: str = "edital") -> str:
+    """O texto entre `<tag>` e `</tag>`. Qualquer fechamento dentro do texto (`</EDITAL >`,
+    `< / edital>`) é neutralizado, sem diferenciar caixa nem espaços."""
+    fechamento = re.compile(rf"<\s*/\s*{re.escape(tag)}\s*>", re.IGNORECASE)
+    return f"<{tag}>\n{fechamento.sub(f'[/{tag}]', texto)}\n</{tag}>"
 
 
 @dataclass(frozen=True)
