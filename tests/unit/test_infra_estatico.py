@@ -227,10 +227,10 @@ def test_pede_o_pncp_distingue_a_fonte_de_contratos() -> None:
 
 def test_coletor_so_retratos() -> None:
     coletor = _tf("coletor.tf")
-    fontes = '"atualizar", "--fontes", "sanepar,compesa,dae_jundiai,caesb,pncp_contratos"]'
+    fontes = '"atualizar", "--fontes", "sanepar,compesa,dae_jundiai,caesb"]'
     assert f"command     = [{fontes}" in coletor
-    # O agendamento sobrescreve o command: retratos e contratos, sem o PNCP de editais (que vai
-    # pelas janelas). `pncp_contratos` é outra fonte (contratos a vencer), não a coleta local.
+    # O agendamento sobrescreve o command: só retratos, sem o PNCP (que vai pelas janelas) e
+    # sem os contratos (agenda própria às 02:30).
     assert f"command = [{fontes}" in coletor
     assert not _pede_o_pncp(coletor)
     assert '{ name = "RADAR_FILA_JANELAS_URL", value = aws_sqs_queue.janelas.url }' in coletor
@@ -569,3 +569,13 @@ def test_lambdas_que_nao_sao_a_api_leem_a_url_do_dono() -> None:
         "".join(p.read_text(encoding="utf-8") for p in (RAIZ / "infra").rglob("*.tf")),
     )
     assert len(usos_api) == 1
+
+
+def test_contratos_tem_agenda_propria_0230_longe_da_coleta_do_pncp() -> None:
+    coletor = _tf("coletor.tf")
+    bloco = re.sub(r"\s+", " ", coletor)
+    assert 'name = "radar-contratos-diario"' in bloco
+    # 02:30: longe dos resultados (05:00) e das Lambdas da 4b (06:00 a ~09:00).
+    assert 'schedule_expression = "cron(30 2 * * ? *)"' in bloco
+    assert 'command = ["contratos", "atualizar"]' in coletor
+    assert "pncp_contratos" not in "".join(re.findall(r"command\s*=\s*\[[^\]]*\]", coletor))

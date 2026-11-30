@@ -5,15 +5,19 @@ parâmetro `uf` é ignorado) nem por texto. Por isso a coleta lê o dia inteiro 
 e guarda só o que casa com as UFs e as linhas do filtro, fora empenhos e compras de material.
 O progresso de cada dia fica em `contrato_coleta_dia` (página seguinte, commit por página).
 
-Para os contratos que vencem perto, a rodada de termos lê `/termos` da pncp-api e guarda a
-vigência efetiva (a do último termo com vigência), o número de aditivos e o fornecedor novo
-quando um termo o troca.
+Termos (`/termos` da pncp-api): o PNCP **não** atualiza a vigência do contrato quando sai um
+aditivo, então a vigência efetiva vem dos termos: a maior data entre os de prorrogação (um
+aditivo só de valor não a reduz). Uma rescisão encerra o contrato (`rescindido_em`), que
+continua na lista como oportunidade. Também saem dos termos o número de aditivos, o valor atual
+e o fornecedor novo quando um termo o troca.
 
 Cortesia: User-Agent do projeto, uma requisição por vez com pelo menos 1,5 s entre elas (o
-PNCP devolve 429 a ~1,1 s) e um orçamento de requisições por rodada, retentativas incluídas.
+PNCP devolve 429 a ~1,1 s), `Retry-After` respeitado e um orçamento de requisições por rodada,
+retentativas incluídas.
 """
 
 import logging
+import re
 import time
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
@@ -22,7 +26,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 import httpx
-from sqlalchemy import func, or_, select
+from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
@@ -41,15 +45,45 @@ TAMANHO_PAGINA = 500  # aceito em /contratos (o mínimo é 10)
 PAUSA_S = 1.5
 STATUS_RETENTAVEIS = frozenset({429, 500, 502, 503, 504})
 ESPERA_429_S = 30.0
+RETRY_AFTER_MAX_S = 300.0  # Retry-After maior que isto: desiste da rodada em vez de esperar
 MAX_PAGINAS_DIA = 200  # trava contra totalPaginas absurdo
-# Tipo de contrato 7 = Empenho (vigência de um dia, nota de empenho, não contrato de serviço).
+# Tipos que não são contrato de serviço: 7 Empenho (nota de empenho, vigência de um dia) e, pelo
+# nome, comodato, convênio, acordo de cooperação, termo de compromisso e descentralização.
 TIPOS_EXCLUIDOS = frozenset({7})
-# Categorias que não são serviço: 1 Cessão, 2 Compras, 5 Locação Imóveis, 11 Alienação.
-CATEGORIAS_EXCLUIDAS = frozenset({1, 2, 5, 11})
-# Termos de um contrato que vence até 12 meses atrás ainda são lidos: um aditivo pode tê-lo
-# prorrogado sem o PNCP mudar a vigência do contrato.
-RECUO_TERMOS = timedelta(days=365)
+NOMES_TIPO_EXCLUIDOS = (
+    "empenho",
+    "comodato",
+    "convenio",
+    "cooperacao",
+    "compromisso",
+    "descentraliz",
+)
+# Categorias que não são serviço: 1 Cessão, 2 Compras, 3 Informática (TIC), 5 Locação Imóveis,
+# 11 Alienação.
+CATEGORIAS_EXCLUIDAS = frozenset({1, 2, 3, 5, 11})
+
+
+def _palavras(*palavras: str) -> frozenset[str]:
+    """As palavras como ficam depois de `_normalizar` (que tira o "e" final: rede → red)."""
+    return frozenset(_normalizar(p) for p in palavras)
+
+
+# Palavra "rede" só conta com contexto de saneamento (fora rede lógica, elétrica, de frio...).
+REDE = _normalizar("rede")
+CONTEXTO_REDE = _palavras("agua", "esgoto", "coletora", "coletor", "distribuicao", "adutora")
+# Palavras de água e esgoto: com "rede" ou "ligacao", casam a linha `redes` sem termo exato.
+AGUA_ESGOTO = _palavras("agua", "esgoto")
+REDE_OU_LIGACAO = _palavras("rede", "ligacao")
+# "religacao" (comercial) só sem energia: religação de energia elétrica não é saneamento.
+RELIGACAO = _normalizar("religacao")
+SEM_ENERGIA = _palavras("energia", "eletrica", "eletrico")
+# Termos de quem nunca teve os termos lidos: até 5 anos para trás (serviço contínuo é
+# prorrogado ano a ano, até 10 anos pela Lei 14.133). Releitura: só o que venceu há até 1 ano.
+RECUO_TERMOS_NUNCA_LIDOS = timedelta(days=5 * 365)
+RECUO_TERMOS_RELEITURA = timedelta(days=365)
 REVISAR_TERMOS = timedelta(days=14)
+# Rescindidos aparecem na lista (como oportunidade) por este tempo depois da rescisão.
+MESES_RESCINDIDOS = 12
 
 
 class ErroContratos(Exception):
@@ -62,11 +96,15 @@ class OrcamentoEsgotado(Exception):
 
 @dataclass(frozen=True)
 class CriteriosContrato:
-    """Linhas do filtro (nome → termos), termos extras sem linha e as UFs aceitas."""
+    """Linhas (nome → termos), termos extras sem linha, exclusões e as UFs aceitas.
+
+    `linhas` já junta as do filtro de editais com as `[contratos.linhas]` do `filtro.toml`.
+    """
 
     linhas: dict[str, list[str]]
     ufs: list[str]
     extras: list[str] = field(default_factory=list)
+    exclusoes: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -77,6 +115,14 @@ class PaginaContratos:
 
 def criar_http_contratos() -> httpx.Client:
     return httpx.Client(timeout=TIMEOUT_SEGUNDOS, headers={"User-Agent": USER_AGENT})
+
+
+def _retry_after(resposta: httpx.Response) -> float | None:
+    """Segundos do `Retry-After` (só o formato em segundos); None se ausente ou inválido."""
+    valor = resposta.headers.get("Retry-After", "").strip()
+    if not re.fullmatch(r"\d+(\.\d+)?", valor):
+        return None
+    return float(valor)
 
 
 class ClienteContratosPNCP:
@@ -143,6 +189,7 @@ class ClienteContratosPNCP:
             self._pausar()
             self.requisicoes += 1
             status: int | None = None
+            pedido_de_espera: float | None = None
             try:
                 resposta = self._http.get(url, params=params)
                 status = resposta.status_code
@@ -156,6 +203,7 @@ class ClienteContratosPNCP:
             if status is not None:
                 if status in STATUS_RETENTAVEIS:
                     motivo = f"HTTP {status}"
+                    pedido_de_espera = _retry_after(resposta)
                 elif status in (204, 404):
                     return None
                 elif status >= 400:
@@ -171,6 +219,12 @@ class ClienteContratosPNCP:
                 espera = self._espera_base * 2 ** (tentativa - 1)
                 if status == 429:
                     espera = max(espera, ESPERA_429_S)
+                if pedido_de_espera is not None:
+                    if pedido_de_espera > RETRY_AFTER_MAX_S:
+                        raise ErroContratos(
+                            f"PNCP pediu {pedido_de_espera:.0f} s de espera (Retry-After)"
+                        )
+                    espera = max(espera, pedido_de_espera)
                 logger.warning(
                     "pncp_contratos_retentativa",
                     extra={"tentativa": tentativa, "motivo": motivo, "espera_s": espera},
@@ -221,26 +275,62 @@ def _dicionario(valor: Any) -> dict[str, Any]:
     return valor if isinstance(valor, dict) else {}
 
 
+def _tem(texto: str, termo: str) -> bool:
+    """`termo` (já normalizado) aparece em `texto` (normalizado) com fronteira de palavra."""
+    return bool(termo) and f" {termo} " in f" {texto} "
+
+
+def _termo_vale(termo: str, palavras: set[str]) -> bool:
+    """Regras de contexto: "rede" só com água/esgoto/coletora/distribuição; "religacao" sem
+    energia."""
+    partes = set(termo.split())
+    if REDE in partes and not (CONTEXTO_REDE & palavras):
+        return False
+    return not (RELIGACAO in partes and SEM_ENERGIA & palavras)
+
+
 def linhas_do_objeto(objeto: str, criterios: CriteriosContrato) -> list[str] | None:
-    """Linhas cujo termo aparece no objeto (normalizados); [] se só um extra casou; None: nada."""
+    """Linhas cujo termo casa no objeto; [] se só um extra casou; None: fica de fora.
+
+    Casa por palavra inteira, depois da normalização (sem acento, singular, sem palavras vazias).
+    Uma exclusão (rede lógica, telhado, curso...) tira o objeto de vez.
+    """
     texto = _normalizar(objeto)
-    linhas = [
-        nome
-        for nome, termos in criterios.linhas.items()
-        if any((t := _normalizar(termo)) and t in texto for termo in termos)
-    ]
+    palavras = set(texto.split())
+    if any(_tem(texto, _normalizar(e)) for e in criterios.exclusoes):
+        return None
+    linhas = []
+    for nome, termos in criterios.linhas.items():
+        normalizados = (_normalizar(t) for t in termos)
+        if any(_tem(texto, t) and _termo_vale(t, palavras) for t in normalizados):
+            linhas.append(nome)
+    # "redes de distribuição de água", "ligações domiciliares de esgoto": sem termo exato.
+    if (
+        "redes" in criterios.linhas
+        and "redes" not in linhas
+        and (REDE_OU_LIGACAO & palavras)
+        and (AGUA_ESGOTO & palavras)
+    ):
+        linhas.append("redes")
     if linhas:
-        return linhas
-    if any((t := _normalizar(termo)) and t in texto for termo in criterios.extras):
+        return [nome for nome in criterios.linhas if nome in linhas]
+    if any(_tem(texto, _normalizar(t)) for t in criterios.extras):
         return []
     return None
+
+
+def _tipo_excluido(tipo: Any) -> bool:
+    if _id(tipo) in TIPOS_EXCLUIDOS:
+        return True
+    nome = _normalizar(_nome(tipo) or "")
+    return any(parte in nome for parte in NOMES_TIPO_EXCLUIDOS)
 
 
 def interpretar_contrato(
     bruto: dict[str, Any], criterios: CriteriosContrato
 ) -> dict[str, Any] | None:
     """Linha de `contrato` do registro do PNCP, ou None se ele fica de fora do filtro."""
-    if _id(bruto.get("tipoContrato")) in TIPOS_EXCLUIDOS:
+    if _tipo_excluido(bruto.get("tipoContrato")):
         return None
     if _id(bruto.get("categoriaProcesso")) in CATEGORIAS_EXCLUIDAS:
         return None
@@ -284,6 +374,7 @@ def interpretar_contrato(
         "fornecedor_nome": bruto.get("nomeRazaoSocialFornecedor"),
         "objeto": objeto.strip(),
         "valor_global": _decimal(bruto.get("valorGlobal")),
+        "valor_acumulado": _decimal(bruto.get("valorAcumulado")),
         "data_assinatura": _data(bruto.get("dataAssinatura")),
         "vigencia_inicio": _data(bruto.get("dataVigenciaInicio")),
         "vigencia_fim": _data(bruto.get("dataVigenciaFim")),
@@ -296,9 +387,14 @@ def interpretar_contrato(
 @dataclass(frozen=True)
 class ResumoTermos:
     aditivos: int
+    # Maior fim de vigência entre os termos de prorrogação (None: nenhum prorrogou).
     vigencia_fim: date | None
+    # Data da rescisão (a assinatura, ou o fim de vigência informado se for antes).
+    rescindido_em: date | None
     fornecedor_cnpj: str | None
     fornecedor_nome: str | None
+    # `valorGlobal` do último termo que o informa (o valor do contrato depois dos aditivos).
+    valor_atual: Decimal | None
     termos: list[dict[str, Any]]
 
 
@@ -311,6 +407,8 @@ _CAMPOS_TERMO = (
     "dataVigenciaFim",
     "qualificacaoVigencia",
     "qualificacaoFornecedor",
+    "niFornecedor",
+    "nomeRazaoSocialFornecedor",
     "valorAcrescido",
     "valorGlobal",
     "prazoAditadoDias",
@@ -326,26 +424,55 @@ def _ordem_termo(termo: dict[str, Any]) -> tuple[int, str]:
     )
 
 
+def _eh_rescisao(termo: dict[str, Any]) -> bool:
+    return "rescis" in _normalizar(str(termo.get("tipoTermoContratoNome") or ""))
+
+
+def _data_rescisao(termo: dict[str, Any]) -> date | None:
+    datas = [
+        d
+        for d in (_data(termo.get("dataAssinatura")), _data(termo.get("dataVigenciaFim")))
+        if d is not None
+    ]
+    return min(datas) if datas else None
+
+
 def resumir_termos(termos: Iterable[dict[str, Any]]) -> ResumoTermos:
-    """Aditivos, vigência do último termo que a define e o fornecedor do último que o troca."""
+    """Aditivos, vigência (a maior das prorrogações), rescisão, valor e fornecedor atuais.
+
+    Prorrogação = termo que não é rescisão, com `dataVigenciaFim` e `qualificacaoVigencia`
+    verdadeiro (ou ausente). Um aditivo só de valor que repete uma data antiga não a reduz.
+    """
     ordenados = sorted(termos, key=_ordem_termo)
     aditivos = sum(
         1 for t in ordenados if "aditivo" in str(t.get("tipoTermoContratoNome") or "").lower()
     )
-    vigencia: date | None = None
+    prorrogacoes = [
+        fim
+        for t in ordenados
+        if not _eh_rescisao(t)
+        and t.get("qualificacaoVigencia") is not False
+        and (fim := _data(t.get("dataVigenciaFim"))) is not None
+    ]
+    rescisoes = [d for t in ordenados if _eh_rescisao(t) and (d := _data_rescisao(t))]
     cnpj: str | None = None
     nome: str | None = None
+    valor: Decimal | None = None
     for termo in ordenados:
-        fim = _data(termo.get("dataVigenciaFim"))
-        if fim is not None:
-            vigencia = fim
-        elif "rescis" in str(termo.get("tipoTermoContratoNome") or "").lower():
-            vigencia = _data(termo.get("dataAssinatura")) or vigencia
         if termo.get("qualificacaoFornecedor") and isinstance(termo.get("niFornecedor"), str):
             cnpj = termo["niFornecedor"]
-            nome = termo.get("nomeRazaoSocialFornecedor") or nome
+            nome = termo.get("nomeRazaoSocialFornecedor") or None
+        valor = _decimal(termo.get("valorGlobal")) or valor
     reduzidos = [{c: t.get(c) for c in _CAMPOS_TERMO} for t in ordenados]
-    return ResumoTermos(aditivos, vigencia, cnpj, nome, reduzidos)
+    return ResumoTermos(
+        aditivos=aditivos,
+        vigencia_fim=max(prorrogacoes) if prorrogacoes else None,
+        rescindido_em=rescisoes[-1] if rescisoes else None,
+        fornecedor_cnpj=cnpj,
+        fornecedor_nome=nome,
+        valor_atual=valor,
+        termos=reduzidos,
+    )
 
 
 # --- gravação ----------------------------------------------------------------------------
@@ -366,6 +493,7 @@ _CAMPOS_DO_REGISTRO = (
     "fornecedor_nome",
     "objeto",
     "valor_global",
+    "valor_acumulado",
     "data_assinatura",
     "vigencia_inicio",
     "vigencia_fim",
@@ -402,13 +530,15 @@ def planejar_dias(sessao: Session, dias: Iterable[date], agora: datetime) -> int
     ]
     if not valores:
         return 0
-    comando = (
-        pg_insert(ContratoColetaDia)
-        .values(valores)
-        .on_conflict_do_nothing(index_elements=[ContratoColetaDia.dia])
-        .returning(ContratoColetaDia.dia)
-    )
-    criados = len(sessao.execute(comando).all())
+    criados = 0
+    for inicio in range(0, len(valores), 1000):  # carga de anos: lotes, não um INSERT gigante
+        comando = (
+            pg_insert(ContratoColetaDia)
+            .values(valores[inicio : inicio + 1000])
+            .on_conflict_do_nothing(index_elements=[ContratoColetaDia.dia])
+            .returning(ContratoColetaDia.dia)
+        )
+        criados += len(sessao.execute(comando).all())
     sessao.commit()
     return criados
 
@@ -511,8 +641,12 @@ def _coletar_dia(
             return
 
 
-def _vigencia_efetiva() -> Any:
-    return func.coalesce(Contrato.vigencia_fim_termos, Contrato.vigencia_fim)
+def vigencia_efetiva() -> Any:
+    """A rescisão, senão a maior entre a vigência do contrato e a dos termos de prorrogação."""
+    return func.coalesce(
+        Contrato.rescindido_em,
+        func.greatest(Contrato.vigencia_fim, Contrato.vigencia_fim_termos),
+    )
 
 
 def consultar_termos(
@@ -524,26 +658,42 @@ def consultar_termos(
     agora: Callable[[], datetime],
     resumo: ResumoContratos | None = None,
 ) -> ResumoContratos:
-    """Termos dos contratos que vencem de 12 meses atrás a `meses` à frente (vigência efetiva).
+    """Lê os termos dos contratos que podem estar a vencer, até `limite` e enquanto houver
+    orçamento.
 
-    Primeiro os nunca consultados, depois os consultados há mais de 14 dias; até `limite`
-    contratos e enquanto houver orçamento.
+    Alvos: nunca lidos com vigência de até 5 anos atrás a `meses` à frente (um contrato antigo
+    pode ter sido prorrogado), e relidos a cada 14 dias os que venceram há até 1 ano ou vencem
+    na janela. Rescindidos não são relidos. Ordem: primeiro os nunca lidos; dentro de cada
+    grupo, os que vencem de hoje em diante, do mais cedo ao mais tarde, depois os já vencidos
+    (do mais recente ao mais antigo).
     """
     resumo = resumo or ResumoContratos()
     if limite <= 0:
         return resumo
-    efetiva = _vigencia_efetiva()
+    efetiva = vigencia_efetiva()
+    teto = somar_meses(hoje, meses)
     alvos = sessao.scalars(
         select(Contrato)
         .where(
-            efetiva >= hoje - RECUO_TERMOS,
-            efetiva <= somar_meses(hoje, meses),
+            Contrato.rescindido_em.is_(None),
+            efetiva <= teto,
             or_(
-                Contrato.termos_consultados_em.is_(None),
-                Contrato.termos_consultados_em < agora() - REVISAR_TERMOS,
+                and_(
+                    Contrato.termos_consultados_em.is_(None),
+                    efetiva >= hoje - RECUO_TERMOS_NUNCA_LIDOS,
+                ),
+                and_(
+                    Contrato.termos_consultados_em < agora() - REVISAR_TERMOS,
+                    efetiva >= hoje - RECUO_TERMOS_RELEITURA,
+                ),
             ),
         )
-        .order_by(Contrato.termos_consultados_em.asc().nulls_first(), efetiva.asc())
+        .order_by(
+            Contrato.termos_consultados_em.asc().nulls_first(),
+            case((efetiva >= hoje, 0), else_=1),
+            case((efetiva >= hoje, efetiva), else_=None).asc(),
+            efetiva.desc(),
+        )
         .limit(limite)
     ).all()
     for contrato in alvos:
@@ -556,12 +706,16 @@ def consultar_termos(
             logger.warning("contratos_termos_falhou", extra={"id_pncp": contrato.id_pncp})
             resumo.falhas += 1
             break
-        lido = resumir_termos(termos)
-        contrato.termos = lido.termos
-        contrato.aditivos = lido.aditivos
-        contrato.vigencia_fim_termos = lido.vigencia_fim
-        contrato.fornecedor_termo_cnpj = lido.fornecedor_cnpj
-        contrato.fornecedor_termo_nome = lido.fornecedor_nome
+        if termos or not contrato.termos:
+            # Lista vazia sobre termos já vistos (204/404 transitório) não apaga a prorrogação.
+            lido = resumir_termos(termos)
+            contrato.termos = lido.termos
+            contrato.aditivos = lido.aditivos
+            contrato.vigencia_fim_termos = lido.vigencia_fim
+            contrato.rescindido_em = lido.rescindido_em
+            contrato.valor_termos = lido.valor_atual
+            contrato.fornecedor_termo_cnpj = lido.fornecedor_cnpj
+            contrato.fornecedor_termo_nome = lido.fornecedor_nome
         contrato.termos_consultados_em = agora()
         sessao.commit()
         resumo.termos_consultados += 1
@@ -572,7 +726,10 @@ def consultar_termos(
 
 
 def somar_meses(dia: date, meses: int) -> date:
-    """`dia` + `meses` (o dia cai no último do mês quando não existe, ex.: 31/01 + 1 = 28/02)."""
+    """`dia` + `meses` (o dia cai no último do mês quando não existe, ex.: 31/01 + 1 = 28/02).
+
+    `meses` negativo volta no tempo.
+    """
     total = dia.month - 1 + meses
     ano, mes = dia.year + total // 12, total % 12 + 1
     proximo = date(ano + mes // 12, mes % 12 + 1, 1)
@@ -591,18 +748,42 @@ class ContratoAVencer:
     fornecedor_cnpj: str | None
     fornecedor_nome: str | None
     objeto: str
-    valor_global: Decimal | None
+    valor_original: Decimal | None
+    # Valor depois dos aditivos (termos, senão `valorAcumulado`); None se igual ao original.
+    valor_atual: Decimal | None
     vigencia_inicio: date | None
     vigencia_fim: date | None
     vigencia_fim_efetiva: date
+    rescindido_em: date | None
     aditivos: int
     termos_consultados: bool
     linhas: list[str]
     link_pncp: str
 
 
+@dataclass(frozen=True)
+class ListaContratos:
+    contratos: list[ContratoAVencer]
+    total: int  # antes do limite: a página avisa quando a lista foi cortada
+
+
 def link_contrato(cnpj: str, ano: int, sequencial: int) -> str:
     return f"{URL_APP}/{cnpj}/{ano}/{sequencial}"
+
+
+def _valor_atual(c: Contrato) -> Decimal | None:
+    atual = c.valor_termos if c.valor_termos is not None else c.valor_acumulado
+    return None if atual is None or atual == c.valor_global else atual
+
+
+def _fornecedor(c: Contrato) -> tuple[str | None, str | None]:
+    """O do último termo que o troca; sem nome no termo, o original só se o CNPJ for o mesmo."""
+    if not c.fornecedor_termo_cnpj:
+        return c.fornecedor_cnpj, c.fornecedor_nome
+    nome = c.fornecedor_termo_nome or (
+        c.fornecedor_nome if c.fornecedor_termo_cnpj == c.fornecedor_cnpj else None
+    )
+    return c.fornecedor_termo_cnpj, nome
 
 
 def contratos_a_vencer(
@@ -611,38 +792,71 @@ def contratos_a_vencer(
     meses: int,
     ufs: list[str] | None = None,
     limite: int = 1000,
-) -> list[ContratoAVencer]:
-    """Contratos com vigência efetiva de hoje a `meses` à frente, do que vence antes."""
-    efetiva = _vigencia_efetiva().label("efetiva")
+) -> ListaContratos:
+    """Rescindidos nos últimos 12 meses (primeiro, do mais recente) e contratos com vigência
+    efetiva de hoje a `meses` à frente (do que vence antes).
+
+    Republicação do mesmo contrato (mesmo órgão, número e fornecedor com outro sequencial no
+    PNCP) conta uma vez: fica a publicação mais recente.
+    """
+    efetiva = vigencia_efetiva()
+    republicacao = (
+        func.row_number()
+        .over(
+            partition_by=(
+                Contrato.orgao_cnpj,
+                func.coalesce(Contrato.numero, Contrato.id_pncp),
+                func.coalesce(Contrato.fornecedor_cnpj, ""),
+            ),
+            order_by=(Contrato.data_publicacao.desc().nulls_last(), Contrato.id_pncp.desc()),
+        )
+        .label("ordem")
+    )
+    filtro = [
+        or_(
+            Contrato.rescindido_em >= somar_meses(hoje, -MESES_RESCINDIDOS),
+            and_(efetiva >= hoje, efetiva <= somar_meses(hoje, meses)),
+        )
+    ]
+    if ufs:
+        filtro.append(Contrato.uf.in_(ufs))
+    unicos = select(Contrato.id_pncp, republicacao).where(*filtro).subquery()
+    escolhidos = select(unicos.c.id_pncp).where(unicos.c.ordem == 1)
+    total = sessao.scalar(select(func.count()).select_from(escolhidos.subquery())) or 0
     consulta = (
-        select(Contrato, efetiva)
-        .where(efetiva >= hoje, efetiva <= somar_meses(hoje, meses))
-        .order_by(efetiva.asc(), Contrato.id_pncp)
+        select(Contrato, efetiva.label("efetiva"))
+        .where(Contrato.id_pncp.in_(escolhidos))
+        .order_by(
+            Contrato.rescindido_em.desc().nulls_last(),
+            efetiva.asc(),
+            Contrato.id_pncp,
+        )
         .limit(limite)
     )
-    if ufs:
-        consulta = consulta.where(Contrato.uf.in_(ufs))
-    return [
-        ContratoAVencer(
-            id_pncp=c.id_pncp,
-            orgao_cnpj=c.orgao_cnpj,
-            orgao_nome=c.orgao_nome,
-            unidade_nome=c.unidade_nome,
-            uf=c.uf,
-            municipio=c.municipio,
-            fornecedor_cnpj=c.fornecedor_termo_cnpj or c.fornecedor_cnpj,
-            fornecedor_nome=(
-                c.fornecedor_termo_nome if c.fornecedor_termo_cnpj else c.fornecedor_nome
-            ),
-            objeto=c.objeto,
-            valor_global=c.valor_global,
-            vigencia_inicio=c.vigencia_inicio,
-            vigencia_fim=c.vigencia_fim,
-            vigencia_fim_efetiva=fim,
-            aditivos=c.aditivos,
-            termos_consultados=c.termos_consultados_em is not None,
-            linhas=list(c.linhas),
-            link_pncp=link_contrato(c.orgao_cnpj, c.ano, c.sequencial),
+    contratos = []
+    for c, fim in sessao.execute(consulta).all():
+        fornecedor_cnpj, fornecedor_nome = _fornecedor(c)
+        contratos.append(
+            ContratoAVencer(
+                id_pncp=c.id_pncp,
+                orgao_cnpj=c.orgao_cnpj,
+                orgao_nome=c.orgao_nome,
+                unidade_nome=c.unidade_nome,
+                uf=c.uf,
+                municipio=c.municipio,
+                fornecedor_cnpj=fornecedor_cnpj,
+                fornecedor_nome=fornecedor_nome,
+                objeto=c.objeto,
+                valor_original=c.valor_global,
+                valor_atual=_valor_atual(c),
+                vigencia_inicio=c.vigencia_inicio,
+                vigencia_fim=c.vigencia_fim,
+                vigencia_fim_efetiva=fim,
+                rescindido_em=c.rescindido_em,
+                aditivos=c.aditivos,
+                termos_consultados=c.termos_consultados_em is not None,
+                linhas=list(c.linhas),
+                link_pncp=link_contrato(c.orgao_cnpj, c.ano, c.sequencial),
+            )
         )
-        for c, fim in sessao.execute(consulta).all()
-    ]
+    return ListaContratos(contratos, total)

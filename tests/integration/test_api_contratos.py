@@ -67,12 +67,14 @@ def test_a_vencer_ordenado_com_vigencia_efetiva_e_fornecedor_atual(
     assert resposta.status_code == 200
     corpo = resposta.json()
     assert corpo["hoje"] == "2026-11-26" and corpo["meses"] == 24
+    assert corpo["total"] == 2 and corpo["limite"] == 1000
     assert [c["id_pncp"] for c in corpo["contratos"]] == ["x-2/2026", "x-1/2026"]
     prorrogado, normal = corpo["contratos"]
     assert prorrogado["vigencia_fim_efetiva"] == (HOJE + timedelta(days=40)).isoformat()
     assert prorrogado["aditivos"] == 2 and prorrogado["termos_consultados"] is True
     assert prorrogado["fornecedor_nome"] == "Nova Ltda"
-    assert normal["valor_global"] == "879496.0"
+    assert normal["valor_original"] == "879496.0" and normal["valor_atual"] is None
+    assert normal["rescindido_em"] is None
     assert normal["termos_consultados"] is False
     assert normal["link_pncp"] == "https://pncp.gov.br/app/contratos/00000000000191/2026/7"
 
@@ -91,3 +93,20 @@ def test_a_vencer_valida_meses_e_uf(cliente: TestClient) -> None:  # noqa: F811
     assert cliente.get("/api/contratos-a-vencer", params={"meses": 25}).status_code == 422
     assert cliente.get("/api/contratos-a-vencer", params={"meses": 0}).status_code == 422
     assert cliente.get("/api/contratos-a-vencer", params={"uf": "RJ"}).status_code == 422
+
+
+def test_a_vencer_traz_rescindido_e_avisa_corte(
+    cliente: TestClient,  # noqa: F811
+    sessao: Session,
+) -> None:
+    gravar_contrato(sessao, "x-1/2026", "SP", HOJE + timedelta(days=30))
+    gravar_contrato(sessao, "x-2/2026", "SP", HOJE + timedelta(days=60))
+    gravar_contrato(
+        sessao, "x-3/2026", "SP", HOJE + timedelta(days=300), rescindido_em=HOJE - timedelta(days=5)
+    )
+
+    corpo = cliente.get("/api/contratos-a-vencer", params={"limite": 2}).json()
+
+    assert corpo["total"] == 3 and corpo["limite"] == 2
+    assert [c["id_pncp"] for c in corpo["contratos"]] == ["x-3/2026", "x-1/2026"]
+    assert corpo["contratos"][0]["rescindido_em"] == (HOJE - timedelta(days=5)).isoformat()

@@ -246,15 +246,17 @@ def criar_app(
         uf: Annotated[list[UF] | None, Query()] = None,
         limite: Annotated[int, Query(ge=1, le=2000)] = 1000,
     ) -> ContratosAVencerOut:
-        """Contratos do PNCP com vigência efetiva de hoje a `meses` à frente, do mais próximo.
+        """Rescindidos há até 12 meses (primeiro) e contratos com vigência efetiva de hoje a
+        `meses` à frente, do mais próximo; republicações contam uma vez.
 
-        `uf` (repetível) recorta pelas UFs do filtro; sem ela, todas.
+        `uf` (repetível) recorta pelas UFs do filtro; sem ela, todas. `total` diz quantos
+        casam antes do `limite`.
         """
         hoje = relogio().astimezone(FUSO).date()
         lidos = contratos_a_vencer(
             sessao, hoje, meses, [str(u) for u in uf] if uf else None, limite
         )
-        return contratos_a_vencer_out(lidos, hoje, meses)
+        return contratos_a_vencer_out(lidos, hoje, meses, limite)
 
     @app.get("/api/editais/{id_publico:path}")
     def detalhe(id_publico: str, sessao: SessaoDep) -> EditalDetalheOut:

@@ -401,8 +401,10 @@ def _rodar_pncp(sessao: Session, criterios: Criterios, hoje: date, lookback: int
 # Contratos a vencer: dias de recuo, requisições por rodada (retentativas incluídas), quantas
 # delas ficam reservadas para os termos e até quantos meses à frente os termos são lidos.
 CONTRATOS_DIAS = 7
-CONTRATOS_LIMITE = 150
-CONTRATOS_TERMOS = 30
+CONTRATOS_LIMITE = 300
+CONTRATOS_TERMOS = 60
+# Carga inicial: 5 anos de publicação (serviço contínuo é prorrogado ano a ano, até 10 anos).
+CONTRATOS_DIAS_CARGA = 5 * 365
 CONTRATOS_MESES = 24
 # A rodada leva ~5 s por requisição: 2 h cobrem com folga até a carga inicial de 1.000.
 TRAVA_CONTRATOS = timedelta(hours=2)
@@ -410,6 +412,20 @@ TRAVA_CONTRATOS = timedelta(hours=2)
 
 def _criar_cliente_contratos(limite: int) -> ClienteContratosPNCP:
     return ClienteContratosPNCP(criar_http_contratos(), limite_requisicoes=limite)
+
+
+def _criterios_contrato(criterios: Criterios) -> CriteriosContrato:
+    """Linhas do filtro mais os termos de `[contratos.linhas]`; extras e exclusões."""
+    linhas = {
+        nome: [*termos, *criterios.contratos_linhas.get(nome, [])]
+        for nome, termos in criterios.linhas.items()
+    }
+    return CriteriosContrato(
+        linhas=linhas,
+        ufs=criterios.ufs,
+        extras=criterios.contratos_extras,
+        exclusoes=criterios.contratos_exclusoes,
+    )
 
 
 def _rodar_contratos(
@@ -421,9 +437,7 @@ def _rodar_contratos(
     pendentes mais antigos (a carga inicial em fatias). `termos` requisições do `limite` ficam
     reservadas para os termos dos contratos que vencem perto.
     """
-    filtro = CriteriosContrato(
-        linhas=criterios.linhas, ufs=criterios.ufs, extras=criterios.contratos_extras
-    )
+    filtro = _criterios_contrato(criterios)
     try:
         with trava_fonte(sessao, FONTE_CONTRATOS, TRAVA_CONTRATOS) as obtida:
             if not obtida:
@@ -435,8 +449,10 @@ def _rodar_contratos(
             cliente = _criar_cliente_contratos(max(0, limite - termos))
             try:
                 resumo = coletar_dias(sessao, cliente, filtro, _agora)
-                cliente.limite = limite
-                consultar_termos(sessao, cliente, hoje, CONTRATOS_MESES, termos, _agora, resumo)
+                # PNCP recusando /contratos (429, 5xx): a rodada não insiste nos /termos.
+                if not resumo.falhas:
+                    cliente.limite = limite
+                    consultar_termos(sessao, cliente, hoje, CONTRATOS_MESES, termos, _agora, resumo)
             finally:
                 cliente.fechar()
     except Exception:  # Ctrl+C (BaseException) continua parando o processo
@@ -619,19 +635,48 @@ def atualizar(
     _encerrar(*falhas)
 
 
+@app_contratos.command("atualizar")
+def contratos_atualizar(
+    dias: Annotated[
+        int, typer.Option(min=1, help="Dias de publicação de recuo (ontem para trás).")
+    ] = CONTRATOS_DIAS,
+    limite: Annotated[int, typer.Option(min=1, help="Requisições da rodada.")] = CONTRATOS_LIMITE,
+    termos: Annotated[
+        int, typer.Option(min=0, help="Requisições reservadas aos termos.")
+    ] = CONTRATOS_TERMOS,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Rodada diária dos contratos (agenda própria às 02:30, longe da coleta do PNCP).
+
+    Põe os dias novos no checkpoint e lê, com paciência, os pendentes (os novos e os da carga
+    inicial, do mais novo ao mais antigo) até o limite; depois os termos. Não imprime a linha
+    `resultado:` (não conta no alarme do coletor).
+    """
+    configurar_logs()
+    criterios = carregar_criterios(config)
+    with telemetria_do_processo("radar-contratos"), _criar_sessao() as sessao:
+        falhas = _rodar_contratos(sessao, criterios, _agora().date(), dias, limite, termos)
+    _sair_sem_resultado(falhas)
+
+
 @app_contratos.command("carregar")
 def contratos_carregar(
     dias: Annotated[
-        int, typer.Option(min=1, max=3650, help="Dias de publicação anteriores a hoje.")
-    ] = 365,
+        int,
+        typer.Option(
+            min=1, max=3650, help="Dias de publicação anteriores a hoje (padrão: 5 anos)."
+        ),
+    ] = CONTRATOS_DIAS_CARGA,
     limite: Annotated[int, typer.Option(min=0, help="Requisições desta rodada.")] = 400,
-    termos: Annotated[int, typer.Option(min=0, help="Requisições reservadas aos termos.")] = 0,
+    termos: Annotated[int, typer.Option(min=0, help="Requisições reservadas aos termos.")] = 50,
     config: OpcaoConfig = ARQUIVO_CONFIG,
 ) -> None:
     """Carga inicial em fatias: põe os dias no checkpoint e lê até o limite da rodada.
 
-    O que não couber fica pendente e a rodada diária (`atualizar --fontes ...,pncp_contratos`)
-    continua do dia mais novo ao mais antigo. Com `--limite 0` só planeja os dias.
+    Padrão de 5 anos: contrato de serviço contínuo publicado há anos e prorrogado ainda vence
+    na janela. Um dia útil tem ~19 páginas de 500; 5 anos são dezenas de milhares de
+    requisições, então o que não couber fica pendente e a rodada diária (`contratos atualizar`,
+    02:30) continua, do dia mais novo ao mais antigo. Com `--limite 0` só planeja os dias.
     """
     configurar_logs()
     criterios = carregar_criterios(config)

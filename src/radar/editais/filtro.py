@@ -85,8 +85,11 @@ class Criterios:
     linhas: dict[str, list[str]]
     ufs: list[str]
     modalidades: list[int]
-    # Termos que só a coleta de contratos usa (casam sem linha de serviço).
+    # Só a coleta de contratos (`[contratos]` do filtro.toml): termos a mais por linha, termos
+    # que casam sem linha e exclusões.
     contratos_extras: list[str] = field(default_factory=list)
+    contratos_linhas: dict[str, list[str]] = field(default_factory=dict)
+    contratos_exclusoes: list[str] = field(default_factory=list)
 
 
 SEPARADOR_ID = "~"
@@ -147,11 +150,14 @@ class EditalDetalhe(EditalResumo):
 def carregar_criterios(caminho: Path) -> Criterios:
     with caminho.open("rb") as arquivo:
         dados = tomllib.load(arquivo)
+    contratos = dados.get("contratos", {})
     return Criterios(
         linhas={nome: list(termos) for nome, termos in dados["linhas"].items()},
         ufs=list(dados["ufs"]),
         modalidades=list(dados["modalidades"]),
-        contratos_extras=list(dados.get("contratos", {}).get("termos_extras", [])),
+        contratos_extras=list(contratos.get("termos_extras", [])),
+        contratos_linhas={n: list(t) for n, t in contratos.get("linhas", {}).items()},
+        contratos_exclusoes=list(contratos.get("exclusoes", [])),
     )
 
 

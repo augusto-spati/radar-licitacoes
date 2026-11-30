@@ -13,6 +13,8 @@ from sqlalchemy import (
     Numeric,
     Text,
     UniqueConstraint,
+    func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -170,15 +172,21 @@ class ContratoColetaDia(Base):
 class Contrato(Base):
     """Contrato publicado no PNCP que casa com as linhas e UFs do filtro.
 
-    `vigencia_fim` é a do contrato; os termos (aditivos, rescisão) dão `vigencia_fim_termos`
-    e, se trocaram o fornecedor, `fornecedor_termo_*`. A vigência efetiva é a dos termos
-    quando existe.
+    `vigencia_fim` é a do contrato; os termos dão `vigencia_fim_termos` (a maior das
+    prorrogações), `rescindido_em`, `valor_termos` e, se trocaram o fornecedor,
+    `fornecedor_termo_*`. Vigência efetiva: a rescisão, senão a maior entre a do contrato e a
+    dos termos (`coleta.contratos_pncp.vigencia_efetiva`, que o índice de expressão cobre).
     """
 
     __tablename__ = "contrato"
     __table_args__ = (
-        Index("ix_contrato_vigencia_fim", "vigencia_fim"),
-        Index("ix_contrato_vigencia_fim_termos", "vigencia_fim_termos"),
+        Index(
+            "ix_contrato_vigencia_efetiva",
+            func.coalesce(
+                text("rescindido_em"),
+                func.greatest(text("vigencia_fim"), text("vigencia_fim_termos")),
+            ),
+        ),
     )
 
     id_pncp: Mapped[str] = mapped_column(Text, primary_key=True)  # numeroControlePNCP
@@ -197,6 +205,7 @@ class Contrato(Base):
     fornecedor_nome: Mapped[str | None] = mapped_column(Text)
     objeto: Mapped[str] = mapped_column(Text)
     valor_global: Mapped[Decimal | None] = mapped_column(Numeric)
+    valor_acumulado: Mapped[Decimal | None] = mapped_column(Numeric)
     data_assinatura: Mapped[date | None] = mapped_column(Date)
     vigencia_inicio: Mapped[date | None] = mapped_column(Date)
     vigencia_fim: Mapped[date | None] = mapped_column(Date)
@@ -207,6 +216,8 @@ class Contrato(Base):
     termos: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)
     aditivos: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     vigencia_fim_termos: Mapped[date | None] = mapped_column(Date)
+    rescindido_em: Mapped[date | None] = mapped_column(Date)
+    valor_termos: Mapped[Decimal | None] = mapped_column(Numeric)
     fornecedor_termo_cnpj: Mapped[str | None] = mapped_column(Text)
     fornecedor_termo_nome: Mapped[str | None] = mapped_column(Text)
     termos_consultados_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

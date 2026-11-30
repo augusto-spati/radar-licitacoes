@@ -4,6 +4,7 @@ import copy
 import json
 from collections.abc import Callable, Iterator
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -18,6 +19,7 @@ from radar import cli
 from radar.coleta import (
     ClienteContratosPNCP,
     CriteriosContrato,
+    ListaContratos,
     coletar_dias,
     consultar_termos,
     contratos_a_vencer,
@@ -123,14 +125,14 @@ def _gravar_saae(sessao: Session, vigencia_fim: str) -> None:
 def test_termos_prorrogam_e_o_upsert_nao_os_apaga(sessao: Session) -> None:
     # Vigência do contrato já vencida: os termos ainda são lidos (até 12 meses atrás).
     _gravar_saae(sessao, "2026-06-30")
-    assert contratos_a_vencer(sessao, HOJE, 24) == []
+    assert contratos_a_vencer(sessao, HOJE, 24).contratos == []
 
     cliente, pedidos = _cliente(_por_dia({}))
     resumo = consultar_termos(sessao, cliente, HOJE, 24, 10, lambda: AGORA)
     assert resumo.termos_consultados == 1
     assert pedidos[0].url.path == "/pncp-api/v1/orgaos/48971139000109/contratos/2025/16/termos"
 
-    [vencer] = contratos_a_vencer(sessao, HOJE, 24)
+    [vencer] = contratos_a_vencer(sessao, HOJE, 24).contratos
     assert vencer.vigencia_fim == date(2026, 6, 30)
     assert vencer.vigencia_fim_efetiva == date(2027, 11, 26)  # o último aditivo da fixture
     assert vencer.aditivos == 2 and vencer.termos_consultados
@@ -149,22 +151,27 @@ def test_termos_prorrogam_e_o_upsert_nao_os_apaga(sessao: Session) -> None:
     assert contrato.vigencia_fim_termos == date(2027, 11, 26) and contrato.aditivos == 2
 
 
-def _contrato(id_pncp: str, uf: str, fim: date) -> Contrato:
-    return Contrato(
-        id_pncp=id_pncp,
-        orgao_cnpj="00000000000191",
-        orgao_nome="SAAE Exemplo",
-        uf=uf,
-        municipio="Exemplo",
-        ano=2026,
-        sequencial=1,
-        objeto="Leitura de hidrômetros",
-        vigencia_fim=fim,
-        linhas=["comercial"],
-        bruto={},
-        primeiro_visto_em=AGORA,
-        atualizado_em=AGORA,
-    )
+def _ids(lista: ListaContratos) -> list[str]:
+    return [c.id_pncp for c in lista.contratos]
+
+
+def _contrato(id_pncp: str, uf: str, fim: date, **campos: Any) -> Contrato:
+    dados: dict[str, Any] = {
+        "id_pncp": id_pncp,
+        "orgao_cnpj": "00000000000191",
+        "orgao_nome": "SAAE Exemplo",
+        "uf": uf,
+        "municipio": "Exemplo",
+        "ano": 2026,
+        "sequencial": 1,
+        "objeto": "Leitura de hidrômetros",
+        "vigencia_fim": fim,
+        "linhas": ["comercial"],
+        "bruto": {},
+        "primeiro_visto_em": AGORA,
+        "atualizado_em": AGORA,
+    }
+    return Contrato(**(dados | campos))
 
 
 def test_a_vencer_filtra_janela_e_uf_em_ordem(sessao: Session) -> None:
@@ -178,9 +185,115 @@ def test_a_vencer_filtra_janela_e_uf_em_ordem(sessao: Session) -> None:
         ]
     )
     sessao.flush()
-    assert [c.id_pncp for c in contratos_a_vencer(sessao, HOJE, 24)] == ["c", "b", "a"]
-    assert [c.id_pncp for c in contratos_a_vencer(sessao, HOJE, 6)] == ["c", "b"]
-    assert [c.id_pncp for c in contratos_a_vencer(sessao, HOJE, 24, ["SP"])] == ["c", "a"]
+    assert _ids(contratos_a_vencer(sessao, HOJE, 24)) == ["c", "b", "a"]
+    assert _ids(contratos_a_vencer(sessao, HOJE, 6)) == ["c", "b"]
+    assert _ids(contratos_a_vencer(sessao, HOJE, 24, ["SP"])) == ["c", "a"]
+    cortada = contratos_a_vencer(sessao, HOJE, 24, limite=2)
+    assert _ids(cortada) == ["c", "b"] and cortada.total == 3
+
+
+def test_rescindido_aparece_primeiro_como_oportunidade(sessao: Session) -> None:
+    sessao.add_all(
+        [
+            _contrato("vigente", "SP", HOJE + timedelta(days=30)),
+            # Rescindido há 2 meses: a vigência original ainda iria até 2027.
+            _contrato(
+                "rescindido",
+                "SP",
+                HOJE + timedelta(days=300),
+                rescindido_em=HOJE - timedelta(days=60),
+                termos_consultados_em=AGORA,
+            ),
+            # Rescindido há mais de 12 meses: já não é novidade.
+            _contrato("velho", "SP", HOJE + timedelta(days=300), rescindido_em=date(2025, 1, 1)),
+        ]
+    )
+    sessao.flush()
+    lista = contratos_a_vencer(sessao, HOJE, 24)
+    assert _ids(lista) == ["rescindido", "vigente"]
+    rescindido = lista.contratos[0]
+    assert rescindido.rescindido_em == HOJE - timedelta(days=60)
+    assert rescindido.vigencia_fim_efetiva == HOJE - timedelta(days=60)
+
+
+def test_republicacao_conta_uma_vez(sessao: Session) -> None:
+    fim = HOJE + timedelta(days=90)
+    sessao.add_all(
+        [
+            _contrato(
+                "pub-1",
+                "SP",
+                fim,
+                numero="12/2026",
+                fornecedor_cnpj="1",
+                data_publicacao=date(2026, 3, 1),
+            ),
+            _contrato(
+                "pub-2",
+                "SP",
+                fim,
+                numero="12/2026",
+                fornecedor_cnpj="1",
+                data_publicacao=date(2026, 3, 9),
+            ),
+            _contrato("outro", "SP", fim, numero="13/2026", fornecedor_cnpj="1"),
+        ]
+    )
+    sessao.flush()
+    lista = contratos_a_vencer(sessao, HOJE, 24)
+    assert sorted(_ids(lista)) == ["outro", "pub-2"] and lista.total == 2
+
+
+def test_valor_atual_dos_termos_ou_acumulado(sessao: Session) -> None:
+    fim = HOJE + timedelta(days=90)
+    sessao.add_all(
+        [
+            _contrato("t", "SP", fim, valor_global=Decimal("100"), valor_termos=Decimal("150")),
+            _contrato("a", "SP", fim, valor_global=Decimal("100"), valor_acumulado=Decimal("120")),
+            _contrato(
+                "igual", "SP", fim, valor_global=Decimal("100"), valor_acumulado=Decimal("100")
+            ),
+        ]
+    )
+    sessao.flush()
+    valores = {
+        c.id_pncp: (c.valor_original, c.valor_atual)
+        for c in contratos_a_vencer(sessao, HOJE, 24).contratos
+    }
+    assert valores == {
+        "t": (Decimal("100"), Decimal("150")),
+        "a": (Decimal("100"), Decimal("120")),
+        "igual": (Decimal("100"), None),
+    }
+
+
+def test_termos_priorizam_os_que_vencem_mais_cedo(sessao: Session) -> None:
+    sessao.add_all(
+        [
+            _contrato("tarde", "SP", HOJE + timedelta(days=500), orgao_cnpj="3", sequencial=3),
+            _contrato("cedo", "SP", HOJE + timedelta(days=20), orgao_cnpj="1", sequencial=1),
+            # Vencido há 3 anos e nunca lido: pode ter sido prorrogado; entra depois dos vigentes.
+            _contrato("antigo", "SP", HOJE - timedelta(days=3 * 365), orgao_cnpj="2", sequencial=2),
+            _contrato("lido", "SP", HOJE + timedelta(days=10), termos_consultados_em=AGORA),
+        ]
+    )
+    sessao.flush()
+    cliente, pedidos = _cliente(lambda _p: httpx.Response(204))
+    consultar_termos(sessao, cliente, HOJE, 24, 10, lambda: AGORA)
+    orgaos = [p.url.path.split("/")[4] for p in pedidos]
+    assert orgaos == ["1", "3", "2"]
+
+
+def test_leitura_vazia_nao_apaga_a_prorrogacao(sessao: Session) -> None:
+    _gravar_saae(sessao, "2026-06-30")
+    cliente, _ = _cliente(_por_dia({}))
+    consultar_termos(sessao, cliente, HOJE, 24, 10, lambda: AGORA)
+    cliente, _ = _cliente(lambda _p: httpx.Response(404))
+    consultar_termos(sessao, cliente, HOJE, 24, 10, lambda: AGORA + timedelta(days=15))
+    contrato = sessao.get(Contrato, SAAE)
+    assert contrato is not None
+    assert contrato.vigencia_fim_termos == date(2027, 11, 26) and contrato.aditivos == 2
+    assert contrato.termos_consultados_em == AGORA + timedelta(days=15)
 
 
 # --- CLI ---------------------------------------------------------------------------------
@@ -282,3 +395,26 @@ def test_atualizar_sem_fontes_nao_roda_os_contratos(
     resultado = runner.invoke(cli.app, ["atualizar", "--config", str(config_filtro)])
     assert resultado.exit_code == 0, resultado.output
     assert "contratos:" not in resultado.output
+
+
+def test_falha_em_contratos_nao_vai_para_os_termos(
+    fabrica: sessionmaker[Session], config_filtro: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with fabrica() as sessao:
+        sessao.add(_contrato("pendente", "SP", HOJE + timedelta(days=30)))
+        sessao.commit()
+    anotados: list[list[httpx.Request]] = []
+
+    def criar(limite: int) -> ClienteContratosPNCP:
+        cliente, pedidos = _cliente(lambda _p: httpx.Response(429), limite)
+        anotados.append(pedidos)
+        return cliente
+
+    monkeypatch.setattr(cli, "_criar_cliente_contratos", criar)
+    resultado = runner.invoke(
+        cli.app, ["contratos", "atualizar", "--dias", "1", "--config", str(config_filtro)]
+    )
+    assert resultado.exit_code == 1, resultado.output
+    caminhos = [p.url.path for pedidos in anotados for p in pedidos]
+    assert caminhos == ["/api/consulta/v1/contratos"] * 3  # as 3 tentativas, nenhum /termos
+    assert "resultado:" not in resultado.output  # não conta no alarme do coletor

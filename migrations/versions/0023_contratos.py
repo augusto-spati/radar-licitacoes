@@ -7,7 +7,8 @@ Create Date: 2026-11-29 23:00:00.000000
 Contratos a vencer: o coletor varre o PNCP por dia de publicação (`/contratos`), guarda só o que
 casa com as linhas e UFs do filtro (`contrato`) e marca o progresso de cada dia em
 `contrato_coleta_dia`. A API lê `contrato` como `radar_api` (o login `radar_api_lambda` é membro
-do grupo): só SELECT, sem escrita; o checkpoint dos dias fica fora do papel.
+do grupo): só SELECT, sem escrita; o checkpoint dos dias fica fora do papel. O grant é direto
+(como na 0017): sem o papel da 0016, a migração falha em vez de a API dar 500 depois.
 """
 
 from collections.abc import Sequence
@@ -57,6 +58,7 @@ def upgrade() -> None:
         sa.Column("fornecedor_nome", sa.Text(), nullable=True),
         sa.Column("objeto", sa.Text(), nullable=False),
         sa.Column("valor_global", sa.Numeric(), nullable=True),
+        sa.Column("valor_acumulado", sa.Numeric(), nullable=True),
         sa.Column("data_assinatura", sa.Date(), nullable=True),
         sa.Column("vigencia_inicio", sa.Date(), nullable=True),
         sa.Column("vigencia_fim", sa.Date(), nullable=True),
@@ -66,6 +68,8 @@ def upgrade() -> None:
         sa.Column("termos", postgresql.JSONB(astext_type=sa.Text()), nullable=True),
         sa.Column("aditivos", sa.Integer(), server_default="0", nullable=False),
         sa.Column("vigencia_fim_termos", sa.Date(), nullable=True),
+        sa.Column("rescindido_em", sa.Date(), nullable=True),
+        sa.Column("valor_termos", sa.Numeric(), nullable=True),
         sa.Column("fornecedor_termo_cnpj", sa.Text(), nullable=True),
         sa.Column("fornecedor_termo_nome", sa.Text(), nullable=True),
         sa.Column("termos_consultados_em", sa.DateTime(timezone=True), nullable=True),
@@ -73,14 +77,14 @@ def upgrade() -> None:
         sa.Column("atualizado_em", sa.DateTime(timezone=True), nullable=False),
         sa.PrimaryKeyConstraint("id_pncp"),
     )
-    op.create_index("ix_contrato_vigencia_fim", "contrato", ["vigencia_fim"])
-    op.create_index("ix_contrato_vigencia_fim_termos", "contrato", ["vigencia_fim_termos"])
-    op.execute(
-        "DO $$ BEGIN "
-        "IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'radar_api') THEN "
-        "GRANT SELECT ON contrato TO radar_api; "
-        "END IF; END $$"
+    # A consulta filtra e ordena pela vigência efetiva (`vigencia_efetiva()` no coletor).
+    op.create_index(
+        "ix_contrato_vigencia_efetiva",
+        "contrato",
+        [sa.text("coalesce(rescindido_em, greatest(vigencia_fim, vigencia_fim_termos))")],
     )
+    # Direto, como na 0017: sem o papel `radar_api` (0016) a migração falha alto.
+    op.execute("GRANT SELECT ON contrato TO radar_api")
 
 
 def downgrade() -> None:
@@ -90,7 +94,6 @@ def downgrade() -> None:
         "REVOKE ALL ON contrato FROM radar_api; "
         "END IF; END $$"
     )
-    op.drop_index("ix_contrato_vigencia_fim_termos", table_name="contrato")
-    op.drop_index("ix_contrato_vigencia_fim", table_name="contrato")
+    op.drop_index("ix_contrato_vigencia_efetiva", table_name="contrato")
     op.drop_table("contrato")
     op.drop_table("contrato_coleta_dia")
