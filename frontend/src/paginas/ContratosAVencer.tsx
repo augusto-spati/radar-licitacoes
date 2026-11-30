@@ -10,7 +10,7 @@ import {ToggleButton, ToggleButtonGroup} from '@astryxdesign/core/ToggleButton';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {FiltrosEditais} from '../componentes/FiltrosEditais';
 import {trocarNaConsulta} from '../dados/consulta';
-import {type CelulaCsv, baixarCsv, numeroCsv, paraCsv} from '../dados/csv';
+import {baixarCsv, numeroCsv, paraCsv, textoCsv} from '../dados/csv';
 import {JANELAS_CONTRATOS, type FiltrosContratos, type JanelaContratos} from '../dados/fonte';
 import {useFonte} from '../dados/FonteContext';
 import {
@@ -151,25 +151,23 @@ const CABECALHO_CSV = [
   'Link PNCP',
 ];
 
-// Valor com vírgula decimal: a planilha em pt-BR lê como número (fica fora da proteção de
-// fórmula, que é só dos campos de texto).
-const valorCsv = (v: string | null) => (v === null ? null : numeroCsv(v.replace('.', ',')));
-
-const linhaCsv = (c: ContratoAVencer): CelulaCsv[] => [
+// Texto livre do PNCP (órgão, fornecedor, objeto, município) passa pela proteção de fórmula;
+// valor vai com vírgula decimal (a planilha em pt-BR lê como número, o negativo inclusive).
+const linhaCsv = (c: ContratoAVencer): string[] => [
   formatarDia(c.vigencia_fim_efetiva),
   c.termos_consultados ? 'não' : 'sim',
-  c.rescindido_em === null ? null : formatarDia(c.rescindido_em),
+  c.rescindido_em === null ? '' : formatarDia(c.rescindido_em),
   formatarDia(c.vigencia_fim),
-  c.orgao_nome,
+  textoCsv(c.orgao_nome),
   formatarCnpj(c.orgao_cnpj),
-  c.municipio,
-  c.uf,
-  c.fornecedor_nome,
+  textoCsv(c.municipio ?? ''),
+  c.uf ?? '',
+  textoCsv(c.fornecedor_nome ?? ''),
   formatarCnpj(c.fornecedor_cnpj),
-  c.objeto,
-  valorCsv(c.valor_original),
-  valorCsv(c.valor_atual),
-  c.termos_consultados ? c.aditivos : null,
+  textoCsv(c.objeto),
+  numeroCsv(c.valor_original),
+  numeroCsv(c.valor_atual),
+  c.termos_consultados ? String(c.aditivos) : '',
   c.link_pncp,
 ];
 

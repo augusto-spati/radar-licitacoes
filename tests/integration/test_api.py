@@ -467,7 +467,7 @@ def test_historico_do_orgao(cliente: TestClient, sessao: Session) -> None:
     corpo = resposta.json()
     assert corpo["contagens"] == {"homologada": 1}
     assert corpo["total"] == 1
-    assert corpo["limite_inexequivel"] == "0.75"
+    assert (corpo["regime"], corpo["limite_inexequivel"]) == ("lei_14133", "0.75")
     [passada] = corpo["ultimas"]
     assert passada["id_publico"] == "pncp~velho/2025"
     assert passada["data"] == "2026-09-10T10:00:00-03:00"
@@ -478,8 +478,57 @@ def test_historico_do_orgao(cliente: TestClient, sessao: Session) -> None:
     assert corpo["vencedores"][0]["nome"] == "Acme Ltda"
     assert corpo["vencedores"][0]["vitorias"] == 1
     assert corpo["reguas"][0]["poucos_casos"] is True
+    # Uma vitória só: a concentração não sai (vale com 5 ou mais).
+    assert corpo["concorrencia"]["concentracao"] == {
+        "amostras": 1,
+        "pessoas_fisicas": 0,
+        "maiores": [],
+        "maior_participacao": None,
+        "hhi": None,
+        "poucas_amostras": True,
+    }
     codificado = cliente.get("/api/historicos/pncp~alvo%2F2026")
     assert codificado.json() == corpo
+
+
+def test_historico_serializa_o_dossie_de_concorrencia(cliente: TestClient, sessao: Session) -> None:
+    registrar(
+        sessao,
+        [
+            _registro("alvo/2026", "Troca de hidrometro", encerramento="2026-12-11T10:00:00"),
+            _registro("velho/2025", "Troca de hidrometro", encerramento="2026-09-10T10:00:00"),
+        ],
+    )
+    _gravar_resultado(sessao, "velho/2025")
+
+    concorrencia = cliente.get("/api/historicos/pncp~alvo/2026").json()["concorrencia"]
+
+    assert concorrencia["linhas"] == ["perdas"]
+    assert (concorrencia["amostras"], concorrencia["pessoas_fisicas"]) == (1, 0)
+    assert concorrencia["poucas_amostras"] is True
+    [acme] = concorrencia["concorrentes"]
+    assert acme == {
+        "nome": "Acme Ltda",
+        "porte": "ME",
+        "vitorias": 1,
+        "desconto_mediano": None,  # 1 desconto só
+        "descontos": 1,
+        "ultimo": {
+            "id_publico": "pncp~velho/2025",
+            "orgao_nome": acme["ultimo"]["orgao_nome"],
+            # Sem data de resultado, o encerramento, com o fuso de Brasília.
+            "data": "2026-09-10T10:00:00-03:00",
+            "valor_homologado": None,  # sem itens gravados
+            "desconto": "0.2",
+            "origem": "PNCP",
+        },
+    }
+    incumbente = concorrencia["incumbente"]
+    assert (incumbente["nome"], incumbente["contrato"]["id_publico"]) == (
+        "Acme Ltda",
+        "pncp~velho/2025",
+    )
+    assert incumbente["na_faixa"] is True
 
 
 def test_historico_da_compesa_vem_do_tcepe(cliente: TestClient, sessao: Session) -> None:
@@ -535,7 +584,7 @@ def test_historico_da_compesa_vem_do_tcepe(cliente: TestClient, sessao: Session)
     assert passada["data"] == "2026-04-15T00:00:00-03:00"
     assert passada["desconto"] == "0.0703"
     assert corpo["vencedores"][0]["nome"].startswith("EMCOSA")
-    assert corpo["limite_inexequivel"] == "0.70"
+    assert (corpo["regime"], corpo["limite_inexequivel"]) == ("lei_13303", "0.70")
     # Régua redes × PE × acima de 5 mi? O edital vale 3 mi: faixa 1–5 mi, sem o caso de 21 mi;
     # com poucos casos vem a régua só da linha, que tem o caso do TCE-PE.
     assert [r["casos"] for r in corpo["reguas"]] == [0, 1]
@@ -611,10 +660,17 @@ def test_precos_do_edital(cliente: TestClient, sessao: Session) -> None:
                 "processos_estimado": 3,
                 "itens_estimado": 4,
                 "mediana_estimado": "200.00",
+                # Medianas por processo 120, 200 e 300 (quartis "inclusive").
+                "minimo_estimado": "120.00",
+                "p25_estimado": "160.00",
+                "p75_estimado": "250.00",
+                "maximo_estimado": "300.00",
                 "processos_contratado": 3,
                 "itens_contratado": 4,
                 "mediana_contratado": "160.00",
                 "mediana_estimado_contratados": "200.00",
+                # Contratado é 80% do estimado em todo item.
+                "desconto_mediano": "0.2000",
                 "poucos_casos": False,
                 "data_base_inicio": "2025-06-01",
                 "data_base_fim": "2025-06-01",

@@ -15,6 +15,7 @@ import {rtlStyles} from '@astryxdesign/core/utils';
 import {Aderencia} from '../componentes/Aderencia';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {HistoricoOrgao} from '../componentes/HistoricoOrgao';
+import {PontosContestaveis} from '../componentes/PontosContestaveis';
 import {PrecosReferencia} from '../componentes/PrecosReferencia';
 import {TokensLinhas} from '../componentes/TokensLinhas';
 import {TriagemEdital} from '../componentes/TriagemEdital';
@@ -104,18 +105,35 @@ function AderenciaDoEdital({id}: {id: string}) {
   return <Aderencia carga={carga} onTentarDeNovo={tentarDeNovo} />;
 }
 
-// O histórico do órgão também carrega à parte, pelo mesmo motivo.
-function HistoricoDoEdital({id}: {id: string}) {
+// O histórico do órgão e os preços de referência também carregam à parte, pelo mesmo motivo.
+// O histórico vai também para os preços: a régua de desconto dá o corte provável.
+function HistoricoEPrecos({edital}: {edital: EditalDetalhe}) {
   const fonte = useFonte();
-  const {carga, tentarDeNovo} = useCarga(() => fonte.historico(id), id);
-  return <HistoricoOrgao carga={carga} onTentarDeNovo={tentarDeNovo} />;
+  const id = edital.id_publico;
+  const historico = useCarga(() => fonte.historico(id), id);
+  const precos = useCarga(() => fonte.precos(id), id);
+  return (
+    <>
+      <Section>
+        <HistoricoOrgao carga={historico.carga} onTentarDeNovo={historico.tentarDeNovo} />
+      </Section>
+      <Section>
+        <PrecosReferencia
+          carga={precos.carga}
+          onTentarDeNovo={precos.tentarDeNovo}
+          edital={edital}
+          historico={historico.carga}
+        />
+      </Section>
+    </>
+  );
 }
 
-// E os preços de referência, idem.
-function PrecosDoEdital({id}: {id: string}) {
+// E os pontos contestáveis (prazo de impugnação, teses do catálogo e minuta), idem.
+function ContestaveisDoEdital({id}: {id: string}) {
   const fonte = useFonte();
-  const {carga, tentarDeNovo} = useCarga(() => fonte.precos(id), id);
-  return <PrecosReferencia carga={carga} onTentarDeNovo={tentarDeNovo} />;
+  const {carga, tentarDeNovo} = useCarga(() => fonte.contestaveis(id), id);
+  return <PontosContestaveis carga={carga} onTentarDeNovo={tentarDeNovo} />;
 }
 
 // O mesmo limite do back (o `htmlMaxLength` conta em UTF-16, então nunca passa dele).
@@ -230,11 +248,9 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
         <AderenciaDoEdital id={edital.id_publico} />
       </Section>
       <Section>
-        <HistoricoDoEdital id={edital.id_publico} />
+        <ContestaveisDoEdital id={edital.id_publico} />
       </Section>
-      <Section>
-        <PrecosDoEdital id={edital.id_publico} />
-      </Section>
+      <HistoricoEPrecos edital={edital} />
     </VStack>
   );
 }

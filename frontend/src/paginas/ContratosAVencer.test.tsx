@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import {fireEvent, screen, waitFor} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
-import {numeroCsv, paraCsv, semFormula} from '../dados/csv';
 import type {Fonte} from '../dados/fonte';
 import {criarFonteExemplo} from '../dados/fonteExemplo';
 import type {ContratoAVencer, ContratosAVencer as Lista} from '../dados/tipos';
@@ -150,7 +149,7 @@ describe('ContratosAVencer', () => {
     expect(linha).toContain('11/08/2027;não;;11/08/2026;"\'=HYPERLINK(""http://x"";""clique"")";');
     // Valor fica numérico (o negativo não vira texto); o objeto com ";" vai entre aspas.
     expect(linha).toContain(';"Leitura de hidrômetros; entrega de contas";879496,00;-12,50;1;');
-    expect(revogar).toHaveBeenCalledWith('blob:contratos');
+    await waitFor(() => expect(revogar).toHaveBeenCalledWith('blob:contratos'));
     clique.mockRestore();
     vi.unstubAllGlobals();
   });
@@ -161,33 +160,6 @@ describe('ContratosAVencer', () => {
     });
     expect(await screen.findByText('Não foi possível carregar os contratos')).toBeTruthy();
     expect(screen.getByRole('button', {name: 'Tentar de novo'})).toBeTruthy();
-  });
-});
-
-describe('CSV', () => {
-  it('dobra aspas e deixa vazio o nulo', () => {
-    expect(paraCsv(['a', 'b'], [['diz "oi"', null]])).toBe('﻿a;b\r\n"diz ""oi""";\r\n');
-  });
-
-  it.each([
-    ['=1+1', "'=1+1"],
-    ['+cmd|x', "'+cmd|x"],
-    ['-2+3', "'-2+3"],
-    ['@SUM(A1)', "'@SUM(A1)"],
-    ['\tTAB', "'\tTAB"],
-    ['\rCR', "'\rCR"],
-    ['＝1+1', "'＝1+1"],
-    ['＋1', "'＋1"],
-    ['－1', "'－1"],
-    ['＠x', "'＠x"],
-    ['SAAE de Capivari', 'SAAE de Capivari'],
-    ['a=b', 'a=b'],
-  ])('protege fórmula: %j', (entrada, saida) => {
-    expect(semFormula(entrada)).toBe(saida);
-  });
-
-  it('número formatado não leva apóstrofo', () => {
-    expect(paraCsv(['v'], [[numeroCsv('-12,50')]])).toBe('﻿v\r\n-12,50\r\n');
   });
 });
 

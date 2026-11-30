@@ -1,6 +1,7 @@
 import {describe, expect, expectTypeOf, it} from 'vitest';
 import type {Linha, UF} from './tipos';
 import {
+  naturezaDoObjeto,
   LINHAS,
   UFS,
   ehLinha,
@@ -14,6 +15,7 @@ import {
   formatarDataHora,
   formatarHora,
   formatarPercentual,
+  formatarReais,
   formatarPrazo,
   formatarValor,
   localidade,
@@ -337,5 +339,37 @@ describe('contratos a vencer: dias sem hora', () => {
     expect(somarMeses('2026-12-15', 1)).toBe('2027-01-15');
     expect(somarMeses('2026-11-26', -12)).toBe('2025-11-26');
     expect(somarMeses('2026-03-31', -1)).toBe('2026-02-28');
+  });
+});
+
+describe('naturezaDoObjeto', () => {
+  it.each([
+    // Casos da re-revisão.
+    ['Aquisição de tubos e conexões para adutora', [], 'comum'],
+    ['Aquisição de tubos de PEAD para obras de ampliação da rede', ['redes'], 'comum'],
+    ['Prestação de serviços de limpeza com fornecimento de mão de obra', [], 'indefinida'],
+    ['Contratação de mão de obra terceirizada', [], 'indefinida'],
+    ['Implantação de sistema de gestão (software)', [], 'indefinida'],
+    ['Implantação do Sistema de Registro de Preços', [], 'indefinida'],
+    ['Perfuração de poços tubulares com fornecimento de materiais', [], 'engenharia'],
+    ['Serviços de manutenção de redes com fornecimento de materiais', [], 'engenharia'],
+    ['Instalação de bombas na estação elevatória', [], 'engenharia'],
+    ['Fornecimento e instalação de bombas na estação elevatória', [], 'indefinida'],
+    // Os de antes.
+    ['Execução de obra de rede de esgoto', [], 'engenharia'],
+    ['Implantação do sistema de abastecimento de água', [], 'engenharia'],
+    ['Pesquisa de vazamentos', ['redes'], 'engenharia'],
+    ['Aquisição de hidrômetros', ['perdas'], 'comum'],
+    ['Locação de veículos', [], 'comum'],
+    ['Pesquisa de vazamentos não visíveis', ['perdas'], 'indefinida'],
+  ] as const)('%s → %s', (objeto, linhas, natureza) => {
+    expect(naturezaDoObjeto({objeto, linhas: [...linhas]})).toBe(natureza);
+  });
+});
+
+describe('API antiga sem o campo', () => {
+  it('formatarPercentual e formatarReais aceitam undefined', () => {
+    expect(formatarPercentual(undefined)).toBe('—');
+    expect(formatarReais(undefined)).toBe('—');
   });
 });

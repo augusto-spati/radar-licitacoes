@@ -1,44 +1,44 @@
-// Exportação CSV para planilha (Excel em pt-BR): separador ";", BOM UTF-8 e CRLF.
+// CSV para o Excel em português: separador ";" (a vírgula é a casa decimal), BOM UTF-8
+// (sem ele o Excel lê os acentos como Latin-1) e fim de linha CRLF.
 const BOM = '﻿';
+const SEPARADOR = ';';
 
-/** Número já formatado para a planilha: sai como está, sem a proteção de fórmula. */
-export type NumeroCsv = {numero: string};
-export const numeroCsv = (numero: string): NumeroCsv => ({numero});
-
-export type CelulaCsv = string | number | NumeroCsv | null;
-
-// Começo que a planilha lê como fórmula (= + - @, TAB, CR e as formas de largura total):
-// texto livre do PNCP (objeto, nomes) não pode virar fórmula ao abrir no Excel.
-const INICIO_DE_FORMULA = /^[=+\-@\t\r＝＋－＠]/;
-
-/** Texto com cara de fórmula ganha um apóstrofo na frente (a planilha mostra como texto). */
-export const semFormula = (texto: string): string =>
-  INICIO_DE_FORMULA.test(texto) ? `'${texto}` : texto;
-
-function texto(valor: CelulaCsv): string {
-  if (valor === null) return '';
-  if (typeof valor === 'string') return semFormula(valor);
-  if (typeof valor === 'number') return String(valor);
-  return valor.numero;
+/** Campo entre aspas quando tem separador, aspas ou quebra de linha; aspas viram "". */
+function campo(valor: string): string {
+  return /[;"\r\n]/.test(valor) ? `"${valor.replace(/"/g, '""')}"` : valor;
 }
 
-/** Campo entre aspas quando tem ";", aspas ou quebra de linha (aspas internas dobradas). */
-function campo(valor: CelulaCsv): string {
-  const t = texto(valor);
-  return /[;"\r\n]/.test(t) ? `"${t.replaceAll('"', '""')}"` : t;
+/** O texto do arquivo: cabeçalho e linhas, já com o BOM na frente. */
+export function paraCsv(cabecalho: readonly string[], linhas: readonly (readonly string[])[]): string {
+  return BOM + [cabecalho, ...linhas].map(l => l.map(campo).join(SEPARADOR)).join('\r\n') + '\r\n';
 }
 
-/** Texto do CSV: BOM, cabeçalho e uma linha por registro. */
-export function paraCsv(cabecalho: string[], linhas: CelulaCsv[][]): string {
-  return BOM + [cabecalho, ...linhas].map(l => l.map(campo).join(';')).join('\r\n') + '\r\n';
+// Célula que começa com um destes vira fórmula no Excel e no LibreOffice, mesmo entre aspas,
+// inclusive nas variantes de largura total (＝ ＋ － ＠).
+const INICIO_DE_FORMULA = /^[=+\-@\t\r\uFF1D\uFF0B\uFF0D\uFF20]/;
+
+/**
+ * Texto livre (objeto, órgão: vêm de fontes externas) neutralizado contra injeção de fórmula
+ * (OWASP, CSV injection): um apóstrofo na frente quando começa com =, +, -, @, TAB ou CR
+ * (ou ＝ ＋ － ＠).
+ * Número não passa por aqui (use `numeroCsv`).
+ */
+export const textoCsv = (valor: string): string =>
+  INICIO_DE_FORMULA.test(valor) ? `'${valor}` : valor;
+
+/** Número da API ("845000.5") com vírgula decimal e sem milhar ("845000,50"); nulo vira vazio. */
+export function numeroCsv(valor: string | null, casas = 2): string {
+  const n = valor === null || valor.trim() === '' ? NaN : Number(valor);
+  return Number.isFinite(n) ? n.toFixed(casas).replace('.', ',') : '';
 }
 
-/** Baixa o texto como arquivo (link temporário criado e clicado fora do JSX). */
+/** Baixa `conteudo` como arquivo, gerado no próprio navegador (nada vai ao servidor). */
 export function baixarCsv(nome: string, conteudo: string): void {
   const url = URL.createObjectURL(new Blob([conteudo], {type: 'text/csv;charset=utf-8'}));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = nome;
-  link.click();
-  URL.revokeObjectURL(url);
+  const ancora = document.createElement('a');
+  ancora.href = url;
+  ancora.download = nome;
+  ancora.click();
+  // Revogar na hora pode cancelar o download em navegadores antigos.
+  setTimeout(() => URL.revokeObjectURL(url), 0);
 }

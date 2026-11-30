@@ -311,6 +311,8 @@ export function criarFonteExemplo(
     historico: async () => null,
     // Nem preços de referência: o detalhe mostra "sem preços".
     precos: async () => null,
+    // Nem pontos contestáveis (dependem da análise).
+    contestaveis: async () => null,
     status: async () => ({atualizado_em: dados.atualizado_em}),
     // Contratos FICTÍCIOS (o exemplo é público); mesma janela, UF e ordem da API.
     // Rescindidos há até 12 meses primeiro (do mais recente), depois a janela pela vigência.
