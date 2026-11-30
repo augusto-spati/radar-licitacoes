@@ -139,7 +139,8 @@ class DocumentosCaesb:
 
         `anteriores` são as linhas já gravadas do edital. Uma URL com alguma linha (documento
         tirado dela ou tentativa sem documento) não é baixada de novo; dos documentos dela só os
-        extraídos voltam (o pipeline lê o texto do armazém). As tentativas desta chamada que não
+        que têm texto (extraídos ou lidos em parte) voltam (o pipeline lê o texto do armazém;
+        os outros entram na análise como não lidos). As tentativas desta chamada que não
         deram documento ficam em `tentativas`, para o pipeline gravar.
         """
         self._baixados.clear()  # só os documentos do edital atual ficam na memória
@@ -152,7 +153,7 @@ class DocumentosCaesb:
                 a for a in anteriores if a.arquivo.url == url or a.arquivo.url.startswith(f"{url}#")
             ]
             if da_url:
-                arquivos += [a.arquivo for a in da_url if a.status == "extraido"]
+                arquivos += [a.arquivo for a in da_url if a.status in ("extraido", "parcial")]
             else:
                 a_baixar.append((indice, url))
         arquivos.sort(key=lambda a: a.sequencial)

@@ -9,6 +9,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from decimal import Decimal
+from functools import partial
 from typing import Any, Protocol
 
 from sqlalchemy import func, select, update
@@ -72,8 +73,11 @@ ZIP_SEM_DOCUMENTO_UTIL = "ZIP sem edital, termo de referência ou habilitação 
 # Status com texto que entra na análise. `parcial`: o PDF foi lido só até o prazo; o texto lido
 # entra, mas a análise fica incompleta (nunca "apto" por omissão).
 COM_TEXTO = ("extraido", "parcial")
-# Mínimo de prazo de um PDF mesmo com o orçamento do edital esgotado (lê ao menos o começo).
+# Mínimo de prazo de um PDF quando ainda sobra orçamento do edital (lê ao menos o começo).
 PRAZO_MINIMO_S = 30.0
+# Orçamento do edital esgotado: os documentos seguintes não são baixados (a análise fica
+# incompleta; o texto já guardado de antes ainda é usado).
+SEM_ORCAMENTO = "não lido: o tempo dos documentos do edital acabou antes dele"
 # Erro gravado pela extração antiga, que jogava fora o texto lido quando passava de 120 s.
 # Edital com documento assim é analisado de novo uma vez (`ja_analisado`).
 ERRO_PRAZO_ANTIGO = "extração passou do prazo de %"
@@ -353,7 +357,11 @@ def _upsert_documento(sessao: Session, valores: dict[str, Any]) -> None:
 def _texto_guardado(
     sessao: Session, alvo: AlvoAnalise, arquivo: ArquivoPNCP, armazem: Armazem, pagina: int
 ) -> tuple[_Documento, list[str]] | None:
-    """Documento já extraído antes e com o texto no armazém: não baixa de novo."""
+    """Documento já extraído antes e com o texto no armazém: não baixa de novo.
+
+    `parcial` só vale como guardado na Caesb, que nunca baixa de novo uma URL tentada: sem
+    isso o texto lido sumiria da reanálise. Nas outras fontes o parcial é baixado e lido de
+    novo (com o PDFium, em geral inteiro)."""
     anterior = sessao.execute(
         select(DocumentoEdital.id, DocumentoEdital.status, DocumentoEdital.sha256,
                DocumentoEdital.url, DocumentoEdital.pagina_inicial)
@@ -364,7 +372,8 @@ def _texto_guardado(
         )
     ).first()  # fmt: skip
     sessao.commit()  # fecha a leitura antes de ir ao armazém (S3)
-    if anterior is None or anterior.status != "extraido" or not anterior.sha256:
+    aceitos = COM_TEXTO if alvo.fonte == "caesb" else ("extraido",)
+    if anterior is None or anterior.status not in aceitos or not anterior.sha256:
         return None
     if anterior.url != arquivo.url:
         return None
@@ -379,7 +388,7 @@ def _texto_guardado(
             .values(pagina_inicial=pagina)
         )
         sessao.commit()
-    return _Documento(arquivo.sequencial, anterior.sha256, "extraido"), paginas
+    return _Documento(arquivo.sequencial, anterior.sha256, anterior.status), paginas
 
 
 def _processar_documento(
@@ -390,10 +399,11 @@ def _processar_documento(
     agora: datetime,
     pagina: int,
     cliente: Baixador,
-    teto_extracao_s: float = PRAZO_MAXIMO_S,
+    teto_extracao_s: float | None = PRAZO_MAXIMO_S,
 ) -> tuple[_Documento, list[str]]:
     """Baixa, extrai e grava um documento. `pagina` = onde ele começaria no texto juntado.
-    `teto_extracao_s`: teto do prazo de leitura do PDF."""
+    `teto_extracao_s`: teto do prazo de leitura do PDF; None = orçamento do edital esgotado
+    (não baixa; só o texto já guardado vale)."""
     guardado = _texto_guardado(sessao, alvo, arquivo, dep.armazem, pagina)
     if guardado is not None:
         return guardado
@@ -416,6 +426,8 @@ def _processar_documento(
     paginas: list[str] = []
     status: StatusDocumento
     try:
+        if teto_extracao_s is None:
+            raise ErroArquivos(SEM_ORCAMENTO)
         dados = _abrir_se_pacote(cliente.baixar(arquivo.url), valores, eh_minuta(arquivo))
     except GrandeDemais as erro:
         status, valores["erro"] = "grande_demais", str(erro)
@@ -424,16 +436,12 @@ def _processar_documento(
     else:
         sha = hashlib.sha256(dados).hexdigest()
         valores.update(sha256=sha, tamanho=len(dados))
-        extrator = _extrator(dados)
+        extrator = _extrator(dados, teto_extracao_s)
         if extrator is None:
             status = "nao_pdf"
         else:
             try:
-                texto = (
-                    extrair_paginas(dados, teto_s=teto_extracao_s)
-                    if extrator is extrair_paginas
-                    else extrator(dados)
-                )
+                texto = extrator(dados)
             except ErroExtracao as erro:
                 status, valores["erro"] = "falha", str(erro)
             else:
@@ -492,10 +500,13 @@ def _abrir_se_pacote(dados: bytes, valores: dict[str, Any], minuta: bool = False
     return ler_entrada(pacote, nome)
 
 
-def _extrator(dados: bytes) -> Callable[[bytes], TextoExtraido] | None:
-    """PDF ou Word (.docx, edital de obra da Compesa); o resto fica como `nao_pdf`."""
+def _extrator(
+    dados: bytes, teto_s: float = PRAZO_MAXIMO_S
+) -> Callable[[bytes], TextoExtraido] | None:
+    """PDF (lido com prazo de até `teto_s`) ou Word (.docx, edital de obra da Compesa); o resto
+    fica como `nao_pdf`."""
     if eh_pdf(dados):
-        return extrair_paginas
+        return partial(extrair_paginas, teto_s=teto_s)
     if eh_docx(dados):
         return extrair_paginas_docx
     return None
@@ -632,7 +643,9 @@ def _documentos(
         # O prazo de cada PDF não passa do que sobra do orçamento do edital (a trava da análise
         # dura 60 min e precisa cobrir downloads, extrações e o Bedrock).
         restante = dep.orcamento_documentos_s - (_relogio_documentos() - comeco)
-        teto = max(PRAZO_MINIMO_S, min(dep.prazo_extracao_max_s, restante))
+        teto = (
+            max(PRAZO_MINIMO_S, min(dep.prazo_extracao_max_s, restante)) if restante > 0 else None
+        )
         documento, paginas = _processar_documento(
             sessao, alvo, arquivo, dep, agora, inicio, cliente, teto
         )
@@ -640,11 +653,40 @@ def _documentos(
             replace(documento, informativo=eh_minuta(arquivo), comunicado=eh_comunicado(arquivo))
         )
         lidos.append((arquivo, paginas))
+    if alvo.fonte == "caesb":
+        vistos = {d.sequencial for d in resultado.linhas}
+        resultado.linhas += _caesb_nao_lidos(sessao, alvo, vistos)
     preparadas = preparar_paginas(lidos)
     resultado.paginas = preparadas.paginas
     resultado.retificacao = preparadas.retificacao
     resultado.informativas = preparadas.informativas
     return resultado
+
+
+def _caesb_nao_lidos(sessao: Session, alvo: AlvoAnalise, vistos: set[int]) -> list[_Documento]:
+    """Documentos da Caesb gravados sem texto (falha, sem texto, grande demais) que a listagem
+    não devolve: a Caesb nunca baixa de novo uma URL tentada, então eles sumiriam da análise e
+    ela sairia completa (até "apto"). Entram como linhas não lidas: a análise fica incompleta.
+    ZIP só com anexos (memorial, planilha) não falta: fica de fora."""
+    linhas = sessao.execute(
+        select(
+            DocumentoEdital.sequencial,
+            DocumentoEdital.sha256,
+            DocumentoEdital.status,
+            DocumentoEdital.erro,
+            DocumentoEdital.tipo_nome,
+        ).where(
+            DocumentoEdital.fonte == alvo.fonte,
+            DocumentoEdital.id_na_fonte == alvo.id_na_fonte,
+            DocumentoEdital.status.not_in(COM_TEXTO),
+        )
+    ).all()
+    sessao.commit()
+    return [
+        _Documento(sequencial, sha, status, informativo="minuta" in tipo.lower())
+        for sequencial, sha, status, erro, tipo in linhas
+        if sequencial not in vistos and not (status == "nao_pdf" and erro == ZIP_SEM_DOCUMENTO_UTIL)
+    ]
 
 
 def _colunas_dados_do_edital(exigencias: Exigencias) -> dict[str, Any]:
