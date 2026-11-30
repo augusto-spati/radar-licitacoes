@@ -578,7 +578,7 @@ def conter(
     itens: list[ItemComparacao], medidos: frozenset[str], exigencias: Mapping[str, Any]
 ) -> list[ItemComparacao]:
     """Marca `medido` em cada item e tira do `nao_atende` o que não tem acerto medido: no
-    máximo `verificar`. `atende` e `informativo` não mudam (não pesam contra o veredito)."""
+    máximo `verificar`. O `atende` fica no item, mas não leva a `apto` (`veredito_dos_itens`)."""
     contidos: list[ItemComparacao] = []
     for item in itens:
         if medido(item.campo, medidos, exigencias):
@@ -592,9 +592,13 @@ def conter(
 
 
 def veredito_dos_itens(itens: list[ItemComparacao], incompleta: bool) -> Veredito:
+    """`inapto` com algum `nao_atende`; `apto` só se tudo atende e cada item que pesa (fora os
+    informativos) tem acerto medido: campo lido pela IA sem medição nunca leva a `apto`."""
     situacoes = {i.situacao for i in itens}
     if "nao_atende" in situacoes:
         return "inapto"
     if "verificar" in situacoes or incompleta:
+        return "verificar"
+    if any(not i.medido and i.situacao != "informativo" for i in itens):
         return "verificar"
     return "apto"

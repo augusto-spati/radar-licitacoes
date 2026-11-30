@@ -547,13 +547,13 @@ def _ficha_out(
 
 
 def analise_out(lida: AnaliseLida, medidos: frozenset[str]) -> AnaliseOut:
-    """O veredito gravado, salvo `inapto` que só um campo sem acerto medido sustentava: esse
-    vira `verificar` já na leitura (o `radar recomparar` regrava)."""
+    """O veredito gravado, salvo `inapto` ou `apto` que um campo sem acerto medido decidia:
+    esse vira `verificar` já na leitura (o `radar recomparar` regrava)."""
     analise = lida.analise
     riscos, prazos = _ficha_out(lida, medidos)
     itens = _itens_contidos(lida, medidos)
     veredito = analise.veredito
-    if veredito == "inapto" and veredito_dos_itens(itens, analise.incompleta) != "inapto":
+    if veredito in ("apto", "inapto") and veredito_dos_itens(itens, analise.incompleta) != veredito:
         veredito = "verificar"
     return AnaliseOut(
         documentos_lidos=analise.documentos_lidos,

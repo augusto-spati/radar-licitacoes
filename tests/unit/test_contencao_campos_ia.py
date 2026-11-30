@@ -294,3 +294,53 @@ def test_api_mantem_inapto_de_campo_medido() -> None:
     saida = analise_out(_lida(exigencias, {"itens": [item]}, "inapto"), MEDIDOS)
     assert saida.veredito == "inapto" and saida.itens[0].medido is True
     assert medido("consorcio", MEDIDOS)
+
+
+def test_atende_de_campo_sem_acerto_medido_nao_leva_a_apto() -> None:
+    """Índice e subcontratação que a IA leu como `atende`: o item fica `atende` (a conferir),
+    mas o veredito é `verificar`; com os campos medidos, `apto`."""
+    exigencias = Exigencias.model_validate(
+        {
+            "indices_contabeis": [
+                {"indice": "lg", "operador": ">=", "numero": "1", "trecho": "t", "pagina": 1}
+            ],
+            "subcontratacao": {"valor": "permitida", "trecho": "t", "pagina": 2},
+        }
+    )
+    perfil = _perfil(
+        subcontratacao_percentual=Decimal("0"), indices_contabeis=IndicesPerfil(lg=Decimal("2"))
+    )
+    contida = comparar(exigencias, perfil, False, medidos=MEDIDOS)
+    assert {(i.campo, i.situacao, i.medido) for i in contida.itens} == {
+        ("indice_lg", "atende", False),
+        ("subcontratacao", "atende", False),
+    }
+    assert contida.veredito == "verificar"
+    assert comparar(exigencias, perfil, False, medidos=TODOS).veredito == "apto"
+
+
+def test_informativo_nao_medido_nao_tira_o_apto() -> None:
+    exigencias = Exigencias.model_validate(
+        {"prazo_execucao_dias": {"numero": "180", "trecho": "180 dias", "pagina": 1}}
+    )
+    comparacao = comparar(exigencias, _perfil(), False, medidos=MEDIDOS)
+    assert [(i.situacao, i.medido) for i in comparacao.itens] == [("informativo", False)]
+    assert comparacao.veredito == "apto"
+
+
+def test_api_tira_o_apto_gravado_por_campo_sem_acerto_medido() -> None:
+    exigencias = Exigencias.model_validate(
+        {"subcontratacao": {"valor": "permitida", "trecho": "t", "pagina": 1}}
+    )
+    item = {
+        "campo": "subcontratacao",
+        "situacao": "atende",
+        "exigido": "permitida",
+        "perfil": "não subcontrata",
+        "motivo": "sem impedimento",
+        "trecho": "t",
+        "pagina": 1,
+    }
+    saida = analise_out(_lida(exigencias, {"itens": [item]}, "apto"), MEDIDOS)
+    assert saida.veredito == "verificar" and saida.itens[0].situacao == "atende"
+    assert analise_out(_lida(exigencias, {"itens": [item]}, "apto"), TODOS).veredito == "apto"
