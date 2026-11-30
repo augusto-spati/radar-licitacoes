@@ -1,0 +1,545 @@
+{
+  "edital": "pncp~60509015000101-1-000224/2026",
+  "documentos": [
+    {
+      "sequencial": 1,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/60509015000101/compras/2026/224/arquivos/1",
+      "sha256": "e14a2fb629e45a31e43cba022f243bcfb6f576bf71c358df038715ee9dac40c5"
+    }
+  ],
+  "conjunto": "ajuste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 4 achados descartados pela ancoragem, US$ 0.5221). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "execução de muro em gabião com tela galvanizada",
+        "quantidade": "207.2",
+        "unidade": "m3",
+        "trecho": "MURO EM GABIAO COM TELA GALVANIZADA M3 414,4 207,2 11%",
+        "pagina": 39,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "execução de aço CA-50 / CA-60",
+        "quantidade": "9968.0",
+        "unidade": "kg",
+        "trecho": "ACO CA-50 / CA-60 KG 19936 9968,0 9%",
+        "pagina": 39,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "execução de tubulões concreto dosado para base e fuste",
+        "quantidade": "139.3",
+        "unidade": "m3",
+        "trecho": "TUBULÕES CONCRETO DOSADO PARA BASE E FUSTE M3 278,65 139,3 6%",
+        "pagina": 39,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "execução de tubulões escavação manual",
+        "quantidade": "172.0",
+        "unidade": "m3",
+        "trecho": "TUBULÕES ESCAVAÇÃO MANUAL M3 344 172,0 6%",
+        "pagina": 39,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "execução de fechamento para quadra de esportes - broca",
+        "quantidade": "0.0610",
+        "unidade": "km",
+        "trecho": "FECHAMENTO PARA QUADRA DE ESPORTES - BROCA M 122 61,0 4%",
+        "pagina": 39,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "execução de serviços de concreto projetado",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "COMPROVAÇÃO DE EXECUÇÃO DE SERVIÇOS DE CONCRETO PROJETADO",
+        "pagina": 39,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "execução de serviços de contenção com solo grampeado",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "COMPROVAÇÃO DE EXECUÇÃO DE SERVIÇOS DE CONTENÇÃO COM SOLO GRAMPEADO",
+        "pagina": 39,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "execução de serviços de muro de arrimo",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "COMPROVAÇÃO DE EXECUÇÃO DE SERVIÇOS DE MURO DE ARRIMO",
+        "pagina": 39,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": null,
+    "patrimonio_liquido_minimo": {
+      "numero": "352410.181",
+      "trecho": "Será exigido para fins de habilitação patrimônio líquido mínimo de 10% (dez porcento) do valor total estimado da contratação.",
+      "pagina": 38,
+      "conflito": false,
+      "observacao": "10% do valor estimado",
+      "numero_sem_lastro": false,
+      "percentual": "10.0",
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": {
+      "numero": "5.0",
+      "trecho": "Será exigida a garantia da contratação de que tratam os arts. 96 e seguintes da Lei nº 14.133, de 2021, de 5% e condições descritas nas cláusulas do instrumento de celebração da contratação",
+      "pagina": 25,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "prazo_execucao_dias": null,
+    "visita_tecnica": {
+      "valor": "facultativa",
+      "trecho": "Caso o interessado opte por não realizar a vistoria, deverá prestar declaração formal de seu representante legal de que conhece o local e as condições da realização do objeto",
+      "pagina": 26,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "consorcio": {
+      "valor": "permitido",
+      "trecho": "Será admitida a participação de pessoas jurídicas em consórcio, nos termos do art. 15 da Lei nº 14.133, de 2021.",
+      "pagina": 5,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "me_epp": {
+      "valor": "ampla",
+      "trecho": "Nos limites previstos no art. 4º da Lei nº 14.133, de 2021, e na Lei Complementar nº 123, de 14 de dezembro de 2006, serão observadas, caso aplicáveis, as regras de tratamento favorecido para as microempresas e empresas de pequeno porte",
+      "pagina": 4,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "Sociedade empresária, sociedade limitada unipessoal ou sociedade identificada como empresa individual de responsabilidade limitada - EIRELI: inscrição do ato constitutivo, estatuto ou contrato social no Registro Público de Empresas Mercantis",
+        "pagina": 37,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Prova de regularidade fiscal perante a Fazenda Nacional, mediante apresentação de certidão expedida conjuntamente pela Secretaria da Receita Federal do Brasil (RFB) e pela Procuradoria-Geral da Fazenda Nacional (PGFN)",
+        "pagina": 38,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Prova de regularidade com o Fundo de Garantia do Tempo de Serviço (FGTS);",
+        "pagina": 38,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Prova de inexistência de débitos inadimplidos perante a Justiça do Trabalho, mediante a apresentação de certidão negativa ou positiva com efeito de negativa",
+        "pagina": 38,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_estadual",
+        "trecho": "Prova de regularidade com a Fazenda [Estadual/Distrital quanto ao Imposto sobre operações relativas à Circulação de Mercadorias e sobre prestações de Serviços de transporte interestadual e intermunicipal e de comunicação - ICMS",
+        "pagina": 38,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "e/ou de regularidade com a Fazenda] Municipal/Distrital quanto ao Imposto sobre Serviços de Qualquer Natureza - ISSQN, do domicílio ou sede do fornecedor, relativa à atividade em cujo exercício contrata ou concorre",
+        "pagina": 38,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_falencia",
+        "trecho": "Certidão negativa de falência, expedida pelo distribuidor da sede do fornecedor, caso se trate de empresário individual ou sociedade empresária;",
+        "pagina": 38,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "balanco_patrimonial",
+        "trecho": "Balanço patrimonial, demonstração de resultado de exercício e demais demonstrações contábeis dos 2 (dois) últimos exercícios sociais.",
+        "pagina": 38,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_conselho",
+        "trecho": "Registro ou inscrição do fornecedor na entidade profissional – CREA, ou no Conselho de Arquitetura e Urbanismo – CAU, em plena validade;",
+        "pagina": 39,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": {
+      "numero": "3524101.81",
+      "trecho": "O valor total estimado para a execução do objeto deste certame é de R$ 3.524.101,81 (três milhões quinhentos e vinte e quatro mil cento e um reais e oitenta e um centavos)",
+      "pagina": 3,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "Mairiporã",
+      "trecho": "Estabelecimento: EE B. JUNDIAIZINHO\nMunicípio: Mairiporã",
+      "pagina": 29,
+      "conflito": true,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": {
+      "valor": "parcial",
+      "trecho": "Não é admitida a cessão ou transferência, total ou parcial, do objeto contratual, mas é permitida a subcontratação parcial do objeto, até o limite de 25 % (vinte e cinco por cento) do valor total do contrato.",
+      "pagina": 23,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": "25.0",
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [
+      {
+        "valor": "responsavel_tecnico",
+        "trecho": "Necessidade de a contratada indicar responsável técnico pelas obras perante o CREA, com recolhimento de ART;",
+        "pagina": 30,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "indices_contabeis": [],
+    "soma_em_consorcio": [
+      {
+        "valor": "patrimonio_liquido_minimo",
+        "trecho": "Se for permitida a participação de pessoas jurídicas em consórcio em subdivisão do item 3, para efeito de habilitação técnica, caso exigida na documentação que integra este Edital como Anexo, será admitido o somatório dos quantitativos de cada consorciado e, para efeito de habilitação econômico-financeira, caso exigida na documentação que integra este Edital como Anexo, será admitido o somatório dos valores de cada consorciado.",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "capital_social_minimo",
+        "trecho": "Se for permitida a participação de pessoas jurídicas em consórcio em subdivisão do item 3, para efeito de habilitação técnica, caso exigida na documentação que integra este Edital como Anexo, será admitido o somatório dos quantitativos de cada consorciado e, para efeito de habilitação econômico-financeira, caso exigida na documentação que integra este Edital como Anexo, será admitido o somatório dos valores de cada consorciado.",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "CRITÉRIO DE JULGAMENTO: - MENOR PREÇO",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "MODO DE DISPUTA: - ABERTO",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa",
+        "numero": "30.0",
+        "unidade": "%",
+        "trecho": "A sanção de multa prevista no inciso II do caput do art. 156 da Lei nº 14.133, de 2021) , calculada na forma deste Edital, não poderá ser inferior a 0,5% (cinco décimos por cento) nem superior a 30% (trinta por cento) do valor do contrato",
+        "pagina": 17,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "prazo",
+        "descricao": "",
+        "numero": "5.0",
+        "unidade": "dias",
+        "trecho": "Início da execução do objeto: 5 [cinco] dias a contar da assinatura do contrato, ou da ordem do início dos serviços (OIS).",
+        "pagina": 26,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "aplicativo",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "As medições serão registradas no Sistema de Medições e Vistorias – SMV da FDE disponível em http://smv.fde.sp.gov.br/ ou Sistema Integra disponível https://integra.fde.sp.gov.br/ (ambos mediante cadastro prévio)",
+        "pagina": 33,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "medição mensal",
+        "numero": "30.0",
+        "unidade": "dias",
+        "trecho": "O pagamento será efetuado no prazo de até 30 (trinta) dias, contados da apresentação da nota fiscal ou documento de cobrança equivalente, desde que tenha sido finalizada a liquidação da despesa",
+        "pagina": 36,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "medição",
+        "numero": "30.0",
+        "unidade": "dias",
+        "trecho": "Os pagamentos serão realizados mediante depósito em conta corrente em nome da CONTRATADA no Banco do Brasil em até 30 (trinta) dias, observado o seguinte procedimento:",
+        "pagina": 47,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "orcamento",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "É previsto reajuste anual dos preços inicialmente ajustados, de modo que, caso o prazo de execução do objeto contratual ultrapasse a data em que se configure 1 (um) ano a contar da data do orçamento estimado, e independentemente de pedido do Contratado, os preços iniciais serão reajustados, mediante a aplicação, pelo Contratante, do índice de Preços de Obras Públicas – índice de Preços de Edificações – Escolas, elaborado pela Fundação Instituo de Pesquisas Econômicas FIPE e publicado pela Secretaria de Estado de Fazenda de São Paulo D.O.E.",
+        "pagina": 48,
+        "conflito": false,
+        "numero_sem_lastro": true
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por dia de atraso no início da obra",
+        "numero": "0.5",
+        "unidade": "%",
+        "trecho": "Multa de 0,5% (cinco décimos por cento) sobre o valor da obra, por dia de atraso no seu início, a partir da assinatura do contrato, até o limite de 2% (dois por cento) do valor da obra",
+        "pagina": 59,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por atraso na conclusão dos serviços acima de 30 dias",
+        "numero": "1.0",
+        "unidade": "%",
+        "trecho": "multa, calculada na forma indicada no parágrafo primeiro desta cláusula, na hipótese de atraso na conclusão dos serviços, em até 30 (trinta) dias. Após esse prazo, a multa será de 1% (um por cento) ao dia, cumulativamente, até o limite estabelecido no parágrafo terceiro desta cláusula",
+        "pagina": 59,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por descumprimento de condições contratuais",
+        "numero": "5.0",
+        "unidade": "%",
+        "trecho": "multa de 5% (cinco por cento) sobre o valor da obra, na hipótese de descumprimento de qualquer das condições contratuais, cujas sanções não estejam previstas especificadamente nesta cláusula",
+        "pagina": 59,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por não apresentação de certidão negativa de débitos federais",
+        "numero": "10.0",
+        "unidade": "%",
+        "trecho": "multa de 10% (dez por cento) do valor total pago da(s) obra(s), na hipótese da não apresentação da certidão negativa, ou positiva com efeitos de negativa, de Débitos relativos a Créditos Tributários Federais e à Dívida Ativa da União, no prazo estabelecido",
+        "pagina": 59,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por inexecução total da obra",
+        "numero": "20.0",
+        "unidade": "%",
+        "trecho": "multa de 20% (vinte por cento) sobre o valor da obra, por sua inexecução total",
+        "pagina": 59,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por inexecução parcial da obra",
+        "numero": "10.0",
+        "unidade": "%",
+        "trecho": "multa de 10% (dez por cento) sobre o valor da parcela inadimplida, por sua inexecução parcial",
+        "pagina": 59,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "bdi_referencia",
+        "tipo": "",
+        "descricao": "",
+        "numero": "23.0",
+        "unidade": "%",
+        "trecho": "A aplicação desses índices na fórmula adotada produz a seguinte taxa: BDI = 23,00%",
+        "pagina": 79,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "devendo protocolar a impugnação ou o pedido de esclarecimento até 3 (três) dias úteis antes da data da abertura do certame.",
+        "pagina": 18
+      },
+      {
+        "tipo": "esclarecimento",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "devendo protocolar a impugnação ou o pedido de esclarecimento até 3 (três) dias úteis antes da data da abertura do certame.",
+        "pagina": 18
+      },
+      {
+        "tipo": "sessao",
+        "data": "2027-01-07",
+        "hora": "09:00",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "DATA DA SESSÃO PÚBLICA: 07/01/2027\nHORÁRIO DA SESSÃO PÚBLICA: 09:00 h (horário de Brasília)",
+        "pagina": 1
+      }
+    ]
+  },
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": []
+}

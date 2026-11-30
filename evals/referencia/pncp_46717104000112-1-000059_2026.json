@@ -1,0 +1,284 @@
+{
+  "edital": "pncp~46717104000112-1-000059/2026",
+  "documentos": [
+    {
+      "sequencial": 1,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/46717104000112/compras/2026/59/arquivos/1",
+      "sha256": "ed47d5de422fc51db00d1a7ceb881987136728278e75bf6acfa75a9620207c27"
+    }
+  ],
+  "conjunto": "teste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 2 achados descartados pela ancoragem, US$ 0.2455). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "fornecimento satisfatório de serviços semelhantes aos licitados (materiais gráficos)",
+        "quantidade": null,
+        "unidade": "un",
+        "trecho": "Comprovação de aptidão para desempenho de atividade pertinente e compatível em características, com o objeto da licitação, que deverá ser apresentada através de no mínimo 01 (uma) certidão ou atestado fornecido por pessoa jurídica de direito público ou privado, comprovando o fornecimento satisfatório dos serviços semelhantes às licitadas.",
+        "pagina": 13,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": null,
+    "patrimonio_liquido_minimo": null,
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": null,
+    "prazo_execucao_dias": {
+      "numero": "7.0",
+      "trecho": "O prazo de entrega será de até 07 (sete) dias corridos, contados do recebimento da Autorização de Fornecimento.",
+      "pagina": 26,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": null,
+    "consorcio": {
+      "valor": "vedado",
+      "trecho": "Será vedada a participação de empresas em consórcios na licitação, com as seguintes justificativas:",
+      "pagina": 3,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "me_epp": {
+      "valor": "exclusiva",
+      "trecho": "A participação é exclusiva a microempresas e empresas de pequeno porte, nos termos do art. 48 da Lei Complementar nº 123, de 14 de dezembro de 2006.",
+      "pagina": 2,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "No caso de sociedade empresária ou empresa individual de responsabilidade limitada - EIRELI: ato constitutivo, estatuto ou contrato social em vigor, devidamente registrado na Junta Comercial da respectiva sede, acompanhado de documento comprobatório de seus administradores;",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Prova de inscrição no Cadastro Nacional de Pessoas Jurídicas - CNPJ, pertinente e compatível com o objeto desta licitação;",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Prova de regularidade fiscal para com a Fazenda Federal, mediante apresentação de certidão expedida conjuntamente pela Secretaria da Receita Federal do Brasil (RFB) e pela Procuradoria-Geral da Fazenda Nacional (PGFN), referente a todos os créditos tributários federais e à Dívida Ativa da União (DAU) por elas administrados, inclusive aqueles relativos à Seguridade Social",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_estadual",
+        "trecho": "Prova de regularidade para com a Fazenda Estadual do domicilio ou sede do licitante, dentro do prazo de validade.",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "Prova de regularidade para com a Fazenda Pública Municipal, relativa ao domicílio ou sede do licitante;",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Prova de Regularidade com o Fundo de Garantia por Tempo de Serviço – FGTS;",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Prova de inexistência de débitos inadimplidos perante a Justiça do Trabalho, mediante a apresentação de Certidão Negativa de Débitos Trabalhistas (CNDT), ou Certidão Positiva com Efeito de Negativa, conforme determinações da Lei 12.440/2011.",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_falencia",
+        "trecho": "certidão negativa de feitos sobre falência expedida pelo distribuidor da sede do licitante, com data de expedição não superior a 90 (noventa) dias, contados da data de apresentação da proposta.",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "Declaração da empresa licitante, sob as penalidades cabíveis, de que não mantém em seu quadro de pessoal, menores de 18 (dezoito) anos, em horário noturno de trabalho ou em serviços perigosos ou insalubres, não possuindo ainda, qualquer trabalho de menores de 16 anos, salvo na condição de aprendiz a partir de 14 anos;",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": null,
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "Boa Esperança do Sul",
+      "trecho": "A entrega deverá ocorrer exclusivamente na Prefeitura Municipal, situada na Rua Dr. Carlos Botelho, nº 231, Centro, Boa Esperança do Sul/SP, de segunda a sexta-feira, das 07h00 às 11h00 e das 13h00 às 16h30, em embalagens adequadas, sem custo adicional para a Administração.",
+      "pagina": 26,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": {
+      "valor": "vedada",
+      "trecho": "Não é admitida a subcontratação do objeto contratual.",
+      "pagina": 26,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": null,
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [],
+    "indices_contabeis": [],
+    "soma_em_consorcio": [],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O critério de julgamento adotado será o menor preço, nos termos do art. 6º, inciso XLI, da Lei federal n.º 14.133/2021, observadas as exigências contidas neste Edital e seus Anexos, quanto às especificações do objeto.",
+        "pagina": 2,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "IPCA",
+        "numero": "12.0",
+        "unidade": "meses",
+        "trecho": "Os valores registrados na Ata de Registro de Preços poderão ser reajustados, nas hipóteses de prorrogação ou renovação, com base na variação do IPCA (Índice Nacional de Preços ao Consumidor Amplo), observado o período mínimo de 12 (doze) meses, nos termos da legislação vigente.",
+        "pagina": 18,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa sobre o objeto total do contrato",
+        "numero": "30.0",
+        "unidade": "%",
+        "trecho": "Multa, no percentual de 30% sobre o objeto total do contrato, conforme os critérios estabelecidos no art. 59 e seguintes do decreto municipal nº 8 de janeiro de 2024.",
+        "pagina": 20,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "liquidação da despesa após recebimento definitivo",
+        "numero": "30.0",
+        "unidade": "dias",
+        "trecho": "O pagamento será efetuado no prazo de 10 (dez) a 30 (trinta) dias, contado da liquidação regular da despesa, após o recebimento definitivo dos materiais e apresentação da nota fiscal válida, observadas as normas financeiras municipais.",
+        "pagina": 28,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Até 03 (três) dias úteis antes da data designada para a abertura da sessão pública, qualquer pessoa poderá impugnar este Edital.",
+        "pagina": 21
+      },
+      {
+        "tipo": "sessao",
+        "data": "2026-12-02",
+        "hora": "09:00",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "INÍCIO DA SESSÃO DE DISPUTA DE LANCES: 02 de Dezembro de 2026. HORÁRIO: Às 09h00min",
+        "pagina": 1
+      }
+    ]
+  },
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": []
+}

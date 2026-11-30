@@ -1,0 +1,483 @@
+{
+  "edital": "pncp~17058108000138-1-000119/2026",
+  "documentos": [
+    {
+      "sequencial": 1,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/17058108000138/compras/2026/119/arquivos/1",
+      "sha256": "14dd9b6de937e1b73cedaa72f0d6d544747c99c2490ec711454e716c2a8029c7"
+    }
+  ],
+  "conjunto": "teste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 8 achados descartados pela ancoragem, US$ 0.7384). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "execução de obras ou serviços de engenharia de características semelhantes às parcelas de maior relevância ou valor significativo do objeto (implantação de sistemas de adução ou redes de abastecimento de água) – capacidade técnico-profissional (CAT)",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "Comprovação de que o licitante dispõe ou disporá, para a execução da obra, de profissional legalmente habilitado, detentor de experiência técnica comprovada em obra ou serviço de engenharia de características semelhantes às parcelas de maior relevância ou valor significativo do objeto.",
+        "pagina": 23,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "execução anterior de obras ou serviços de engenharia de características semelhantes às parcelas de maior relevância ou valor significativo do objeto – capacidade técnico-operacional da pessoa jurídica",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "A capacidade técnico-operacional da pessoa jurídica será comprovada mediante apresentação de atestado ou certidão emitido por pessoa jurídica de direito público ou privado, demonstrando a execução anterior de obras ou serviços de engenharia de características semelhantes às parcelas de maior relevância ou valor significativo do objeto.",
+        "pagina": 23,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": {
+      "numero": "387844.362",
+      "trecho": "Caso o licitante apresente resultado inferior a 1,00 (um) em qualquer dos índices previstos no item 7.4.3, poderá comprovar sua qualificação econômico-financeira mediante apresentação de capital social mínimo ou patrimônio líquido mínimo equivalente a 10% (dez por cento) do valor estimado da contratação",
+      "pagina": 22,
+      "conflito": false,
+      "observacao": "10% do valor estimado",
+      "numero_sem_lastro": false,
+      "percentual": "10.0",
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "patrimonio_liquido_minimo": {
+      "numero": "387844.362",
+      "trecho": "Caso o licitante apresente resultado inferior a 1,00 (um) em qualquer dos índices previstos no item 7.4.3, poderá comprovar sua qualificação econômico-financeira mediante apresentação de capital social mínimo ou patrimônio líquido mínimo equivalente a 10% (dez por cento) do valor estimado da contratação",
+      "pagina": 22,
+      "conflito": false,
+      "observacao": "10% do valor estimado",
+      "numero_sem_lastro": false,
+      "percentual": "10.0",
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": {
+      "numero": "5.0",
+      "trecho": "Será exigida da adjudicatária, para garantia do fiel cumprimento das obrigações decorrentes da contratação, garantia contratual correspondente a 5% (cinco por cento) do valor inicial do contrato, nos termos dos arts. 96 e 98 da Lei Federal nº 14.133/2021.",
+      "pagina": 32,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "prazo_execucao_dias": {
+      "numero": "300.0",
+      "trecho": "O prazo de execução da obra será de 10 (dez) meses, contados da data estabelecida na Ordem de Serviço expedida pela Administração, observadas as condições contratuais.",
+      "pagina": 4,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": {
+      "valor": "facultativa",
+      "trecho": "A vistoria técnica presencial, caso disponibilizada, terá caráter facultativo, salvo se a Administração demonstrar, em justificativa técnica específica, sua imprescindibilidade, observadas as disposições do art. 63, §§ 2º e 3º, da Lei nº 14.133/2021.",
+      "pagina": 25,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "consorcio": {
+      "valor": "vedado",
+      "trecho": "Não será admitida a participação nesta licitação de pessoas jurídicas reunidas em consórcio, tendo em vista que a execução da obra de implantação da rede adutora (orçada em R$ 3.878.443,62) não apresenta complexidade técnica atípica ou vulto financeiro extraordinário que extrapole a capacidade individual das empresas atuantes no mercado nacional.",
+      "pagina": 7,
+      "conflito": true,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "me_epp": {
+      "valor": "ampla",
+      "trecho": "Este procedimento licitatório não será exclusivo para Microempresas e Empresas de Pequeno Porte, de acordo com o artigo 49, incisos II e III da Lei Complementar nº 123/06",
+      "pagina": 4,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "Sociedade empresária, sociedade limitada unipessoal ou sociedade identificada como empresa individual de responsabilidade limitada, quando ainda existente essa denominação em registros históricos: ato constitutivo, estatuto ou contrato social atualizado e devidamente registrado na Junta Comercial competente",
+        "pagina": 20,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Prova de regularidade perante a Fazenda Nacional, mediante certidão expedida conjuntamente pela Secretaria Especial da Receita Federal do Brasil e pela Procuradoria-Geral da Fazenda Nacional, abrangendo os créditos tributários federais, a Dívida Ativa da União e as contribuições previdenciárias administradas pelos órgãos competentes.",
+        "pagina": 21,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_estadual",
+        "trecho": "Prova de regularidade perante a Fazenda Estadual do domicílio ou da sede do licitante, quando aplicável.",
+        "pagina": 21,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "Prova de regularidade perante a Fazenda Municipal do domicílio ou da sede do licitante, quando aplicável.",
+        "pagina": 21,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Prova de regularidade perante o Fundo de Garantia do Tempo de Serviço – FGTS, mediante apresentação do Certificado de Regularidade do FGTS – CRF.",
+        "pagina": 21,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Prova de inexistência de débitos inadimplidos perante a Justiça do Trabalho, mediante apresentação de Certidão Negativa de Débitos Trabalhistas – CNDT, ou certidão positiva com efeitos de negativa, quando legalmente admitida.",
+        "pagina": 21,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_falencia",
+        "trecho": "Certidão negativa de feitos sobre falência, expedida pelo distribuidor da sede do licitante, dentro do prazo de validade indicado no documento ou, na ausência de prazo expresso, conforme o critério previsto neste Edital.",
+        "pagina": 21,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "balanco_patrimonial",
+        "trecho": "Balanço patrimonial, demonstração do resultado do exercício – DRE e demais demonstrações contábeis exigíveis, referentes aos 2 (dois) últimos exercícios sociais, apresentados na forma da legislação aplicável, com identificação dos responsáveis pela escrituração e pelas demonstrações.",
+        "pagina": 21,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_conselho",
+        "trecho": "Apresentação de certidão de registro ou inscrição da pessoa jurídica licitante perante o Conselho Regional de Engenharia e Agronomia – CREA, ou entidade profissional competente, quando legalmente exigível, em situação regular e compatível com as atividades técnicas necessárias à execução do objeto.",
+        "pagina": 23,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "Declaração de que não empregam menor de 18 (dezoito) anos em trabalho noturno, perigoso ou insalubre e não empregam menor de 16 (dezesseis) anos, salvo na condição de aprendiz a partir de 14 (quatorze) anos",
+        "pagina": 25,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": {
+      "numero": "3878443.62",
+      "trecho": "O valor total estimado da contratação é de R$ 3.878.443,62 (três milhões, oitocentos e setenta e oito mil, quatrocentos e quarenta e três reais e sessenta e dois centavos), conforme planilha orçamentária elaborada pela equipe técnica responsável.",
+      "pagina": 4,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "João Monlevade",
+      "trecho": "execução de obra de implantação de rede adutora de água tratada, em ferro fundido dúctil (FoFo), com diâmetro nominal DN 400 mm, entre o Reservatório Principal, denominado Caixa Preta, e o Booster do Bairro Santa Bárbara, no Município de João Monlevade/MG",
+      "pagina": 3,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": {
+      "valor": "parcial",
+      "trecho": "É vedada a subcontratação total do objeto contratual, admitindo-se a subcontratação parcial de parcelas da obra, desde que previamente autorizada, por escrito, pelo DAE e observados os limites e as condições definidos neste Edital e na minuta contratual, nos termos do art. 122 da Lei Federal nº 14.133/2021.",
+      "pagina": 32,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": null,
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [
+      {
+        "valor": "responsavel_tecnico",
+        "trecho": "O licitante deverá apresentar declaração de responsabilidade técnica contendo o nome, a qualificação profissional e o número de registro no conselho competente do responsável técnico indicado para a execução e o acompanhamento da obra.",
+        "pagina": 24,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "vinculo_profissional",
+        "trecho": "A comprovação de vínculo do profissional com o licitante poderá ocorrer mediante contrato de trabalho, contrato social, contrato de prestação de serviços ou declaração de contratação futura acompanhada da anuência expressa do profissional indicado.",
+        "pagina": 23,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "indices_contabeis": [],
+    "soma_em_consorcio": [],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O critério de julgamento será o de MENOR PREÇO, considerado o valor global do lote único, observados os requisitos de aceitabilidade da proposta, os preços unitários e o valor global, conforme estabelecido neste Edital e seus anexos.",
+        "pagina": 3,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto_fechado",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "MODO DE DISPUTA: ABERTO E FECHADO, sujeito à confirmação de compatibilidade com a regulamentação aplicável e a plataforma.",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa compensatória por recusa injustificada em assinar o contrato",
+        "numero": "10.0",
+        "unidade": "%",
+        "trecho": "Pela infração prevista no item 15.3.1, poderá ser aplicada multa compensatória de 10% (dez por cento) sobre o valor global da proposta adjudicada, sem prejuízo da aplicação de outras sanções legalmente cabíveis",
+        "pagina": 41,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "impedimento de licitar e contratar",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O impedimento de licitar e contratar será aplicado nas hipóteses previstas no art. 156, § 4º, da Lei nº 14.133/2021, quando não se justificar sanção mais grave, pelo prazo máximo de 3 (três) anos",
+        "pagina": 41,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "declaração de inidoneidade para licitar ou contratar",
+        "numero": null,
+        "unidade": "",
+        "trecho": "A declaração de inidoneidade para licitar ou contratar será aplicada nas hipóteses previstas no art. 156, § 5º, da Lei nº 14.133/2021, pelo prazo mínimo de 3 (três) anos e máximo de 6 (seis) anos",
+        "pagina": 41,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "orcamento",
+        "descricao": "",
+        "numero": "12.0",
+        "unidade": "meses",
+        "trecho": "Os preços contratuais serão passíveis de reajustamento em sentido estrito após o transcurso do interregno mínimo de 12 (doze) meses, contado da data-base do orçamento estimado da Administração",
+        "pagina": 47,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "INCC-DI",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O índice adotado para o reajustamento dos preços contratuais será o Índice Nacional de Custo da Construção – Disponibilidade Interna (INCC-DI), apurado e divulgado pelo Instituto Brasileiro de Economia da Fundação Getulio Vargas (FGV IBRE)",
+        "pagina": 47,
+        "conflito": false,
+        "numero_sem_lastro": true
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "medição mensal",
+        "numero": "30.0",
+        "unidade": "dias",
+        "trecho": "Os pagamentos serão efetuados em parcelas mensais, mediante depósito ou transferência bancária para conta de titularidade da contratada, com base nas medições regularmente aprovadas, observados os preços unitários contratados e os procedimentos de liquidação da despesa. 3.2.2 – O pagamento será realizado no prazo de até 30 (trinta) dias corridos, contado da conclusão da liquidação da despesa",
+        "pagina": 62,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "prazo",
+        "descricao": "",
+        "numero": "10.0",
+        "unidade": "dias",
+        "trecho": "Iniciar a execução da obra no prazo de até 10 (dez) dias corridos, contado do recebimento da Ordem de Serviço emitida pelo CONTRATANTE",
+        "pagina": 65,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "prazo",
+        "descricao": "",
+        "numero": "10.0",
+        "unidade": "dias",
+        "trecho": "A CONTRATADA deverá iniciar a execução dos serviços em até 10 (dez) dias corridos, contados do recebimento da Ordem de Serviço, observadas as condições de liberação das áreas de intervenção.",
+        "pagina": 74,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "medição mensal",
+        "numero": null,
+        "unidade": "",
+        "trecho": "As medições serão realizadas, em regra, mensalmente, conforme os procedimentos estabelecidos neste contrato e nos documentos técnicos integrantes da contratação.",
+        "pagina": 77,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por recusa injustificada em assinar o contrato",
+        "numero": "10.0",
+        "unidade": "%",
+        "trecho": "Na hipótese prevista no item 12.1, poderá ser aplicada multa compensatória correspondente a 10% (dez por cento) do valor da proposta adjudicada",
+        "pagina": 89,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Qualquer pessoa é parte legítima para impugnar este Edital por irregularidade na aplicação da Lei nº 14.133/2021, devendo protocolar o pedido até 3 (três) dias úteis antes da data de abertura do certame, conforme o art. 164 da referida Lei.",
+        "pagina": 28
+      },
+      {
+        "tipo": "esclarecimento",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Qualquer pessoa poderá solicitar esclarecimentos sobre os termos deste Edital e seus Anexos, mediante protocolo do pedido até 3 (três) dias úteis antes da data de abertura do certame, nos termos do art. 164 da Lei nº 14.133/2021.",
+        "pagina": 28
+      },
+      {
+        "tipo": "sessao",
+        "data": "2026-11-17",
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "ABERTURA DA SESSÃO PÚBLICA: 17/11/2026, às 08 horas.",
+        "pagina": 1
+      }
+    ]
+  },
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": []
+}

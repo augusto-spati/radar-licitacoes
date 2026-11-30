@@ -1,0 +1,563 @@
+{
+  "edital": "sanepar~OE-330/26",
+  "documentos": [
+    {
+      "sequencial": 221398,
+      "url": "https://www.sanepar.com.br/licitacao/arquivo/221398",
+      "sha256": "0f7990ff58d79e0b9b22059b6526b4e44b9a11c5e4b676009d700c066b0fd7aa"
+    },
+    {
+      "sequencial": 2,
+      "url": "https://www.sanepar.com.br/licitacao/documento?nome=LC3302026Edital_Elementos.zip#LC_330_2026/ANEXO A/Termo_Ref_Deteccao_Vazamento - Assinado.pdf",
+      "sha256": "32fd6f4905ab2b2a3146ca7b921cd75c8fce42dfd53e9e389bf7ccf9522296e1"
+    }
+  ],
+  "conjunto": "teste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 3 achados descartados pela ancoragem, US$ 0.4621). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "pesquisa e detecção de vazamentos em redes de distribuição de água",
+        "quantidade": "2500.0000",
+        "unidade": "km",
+        "trecho": "Execução de no mínimo 2.500.000 m (dois milhões e quinhentos mil metros) de pesquisa e detecção de vazamentos em redes de distribuição de água.",
+        "pagina": 12,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "pesquisa e detecção de vazamentos em redes de distribuição de água (CAT profissional)",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "QUADRO B • Execução de pesquisa e detecção de vazamentos em redes de distribuição de água.",
+        "pagina": 13,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": null,
+    "patrimonio_liquido_minimo": {
+      "numero": "1259284.68",
+      "trecho": "Estarão inabilitadas as Proponentes que possuírem Patrimônio Líquido inferior a 20% (vinte por cento) do valor da sua proposta.",
+      "pagina": 14,
+      "conflito": false,
+      "observacao": "20% do valor da proposta; teto calculado com o valor estimado total tirado do edital",
+      "numero_sem_lastro": false,
+      "percentual": "20.0",
+      "base_percentual": "proposta",
+      "teto_do_edital": true,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": {
+      "numero": "5.0",
+      "trecho": "A Contratada prestará a título de garantia de execução contratual o correspondente a 5% (cinco por cento) do valor total do contrato",
+      "pagina": 22,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "prazo_execucao_dias": {
+      "numero": "915.0",
+      "trecho": "O prazo de execução é de 915 dias.",
+      "pagina": 2,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": null,
+    "consorcio": null,
+    "me_epp": {
+      "valor": "ampla",
+      "trecho": "No caso de microempresas e/ou empresas de pequeno porte ficarem com o percentual de até 10% (dez por cento) superior ao menor preço, será considerado empate.",
+      "pagina": 8,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "Ato constitutivo, estatuto ou contrato social em vigor, devidamente registrado em se tratando de sociedades comerciais, e no caso de sociedades por ações, acompanhado de documento de eleição de seus administradores.",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_conselho",
+        "trecho": "Certidão de Registro de Regularidade de Situação junto ao CREA, ou junto ao respectivo órgão de classe, da Proponente e dos profissionais de seu quadro que não estejam relacionados na Certidão de Pessoa Jurídica, envolvidos diretamente na presente Licitação.",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "balanco_patrimonial",
+        "trecho": "Balanço Patrimonial na forma da Lei, do último Exercício Social exigível, vedada a sua substituição por balancetes ou balanços provisórios, contendo os respectivos termos de abertura e encerramento, devidamente submetidos à autenticação no órgão competente.",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Prova de regularidade com o INSS, mediante apresentação da Certidão Negativa de Débitos relativos aos Tributos Federais e a Dívida Ativa da União.",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Prova de regularidade relativa ao Fundo de Garantia por Tempo de Serviço (FGTS), mediante a apresentação do Certificado de Regularidade do FGTS (CRF).",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": {
+      "numero": "6296423.4",
+      "trecho": "O preço máximo admitido é de R$ 6.296.423,40 (seis milhões, duzentos e noventa e seis mil, quatrocentos e vinte e três reais e quarenta centavos).",
+      "pagina": 3,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "Maringá",
+      "trecho": "Execução de serviços especializados de detecção de vazamentos e verificação da estanqueidade no âmbito da Gerência Operacional Regional de Maringá – GRMA",
+      "pagina": 2,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": {
+      "valor": "vedada",
+      "trecho": "A subcontratação não será permitida.",
+      "pagina": 32,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": null,
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [
+      {
+        "valor": "responsavel_tecnico",
+        "trecho": "Indicação do responsável técnico ou equipe de profissionais responsáveis técnicos que participarão da condução dos serviços, conforme Modelo C.",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_crea",
+        "trecho": "A Proponente deverá comprovar na data estipulada para a entrega desta documentação, a experiência de um ou mais profissionais aptos a executar o objeto, com registro no órgão profissional competente, por meio de CAT emitida pelo CREA ou pelo respectivo conselho de classe",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "vinculo_profissional",
+        "trecho": "Comprovar o vínculo do(s) profissional(ais) responsável(eis) técnico(s), indicado(s) no Modelo C, por meio da apresentação dos documentos (ou fotocópias autenticadas) abaixo relacionados: - Carteira de Trabalho (contendo as seguintes folhas: número de registro, qualificação civil, contrato de trabalho, última alteração de salário), ou - Contrato de prestação de serviço",
+        "pagina": 20,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certificacao_abendi",
+        "trecho": "A Coordenação dos trabalhos das equipes da CONTRATADA deverá ser efetuada pelo responsável técnico do contrato, o qual deve ser certificado no nível 3, pelo Sistema Nacional de Qualificação e Certificação de Pessoal - Ensaios Não Destrutivos (SNQC-END) de acordo com a Associação Brasileira de Ensaios Não Destrutivos e Inspeção – ABENDI – Setor de Saneamento Básico.",
+        "pagina": 76,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "indices_contabeis": [
+      {
+        "indice": "lg",
+        "operador": ">=",
+        "numero": "1.0",
+        "trecho": "LG - Índice de Liquidez Geral = (Ativo Circulante + Realizável a Longo Prazo) sobre (Passivo Circulante + Passivo não Circulante), igual ou superior a 1,00.",
+        "pagina": 14,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "lc",
+        "operador": ">=",
+        "numero": "1.0",
+        "trecho": "LC - Liquidez Corrente = Ativo Circulante sobre Passivo Circulante, igual ou superior a 1,00.",
+        "pagina": 13,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "eg",
+        "operador": "<=",
+        "numero": "1.0",
+        "trecho": "EG – Endividamento Geral = (Passivo Circulante + Passivo não Circulante) sobre Ativo Total igual ou inferior a 1,00.",
+        "pagina": 13,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "soma_em_consorcio": [],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "maior_desconto",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O critério de julgamento será MAIOR DESCONTO POR LOTE.",
+        "pagina": 8,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "fechado",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Será realizada em sessão pública, no modo de disputa fechado.",
+        "pagina": 2,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "bdi_referencia",
+        "tipo": "",
+        "descricao": "",
+        "numero": "32.0",
+        "unidade": "%",
+        "trecho": "Serão admitidos os seguintes limites máximos: 118% para EST, 32% para BDI de Serviços e 18% para BDI de Materiais, Equipamentos e Serviços de Terceiros, sob pena de desclassificação.",
+        "pagina": 10,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "bdi_referencia",
+        "tipo": "",
+        "descricao": "",
+        "numero": "18.0",
+        "unidade": "%",
+        "trecho": "Serão admitidos os seguintes limites máximos: 118% para EST, 32% para BDI de Serviços e 18% para BDI de Materiais, Equipamentos e Serviços de Terceiros, sob pena de desclassificação.",
+        "pagina": 10,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "prazo",
+        "descricao": "",
+        "numero": "30.0",
+        "unidade": "dias",
+        "trecho": "O início do prazo de execução dos contratos se dará em até 30 (trinta) dias da data do contrato, e sua contagem será iniciada no dia imediatamente posterior à data da Ordem de Serviço.",
+        "pagina": 19,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "medição mensal",
+        "numero": "30.0",
+        "unidade": "dias",
+        "trecho": "O prazo de pagamento será de 30 (trinta) dias contados a partir da apresentação do processo de faturamento, devidamente protocolado, correspondente aos serviços realizados pela Contratada no período.",
+        "pagina": 26,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "",
+        "numero": "0.1",
+        "unidade": "%",
+        "trecho": "Multa de 0,1% ao dia sobre o valor pago em atraso, incidentes a partir do primeiro dia subsequente ao vencimento da obrigação, limitada a 2%.",
+        "pagina": 27,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por recursos protelatórios",
+        "numero": "2.0",
+        "unidade": "%",
+        "trecho": "em decorrência da interposição de recursos meramente procrastinatórios, multa correspondente a 2% (dois por cento) do valor máximo estabelecido para a licitação em questão",
+        "pagina": 29,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por não regularização de habilitação",
+        "numero": "2.0",
+        "unidade": "%",
+        "trecho": "em decorrência da não regularização da documentação de habilitação, nos termos do artigo 43, § 1° da Lei Complementar n° 123/2006 e suas atualizações, no prazo de até 5 (cinco) dias úteis, prorrogáveis pelo mesmo período, a pedido justificado da Licitante, multa correspondente a 2% (dois por cento) do valor máximo estabelecido para a licitação em questão",
+        "pagina": 29,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por recusa em assinar o contrato",
+        "numero": "5.0",
+        "unidade": "%",
+        "trecho": "pela recusa em assinar o contrato, aceitar ou retirar o instrumento equivalente, no prazo de até 5 (cinco) dias úteis, multa correspondente a 5% (cinco por cento) do valor máximo estabelecido para a licitação em questão",
+        "pagina": 29,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por atraso na entrega da garantia contratual",
+        "numero": "5.0",
+        "unidade": "%",
+        "trecho": "no caso de atraso na entrega da garantia contratual após 10 (dez) dias úteis contados da celebração do contrato, incidirá multa correspondente a 5% (cinco por cento) sobre o valor total da garantia do contrato",
+        "pagina": 30,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "medição mensal",
+        "numero": "30.0",
+        "unidade": "dias",
+        "trecho": "CLÁUSULA DÉCIMA SEGUNDA: PAGAMENTO – O prazo de pagamento será de 30 (trinta) dias contados a partir da apresentação do processo de faturamento, devidamente protocolado, correspondente aos serviços realizados pela Contratada no período.",
+        "pagina": 52,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por atraso na entrega da garantia contratual",
+        "numero": "5.0",
+        "unidade": "%",
+        "trecho": "no caso de atraso na entrega da garantia contratual após 10 (dez) dias úteis contados da celebração do contrato, incidirá multa correspondente a 5% (cinco por cento) sobre o valor total da garantia",
+        "pagina": 53,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "sanção por inexecução parcial",
+        "numero": null,
+        "unidade": "",
+        "trecho": "no caso de inexecução parcial, incidirá sanção administrativa, conforme estabelecido na IT/ENG/0065, disponível no site da Sanepar",
+        "pagina": 53,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "rescisao",
+        "descricao": "rescisão por inexecução total",
+        "numero": null,
+        "unidade": "",
+        "trecho": "no caso de inexecução com consequente rescisão contratual, incidirá sanção administrativa, conforme estabelecido na IT/ENG/0065, disponível no site da Sanepar",
+        "pagina": 53,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "relatorio",
+        "descricao": "",
+        "numero": "10.0",
+        "unidade": "dias uteis",
+        "trecho": "O prazo para entrega do relatório, não poderá exceder a 10 dias úteis após a retirada dos equipamentos (atrasos estão sujeitos a aplicação de penalidade, conforme critérios de avaliação de desempenho).",
+        "pagina": 65,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "aplicativo",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Deve ser implementada metodologia de registro de trechos percorridos e horários, para fins de fiscalização, acompanhamento dos serviços e evidência para medição, por meio de aplicativo de celular. Recomenda-se uso de app que possibilite o rastreamento de rota por GPS para desenhar o caminho exato percorrido no mapa",
+        "pagina": 69,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "produtividade",
+        "descricao": "",
+        "numero": "90.0",
+        "unidade": "%",
+        "trecho": "caso não seja atingido o índice de 90% de acertos entre indícios apontados e vazamentos confirmados em uma zona de pressão, será aplicada multa, de acordo com o Índice de Acerto obtido",
+        "pagina": 73,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "equipamento",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Sempre que for utilizada a técnica de detecção acústica de vazamentos, seja como técnica principal ou complementar, as equipes devem dispor dos seguintes equipamentos: - Haste de escuta eletrônica - Geofone eletrônico - Correlacionador de ruídos - Manômetro glicerinado",
+        "pagina": 74,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "prazo",
+        "descricao": "",
+        "numero": "5.0",
+        "unidade": "dias úteis",
+        "trecho": "Após a assinatura da Ordem de Serviço pela CONTRATADA, no prazo máximo de 5 (cinco) dias úteis, a CONTRATADA deve apresentar, à área gestora do empreendimento, um Plano de Trabalho descrevendo de forma sucinta e objetiva, como pretende desenvolver suas atividades no cumprimento do Contrato firmado.",
+        "pagina": 77,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "equipe",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "A remuneração é realizada por hora de equipe trabalhada, referente a uma equipe de no mínimo dois profissionais.",
+        "pagina": 82,
+        "conflito": false,
+        "numero_sem_lastro": true
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 5,
+        "dias_uteis": true,
+        "trecho": "A impugnação deverá ser apresentada até o 5º dia útil antes da data fixada para a abertura da licitação.",
+        "pagina": 6
+      },
+      {
+        "tipo": "esclarecimento",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 5,
+        "dias_uteis": true,
+        "trecho": "Qualquer pessoa física ou jurídica poderá solicitar esclarecimentos acerca desta licitação até o 5º (quinto) dia útil anterior à data fixada para o acolhimento das propostas",
+        "pagina": 6
+      },
+      {
+        "tipo": "sessao",
+        "data": "2026-12-11",
+        "hora": "11:00",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "Dia e hora da Abertura da sessão pública: 11h do dia 11/12/2026.",
+        "pagina": 3
+      }
+    ]
+  },
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": []
+}

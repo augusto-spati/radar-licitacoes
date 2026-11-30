@@ -1,0 +1,326 @@
+{
+  "edital": "pncp~11040912000103-1-000017/2026",
+  "documentos": [
+    {
+      "sequencial": 1,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/11040912000103/compras/2026/17/arquivos/1",
+      "sha256": "3129ee33e8e36b6465cdccb7d526fc89a64598da42ab4ced596aaadb991a9038"
+    }
+  ],
+  "conjunto": "ajuste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 10 achados descartados pela ancoragem, US$ 0.4953). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). ATENÇÃO: 1 de 2 trechos sem resposta válida (cortada ou fora do esquema): pode faltar exigência.",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "fornecimento de produtos da natureza e similares com o objeto da licitação (tubos, conexões, registros e bombas hidráulicas), com quantidade mínima de 1% do quantitativo do(s) item(ns) ofertado(s)",
+        "quantidade": "1.0",
+        "unidade": "%",
+        "trecho": "Apresentação de um ou mais atestado (s) fornecido (s) por pessoas jurídicas de direito público ou privado, que comprove que a empresa licitante forneceu ou está fornecendo, de maneira satisfatória e a contento, produtos da natureza e similares com o objeto da presente licitação. A quantidade fornecida deverá ser de pelo menos 1% da quantidade ora citada no total do(s) item(ns) ofertado(s).",
+        "pagina": 27,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": null,
+    "patrimonio_liquido_minimo": {
+      "numero": "99226.1075",
+      "trecho": "Comprovação de Patrimônio Líquido Mínimo (através de balanço patrimonial) – devidamente registrado na Junta Comercial – igual ou superior a 5% (cinco por cento), do valor estimado da contratação;",
+      "pagina": 28,
+      "conflito": false,
+      "observacao": "5% do valor estimado",
+      "numero_sem_lastro": false,
+      "percentual": "5.0",
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "garantia_proposta_percentual": {
+      "numero": "1.0",
+      "trecho": "No ato de cadastramento da proposta deverá ser anexada, nos termos do artigo 58 da Lei nº 14.133, a comprovação de recolhimento da garantia da proposta, como requisito de pré-habilitação, no percentual de 1% (um por cento) do valor estimado para a contratação, devendo ser prestada na forma do artigo 96 da Lei 14.133.",
+      "pagina": 14,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "garantia_contratual_percentual": null,
+    "prazo_execucao_dias": {
+      "numero": "15.0",
+      "trecho": "Os produtos deverão ser entregues na sede da secretaria solicitante, de segunda a sexta – feira, no horário das 08h00min às 13h00min, no prazo máximo de 15 (quinze) dias após o recebimento, por parte da FORNECEDORA, da ordem de fornecimento expedida pela Secretaria solicitante",
+      "pagina": 38,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": null,
+    "consorcio": {
+      "valor": "permitido",
+      "trecho": "Na licitação será admitida a possibilidade de Consórcio, nos termos do artigo 15 da Lei nº 14.133 de 1º de abril de 2021, para possibilitar o reforço da capacidade técnica e financeira do licitante, proporcionando maior disponibilidade de equipamento e pessoal especializado.",
+      "pagina": 8,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "me_epp": {
+      "valor": "cota",
+      "trecho": "ITEM: 1, 3 e 6 (COTA PRINCIPAL) - será de livre concorrência entre quaisquer interessados. 7.4.1 – SOMENTE PODERÃO OFERTAR PROPOSTA DE PREÇOS PARA A COTA RESERVA – ITEM 2, 4 e 7 – MICROEMPRESA - ME, EMPRESA DE PEQUENO PORTE – EPP, MICROEMPREENDEDOR INDIVIDUAL – MEI E/OU COOPERATIVAS - COOP",
+      "pagina": 6,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "certidao_federal",
+        "trecho": "PROVA DE REGULARIDADE com a FAZENDA FEDERAL através de CERTIDÃO NEGATIVA E/OU POSITIVA COM EFEITO NEGATIVA DE DÉBITOS RELATIVOS AOS TRIBUTOS FEDERAIS E À DÍVIDA ATIVA DA UNIÃO expedida pela Secretaria da Receita Federal, abrangendo inclusive as contribuições sociais previstas nas alíneas “a” a “d” do parágrafo único do artigo 11 da Lei Federal no. 8.212/1991.",
+        "pagina": 25,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_estadual",
+        "trecho": "PROVA DE REGULARIDADE para com a FAZENDA ESTADUAL do domicílio ou sede da empresa licitante, através da CERTIDÃO DE REGULARIDADE FISCAL expedido pela Secretaria da Fazenda Estadual (Certidão Negativa e/ou positiva com efeito de negativa).",
+        "pagina": 25,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "CERTIFICADO DE REGULARIDADE DE SITUAÇÃO (CRS) OU EQUIVALENTE, perante o Gestor do Fundo de Garantia por Tempo de Serviço (FGTS), da jurisdição da sede ou filial da empresa licitante, devendo o mesmo ter igualdade de CNPJ com os demais documentos apresentados na comprovação da regularidade fiscal.",
+        "pagina": 26,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Prova de inexistência de débitos inadimplidos perante a Justiça do Trabalho, mediante a apresentação da CNDT- Certidão Negativa de Débitos Trabalhistas, fornecida pelo TST - Tribunal Superior do Trabalho, com prazo de validade em vigor",
+        "pagina": 26,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_falencia",
+        "trecho": "Certidão negativa de falência ou recuperação judicial expedida dentro de um prazo máximo de 90 (noventa) dias anteriores à sessão de entrega e abertura dos envelopes de habilitação, pelo distribuidor da sede da pessoa jurídica, ou dentro do prazo de validade constante no documento.",
+        "pagina": 30,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "balanco_patrimonial",
+        "trecho": "Apresentar balanço patrimonial, com demonstração de resultado de exercício e demais demonstrações contábeis dos 2 (dois) últimos exercícios sociais, na forma da lei, devidamente registrado no órgão competente (Junta Comercial ou Cartório de Registro Civil de Títulos e Documentos), que comprove a boa situação financeira da empresa",
+        "pagina": 28,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": {
+      "numero": "1984522.15",
+      "trecho": "O valor estimado para o presente procedimento é de R$ 1.984.522,15 (um milhão, novecentos e oitenta e quatro mil, quinhentos e vinte e dois reais e quinze centavos).",
+      "pagina": 4,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "orcamento_sigiloso": null,
+    "municipio_execucao": null,
+    "subcontratacao": {
+      "valor": "vedada",
+      "trecho": "Não é admitida a subcontratação do objeto contratual, vez que não admitida para o fornecimento de bens, exceto quando estiver vinculado à prestação de serviços acessórios.",
+      "pagina": 56,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": null,
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [],
+    "indices_contabeis": [],
+    "soma_em_consorcio": [
+      {
+        "valor": "patrimonio_liquido_minimo",
+        "trecho": "7.10.6 - Em caso de participação de consórcio de empresas, a habilitação técnica, quando exigida, será feita por meio do somatório dos quantitativos de cada consorciado e, para efeito de habilitação econômico-financeira, quando exigida, será observado o somatório dos valores de cada consorciado.",
+        "pagina": 9,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "capital_social_minimo",
+        "trecho": "7.10.6 - Em caso de participação de consórcio de empresas, a habilitação técnica, quando exigida, será feita por meio do somatório dos quantitativos de cada consorciado e, para efeito de habilitação econômico-financeira, quando exigida, será observado o somatório dos valores de cada consorciado.",
+        "pagina": 9,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O critério de julgamento adotado será o MENOR PREÇO POR ITEM, observadas as exigências contidas neste Edital e seus anexos quanto às especificações do objeto.",
+        "pagina": 2,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "após liquidação da despesa, mediante Termo de Recebimento Definitivo e nota fiscal",
+        "numero": "25.0",
+        "unidade": "dias",
+        "trecho": "O pagamento será efetuado no prazo de até 25 (vinte e cinco) dias contados da finalização da liquidação da despesa, conforme seção anterior.",
+        "pagina": 41,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa compensatória por inexecução total do contrato",
+        "numero": "30.0",
+        "unidade": "%",
+        "trecho": "Compensatória, para a inexecução total contrato prevista no inciso III acima, a multa será de 1% a 30% do valor do contrato.",
+        "pagina": 44,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa compensatória por inexecução parcial grave",
+        "numero": "20.0",
+        "unidade": "%",
+        "trecho": "Para infração descrita no inciso II acima, a multa será de 1% a 20% do valor do contrato.",
+        "pagina": 44,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por infrações IV a VII (atraso, não entrega de documentação, não celebração do contrato)",
+        "numero": "10.0",
+        "unidade": "%",
+        "trecho": "Para infrações descritas nos incisos IV a VII, a multa será de 1% a 10% do valor do contrato.",
+        "pagina": 44,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Qualquer pessoa poderá impugnar os termos do Edital do pregão, por meio eletrônico na plataforma de lances, até 3 (três) dias úteis antes da data de abertura do certame.",
+        "pagina": 34
+      },
+      {
+        "tipo": "esclarecimento",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Os pedidos de esclarecimentos referentes ao Edital deverão ser enviados à Pregoeira, devendo protocolar o pedido até 3 (três) dias úteis antes da data de abertura do certame, por meio eletrônico na plataforma de lances.",
+        "pagina": 34
+      },
+      {
+        "tipo": "sessao",
+        "data": "2026-11-16",
+        "hora": "11:00",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "DATA/HORÁRIO PARA INÍCIO DOS LANCES/DEMAIS ATOS: 16/11/2026, às 11h00min.",
+        "pagina": 3
+      }
+    ]
+  },
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": []
+}

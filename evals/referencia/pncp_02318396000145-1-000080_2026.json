@@ -1,0 +1,266 @@
+{
+  "edital": "pncp~02318396000145-1-000080/2026",
+  "documentos": [
+    {
+      "sequencial": 1,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/02318396000145/compras/2026/80/arquivos/1",
+      "sha256": "b9ace034e2d74cc0f8f350cb910cde312bf216e620bfd03743247d017224c442"
+    }
+  ],
+  "conjunto": "ajuste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 9 achados descartados pela ancoragem, US$ 0.0000). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "exigencias": {
+    "atestados": [],
+    "capital_social_minimo": null,
+    "patrimonio_liquido_minimo": null,
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": null,
+    "prazo_execucao_dias": {
+      "numero": "30.0",
+      "trecho": "A entrega do material deverá ser feita em até 30 (trinta) dias para cada pedido, a contar da emissão de Autorização de Fornecimento emitida pelo Setor de Compras/ Licitações do DEMSUR.",
+      "pagina": 25,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": null,
+    "consorcio": null,
+    "me_epp": {
+      "valor": "exclusiva",
+      "trecho": "PROCESSO DESTINADO A PARTICIPAÇÃO EXCLUSIVA DE MICROEMPRESAS, EMPRESAS DE PEQUENO PORTE OU EQUIPARADAS.",
+      "pagina": 1,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "Sociedade empresária, sociedade limitada unipessoal – SLU ou sociedade identificada como empresa individual de responsabilidade limitada – EIRELI: inscrição do ato constitutivo, estatuto ou contrato social no Registro Público de Empresas Mercantis, a cargo da Junta Comercial da respectiva sede, acompanhada de documento comprobatório de seus administradores;",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Prova de regularidade fiscal perante a Fazenda Nacional;",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_estadual",
+        "trecho": "Prova de regularidade fiscal perante a Fazenda Estadual, relativo ao domicílio ou sede do fornecedor;",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "Prova de regularidade fiscal perante a Fazenda Municipal, relativo ao domicílio ou sede do fornecedor;",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Prova de regularidade com o Fundo de Garantia do Tempo de Serviço (FGTS);",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Prova de inexistência de débitos inadimplidos perante a Justiça do Trabalho;",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_falencia",
+        "trecho": "Certidão negativa de falência expedida pelo distribuidor da sede do fornecedor - Lei nº 14.133, de 2021, art. 69, caput, inciso II);",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "Em cumprimento do disposto no inciso XXXIII do art. 7º da Constituição Federal, declaração de que não emprega em trabalho noturno, perigoso ou insalubre a menores de dezoito e de qualquer trabalho a menores de dezesseis anos, salvo na condição de aprendiz, a partir de quatorze anos;",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": null,
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "Muriaé",
+      "trecho": "Local da entrega: Almoxarifado do DEMSUR localizado na Avenida Castelo Branco, s/nº, bairro Chácara da Gávea, município de Muriaé – MG.",
+      "pagina": 25,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": null,
+    "qualificacao_pessoal": [],
+    "indices_contabeis": [],
+    "soma_em_consorcio": [],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "CRITÉRIO DE JULGAMENTO: MENOR PREÇO GLOBAL",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto_fechado",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "MODO DE DISPUTA: ABERTO E FECHADO",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "entrega parcelada por pedido",
+        "numero": "30.0",
+        "unidade": "dias úteis",
+        "trecho": "O pagamento será efetuado no prazo de até 30 (trinta) dias, a contar do primeiro dia útil após o recebimento da Nota Fiscal/Fatura (inclusive arquivo XML – Nota Fiscal Eletrônica) pela Contratada que deverá corresponder aos produtos entregues e devidamente atestada pelo setor competente.",
+        "pagina": 16,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "multa compensatória por inexecução total, fraude ou documentação falsa",
+        "numero": "20.0",
+        "unidade": "%",
+        "trecho": "20% (vinte por cento) sobre o valor contratado, em caso de: a) apresentação de declaração ou documentação falsa exigida para o certame ou declaração falsa durante a licitação ou a execução do contrato; b) fraude à licitação ou prática de ato fraudulento na execução do contrato; c) comportamento inidôneo ou fraude de qualquer natureza; d) prática de atos ilícitos com vistas a frustrar os objetivos da licitação;",
+        "pagina": 18,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "IPCA",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Após o interregno de um ano, mediante pedido do contratado, os preços iniciais serão reajustados, mediante a aplicação, pelo contratante, do Índice Nacional de Preços ao Consumidor Amplo - IPCA, exclusivamente para as obrigações iniciadas e concluídas após a ocorrência da anualidade.",
+        "pagina": 45,
+        "conflito": false,
+        "numero_sem_lastro": true
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "pagamento por entrega do produto",
+        "numero": "30.0",
+        "unidade": "dias úteis",
+        "trecho": "O CONTRATANTE efetuará o pagamento em até 30 (trinta) dias da entrega do produto, a contar do primeiro dia útil após o recebimento da Nota Fiscal/Fatura (inclusive arquivo XML – Nota Fiscal Eletrônica) devidamente atestada pelo setor competente",
+        "pagina": 45,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Qualquer pessoa é parte legítima para impugnar este Edital por irregularidade na aplicação da Lei nº 14.133, de 2021, devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.",
+        "pagina": 20
+      },
+      {
+        "tipo": "sessao",
+        "data": "2026-11-19",
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "DATA E HORÁRIO DE INÍCIO DA SESSÃO: 19/11/2026 às 13horas 00 minutos",
+        "pagina": 2
+      }
+    ]
+  },
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": []
+}

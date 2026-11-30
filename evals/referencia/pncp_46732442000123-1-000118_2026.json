@@ -1,0 +1,448 @@
+{
+  "edital": "pncp~46732442000123-1-000118/2026",
+  "documentos": [
+    {
+      "sequencial": 1,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/46732442000123/compras/2026/118/arquivos/1",
+      "sha256": "a77bb96ade8635b67e07a7919c2d994cab54d9653c19de5e4053ca2db3123c02"
+    }
+  ],
+  "conjunto": "ajuste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem, US$ 0.2598). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "fornecimento e instalação de hidrômetros (DN ¾\") residenciais em sistemas de abastecimento de água (incluindo os acessórios, tais como tubetes, porcas e lacres de vedação)",
+        "quantidade": null,
+        "unidade": "%",
+        "trecho": "comprovação de capacidade técnica operacional da empresa para o fornecimento do objeto da presente licitação, através de atestado(s), expedido(s) por pessoa(s) jurídica(s) de direito público ou privado, devidamente registrado(s) no CREA, compatível/similar com o objeto do presente edital, comprovando o quantitativo mínimo de 50% da execução pretendida nesta contratação",
+        "pagina": 10,
+        "quantidade_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "execução de obra ou serviço com características semelhantes ao objeto (fornecimento e instalação de hidrômetros), comprovado por CAT/ART do profissional responsável técnico",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "detentor(es) de atestado(s) fornecido(s) por pessoa jurídica de direito público ou privado, acompanhado da respectiva Certidão de Acervo Técnico (CAT), bem como de suas Anotações de Responsabilidade Técnica (ART’s), devidamente registrada na entidade profissional competente (CREA ou outro conselho de classe cuja responsabilidade técnica tenha pertinência com o objeto licitado), que comprove a execução de obra ou serviço com características semelhantes ao objeto do presente edital e a execução dos itens de maior relevância.",
+        "pagina": 10,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": {
+      "numero": "42327.78",
+      "trecho": "Comprovação de Capital Registrado e Integralizado ou Patrimônio Líquido mínimo de R$ 42.327,78 (quarenta e dois mil trezentos e vinte e sete reais e setenta e oito centavos), referente a 10% (dez por cento) do valor estimado na presente licitação",
+      "pagina": 11,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "patrimonio_liquido_minimo": {
+      "numero": "42327.78",
+      "trecho": "Comprovação de Capital Registrado e Integralizado ou Patrimônio Líquido mínimo de R$ 42.327,78 (quarenta e dois mil trezentos e vinte e sete reais e setenta e oito centavos), referente a 10% (dez por cento) do valor estimado na presente licitação",
+      "pagina": 11,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": {
+      "numero": "5.0",
+      "trecho": "O Contratado deverá formalizar garantia, a título de caução, ao Município de Descalvado, em até 30 (trinta) dias contados da assinatura do Contrato, correspondente a 5% (cinco por cento) do valor da contratação, que poderá ser efetivada nas seguintes modalidades: em moeda corrente ou título da dívida pública, seguro-garantia ou fiança bancária.",
+      "pagina": 14,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "prazo_execucao_dias": {
+      "numero": "300.0",
+      "trecho": "A Contratada deverá executar os serviços em 10 (dez) meses, a contar da data do recebimento da Ordem de Serviço emitida pela Municipalidade.",
+      "pagina": 14,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": null,
+    "consorcio": null,
+    "me_epp": {
+      "valor": "ampla",
+      "trecho": "Condição de Participação: Ampla concorrência.",
+      "pagina": 1,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "ato constitutivo, estatuto ou contrato social em vigor, devidamente registrado na Junta Comercial, em se tratando de sociedades comerciais;",
+        "pagina": 9,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Certidão Negativa de Débitos Relativos aos Tributos Federais e à Dívida Ativa da União e ao Instituto Nacional do Seguro Social (I.N.S.S.);",
+        "pagina": 9,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_estadual",
+        "trecho": "Certidão Negativa de Débitos junto à Fazenda Estadual (inscritos e não inscritos na dívida ativa, caso sejam certidões separadas);",
+        "pagina": 9,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Certificado de Regularidade de Situação (C.R.F.) com o F.G.T.S. (Fundo de Garantia Por Tempo de Serviço);",
+        "pagina": 9,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Certidão Negativa de Débitos Trabalhistas (C.N.D.T.);",
+        "pagina": 9,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "Certidão Negativa de Débitos, da Fazenda Municipal, referente a Tributos Mobiliários.",
+        "pagina": 9,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_conselho",
+        "trecho": "certidão de Registro da empresa no CREA (Conselho Regional de Engenharia, Arquitetura e Agronomia) ou outro conselho de classe cuja responsabilidade técnica tenha pertinência com o objeto licitado, dentro do prazo de validade;",
+        "pagina": 10,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_falencia",
+        "trecho": "certidão negativa de falência expedida pelo distribuidor da sede da pessoa jurídica.",
+        "pagina": 10,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "balanco_patrimonial",
+        "trecho": "balanço patrimonial e demonstração do resultado do exercício (DRE) dos 02 (dois) últimos exercícios sociais, já exigíveis e apresentados na forma da Lei, vedada a sua substituição por balancetes ou balanços provisórios",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "atende às exigências do inciso XXXIII do artigo 7º da Constituição da República Federativa do Brasil, como impõe artigo 68, VI, da Lei Federal n° 14.133, de 1º de abril de 2.021;",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": {
+      "numero": "423277.82",
+      "trecho": "Valor total estimado desta licitação: R$ 423.277,82 (quatrocentos e vinte e três mil duzentos e setenta e sete reais e oitenta e dois centavos).",
+      "pagina": 19,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "Descalvado",
+      "trecho": "Os serviços serão executados no município de Descalvado, nos endereços que serão fornecidos pela Secretaria de Meio Ambiente e Recursos Hídricos.",
+      "pagina": 1,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": {
+      "valor": "vedada",
+      "trecho": "Fica também expressamente proibido à CONTRATADA subcontratar, no todo ou em parte, a execução do objeto, sem prévia autorização escrita da CONTRATANTE",
+      "pagina": 36,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": null,
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [
+      {
+        "valor": "registro_crea",
+        "trecho": "o profissional de nível superior indicado deverá apresentar a Certidão de registro de pessoa física para comprovação de sua inscrição junto ao CREA (ou outro conselho de classe cuja responsabilidade técnica tenha pertinência com o objeto licitado);",
+        "pagina": 10,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "vinculo_profissional",
+        "trecho": "a comprovação de que o profissional de nível superior indicado pertence ao quadro de empregados e ou colaboradores vinculados à empresa deverá ser feita, se for sócio, através do Contrato Social em vigor, sendo possível a contratação de profissional autônomo que preencha os requisitos e se responsabilize tecnicamente pela execução dos serviços, neste caso deverá ter a apresentação do registro na Carteira de Trabalho, Ficha de Empregado ou Contrato de Trabalho;",
+        "pagina": 10,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "indices_contabeis": [
+      {
+        "indice": "lg",
+        "operador": ">=",
+        "numero": "1.0",
+        "trecho": "A boa situação financeira da empresa será avaliada através dos índices de liquidez corrente (LC), liquidez geral (LG) e solvência geral (SG), tendo como critério de avaliação o resultado igual ou maior que 01 (um)",
+        "pagina": 11,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "lc",
+        "operador": ">=",
+        "numero": "1.0",
+        "trecho": "A boa situação financeira da empresa será avaliada através dos índices de liquidez corrente (LC), liquidez geral (LG) e solvência geral (SG), tendo como critério de avaliação o resultado igual ou maior que 01 (um)",
+        "pagina": 11,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "sg",
+        "operador": ">=",
+        "numero": "1.0",
+        "trecho": "A boa situação financeira da empresa será avaliada através dos índices de liquidez corrente (LC), liquidez geral (LG) e solvência geral (SG), tendo como critério de avaliação o resultado igual ou maior que 01 (um)",
+        "pagina": 11,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "soma_em_consorcio": [],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O julgamento desta licitação será feito pelo critério menor preço total do item.",
+        "pagina": 8,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "A modalidade de disputa será aberta, cabendo aos licitantes apresentarem lances públicos e sucessivos, com prorrogações, sendo esta prorrogação automática.",
+        "pagina": 6,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "medição dos serviços executados",
+        "numero": "10.0",
+        "unidade": "dias",
+        "trecho": "Os pagamentos serão efetuados conforme as medições dos serviços efetivamente executados, em até 10 (dez) dias, após apresentação da Nota Fiscal e aprovação da equipe de Fiscalização",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "advertência, multa, impedimento de licitar e contratar, declaração de inidoneidade",
+        "numero": null,
+        "unidade": "",
+        "trecho": "A Contratada total ou parcialmente inadimplente, garantida a defesa prévia, ficará sujeita às sanções administrativas previstas no artigo 156, nos moldes de seus parágrafos, da Lei Federal nº 14.133/2.021, quais sejam: a) advertência; b) multa; c) impedimento de licitar e contratar; d) declaração de inidoneidade para licitar ou contratar.",
+        "pagina": 16,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "equipe",
+        "descricao": "",
+        "numero": "2.0",
+        "unidade": "",
+        "trecho": "A empresa Contratada deverá disponibilizar equipe(s) para as instalações/substituições com no mínimo 02 (dois) funcionários cada",
+        "pagina": 22,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "relatorio",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "devendo a empresa registrar em formulário próprio os endereços de cada hidrômetro instalado bem como sua numeração para elaboração de relatório a ser encaminhado anexo a cada medição.",
+        "pagina": 23,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "veiculo",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Para a execução dos serviços objeto deste Termo de Referência, a Contratada deverá disponibilizar veículo(s) próprio(s) ou regularmente vinculado(s) à sua operação, em perfeitas condições de uso, conservação e segurança",
+        "pagina": 24,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "assinatura",
+        "descricao": "IPCA/IBGE",
+        "numero": "12.0",
+        "unidade": "meses",
+        "trecho": "O valor contratual poderá ser reajustado após o transcurso de 12 (doze) meses da data de assinatura deste instrumento, nos termos da legislação vigente, com base na variação acumulada do Índice Nacional de Preços ao Consumidor Amplo – IPCA/IBGE, apurado nos últimos 12 (doze) meses.",
+        "pagina": 32,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "qualquer pessoa é parte legítima para impugnar o edital de licitação ou para solicitar esclarecimentos, em até 03 (três) dias úteis antes da data fixada para abertura da sessão pública.",
+        "pagina": 17
+      },
+      {
+        "tipo": "esclarecimento",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "qualquer pessoa é parte legítima para impugnar o edital de licitação ou para solicitar esclarecimentos, em até 03 (três) dias úteis antes da data fixada para abertura da sessão pública.",
+        "pagina": 17
+      }
+    ]
+  },
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": []
+}

@@ -1,0 +1,464 @@
+{
+  "edital": "pncp~46068425000133-1-002388/2026",
+  "documentos": [
+    {
+      "sequencial": 1,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/46068425000133/compras/2026/2388/arquivos/1",
+      "sha256": "80e758622a2a89a3833750669aab7dc462308113bf106113d743dc209ad85904"
+    }
+  ],
+  "conjunto": "ajuste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 2 achados descartados pela ancoragem, US$ 0.3663). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "análises de cor por mês",
+        "quantidade": "15.0",
+        "unidade": "un",
+        "trecho": "No mínimo 15 análises de cor por mês;",
+        "pagina": 39,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "análises de turbidez por mês",
+        "quantidade": "15.0",
+        "unidade": "un",
+        "trecho": "No mínimo 15 análises de turbidez por mês;",
+        "pagina": 39,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "análises de coliformes totais por mês",
+        "quantidade": "15.0",
+        "unidade": "un",
+        "trecho": "No mínimo 15 análises de coliformes totais por mês;",
+        "pagina": 39,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "análises de E. coli por mês",
+        "quantidade": "15.0",
+        "unidade": "un",
+        "trecho": "No mínimo 15 análises de E. coli por mês;",
+        "pagina": 39,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "análises de DBO por ano",
+        "quantidade": "10.0",
+        "unidade": "un",
+        "trecho": "No mínimo 10 análises de DBO por ano;",
+        "pagina": 39,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "análises de DQO por ano",
+        "quantidade": "10.0",
+        "unidade": "un",
+        "trecho": "No mínimo 10 análises de DQO por ano;",
+        "pagina": 39,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "análises de pH por ano",
+        "quantidade": "8.0",
+        "unidade": "un",
+        "trecho": "No mínimo 08 análises de pH por ano;",
+        "pagina": 39,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "análises de Óleos e graxas por ano",
+        "quantidade": "8.0",
+        "unidade": "un",
+        "trecho": "No mínimo 08 análises de Óleos e graxas por ano.",
+        "pagina": 39,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": null,
+    "patrimonio_liquido_minimo": null,
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": null,
+    "prazo_execucao_dias": null,
+    "visita_tecnica": {
+      "valor": "nao_exigida",
+      "trecho": "Não há necessidade de realização de avaliação prévia do local de execução dos serviços.",
+      "pagina": 40,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "consorcio": {
+      "valor": "permitido",
+      "trecho": "Será admitida a participação de pessoas jurídicas em consórcio, nos termos do art. 15 da Lei nº 14.133, de 2021.",
+      "pagina": 5,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "me_epp": {
+      "valor": "ampla",
+      "trecho": "Para o item 01 (único), a participação é ampla, sendo aplicáveis as regras de tratamento favorecido constantes dos arts. 42 a 45 da Lei Complementar nº 123, de 2006",
+      "pagina": 4,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "registro_conselho",
+        "trecho": "Registro de pessoa jurídica expedida pelo Conselho Regional de Química – CRQ",
+        "pagina": 38,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "contrato_social",
+        "trecho": "Sociedade empresária, sociedade limitada unipessoal – SLU ou sociedade identificada como empresa individual de responsabilidade limitada - EIRELI: inscrição do ato constitutivo, estatuto ou contrato social no Registro Público de Empresas Mercantis",
+        "pagina": 52,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Prova de regularidade fiscal perante a Fazenda Nacional, mediante apresentação de certidão expedida conjuntamente pela Secretaria da Receita Federal do Brasil (RFB) e pela Procuradoria-Geral da Fazenda Nacional (PGFN)",
+        "pagina": 53,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Prova de regularidade com o Fundo de Garantia do Tempo de Serviço (FGTS);",
+        "pagina": 53,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Prova de inexistência de débitos inadimplidos perante a Justiça do Trabalho, mediante a apresentação de certidão negativa ou positiva com efeito de negativa",
+        "pagina": 53,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_estadual",
+        "trecho": "Prova de regularidade com a Fazenda Estadual ou Distrital ou Municipal do domicílio ou sede do fornecedor, relativa à atividade em cujo exercício contrata ou concorre;",
+        "pagina": 53,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "Prova de regularidade com a Fazenda Estadual ou Distrital ou Municipal do domicílio ou sede do fornecedor, relativa à atividade em cujo exercício contrata ou concorre;",
+        "pagina": 53,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "não emprega menor de 18 anos em trabalho noturno, perigoso ou insalubre e não emprega menor de 16 anos, salvo menor, a partir de 14 anos, na condição de aprendiz",
+        "pagina": 6,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": null,
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "Campinas",
+      "trecho": "CAMPUS DE BARÃO GERALDO DA UNICAMP Cidade Universitária “Zeferino Vaz” – Campinas /SP",
+      "pagina": 41,
+      "conflito": true,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": {
+      "valor": "parcial",
+      "trecho": "É permitida a subcontratação parcial do objeto, até o limite de 20% (vinte por cento) dos parâmetros do contrato",
+      "pagina": 59,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": "20.0",
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [
+      {
+        "valor": "responsavel_tecnico",
+        "trecho": "Comprovação de que a licitante possui profissional reconhecido pelo CRQ, o qual será o responsável técnico pelo serviço;",
+        "pagina": 38,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "vinculo_profissional",
+        "trecho": "A comprovação de vínculo profissional pode se dar mediante contrato social, registro na carteira profissional, ficha de empregado ou contrato de trabalho sendo possível a contratação de profissional autônomo que preencha os requisitos e se responsabilize tecnicamente pela execução dos serviços.",
+        "pagina": 38,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "indices_contabeis": [],
+    "soma_em_consorcio": [
+      {
+        "valor": "patrimonio_liquido_minimo",
+        "trecho": "Quando permitida a participação de consórcio de empresas, a habilitação técnica, quando exigida, será feita por meio do somatório dos quantitativos de cada consorciado e, para efeito de habilitação econômico-financeira, quando exigida, será observado o somatório dos valores de cada consorciado.",
+        "pagina": 16,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "capital_social_minimo",
+        "trecho": "Quando permitida a participação de consórcio de empresas, a habilitação técnica, quando exigida, será feita por meio do somatório dos quantitativos de cada consorciado e, para efeito de habilitação econômico-financeira, quando exigida, será observado o somatório dos valores de cada consorciado.",
+        "pagina": 16,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "CRITÉRIO DE JULGAMENTO: Menor preço",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "MODO DE DISPUTA: Aberto",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "impedimento de licitar e contratar",
+        "numero": null,
+        "unidade": "",
+        "trecho": "A sanção de impedimento de licitar e contratar será aplicada ao responsável em decorrência das infrações administrativas relacionadas nos itens 9.1.1, 9.1.2 e 9.1.3, quando não se justificar a imposição de penalidade mais grave, e impedirá o responsável de licitar e contratar no âmbito da Administração Pública direta e indireta do ente federativo a qual pertencer o órgão ou entidade, pelo prazo máximo de 3 (três) anos.",
+        "pagina": 21,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "declaração de inidoneidade para licitar ou contratar",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Poderá ser aplicada ao responsável a sanção de declaração de inidoneidade para licitar ou contratar, em decorrência da prática das infrações dispostas nos itens 9.1.4, 9.1.5, 9.1.6, 9.1.7 e 9.1.8",
+        "pagina": 21,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "relatorio",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Deverá ser inserido no sistema de Ordem de Serviço da CONTRATANTE, pela CONTRATADA, relatório com os resultados publicados.",
+        "pagina": 29,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "prazo",
+        "descricao": "",
+        "numero": "10.0",
+        "unidade": "dias",
+        "trecho": "Início da execução do objeto: a ser definida na Reunião de Início de Serviços, a qual será agendada em até 10 dias após a assinatura do contrato",
+        "pagina": 40,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "medição mensal",
+        "numero": "20.0",
+        "unidade": "dias",
+        "trecho": "O pagamento será efetuado no prazo de 20 (vinte) dias corridos contados do recebimento provisório do objeto, mediante apresentação da nota fiscal ou documento de cobrança equivalente.",
+        "pagina": 50,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "IPC-FIPE",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Após o interregno de um ano, e independentemente de pedido do contratado, os preços iniciais serão reajustados, mediante a aplicação, pelo contratante, do índice IPC-FIPE",
+        "pagina": 61,
+        "conflito": false,
+        "numero_sem_lastro": true
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa contratual por infração administrativa ou descumprimento de cláusula",
+        "numero": "30.0",
+        "unidade": "%",
+        "trecho": "Multa Contratual: que não poderá ser inferior a 0,5% nem superior a 30% do valor do contrato licitado ou celebrado com contratação direta e será aplicada ao responsável porqualquer infração administrativa ou descumprimento de qualquer das cláusulas estipuladas no presente contrato.",
+        "pagina": 67,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa de mora por dia de atraso até 25% do prazo",
+        "numero": "0.15",
+        "unidade": "%",
+        "trecho": "Para atraso de até 25% (vinte e cinco por cento) do prazo estipulado para o cumprimento da obrigação: multa de 0,15% (zero vírgula quinze por cento) por dia de atraso;",
+        "pagina": 67,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "",
+        "numero": "0.2",
+        "unidade": "%",
+        "trecho": "Para atraso entre 25,01 (vinte e cinco vírgula zero um) e 50% (cinquenta por cento) do prazo estipulado para o cumprimento da obrigação: multa de 0,2% (zero vírgula dois por cento) por dia de atraso;",
+        "pagina": 67,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "",
+        "numero": "0.3",
+        "unidade": "%",
+        "trecho": "Para atraso entre 50,01 (cinquenta vírgula zero um) e 75% (setenta e cinco por cento) do prazo estipulado para o cumprimento da obrigação: multa de 0,3% (zero vírgula três por cento) por dia de atraso;",
+        "pagina": 67,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa de mora por dia de atraso superior a 75% do prazo",
+        "numero": "0.4",
+        "unidade": "%",
+        "trecho": "Para atraso superior a 75% (setenta e cinco por cento) do prazo estipulado para o cumprimento da obrigação: multa de 0,4% (zero vírgula quatro por cento) por dia de atraso.",
+        "pagina": 67,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "sessao",
+        "data": "2026-12-17",
+        "hora": "09:00",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "DATA DA ABERTURA DA SESSÃO PÚBLICA: 17/12/2026\nHORÁRIO: 09h",
+        "pagina": 1
+      }
+    ]
+  },
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": []
+}

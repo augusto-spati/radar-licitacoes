@@ -1,0 +1,361 @@
+{
+  "edital": "pncp~07750478000188-1-000677/2026",
+  "documentos": [
+    {
+      "sequencial": 1,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/07750478000188/compras/2026/677/arquivos/1",
+      "sha256": "15b8eb97125d12a6d8f9afd8d6ea03a56250f5665dbb40f82fd90b9b66ebafa8"
+    }
+  ],
+  "conjunto": "teste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 6 achados descartados pela ancoragem, US$ 0.0000). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "execução de TUBO DE PVC CORRUGADO DE DUPLA PAREDE PARA REDE COLETORA DE ESGOTO, DN 250 MM, JUNTA ELÁSTICA – empresa licitante",
+        "quantidade": null,
+        "unidade": "km",
+        "trecho": "Apresentação de, no mínimo, 01 (um) atestado de capacidade técnica fornecido por pessoa jurídica de direito público ou privado em nome da empresa licitante, devidamente registrado na entidade profissional competente, demonstrando a aptidão da licitante no desempenho de atividade pertinente e compatível com o objeto da presente licitação, especialmente a comprovação de execução de",
+        "pagina": 45,
+        "quantidade_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "execução de TUBO DE PVC CORRUGADO DE DUPLA PAREDE PARA REDE COLETORA DE ESGOTO, DN 250 MM, JUNTA ELÁSTICA – responsável técnico",
+        "quantidade": null,
+        "unidade": "km",
+        "trecho": "Comprovação técnico profissional: Apresentação de, no mínimo, 01 (um) atestado de capacidade técnica fornecido por pessoa jurídica de direito público ou privado em nome do profissional responsável técnico, devidamente registrado na entidade profissional competente, demonstrando a sua aptidão no desempenho de atividade pertinente e compatível com o objeto da presente licitação, especialmente a comprovação de execução de",
+        "pagina": 45,
+        "quantidade_sem_lastro": true,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": null,
+    "patrimonio_liquido_minimo": null,
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": null,
+    "prazo_execucao_dias": {
+      "numero": "30.0",
+      "trecho": "O prazo de vigência contratual é de 12 (doze) meses, sendo que a execução deve ser realizada em até 30 (trinta) dias, ambos os prazos contados da sua assinatura e da Ordem de Serviços.",
+      "pagina": 55,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": {
+      "valor": "facultativa",
+      "trecho": "A visita técnica poderá ser realizada, visando garantir que a empresa tome conhecimento dos locais a serem instalados os reservatórios.",
+      "pagina": 46,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "consorcio": {
+      "valor": "permitido",
+      "trecho": "empresa, isoladamente ou em consórcio, responsável pela elaboração do projeto básico ou do projeto executivo, ou empresa da qual o autor do projeto seja dirigente, gerente, controlador, acionista ou detentor de mais de 5% (cinco por cento) do capital com direito a voto, responsável técnico ou subcontratado, quando a licitação versar sobre serviços ou fornecimento de bens a ela necessários;",
+      "pagina": 3,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "me_epp": {
+      "valor": "ampla",
+      "trecho": "PREFERÊNCIA ME/EPP/EQUIPARADAS NÃO",
+      "pagina": 1,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "Ato constitutivo, estatuto ou contrato social atualizado e registrado na Junta Comercial, em se tratando de sociedades empresárias;",
+        "pagina": 43,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Prova de regularidade para com a Fazenda Federal (Certidão Negativa de Débitos ou Positiva com Efeitos de Negativa relativos aos Tributos Federais e à Dívida Ativa da União)",
+        "pagina": 43,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_estadual",
+        "trecho": "Prova de regularidade para com a Fazenda Estadual (Certidão de Débitos tributários inscritos na Dívida Ativa)",
+        "pagina": 43,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "Prova de regularidade para com a Fazenda Municipal (Certidão de Tributos Mobiliários) no caso de serviços, do domicílio ou sede da Licitante",
+        "pagina": 43,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Certidão de regularidade de débito perante o Fundo de Garantia por Tempo de Serviço (FGTS-CRF);",
+        "pagina": 44,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Certidão Negativa de Débitos Trabalhistas (CNDT) ou Certidão Positiva de Débitos Trabalhistas com efeito de negativa",
+        "pagina": 44,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_falencia",
+        "trecho": "Certidão Negativa de Falência, recuperação judicial ou extrajudicial, expedida pelo distribuidor da sede da pessoa jurídica",
+        "pagina": 44,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_conselho",
+        "trecho": "Prova de inscrição ou registro da empresa e de seu responsável técnico junto ao Conselho Regional de Engenharia e Agronomia – CREA;",
+        "pagina": 45,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": {
+      "numero": "56003.75",
+      "trecho": "O valor estimado de aquisição do equipamento é de R$ 56.003,75 (cinquenta e seis mil, três reais e setenta e cinco centavos)",
+      "pagina": 52,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "orcamento_sigiloso": null,
+    "municipio_execucao": null,
+    "subcontratacao": {
+      "valor": "vedada",
+      "trecho": "É expressamente vedada a subcontratação total ou parcial do objeto deste contrato, sob pena de rescisão contratual, sem prejuízo da aplicação de penalidade prevista na minuta do contrato, tendo em vista a indivisibilidade do objeto sob o aspecto técnico",
+      "pagina": 49,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": null,
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [
+      {
+        "valor": "responsavel_tecnico",
+        "trecho": "Comprovação técnico profissional: Apresentação de, no mínimo, 01 (um) atestado de capacidade técnica fornecido por pessoa jurídica de direito público ou privado em nome do profissional responsável técnico",
+        "pagina": 45,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "vinculo_profissional",
+        "trecho": "A comprovação do vínculo profissional poderá se dar por meio de contrato social, no caso de sócio da empresa; por carteira de trabalho ou ficha de empregado, no caso de empregado da empresa; ou ainda, por meio de contrato de prestação de serviços.",
+        "pagina": 46,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "indices_contabeis": [],
+    "soma_em_consorcio": [
+      {
+        "valor": "patrimonio_liquido_minimo",
+        "trecho": "Quando permitida a participação de consórcio de empresas, a habilitação técnica, quando exigida, será feita por meio do somatório dos quantitativos de cada consorciado e, para efeito de habilitação econômico-financeira, quando exigida, será observado o somatório dos valores de cada consorciado.",
+        "pagina": 18,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "capital_social_minimo",
+        "trecho": "Quando permitida a participação de consórcio de empresas, a habilitação técnica, quando exigida, será feita por meio do somatório dos quantitativos de cada consorciado e, para efeito de habilitação econômico-financeira, quando exigida, será observado o somatório dos valores de cada consorciado.",
+        "pagina": 18,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "CRITÉRIO DE JULGAMENTO: Menor preço global",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "MODO DE DISPUTA: Aberto",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "prazo",
+        "descricao": "",
+        "numero": "30.0",
+        "unidade": "dias",
+        "trecho": "Os serviços deverão ter início em até 30 (trinta) dias após o envio da Ordem de Serviços emitida pelo CONTRATANTE",
+        "pagina": 35,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "pagamento após conferência e registro da Nota Fiscal",
+        "numero": "15.0",
+        "unidade": "dias",
+        "trecho": "terá vencimento no 15º (décimo quinto) dia após a conferência e o registro da Nota Fiscal.",
+        "pagina": 47,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa moratória por dia de atraso injustificado",
+        "numero": "0.5",
+        "unidade": "%",
+        "trecho": "Será aplicada multa moratória não inferior a 0,5% (zero vírgula cinco por cento) por dia de atraso injustificado sobre o valor da parcela inadimplida, até o limite de 40 (quarenta) dias.",
+        "pagina": 50,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "rescisao",
+        "descricao": "multa compensatória por rescisão após atraso superior ao limite",
+        "numero": "20.0",
+        "unidade": "%",
+        "trecho": "Ultrapassado o prazo máximo de multa moratória, o CONTRATANTE poderá optar por comunicar à CONTRATADA a rescisão contratual, com a substituição da multa moratória por multa compensatória de 20% (vinte por cento) sobre o valor da parcela inadimplida.",
+        "pagina": 50,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por inexecução total do contrato",
+        "numero": "20.0",
+        "unidade": "%",
+        "trecho": "Nos casos de inexecução total do contrato, o CONTRATANTE aplicará multa de 20% (vinte por cento) sobre o valor do saldo contratual à executar.",
+        "pagina": 50,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "sessao",
+        "data": "2026-11-17",
+        "hora": "14:00",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "DATA DA SESSÃO PÚBLICA Dia 17/11/2026 às 14h00 (horário de Brasília)",
+        "pagina": 1
+      }
+    ]
+  },
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": []
+}

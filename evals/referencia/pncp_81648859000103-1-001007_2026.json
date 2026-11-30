@@ -1,0 +1,462 @@
+{
+  "edital": "pncp~81648859000103-1-001007/2026",
+  "documentos": [
+    {
+      "sequencial": 47,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/81648859000103/compras/2026/1007/arquivos/47",
+      "sha256": "ac037e872b2fd9abab2d4c77522322ca62e2f109397329b43b35b207d19a4067"
+    }
+  ],
+  "conjunto": "teste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 7 achados descartados pela ancoragem, US$ 0.3447). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "Execução/assentamento de rede coletora de esgoto sanitário DN 150 ou superior",
+        "quantidade": "1.2025",
+        "unidade": "km",
+        "trecho": "Execução/assentamento de rede coletora de esgoto sanitário DN 150 ou superior. 1.202,50 m",
+        "pagina": 13,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução de poços de visita em rede coletora de esgoto ou saneamento, equivalentes ou superiores",
+        "quantidade": "34.0",
+        "unidade": "un",
+        "trecho": "Execução de poços de visita em rede coletora de esgoto ou saneamento, equivalentes ou superiores. 34 unidades",
+        "pagina": 13,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução de rede coletora de esgoto sanitário ou obra linear de saneamento com rede enterrada e poços de visita (acervo técnico-profissional do responsável técnico)",
+        "quantidade": null,
+        "unidade": "un",
+        "trecho": "A declaração de responsabilidade técnica será acompanhada de Certidão de Acervo Técnico (CAT) ou outro documento de acervo emitido pelo conselho profissional competente, que demonstre experiência do profissional na execução de rede coletora de esgoto sanitário ou obra linear de saneamento com rede enterrada e poços de visita, de características semelhantes, SEM quantitativo mínimo para o acervo técnico-profissional.",
+        "pagina": 14,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": null,
+    "patrimonio_liquido_minimo": {
+      "numero": "44573.75",
+      "trecho": "Quando exigido o patrimônio líquido mínimo de até 10% (dez por cento) do valor estimado da contratação, o parâmetro máximo de referência corresponde a R$ 44.573,75 (quarenta e quatro mil, quinhentos e setenta e três reais e setenta e cinco centavos)",
+      "pagina": 16,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": {
+      "numero": "5.0",
+      "trecho": "A garantia de execuça o sera equivalente a 5% (cinco por cento) do valor do contrato, incluí do, no que couber, o reajustamento de preços, podendo ser prestada conforme as modalidades previstas nos artigos 96 e seguintes da Lei 14.133/2021.",
+      "pagina": 34,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "prazo_execucao_dias": {
+      "numero": "120.0",
+      "trecho": "O prazo de execução será de 120 (cento e vinte) dias, contados da Ordem de Serviço",
+      "pagina": 3,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": {
+      "valor": "facultativa",
+      "trecho": "Os licitantes poderão vistoriar o local onde será executada a obra até o último dia útil anterior à data fixada para a abertura da sessão pública",
+      "pagina": 15,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "consorcio": {
+      "valor": "permitido",
+      "trecho": "3.3.5 Empresa, isoladamente ou em consórcio, responsável pela elaboração do projeto básico ou do projeto executivo, ou empresa da qual o autor do projeto seja dirigente, gerente, controlador, acionista ou detentor de mais de 5% (cinco por cento) do capital com direito a voto, responsável técnico ou subcontratado.",
+      "pagina": 6,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "me_epp": {
+      "valor": "ampla",
+      "trecho": "Por se tratar de contratação de obra única e indivisível, não se aplica exclusividade de item até R$ 80.000,00 nem cota reservada destinada a bens de natureza divisível.",
+      "pagina": 6,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "Ato constitutivo, estatuto ou contrato social em vigor, devidamente registrado, em se tratando de sociedades comerciais",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Certidões de regularidade perante as Fazendas Federal, Estadual e Municipal do domicílio ou sede do licitante, ou outra equivalente na forma da lei, inclusive Certidão Conjunta de Débitos relativos a Tributos Federais e à Dívida Ativa da União",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_estadual",
+        "trecho": "Certidões de regularidade perante as Fazendas Federal, Estadual e Municipal do domicílio ou sede do licitante",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "Certidões de regularidade perante as Fazendas Federal, Estadual e Municipal do domicílio ou sede do licitante",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Certificado de regularidade relativa à Seguridade Social e ao FGTS, que demonstre cumprimento dos encargos sociais instituídos por lei",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Certidão Negativa de Débitos Trabalhistas (CNDT), comprovando a regularidade perante a Justiça do Trabalho",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_conselho",
+        "trecho": "Certidão de registro de pessoa jurídica, válida, perante o CREA ou conselho profissional competente, conforme a natureza das atividades e as atribuições legalmente exigíveis para execução de rede coletora de esgoto sanitário.",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "balanco_patrimonial",
+        "trecho": "balanço patrimonial, demonstração de resultado de exercício e demais demonstrações contábeis dos 2 (dois) últimos exercícios sociais.",
+        "pagina": 16,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_falencia",
+        "trecho": "certidão negativa de Falência expedida pelo distribuidor da sede da pessoa jurídica ou negativa de execução patrimonial expedida no domicílio da pessoa física, dentro do prazo de validade",
+        "pagina": 17,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "Declaração de que não possui, em seu quadro funcional, menores de dezoito anos em trabalho noturno, perigoso ou insalubre, nem menores de dezesseis anos, em qualquer trabalho, salvo na condição de aprendiz",
+        "pagina": 15,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": {
+      "numero": "445737.47",
+      "trecho": "O preço máximo admitido para a contratação é R$ 445.737,47 (quatrocentos e quarenta e cinco mil, setecentos e trinta e sete reais e quarenta e sete centavos), segundo o orçamento municipal com BDI de 23,52%",
+      "pagina": 2,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "Bituruna",
+      "trecho": "execução de obra de infraestrutura externa de rede coletora de esgoto sanitário destinada à interligação do Loteamento Residencial Sonho Meu ao Sistema de Esgotamento Sanitário operado pela SANEPAR, no Município de Bituruna/PR",
+      "pagina": 1,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": {
+      "valor": "parcial",
+      "trecho": "A subcontratação parcial do objeto será permitida até o limite de 25% (vinte e cinco por cento) do valor total do contrato, mediante autorização prévia do CONTRATANTE",
+      "pagina": 39,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": "25.0",
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [
+      {
+        "valor": "responsavel_tecnico",
+        "trecho": "declaração de responsabilidade técnica, indicando o responsável técnico pela execução da obra (Anexo IX) até o seu recebimento definitivo pelo licitador",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "vinculo_profissional",
+        "trecho": "O vínculo ou a disponibilidade futura do responsável técnico poderá ser demonstrado por contrato de trabalho, contrato social, prestação de serviços ou declaração de contratação futura, atendidos os requisitos de efetiva disponibilidade e de participação na execução.",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "indices_contabeis": [
+      {
+        "indice": "lg",
+        "operador": ">",
+        "numero": "1.0",
+        "trecho": "A comprovação da situação financeira da empresa, conforme Declaração de Capacidade Operacional Financeira (ANEXO X), será avaliada pelos Índices de Liquidez Corrente (ILC), Liquidez Geral (ILG) e Solvência Geral (ISG): (ILG) (valor maior que) (ILC) (valor maior que) (ISG) (valor maior que) 1 1 1",
+        "pagina": 15,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "lc",
+        "operador": ">",
+        "numero": "1.0",
+        "trecho": "A comprovação da situação financeira da empresa, conforme Declaração de Capacidade Operacional Financeira (ANEXO X), será avaliada pelos Índices de Liquidez Corrente (ILC), Liquidez Geral (ILG) e Solvência Geral (ISG): (ILG) (valor maior que) (ILC) (valor maior que) (ISG) (valor maior que) 1 1 1",
+        "pagina": 15,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "sg",
+        "operador": ">",
+        "numero": "1.0",
+        "trecho": "A comprovação da situação financeira da empresa, conforme Declaração de Capacidade Operacional Financeira (ANEXO X), será avaliada pelos Índices de Liquidez Corrente (ILC), Liquidez Geral (ILG) e Solvência Geral (ISG): (ILG) (valor maior que) (ILC) (valor maior que) (ISG) (valor maior que) 1 1 1",
+        "pagina": 15,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "soma_em_consorcio": [],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "critério de julgamento MENOR PREÇO GLOBAL e modo de disputa ABERTO",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "critério de julgamento MENOR PREÇO GLOBAL e modo de disputa ABERTO",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "bdi_referencia",
+        "tipo": "",
+        "descricao": "",
+        "numero": "23.52",
+        "unidade": "%",
+        "trecho": "O BDI referencial adotado pelo Município corresponde a 23,52% (sem desoneração), conforme o Quadro de Composição do BDI assinado em 15/10/2026 (Anexo VII).",
+        "pagina": 2,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "medição por etapas executadas",
+        "numero": "5.0",
+        "unidade": "dias úteis",
+        "trecho": "O pagamento será realizado em moeda corrente nacional no prazo de até 5 (cinco) dias úteis após a regular liquidação, a apresentação da nota fiscal/fatura e a aprovação da medição correspondente",
+        "pagina": 31,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa de mora por dia de atraso",
+        "numero": "0.1",
+        "unidade": "%",
+        "trecho": "Multa de mora de 0,1% (zero vírgula, um por cento) ao dia, sobre o valor da parcela recebida por dia de atraso, limitado a 4 (quatro) meses.",
+        "pagina": 41,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa compensatória por inadimplência parcial",
+        "numero": "5.0",
+        "unidade": "%",
+        "trecho": "multa compensato ria, em caso de inadimple ncia parcial, de 5% (cinco por cento) sobre o valor da parcela inadimplida",
+        "pagina": 41,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa compensatória por inadimplência total",
+        "numero": "10.0",
+        "unidade": "%",
+        "trecho": "multa compensato ria, em caso de inadimple ncia total, de 10% (dez por cento) sobre o valor do contrato",
+        "pagina": 41,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa geral por infrações administrativas",
+        "numero": "30.0",
+        "unidade": "%",
+        "trecho": "A sança o de multa podera tambe m ser aplicada ao responsa vel por qualquer das infraço es administrativas previstas no item 18.5, na o podendo ser inferior a 0,5% nem superior a 30% do valor contratual.",
+        "pagina": 41,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Pedidos de informações, esclarecimentos e impugnações relativos ao edital, seus modelos, adendos e anexos serão apresentados ao Agente de Contratação, exclusivamente pelo Sistema Eletrônico de Licitação BLL Compras, em até 03 (três) dias úteis antes da data de abertura do certame",
+        "pagina": 4
+      },
+      {
+        "tipo": "esclarecimento",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Pedidos de informações, esclarecimentos e impugnações relativos ao edital, seus modelos, adendos e anexos serão apresentados ao Agente de Contratação, exclusivamente pelo Sistema Eletrônico de Licitação BLL Compras, em até 03 (três) dias úteis antes da data de abertura do certame",
+        "pagina": 4
+      }
+    ]
+  },
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": []
+}

@@ -1,0 +1,466 @@
+{
+  "edital": "pncp~00037457000170-1-000034/2026",
+  "documentos": [
+    {
+      "sequencial": 1,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/00037457000170/compras/2026/34/arquivos/1",
+      "sha256": "154a0e5d67a8ddd08f6b703b290d2c36ca25e45fb905737edb7bcad96494efdf"
+    }
+  ],
+  "conjunto": "teste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 6 achados descartados pela ancoragem, US$ 0.0000). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "Execução de Bueiro Simples Celular de Concreto (BSCC) - Com seção maior ou igual à 2,20 m x 2,20 m (Galeria) — capacidade técnico-profissional do RT",
+        "quantidade": null,
+        "unidade": "km",
+        "trecho": "O Responsável Técnico da PROPONENTE deverá comprovar ter executado, a qualquer tempo, serviços compatíveis com o objeto desta licitação, por meio de certidão(ões) e atestado(s), em nome do próprio RT",
+        "pagina": 12,
+        "quantidade_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução de Bueiro Simples Celular de Concreto (BSCC) - Com seção maior ou igual à 2,20 m x 2,20 m (Galeria) — capacidade técnico-operacional da empresa",
+        "quantidade": "0.9240",
+        "unidade": "km",
+        "trecho": "Execução de Bueiro Simples Celular de Concreto (BSCC) - Com seção maior ou igual à 2,20 m x 2,20 m (Galeria)\n1.848,00 m 924,00 m",
+        "pagina": 13,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução de base e sub base para pavimentação de brita graduada simples — capacidade técnico-operacional da empresa",
+        "quantidade": "2756.28",
+        "unidade": "m3",
+        "trecho": "Execução de base e sub base para pavimentação de brita graduada simples 5.512,56 m³ 2.756,28 m³",
+        "pagina": 13,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução de Lagoa de Detenção — capacidade técnico-operacional da empresa",
+        "quantidade": "5784.08",
+        "unidade": "m3",
+        "trecho": "Execução de Lagoa de Detenção 11.568,16 m³ 5.784,08 m³",
+        "pagina": 13,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução de Bueiro metálico sem interrupção de tráfego (Tunnel Liner) com Diâmetro igual ou superior a 3,0 metros — capacidade técnico-operacional da empresa",
+        "quantidade": "0.0260",
+        "unidade": "km",
+        "trecho": "Execução de Bueiro metálico sem interrupção de tráfego ( Tunnel Liner) com Diâmetro igual ou superior a 3,0 metros.\n51,00 m 26,00 m",
+        "pagina": 13,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Concreto Asfáltico - Pavimentação em CBUQ — capacidade técnico-operacional da empresa",
+        "quantidade": "1102.51",
+        "unidade": "t",
+        "trecho": "Concreto Asfáltico - Pavimentação em CBUQ 2.205,02 T 1.102,51 T",
+        "pagina": 13,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": {
+      "numero": "3909155.936",
+      "trecho": "Comprovação de capital social ou patrimônio líquido correspondente a 10% (dez por cento) do valor estimado da contratação, devendo a comprovação ser feita relativamente à data da apresentação da proposta, admitida a atualização para esta data por intermédio de índices oficiais.",
+      "pagina": 12,
+      "conflito": false,
+      "observacao": "10% do valor estimado",
+      "numero_sem_lastro": false,
+      "percentual": "10.0",
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "patrimonio_liquido_minimo": null,
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": null,
+    "prazo_execucao_dias": {
+      "numero": "360.0",
+      "trecho": "O prazo de execução da obra será de 360 (trezentos e sessenta) dias, contados a partir do recebimento da respectiva Ordem de Serviço.",
+      "pagina": 8,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": {
+      "valor": "facultativa",
+      "trecho": "A vistoria prévia não é obrigatória. Nos termos do art. 85, § 16, do RLC, as peculiaridades do local da execução encontram‑se suficientemente descritas neste Termo de Referência e nos documentos técnicos relacionados no item 7.1, ficando facultado à PROPONENTE realizar a visita técnica, com apresentação, em qualquer hipótese, de declaração de visita técnica ou de declaração de opção por não realizar a vistoria (art. 85, IV).",
+      "pagina": 14,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "consorcio": {
+      "valor": "permitido",
+      "trecho": "Poderão participar da presente licitação toda e qualquer empresa brasileira que, isoladamente ou em consórcio, atenda plenamente a todas as condições estabelecidas neste Edital e em seus Anexos.",
+      "pagina": 5,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "me_epp": null,
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "ato constitutivo, estatuto ou contrato social em vigor, devidamente registrado, em se tratando de sociedades comerciais, e no caso de sociedades por ações, acompanhados dos documentos de eleição de seus administradores;",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "regularidade com a Fazenda Nacional, por meio de certidão expedida pela Receita Federal a ser confirmada a sua autenticidade no sitio eletrônico da Receita Federal;",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Certificado de Regularidade do FGTS ou instrumento equivalente, em plena validade, fornecido pela Caixa Econômica Federal;",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Certidão Negativa de Débitos Trabalhistas – CNDT, em plena validade, para comprovar a inexistência de débitos perante a Justiça do Trabalho, por meio eletrônico/via internet – www.tst.jus.br/certidao - (Lei nº 12.440, de 07 de julho de 2011).",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_estadual",
+        "trecho": "prova de regularidade com a Fazenda do Distrito Federal para todas as empresas licitantes. Prova de regularidade com a Fazenda do Município e do respectivo Estado, para as empresas licitantes com sede ou domicílio fora do Distrito Federal;",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "prova de regularidade com a Fazenda do Distrito Federal para todas as empresas licitantes. Prova de regularidade com a Fazenda do Município e do respectivo Estado, para as empresas licitantes com sede ou domicílio fora do Distrito Federal;",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "balanco_patrimonial",
+        "trecho": "O Balanço Patrimonial e demais demonstrações contábeis do último exercício social, já exigíveis e apresentados na forma da Lei devidamente registrados, que comprovem a boa situação financeira da empresa, acompanhadas da análise econômico-financeira",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_falencia",
+        "trecho": "Certidão negativa de falência, de recuperação judicial ou extrajudicial expedida pelo juízo competente.",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_conselho",
+        "trecho": "Certidão de pessoa jurídica expedida pelo Conselho Regional de Engenharia e Agronomia ou por meio eletrônico/via internet, da sede da empresa licitante, dentro do prazo de validade.",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": {
+      "numero": "39091559.36",
+      "trecho": "VALOR ESTIMADO PARA A CONTRATAÇÃO (212108016)\nR$ 39.091.559,36 (trinta e nove milhões, noventa e um mil, quinhentos e cinquenta e nove reais e trinta e seis centavos)",
+      "pagina": 1,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "Arniqueira",
+      "trecho": "na Região Administrativa de Arniqueira, tendo como intervenção inaugural a implantação da Rede 01, da Avenida Vereda da Cruz até o respectivo ponto de lançamento, identificada como Trecho 5",
+      "pagina": 1,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": {
+      "valor": "parcial",
+      "trecho": "A CONTRATADA poderá subcontratar parte do objeto até o limite máximo de 30% (trinta por cento) do valor total do contrato, sendo vedada a subcontratação da parcela principal da obrigação.",
+      "pagina": 20,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": "30.0",
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [
+      {
+        "valor": "responsavel_tecnico",
+        "trecho": "O Responsável Técnico da PROPONENTE deverá comprovar ter executado, a qualquer tempo, serviços compatíveis com o objeto desta licitação, por meio de certidão(ões) e atestado(s), em nome do próprio RT, fornecido(s) por pessoa(s) jurídica(s) de direito público ou privado, devidamente certificado(s) pelo CREA, na forma do disposto na Resolução nº 1.137, de 31 de março de 2023 do CONFEA, com apresentação da(s) Certidão(ões) de Acervo Técnico (CAT)",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "vinculo_profissional",
+        "trecho": "Declaramos, outrossim, que o(s) Responsável(eis) técnico(s) indicado(s) faz(em) parte do quadro permanente da Empresa (funcionários ou sócios), comprovada essa condição por meio de cópia autenticada da CTPS - Carteira de Trabalho e previdência Social, Contrato de Prestação de Serviços, sem vínculo trabalhista e regido pela legislação civil comum ou qualquer documento revestido de fé pública, para o empregado, ou do Contrato Social da Empresa, para o sócio ou proprietário",
+        "pagina": 32,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_crea",
+        "trecho": "Os documentos referentes aos itens 8.3.1, 8.3.4 e 8.9 deverão estar assinados pelo profissional habilitado, indicando o número de registro no CREA.",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "indices_contabeis": [
+      {
+        "indice": "lg",
+        "operador": ">=",
+        "numero": "1.0",
+        "trecho": "A boa situação financeira da sociedade empresária será avaliada pelos Índices de Liquidez Geral ≥ 1, Solvência Geral ≥ 1, Liquidez corrente ≥ 1",
+        "pagina": 12,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "lc",
+        "operador": ">=",
+        "numero": "1.0",
+        "trecho": "A boa situação financeira da sociedade empresária será avaliada pelos Índices de Liquidez Geral ≥ 1, Solvência Geral ≥ 1, Liquidez corrente ≥ 1",
+        "pagina": 12,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "sg",
+        "operador": ">=",
+        "numero": "1.0",
+        "trecho": "A boa situação financeira da sociedade empresária será avaliada pelos Índices de Liquidez Geral ≥ 1, Solvência Geral ≥ 1, Liquidez corrente ≥ 1",
+        "pagina": 12,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "soma_em_consorcio": [],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "CRITÉRIO DE JULGAMENTO: MENOR PREÇO",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "MDA - Modo de disputa aberto",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por atraso na apresentação da garantia contratual",
+        "numero": "0.07",
+        "unidade": "%",
+        "trecho": "A inobservância do prazo fixado para apresentação da garantia acarretará a aplicação de multa de 0,07% (sete centésimos por cento) do valor do contrato por dia de atraso, observado o máximo de 2% (dois por cento).",
+        "pagina": 22,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "prazo",
+        "descricao": "",
+        "numero": "5.0",
+        "unidade": "dias",
+        "trecho": "A CONTRATADA deverá iniciar a execução dos serviços em até 5 (cinco) dias contados do recebimento da respectiva Ordem de Serviço.",
+        "pagina": 26,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "orcamento",
+        "descricao": "",
+        "numero": "12.0",
+        "unidade": "meses",
+        "trecho": "O reajuste contratual será aplicado após o interregno do prazo de 12 (doze) meses, automaticamente, a partir da data do Orçamento Estimativo da Novacap (15/07/2026)",
+        "pagina": 26,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Para os demais insumos (não betuminosos) adotar-se-á para efeito de reajuste dos futuros contratos o Índice de Reajustamento de Obras do DNIT oriundo das TABELAS DE ÍNDICES DE REAJUSTAMENTO DE OBRAS RODOVIÁRIAS, referente à drenagem, apurado e fornecido pelo Instituto Brasileiro de Economia (IBRE) - Fundação Getulio Vargas.",
+        "pagina": 27,
+        "conflito": false,
+        "numero_sem_lastro": true
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "rescisao",
+        "descricao": "multa por recusa em assinar contrato ou rescisão",
+        "numero": "15.0",
+        "unidade": "%",
+        "trecho": "15% (quinze por cento) em caso de recusa injustificada do adjudicatário em assinar o contrato ou retirar o instrumento equivalente, dentro do prazo estabelecido pela NOVACAP, recusa parcial ou total na entrega do serviço, recusa na conclusão do serviço, ou rescisão do contrato ou da nota de empenho, calculado sobre a parte inadimplente;",
+        "pagina": 29,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 5,
+        "dias_uteis": true,
+        "trecho": "O Edital poderá ser impugnado, motivadamente, por qualquer cidadão até o 5º (quinto) dia útil anterior à data fixada para a abertura de propostas",
+        "pagina": 19
+      },
+      {
+        "tipo": "esclarecimento",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 5,
+        "dias_uteis": true,
+        "trecho": "Quaisquer consultas ou pedidos de esclarecimentos só serão atendidos mediante solicitação por escrito ao NÚCLEO DE LICITAÇÃO – NLC/PRES-NOVACAP, em até 05 (cinco) dias úteis antes da data marcada para o recebimento das propostas",
+        "pagina": 29
+      },
+      {
+        "tipo": "sessao",
+        "data": "2026-12-18",
+        "hora": "09:15",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "DATA DE ABERTURA DAS PROPOSTAS: Às até 9h15 do dia 18 de dezembro de 2026.",
+        "pagina": 4
+      }
+    ]
+  },
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": []
+}

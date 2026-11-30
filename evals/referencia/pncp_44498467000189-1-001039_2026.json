@@ -1,0 +1,502 @@
+{
+  "edital": "pncp~44498467000189-1-001039/2026",
+  "documentos": [
+    {
+      "sequencial": 1,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/44498467000189/compras/2026/1039/arquivos/1",
+      "sha256": "4cd104f0c8cf799706f4806742c37d5511973a752607bef8273cdce9ad4473b4"
+    }
+  ],
+  "conjunto": "ajuste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 6 achados descartados pela ancoragem, US$ 0.2753). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "Sub base ou base solo brita c/cim. 5% com transp. Jazida até o local da aplicação – espessura 20cm (Lote 01)",
+        "quantidade": null,
+        "unidade": "m3",
+        "trecho": "Sub base ou base solo brita c/cim. 5% com transp. Jazida até o local da aplicação – espessura 20cm: 530,40m³.",
+        "pagina": 30,
+        "quantidade_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Camada de rolamento em concreto betuminoso usinado quente – CBUQ – espessura 4cm (Lote 01)",
+        "quantidade": null,
+        "unidade": "m3",
+        "trecho": "Camada de rolamento em concreto betuminoso usinado quente – CBUQ – espessura 4cm: 106,08m³.",
+        "pagina": 30,
+        "quantidade_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Poste de concreto circular, 200Kg, H=9,00m (Lote 02)",
+        "quantidade": null,
+        "unidade": "un",
+        "trecho": "Poste de concreto circular, 200Kg, H=9,00m: 8 unidades.",
+        "pagina": 31,
+        "quantidade_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Luminária pública LED retangular para poste, fluxo luminoso de 14200 a 18000 Im, eficiência mínima de 120 Im/W – potência de 100 W/120 W (Lote 02)",
+        "quantidade": null,
+        "unidade": "un",
+        "trecho": "Luminária pública LED retangular para poste, fluxo luminoso de 14200 a 18000 Im, eficiência mínima de 120 Im/W – potência de 100 W/120 W: 41 unidades.",
+        "pagina": 31,
+        "quantidade_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "execução de obra ou serviços pertinentes e compatíveis com o objeto (responsável técnico)",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "Comprovação de que a empresa possui responsável técnico, detentor de atestado(s) fornecido(s) por pessoa(s) jurídica(s) de direito público ou privado, devidamente certificado(s) pelo CREA ou CAU, na execução de obra ou serviços pertinentes e compatíveis em características com o objeto da licitação;",
+        "pagina": 31,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": {
+      "numero": "155000.0",
+      "trecho": "Comprovação da qualificação econômico-financeira através de capital mínimo ou de patrimônio líquido mínimo no valor de R$ 155.000,00 (cento e cinquenta mil reais) para o LOTE 01",
+      "pagina": 30,
+      "conflito": true,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "patrimonio_liquido_minimo": {
+      "numero": "155000.0",
+      "trecho": "Comprovação da qualificação econômico-financeira através de capital mínimo ou de patrimônio líquido mínimo no valor de R$ 155.000,00 (cento e cinquenta mil reais) para o LOTE 01",
+      "pagina": 30,
+      "conflito": true,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "garantia_proposta_percentual": {
+      "numero": "15509.2",
+      "trecho": "Documento que comprove a garantia da proposta no valor de R$ 15.509,20 (quinze mil e quinhentos e nove reais e vinte centavos) para o LOTE 01",
+      "pagina": 30,
+      "conflito": true,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "garantia_contratual_percentual": {
+      "numero": "5.0",
+      "trecho": "o licitante vencedor deverá prestar garantia para execução do contrato, conforme os artigos 96 e 98 da Lei nº 14.133/24, no montante de 5% (cinco por cento) do valor total do mesmo",
+      "pagina": 22,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "prazo_execucao_dias": {
+      "numero": "240.0",
+      "trecho": "O licitante vencedor deverá realizar e concluir os serviços no prazo de até 08 (oito) meses para o LOTE 01 e até 04 (quatro) meses para o LOTE 02, contados da emissão da ordem de serviço.",
+      "pagina": 22,
+      "conflito": true,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": {
+      "valor": "facultativa",
+      "trecho": "O licitante que optar pela não realização da vistoria prévia deverá, para participar do certame, apresentar Declaração de que decidiu formular a proposta sem fazê-la, estando ciente dos riscos e consequências envolvidos",
+      "pagina": 20,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "consorcio": {
+      "valor": "vedado",
+      "trecho": "Pessoas jurídicas reunidas em consórcio;",
+      "pagina": 3,
+      "conflito": true,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "me_epp": {
+      "valor": "ampla",
+      "trecho": "Será concedido tratamento favorecido para as Microempresas e Empresas de Pequeno Porte (MEs e EPPs), para as sociedades cooperativas mencionadas no artigo 16 da Lei Federal nº 14.133/2021, para o agricultor familiar, para o produtor rural pessoa física e para o Microempreendedor Individual (MEI), nos limites previstos da Lei Complementar Federal nº 124/2006.",
+      "pagina": 2,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "Sociedade Empresária, Sociedade Limitada Unipessoal (SLU) ou Sociedade Identificada como Empresa Individual de Responsabilidade Limitada (EIRELI): Inscrição do ato constitutivo, estatuto ou contrato social no Registro Público de Empresas Mercantis, a cargo da Junta Comercial da respectiva sede;",
+        "pagina": 28,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Prova de regularidade fiscal perante a Fazenda Nacional, mediante apresentação de certidão expedida conjuntamente pela Secretaria da Receita Federal do Brasil (RFB) e pela Procuradoria-Geral da Fazenda Nacional (PGFN), referente a todos os créditos tributários federais e à Dívida Ativa da União (DAU)",
+        "pagina": 29,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Prova de Regularidade com o Fundo de Garantia do Tempo de Serviço (FGTS);",
+        "pagina": 29,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Prova de inexistência de débitos inadimplidos perante a Justiça do Trabalho, mediante a apresentação de certidão negativa ou positiva com efeito de negativa;",
+        "pagina": 29,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_estadual",
+        "trecho": "Prova de regularidade com a Fazenda Estadual do domicílio ou sede do fornecedor, relativa à atividade em cujo exercício contrata ou concorre;",
+        "pagina": 29,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "Prova de regularidade com a Fazenda Municipal, relativa a tributos mobiliários, do domicílio ou sede do fornecedor, relativa à atividade em cujo exercício contrata ou concorre.",
+        "pagina": 29,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_falencia",
+        "trecho": "Certidão Negativa de Falência expedida pelo cartório distribuidor da comarca onde está sediado o fornecedor, com data de emissão não superior a 90 (noventa) dias contados da data da apresentação da proposta.",
+        "pagina": 30,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "balanco_patrimonial",
+        "trecho": "Balanço Patrimonial e Demonstrações Contábeis do último exercício social, já exigíveis e apresentados na forma da Lei, vedada a sua substituição por balancetes ou balanços provisórios",
+        "pagina": 30,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_conselho",
+        "trecho": "Certidão, dentro do prazo de validade, comprovando o Registro da Pessoa Jurídica no Conselho Regional de Engenharia e Agronomia (CREA) ou no Conselho de Arquitetura e Urbanismo (CAU) e de seus responsáveis técnicos.",
+        "pagina": 30,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "Não emprega menor de 18 anos em trabalho noturno, perigoso ou insalubre e não emprega menor de 16 anos, salvo menor, a partir de 14 anos, na condição de aprendiz, nos termos do artigo 7°, XXXIII, da Constituição;",
+        "pagina": 4,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Alvará de licença e localização, relativo ao domicílio do proponente, dentro do seu período de validade.",
+        "pagina": 31,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": null,
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "Igaraçu do Tietê",
+      "trecho": "execução de obras necessárias à duplicação de trecho da Via Lauro Perazolli, no Município de Igaraçu do Tietê/SP",
+      "pagina": 1,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": {
+      "valor": "vedada",
+      "trecho": "Não será admitida a subcontratação do objeto licitado.",
+      "pagina": 22,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": null,
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [
+      {
+        "valor": "responsavel_tecnico",
+        "trecho": "Comprovação de que a empresa possui responsável técnico, detentor de atestado(s) fornecido(s) por pessoa(s) jurídica(s) de direito público ou privado, devidamente certificado(s) pelo CREA ou CAU, na execução de obra ou serviços pertinentes e compatíveis em características com o objeto da licitação;",
+        "pagina": 31,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "vinculo_profissional",
+        "trecho": "Comprovação do vínculo do profissional responsável técnico da empresa-licitante, que será feita mediante cópia do contrato de trabalho com a empresa, registro na carteira profissional ou ficha do empregado, nos termos da Súmula 25 do TCESP",
+        "pagina": 31,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "indices_contabeis": [
+      {
+        "indice": "lg",
+        "operador": ">",
+        "numero": "1.0",
+        "trecho": "ILG =\nAtivo Circulante + Realizável a\nLongo Prazo\n______________________________\n\nPassivo Circulante + Exigível a\nLongo Prazo\n> 1,00",
+        "pagina": 30,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "lc",
+        "operador": ">",
+        "numero": "1.0",
+        "trecho": "ILC =\nAtivo Circulante\n______________________________\n\nPassivo Circulante\n\n> 1,00",
+        "pagina": 30,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "eg",
+        "operador": "<",
+        "numero": "0.5",
+        "trecho": "IEG =\nPassivo Circulante + Exigível a\nLongo Prazo______________________________\n\nAtivo Total\n\n< 0,50",
+        "pagina": 30,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "soma_em_consorcio": [
+      {
+        "valor": "patrimonio_liquido_minimo",
+        "trecho": "Quando permitida a participação de consórcio de empresas, a habilitação técnica, quando exigida, será feita por meio do somatório dos quantitativos de cada consorciado e, para efeito de habilitação econômico-financeira, quando exigida, será observado o somatório dos valores de cada consorciado.",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "capital_social_minimo",
+        "trecho": "Quando permitida a participação de consórcio de empresas, a habilitação técnica, quando exigida, será feita por meio do somatório dos quantitativos de cada consorciado e, para efeito de habilitação econômico-financeira, quando exigida, será observado o somatório dos valores de cada consorciado.",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "CRITÉRIO DE JULGAMENTO: \nMenor Preço.",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "MODO DE DISPUTA: \nAberto.",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa de 0,5% a 15% por infrações leves (não entrega de documentação, não manutenção de proposta, não celebração de contrato)",
+        "numero": "15.0",
+        "unidade": "%",
+        "trecho": "Para as infrações previstas nos itens 9.1.1, 9.1.2 e 9.1.3, a multa será de 0,5% a 15% do valor do contrato licitado.",
+        "pagina": 17,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa de 15% a 30% por infrações graves (declaração falsa, fraude, comportamento inidôneo)",
+        "numero": "30.0",
+        "unidade": "%",
+        "trecho": "Para as infrações previstas nos itens 9.1.4, 9.1.5, 9.1.6, 9.1.7 e 9.1.8, a multa será de 15% a 30% do valor do contrato licitado.",
+        "pagina": 17,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "medição mensal",
+        "numero": "30.0",
+        "unidade": "dias",
+        "trecho": "O pagamento será efetuado no prazo de 30 (trinta) dias, contados da finalização da liquidação da despesa",
+        "pagina": 27,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por impedimento de licitar e contratar",
+        "numero": "10.0",
+        "unidade": "%",
+        "trecho": "A penalidade de impedimento de licitar e contratar com o Município de Igaraçu do Tietê será aplicada, pelo prazo máximo de 3 (três) anos, com o descredenciamento da CONTRATADA, sem prejuízo da multa de 10% (dez por cento) sob o saldo remanescente do contrato",
+        "pagina": 40,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "sessao",
+        "data": "2026-12-11",
+        "hora": "09:00",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "DATA DA SESSÃO PÚBLICA \nDia 11/12/2026, às 09:00 horas (horário de Brasília).",
+        "pagina": 1
+      },
+      {
+        "tipo": "visita_tecnica",
+        "data": "2026-12-10",
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "A vistoria prévia no local da obra deverá ser efetuada pelo interessado até o dia 10 de dezembro de 2026, no horário normal de expediente da Prefeitura",
+        "pagina": 20
+      }
+    ]
+  },
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": []
+}

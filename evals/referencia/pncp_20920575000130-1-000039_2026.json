@@ -1,0 +1,570 @@
+{
+  "edital": "pncp~20920575000130-1-000039/2026",
+  "documentos": [
+    {
+      "sequencial": 1,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/20920575000130/compras/2026/39/arquivos/1",
+      "sha256": "5a3f3116472330af5faa55394e07c9cf0286d2815c30defc6969b6fbb04e7d68"
+    }
+  ],
+  "conjunto": "ajuste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 18 achados descartados pela ancoragem, US$ 0.6836). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "Construção de rede de distribuição de água (capacidade técnico-operacional)",
+        "quantidade": "5.0385",
+        "unidade": "km",
+        "trecho": "I – Construção de rede de distribuição de água: mínimo de 5.038,50 m de extensão;",
+        "pagina": 20,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Construção de barragem de nível (capacidade técnico-operacional)",
+        "quantidade": "0.0029",
+        "unidade": "km",
+        "trecho": "II – Construção de barragem de nível: mínimo de 2,90 m de altura;",
+        "pagina": 20,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Construção de Casa de Química (capacidade técnico-operacional)",
+        "quantidade": "92.0",
+        "unidade": "m2",
+        "trecho": "III – Construção de Casa de Química: mínimo de 92,00 m² de área construída",
+        "pagina": 20,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Construção de rede de distribuição de água (capacidade técnico-profissional – CAT)",
+        "quantidade": "5.0385",
+        "unidade": "km",
+        "trecho": "I – Construção de rede de distribuição de água: mínimo de 5.038,50 m de extensão;",
+        "pagina": 20,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Construção de barragem de nível (capacidade técnico-profissional – CAT)",
+        "quantidade": "0.0029",
+        "unidade": "km",
+        "trecho": "II – Construção de barragem de nível: mínimo de 2,90 m de altura;",
+        "pagina": 20,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Construção de Casa de Química (capacidade técnico-profissional – CAT)",
+        "quantidade": "92.0",
+        "unidade": "m2",
+        "trecho": "III – Construção de Casa de Química: mínimo de 92,00 m² de área construída",
+        "pagina": 20,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Elaboração de projeto de sistema de abastecimento de água com unidades de captação, tratamento ou distribuição (sem quantitativo mínimo)",
+        "quantidade": null,
+        "unidade": "un",
+        "trecho": "a licitante deverá indicar profissional legalmente habilitado, detentor de Certidão de Acervo Técnico – CAT referente à elaboração de projeto de sistema de abastecimento de água que contemple unidades de captação, tratamento ou distribuição, sem exigência de quantitativos mínimos.",
+        "pagina": 21,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Construção de rede de distribuição de água",
+        "quantidade": "5.0385",
+        "unidade": "km",
+        "trecho": "I – Construção de rede de distribuição de água: mínimo de 5.038,50 m de extensão;",
+        "pagina": 64,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Construção de barragem de nível",
+        "quantidade": "0.0029",
+        "unidade": "km",
+        "trecho": "II – Construção de barragem de nível: mínimo de 2,90 m de altura;",
+        "pagina": 64,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Construção de Casa de Química",
+        "quantidade": "92.0",
+        "unidade": "m2",
+        "trecho": "III – Construção de Casa de Química: mínimo de 92,00 m² de área construída.",
+        "pagina": 64,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "elaboração de projeto de sistema de abastecimento de água que contemple unidades de captação, tratamento ou distribuição",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "a licitante deverá indicar profissional legalmente habilitado, detentor de Certidão de Acervo Técnico – CAT referente à elaboração de projeto de sistema de abastecimento de água que contemple unidades de captação, tratamento ou distribuição, sem exigência de quantitativos mínimos.",
+        "pagina": 65,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": {
+      "numero": "1057588.281",
+      "trecho": "Prova de Capital Social ou de Patrimônio Líquido mínimo equivalente a 10% (dez por cento) do valor estimado da contratação (art. 69, §4º, da Lei nº 14.133/2021)",
+      "pagina": 20,
+      "conflito": false,
+      "observacao": "10% do valor estimado",
+      "numero_sem_lastro": false,
+      "percentual": "10.0",
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "patrimonio_liquido_minimo": {
+      "numero": "1057588.281",
+      "trecho": "Prova de Capital Social ou de Patrimônio Líquido mínimo equivalente a 10% (dez por cento) do valor estimado da contratação (art. 69, §4º, da Lei nº 14.133/2021)",
+      "pagina": 20,
+      "conflito": false,
+      "observacao": "10% do valor estimado",
+      "numero_sem_lastro": false,
+      "percentual": "10.0",
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": {
+      "numero": "8.0",
+      "trecho": "A Contratada prestará garantia de execução correspondente a 8% (oito por cento) do valor inicial do contrato, na modalidade seguro-garantia com cláusula de retomada, nos termos dos arts. 96 a 102 da Lei nº 14.133/2021",
+      "pagina": 26,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "prazo_execucao_dias": {
+      "numero": "540.0",
+      "trecho": "O prazo máximo de execução do objeto é de 18 (dezoito) meses, contados da emissão da Ordem de Serviço da Etapa 01, distribuídos nas etapas e nos prazos máximos do item 6.1.3 do Termo de Referência",
+      "pagina": 25,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": {
+      "valor": "facultativa",
+      "trecho": "será facultada às licitantes a realização de vistoria técnica prévia nos locais de execução do objeto, para conhecimento das condições existentes e dos aspectos que possam interferir na elaboração da proposta e na execução contratual.",
+      "pagina": 54,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "consorcio": {
+      "valor": "vedado",
+      "trecho": "vedada a participação de empresas reunidas em consórcio, pelas razões expostas no item 5-A do Estudo Técnico Preliminar – Anexo I (art. 15, caput, e art. 18, IX, da Lei nº 14.133/2021).",
+      "pagina": 6,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "me_epp": {
+      "valor": "ampla",
+      "trecho": "não se aplicam a esta licitação os benefícios dos arts. 42 a 49 da Lei Complementar nº 123/2006, entre eles o empate ficto e o prazo para regularização tardia da documentação fiscal e trabalhista (art. 4º, §1º, II, da Lei nº 14.133/2021).",
+      "pagina": 13,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "Ato constitutivo, estatuto ou contrato social consolidado atualizado, devidamente registrado na Junta Comercial, em se tratando de sociedade empresária ou cooperativa;",
+        "pagina": 17,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Prova de regularidade com a Fazenda Federal, Estadual e Municipal do domicílio ou sede do Licitante, ou outra equivalente, na forma da Lei;",
+        "pagina": 18,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_estadual",
+        "trecho": "Prova de regularidade com a Fazenda Federal, Estadual e Municipal do domicílio ou sede do Licitante, ou outra equivalente, na forma da Lei;",
+        "pagina": 18,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "Prova de regularidade com a Fazenda Federal, Estadual e Municipal do domicílio ou sede do Licitante, ou outra equivalente, na forma da Lei;",
+        "pagina": 18,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Prova de regularidade relativa ao Fundo de Garantia por Tempo de Serviço (FGTS);",
+        "pagina": 18,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Prova de inexistência de débitos inadimplidos perante a Justiça do Trabalho, mediante apresentação de certidão negativa de débitos trabalhistas, ou de certidão positiva com efeitos de negativa.",
+        "pagina": 18,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "balanco_patrimonial",
+        "trecho": "Balanço patrimonial, demonstração de resultado de exercício e demais demonstrações contábeis dos 2 (dois) últimos exercícios sociais, já exigíveis e apresentados na forma da Lei, que demonstrem a situação financeira do Licitante, vedada a sua substituição por balancetes ou balanços provisórios;",
+        "pagina": 18,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_falencia",
+        "trecho": "Certidão negativa de feitos sobre falência expedida pelo distribuidor da sede do Licitante.",
+        "pagina": 20,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_conselho",
+        "trecho": "Registro da empresa licitante (pessoa jurídica) e do profissional – RT (pessoa física), no Conselho Regional de Engenharia e Agronomia – CREA ou Conselho de Arquitetura e Urbanismo - CAU, com validade à data de apresentação da proposta;",
+        "pagina": 20,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "Para fins do disposto no inciso VI, do Art. 68, da Lei Federal nº 14.133/21, que não emprega menor de 18 (dezoito) anos em trabalho noturno, perigoso ou insalubre e não emprega menor de 16 (dezesseis) anos, salvo menor, a partir dos 14 (quatorze) anos, na condição de aprendiz",
+        "pagina": 9,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": {
+      "numero": "10575882.81",
+      "trecho": "Contratação integrada para elaboração dos projetos básico e executivo, atualização da planilha orçamentária e execução do empreendimento de implantação e modernização do sistema de abastecimento de água de Pains-MG.\nR$ 10.575.882,81 01 R$ 10.575.882,81\nTotal: R$ 10.575.882,81",
+      "pagina": 64,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "Pains",
+      "trecho": "execução das obras, fornecimento e instalação dos equipamentos e sistemas, realização dos testes e comissionamento e entrega, em condições de operação, do empreendimento destinado à implantação, adequação e modernização do sistema de abastecimento de água da área urbana do Município de Pains-MG.",
+      "pagina": 49,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": {
+      "valor": "parcial",
+      "trecho": "Será admitida a subcontratação de parcelas acessórias ou especializadas do objeto, limitada, no conjunto, a 30% (trinta por cento) do valor do contrato, mediante prévia análise e autorização da Administração",
+      "pagina": 29,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": "30.0",
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [
+      {
+        "valor": "registro_crea",
+        "trecho": "Registro da empresa licitante (pessoa jurídica) e do profissional – RT (pessoa física), no Conselho Regional de Engenharia e Agronomia – CREA ou Conselho de Arquitetura e Urbanismo - CAU, com validade à data de apresentação da proposta;",
+        "pagina": 20,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "vinculo_profissional",
+        "trecho": "A comprovação de que o Responsável Técnico pertence ao quadro técnico permanente da licitante, ao qual se refere esta alínea deverá ser efetuada através da apresentação de cópia da CTPS, Contrato de Prestação de Serviços ou Declaração de Contratação Futura do profissional detentor do atestado apresentado, com a devida anuência do profissional",
+        "pagina": 20,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "indices_contabeis": [
+      {
+        "indice": "lg",
+        "operador": ">=",
+        "numero": "1.0",
+        "trecho": "Índice de Liquidez Geral – ILG – igual ou superior a 1,0",
+        "pagina": 19,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "lc",
+        "operador": ">=",
+        "numero": "1.0",
+        "trecho": "Índice de Liquidez Corrente – ILC – igual ou superior a 1,0",
+        "pagina": 19,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "eg",
+        "operador": "<=",
+        "numero": "1.0",
+        "trecho": "Índice de Endividamento Geral – IEG – igual ou inferior a 1,0",
+        "pagina": 19,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "soma_em_consorcio": [],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O critério de julgamento das propostas será o de MENOR PREÇO, AFERIDO DE FORMA GLOBAL, observadas as exigências deste Edital, seus anexos e o valor teto estimado.",
+        "pagina": 16,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto_fechado",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "MODO DE DISPUTA:\nAberto - fechado",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por retardamento da execução ou entrega (inciso IX)",
+        "numero": "1.0",
+        "unidade": "%",
+        "trecho": "Multa de 1% do valor estimado da contratação para a infração prevista no inciso IX do subitem 17.1;",
+        "pagina": 24,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por não entrega de documentação ou não manutenção da proposta (incisos I e II)",
+        "numero": "3.0",
+        "unidade": "%",
+        "trecho": "Multa de 3% do valor estimado da contratação para as infrações previstas nos incisos I e II do subitem 17.1;",
+        "pagina": 24,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por não celebrar o contrato ou não entregar documentação para contratação (inciso III)",
+        "numero": "5.0",
+        "unidade": "%",
+        "trecho": "Multa de 5% do valor estimado da contratação para as infrações previstas no inciso III do subitem 17.1;",
+        "pagina": 24,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por declaração falsa, fraude, comportamento inidôneo ou ato lesivo (incisos IV a VIII)",
+        "numero": "15.0",
+        "unidade": "%",
+        "trecho": "Multa de 15% do valor estimado da contratação para as infrações previstas nos itens IV a VIII do subitem 17.1.",
+        "pagina": 24,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "por evento concluído e aceito, mediante Boletim de Medição",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O pagamento será realizado por evento concluído e aceito, conforme o Eventograma Físico-Financeiro aprovado pela Administração juntamente com o Projeto Básico (item 6.3 do Termo de Referência), mediante Boletim de Medição acompanhado dos documentos do item 6.4 do Termo de Referência.",
+        "pagina": 27,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "orcamento",
+        "descricao": "INCC-M/FGV",
+        "numero": "12.0",
+        "unidade": "meses",
+        "trecho": "os preços contratados serão reajustados pelo Índice Nacional de Custo da Construção – INCC-M/FGV, com data-base em julho de 2025, mês do orçamento estimado (art. 25, §7º, e art. 92, V e §3º, da Lei nº 14.133/2021; arts. 87, §1º, e 88, §1º, do Decreto Municipal nº 010/2024; itens 12.5 a 12.8 do Termo de Referência), observado o interregno mínimo de 12 (doze) meses contado da data-base",
+        "pagina": 28,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa de mora por atraso na conclusão de etapa ou evento",
+        "numero": "0.1",
+        "unidade": "%",
+        "trecho": "multa de mora, pelo atraso injustificado na conclusão de etapa ou evento do Eventograma Físico-Financeiro (art. 162): 0,1% (um décimo por cento) do valor do contrato por dia corrido de atraso, limitada a 10% (dez por cento) do valor do contrato",
+        "pagina": 63,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "declaração ou documentação falsa, fraude, ato inidôneo ou lesivo",
+        "numero": "15.0",
+        "unidade": "%",
+        "trecho": "apresentar declaração ou documentação falsa, praticar ato fraudulento, comportar-se de modo inidôneo ou cometer fraude, ou praticar ato lesivo previsto na Lei nº 12.846/2013 (art. 155, VIII, IX, X e XII): 15% (quinze por cento) do valor do contrato",
+        "pagina": 63,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "por evento do Eventograma Físico-Financeiro",
+        "numero": "15.0",
+        "unidade": "dias",
+        "trecho": "O pagamento será efetuado em até 15 (quinze) dias corridos contados da apresentação da Nota Fiscal/Fatura regularmente emitida após a aprovação da medição.",
+        "pagina": 83,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "sessao",
+        "data": "2027-02-01",
+        "hora": "08:30",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "ABERTURA DAS PROPOSTAS E INÍCIO DA SESSÃO PÚBLICA:\nDia 01/02/2027, às 08h30",
+        "pagina": 1
+      }
+    ]
+  },
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": []
+}

@@ -1,0 +1,427 @@
+{
+  "edital": "pncp~45359973000150-1-000249/2026",
+  "documentos": [
+    {
+      "sequencial": 1,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/45359973000150/compras/2026/249/arquivos/1",
+      "sha256": "8e7d2d26039803ccc396d22be1adee508e1cbd40147c6555bcfa4e56eb84151c"
+    }
+  ],
+  "conjunto": "ajuste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 6 achados descartados pela ancoragem, US$ 0.5099). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "Execução de serviços de fornecimento, instalação, montagem, configuração, implantação e comissionamento de macromedidores para medição de vazão em redes de abastecimento de água, com unidades maiores ou iguais a 300mm",
+        "quantidade": "2.0",
+        "unidade": "un",
+        "trecho": "Execução de serviços de fornecimento, instalação, montagem, configuração, implantação e comissionamento de macromedidores para medição de vazão em redes de abastecimento de água. Quantidade mínima de 2 unidades maiores ou iguais a 300mm.",
+        "pagina": 14,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução de serviços de pesquisa, localização e detecção de vazamentos não visíveis de água sob pressão em redes de distribuição e ramais prediais enterrados, utilizando correlacionadores eletrônicos de ruídos, geofones eletrônicos e demais equipamentos específicos de inspeção acústica",
+        "quantidade": "90.0",
+        "unidade": "km",
+        "trecho": "Execução de serviços de pesquisa, localização e detecção de vazamentos não visíveis de água sob pressão em redes de distribuição e ramais prediais enterrados, utilizando correlacionadores eletrônicos de ruídos, geofones eletrônicos e demais equipamentos específicos de inspeção acústica. Quantidade mínima de 90 km (correspondente a 50%).",
+        "pagina": 14,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Reparo de vazamentos em redes e ou ramais de água para abastecimento público",
+        "quantidade": "150.0",
+        "unidade": "un",
+        "trecho": "Reparo de vazamentos em redes e ou ramais de água para abastecimento público. Quantidade mínima de 150 unidades (correspondente a 34%).",
+        "pagina": 14,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": {
+      "numero": "139756.6",
+      "trecho": "Comprovação de que a empresa licitante possui patrimônio líquido ou capital social superior ou equivalente a R$ 139.756,60 (cento e trinta e nove mil setecentos e cinquenta e seis reais e sessenta centavos), correspondente a 10% do previsto para esta licitação",
+      "pagina": 17,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "patrimonio_liquido_minimo": {
+      "numero": "139756.6",
+      "trecho": "Comprovação de que a empresa licitante possui patrimônio líquido ou capital social superior ou equivalente a R$ 139.756,60 (cento e trinta e nove mil setecentos e cinquenta e seis reais e sessenta centavos), correspondente a 10% do previsto para esta licitação",
+      "pagina": 17,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": null,
+    "prazo_execucao_dias": {
+      "numero": "180.0",
+      "trecho": "Prazo de execução da obra: até 06 (seis) meses contados da data constante da emissão da ordem de Serviços pelo setor responsável pela gestão do objeto.",
+      "pagina": 8,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": {
+      "valor": "facultativa",
+      "trecho": "Para elaboração da proposta, é facultada realização de visita ao SAAE de São Carlos, com a finalidade de tomar conhecimento das condições de instalações, aparelhamento e demais condições preexistentes",
+      "pagina": 8,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "consorcio": {
+      "valor": "permitido",
+      "trecho": "3.2.4 - empresa, isoladamente ou em consórcio, responsável pela elaboração do projeto básico ou do projeto executivo, ou empresa da qual o autor do projeto seja dirigente, gerente, controlador, acionista ou detentor de mais de 5% (cinco por cento) do capital com direito a voto, responsável técnico ou subcontratado, quando a licitação versar sobre obra, serviços ou fornecimento de bens a ela necessários;",
+      "pagina": 3,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "me_epp": null,
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "Ato constitutivo, estatuto ou contrato social em vigor, devidamente registrado na Junta Comercial, em se tratando de sociedades comerciais",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Prova de inscrição no Cadastro Nacional de Pessoas Jurídicas (CNPJ)",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_estadual",
+        "trecho": "Prova de Regularidade para com a Fazenda Estadual: Certidão Negativa de Débitos ou Certidão Positiva com efeitos de Negativa, com validade na data da apresentação, referente a tributos mobiliários, na forma da lei.",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "Prova de Regularidade para com a Fazenda Municipal: Certidão Negativa de Débitos, ou Certidão Positiva com efeitos de Negativa, do domicílio ou sede do concorrente, ou outra equivalente, com validade na data da apresentação",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Prova de regularidade relativa ao FGTS - (CRF) - Fundo de Garantia por Tempo de Serviço, com validade na data da apresentação.",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Prova de inexistência de débitos inadimplidos perante a Justiça do Trabalho, mediante apresentação de Certidão Negativa de Débitos Trabalhistas, ou certidão positiva com efeitos de negativa",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_conselho",
+        "trecho": "Apresentar prova de Registro ou Inscrição na entidade profissional competente (CREA/CAU), tanto da empresa proponente como dos responsáveis técnicos, nos termos da Lei Federal nº 5.194/66",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_falencia",
+        "trecho": "Certidão Negativa de Falência, expedida pelo distribuidor da sede da pessoa jurídica com data de expedição não superior a 90 (noventa) dias da data da abertura da licitação.",
+        "pagina": 16,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "balanco_patrimonial",
+        "trecho": "Balanço Patrimonial e demonstrações contábeis dos 02 (dois) últimos exercícios sociais, que comprovem a boa situação financeira da Concorrente, vedada a sua substituição por balancetes ou balanços provisórios",
+        "pagina": 16,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "Declaração que de acordo com o Art. 7º inciso XXXIII da Constituição Federal/1988, não emprega menores de 16 anos, salvo na condição de aprendiz, ou menores de 18 anos em trabalho noturno, perigoso ou insalubre",
+        "pagina": 17,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": {
+      "numero": "1397565.97",
+      "trecho": "O valor estimado para a presente contratação é de R$ 1.397.565,97 (um milhão trezentos e noventa e sete mil quinhentos e sessenta e cinco reais e noventa e sete centavos).",
+      "pagina": 9,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "São Carlos",
+      "trecho": "pesquisa de vazamentos não visíveis e reparo de vazamentos de água, na macrorregião da Vila Prado e implantação de macro medidores no município de São Carlos – SP",
+      "pagina": 2,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": null,
+    "qualificacao_pessoal": [
+      {
+        "valor": "registro_crea",
+        "trecho": "Apresentar prova de Registro ou Inscrição na entidade profissional competente (CREA/CAU), tanto da empresa proponente como dos responsáveis técnicos, nos termos da Lei Federal nº 5.194/66",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "indices_contabeis": [],
+    "soma_em_consorcio": [],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "maior_desconto",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "CRITÉRIO DE JULGAMENTO: MAIOR DESCONTO",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "A etapa de lances da sessão pública será realizada pelo modo de disputa aberto, com duração de 10 (dez) minutos",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "medição mensal",
+        "numero": "30.0",
+        "unidade": "dias",
+        "trecho": "O pagamento será efetuado no valor apurado em mediação mensal das quantidades efetivamente executadas no período conforme Cronograma Físico-financeiro – Anexo II-A, conforme estabelecido no Item 9 do Termo de Referência – Anexo I, até 30 (trinta) dias contados do recebimento do objeto licitado",
+        "pagina": 21,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "IPCA/IBGE",
+        "numero": "12.0",
+        "unidade": "meses",
+        "trecho": "Em caso de prorrogação da contratação, após 12 meses de vigência inicial do ajuste, o valor poderá ser reajustado com base no índice IPCA/IBGE vigente, ou no caso de sua extinção, do seu substituto legal.",
+        "pagina": 21,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa sobre o valor do contrato",
+        "numero": null,
+        "unidade": "",
+        "trecho": "A multa será recolhida em percentuais estabelecidos no Art. 156, §§ 2º ao 9º da Lei 14.133/2021, incidente sobre o valor do contrato licitado, recolhida no prazo máximo de 15 (quinze) dias úteis, a contar da comunicação.",
+        "pagina": 22,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "perda da garantia de proposta por recusa em assinar contrato",
+        "numero": null,
+        "unidade": "",
+        "trecho": "A recusa injustificada do adjudicatário em assinar o contrato ou em aceitar ou retirar o instrumento equivalente no prazo estabelecido pela Administração, caracterizará o descumprimento total da obrigação assumida e o sujeitará às penalidades e à imediata perda da garantia de proposta em favor da Administração.",
+        "pagina": 23,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "relatorio",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Relatórios com resultados obtidos.",
+        "pagina": 44,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "prazo",
+        "descricao": "",
+        "numero": "5.0",
+        "unidade": "dias",
+        "trecho": "Início da execução do objeto: 05 DIAS após a emissão da ordem de serviço",
+        "pagina": 46,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "sla",
+        "descricao": "",
+        "numero": "20.0",
+        "unidade": "dias",
+        "trecho": "Os reparos devem ser feitos num prazo máximo de 20 dias após sua localização.",
+        "pagina": 60,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "bdi_referencia",
+        "tipo": "",
+        "descricao": "",
+        "numero": "25.0",
+        "unidade": "%",
+        "trecho": "O VALOR DO BDI ADOTADO É DE : 25,00",
+        "pagina": 97,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Decairá do direito de impugnação dos termos do Edital de Pregão, perante o SAAE, aquele que não se manifestar até 03 (três) dias úteis antes da data de abertura da sessão do pregão",
+        "pagina": 18
+      },
+      {
+        "tipo": "esclarecimento",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "o concorrente poderá formular pedidos de esclarecimento por mensagem eletrônica (e-mail), informando o número da licitação, até 03 (três) dias úteis anteriores à data fixada para abertura da sessão pública",
+        "pagina": 2
+      },
+      {
+        "tipo": "sessao",
+        "data": "2026-12-08",
+        "hora": "09:00",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "ABERTURA DAS PROPOSTAS E INÍCIO DA SESSÃO DE DISPUTA DE PREÇOS: às 09h do dia 08/12/2026.",
+        "pagina": 1
+      }
+    ]
+  },
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": []
+}

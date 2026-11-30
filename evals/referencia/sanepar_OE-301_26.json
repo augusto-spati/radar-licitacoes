@@ -1,0 +1,488 @@
+{
+  "edital": "sanepar~OE-301/26",
+  "documentos": [
+    {
+      "sequencial": 217533,
+      "url": "https://www.sanepar.com.br/licitacao/arquivo/217533",
+      "sha256": "4527519225a6a7d981ea118c9a0d62bc1f65668661a184564d426cfe4d2c993d"
+    },
+    {
+      "sequencial": 2,
+      "url": "https://www.sanepar.com.br/licitacao/documento?nome=LC3012026Edital_Elementos.zip#LC_301_2026/RESOLUÇÃO/Resolução_Habilitação_Econômico_Financeira.pdf",
+      "sha256": "5f04e64b31750e5de5e1779b70ae14379476e089ceaf2a7b1046d9844dc9e331"
+    }
+  ],
+  "conjunto": "ajuste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 3 achados descartados pela ancoragem, US$ 0.4248). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "Assentamento de tubulação para Sistema de Abastecimento de Água ou Sistema de Esgotamento Sanitário, com diâmetro igual ou superior a 90 mm (Quadro A – operacional)",
+        "quantidade": "0.8000",
+        "unidade": "km",
+        "trecho": "Assentamento de no mínimo 800 m de tubulação para Sistema de Abastecimento de Água ou Sistema de Esgotamento Sanitário, com diâmetro igual ou superior a 90 mm;",
+        "pagina": 12,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução de interligação ou operacionalização de poço tubular profundo com conjunto motor-bomba ≥ 15 CV, OU elevatória SAA/SES com potência unitária ≥ 15 CV (Quadro A – operacional)",
+        "quantidade": null,
+        "unidade": "un",
+        "trecho": "Execução de interligação ou operacionalização de poço tubular profundo ou captação subterrânea profunda para Sistema de Abastecimento de Água, incluindo a instalação de conjunto motor-bomba com potência igual ou superior a 15 CV OU Execução de elevatória para Sistema de Abastecimento de Água ou Sistema de Esgotamento Sanitário, com potência unitária igual ou superior a 15 CV.",
+        "pagina": 12,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Assentamento de tubulação SAA/SES com diâmetro ≥ 90 mm (Quadro B – profissional, via CAT do CREA)",
+        "quantidade": null,
+        "unidade": "km",
+        "trecho": "Assentamento de tubulação para Sistema de Abastecimento de Água ou Sistema de Esgotamento Sanitário, com diâmetro igual ou superior a 90 mm;",
+        "pagina": 13,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução de interligação/operacionalização de poço tubular profundo com conjunto motor-bomba ≥ 15 CV, OU elevatória SAA/SES ≥ 15 CV (Quadro B – profissional, via CAT do CREA)",
+        "quantidade": null,
+        "unidade": "un",
+        "trecho": "Execução de interligação ou operacionalização de poço tubular profundo ou captação subterrânea profunda para Sistema de Abastecimento de Água, incluindo a instalação de conjunto motor-bomba com potência igual ou superior a 15 CV OU Execução de elevatória para Sistema de Abastecimento de Água ou Sistema de Esgotamento Sanitário, com potência unitária igual ou superior a 15 CV.",
+        "pagina": 12,
+        "quantidade_sem_lastro": false,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": null,
+    "patrimonio_liquido_minimo": {
+      "numero": null,
+      "trecho": "Estarão inabilitadas as Proponentes que possuírem Patrimônio Líquido inferior a 10 % (dez por cento) do valor da sua proposta.",
+      "pagina": 14,
+      "conflito": false,
+      "observacao": "10% do valor da proposta; sem valor estimado para calcular o teto",
+      "numero_sem_lastro": false,
+      "percentual": "10.0",
+      "base_percentual": "proposta",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": {
+      "numero": "5.0",
+      "trecho": "A Contratada prestará a título de garantia de execução contratual o correspondente a 5% (cinco por cento) do valor total do contrato",
+      "pagina": 23,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "prazo_execucao_dias": {
+      "numero": "300.0",
+      "trecho": "O prazo de execução é de 300 dias.",
+      "pagina": 2,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": null,
+    "consorcio": null,
+    "me_epp": {
+      "valor": "ampla",
+      "trecho": "No caso de microempresas e/ou empresas de pequeno porte ficarem com o percentual de até 10% (dez por cento) superior ao menor preço, será considerado empate.",
+      "pagina": 8,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "Ato constitutivo, estatuto ou contrato social em vigor, devidamente registrado em se tratando de sociedades comerciais, e no caso de sociedades por ações, acompanhado de documento de eleição de seus administradores.",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_conselho",
+        "trecho": "Certidão de Registro de Regularidade de Situação junto ao CREA, ou junto ao respectivo órgão de classe, da Proponente e dos profissionais de seu quadro que não estejam relacionados na Certidão de Pessoa Jurídica, envolvidos diretamente na presente Licitação.",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "balanco_patrimonial",
+        "trecho": "Balanço Patrimonial na forma da Lei, do último Exercício Social exigível, vedada a sua substituição por balancetes ou balanços provisórios, contendo os respectivos termos de abertura e encerramento, devidamente submetidos à autenticação no órgão competente.",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Prova de inscrição no Cadastro Nacional da Pessoa Jurídica (CNPJ).",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Prova de regularidade com o INSS, mediante apresentação da Certidão Negativa de Débitos relativos aos Tributos Federais e a Dívida Ativa da União.",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Prova de regularidade relativa ao Fundo de Garantia por Tempo de Serviço (FGTS), mediante a apresentação do Certificado de Regularidade do FGTS (CRF).",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "para fins do disposto no inciso XXXIII do art. 7° da Constituição Federal, que não emprega menor de dezoito anos em trabalho noturno, perigoso ou insalubre e não emprega menor de dezesseis anos para qualquer trabalho, salvo na condição de aprendiz, a partir de quatorze anos",
+        "pagina": 43,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": null,
+    "orcamento_sigiloso": {
+      "valor": "sigiloso",
+      "trecho": "O preço máximo admitido para o presente processo licitatório é sigiloso e poderá ser informado durante a fase de negociação, nos termos do art. 22, parágrafo 4ºdo RILC.",
+      "pagina": 3,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "municipio_execucao": {
+      "valor": "Nova Esperança",
+      "trecho": "Lote Único – Execução de obra de ampliação do Sistema de Abastecimento de Água – SAA no município de Nova Esperança, com fornecimento de materiais",
+      "pagina": 2,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": {
+      "valor": "parcial",
+      "trecho": "A Proponente vencedora da licitação, após a assinatura do contrato, poderá subcontratar até 30% (trinta por cento) do valor global do contrato.",
+      "pagina": 35,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": "30.0",
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [
+      {
+        "valor": "responsavel_tecnico",
+        "trecho": "Indicação do responsável técnico ou equipe de profissionais responsáveis técnicos que participarão da condução dos serviços, conforme Modelo C.",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_crea",
+        "trecho": "A Proponente deverá comprovar na data estipulada para a entrega desta documentação, a experiência de um ou mais profissionais aptos a executar o objeto, com registro no órgão profissional competente, por meio de CAT emitida pelo CREA ou pelo respectivo conselho de classe",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "vinculo_profissional",
+        "trecho": "Comprovar o vínculo do(s) profissional(ais) responsável(eis) técnico(s), indicado(s) no Modelo C, por meio da apresentação dos documentos (ou fotocópias autenticadas) abaixo relacionados: - Carteira de Trabalho (contendo as seguintes folhas: número de registro, qualificação civil, contrato de trabalho, última alteração de salário), ou - Contrato de prestação de serviço",
+        "pagina": 20,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "indices_contabeis": [
+      {
+        "indice": "lg",
+        "operador": ">=",
+        "numero": "1.5",
+        "trecho": "LG - Índice de Liquidez Geral = (Ativo Circulante + Realizável a Longo Prazo) sobre (Passivo Circulante + Passivo não Circulante), igual ou superior a 1,50.",
+        "pagina": 14,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "lc",
+        "operador": ">=",
+        "numero": "1.5",
+        "trecho": "LC - Liquidez Corrente = Ativo Circulante sobre Passivo Circulante, igual ou superior a 1,50.",
+        "pagina": 14,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "eg",
+        "operador": "<=",
+        "numero": "0.5",
+        "trecho": "EG – Endividamento Geral = (Passivo Circulante + Passivo não Circulante) sobre Ativo Total igual ou inferior a 0,50.",
+        "pagina": 14,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "soma_em_consorcio": [],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O critério de julgamento será MENOR VALOR DE PREÇO.",
+        "pagina": 8,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "fechado",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Será realizada em sessão pública, no modo de disputa fechado.",
+        "pagina": 2,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "prazo",
+        "descricao": "",
+        "numero": "30.0",
+        "unidade": "dias",
+        "trecho": "O início do prazo de execução dos contratos se dará em até 30 (trinta) dias da data do contrato, e sua contagem será iniciada no dia imediatamente posterior à data da ordem de serviço.",
+        "pagina": 20,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "medição mensal",
+        "numero": "30.0",
+        "unidade": "dias",
+        "trecho": "O prazo de pagamento será de 30 (trinta) dias contados a partir da apresentação do processo de faturamento, devidamente protocolado, correspondente aos serviços realizados pela Contratada no período.",
+        "pagina": 29,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por recurso procrastinatório",
+        "numero": "2.0",
+        "unidade": "%",
+        "trecho": "em decorrência da interposição de recursos meramente procrastinatórios, multa correspondente a 2% (dois por cento) do valor máximo estabelecido para a licitação em questão",
+        "pagina": 32,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por não regularização de habilitação no prazo",
+        "numero": "2.0",
+        "unidade": "%",
+        "trecho": "em decorrência da não regularização da documentação de habilitação, nos termos do artigo 43, § 1° da Lei Complementar n° 123/2006 e suas atualizações, no prazo de até 5 (cinco) dias úteis, prorrogáveis pelo mesmo período, a pedido justificado da Licitante, multa correspondente a 2% (dois por cento) do valor máximo estabelecido para a licitação em questão",
+        "pagina": 32,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por recusa em assinar o contrato",
+        "numero": "5.0",
+        "unidade": "%",
+        "trecho": "pela recusa em assinar o contrato, aceitar ou retirar o instrumento equivalente, no prazo de até 5 (cinco) dias úteis, multa correspondente a 5% (cinco por cento) do valor máximo estabelecido para a licitação em questão",
+        "pagina": 32,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por atraso na entrega da garantia contratual",
+        "numero": "5.0",
+        "unidade": "%",
+        "trecho": "no caso de atraso na entrega da garantia contratual após 10 (dez) dias úteis contados da celebração do contrato, incidirá multa correspondente a 5% (cinco por cento) sobre o valor total da garantia do contrato",
+        "pagina": 32,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "é nulo de pleno direito qualquer estipulação de reajuste ou correção monetária de periodicidade inferior a 1 (um) ano",
+        "pagina": 36,
+        "conflito": false,
+        "numero_sem_lastro": true
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por atraso na entrega da garantia contratual",
+        "numero": "5.0",
+        "unidade": "%",
+        "trecho": "no caso de atraso na entrega da garantia contratual após 10 (dez) dias úteis contados da celebração do contrato, incidirá multa correspondente a 5% (cinco por cento) sobre o valor total da garantia",
+        "pagina": 57,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "rescisao",
+        "descricao": "rescisão por não pagamento de salários e benefícios",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Constitui falta grave o não pagamento de salário, de vale-transporte e de auxílio alimentação dos empregados na data fixada, o que poderá dar ensejo à rescisão do contrato, sem prejuízo da aplicação das sanções cabíveis.",
+        "pagina": 57,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "É nula de pleno direito qualquer estipulação de reajuste ou correção monetária de periodicidade inferior a 1 (um) ano.",
+        "pagina": 58,
+        "conflito": false,
+        "numero_sem_lastro": true
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 5,
+        "dias_uteis": true,
+        "trecho": "A impugnação deverá ser apresentada até o 5º dia útil antes da data fixada para a abertura da licitação.",
+        "pagina": 6
+      },
+      {
+        "tipo": "esclarecimento",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 5,
+        "dias_uteis": true,
+        "trecho": "Qualquer pessoa física ou jurídica poderá solicitar esclarecimentos acerca desta licitação até o 5º (quinto) dia útil anterior à data fixada para o acolhimento das propostas",
+        "pagina": 6
+      },
+      {
+        "tipo": "sessao",
+        "data": "2026-12-14",
+        "hora": "10:00",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "Dia e hora da Abertura da sessão pública: 10h do dia 14/12/2026.",
+        "pagina": 3
+      }
+    ]
+  },
+  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": []
+}
