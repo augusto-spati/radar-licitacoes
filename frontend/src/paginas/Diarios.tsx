@@ -2,7 +2,7 @@ import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
 import {Link} from '@astryxdesign/core/Link';
 import {VStack} from '@astryxdesign/core/Stack';
-import {Table} from '@astryxdesign/core/Table';
+import {proportional, Table} from '@astryxdesign/core/Table';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {useFonte} from '../dados/FonteContext';
@@ -74,17 +74,44 @@ function Links({aviso}: {aviso: AvisoDiario}) {
   );
 }
 
+// Pesos iguais aos pisos (em décimos), com sobra para o texto; datas e links na largura deles.
 const COLUNAS = [
-  {key: 'data', header: 'Diário', renderCell: (a: AvisoDiario) => dataCurta(a.data_diario)},
+  {
+    key: 'data',
+    header: 'Diário',
+    width: proportional(9, {minWidth: 90}),
+    renderCell: (a: AvisoDiario) => dataCurta(a.data_diario),
+  },
   {
     key: 'local',
     header: 'Município e órgão',
+    width: proportional(20, {minWidth: 180}),
     renderCell: (a: AvisoDiario) => `${a.municipio}/${a.uf} · ${a.orgao}`,
   },
-  {key: 'ato', header: 'Ato', renderCell: (a: AvisoDiario) => <Ato aviso={a} />},
-  {key: 'trecho', header: 'Objeto', renderCell: (a: AvisoDiario) => <Objeto aviso={a} />},
-  {key: 'sessao', header: 'Sessão', renderCell: (a: AvisoDiario) => dataCurta(a.data_sessao)},
-  {key: 'links', header: 'Links', renderCell: (a: AvisoDiario) => <Links aviso={a} />},
+  {
+    key: 'ato',
+    header: 'Ato',
+    width: proportional(20, {minWidth: 180}),
+    renderCell: (a: AvisoDiario) => <Ato aviso={a} />,
+  },
+  {
+    key: 'trecho',
+    header: 'Objeto',
+    width: proportional(30, {minWidth: 240}),
+    renderCell: (a: AvisoDiario) => <Objeto aviso={a} />,
+  },
+  {
+    key: 'sessao',
+    header: 'Sessão',
+    width: proportional(9, {minWidth: 90}),
+    renderCell: (a: AvisoDiario) => dataCurta(a.data_sessao),
+  },
+  {
+    key: 'links',
+    header: 'Links',
+    width: proportional(7, {minWidth: 70}),
+    renderCell: (a: AvisoDiario) => <Links aviso={a} />,
+  },
 ];
 
 function Conteudo({dados}: {dados: AvisosDiario}) {

@@ -175,10 +175,19 @@ export function TabelaEditais({
   );
 
   const colunas: TableColumn<Linha>[] = [
-    {key: 'prioridade', header: 'Prior.', sortable: true, align: 'end', renderCell: l => l.prioridade},
+    // Pesos iguais aos pisos (em décimos), com sobra para órgão e objeto.
+    {
+      key: 'prioridade',
+      header: 'Prior.',
+      sortable: true,
+      align: 'end',
+      width: proportional(7, {minWidth: 70}),
+      renderCell: l => l.prioridade,
+    },
     {
       key: 'prazo',
       header: 'Prazo',
+      width: proportional(13, {minWidth: 130}),
       sortable: true,
       renderCell: ({edital: e}) =>
         formatarPrazo(e.data_encerramento_proposta, agora, e.prazo_a_confirmar),
@@ -186,7 +195,7 @@ export function TabelaEditais({
     {
       key: 'orgao',
       header: 'Órgão/UF',
-      width: proportional(2, {minWidth: 160}),
+      width: proportional(18, {minWidth: 160}),
       sortable: true,
       renderCell: ({edital: e}) => (
         <VStack gap={0}>
@@ -202,24 +211,54 @@ export function TabelaEditais({
     {
       key: 'objeto',
       header: 'Objeto',
-      width: proportional(3, {minWidth: 200}),
+      width: proportional(24, {minWidth: 200}),
       renderCell: ({edital: e}) => (
         <Link href={hrefDe(e)} type="supporting" maxLines={2} tooltip={e.objeto}>
           {e.objeto}
         </Link>
       ),
     },
-    {key: 'fonte', header: 'Fonte', sortable: true, renderCell: ({edital: e}) => <SeloFonte fonte={e.fonte} />},
-    {key: 'modalidade', header: 'Modalidade', sortable: true, renderCell: l => l.edital.modalidade_nome},
-    {key: 'valor', header: 'Valor estimado', sortable: true, align: 'end', renderCell: l => valorDoEdital(l.edital)},
+    {
+      key: 'fonte',
+      header: 'Fonte',
+      sortable: true,
+      width: proportional(9, {minWidth: 90}),
+      renderCell: ({edital: e}) => <SeloFonte fonte={e.fonte} />,
+    },
+    {
+      key: 'modalidade',
+      header: 'Modalidade',
+      sortable: true,
+      width: proportional(13, {minWidth: 130}),
+      renderCell: l => l.edital.modalidade_nome,
+    },
+    {
+      key: 'valor',
+      header: 'Valor estimado',
+      sortable: true,
+      align: 'end',
+      width: proportional(12, {minWidth: 120}),
+      renderCell: l => (
+        <Text type="inherit" textWrap="nowrap" hasTabularNumbers>
+          {valorDoEdital(l.edital)}
+        </Text>
+      ),
+    },
     {
       key: 'veredito',
       header: 'Aderência',
       sortable: true,
+      width: proportional(10, {minWidth: 100}),
       renderCell: ({edital: e}) =>
         comAderencia ? <SeloAderencia veredito={e.veredito} motivo={e.motivo_verificar} /> : '—',
     },
-    {key: 'triagem', header: 'Triagem', sortable: true, renderCell: l => rotuloTriagem(l.triagem)},
+    {
+      key: 'triagem',
+      header: 'Triagem',
+      sortable: true,
+      width: proportional(11, {minWidth: 110}),
+      renderCell: l => rotuloTriagem(l.triagem),
+    },
   ];
 
   const exportar = () =>

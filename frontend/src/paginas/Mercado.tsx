@@ -4,7 +4,7 @@ import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
 import {Link} from '@astryxdesign/core/Link';
 import {MultiSelector} from '@astryxdesign/core/MultiSelector';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
-import {Table, type TableColumn, useTableSortable} from '@astryxdesign/core/Table';
+import {proportional, Table, type TableColumn, useTableSortable} from '@astryxdesign/core/Table';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {ToggleButton} from '@astryxdesign/core/ToggleButton';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
@@ -48,19 +48,24 @@ function comValores(atual: URLSearchParams, chave: string, valores: string[]) {
   return nova;
 }
 
+// Pesos iguais aos pisos (em décimos), com sobra para município, prestador e delegação; os
+// indicadores ficam na largura deles (cabeçalho com a seta de ordenar).
 const COLUNAS: TableColumn<MunicipioMercado>[] = [
   {
     key: 'municipio',
+    width: proportional(14, {minWidth: 140}),
     header: 'Município',
     renderCell: m => `${m.municipio}/${m.uf}`,
   },
   {
     key: 'prestador',
+    width: proportional(18, {minWidth: 160}),
     header: 'Prestador',
     renderCell: m => nomePrestador(m),
   },
   {
     key: 'potencial',
+    width: proportional(11, {minWidth: 110}),
     header: 'Potencial (Radar)',
     align: 'end',
     sortable: true,
@@ -68,6 +73,7 @@ const COLUNAS: TableColumn<MunicipioMercado>[] = [
   },
   {
     key: 'perdas_distribuicao',
+    width: proportional(8, {minWidth: 80}),
     header: 'Perdas',
     align: 'end',
     sortable: true,
@@ -75,6 +81,7 @@ const COLUNAS: TableColumn<MunicipioMercado>[] = [
   },
   {
     key: 'perdas_por_ligacao',
+    width: proportional(11, {minWidth: 110}),
     header: 'Por ligação',
     align: 'end',
     sortable: true,
@@ -82,6 +89,7 @@ const COLUNAS: TableColumn<MunicipioMercado>[] = [
   },
   {
     key: 'hidrometracao',
+    width: proportional(13, {minWidth: 130}),
     header: 'Hidrometração',
     align: 'end',
     sortable: true,
@@ -89,6 +97,7 @@ const COLUNAS: TableColumn<MunicipioMercado>[] = [
   },
   {
     key: 'populacao_atendida',
+    width: proportional(11, {minWidth: 110}),
     header: 'População atendida',
     align: 'end',
     sortable: true,
@@ -96,12 +105,14 @@ const COLUNAS: TableColumn<MunicipioMercado>[] = [
   },
   {
     key: 'termino_delegacao',
+    width: proportional(15, {minWidth: 140}),
     header: 'Fim da delegação',
     sortable: true,
     renderCell: m => textoDelegacao(m) ?? '—',
   },
   {
     key: 'editais_total',
+    width: proportional(11, {minWidth: 110}),
     header: 'Editais vistos',
     align: 'end',
     renderCell: m => `${m.editais_total} (${m.editais_abertos} abertos)`,
