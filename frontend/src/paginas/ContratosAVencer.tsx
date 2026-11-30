@@ -10,7 +10,7 @@ import {ToggleButton, ToggleButtonGroup} from '@astryxdesign/core/ToggleButton';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {FiltrosEditais} from '../componentes/FiltrosEditais';
 import {trocarNaConsulta} from '../dados/consulta';
-import {baixarCsv, paraCsv} from '../dados/csv';
+import {type CelulaCsv, baixarCsv, numeroCsv, paraCsv} from '../dados/csv';
 import {JANELAS_CONTRATOS, type FiltrosContratos, type JanelaContratos} from '../dados/fonte';
 import {useFonte} from '../dados/FonteContext';
 import {
@@ -31,8 +31,49 @@ function lerJanela(valor: string | null): JanelaContratos {
   return JANELAS_CONTRATOS.find(j => j === n) ?? JANELA_PADRAO;
 }
 
-const aditivos = (c: ContratoAVencer): string =>
-  c.termos_consultados ? String(c.aditivos) : `${c.aditivos} (termos não lidos)`;
+/** Texto principal e, abaixo, o de apoio (menor e mais claro). */
+function DuasLinhas({principal, apoio}: {principal: string; apoio?: string | null}) {
+  return (
+    <VStack gap={1}>
+      <Text>{principal}</Text>
+      {apoio ? (
+        <Text type="supporting" color="secondary">
+          {apoio}
+        </Text>
+      ) : null}
+    </VStack>
+  );
+}
+
+// "Vence em": rescindido em destaque (o órgão precisa contratar de novo); sem os termos lidos,
+// a data é a do contrato e fica "a confirmar" (o PNCP não a atualiza com os aditivos).
+function Vencimento({c}: {c: ContratoAVencer}) {
+  if (c.rescindido_em !== null) {
+    return (
+      <VStack gap={1}>
+        <Text weight="semibold" color="accent">
+          {`Rescindido em ${formatarDia(c.rescindido_em)}`}
+        </Text>
+        <Text type="supporting" color="secondary">
+          oportunidade: o órgão precisa contratar de novo
+        </Text>
+      </VStack>
+    );
+  }
+  return (
+    <DuasLinhas
+      principal={formatarDia(c.vigencia_fim_efetiva)}
+      apoio={c.termos_consultados ? null : 'a confirmar (aditivos não lidos)'}
+    />
+  );
+}
+
+const valorComOriginal = (c: ContratoAVencer) => (
+  <DuasLinhas
+    principal={formatarValor(c.valor_atual ?? c.valor_original)}
+    apoio={c.valor_atual === null ? null : `original ${formatarValor(c.valor_original)}`}
+  />
+);
 
 // Piso de cada coluna: no celular a tabela rola na horizontal (região de rolagem do Table)
 // em vez de quebrar o texto letra a letra; no desktop as colunas dividem a largura.
@@ -40,20 +81,15 @@ const COLUNAS = [
   {
     key: 'vigencia_fim_efetiva',
     header: 'Vence em',
-    width: proportional(1, {minWidth: 104}),
-    renderCell: (c: ContratoAVencer) => formatarDia(c.vigencia_fim_efetiva),
+    width: proportional(1, {minWidth: 136}),
+    renderCell: (c: ContratoAVencer) => <Vencimento c={c} />,
   },
   {
     key: 'orgao_nome',
     header: 'Órgão',
     width: proportional(2, {minWidth: 180}),
     renderCell: (c: ContratoAVencer) => (
-      <VStack gap={1}>
-        <Text>{c.orgao_nome}</Text>
-        <Text type="supporting" color="secondary">
-          {localidade(c.municipio, c.uf)}
-        </Text>
-      </VStack>
+      <DuasLinhas principal={c.orgao_nome} apoio={localidade(c.municipio, c.uf)} />
     ),
   },
   {
@@ -61,26 +97,24 @@ const COLUNAS = [
     header: 'Fornecedor atual',
     width: proportional(2, {minWidth: 170}),
     renderCell: (c: ContratoAVencer) => (
-      <VStack gap={1}>
-        <Text>{c.fornecedor_nome ?? '—'}</Text>
-        <Text type="supporting" color="secondary">
-          {formatarCnpj(c.fornecedor_cnpj)}
-        </Text>
-      </VStack>
+      <DuasLinhas
+        principal={c.fornecedor_nome ?? 'nome não informado'}
+        apoio={formatarCnpj(c.fornecedor_cnpj)}
+      />
     ),
   },
   {key: 'objeto', header: 'Objeto', width: proportional(3, {minWidth: 220})},
   {
-    key: 'valor_global',
+    key: 'valor_original',
     header: 'Valor',
-    width: proportional(1, {minWidth: 104}),
-    renderCell: (c: ContratoAVencer) => formatarValor(c.valor_global),
+    width: proportional(1, {minWidth: 120}),
+    renderCell: valorComOriginal,
   },
   {
     key: 'aditivos',
     header: 'Aditivos',
-    width: proportional(1, {minWidth: 112}),
-    renderCell: aditivos,
+    width: proportional(1, {minWidth: 96}),
+    renderCell: (c: ContratoAVencer) => (c.termos_consultados ? String(c.aditivos) : 'não lidos'),
   },
   {
     key: 'link_pncp',
@@ -101,6 +135,8 @@ const COLUNAS = [
 
 const CABECALHO_CSV = [
   'Vence em',
+  'Vigência a confirmar',
+  'Rescindido em',
   'Vigência do contrato',
   'Órgão',
   'CNPJ do órgão',
@@ -109,14 +145,20 @@ const CABECALHO_CSV = [
   'Fornecedor atual',
   'CNPJ do fornecedor',
   'Objeto',
-  'Valor global',
+  'Valor original',
+  'Valor atual',
   'Aditivos',
-  'Termos lidos',
   'Link PNCP',
 ];
 
-const linhaCsv = (c: ContratoAVencer) => [
+// Valor com vírgula decimal: a planilha em pt-BR lê como número (fica fora da proteção de
+// fórmula, que é só dos campos de texto).
+const valorCsv = (v: string | null) => (v === null ? null : numeroCsv(v.replace('.', ',')));
+
+const linhaCsv = (c: ContratoAVencer): CelulaCsv[] => [
   formatarDia(c.vigencia_fim_efetiva),
+  c.termos_consultados ? 'não' : 'sim',
+  c.rescindido_em === null ? null : formatarDia(c.rescindido_em),
   formatarDia(c.vigencia_fim),
   c.orgao_nome,
   formatarCnpj(c.orgao_cnpj),
@@ -125,14 +167,23 @@ const linhaCsv = (c: ContratoAVencer) => [
   c.fornecedor_nome,
   formatarCnpj(c.fornecedor_cnpj),
   c.objeto,
-  // Valor com vírgula decimal: a planilha em pt-BR lê como número.
-  c.valor_global === null ? null : c.valor_global.replace('.', ','),
-  c.aditivos,
-  c.termos_consultados ? 'sim' : 'não',
+  valorCsv(c.valor_original),
+  valorCsv(c.valor_atual),
+  c.termos_consultados ? c.aditivos : null,
   c.link_pncp,
 ];
 
-// Contratos de serviço publicados no PNCP que vencem na janela: a próxima licitação do órgão.
+/** "N contratos", ou o aviso de lista cortada quando a API devolveu menos que o total. */
+function contagem(mostrados: number, total: number): string {
+  if (total > mostrados) {
+    const n = (v: number) => v.toLocaleString('pt-BR');
+    return `Mostrando ${n(mostrados)} de ${n(total)} contratos: filtre por UF ou diminua a janela para ver todos`;
+  }
+  return mostrados === 1 ? '1 contrato' : `${mostrados} contratos`;
+}
+
+// Contratos publicados no PNCP que vencem na janela (ou foram rescindidos): a próxima
+// licitação do órgão.
 // Janela e UFs vivem na consulta da URL (#/contratos?meses=12&uf=SP).
 export function ContratosAVencer() {
   const fonte = useFonte();
@@ -149,6 +200,7 @@ export function ContratosAVencer() {
     setConsulta(atual => trocarNaConsulta(atual, chave, valores));
 
   const contratos = carga.estado === 'pronto' ? carga.dados.contratos : [];
+  const total = carga.estado === 'pronto' ? carga.dados.total : 0;
   const exportar = () =>
     baixarCsv(
       `contratos-a-vencer-${meses}-meses.csv`,
@@ -166,8 +218,9 @@ export function ContratosAVencer() {
         <LayoutContent padding={6}>
           <VStack gap={6}>
             <Text type="supporting" color="secondary">
-              Contratos de serviço publicados no PNCP que vencem na janela. A data conta os
-              aditivos já lidos; órgãos que não publicam contratos no PNCP ficam de fora.
+              Contratos de serviço e obra publicados no PNCP que vencem na janela, e os
+              rescindidos há até 12 meses. A data conta os aditivos já lidos; órgãos que não
+              publicam contratos no PNCP ficam de fora.
             </Text>
             <ToggleButtonGroup
               label="Vencem em até"
@@ -194,7 +247,7 @@ export function ContratosAVencer() {
               <VStack gap={4}>
                 <HStack gap={3} align="center" wrap="wrap">
                   <Text type="supporting" color="secondary">
-                    {contratos.length === 1 ? '1 contrato' : `${contratos.length} contratos`}
+                    {contagem(contratos.length, total)}
                   </Text>
                   <Button
                     label="Exportar CSV"

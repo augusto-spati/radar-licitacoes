@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import {fireEvent, screen, waitFor} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
-import {paraCsv} from '../dados/csv';
+import {numeroCsv, paraCsv, semFormula} from '../dados/csv';
 import type {Fonte} from '../dados/fonte';
 import {criarFonteExemplo} from '../dados/fonteExemplo';
-import type {ContratoAVencer} from '../dados/tipos';
+import type {ContratoAVencer, ContratosAVencer as Lista} from '../dados/tipos';
 import {fixarRelogio, fonteFalsa, renderizar} from '../testes/apoio';
 import {ContratosAVencer} from './ContratosAVencer';
 
@@ -24,10 +24,12 @@ function contrato(parcial: Partial<ContratoAVencer> = {}): ContratoAVencer {
     fornecedor_cnpj: '11222333000144',
     fornecedor_nome: 'LEITURAS LTDA',
     objeto: 'Leitura de hidrômetros; entrega de contas',
-    valor_global: '879496.00',
+    valor_original: '879496.00',
+    valor_atual: null,
     vigencia_inicio: '2025-08-11',
     vigencia_fim: '2026-08-11',
     vigencia_fim_efetiva: '2027-08-11',
+    rescindido_em: null,
     aditivos: 1,
     termos_consultados: true,
     linhas: ['comercial'],
@@ -36,16 +38,17 @@ function contrato(parcial: Partial<ContratoAVencer> = {}): ContratoAVencer {
   };
 }
 
-const semContratos = () =>
-  vi.fn<Fonte['contratosAVencer']>(async ({meses}) => ({hoje: '2026-11-26', meses, contratos: []}));
+const lista = (contratos: ContratoAVencer[], total = contratos.length) =>
+  vi.fn<Fonte['contratosAVencer']>(
+    async ({meses}): Promise<Lista> => ({hoje: '2026-11-26', meses, total, limite: 1000, contratos}),
+  );
 
 describe('ContratosAVencer', () => {
   it('mostra a tabela com vigência efetiva, fornecedor e link do PNCP', async () => {
-    const contratosAVencer = vi.fn<Fonte['contratosAVencer']>(async ({meses}) => ({
-      hoje: '2026-11-26',
-      meses,
-      contratos: [contrato(), contrato({id_pncp: 'b', aditivos: 0, termos_consultados: false})],
-    }));
+    const contratosAVencer = lista([
+      contrato(),
+      contrato({id_pncp: 'b', valor_atual: '1099370.00', aditivos: 2}),
+    ]);
     renderizar(<ContratosAVencer />, {fonte: fonteFalsa({contratosAVencer})});
 
     expect(await screen.findByText('2 contratos')).toBeTruthy();
@@ -53,16 +56,45 @@ describe('ContratosAVencer', () => {
     expect(screen.getAllByText('11/08/2027')).toHaveLength(2);
     expect(screen.getAllByText('Capivari/SP')).toHaveLength(2);
     expect(screen.getAllByText('11.222.333/0001-44')).toHaveLength(2);
-    expect(screen.getAllByText('R$ 879 mil')).toHaveLength(2);
-    expect(screen.getByText('0 (termos não lidos)')).toBeTruthy();
+    // Valor atual (com os aditivos) e o original como referência.
+    expect(screen.getByText('R$ 1,10 mi')).toBeTruthy();
+    expect(screen.getByText('original R$ 879 mil')).toBeTruthy();
+    expect(screen.getByText('R$ 879 mil')).toBeTruthy();
     const [link] = screen.getAllByRole('link', {name: 'Abrir no PNCP'});
     expect(link.getAttribute('href')).toBe(
       'https://pncp.gov.br/app/contratos/48971139000109/2025/16',
     );
+    expect(screen.queryByText(/a confirmar/)).toBeNull();
+  });
+
+  it('data sem os termos lidos fica "a confirmar" e o rescindido vem em destaque', async () => {
+    renderizar(<ContratosAVencer />, {
+      fonte: fonteFalsa({
+        contratosAVencer: lista([
+          contrato({id_pncp: 'r', rescindido_em: '2026-10-20', vigencia_fim_efetiva: '2026-10-20'}),
+          contrato({id_pncp: 'n', termos_consultados: false, aditivos: 0}),
+        ]),
+      }),
+    });
+    expect(await screen.findByText('Rescindido em 20/10/2026')).toBeTruthy();
+    expect(screen.getByText('oportunidade: o órgão precisa contratar de novo')).toBeTruthy();
+    expect(screen.getByText('a confirmar (aditivos não lidos)')).toBeTruthy();
+    expect(screen.getByText('não lidos')).toBeTruthy();
+  });
+
+  it('avisa quando a lista veio cortada', async () => {
+    renderizar(<ContratosAVencer />, {
+      fonte: fonteFalsa({contratosAVencer: lista([contrato()], 1500)}),
+    });
+    expect(
+      await screen.findByText(
+        'Mostrando 1 de 1.500 contratos: filtre por UF ou diminua a janela para ver todos',
+      ),
+    ).toBeTruthy();
   });
 
   it('lê janela e UF da URL e troca a janela pela consulta', async () => {
-    const contratosAVencer = semContratos();
+    const contratosAVencer = lista([]);
     renderizar(<ContratosAVencer />, {
       fonte: fonteFalsa({contratosAVencer}),
       endereco: '/contratos?meses=12&uf=SP&uf=XX',
@@ -71,10 +103,9 @@ describe('ContratosAVencer', () => {
 
     expect(await screen.findByText('Nenhum contrato vence nessa janela')).toBeTruthy();
     expect(contratosAVencer).toHaveBeenLastCalledWith({meses: 12, ufs: ['SP']});
+    const exportar = screen.getByRole('button', {name: 'Exportar CSV'});
     expect(
-      screen.getByRole('button', {name: 'Exportar CSV'}).hasAttribute('disabled') ||
-        screen.getByRole('button', {name: 'Exportar CSV'}).getAttribute('aria-disabled') ===
-          'true',
+      exportar.hasAttribute('disabled') || exportar.getAttribute('aria-disabled') === 'true',
     ).toBe(true);
 
     fireEvent.click(screen.getByRole('button', {name: '6 meses'}));
@@ -83,7 +114,7 @@ describe('ContratosAVencer', () => {
   });
 
   it('janela fora da lista volta a 24 meses', async () => {
-    const contratosAVencer = semContratos();
+    const contratosAVencer = lista([]);
     renderizar(<ContratosAVencer />, {
       fonte: fonteFalsa({contratosAVencer}),
       endereco: '/contratos?meses=7',
@@ -93,14 +124,16 @@ describe('ContratosAVencer', () => {
     expect(contratosAVencer).toHaveBeenLastCalledWith({meses: 24, ufs: []});
   });
 
-  it('exporta CSV com ponto e vírgula, BOM e campos entre aspas', async () => {
+  it('exporta CSV com ponto e vírgula, BOM, aspas e sem fórmula', async () => {
     const criar = vi.fn(() => 'blob:contratos');
     const revogar = vi.fn();
     vi.stubGlobal('URL', Object.assign(URL, {createObjectURL: criar, revokeObjectURL: revogar}));
     const clique = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     renderizar(<ContratosAVencer />, {
       fonte: fonteFalsa({
-        contratosAVencer: async ({meses}) => ({hoje: '2026-11-26', meses, contratos: [contrato()]}),
+        contratosAVencer: lista([
+          contrato({orgao_nome: '=HYPERLINK("http://x";"clique")', valor_atual: '-12.50'}),
+        ]),
       }),
     });
 
@@ -112,10 +145,11 @@ describe('ContratosAVencer', () => {
     const bytes = new Uint8Array(await blob.arrayBuffer());
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
     const texto = new TextDecoder('utf-8', {ignoreBOM: true}).decode(bytes);
-    expect(texto.startsWith('﻿Vence em;Vigência do contrato;Órgão;')).toBe(true);
+    expect(texto.startsWith('﻿Vence em;Vigência a confirmar;Rescindido em;')).toBe(true);
     const [, linha] = texto.split('\r\n');
-    expect(linha).toContain('11/08/2027;11/08/2026;SERVIÇO AUTÔNOMO DE ÁGUA E ESGOTO;');
-    expect(linha).toContain(';"Leitura de hidrômetros; entrega de contas";879496,00;1;sim;');
+    expect(linha).toContain('11/08/2027;não;;11/08/2026;"\'=HYPERLINK(""http://x"";""clique"")";');
+    // Valor fica numérico (o negativo não vira texto); o objeto com ";" vai entre aspas.
+    expect(linha).toContain(';"Leitura de hidrômetros; entrega de contas";879496,00;-12,50;1;');
     expect(revogar).toHaveBeenCalledWith('blob:contratos');
     clique.mockRestore();
     vi.unstubAllGlobals();
@@ -130,18 +164,44 @@ describe('ContratosAVencer', () => {
   });
 });
 
-describe('paraCsv', () => {
+describe('CSV', () => {
   it('dobra aspas e deixa vazio o nulo', () => {
     expect(paraCsv(['a', 'b'], [['diz "oi"', null]])).toBe('﻿a;b\r\n"diz ""oi""";\r\n');
+  });
+
+  it.each([
+    ['=1+1', "'=1+1"],
+    ['+cmd|x', "'+cmd|x"],
+    ['-2+3', "'-2+3"],
+    ['@SUM(A1)', "'@SUM(A1)"],
+    ['\tTAB', "'\tTAB"],
+    ['\rCR', "'\rCR"],
+    ['＝1+1', "'＝1+1"],
+    ['＋1', "'＋1"],
+    ['－1', "'－1"],
+    ['＠x', "'＠x"],
+    ['SAAE de Capivari', 'SAAE de Capivari'],
+    ['a=b', 'a=b'],
+  ])('protege fórmula: %j', (entrada, saida) => {
+    expect(semFormula(entrada)).toBe(saida);
+  });
+
+  it('número formatado não leva apóstrofo', () => {
+    expect(paraCsv(['v'], [[numeroCsv('-12,50')]])).toBe('﻿v\r\n-12,50\r\n');
   });
 });
 
 describe('fonte de exemplo: contratos a vencer', () => {
-  it('filtra janela e UF e ordena pela vigência efetiva', async () => {
+  it('rescindido primeiro, depois a janela pela vigência efetiva, e filtra UF', async () => {
     const fonte = criarFonteExemplo(() => AGORA);
     const doze = await fonte.contratosAVencer({meses: 12});
     expect(doze.hoje).toBe('2026-11-26');
-    expect(doze.contratos.map(c => c.vigencia_fim_efetiva)).toEqual(['2027-01-15', '2027-06-30']);
+    expect(doze.contratos.map(c => c.rescindido_em ?? c.vigencia_fim_efetiva)).toEqual([
+      '2026-10-20',
+      '2027-01-15',
+      '2027-06-30',
+    ]);
+    expect(doze.total).toBe(3);
     const sp = await fonte.contratosAVencer({meses: 24, ufs: ['SP']});
     expect(sp.contratos.map(c => c.uf)).toEqual(['SP', 'SP']);
   });

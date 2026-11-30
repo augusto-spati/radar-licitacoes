@@ -33,9 +33,11 @@ export interface paths {
         };
         /**
          * Contratos
-         * @description Contratos do PNCP com vigência efetiva de hoje a `meses` à frente, do mais próximo.
+         * @description Rescindidos há até 12 meses (primeiro) e contratos com vigência efetiva de hoje a
+         *     `meses` à frente, do mais próximo; republicações contam uma vez.
          *
-         *     `uf` (repetível) recorta pelas UFs do filtro; sem ela, todas.
+         *     `uf` (repetível) recorta pelas UFs do filtro; sem ela, todas. `total` diz quantos
+         *     casam antes do `limite`.
          */
         get: operations["contratos_api_contratos_a_vencer_get"];
         put?: never;
@@ -286,7 +288,10 @@ export interface components {
         };
         /**
          * ContratoAVencerOut
-         * @description Contrato do PNCP que vence na janela; `vigencia_fim_efetiva` já conta os termos.
+         * @description Contrato do PNCP que vence na janela (ou foi rescindido há pouco).
+         *
+         *     `vigencia_fim_efetiva` já conta os termos lidos; com `termos_consultados` falso ela é a do
+         *     contrato e está a confirmar (o PNCP não atualiza a vigência quando sai um aditivo).
          */
         ContratoAVencerOut: {
             /** Aditivos */
@@ -309,14 +314,18 @@ export interface components {
             orgao_cnpj: string;
             /** Orgao Nome */
             orgao_nome: string;
+            /** Rescindido Em */
+            rescindido_em: string | null;
             /** Termos Consultados */
             termos_consultados: boolean;
             /** Uf */
             uf: string | null;
             /** Unidade Nome */
             unidade_nome: string | null;
-            /** Valor Global */
-            valor_global: string | null;
+            /** Valor Atual */
+            valor_atual: string | null;
+            /** Valor Original */
+            valor_original: string | null;
             /** Vigencia Fim */
             vigencia_fim: string | null;
             /** Vigencia Fim Efetiva */
@@ -330,8 +339,12 @@ export interface components {
             contratos: components["schemas"]["ContratoAVencerOut"][];
             /** Hoje */
             hoje: string;
+            /** Limite */
+            limite: number;
             /** Meses */
             meses: number;
+            /** Total */
+            total: number;
         };
         /**
          * Criterio

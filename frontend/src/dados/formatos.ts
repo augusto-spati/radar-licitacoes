@@ -336,7 +336,7 @@ export function somarMeses(dia: string, meses: number): string {
   const [ano, mes, d] = dia.split('-').map(Number);
   const total = mes - 1 + meses;
   const alvoAno = ano + Math.floor(total / 12);
-  const alvoMes = (total % 12) + 1;
+  const alvoMes = (((total % 12) + 12) % 12) + 1;
   const ultimo = new Date(Date.UTC(alvoAno, alvoMes, 0)).getUTCDate();
   return `${alvoAno}-${dois(alvoMes)}-${dois(Math.min(d, ultimo))}`;
 }

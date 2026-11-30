@@ -210,7 +210,7 @@
         "type": "object"
       },
       "ContratoAVencerOut": {
-        "description": "Contrato do PNCP que vence na janela; `vigencia_fim_efetiva` já conta os termos.",
+        "description": "Contrato do PNCP que vence na janela (ou foi rescindido há pouco).\n\n`vigencia_fim_efetiva` já conta os termos lidos; com `termos_consultados` falso ela é a do\ncontrato e está a confirmar (o PNCP não atualiza a vigência quando sai um aditivo).",
         "properties": {
           "aditivos": {
             "title": "Aditivos",
@@ -276,6 +276,17 @@
             "title": "Orgao Nome",
             "type": "string"
           },
+          "rescindido_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rescindido Em"
+          },
           "termos_consultados": {
             "title": "Termos Consultados",
             "type": "boolean"
@@ -302,7 +313,7 @@
             ],
             "title": "Unidade Nome"
           },
-          "valor_global": {
+          "valor_atual": {
             "anyOf": [
               {
                 "type": "string"
@@ -311,7 +322,18 @@
                 "type": "null"
               }
             ],
-            "title": "Valor Global"
+            "title": "Valor Atual"
+          },
+          "valor_original": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Original"
           },
           "vigencia_fim": {
             "anyOf": [
@@ -350,10 +372,12 @@
           "fornecedor_cnpj",
           "fornecedor_nome",
           "objeto",
-          "valor_global",
+          "valor_original",
+          "valor_atual",
           "vigencia_inicio",
           "vigencia_fim",
           "vigencia_fim_efetiva",
+          "rescindido_em",
           "aditivos",
           "termos_consultados",
           "linhas",
@@ -375,14 +399,24 @@
             "title": "Hoje",
             "type": "string"
           },
+          "limite": {
+            "title": "Limite",
+            "type": "integer"
+          },
           "meses": {
             "title": "Meses",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
             "type": "integer"
           }
         },
         "required": [
           "hoje",
           "meses",
+          "total",
+          "limite",
           "contratos"
         ],
         "title": "ContratosAVencerOut",
@@ -1780,7 +1814,7 @@
     },
     "/api/contratos-a-vencer": {
       "get": {
-        "description": "Contratos do PNCP com vigência efetiva de hoje a `meses` à frente, do mais próximo.\n\n`uf` (repetível) recorta pelas UFs do filtro; sem ela, todas.",
+        "description": "Rescindidos há até 12 meses (primeiro) e contratos com vigência efetiva de hoje a\n`meses` à frente, do mais próximo; republicações contam uma vez.\n\n`uf` (repetível) recorta pelas UFs do filtro; sem ela, todas. `total` diz quantos\ncasam antes do `limite`.",
         "operationId": "contratos_api_contratos_a_vencer_get",
         "parameters": [
           {
