@@ -37,47 +37,61 @@ function numeroBR(v: string | null, casas: number, minimo = 0): string {
 const percentual1 = (fracao: string | null): string =>
   fracao === null ? '—' : `${numeroBR(String(Number(fracao) * 100), 1, 1)}%`;
 
+/** Número numa linha só, com algarismos de largura igual (as colunas alinham). */
+const numero = (texto: string) => (
+  <Text type="inherit" textWrap="nowrap" hasTabularNumbers>
+    {texto}
+  </Text>
+);
+
+// Pesos iguais aos pisos (em décimos), para a tabela só rolar abaixo da soma deles (~950); a
+// Descrição leva a sobra e os números não quebram.
 const COLUNAS = [
-  {key: 'item', header: 'Item', width: proportional(1), renderCell: (l: LinhaPlanilha) => l.item ?? '—'},
-  {key: 'descricao', header: 'Descrição', width: proportional(5, {minWidth: 160})},
+  {
+    key: 'item',
+    header: 'Item',
+    width: proportional(5.6, {minWidth: 56}),
+    renderCell: (l: LinhaPlanilha) => numero(l.item ?? '—'),
+  },
+  {key: 'descricao', header: 'Descrição', width: proportional(44, {minWidth: 180})},
   {
     key: 'unidade',
     header: 'Un',
-    width: proportional(1),
+    width: proportional(4.4, {minWidth: 44}),
     renderCell: (l: LinhaPlanilha) => nomeUnidade(l.unidade),
   },
   {
     key: 'quantidade',
     header: 'Qtd',
     align: 'end' as const,
-    width: proportional(1.5),
-    renderCell: (l: LinhaPlanilha) => numeroBR(l.quantidade, 4),
+    width: proportional(8, {minWidth: 80}),
+    renderCell: (l: LinhaPlanilha) => numero(numeroBR(l.quantidade, 4)),
   },
   {
     key: 'preco_unitario',
     header: 'PU (R$)',
     align: 'end' as const,
-    width: proportional(1.5),
-    renderCell: (l: LinhaPlanilha) => numeroBR(l.preco_unitario, 4, 2),
+    width: proportional(9, {minWidth: 90}),
+    renderCell: (l: LinhaPlanilha) => numero(numeroBR(l.preco_unitario, 4, 2)),
   },
   {
     key: 'preco_total',
     header: 'Total (R$)',
     align: 'end' as const,
-    width: proportional(2),
-    renderCell: (l: LinhaPlanilha) => numeroBR(l.preco_total, 2, 2),
+    width: proportional(11, {minWidth: 110}),
+    renderCell: (l: LinhaPlanilha) => numero(numeroBR(l.preco_total, 2, 2)),
   },
   {
     key: 'percentual_acumulado',
     header: '% acum.',
     align: 'end' as const,
-    width: proportional(1.2),
-    renderCell: (l: LinhaPlanilha) => percentual1(l.percentual_acumulado),
+    width: proportional(7, {minWidth: 70}),
+    renderCell: (l: LinhaPlanilha) => numero(percentual1(l.percentual_acumulado)),
   },
   {
     key: 'classe',
     header: 'ABC',
-    width: proportional(0.8),
+    width: proportional(5.6, {minWidth: 56}),
     renderCell: (l: LinhaPlanilha) => l.classe ?? TIPOS[l.tipo],
   },
 ];

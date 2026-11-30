@@ -1,7 +1,8 @@
-import {VStack} from '@astryxdesign/core/Stack';
+import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {proportional, Table, type TableColumn} from '@astryxdesign/core/Table';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
+import {Tooltip} from '@astryxdesign/core/Tooltip';
 import {
   formatarMesAno,
   formatarPercentual,
@@ -49,19 +50,19 @@ const ORIGENS: Record<string, string> = {
   pncp_planilha: 'planilhas de editais do PNCP',
 };
 
-/**
- * "PE (TCE-PE)"; fora da UF do edital, "SP (planilhas de editais do PNCP) — sem dados na
- * UF do edital". Nunca "Brasil".
- */
-function origem(r: ReferenciaPreco, ufEdital: string | null): string {
+/** "PE (TCE-PE)": de onde vem o estimado. Nunca "Brasil". */
+function origem(r: ReferenciaPreco): string {
   const fontes = r.origens.map(o => nome(ORIGENS, o)).join(', ');
-  const ufs = fontes === '' ? r.ufs.join(', ') : `${r.ufs.join(', ')} (${fontes})`;
-  if (r.abrangencia === 'uf' || ufEdital === null) return ufs;
-  const falta = r.ufs.includes(ufEdital) ? 'poucos dados' : 'sem dados';
-  return `${ufs} — ${falta} na UF do edital`;
+  return fontes === '' ? r.ufs.join(', ') : `${r.ufs.join(', ')} (${fontes})`;
 }
 
-/** "Rede de água · PVC DN 150 · fornecimento e assentamento (m)". */
+/** Fora da UF do edital: 'sem dados' ou 'poucos dados' nela; dentro (ou sem UF), nada. */
+function falta(r: ReferenciaPreco, ufEdital: string | null): 'sem dados' | 'poucos dados' | null {
+  if (r.abrangencia === 'uf' || ufEdital === null) return null;
+  return r.ufs.includes(ufEdital) ? 'poucos dados' : 'sem dados';
+}
+
+/** "Rede de água · PVC DN 150 · fornecimento e assentamento" (a unidade tem coluna própria). */
 function titulo(r: ReferenciaPreco): string {
   const tubo = [
     r.material === null ? null : nome(MATERIAIS, r.material),
@@ -73,40 +74,86 @@ function titulo(r: ReferenciaPreco): string {
     r.escopo === null ? null : nome(ESCOPOS, r.escopo),
     r.faixa === null ? null : nome(FAIXAS, r.faixa),
   ].filter(p => p !== null);
-  return `${partes.join(' · ')} (${nomeUnidade(r.unidade)})`;
+  return partes.join(' · ');
 }
 
-/** "preços de 05/2025 a 06/2025" (ou de um mês só); sem data-base, nada. */
+/** "05/2025–06/2025" (ou um mês só); sem data-base, nada. */
 function periodo({data_base_inicio: inicio, data_base_fim: fim}: ReferenciaPreco): string | null {
   if (inicio === null || fim === null) return null;
   const [de, ate] = [formatarMesAno(inicio), formatarMesAno(fim)];
-  return de === ate ? `preços de ${de}` : `preços de ${de} a ${ate}`;
+  return de === ate ? de : `${de}–${ate}`;
+}
+
+/** Número numa linha só, com algarismos de largura igual (as colunas alinham). */
+const numero = (texto: string, quebra = false) => (
+  <Text type="inherit" textWrap={quebra ? 'wrap' : 'nowrap'} hasTabularNumbers>
+    {texto}
+  </Text>
+);
+
+/** "2.154,88": o valor em reais sem o símbolo, que vai no subtítulo da tabela. */
+const semCifrao = (v: string | null) => formatarReais(v).replace(/^R\$ /, '');
+
+/** Texto curto na célula e o detalhe no tooltip (toque, no celular). */
+const comDetalhe = (curto: string, detalhe: string, quebra = false) => (
+  <Tooltip content={detalhe}>{numero(curto, quebra)}</Tooltip>
+);
+
+/** "17% · 9 proc."; o tooltip diz contratado sobre estimado dos mesmos itens e o nº de itens. */
+function desconto(r: ReferenciaPreco) {
+  if (r.processos_contratado === 0) return '—';
+  return comDetalhe(
+    `${formatarPercentual(r.desconto_mediano)} · ${r.processos_contratado} proc.`,
+    `contratado ${formatarReais(r.mediana_contratado)} sobre estimado ` +
+      `${formatarReais(r.mediana_estimado_contratados)} dos mesmos itens, ` +
+      casos(r.processos_contratado, r.itens_contratado),
+  );
+}
+
+/** "01/2024–06/2026 · PE", com * fora da UF do edital; o tooltip diz período e fonte. */
+function base(r: ReferenciaPreco, ufEdital: string | null) {
+  const quando = periodo(r);
+  const marca = falta(r, ufEdital) === null ? '' : '*';
+  return comDetalhe(
+    `${quando ?? 'sem data-base'} · ${r.ufs.join(', ')}${marca}`,
+    `${quando === null ? 'sem data-base' : `preços de ${quando.replace('–', ' a ')}`}, ${origem(r)}`,
+    // Com várias UFs o texto não cabe numa linha: pode quebrar.
+    r.ufs.length > 1,
+  );
 }
 
 // Abaixo de tantas amostras (processos do estimado) a referência não basta sozinha: o Banco
 // de Preços pede justificativa com menos de 3 preços (o mesmo `CASOS_MINIMOS` do back).
 const AMOSTRAS_MINIMAS = 3;
 
+// Pesos iguais aos pisos (em décimos): a tabela só rola abaixo da soma deles (~982), e o
+// Serviço leva a sobra. Dinheiro sem o "R$" (está no subtítulo), datas e números sem quebrar.
 const COLUNAS: TableColumn<Linha>[] = [
   {
     key: 'servico',
     header: 'Serviço',
-    width: proportional(3, {minWidth: 180}),
-    renderCell: ({r}) => <Text type="supporting">{titulo(r)}</Text>,
+    width: proportional(24, {minWidth: 160}),
+    renderCell: ({r}) => (
+      <HStack gap={1} vAlign="center" wrap="wrap">
+        <Text type="supporting">{titulo(r)}</Text>
+        {r.processos_estimado < AMOSTRAS_MINIMAS && (
+          <Token label="menos de 3 amostras" size="sm" color="yellow" />
+        )}
+      </HStack>
+    ),
   },
-  {key: 'unidade', header: 'Un.', renderCell: ({r}) => nomeUnidade(r.unidade)},
+  {
+    key: 'unidade',
+    header: 'Un.',
+    width: proportional(4, {minWidth: 40}),
+    renderCell: ({r}) => nomeUnidade(r.unidade),
+  },
   {
     key: 'amostras',
     header: 'Amostras',
     align: 'end',
-    renderCell: ({r}) => (
-      <VStack gap={1} hAlign="end">
-        <Text type="supporting">{String(r.processos_estimado)}</Text>
-        {r.processos_estimado < AMOSTRAS_MINIMAS && (
-          <Token label="menos de 3" size="sm" color="yellow" />
-        )}
-      </VStack>
-    ),
+    width: proportional(8, {minWidth: 80}),
+    renderCell: ({r}) => numero(String(r.processos_estimado)),
   },
   ...(
     [
@@ -121,41 +168,37 @@ const COLUNAS: TableColumn<Linha>[] = [
       key: campo,
       header: rotulo,
       align: 'end',
-      renderCell: ({r}) => formatarReais(r[campo]),
+      width: proportional(7, {minWidth: 70}),
+      renderCell: ({r}) => numero(semCifrao(r[campo])),
     }),
   ),
   {
     key: 'desconto',
     header: 'Desconto por item (TCE-PE)',
     align: 'end',
-    renderCell: ({r}) =>
-      r.processos_contratado === 0 ? (
-        '—'
-      ) : (
-        <VStack gap={0} hAlign="end">
-          <Text type="supporting">{formatarPercentual(r.desconto_mediano)}</Text>
-          <Text type="supporting" color="secondary">
-            {`contratado ${formatarReais(r.mediana_contratado)} sobre estimado ` +
-              `${formatarReais(r.mediana_estimado_contratados)} dos mesmos itens, ` +
-              casos(r.processos_contratado, r.itens_contratado)}
-          </Text>
-        </VStack>
-      ),
+    width: proportional(10.4, {minWidth: 104}),
+    renderCell: ({r}) => desconto(r),
   },
   {
     key: 'base',
     header: 'Data-base e fonte',
-    width: proportional(2, {minWidth: 160}),
-    renderCell: ({r, ufEdital}) => (
-      <VStack gap={0}>
-        <Text type="supporting">{periodo(r) ?? 'sem data-base'}</Text>
-        <Text type="supporting" color="secondary">
-          {origem(r, ufEdital)}
-        </Text>
-      </VStack>
-    ),
+    width: proportional(16.8, {minWidth: 168}),
+    renderCell: ({r, ufEdital}) => base(r, ufEdital),
   },
 ];
+
+/** Nota única para as linhas com * (em vez do aviso repetido em cada uma). */
+function notaForaDaUf(referencias: ReferenciaPreco[], ufEdital: string | null): string | null {
+  const faltas = referencias.map(r => falta(r, ufEdital));
+  const sem = faltas.filter(f => f === 'sem dados').length;
+  const poucos = faltas.filter(f => f === 'poucos dados').length;
+  if (sem + poucos === 0) return null;
+  const partes = [
+    sem === 0 ? null : `${sem === 1 ? '1 serviço' : `${sem} serviços`} sem dados`,
+    poucos === 0 ? null : `${poucos === 1 ? '1 serviço' : `${poucos} serviços`} com poucos dados`,
+  ].filter(p => p !== null);
+  return `* ${partes.join(' e ')} na UF do edital (${ufEdital}): o preço vem das UFs indicadas.`;
+}
 
 type Linha = {id: number; r: ReferenciaPreco; ufEdital: string | null};
 
@@ -167,8 +210,10 @@ const SEM_PRECOS = (
 
 function Lista({precos}: {precos: Precos}) {
   if (precos.referencias.length === 0) return SEM_PRECOS;
+  const foraDaUf = notaForaDaUf(precos.referencias, precos.uf);
   return (
     <VStack gap={2}>
+      {foraDaUf !== null && SUPORTE(foraDaUf)}
       <Table<Linha>
         data={precos.referencias.map((r, i) => ({id: i, r, ufEdital: precos.uf}))}
         columns={COLUNAS}
@@ -180,8 +225,9 @@ function Lista({precos}: {precos: Precos}) {
       <Text type="supporting" color="secondary">
         Estimado é o preço do órgão, com BDI, por unidade: TCE-PE e planilhas de editais do PNCP.
         Mín., P25, mediana, P75 e máx. são das medianas de cada processo (amostra = processo).
-        Desconto por item: 1 − contratado ÷ estimado dos mesmos itens, só Pernambuco (TCE-PE);
-        não é o desconto do vencedor por contratação, que dá o corte provável acima.
+        Desconto por item: 1 − contratado ÷ estimado dos mesmos itens, só Pernambuco (TCE-PE),
+        com o nº de processos; o detalhe fica no toque ou no passar do mouse. Não é o desconto do
+        vencedor por contratação, que dá o corte provável acima.
         Datas-base diferentes, sem correção monetária.
       </Text>
       {precos.referencias.some(r => r.processos_estimado < AMOSTRAS_MINIMAS) && (
@@ -309,7 +355,7 @@ export function PrecosReferencia({carga, onTentarDeNovo, edital, historico}: Pro
       <VStack gap={0}>
         <Heading level={2}>Preços de referência</Heading>
         <Text type="supporting" color="secondary">
-          Preço unitário por serviço, nas linhas de serviço deste edital
+          Preço unitário por serviço, em R$, nas linhas de serviço deste edital
         </Text>
       </VStack>
       <Estimativas edital={edital} historico={historico} />

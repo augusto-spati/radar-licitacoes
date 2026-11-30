@@ -904,7 +904,7 @@ describe('Detalhe: preços de referência', () => {
     const pedir = vi.fn(async () => ({uf: 'PE', referencias: [referencia()]}));
     abrirCom(pedir);
     expect(
-      await screen.findByText('Rede de água · PVC DN 150 · fornecimento e assentamento (m)'),
+      await screen.findByText('Rede de água · PVC DN 150 · fornecimento e assentamento'),
     ).toBeTruthy();
     expect(pedir).toHaveBeenCalledWith(ID);
     expect(screen.getByRole('heading', {level: 2, name: 'Preços de referência'})).toBeTruthy();
@@ -923,17 +923,27 @@ describe('Detalhe: preços de referência', () => {
     ]);
     const [, linha] = tabela.getAllByRole('row');
     expect(textos(linha!)).toEqual([
-      'Rede de água · PVC DN 150 · fornecimento e assentamento (m)',
+      'Rede de água · PVC DN 150 · fornecimento e assentamento',
       'm',
       '14',
-      'R$ 120,00',
-      'R$ 160,50',
-      'R$ 182,40',
-      'R$ 210,00',
-      'R$ 320,00',
-      '17%contratado R$ 151,10 sobre estimado R$ 190,00 dos mesmos itens, 9 processos',
-      'preços de 05/2025 a 06/2025PE (TCE-PE)',
+      '120,00',
+      '160,50',
+      '182,40',
+      '210,00',
+      '320,00',
+      '17% · 9 proc.',
+      '05/2025–06/2025 · PE',
     ]);
+    // O detalhe do desconto e a fonte ficam no tooltip.
+    fireEvent.focus(screen.getByText('17% · 9 proc.'));
+    expect(
+      await screen.findByText(
+        'contratado R$ 151,10 sobre estimado R$ 190,00 dos mesmos itens, 9 processos',
+      ),
+    ).toBeTruthy();
+    fireEvent.focus(screen.getByText('05/2025–06/2025 · PE'));
+    expect(await screen.findByText('preços de 05/2025 a 06/2025, PE (TCE-PE)')).toBeTruthy();
+    expect(screen.queryByText(/na UF do edital/)).toBeNull();
     expect(screen.getByText(/^Estimado é o preço do órgão, com BDI, por unidade/)).toBeTruthy();
     expect(screen.queryByText('menos de 3')).toBeNull();
     expect(screen.queryByText(/Com menos de 3 amostras/)).toBeNull();
@@ -979,20 +989,29 @@ describe('Detalhe: preços de referência', () => {
         }),
       ],
     }));
-    expect(await screen.findByText('Escavação mecânica de vala · 1,5 a 3 m (m³)')).toBeTruthy();
+    expect(await screen.findByText('Escavação mecânica de vala · 1,5 a 3 m')).toBeTruthy();
     const [, primeira, segunda] = screen.getAllByRole('row');
     const celulas = textos(primeira!);
+    expect(celulas[0]).toBe('Escavação mecânica de vala · 1,5 a 3 mmenos de 3 amostras');
     expect(celulas[1]).toBe('m³');
-    expect(celulas[2]).toBe('1menos de 3');
-    expect(celulas[5]).toBe('R$ 1.234,50');
+    expect(celulas[2]).toBe('1');
+    expect(celulas[5]).toBe('1.234,50');
     expect(celulas[8]).toBe('—');
-    expect(celulas[9]).toBe(
-      'sem data-baseMG, PE (planilhas de editais do PNCP, TCE-PE) — sem dados na UF do edital',
-    );
-    expect(screen.getAllByText('menos de 3')).toHaveLength(1);
+    expect(celulas[9]).toBe('sem data-base · MG, PE*');
+    // O aviso de fora da UF sai das linhas e vira uma nota só, acima da tabela.
+    expect(
+      screen.getByText(
+        '* 1 serviço sem dados na UF do edital (SP): o preço vem das UFs indicadas.',
+      ),
+    ).toBeTruthy();
+    fireEvent.focus(screen.getByText('sem data-base · MG, PE*'));
+    expect(
+      await screen.findByText('sem data-base, MG, PE (planilhas de editais do PNCP, TCE-PE)'),
+    ).toBeTruthy();
+    expect(screen.getAllByText('menos de 3 amostras')).toHaveLength(1);
     expect(screen.getByText(/^Com menos de 3 amostras a referência não basta sozinha/)).toBeTruthy();
-    expect(within(segunda!).getByText('Rede de água · cerâmico DN 150 · só o tubo (m)')).toBeTruthy();
-    expect(within(segunda!).getByText('preços de 03/2025')).toBeTruthy();
+    expect(within(segunda!).getByText('Rede de água · cerâmico DN 150 · só o tubo')).toBeTruthy();
+    expect(within(segunda!).getByText('03/2025 · PE')).toBeTruthy();
   });
 
   const LEI_14133 =
@@ -1178,7 +1197,7 @@ describe('Detalhe: preços de referência', () => {
     expect(await screen.findByText('Não foi possível carregar os preços')).toBeTruthy();
     expect(screen.getByText('Execução de rede de esgoto no bairro Centro')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: 'Tentar de novo'}));
-    expect(await screen.findByText('R$ 182,40')).toBeTruthy();
+    expect(await screen.findByText('182,40')).toBeTruthy();
     expect(pedir).toHaveBeenCalledTimes(2);
   });
 });
