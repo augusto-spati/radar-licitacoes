@@ -17,6 +17,12 @@ from radar.analise.arquivos_sanepar import (
     arquivos_sanepar,
     criar_cliente_sanepar,
 )
+from radar.analise.auditoria import (
+    AuditoriaEdital,
+    ResultadoAuditoria,
+    aplicar_auditoria,
+    relatorio_auditoria,
+)
 from radar.analise.cache import (
     CacheArquivos,
     CacheBanco,
@@ -32,6 +38,7 @@ from radar.analise.conferencia import (
     Respostas,
     amostra_para_markdown,
     aplicar_respostas,
+    cartoes_da_auditoria,
     cartoes_do_lote,
     metricas_presentes,
     pagina_html,
@@ -199,6 +206,11 @@ from radar.analise.minuta_contestaveis import CABECALHO as CABECALHO_MINUTA  # i
 from radar.analise.minuta_contestaveis import pontos_da_peca  # isort: skip
 
 __all__ = [
+    "cartoes_da_auditoria",
+    "AuditoriaEdital",
+    "ResultadoAuditoria",
+    "aplicar_auditoria",
+    "relatorio_auditoria",
     "metricas_presentes",
     "ler_texto",
     "AnaliseAmostra",

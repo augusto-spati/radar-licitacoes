@@ -27,6 +27,8 @@ main { max-width:760px; margin:0 auto; padding:12px 16px 80px; }
 .cartao.corrigir { border-left:6px solid var(--corrigir); }
 .meta { color:var(--suave); font-size:13px; overflow-wrap:anywhere; }
 .campo { font-weight:600; margin:4px 0; }
+.nota { margin:0 0 8px; padding:6px 10px; border-radius:8px; border:1px dashed var(--corrigir);
+  font-size:14px; overflow-wrap:anywhere; }
 .valor { font-size:18px; margin:4px 0 8px; overflow-wrap:anywhere; }
 blockquote { margin:0 0 8px; padding:8px 10px; background:var(--destaque); border-radius:8px;
   overflow-wrap:anywhere; }
@@ -87,6 +89,7 @@ button.ativo[data-v="corrigir"] { background:var(--corrigir); color:#fff; }
     cartao.appendChild(el("div", "meta", (i + 1) + ". " + c.edital));
     cartao.appendChild(el("div", "campo", c.rotulo));
     cartao.appendChild(el("div", "valor", c.valor));
+    if (c.nota) { cartao.appendChild(el("div", "nota", c.nota)); }
     if (c.trecho) { cartao.appendChild(el("blockquote", null, c.trecho)); }
     var onde = el("div", "meta");
     if (c.pagina) { onde.appendChild(document.createTextNode("Página " + c.pagina + " do texto. ")); }

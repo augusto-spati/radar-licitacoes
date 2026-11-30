@@ -3013,6 +3013,78 @@ def avaliar_referencia(
     _sair_sem_resultado(falhas)
 
 
+@app_avaliar.command("auditar")
+def avaliar_auditar(
+    aplicar: Annotated[
+        Path, typer.Option(help="Pasta com um <slug>.json de auditoria por edital.")
+    ],
+    fora_da_metrica: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--fora-da-metrica", help="`id_publico=motivo`: o edital fica fora da métrica."
+        ),
+    ] = None,
+    relatorio: Annotated[
+        Path | None, typer.Option(help="Grava totais, ajustes e dúvidas em markdown.")
+    ] = None,
+    raiz: OpcaoRaizEvals = RAIZ_EVALS,
+) -> None:
+    """Aplica a auditoria independente aos gabaritos de evals/referencia/ (confirma, corrige,
+    remove, dúvida e faltantes, na convenção de unidades e tipos do pipeline)."""
+    from radar.analise import (
+        AuditoriaEdital,
+        Gabarito,
+        ResultadoAuditoria,
+        aplicar_auditoria,
+        escrever_gabarito,
+        relatorio_auditoria,
+    )
+
+    fora: dict[str, str] = {}
+    for par in fora_da_metrica or []:
+        edital, _, motivo = par.partition("=")
+        if not motivo.strip():
+            typer.echo(f"use --fora-da-metrica id_publico=motivo: {par}", err=True)
+            raise typer.Exit(code=2)
+        fora[edital.strip()] = motivo.strip()
+    resultados: list[ResultadoAuditoria] = []
+    falhas = 0
+    for arquivo in sorted(aplicar.glob("*.json")):
+        destino = raiz / "referencia" / arquivo.name
+        if not destino.is_file():
+            typer.echo(f"{arquivo.name}: sem gabarito de referência", err=True)
+            falhas += 1
+            continue
+        gabarito = Gabarito.model_validate_json(destino.read_text(encoding="utf-8"))
+        if gabarito.auditoria:
+            typer.echo(f"{arquivo.name}: já auditado; nada feito")
+            continue
+        auditoria = AuditoriaEdital.model_validate_json(arquivo.read_text(encoding="utf-8"))
+        try:
+            novo, resultado = aplicar_auditoria(gabarito, auditoria)
+        except ValueError as erro:
+            typer.echo(str(erro), err=True)
+            falhas += 1
+            continue
+        escrever_gabarito(destino, novo)
+        resultados.append(resultado)
+        typer.echo(f"{gabarito.edital}: {dict(resultado.vereditos)}")
+    for edital, motivo in fora.items():
+        destino = raiz / "referencia" / f"{_slug_eval(edital)}.json"
+        if not destino.is_file():
+            typer.echo(f"{edital}: sem gabarito de referência", err=True)
+            falhas += 1
+            continue
+        gabarito = Gabarito.model_validate_json(destino.read_text(encoding="utf-8"))
+        escrever_gabarito(destino, gabarito.model_copy(update={"fora_da_metrica": motivo}))
+    if relatorio is not None:
+        relatorio.parent.mkdir(parents=True, exist_ok=True)
+        texto = relatorio_auditoria(resultados, fora)
+        relatorio.write_text(texto, encoding="utf-8")
+    typer.echo(f"auditoria: {len(resultados)} editais aplicados; rode `radar avaliar validar`")
+    _sair_sem_resultado(falhas)
+
+
 @app_avaliar.command("validar")
 def avaliar_validar(raiz: OpcaoRaizEvals = RAIZ_EVALS) -> None:
     """Confere esquema dos gabaritos (à mão e de referência) e que todo trecho existe na página
@@ -3180,6 +3252,14 @@ def avaliar_conferencia(
         int | None, typer.Option(min=1, help="Quantos cartões (sorteio por campo).")
     ] = None,
     semente: Annotated[int, typer.Option(help="Semente do sorteio.")] = 1,
+    auditoria: Annotated[
+        int | None,
+        typer.Option(
+            min=0,
+            help="Só a auditoria: todo item em dúvida mais N corrigidos ou acrescentados nos "
+            "campos que decidem a participação.",
+        ),
+    ] = None,
     incluir_conferidos: Annotated[
         bool, typer.Option("--incluir-conferidos", help="Mostra de novo o que já foi conferido.")
     ] = False,
@@ -3190,10 +3270,13 @@ def avaliar_conferencia(
 ) -> None:
     """Página HTML local para conferir os gabaritos de referência no celular: certo, errado ou
     corrigir em cada item, e um botão que baixa o JSON das respostas (`avaliar aplicar`)."""
-    from radar.analise import cartoes_do_lote, pagina_html
+    from radar.analise import cartoes_da_auditoria, cartoes_do_lote, pagina_html
 
     lista = None if editais is None else [e.strip() for e in editais.split(",") if e.strip()]
-    cartoes = cartoes_do_lote(raiz, lista, amostra, semente, incluir_conferidos)
+    if auditoria is not None:
+        cartoes = cartoes_da_auditoria(raiz, auditoria, semente)
+    else:
+        cartoes = cartoes_do_lote(raiz, lista, amostra, semente, incluir_conferidos)
     if not cartoes:
         typer.echo("nenhum cartão: sem gabarito de referência (ou tudo já conferido)", err=True)
         raise typer.Exit(code=1)

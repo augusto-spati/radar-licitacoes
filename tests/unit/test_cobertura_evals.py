@@ -42,6 +42,8 @@ def _cobertas() -> set[str]:
     for pasta in (PASTA_GABARITO, PASTA_REFERENCIA):
         for caminho in sorted((EVALS / pasta).glob("*.json")):
             gabarito = Gabarito.model_validate_json(caminho.read_text(encoding="utf-8"))
+            if gabarito.fora_da_metrica:
+                continue
             cobertas |= metricas_presentes(gabarito.exigencias) & set(gabarito.cobertos())
     for caso in ler_casos(EVALS):
         for campo in (*caso.maximo, *caso.minimo):

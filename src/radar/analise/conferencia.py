@@ -11,12 +11,11 @@ análises para revisão em PR.
   gabarito inteiro fica `conferido`.
 """
 
-import hashlib
 import html
 import json
 import random
 import re
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -30,11 +29,16 @@ from radar.analise.evals import (
     CAMPOS_EVAL,
     CATEGORICOS,
     ESCALARES,
+    EXTRAS_AUDITADOS,
     PASTA_REFERENCIA,
     Gabarito,
+    Proveniencia,
     TextoEval,
+    id_item,
+    itens_por_metrica,
     ler_texto,
     slug,
+    todos_os_itens,
 )
 from radar.analise.exigencias import (
     DOCUMENTOS,
@@ -89,12 +93,10 @@ ROTULOS: dict[str, str] = {
     "riscos.modo_disputa": "Modo de disputa",
     "riscos.bdi_referencia": "BDI de referência (%)",
     "prazos_processo": "Prazo do processo",
+    "soma_em_consorcio": "Soma em consórcio",
+    "alternativa_aos_indices": "Alternativa aos índices",
+    "orcamento_sigiloso": "Orçamento sigiloso",
 }
-
-
-def id_item(metrica: str, trecho: str, pagina: int) -> str:
-    plano = " ".join(trecho.split()).casefold()
-    return hashlib.sha256(f"{metrica}|{pagina}|{plano}".encode()).hexdigest()[:12]
 
 
 def _num(valor: Decimal | None) -> str:
@@ -112,7 +114,7 @@ def _descrever(metrica: str, item: Any) -> str:
         )
         conflito = " [conflito]" if v.conflito else ""
         return f"{_num(v.numero)}{extra}{conflito}"
-    if metrica in CATEGORICOS:
+    if metrica in (*CATEGORICOS, *EXTRAS_AUDITADOS):
         c: CategoriaEvidencia = item
         teto = ""
         if isinstance(c, Subcontratacao) and c.percentual_maximo is not None:
@@ -144,21 +146,6 @@ def _descrever(metrica: str, item: Any) -> str:
     return str(item)
 
 
-def itens_por_metrica(exigencias: Exigencias) -> Iterator[tuple[str, int, Any]]:
-    """(métrica, índice na lista ou -1, objeto) de cada valor das exigências."""
-    for metrica in (*ESCALARES, *CATEGORICOS):
-        valor = getattr(exigencias, metrica)
-        if valor is not None:
-            yield metrica, -1, valor
-    for metrica in ("atestados", "documentos", "qualificacao_pessoal", "indices_contabeis"):
-        for indice, item in enumerate(getattr(exigencias, metrica)):
-            yield metrica, indice, item
-    for indice, risco in enumerate(exigencias.riscos):
-        yield f"riscos.{risco.campo}", indice, risco
-    for indice, prazo in enumerate(exigencias.prazos_processo):
-        yield "prazos_processo", indice, prazo
-
-
 @dataclass(frozen=True)
 class Cartao:
     edital: str
@@ -170,6 +157,8 @@ class Cartao:
     pdf: str | None
     pagina_pdf: int | None
     vazio: bool = False
+    # O que a auditoria disse do item ("Dúvida do auditor: ...", "Corrigido pela auditoria").
+    nota: str = ""
 
     def para_json(self) -> dict[str, object]:
         return {
@@ -183,6 +172,7 @@ class Cartao:
             "pdf": self.pdf,
             "pagina_pdf": self.pagina_pdf,
             "vazio": self.vazio,
+            "nota": self.nota,
         }
 
 
@@ -204,21 +194,23 @@ def cartoes(gabarito: Gabarito, texto: TextoEval | None) -> list[Cartao]:
     """Um cartão por item e um por métrica vazia (das métricas que o gabarito anota)."""
     saida: list[Cartao] = []
     com_item: set[str] = set()
-    for metrica, _, item in itens_por_metrica(gabarito.exigencias):
-        if metrica not in gabarito.cobertos():
+    for metrica, _, item in todos_os_itens(gabarito.exigencias):
+        if metrica not in gabarito.cobertos() and metrica not in EXTRAS_AUDITADOS:
             continue
         com_item.add(metrica)
         url, pagina_pdf = pdf_da_pagina(texto, item.pagina)
+        ident = id_item(metrica, item.trecho, item.pagina)
         saida.append(
             Cartao(
                 edital=gabarito.edital,
                 metrica=metrica,
-                id=id_item(metrica, item.trecho, item.pagina),
+                id=ident,
                 valor=_descrever(metrica, item),
                 trecho=item.trecho,
                 pagina=item.pagina,
                 pdf=url,
                 pagina_pdf=pagina_pdf,
+                nota=_nota(gabarito.auditoria.get(ident)),
             )
         )
     for metrica in gabarito.cobertos():
@@ -240,6 +232,59 @@ def cartoes(gabarito: Gabarito, texto: TextoEval | None) -> list[Cartao]:
     return saida
 
 
+_NOTAS = {
+    "duvida": "Dúvida do auditor",
+    "corrige": "Corrigido pela auditoria",
+    "acrescenta": "Acrescentado pela auditoria",
+}
+
+
+def _nota(proveniencia: Proveniencia | None) -> str:
+    if proveniencia is None or proveniencia.veredito not in _NOTAS:
+        return ""
+    return f"{_NOTAS[proveniencia.veredito]}: {proveniencia.motivo}".strip()
+
+
+# Campos que decidem a participação (a amostra da auditoria para o humano sai deles).
+DECISIVOS = (
+    "atestados",
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "indices_contabeis",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "documentos",
+    "qualificacao_pessoal",
+)
+
+
+def cartoes_da_auditoria(raiz: Path, n: int, semente: int) -> list[Cartao]:
+    """Todo item em dúvida e uma amostra de `n` itens corrigidos ou acrescentados pela
+    auditoria nos campos que decidem a participação."""
+    duvidas: list[Cartao] = []
+    revisados: list[Cartao] = []
+    for _, gabarito in ler_referencias(raiz):
+        if gabarito.fora_da_metrica:
+            continue
+        try:
+            texto: TextoEval | None = ler_texto(raiz, gabarito.edital)
+        except FileNotFoundError:
+            texto = None
+        for cartao in cartoes(gabarito, texto):
+            proveniencia = gabarito.auditoria.get(cartao.id)
+            if proveniencia is None or cartao.id in gabarito.itens_conferidos:
+                continue
+            if proveniencia.veredito == "duvida":
+                duvidas.append(cartao)
+            elif proveniencia.veredito in ("corrige", "acrescenta") and cartao.metrica in DECISIVOS:
+                revisados.append(cartao)
+    return duvidas + amostrar(revisados, n, semente)
+
+
 def amostrar(todos: list[Cartao], n: int | None, semente: int) -> list[Cartao]:
     """Amostra estratificada por métrica (rodízio entre as métricas, ordem sorteada)."""
     if n is None or n >= len(todos):
@@ -257,7 +302,11 @@ def amostrar(todos: list[Cartao], n: int | None, semente: int) -> list[Cartao]:
         for metrica in ordem:
             if por_metrica[metrica] and len(escolhidos) < n:
                 escolhidos.append(por_metrica[metrica].pop())
-    return sorted(escolhidos, key=lambda c: (c.edital, CAMPOS_EVAL.index(c.metrica)))
+    return sorted(escolhidos, key=lambda c: (c.edital, _ordem(c.metrica)))
+
+
+def _ordem(metrica: str) -> int:
+    return CAMPOS_EVAL.index(metrica) if metrica in CAMPOS_EVAL else len(CAMPOS_EVAL)
 
 
 def ler_referencias(raiz: Path, editais: list[str] | None = None) -> list[tuple[Path, Gabarito]]:
@@ -365,7 +414,7 @@ def _corrigido(metrica: str, item: Any, valor: str) -> Any:
         raise ValueError("correção vazia")
     if metrica in ESCALARES:
         return item.model_copy(update={"numero": _decimal(valor), "numero_sem_lastro": False})
-    if metrica in CATEGORICOS:
+    if metrica in (*CATEGORICOS, *EXTRAS_AUDITADOS):
         return item.model_copy(update={"valor": valor, "conflito": False, "duvida": False})
     if metrica == "atestados":
         if sem_acento(valor).startswith("sem quantidade"):
@@ -425,7 +474,7 @@ def _trocar(exigencias: Exigencias, metrica: str, indice: int, novo: Any | None)
 
 
 def _localizar(exigencias: Exigencias, metrica: str, id_: str) -> tuple[int, Any] | None:
-    for m, indice, item in itens_por_metrica(exigencias):
+    for m, indice, item in todos_os_itens(exigencias):
         if m == metrica and id_item(m, item.trecho, item.pagina) == id_:
             return indice, item
     return None
@@ -453,6 +502,7 @@ def aplicar_ao_gabarito(
     """Aplica as respostas de um edital; devolve o gabarito novo, quantas e os erros."""
     exigencias = gabarito.exigencias
     vistos = list(gabarito.itens_conferidos)
+    auditoria = dict(gabarito.auditoria)
     notas: list[str] = []
     erros: list[str] = []
     aplicadas = 0
@@ -477,8 +527,13 @@ def aplicar_ao_gabarito(
             erros.append(f"{rotulo}: item não encontrado (gabarito mudou depois da página?)")
             continue
         indice, item = achado
+        anterior = auditoria.pop(r.id, None)
         if r.veredito == "certo":
             vistos.append(r.id)
+            if anterior is not None:
+                auditoria[r.id] = Proveniencia(
+                    fonte="humano", veredito="confirma", motivo=f"antes: {anterior.veredito}"
+                )
         elif r.veredito == "errado":
             exigencias = _trocar(exigencias, r.metrica, indice, None)
             notas.append(f"REMOVIDO {r.metrica}: {_descrever(r.metrica, item)}")
@@ -490,11 +545,14 @@ def aplicar_ao_gabarito(
                 continue
             exigencias = _trocar(exigencias, r.metrica, indice, novo)
             vistos.append(r.id)
+            auditoria[r.id] = Proveniencia(fonte="humano", veredito="corrige", motivo=r.valor)
             notas.append(
                 f"CORRIGIDO {r.metrica}: {_descrever(r.metrica, item)} → "
                 f"{_descrever(r.metrica, novo)}"
             )
         else:
+            if anterior is not None:
+                auditoria[r.id] = anterior
             erros.append(f"{rotulo}: 'faltou' só vale para campo vazio")
             continue
         aplicadas += 1
@@ -502,6 +560,7 @@ def aplicar_ao_gabarito(
         update={
             "exigencias": exigencias,
             "itens_conferidos": sorted(set(vistos)),
+            "auditoria": auditoria,
             "observacoes": gabarito.observacoes
             + "".join(f" [{hoje.isoformat()} {quem}] {n}." for n in notas),
         }

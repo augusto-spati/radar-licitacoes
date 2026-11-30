@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ValidationError
 
@@ -105,6 +105,18 @@ def mascarar_dados_pessoais(texto: str) -> str:
     return _RG_ROTULADO.sub(lambda m: m.group(1) + RG_MASCARADO, texto)
 
 
+class Proveniencia(BaseModel):
+    """De onde veio um item do gabarito de referência e o que a revisão disse dele.
+
+    `fonte`: "auditoria" (auditor independente) ou "humano" (`radar avaliar aplicar`).
+    `veredito`: "confirma", "corrige", "acrescenta" ou "duvida". Item em `duvida` fica no
+    gabarito, mas fora da métrica (nem VP nem FN) até a decisão humana."""
+
+    fonte: str
+    veredito: str
+    motivo: str = ""
+
+
 class DocumentoGabarito(BaseModel):
     sequencial: int
     url: str
@@ -129,6 +141,13 @@ class Gabarito(BaseModel):
     # (`conferencia.id_item`) e as métricas já conferidas por inteiro (todo item e a ausência).
     itens_conferidos: list[str] = []
     campos_conferidos: list[str] = []
+    # Proveniência por item (`id_item` → `Proveniencia`); item sem entrada veio só do modelo.
+    auditoria: dict[str, Proveniencia] = {}
+    # Fora da métrica (o motivo): o edital fica no corpus, mas `avaliar` o pula.
+    fora_da_metrica: str = ""
+
+    def ids_em_duvida(self) -> set[str]:
+        return {i for i, p in self.auditoria.items() if p.veredito == "duvida"}
 
     def cobertos(self) -> tuple[str, ...]:
         if self.campos is None:
@@ -218,6 +237,41 @@ class Contagem:
     @property
     def taxa_alucinacao(self) -> float | None:
         return None if self.ausentes == 0 else self.alucinacoes / self.ausentes
+
+
+def id_item(metrica: str, trecho: str, pagina: int) -> str:
+    plano = " ".join(trecho.split()).casefold()
+    return hashlib.sha256(f"{metrica}|{pagina}|{plano}".encode()).hexdigest()[:12]
+
+
+def itens_por_metrica(exigencias: Exigencias) -> Iterator[tuple[str, int, Any]]:
+    """(métrica, índice na lista ou -1, objeto) de cada valor das exigências."""
+    for metrica in (*ESCALARES, *CATEGORICOS):
+        valor = getattr(exigencias, metrica)
+        if valor is not None:
+            yield metrica, -1, valor
+    for metrica in ("atestados", "documentos", "qualificacao_pessoal", "indices_contabeis"):
+        for indice, item in enumerate(getattr(exigencias, metrica)):
+            yield metrica, indice, item
+    for indice, risco in enumerate(exigencias.riscos):
+        yield f"riscos.{risco.campo}", indice, risco
+    for indice, prazo in enumerate(exigencias.prazos_processo):
+        yield "prazos_processo", indice, prazo
+
+
+# Campos de `Exigencias` fora das métricas, mas que a auditoria revisa.
+EXTRAS_AUDITADOS = ("soma_em_consorcio", "alternativa_aos_indices", "orcamento_sigiloso")
+
+
+def todos_os_itens(exigencias: Exigencias) -> Iterator[tuple[str, int, Any]]:
+    """`itens_por_metrica` e os itens dos campos fora da métrica (`EXTRAS_AUDITADOS`)."""
+    yield from itens_por_metrica(exigencias)
+    for campo in EXTRAS_AUDITADOS:
+        valor = getattr(exigencias, campo)
+        if isinstance(valor, list):
+            yield from ((campo, i, item) for i, item in enumerate(valor))
+        elif valor is not None:
+            yield campo, -1, valor
 
 
 def _perto(previsto: Decimal | None, esperado: Decimal | None) -> bool:
@@ -325,6 +379,56 @@ def _valor_categorico(campo: str, item: CategoriaEvidencia) -> str:
     return sem_acento(_colapsar(item.valor)) if campo == "municipio_execucao" else item.valor
 
 
+_IGUAIS_NA_LISTA: dict[str, Callable[[Any, Any], bool]] = {
+    "atestados": lambda a, b: _mesmo_par_atestado(a, b),
+    "indices_contabeis": lambda a, b: _mesmo_indice(a, b),
+    "prazos_processo": lambda a, b: _mesmo_prazo(a, b),
+    "riscos": lambda a, b: a.campo == b.campo and _mesmo_risco(a, b),
+    "documentos": lambda a, b: a.valor == b.valor,
+    "qualificacao_pessoal": lambda a, b: a.valor == b.valor,
+}
+
+
+def _mesmo_par_atestado(a: Atestado, b: Atestado) -> bool:
+    (ua, qa), (ub, qb) = _par_atestado(a), _par_atestado(b)
+    return ua == ub and _perto(qa, qb)
+
+
+def sem_duvidas(
+    previsto: Exigencias, gabarito: Gabarito
+) -> tuple[Exigencias, Exigencias, set[str]]:
+    """Tira da métrica os itens em `duvida`: escalar em dúvida pula a métrica no edital; item de
+    lista sai do gabarito e leva junto o primeiro previsto igual a ele (nem VP nem FN, e o
+    acerto do modelo nele também não vira FP). Devolve (previsto, gabarito, métricas puladas)."""
+    duvidas = gabarito.ids_em_duvida()
+    esperado = gabarito.exigencias
+    if not duvidas:
+        return previsto, esperado, set()
+    pular: set[str] = set()
+    tirar: dict[str, list[Any]] = {}
+    for metrica, indice, item in itens_por_metrica(esperado):
+        if id_item(metrica, item.trecho, item.pagina) not in duvidas:
+            continue
+        if indice < 0:
+            pular.add(metrica)
+        else:
+            tirar.setdefault(metrica.split(".")[0], []).append(item)
+    for atributo, itens in tirar.items():
+        restantes_g = [i for i in getattr(esperado, atributo) if all(i is not t for t in itens)]
+        restantes_p = list(getattr(previsto, atributo))
+        for item in itens:
+            par = next((p for p in restantes_p if _IGUAIS_NA_LISTA[atributo](p, item)), None)
+            if par is None:
+                continue
+            ainda = any(_IGUAIS_NA_LISTA[atributo](par, g) for g in restantes_g)
+            if atributo in ("documentos", "qualificacao_pessoal") and ainda:
+                continue  # o mesmo valor segue no gabarito por outro item: o previsto conta
+            restantes_p.remove(par)
+        esperado = esperado.model_copy(update={atributo: restantes_g})
+        previsto = previsto.model_copy(update={atributo: restantes_p})
+    return previsto, esperado, pular
+
+
 def comparar_com_gabarito(
     previsto: Exigencias, gabarito: Exigencias, campos: Sequence[str] = CAMPOS_EVAL
 ) -> dict[str, Contagem]:
@@ -390,6 +494,9 @@ class Relatorio:
     custo_usd: Decimal = Decimal(0)
     latencias_ms: list[int] = field(default_factory=list)
     achados_descartados: int = 0
+    # Gabaritos pulados (`fora_da_metrica`) e itens em dúvida tirados da métrica.
+    fora_da_metrica: list[str] = field(default_factory=list)
+    itens_em_duvida: int = 0
     trechos_invalidos: int = 0
     ausentes: list[str] = field(default_factory=list)
     editais: dict[str, int] = field(default_factory=dict)
@@ -499,6 +606,9 @@ def avaliar(
     for _, gabarito in _gabaritos(raiz, contra):
         if conjunto != "todos" and gabarito.conjunto != conjunto:
             continue
+        if gabarito.fora_da_metrica:
+            relatorio.fora_da_metrica.append(gabarito.edital)
+            continue
         texto = ler_texto(raiz, gabarito.edital)
         custo_antes = medidor.custo_usd
         if _sem_texto(texto.paginas):
@@ -524,7 +634,10 @@ def avaliar(
         relatorio.editais_medidos += 1
         if gabarito.origem:
             relatorio.origens.add(gabarito.origem)
-        contagens = comparar_com_gabarito(previsto, gabarito.exigencias, gabarito.cobertos())
+        previsto, esperado, pular = sem_duvidas(previsto, gabarito)
+        relatorio.itens_em_duvida += len(gabarito.ids_em_duvida())
+        campos = [c for c in gabarito.cobertos() if c not in pular]
+        contagens = comparar_com_gabarito(previsto, esperado, campos)
         for campo, contagem in contagens.items():
             destino = (
                 relatorio.por_campo.setdefault(gabarito.conjunto, {})
@@ -638,6 +751,13 @@ def para_markdown(r: Relatorio) -> str:
             else:
                 situacao = "FALHOU: " + "; ".join(falhas)
             linhas.append(f"- {nome}: {situacao}")
+    if r.itens_em_duvida or r.fora_da_metrica:
+        linhas += [
+            "",
+            f"- itens do gabarito em dúvida, fora da métrica até decisão humana: "
+            f"{r.itens_em_duvida}; editais fora da métrica: "
+            f"{', '.join(r.fora_da_metrica) or 'nenhum'}",
+        ]
     if r.ausentes:
         linhas += [
             "",
@@ -735,6 +855,9 @@ def _validar_marcas(nome: str, pasta: str, gabarito: Gabarito) -> list[str]:
         erros.append(f"{nome}: origem precisa começar com {PREFIXO_ORIGEM_REFERENCIA!r}")
     if pasta == PASTA_GABARITO and referencia:
         erros.append(f"{nome}: gabarito de referência fora de {PASTA_REFERENCIA}/")
+    atuais = {id_item(m, i.trecho, i.pagina) for m, _, i in todos_os_itens(gabarito.exigencias)}
+    for ident in sorted(gabarito.ids_em_duvida() - atuais):
+        erros.append(f"{nome}: item em dúvida {ident} não existe mais no gabarito")
     listas = {"campos": gabarito.campos or [], "campos_conferidos": gabarito.campos_conferidos}
     for rotulo, lista in listas.items():
         for campo in lista:

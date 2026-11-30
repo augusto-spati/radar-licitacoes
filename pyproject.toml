@@ -138,6 +138,7 @@ forbidden_modules = [
     "radar.analise.minuta_contestaveis",
     "radar.analise.verificacao",
     "radar.analise.referencia",
+    "radar.analise.auditoria",
     "radar.analise.conferencia",
     "radar.analise.textos_eval",
     "radar.precos.modelos",
