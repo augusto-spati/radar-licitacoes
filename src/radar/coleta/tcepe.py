@@ -53,6 +53,7 @@ import json
 import logging
 import time
 from typing import Any
+from urllib.parse import urlencode
 
 import httpx
 from tenacity import (
@@ -146,6 +147,27 @@ def _contem_numero(registro: Any, campo: str, valor: str) -> bool:
 _FILTROS_SUBSTRING = frozenset({"NumeroProcessoContratacao"})
 
 
+def _texto_ou_none(valor: Any) -> str | None:
+    return valor.strip() if isinstance(valor, str) and valor.strip() else None
+
+
+def link_tcepe(bruto: dict[str, Any]) -> str:
+    """Consulta do contrato nos dados abertos do TCE-PE (pelo processo); "" sem o processo."""
+    numero = _texto_ou_none(bruto.get("NumeroProcessoContratacao"))
+    ano = _texto_ou_none(bruto.get("AnoProcessoContratacao"))
+    uj = _texto_ou_none(bruto.get("unidadeJurisdicionadaId"))
+    if not (numero and ano and uj):
+        return ""
+    consulta = urlencode(
+        {
+            "unidadeJurisdicionadaId": uj,
+            "NumeroProcessoContratacao": numero,
+            "AnoProcessoContratacao": ano,
+        }
+    )
+    return f"{URL_BASE}/{INSTRUMENTOS}!json?{consulta}"
+
+
 class ClienteTcepe:
     """Uma requisição por vez, com pausa entre elas; cada registro conferido contra o filtro."""
 
@@ -187,6 +209,12 @@ class ClienteTcepe:
                 "NumeroProcessoContratacao": numero,
                 "AnoProcessoContratacao": _id(ano, "ano"),
             },
+        )
+
+    def instrumentos_da_uj(self, uj_id: int | str) -> list[dict[str, Any]]:
+        """Todos os instrumentos jurídicos da UJ numa chamada (Compesa: ~3,2 mil, ~2,7 MB)."""
+        return self._consultar(
+            INSTRUMENTOS, {"unidadeJurisdicionadaId": _id(uj_id, "unidade jurisdicionada")}
         )
 
     def itens_instrumento(self, instrumento_id: int | str) -> list[dict[str, Any]]:

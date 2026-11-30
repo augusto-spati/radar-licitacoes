@@ -4,10 +4,10 @@ import logging
 import tomllib
 from collections.abc import Callable, Iterator
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated
+from typing import TYPE_CHECKING, Annotated, Any
 from zoneinfo import ZoneInfo
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
@@ -18,59 +18,113 @@ from radar.analise import (
     CatalogoInvalido,
     ResumoDoPerfil,
     carregar_catalogo,
+    carregar_config_embeddings,
     carregar_config_ia,
     ler_perfil_resumo,
     obter_analise,
+    saude_da_ia,
+    versao_prompt_atual,
 )
 from radar.api.contestaveis import ContestaveisOut, contestaveis_out
 from radar.api.identidade import Identidade, identidade_do_evento
 from radar.api.modelos import (
     AnaliseOut,
+    AvisosDiarioOut,
+    ContratosAVencerOut,
     Criterio,
     EditalDetalheOut,
     FiltroTriagem,
     FiltroVeredito,
     HistoricoOut,
     ListaOut,
+    MercadoEditalOut,
+    MercadoOut,
+    OrdenacaoMercado,
+    OrdenarLista,
     PainelOut,
+    PlanilhaOut,
     PrecosOut,
     PreferenciasIn,
     PreferenciasOut,
+    SaudeIAOut,
     StatusOut,
+    TalvezOut,
     TriagemIn,
     TriagemOut,
+    VaiSairOut,
     analise_out,
+    aviso_diario_out,
+    contratos_a_vencer_out,
     detalhe_out,
     historico_out,
     iso_com_fuso,
+    item_vai_sair_out,
+    mercado_edital_out,
+    mercado_out,
     painel_out,
+    planilha_out,
     precos_out,
     resumo_out,
+    saude_ia_out,
+    talvez_out,
     triagem_out,
 )
-from radar.coleta import falhas_de_coleta, ultima_atualizacao
+from radar.api.modelos_propostas import ConcorrenciaPropostasOut, concorrencia_out
+from radar.coleta import (
+    ATRIBUICAO_QUERIDO_DIARIO,
+    LICENCA_URL,
+    NOTA_MODIFICACAO,
+    contratos_a_vencer,
+    falhas_de_coleta,
+    listar_avisos,
+    objetos_dos_editais,
+    ultima_atualizacao,
+)
 from radar.comum import criar_engine, fabrica_sessao, obter_config
 from radar.editais import (
+    Aderencia,
+    CacheDescontos,
+    EditalResumo,
     Fonte,
+    Parametros,
     Prioridade,
     Recorte,
+    acompanhados_fora_dos_abertos,
+    aderencias,
     apagar_triagem,
     carregar_criterios,
+    carregar_parametros,
+    concorrentes,
     criterios_disponiveis,
+    eventos_da_agenda,
     filtrar,
+    gerar_ics,
     gravar_prioridade,
     gravar_triagem,
     historico_do_edital,
+    ler_config_aderencia,
     ler_prioridade,
+    listar_mercado,
+    listar_talvez,
+    mercado_do_edital,
+    mudancas_do_edital,
     obter_edital,
+    ordenar_por_aderencia,
+    propostas_do_edital,
     resolver_prioridade,
+    selecionar_acompanhados,
     separar_id_publico,
     separar_painel,
 )
-from radar.precos import referencias
+from radar.pca import ultima_leitura_pca, vai_sair
+from radar.precos import planilha_do_edital, referencias
 
 FUSO = ZoneInfo("America/Sao_Paulo")
+# Com `ordenar=aderencia`, quantos editais (na ordem da prioridade) entram na conta da nota.
+TETO_ORDENAR_ENCAIXE = 1000
 logger = logging.getLogger(__name__)
+# Janela do "talvez interesse" sem `[embeddings]` legível no ia.toml (o padrão de lá).
+JANELA_TALVEZ_PADRAO = 30
 
 
 def _agora() -> datetime:
@@ -110,6 +164,32 @@ def _preferencias_out(
     )
 
 
+def _config_aderencia(caminho: Path) -> dict[str, Any] | None:
+    """config/aderencia.toml; ausente ou quebrado, a API segue sem a nota (só loga)."""
+    try:
+        return ler_config_aderencia(caminho)
+    except FileNotFoundError:
+        logger.warning("config_aderencia_ausente", extra={"caminho": str(caminho)})
+    except (tomllib.TOMLDecodeError, TypeError, ValueError) as erro:
+        logger.error(
+            "config_aderencia_invalida", extra={"caminho": str(caminho), "erro": repr(erro)}
+        )
+    return None
+
+
+def _parametros(
+    config_aderencia: dict[str, Any] | None, resumo: ResumoDoPerfil | None
+) -> Parametros | None:
+    """Config padrão com o bloco do perfil gravado; parâmetro inválido = sem nota (loga)."""
+    if config_aderencia is None:
+        return None
+    try:
+        return carregar_parametros(config_aderencia, None if resumo is None else resumo.aderencia)
+    except (KeyError, TypeError, ValueError) as erro:
+        logger.error("parametros_aderencia_invalidos", extra={"erro": repr(erro)})
+        return None
+
+
 def criar_app(
     fabrica: Callable[[], Session] | None = None,
     config_filtro: Path | None = None,
@@ -125,7 +205,11 @@ def criar_app(
     config = obter_config()
     fabrica = fabrica or fabrica_sessao(criar_engine(config))
     relogio = relogio or _agora
-    criterios = carregar_criterios(config_filtro or config.config_filtro)
+    arquivo_filtro = config_filtro or config.config_filtro
+    criterios = carregar_criterios(arquivo_filtro)
+    config_aderencia = _config_aderencia(
+        config.config_aderencia or arquivo_filtro.parent / "aderencia.toml"
+    )
     # Sem config/ia.toml (ex.: Lambda sem RADAR_CONFIG_IA), só a rota da análise fica fora.
     try:
         modelo_padrao: str | None = carregar_config_ia(config.config_ia).modelo_padrao
@@ -138,6 +222,11 @@ def criar_app(
             "config_ia_invalida", extra={"caminho": str(config.config_ia), "erro": repr(erro)}
         )
         modelo_padrao = None
+    # A janela do talvez é a do `radar talvez calcular` (um lugar só: config/ia.toml).
+    try:
+        janela_talvez = carregar_config_embeddings(config.config_ia).janela_dias
+    except (OSError, tomllib.TOMLDecodeError, KeyError, TypeError, ValueError, ArithmeticError):
+        janela_talvez = JANELA_TALVEZ_PADRAO
     # Catálogo dos pontos contestáveis ausente ou quebrado: só a rota dele fica fora.
     caminho_catalogo = config.config_contestaveis or (
         config.config_filtro.parent / "catalogo_contestaveis.toml"
@@ -171,6 +260,27 @@ def criar_app(
 
     SessaoDep = Annotated[Session, Depends(sessao_da_requisicao)]
 
+    cache_descontos = CacheDescontos()
+
+    def notas(
+        sessao: Session, editais: list[EditalResumo], resumo: ResumoDoPerfil | None
+    ) -> dict[tuple[str, str], Aderencia]:
+        if resumo is not None and not resumo.aderencia_disponivel:
+            return {}  # banco sem a migração 0026: sem nota (o log saiu na leitura do resumo)
+        parametros = _parametros(config_aderencia, resumo)
+        if parametros is None or not editais:
+            return {}
+        return aderencias(
+            sessao,
+            editais,
+            criterios,
+            relogio(),
+            parametros,
+            modelo_analise=modelo_padrao,
+            considerar_veredito=_considerar_veredito(resumo),
+            cache=cache_descontos,
+        )
+
     def identidade_da_requisicao(request: Request) -> Identidade:
         """Só das claims validadas pelo API Gateway (o Mangum põe o evento no scope)."""
         identidade = identidade_do_evento(request.scope.get("aws.event"))
@@ -199,11 +309,14 @@ def criar_app(
         triagem: Annotated[list[FiltroTriagem] | None, Query()] = None,
         nao_vamos: bool = False,
         ordem: Annotated[list[Criterio] | None, Query()] = None,
+        ordenar: OrdenarLista = OrdenarLista.prioridade,
     ) -> ListaOut:
         """Sem `triagem`, esconde "Não vamos" (`nao_vamos=true` traz de volta).
 
         `ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os
-        critérios disponíveis na ordem padrão.
+        critérios disponíveis na ordem padrão. `ordenar=aderencia`: maior nota de aderência
+        primeiro (a prioridade desempata; porta "Fora" por último), antes do `limite`, entre os
+        primeiros 1000 da prioridade.
         """
         resumo = ler_perfil_resumo(sessao)
         prioridade = prioridade_da_requisicao(resumo, ordem)
@@ -220,20 +333,28 @@ def criar_app(
             triagens=frozenset(t.value for t in triagem or []),
             incluir_nao_vamos=nao_vamos,
         )
+        por_aderencia = ordenar == OrdenarLista.aderencia and config_aderencia is not None
         editais = filtrar(
             sessao,
             escolhidos,
             relogio(),
             somente_abertos=not todos,
-            limite=limite,
+            # Por encaixe, a nota decide quem fica no corte: avalia os primeiros
+            # TETO_ORDENAR_ENCAIXE da prioridade (também com `todos=true`).
+            limite=TETO_ORDENAR_ENCAIXE if por_aderencia else limite,
             modelo_analise=modelo_padrao,
             recorte=recorte,
             prioridade=prioridade,
+            # Com `linha`, só o que casa com ela: o triado de outro assunto não entra.
+            incluir_triados=linha is None,
         )
+        calculadas = notas(sessao, editais, resumo)
+        if por_aderencia:
+            editais = ordenar_por_aderencia(editais, calculadas, limite)
         return ListaOut(
             atualizado_em=iso_com_fuso(ultima_atualizacao(sessao)),
             perfil_exemplo=resumo is None or resumo.exemplo,
-            editais=[resumo_out(e) for e in editais],
+            editais=[resumo_out(e, calculadas.get((e.fonte, e.id_na_fonte))) for e in editais],
         )
 
     @app.get("/api/painel")
@@ -262,6 +383,140 @@ def criar_app(
         falhas = falhas_de_coleta(sessao, agora, [f.value for f in Fonte])
         return painel_out(separado, ultima_atualizacao(sessao), perfil_exemplo, falhas)
 
+    @app.get(
+        "/api/agenda.ics",
+        response_class=Response,
+        responses={200: {"content": {"text/calendar": {"schema": {"type": "string"}}}}},
+    )
+    def agenda(sessao: SessaoDep) -> Response:
+        """Prazos dos editais acompanhados em iCalendar (RFC 5545), para baixar e importar.
+
+        Acompanhados: triados como Avaliando ou Vamos participar; sem nenhum triado, apto e
+        verificar (perfil real). O triado que saiu dos abertos por situação anormal vem com
+        STATUS:CANCELLED. Atrás do mesmo JWT das outras rotas: não serve para assinatura
+        por URL no calendário (o app de calendário não manda o token).
+        """
+        agora = relogio()
+        resumo = ler_perfil_resumo(sessao)
+        editais = filtrar(
+            sessao, criterios, agora, limite=None, modelo_analise=modelo_padrao, recorte=Recorte()
+        )
+        acompanhados, _ = selecionar_acompanhados(editais, _considerar_veredito(resumo))
+        # O triado suspenso, revogado ou anulado sai como evento cancelado (não some).
+        fora = acompanhados_fora_dos_abertos(sessao, criterios, agora, modelo_padrao)
+        eventos = eventos_da_agenda(
+            sessao, [*acompanhados, *fora], modelo_padrao, config.url_painel
+        )
+        return Response(
+            content=gerar_ics(eventos, agora),
+            media_type="text/calendar; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="radar.ics"'},
+        )
+
+    @app.get("/api/vai-sair")
+    def vai_sair_lista(
+        sessao: SessaoDep,
+        meses: Annotated[int, Query(ge=1, le=24)] = 12,
+        uf: Annotated[list[UF] | None, Query()] = None,
+        linha: Linha | None = None,
+        previstos: bool = False,
+    ) -> VaiSairOut:
+        """Itens do PCA (o que os órgãos planejam contratar) com data desejada até `meses` à
+        frente, mais os atrasados de até 90 dias; ordem: data desejada, depois maior valor.
+
+        Filtros no servidor, antes do corte: `uf` (item de UF desconhecida sempre entra),
+        `linha`, e `previstos` (tira os que já viraram edital; o "possível edital" fica)."""
+        resultado = vai_sair(
+            sessao,
+            relogio().date(),
+            meses,
+            [str(u) for u in uf or []],
+            None if linha is None else str(linha),
+            previstos,
+        )
+        return VaiSairOut(
+            lido_em=iso_com_fuso(ultima_leitura_pca(sessao)),
+            meses=meses,
+            total=resultado.total,
+            truncado=resultado.total > len(resultado.itens),
+            itens=[item_vai_sair_out(i) for i in resultado.itens],
+        )
+
+    @app.get("/api/talvez-interesse")
+    def talvez_interesse(
+        sessao: SessaoDep,
+        dias: Annotated[int | None, Query(ge=1, le=365)] = None,
+        limite: Annotated[int, Query(ge=1, le=200)] = 50,
+        todos: bool = False,
+    ) -> TalvezOut:
+        """Editais fora do filtro de palavras parecidos com os triados (`radar talvez calcular`).
+
+        Do maior score ao menor; sem "Não vamos" e sem o que passou a casar com o filtro. Só
+        abertos (`todos=true` traz os encerrados). Lista vazia (não 404) antes do 1º cálculo.
+        Sem `dias`, a janela do config/ia.toml (a mesma do cálculo), devolvida em `dias`.
+        """
+        lista = listar_talvez(
+            sessao,
+            criterios,
+            relogio(),
+            dias or janela_talvez,
+            limite,
+            modelo_analise=modelo_padrao,
+            somente_abertos=not todos,
+        )
+        return talvez_out(lista)
+
+    @app.get("/api/contratos-a-vencer")
+    def contratos(
+        sessao: SessaoDep,
+        meses: Annotated[int, Query(ge=1, le=24)] = 24,
+        uf: Annotated[list[UF] | None, Query()] = None,
+        limite: Annotated[int, Query(ge=1, le=2000)] = 1000,
+    ) -> ContratosAVencerOut:
+        """Rescindidos há até 12 meses (primeiro) e contratos com vigência efetiva de hoje a
+        `meses` à frente, do mais próximo; republicações contam uma vez.
+
+        `uf` (repetível) recorta pelas UFs do filtro; sem ela, todas. `total` diz quantos
+        casam antes do `limite`.
+        """
+        hoje = relogio().astimezone(FUSO).date()
+        lidos = contratos_a_vencer(
+            sessao, hoje, meses, [str(u) for u in uf] if uf else None, limite
+        )
+        return contratos_a_vencer_out(lidos, hoje, meses, limite)
+
+    @app.get("/api/avisos-diario")
+    def avisos_diario(
+        sessao: SessaoDep,
+        dias: Annotated[int, Query(ge=1, le=180)] = 30,
+        uf: UF | None = None,
+    ) -> AvisosDiarioOut:
+        """Avisos dos diários oficiais (Querido Diário, CC-BY 4.0) dos últimos `dias` dias.
+
+        Não são editais: cada um aponta para o diário e, quando casou, para o edital do mesmo
+        ato. Do diário mais novo para o mais antigo, até 500.
+        """
+        avisos, cortada = listar_avisos(sessao, relogio(), dias, None if uf is None else str(uf))
+        objetos = objetos_dos_editais(
+            sessao,
+            [
+                (a.edital_fonte, a.edital_id_na_fonte)
+                for a in avisos
+                if a.edital_fonte and a.edital_id_na_fonte
+            ],
+        )
+        return AvisosDiarioOut(
+            atribuicao=ATRIBUICAO_QUERIDO_DIARIO,
+            licenca_url=LICENCA_URL,
+            nota=NOTA_MODIFICACAO,
+            dias=dias,
+            cortada=cortada,
+            avisos=[
+                aviso_diario_out(a, objetos.get((a.edital_fonte or "", a.edital_id_na_fonte or "")))
+                for a in avisos
+            ],
+        )
+
     @app.get("/api/editais/{id_publico:path}")
     def detalhe(id_publico: str, sessao: SessaoDep) -> EditalDetalheOut:
         """`id_publico` é `<fonte>~<id_na_fonte>`; o id da fonte pode ter `/` (ou `%2F`)."""
@@ -269,7 +524,35 @@ def criar_app(
         edital = None if chave is None else obter_edital(sessao, *chave, criterios, modelo_padrao)
         if edital is None:
             raise HTTPException(status_code=404, detail="edital não encontrado")
-        return detalhe_out(edital)
+        calculada = notas(sessao, [edital], ler_perfil_resumo(sessao))
+        return detalhe_out(
+            edital,
+            mudancas_do_edital(sessao, edital.fonte, edital.id_na_fonte),
+            propostas_do_edital(sessao, edital.fonte, edital.id_na_fonte),
+            calculada.get((edital.fonte, edital.id_na_fonte)),
+        )
+
+    @app.get("/api/concorrentes")
+    def concorrencia(
+        sessao: SessaoDep,
+        linha: Linha | None = None,
+        uf: UF | None = None,
+        meses: Annotated[int | None, Query(ge=1, le=120)] = None,
+        limite: Annotated[int, Query(ge=1, le=200)] = 50,
+    ) -> ConcorrenciaPropostasOut:
+        """Empresas que disputaram licitações da linha e UF (hoje só a Sanepar, com todas as
+        propostas): participações, vitórias, desconto mediano e posição média. `meses` recorta
+        pela homologação; vazio (não 404) sem dados."""
+        desde = None if meses is None else relogio().date() - timedelta(days=30 * meses)
+        return concorrencia_out(
+            concorrentes(
+                sessao,
+                None if linha is None else str(linha),
+                None if uf is None else str(uf),
+                desde=desde,
+                limite=limite,
+            )
+        )
 
     @app.get("/api/historicos/{id_publico:path}")
     def historico(id_publico: str, sessao: SessaoDep) -> HistoricoOut:
@@ -298,6 +581,25 @@ def criar_app(
             referencias(sessao, edital.linhas, edital.uf, excluir_planilha_de=proprio),
         )
 
+    @app.get("/api/planilhas/{id_publico:path}")
+    def planilha(
+        id_publico: str,
+        sessao: SessaoDep,
+        pagina: Annotated[int, Query(ge=1, le=1000)] = 1,
+    ) -> PlanilhaOut:
+        """Tabela de custos: a planilha orçamentária inteira do edital, com curva ABC e totais.
+
+        Vazia (não 404) quando o edital não tem planilha lida; só editais do PNCP têm (7b.2).
+        `linhas` vem em páginas de 500, na ordem da curva ABC; o resto é da planilha inteira.
+        """
+        chave = separar_id_publico(id_publico)
+        edital = None if chave is None else obter_edital(sessao, *chave, criterios)
+        if edital is None:
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        # Planilha só do PNCP (7b.2): de outra fonte, a tabela vem vazia.
+        id_pncp = edital.id_na_fonte if edital.fonte == "pncp" else None
+        return planilha_out(planilha_do_edital(sessao, id_pncp, edital.valor_estimado, pagina))
+
     @app.get("/api/analises/{id_publico:path}")
     def analise(id_publico: str, sessao: SessaoDep) -> AnaliseOut:
         """Exigências extraídas por IA e comparadas com o perfil (modelo padrão)."""
@@ -308,6 +610,50 @@ def criar_app(
         if lida is None:
             raise HTTPException(status_code=404, detail="análise não encontrada")
         return analise_out(lida)
+
+    @app.get("/api/mercado")
+    def mercado(
+        sessao: SessaoDep,
+        uf: Annotated[list[UF] | None, Query()] = None,
+        ordenar: OrdenacaoMercado = OrdenacaoMercado.potencial,
+        vence_em_anos: Annotated[int | None, Query(ge=0, le=50)] = None,
+        limite: Annotated[int, Query(ge=1, le=2000)] = 200,
+    ) -> MercadoOut:
+        """Mapa de prospecção: indicadores de água (SINISA) dos municípios das UFs do filtro.
+
+        Sem `uf`, todas as do filtro. `vence_em_anos`: só delegação com data própria do
+        município (a genérica do prestador fica de fora) que termina até N anos à frente; as
+        vencidas entram. `total` conta antes do `limite`.
+        """
+        pedidas = {str(u) for u in uf or []}
+        ufs = [u for u in criterios.ufs if not pedidas or u in pedidas]
+        return mercado_out(
+            listar_mercado(
+                sessao,
+                ufs,
+                relogio().date(),
+                ordenar=ordenar.value,
+                vence_em_anos=vence_em_anos,
+                limite=limite,
+            )
+        )
+
+    @app.get("/api/mercado/editais/{id_publico:path}")
+    def mercado_edital(id_publico: str, sessao: SessaoDep) -> MercadoEditalOut:
+        """Indicadores do município do edital; `municipio` nulo (não 404) sem dados.
+
+        Prefere o município de execução que a análise do modelo padrão tirou do edital
+        (`origem` = `edital`); senão o da unidade compradora (`orgao`).
+        """
+        chave = separar_id_publico(id_publico)
+        achado = (
+            None
+            if chave is None
+            else mercado_do_edital(sessao, *chave, modelo_padrao, relogio().date())
+        )
+        if achado is None:
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        return mercado_edital_out(achado)
 
     @app.get("/api/contestaveis/{id_publico:path}")
     def contestaveis(id_publico: str, sessao: SessaoDep) -> ContestaveisOut:
@@ -321,6 +667,17 @@ def criar_app(
             raise HTTPException(status_code=404, detail="edital não encontrado")
         lida = None if modelo_padrao is None else obter_analise(sessao, *chave, modelo_padrao)
         return contestaveis_out(edital, lida, catalogo, relogio().date())
+
+    @app.get("/api/saude-ia")
+    def saude_ia(sessao: SessaoDep, identidade: IdentidadeDep) -> SaudeIAOut:
+        """Saúde da IA (7 e 30 dias, por fonte) das análises gravadas do modelo padrão.
+
+        Lê `analise_edital` e a view `gasto_llm` (0022), nunca `resposta_llm`.
+        """
+        if modelo_padrao is None:
+            raise HTTPException(status_code=503, detail="análise indisponível")
+        saude = saude_da_ia(sessao, relogio(), modelo_padrao, versao_prompt_atual())
+        return saude_ia_out(saude)
 
     @app.put("/api/triagem/{id_publico:path}")
     def marcar_triagem(

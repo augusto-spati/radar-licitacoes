@@ -2,6 +2,25 @@
 
 from radar.coleta.caesb import FonteCaesb
 from radar.coleta.compesa import FonteCompesa
+from radar.coleta.contratos_pncp import (
+    FONTE_CONTRATOS,
+    ClienteContratosPNCP,
+    ContratoAVencer,
+    CriteriosContrato,
+    ListaContratos,
+    ResumoContratos,
+    coletar_dias,
+    consultar_termos,
+    contratos_a_vencer,
+    criar_http_contratos,
+    planejar_dias,
+)
+from radar.coleta.contratos_tcepe import (
+    FONTE_CONTRATOS_TCEPE,
+    PAUSA_TCEPE_CONTRATOS,
+    ResumoTcepe,
+    coletar_compesa,
+)
 from radar.coleta.dae_jundiai import FonteDaeJundiai
 from radar.coleta.fatias import (
     LEASE_S,
@@ -40,8 +59,21 @@ from radar.coleta.janelas import (
     planejar_janelas,
     ultima_atualizacao,
 )
-from radar.coleta.modelos import HistoricoCarga
+from radar.coleta.modelos import AvisoDiario, HistoricoCarga
+from radar.coleta.pca import ClientePCA, ErroPCA, criar_http_pca
 from radar.coleta.pncp import ClientePNCP, ErroPNCP, criar_http
+from radar.coleta.querido_diario import (
+    ATRIBUICAO_QUERIDO_DIARIO,
+    LICENCA_URL,
+    NOTA_MODIFICACAO,
+    ClienteQueridoDiario,
+    ErroQueridoDiario,
+    ResumoQueridoDiario,
+    coletar_querido_diario,
+    criar_http_querido_diario,
+    listar_avisos,
+    objetos_dos_editais,
+)
 from radar.coleta.resultados_pncp import (
     ClienteResultadosPNCP,
     ErroResultados,
@@ -75,10 +107,54 @@ from radar.coleta.retratos import (
     ultimo_retrato,
 )
 from radar.coleta.sanepar import FonteSanepar
+from radar.coleta.sanepar_resultados import (
+    MAX_PAGINAS_BUSCA,
+    TERMOS_BUSCA,
+    ResultadoLido,
+    ValorAmbiguo,
+    ler_resultado,
+    numero_do_id,
+    pagina_encerradas,
+    url_detalhe,
+)
 from radar.coleta.tcepe import ClienteTcepe, ErroTcepe, NumeroSemBusca, criar_http_tcepe
 from radar.coleta.trava import liberar_trava, obter_trava, trava_fonte
 
 __all__ = [
+    "MAX_PAGINAS_BUSCA",
+    "TERMOS_BUSCA",
+    "ResultadoLido",
+    "ValorAmbiguo",
+    "ler_resultado",
+    "numero_do_id",
+    "pagina_encerradas",
+    "url_detalhe",
+    "FONTE_CONTRATOS",
+    "FONTE_CONTRATOS_TCEPE",
+    "PAUSA_TCEPE_CONTRATOS",
+    "ResumoTcepe",
+    "coletar_compesa",
+    "ClienteContratosPNCP",
+    "ContratoAVencer",
+    "CriteriosContrato",
+    "ListaContratos",
+    "ResumoContratos",
+    "consultar_termos",
+    "contratos_a_vencer",
+    "coletar_dias",
+    "criar_http_contratos",
+    "planejar_dias",
+    "ATRIBUICAO_QUERIDO_DIARIO",
+    "LICENCA_URL",
+    "NOTA_MODIFICACAO",
+    "AvisoDiario",
+    "ClienteQueridoDiario",
+    "ErroQueridoDiario",
+    "ResumoQueridoDiario",
+    "coletar_querido_diario",
+    "criar_http_querido_diario",
+    "listar_avisos",
+    "objetos_dos_editais",
     "LOTE_PADRAO",
     "RETENCAO_PADRAO_DIAS",
     "ResumoLimpeza",
@@ -91,11 +167,13 @@ __all__ = [
     "SEM_DADO_H",
     "Auditoria",
     "ClienteEducado",
+    "ClientePCA",
     "ClientePNCP",
     "ClienteResultadosPNCP",
     "ClienteTcepe",
     "DesfechoFatia",
     "ErroFonte",
+    "ErroPCA",
     "ErroPNCP",
     "ErroResultados",
     "ErroTcepe",
@@ -122,6 +200,7 @@ __all__ = [
     "coletar_pendentes",
     "criar_http",
     "criar_http_educado",
+    "criar_http_pca",
     "criar_http_resultados",
     "criar_http_tcepe",
     "enfileirar_elegiveis",

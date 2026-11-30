@@ -663,5 +663,7 @@ def _normalizar(cartao: Cartao, detalhe: dict[str, Any] | None) -> dict[str, Any
         "data_encerramento_proposta": encerramento,
         "link_origem": f"{BASE}{cartao.caminho}",
         "anexos": _anexos(detalhe),
+        # Sem o detalhe, valor, abertura e situação são os do cartão: o registro não compara.
+        "detalhe_ok": detalhe is not None,
         "bruto": bruto,
     }

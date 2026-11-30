@@ -87,6 +87,8 @@ variable "modelos_ia" {
     "openai.gpt-oss-120b-1:0",
     "qwen.qwen3-32b-v1:0",
     "mistral.ministral-3-14b-instruct",
+    # Talvez interesse (radar talvez calcular): embeddings do objeto, InvokeModel in-region.
+    "amazon.titan-embed-text-v2:0",
     # Verificacao cruzada ([verificacao] de config/ia.toml).
     "qwen.qwen3-235b-a22b-2507-v1:0",
   ]
@@ -103,8 +105,49 @@ variable "analise_agendada" {
   default     = true
 }
 
+variable "talvez_agendado" {
+  description = "Liga a agenda diaria do `radar talvez calcular` (10:30, role do analisador). Fica false ate o controlador provar a execucao manual com a mesma task definition e os mesmos overrides."
+  type        = bool
+  default     = false
+}
+
 variable "perfil_no_s3" {
   description = "Le o perfil real da empresa de s3://<bucket de documentos>/perfil/perfil.toml (privado). false = o perfil de exemplo da imagem."
+  type        = bool
+  default     = false
+}
+
+variable "resumo_agendado" {
+  description = "Liga a agenda do resumo diario por e-mail (dias uteis 09:40). Desligado ate um `radar resumo enviar --dry-run` manual conferir o conteudo."
+  type        = bool
+  default     = false
+}
+
+variable "emails_resumo" {
+  description = "Destinatarios do resumo diario. Vazio = emails_com_acesso. Precisam ser identidades SES (sandbox)."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for e in var.emails_resumo : can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", e))])
+    error_message = "Todos os itens de emails_resumo devem ser e-mails validos."
+  }
+}
+
+variable "agendar_pca" {
+  description = "Liga a agenda semanal do PCA do PNCP (radar coletar pca)."
+  type        = bool
+  default     = false
+}
+
+variable "contratos_agendado" {
+  description = "Liga a agenda diaria dos contratos a vencer (radar-contratos-diario, 02:30). Desligada ate conferir a primeira carga."
+  type        = bool
+  default     = false
+}
+
+variable "querido_diario_agendado" {
+  description = "Liga a agenda diaria do `radar coletar querido-diario` (avisos dos diarios oficiais, API do Querido Diario). Desligada ate o controlador aplicar a 0030 no Neon e ver uma rodada manual."
   type        = bool
   default     = false
 }

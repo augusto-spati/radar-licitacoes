@@ -1,15 +1,21 @@
+import contratosExemplo from './contratos-exemplo.json';
 import exemplo from './exemplo.json';
+import exemploVaiSair from './exemplo-vai-sair.json';
 import {ErroFonte} from './fonteApi';
 import type {Fonte, Filtros} from './fonte';
 import {
+  ATRIBUICAO_DIARIOS,
   DIAS_DECIDIR,
   DIAS_RETA_FINAL,
   ORDEM_PADRAO,
   diasAteEncerrar,
   ehNovo,
+  hojeEmBrasilia,
   instante,
+  somarMeses,
 } from './formatos';
 import type {
+  ContratoAVencer,
   Criterio,
   EditalDetalhe,
   EditalResumo,
@@ -18,13 +24,14 @@ import type {
   Preferencias,
   SecaoDoPainel,
   Triagem,
+  ItemVaiSair,
 } from './tipos';
 
 type Dados = {atualizado_em: string | null; editais: EditalDetalhe[]};
 
 // O exemplo.json é anterior aos campos de veredito, triagem, primeira visita, prazo a
 // confirmar e dados tirados do edital: quando faltam, sem análise, sem triagem, "visto" na data
-// de publicação, prazo conhecido e valor e município da fonte.
+// de publicação, prazo conhecido, valor e município da fonte e sem propostas.
 type Opcionais =
   | 'veredito'
   | 'triagem'
@@ -33,7 +40,9 @@ type Opcionais =
   | 'prazo_a_confirmar'
   | 'valor_do_edital'
   | 'municipio_do_edital'
-  | 'orcamento_sigiloso';
+  | 'orcamento_sigiloso'
+  | 'mudancas'
+  | 'proponentes';
 type Bruto = Omit<EditalDetalhe, Opcionais> & Partial<Pick<EditalDetalhe, Opcionais>>;
 const completar = (e: Bruto): EditalDetalhe => ({
   ...e,
@@ -45,18 +54,25 @@ const completar = (e: Bruto): EditalDetalhe => ({
   valor_do_edital: e.valor_do_edital ?? false,
   municipio_do_edital: e.municipio_do_edital ?? false,
   orcamento_sigiloso: e.orcamento_sigiloso ?? false,
+  mudancas: e.mudancas ?? [],
+  proponentes: e.proponentes ?? [],
 });
 const dadosExemplo: Dados = {
   ...(exemplo as {atualizado_em: string | null; editais: Bruto[]}),
   editais: (exemplo as {editais: Bruto[]}).editais.map(completar),
 };
 
+// Rescindidos ficam na lista por 12 meses (radar.coleta.contratos_pncp.MESES_RESCINDIDOS).
+const MESES_RESCINDIDOS = 12;
 // Mesmo tamanho de seção do painel do back (radar.editais.painel.LIMITE_SECAO).
 const LIMITE_SECAO = 30;
 // E o de "Não vamos" recentes (radar.editais.painel.LIMITE_NAO_VAMOS).
 const LIMITE_NAO_VAMOS = 5;
 // E o tamanho máximo do motivo (radar.editais.triagem.MOTIVO_MAX).
 const MOTIVO_MAX = 200;
+// E a folga dos atrasados do "Vai sair" (radar.pca.consulta.DIAS_ATRASO).
+const DIAS_ATRASO_PCA = 90;
+const DIA_MS = 24 * 60 * 60 * 1000;
 
 // Mesma semântica de GET /api/editais: linha pelos itens de `linhas`, UFs por
 // pertencimento (sem diferenciar caixa), sem `todos` só os abertos (situação
@@ -292,6 +308,16 @@ export function criarFonteExemplo(
       };
     },
     preferencias: async () => preferencias(),
+    // O exemplo não tem embeddings: a seção mostra que a lista ainda não foi calculada.
+    talvezInteresse: async () => ({
+      dias: 30,
+      calculado_em: null,
+      metodo: null,
+      rotulos: 0,
+      itens: [],
+    }),
+    // O exemplo não traz avisos de diário: a página mostra a lista vazia (com a atribuição).
+    avisosDiario: async dias => ({...ATRIBUICAO_DIARIOS, dias, cortada: false, avisos: []}),
     salvarPrioridade: async nova => {
       // Como PreferenciasIn: só uma permutação dos quatro critérios (a API responde 422).
       if (PERMUTACAO_ERRADA(nova)) throw erro422();
@@ -307,7 +333,31 @@ export function criarFonteExemplo(
     precos: async () => null,
     // Nem pontos contestáveis (dependem da análise).
     contestaveis: async () => null,
+    // Nem planilha orçamentária: o detalhe mostra "sem planilha".
+    planilha: async () => null,
     status: async () => ({atualizado_em: dados.atualizado_em}),
+    // Contratos FICTÍCIOS (o exemplo é público); mesma janela, UF e ordem da API.
+    // Rescindidos há até 12 meses primeiro (do mais recente), depois a janela pela vigência.
+    contratosAVencer: async ({meses, ufs}) => {
+      const hoje = hojeEmBrasilia(agora());
+      const fim = somarMeses(hoje, meses);
+      const desde = somarMeses(hoje, -MESES_RESCINDIDOS);
+      const pedidas = ufs && ufs.length > 0 ? new Set<string>(ufs) : null;
+      const entra = (c: ContratoAVencer) =>
+        c.rescindido_em !== null
+          ? c.rescindido_em >= desde
+          : c.vigencia_fim_efetiva >= hoje && c.vigencia_fim_efetiva <= fim;
+      const chave = (c: ContratoAVencer) =>
+        c.rescindido_em === null ? `1${c.vigencia_fim_efetiva}` : `0${9e7 - Number(c.rescindido_em.replaceAll('-', ''))}`;
+      const contratos = (contratosExemplo.contratos as ContratoAVencer[])
+        .filter(entra)
+        .filter(c => pedidas === null || (c.uf !== null && pedidas.has(c.uf)))
+        .sort((a, b) => chave(a).localeCompare(chave(b)));
+      return {hoje, meses, total: contratos.length, limite: 1000, contratos};
+    },
+    // O exemplo é público e não traz os indicadores do SINISA: tabela vazia e sem selo.
+    mercado: async () => ({total: 0, municipios: []}),
+    mercadoDoEdital: async () => null,
     // Triagem só em memória: some ao recarregar a página.
     triar: async (id, estado, motivo) => {
       exigir(id);
@@ -329,6 +379,23 @@ export function criarFonteExemplo(
     limparTriagem: async id => {
       exigir(id);
       triagens.delete(id);
+    },
+    // Como GET /api/vai-sair: data desejada de 90 dias atrás até `meses` à frente, por data;
+    // UF desconhecida entra com qualquer UF; "previstos" tira só o publicado.
+    vaiSair: async ({meses, ufs, linha, previstos}) => {
+      const hoje = agora();
+      const inicio = new Date(hoje.getTime() - DIAS_ATRASO_PCA * DIA_MS).toISOString().slice(0, 10);
+      const fim = new Date(hoje.getFullYear(), hoje.getMonth() + meses, hoje.getDate())
+        .toISOString()
+        .slice(0, 10);
+      const pedidas = new Set<string>(ufs ?? []);
+      const itens = (exemploVaiSair.itens as ItemVaiSair[])
+        .filter(i => i.data_desejada >= inicio && i.data_desejada <= fim)
+        .filter(i => pedidas.size === 0 || i.uf === null || pedidas.has(i.uf))
+        .filter(i => linha === undefined || i.linhas.includes(linha))
+        .filter(i => previstos !== true || i.casamento !== 'publicado')
+        .sort((a, b) => a.data_desejada.localeCompare(b.data_desejada));
+      return {lido_em: exemploVaiSair.lido_em, meses, total: itens.length, truncado: false, itens};
     },
   };
 }

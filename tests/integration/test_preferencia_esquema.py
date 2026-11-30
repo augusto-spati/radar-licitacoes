@@ -1,4 +1,4 @@
-"""Esquema 0017: preferencia_usuario e grants exatos de radar_api."""
+"""Esquema 0017: preferencia_usuario e grants exatos de radar_api (com a 0028)."""
 
 import pytest
 from alembic import command
@@ -21,11 +21,29 @@ LEITURA_API = (
     "resultado_externo",
     "preco_item",
     "planilha_edital",
+    # 0020: o detalhe lê o histórico de mudanças do edital.
+    "edital_mudanca",
+    # 0023 (planilha-completa): a tabela de custos do edital.
+    "planilha_linha",
+    "planilha_resumo",
+    # 0024: propostas e contratos da Sanepar.
+    "licitacao_sanepar",
+    "proposta_licitante",
+    "contrato_sanepar",
+    # 0025: o "Vai sair" lê o PCA.
+    "pca_item",
+    "pca_busca",
+    # 0030: os avisos dos diários oficiais (Querido Diário), só leitura.
+    "aviso_diario",
 )
 ESCRITA_API = {
     "triagem": {"SELECT", "INSERT", "UPDATE", "DELETE"},
     "preferencia_usuario": {"SELECT", "INSERT", "UPDATE"},
+    # 0029: mapa de prospecção, só leitura.
+    "indicador_municipio": {"SELECT"},
 }
+# Leitura acrescentada depois da 0016 (0027: talvez interesse).
+LEITURA_NOVA = ("talvez_interesse",)
 
 _INSERIR = text(
     "INSERT INTO preferencia_usuario (sub, prioridade, atualizado_em) "
@@ -62,7 +80,13 @@ def test_grants_do_radar_api_sao_exatamente_estes(sessao: Session) -> None:
     grants: dict[str, set[str]] = {}
     for tabela, privilegio in linhas:
         grants.setdefault(tabela, set()).add(privilegio)
-    assert grants == {t: {"SELECT"} for t in LEITURA_API} | ESCRITA_API
+    # A view da 0022 (custo sem chave nem resposta) entra junto das tabelas de leitura; a 0027
+    # (talvez-interesse) só dá SELECT no talvez_interesse, nunca nos vetores; a 0028 (contratos
+    # a vencer) dá SELECT em `contrato` (o checkpoint fica fora).
+    leitura = (*LEITURA_API, *LEITURA_NOVA, "gasto_llm", "contrato")
+    assert grants == {t: {"SELECT"} for t in leitura} | ESCRITA_API
+    assert "resposta_llm" not in grants
+    assert "edital_embedding" not in grants
 
 
 def test_radar_api_le_e_grava_preferencia_mas_nao_apaga(sessao: Session) -> None:

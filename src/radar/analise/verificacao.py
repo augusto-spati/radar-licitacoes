@@ -572,8 +572,8 @@ def verificar_exigencias(
 def divergencia_por_campo(exigencias: Iterable[dict[str, Any]]) -> dict[str, tuple[int, int]]:
     """De `analise_edital.exigencias` (JSON) → {campo: (verificados, divergentes)}.
 
-    Base da linha "verificação cruzada" de `radar ia saude` (TODO: ligar quando a saúde da IA,
-    hoje na branch `integracao-migracoes`, chegar à main)."""
+    Base das linhas "verificação cruzada diverge" de `radar ia saude` e do
+    `verificacao_por_campo` de `GET /api/saude-ia` (`radar.analise.saude`)."""
     contagem: dict[str, list[int]] = {}
     for dados in exigencias:
         for item in verificaveis(Exigencias.model_validate(dados)):

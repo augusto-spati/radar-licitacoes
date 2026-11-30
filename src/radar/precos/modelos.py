@@ -201,3 +201,116 @@ class GastoPlanilha(Base):
     id_pncp: Mapped[str] = mapped_column(Text)
     custo_usd: Mapped[Decimal] = mapped_column(Numeric)
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# Papel da linha na planilha. Só `item` entra em somas, curva ABC e BDI; as outras ficam
+# gravadas (`e_agrupadora`) para a tabela mostrar a planilha como veio.
+# `agrupadora`: etapa cujo item tem filhos ("2" com "2.1") ou sem conta que feche;
+# `bdi`: linha do valor do BDI; `total`: total ou subtotal lido como linha.
+TipoLinha = Literal["item", "agrupadora", "bdi", "total"]
+TIPOS_LINHA: tuple[str, ...] = get_args(TipoLinha)
+
+
+class PlanilhaLinha(Base):
+    """Toda linha lida da planilha orçamentária de um edital do PNCP, classificada ou não.
+
+    `preco_item` guarda só as linhas dos serviços-padrão (as que entram nas medianas); aqui
+    fica a planilha inteira, na ordem do documento, para a tabela de custos do edital (curva
+    ABC, total contra o estimado, BDI). Uma planilha por edital: regravar troca todas as linhas
+    dele. `codigo_referencia` e `fonte_referencia` (SINAPI, SICRO, SABESP, próprio) ficam como
+    vieram, para o casamento futuro com a tabela da referência.
+    """
+
+    __tablename__ = "planilha_linha"
+    __table_args__ = (
+        # Também serve de índice por edital (id_pncp é a primeira coluna).
+        UniqueConstraint("id_pncp", "ordem", name="uq_planilha_linha_ordem"),
+        CheckConstraint(
+            "metodo IN (" + ", ".join(f"'{m}'" for m in METODOS_PLANILHA) + ")",
+            name="ck_planilha_linha_metodo",
+        ),
+        CheckConstraint(
+            "tipo IN (" + ", ".join(f"'{t}'" for t in TIPOS_LINHA) + ")",
+            name="ck_planilha_linha_tipo",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    # `id_na_fonte` do edital do PNCP, a mesma chave de `planilha_edital`.
+    id_pncp: Mapped[str] = mapped_column(Text)
+    # Nome do arquivo (ou "edital: <nome>") e sha256 do documento de onde a linha veio.
+    documento: Mapped[str] = mapped_column(Text)
+    sha256: Mapped[str] = mapped_column(Text)
+    metodo: Mapped[str] = mapped_column(Text)
+    # Posição da linha na planilha, a partir de 1.
+    ordem: Mapped[int] = mapped_column(Integer)
+    item: Mapped[str | None] = mapped_column(Text)
+    codigo_referencia: Mapped[str | None] = mapped_column(Text)
+    fonte_referencia: Mapped[str | None] = mapped_column(Text)
+    data_base: Mapped[date | None] = mapped_column(Date)
+    secao: Mapped[str | None] = mapped_column(Text)
+    descricao: Mapped[str] = mapped_column(Text)
+    unidade: Mapped[str] = mapped_column(Text)
+    quantidade: Mapped[Decimal] = mapped_column(Numeric)
+    preco_sem_bdi: Mapped[Decimal | None] = mapped_column(Numeric)
+    # Preço unitário (o que a planilha multiplica pela quantidade) e o total da linha. Se tem
+    # BDI dentro, só se sabe pelo BDI da linha, pelo `preco_sem_bdi` ou pelo rodapé.
+    preco_unitario: Mapped[Decimal] = mapped_column(Numeric)
+    preco_total: Mapped[Decimal] = mapped_column(Numeric)
+    # BDI da linha em fração, só se plausível (a mesma regra de `preco_item`).
+    bdi: Mapped[Decimal | None] = mapped_column(Numeric)
+    # A conta fecha ao centavo: round(quantidade × unitário, 2) = total (± R$ 0,01). A leitura
+    # já exige 0,3%; esta marca separa a conta exata da que só fecha com arredondamento.
+    conferida: Mapped[bool] = mapped_column(Boolean)
+    tipo: Mapped[str] = mapped_column(Text)
+    # Fora das somas, da curva ABC e do BDI (`tipo` diferente de `item`).
+    e_agrupadora: Mapped[bool] = mapped_column(Boolean)
+    # Serviço-padrão da linha (o mesmo de `preco_item`), nulo fora dos oito.
+    servico: Mapped[str | None] = mapped_column(Text)
+    pagina: Mapped[int | None] = mapped_column(Integer)
+    gravado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+@dataclass(frozen=True)
+class PlanilhaLinhaNova:
+    """Linha a gravar em `planilha_linha` (sem id, edital, documento e método)."""
+
+    ordem: int
+    item: str | None
+    codigo_referencia: str | None
+    fonte_referencia: str | None
+    data_base: date | None
+    secao: str | None
+    descricao: str
+    unidade: str
+    quantidade: Decimal
+    preco_sem_bdi: Decimal | None
+    preco_unitario: Decimal
+    preco_total: Decimal
+    bdi: Decimal | None
+    conferida: bool
+    servico: str | None
+    pagina: int | None
+    tipo: TipoLinha = "item"
+
+    @property
+    def e_agrupadora(self) -> bool:
+        return self.tipo != "item"
+
+
+class PlanilhaResumo(Base):
+    """Por edital: o que o rodapé da planilha declara e a última tentativa do `regravar`.
+
+    `total_declarado`: "TOTAL GERAL", "VALOR GLOBAL" e afins (no da IA, o total que ela leu e
+    a soma conferiu); `bdi_rodape`: BDI citado fora das linhas. `regravar_em` e
+    `regravar_desfecho`: a última tentativa de `radar planilhas regravar` (a rodada padrão não
+    tenta de novo quem já foi tentado).
+    """
+
+    __tablename__ = "planilha_resumo"
+
+    id_pncp: Mapped[str] = mapped_column(Text, primary_key=True)
+    total_declarado: Mapped[Decimal | None] = mapped_column(Numeric)
+    bdi_rodape: Mapped[Decimal | None] = mapped_column(Numeric)
+    regravar_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    regravar_desfecho: Mapped[str | None] = mapped_column(Text)

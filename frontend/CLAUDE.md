@@ -9,8 +9,12 @@ Antes de criar um componente: `astryx search`, depois `src/componentes/`; compon
 - **Rotas (lista fechada da v1)**, todas em `src/rotas.tsx`, que também gera o menu:
   - `/`: painel (primeiro no menu)
   - `/editais`: lista de editais (no menu)
+  - `/contratos`: contratos a vencer (no menu, depois da lista; contratos do PNCP que vencem em 6 a 24 meses e os rescindidos há até 12 meses)
+  - `/mercado`: mapa de prospecção, indicadores de água (SINISA) por município (no menu)
   - `/edital/:id`: detalhe
+  - `/vai-sair`: itens do Plano de Contratações Anual (PCA) dos órgãos, em tabela com filtros e CSV (no menu)
   - `/entrar`: login por código no e-mail (Cognito, `src/dados/sessao.ts`); com a fonte de exemplo é só visual
+  - `/diarios`: avisos dos diários oficiais (Querido Diário, CC-BY 4.0), fora do menu, com link no painel
   - `*`: 404 ("Página não encontrada", com link para a lista (`/editais`)); captura o resto, fica por último e fora do menu
 
   Rota nova, página nova ou item de menu novo só com pedido explícito. O roteador é `HashRouter` e o build usa `base: './'`.

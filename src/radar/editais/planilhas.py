@@ -9,7 +9,7 @@ from typing import Any
 from sqlalchemy import false, or_, select
 from sqlalchemy.orm import Session
 
-from radar.editais.filtro import Criterios, _casa_termos, separar_id_publico
+from radar.editais.filtro import Criterios, _casa_linha, _casa_termos, separar_id_publico
 from radar.editais.modelos import Edital, Fonte
 from radar.editais.resultados import FUSO, _chave
 
@@ -105,7 +105,7 @@ def alvos_planilha(
 
     Na publicação, e não só depois de homologados: a planilha sai com o edital.
     """
-    casamentos = [_casa_termos(criterios.linhas[n]) for n in linhas if n in criterios.linhas]
+    casamentos = [_casa_linha(criterios, n) for n in linhas if n in criterios.linhas]
     desde = agora.astimezone(FUSO).replace(tzinfo=None) - timedelta(days=janela_dias)
     consulta = (
         select(*_COLUNAS)
