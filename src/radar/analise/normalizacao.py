@@ -1926,7 +1926,14 @@ def juntar(
             return
         chave = valor
         if valor in DOCUMENTOS_POR_TRECHO:
-            chave = f"{valor}:{sem_acento(_colapsar(a.trecho))}"
+            plano = sem_acento(_colapsar(a.trecho))
+            chave = f"{valor}:{plano}"
+            # O mesmo trecho, mais curto ou mais longo, vindo de outro pedaço (a página de
+            # sobreposição): fica o primeiro, não vira segunda evidência.
+            for outra in documentos:
+                anterior = outra.partition(":")[2]
+                if outra.startswith(f"{valor}:") and (plano in anterior or anterior in plano):
+                    return
         documentos.setdefault(
             chave, CategoriaEvidencia(valor=valor, trecho=a.trecho, pagina=item.pagina)
         )

@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from radar.analise.exigencias import (
+    DOCUMENTOS_POR_TRECHO,
     Atestado,
     CategoriaEvidencia,
     Exigencias,
@@ -390,13 +391,21 @@ def _indice(
 def _documentos(exigidos: list[CategoriaEvidencia], perfil: Perfil) -> ItemComparacao:
     # O mesmo valor pode vir em mais de um trecho (`DOCUMENTOS_POR_TRECHO`): listado uma vez.
     valores = list(dict.fromkeys(d.valor for d in exigidos))
-    faltam = [v for v in valores if v not in perfil.documentos]
+    # Piso de faturamento ou índice de rentabilidade não é documento que se tira: sempre
+    # `verificar`, mesmo com o valor no perfil (o perfil não guarda o faturamento).
+    a_conferir = [v for v in valores if v in DOCUMENTOS_POR_TRECHO]
+    faltam = [v for v in valores if v not in perfil.documentos and v not in a_conferir]
     exigido = ", ".join(valores)
     primeiro = exigidos[0]
+    motivos = []
     if faltam:
+        motivos.append(f"o perfil não lista: {', '.join(faltam)} (dá para tirar)")
+    if a_conferir:
+        motivos.append("faturamento ou rentabilidade mínimos: confira o valor no trecho")
+    if motivos:
         return _item(
             "documentos", "verificar", exigido, ", ".join(perfil.documentos),
-            f"o perfil não lista: {', '.join(faltam)} (dá para tirar)", primeiro,
+            "; ".join(motivos), primeiro,
         )  # fmt: skip
     return _item(
         "documentos", "atende", exigido, ", ".join(perfil.documentos),

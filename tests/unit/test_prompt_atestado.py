@@ -337,3 +337,30 @@ def test_faturamento_e_rentabilidade_ficam_os_dois() -> None:
     [item] = [i for i in comparar(exigencias, perfil, False).itens if i.campo == "documentos"]
     assert item.situacao == "verificar"
     assert item.exigido.count("faturamento_ou_rentabilidade") == 1
+    assert "confira o valor no trecho" in item.motivo
+    assert "dá para tirar" not in item.motivo  # o perfil de exemplo tem a falência
+
+
+def test_faturamento_no_perfil_nao_vira_atende() -> None:
+    """Revisão M1: pôr o valor no perfil não diz que a empresa tem o faturamento exigido."""
+    texto = f"[[pagina 1]]\n{FATURAMENTO}."
+    ancorados, _ = ancorar([_documento(FATURAMENTO)], texto, 1)
+    exigencias, _ = juntar(ancorados, None)
+    perfil = carregar_perfil(RAIZ / "config" / "perfil.toml")
+    perfil = perfil.model_copy(
+        update={"documentos": [*perfil.documentos, "faturamento_ou_rentabilidade"]}
+    )
+    [item] = [i for i in comparar(exigencias, perfil, False).itens if i.campo == "documentos"]
+    assert item.situacao == "verificar"
+
+
+def test_o_mesmo_faturamento_em_dois_pedacos_fica_uma_vez() -> None:
+    """Revisão M3: a página de sobreposição ancora o mesmo faturamento com trechos de tamanhos
+    diferentes; fica uma evidência só."""
+    curto = FATURAMENTO[: len(FATURAMENTO) - 25]
+    texto = f"[[pagina 1]]\n{FATURAMENTO}."
+    do_primeiro, _ = ancorar([_documento(FATURAMENTO)], texto, 1)
+    do_segundo, _ = ancorar([_documento(curto)], texto, 1)
+    for ordem in ([*do_primeiro, *do_segundo], [*do_segundo, *do_primeiro]):
+        exigencias, _ = juntar(ordem, None)
+        assert [d.valor for d in exigencias.documentos] == ["faturamento_ou_rentabilidade"]
