@@ -103,6 +103,10 @@ def processar_com_span(
 def processar_mensagem(
     sessao: Session, mensagem: Mensagem, fontes: Mapping[str, FonteRetrato], agora: datetime
 ) -> Desfecho:
+    if mensagem.tipo == "edital_mudou":
+        # O relay não publica este evento (ainda sem consumidor); se chegar, só confirma.
+        logger.info("evento_sem_consumidor", extra={"outbox_id": mensagem.outbox_id})
+        return "ok"
     try:
         if mensagem.tipo == "pagina_coletada":
             return _processar_pagina(sessao, mensagem.carga["pagina_id"])

@@ -10,7 +10,9 @@ def test_cadeia_linear_ate_a_fonte_caesb() -> None:
     config = AlembicConfig(str(RAIZ / "alembic.ini"))
     config.set_main_option("script_location", str(RAIZ / "migrations"))
     script = ScriptDirectory.from_config(config)
-    assert script.get_heads() == ["0019"]
+    # 0022 (o que mudou) aponta para 0019; o controlador religa a cadeia no merge.
+    assert script.get_heads() == ["0022"]
+    assert script.get_revision("0022").down_revision == "0019"
     assert script.get_revision("0019").down_revision == "0018"
     assert script.get_revision("0018").down_revision == "0017"
     assert script.get_revision("0017").down_revision == "0016"

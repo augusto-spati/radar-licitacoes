@@ -19,11 +19,14 @@ from radar.analise import (
 from radar.api.identidade import nome_de_exibicao
 from radar.coleta import FalhaColeta
 from radar.editais import (
+    CampoMudanca,
     EditalDetalhe,
     EditalResumo,
     Fonte,
     HistoricoOrgao,
+    MudancaLida,
     OrigemHistorico,
+    OrigemMudanca,
     Painel,
     Situacao,
     TriagemResumo,
@@ -130,6 +133,22 @@ class EditalResumoOut(BaseModel):
     municipio_do_edital: bool = False
     # Sem valor estimado e o edital diz que o orçamento é sigiloso.
     orcamento_sigiloso: bool = False
+    # Última mudança que o radar percebeu no edital (prazo, situação, valor, documento novo...),
+    # com fuso; nula se nunca mudou. O front mostra o selo "Alterado" nos últimos 7 dias.
+    mudou_em: str | None = None
+
+
+class MudancaOut(BaseModel):
+    """Uma mudança do edital. Datas sem fuso (Brasília, como as do edital); valor decimal em
+    texto; em `documento_novo`, `valor_novo` é o nome do anexo e `tipo_documento` a classe tirada
+    dele (resposta, errata, retificacao, adendo, republicacao) ou nula."""
+
+    momento: str
+    campo: CampoMudanca
+    valor_anterior: str | None
+    valor_novo: str | None
+    tipo_documento: str | None
+    origem: OrigemMudanca
 
 
 class EditalDetalheOut(EditalResumoOut):
@@ -138,6 +157,8 @@ class EditalDetalheOut(EditalResumoOut):
     situacao_normalizada: Situacao
     data_publicacao: str | None
     data_abertura_proposta: str | None
+    # Da mais nova para a mais velha.
+    mudancas: list[MudancaOut] = []
 
 
 class ListaOut(BaseModel):
@@ -229,10 +250,26 @@ def resumo_out(edital: EditalResumo) -> EditalResumoOut:
         valor_do_edital=edital.valor_do_edital,
         municipio_do_edital=edital.municipio_do_edital,
         orcamento_sigiloso=edital.orcamento_sigiloso,
+        mudou_em=iso_com_fuso(edital.mudou_em),
     )
 
 
-def detalhe_out(edital: EditalDetalhe) -> EditalDetalheOut:
+def mudanca_out(mudanca: MudancaLida) -> MudancaOut:
+    momento = iso_com_fuso(mudanca.momento)
+    assert momento is not None
+    return MudancaOut(
+        momento=momento,
+        campo=mudanca.campo,
+        valor_anterior=mudanca.valor_anterior,
+        valor_novo=mudanca.valor_novo,
+        tipo_documento=mudanca.tipo_documento,
+        origem=mudanca.origem,
+    )
+
+
+def detalhe_out(
+    edital: EditalDetalhe, mudancas: list[MudancaLida] | None = None
+) -> EditalDetalheOut:
     return EditalDetalheOut(
         **resumo_out(edital).model_dump(),
         orgao_cnpj=edital.orgao_cnpj,
@@ -240,6 +277,7 @@ def detalhe_out(edital: EditalDetalhe) -> EditalDetalheOut:
         situacao_normalizada=edital.situacao_normalizada,
         data_publicacao=_iso(edital.data_publicacao),
         data_abertura_proposta=_iso(edital.data_abertura_proposta),
+        mudancas=[mudanca_out(m) for m in mudancas or []],
     )
 
 

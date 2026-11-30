@@ -7,24 +7,42 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, cast
 from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
-from sqlalchemy import Boolean, ColumnElement, literal_column, tuple_, update
+from sqlalchemy import (
+    Boolean,
+    ColumnElement,
+    Table,
+    bindparam,
+    literal_column,
+    select,
+    tuple_,
+    update,
+)
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.expression import ColumnClause
 
 from radar.editais.modelos import Edital, Fonte, Situacao
+from radar.editais.mudancas import (
+    Diferenca,
+    anexos_mudaram,
+    diferencas,
+    documentos_novos,
+    gravar_mudancas,
+    ler_anteriores,
+)
 
 logger = logging.getLogger(__name__)
 
 FUSO = ZoneInfo("America/Sao_Paulo")
 # Linhas por comando: ~22 colunas x 1000 fica bem abaixo do limite de 65535 parâmetros.
 _LOTE = 1000
-# Colunas gravadas só na inserção: o ON CONFLICT não as sobrescreve.
-_SO_NA_INSERCAO = frozenset({"primeiro_visto_em"})
+# Colunas que o ON CONFLICT não sobrescreve: `primeiro_visto_em` só na inserção; `mudou_em`
+# só por `editais.mudancas`.
+_SO_NA_INSERCAO = frozenset({"primeiro_visto_em", "mudou_em"})
 
 # PNCP: 1 Divulgada, 2 Revogada, 3 Anulada, 4 Suspensa. Código desconhecido vira "outra".
 _SITUACAO_PNCP: dict[int, Situacao] = {1: "aberta", 2: "encerrada", 3: "encerrada", 4: "outra"}
@@ -96,6 +114,7 @@ class EditalNormalizado(BaseModel):
             "data_abertura_proposta": self.data_abertura_proposta,
             "data_encerramento_proposta": self.data_encerramento_proposta,
             "link_origem": self.link_origem,
+            "anexos": [a.model_dump() for a in self.anexos],
             "hash_conteudo": _hash(self.model_dump(exclude={"bruto"})),
             "bruto": self.bruto,
         }
@@ -272,26 +291,55 @@ def _contar(
     resultado.ignorados += total - len(inseridas) - len(atualizadas)
 
 
-def registrar(sessao: Session, registros: list[dict[str, Any]]) -> ResultadoRegistro:
-    """Grava registros brutos do PNCP. Vence o de dataAtualizacaoGlobal mais nova. Sem commit."""
+def _chave(linha: dict[str, Any]) -> _Chave:
+    return (linha["fonte"], linha["id_na_fonte"])
+
+
+def registrar(
+    sessao: Session, registros: list[dict[str, Any]], agora: datetime | None = None
+) -> ResultadoRegistro:
+    """Grava registros brutos do PNCP. Vence o de dataAtualizacaoGlobal mais nova. Sem commit.
+
+    Cada edital atualizado é comparado com o gravado (`editais.mudancas`). A consulta do PNCP
+    não lista os arquivos: toda atualização marca a análise do edital como desatualizada, e a
+    rodada de análise só chama a IA de novo se o hash dos documentos mudou.
+    """
     resultado = ResultadoRegistro()
     validos = _validar_pncp(registros, resultado)
     if not validos:
         return resultado
-    linhas = [parsed.para_linha(bruto) for parsed, bruto in validos.values()]
+    linhas = sorted((parsed.para_linha(bruto) for parsed, bruto in validos.values()), key=_chave)
+    anteriores = ler_anteriores(sessao, (_chave(linha) for linha in linhas))
     inseridas, atualizadas = _upsert(
         sessao, linhas, lambda novo: Edital.data_atualizacao < novo.data_atualizacao
     )
     _contar(resultado, len(linhas), inseridas, atualizadas)
+    mudancas = {
+        _chave(linha): diferencas(anteriores[_chave(linha)], linha)
+        for linha in linhas
+        if _chave(linha) in atualizadas and _chave(linha) in anteriores
+    }
+    gravar_mudancas(
+        sessao,
+        {chave: lista for chave, lista in mudancas.items() if lista},
+        agora or datetime.now(UTC),
+        desatualizar=atualizadas,
+    )
     return resultado
 
 
-def registrar_normalizados(sessao: Session, registros: list[dict[str, Any]]) -> ResultadoRegistro:
+def registrar_normalizados(
+    sessao: Session, registros: list[dict[str, Any]], agora: datetime | None = None
+) -> ResultadoRegistro:
     """Grava editais já normalizados (fontes de retrato). Sem commit.
 
     Atualiza só quando o hash do conteúdo muda, com um log `edital_alterado` por edital
     (inserido ou igual não loga); `visto_em` é renovado em todos os válidos. No mesmo lote, a
     última ocorrência de uma chave vence (as anteriores contam como ignoradas).
+
+    O atualizado é comparado com o gravado (`editais.mudancas`): campos relevantes e anexos
+    novos. Anexo que entra ou sai marca a análise como desatualizada. Lista de anexos vazia
+    quando a gravada tinha algum (o detalhe falhou) mantém a gravada.
     """
     resultado = ResultadoRegistro()
     vencedores: dict[tuple[str, str], EditalNormalizado] = {}
@@ -309,18 +357,24 @@ def registrar_normalizados(sessao: Session, registros: list[dict[str, Any]]) -> 
     if not vencedores:
         return resultado
 
-    visto_em = datetime.now(UTC)
+    visto_em = agora or datetime.now(UTC)
     mudou_em = _brasilia_sem_fuso(visto_em)
+    anteriores = ler_anteriores(sessao, vencedores)
     linhas = [
         e.para_linha() | {"visto_em": visto_em, "data_atualizacao": mudou_em}
-        for e in vencedores.values()
+        for _, e in sorted(vencedores.items())
     ]
+    for linha in linhas:
+        gravados = anteriores.get(_chave(linha), {}).get("anexos")
+        if not linha["anexos"] and gravados:
+            linha["anexos"] = gravados
     inseridas, atualizadas = _upsert(
         sessao, linhas, lambda novo: Edital.hash_conteudo.is_distinct_from(novo.hash_conteudo)
     )
     _contar(resultado, len(linhas), inseridas, atualizadas)
     for fonte, id_na_fonte in sorted(atualizadas):
         logger.info("edital_alterado", extra={"fonte": fonte, "id_na_fonte": id_na_fonte})
+    _mudancas_normalizados(sessao, linhas, anteriores, atualizadas, visto_em)
 
     sem_mudanca = set(vencedores) - inseridas - atualizadas
     if sem_mudanca:
@@ -329,7 +383,55 @@ def registrar_normalizados(sessao: Session, registros: list[dict[str, Any]]) -> 
             .where(tuple_(Edital.fonte, Edital.id_na_fonte).in_(sem_mudanca))
             .values(visto_em=visto_em)
         )
+        _guardar_anexos_ausentes(sessao, linhas, anteriores, sem_mudanca)
     return resultado
+
+
+def _mudancas_normalizados(
+    sessao: Session,
+    linhas: list[dict[str, Any]],
+    anteriores: dict[_Chave, dict[str, Any]],
+    atualizadas: set[_Chave],
+    agora: datetime,
+) -> None:
+    mudancas: dict[_Chave, list[Diferenca]] = {}
+    desatualizar: set[_Chave] = set()
+    for linha in linhas:
+        chave = _chave(linha)
+        antes = anteriores.get(chave)
+        if chave not in atualizadas or antes is None:
+            continue
+        lista = diferencas(antes, linha) + documentos_novos(antes["anexos"], linha["anexos"])
+        if lista:
+            mudancas[chave] = lista
+        if anexos_mudaram(antes["anexos"], linha["anexos"]):
+            desatualizar.add(chave)
+    gravar_mudancas(sessao, mudancas, agora, desatualizar=desatualizar)
+
+
+def _guardar_anexos_ausentes(
+    sessao: Session,
+    linhas: list[dict[str, Any]],
+    anteriores: dict[_Chave, dict[str, Any]],
+    sem_mudanca: set[_Chave],
+) -> None:
+    """Edital igual, mas sem a lista de anexos guardada (gravado antes da 0022): guarda agora,
+    para o próximo documento novo ser percebido. Uma vez por edital."""
+    faltando = [
+        {"b_fonte": linha["fonte"], "b_id": linha["id_na_fonte"], "b_anexos": linha["anexos"]}
+        for linha in linhas
+        if _chave(linha) in sem_mudanca and anteriores[_chave(linha)].get("anexos") is None
+    ]
+    if faltando:
+        tabela = cast(Table, Edital.__table__)
+        sessao.execute(
+            update(tabela)
+            .where(
+                tabela.c.fonte == bindparam("b_fonte"), tabela.c.id_na_fonte == bindparam("b_id")
+            )
+            .values(anexos=bindparam("b_anexos", type_=tabela.c.anexos.type)),
+            faltando,
+        )
 
 
 def reconciliar_retrato(
@@ -347,13 +449,22 @@ def reconciliar_retrato(
     """
     if fonte == Fonte.pncp:
         raise ValueError("o pncp é coletado por janelas, não por retrato")
+    condicoes = (
+        Edital.fonte == fonte,
+        Edital.situacao_normalizada.in_(["aberta", "em_julgamento"]),
+        Edital.id_na_fonte.not_in(vistos),
+    )
+    situacao_antes = dict(
+        sessao.execute(
+            select(Edital.id_na_fonte, Edital.situacao_original)
+            .where(*condicoes)
+            .order_by(Edital.id_na_fonte)
+            .with_for_update()
+        ).all()
+    )
     comando = (
         update(Edital)
-        .where(
-            Edital.fonte == fonte,
-            Edital.situacao_normalizada.in_(["aberta", "em_julgamento"]),
-            Edital.id_na_fonte.not_in(vistos),
-        )
+        .where(*condicoes)
         .values(
             situacao_normalizada="encerrada",
             situacao_original=rotulo,
@@ -363,6 +474,16 @@ def reconciliar_retrato(
         .returning(Edital.id_na_fonte)
     )
     encerrados = sorted(sessao.scalars(comando))
+    gravar_mudancas(
+        sessao,
+        {
+            (fonte, i): [Diferenca("situacao", situacao_antes.get(i), rotulo)]
+            for i in encerrados
+            if situacao_antes.get(i) != rotulo
+        },
+        quando,
+        origem="reconciliacao",
+    )
     for id_na_fonte in encerrados:
         logger.info(
             "edital_saiu_da_lista",

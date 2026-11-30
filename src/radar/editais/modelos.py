@@ -5,11 +5,13 @@ from typing import Any, Literal, get_args
 
 from sqlalchemy import (
     CHAR,
+    BigInteger,
     Boolean,
     CheckConstraint,
     Computed,
     DateTime,
     ForeignKeyConstraint,
+    Identity,
     Index,
     Integer,
     Numeric,
@@ -86,9 +88,62 @@ class Edital(Base):
     )
     hash_conteudo: Mapped[str | None] = mapped_column(Text)
     bruto: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    # Anexos vistos por último (`{"nome", "id"}`), para achar o documento novo na próxima coleta.
+    # Nulo = nunca comparado (PNCP, que não lista anexos, ou edital de antes da 0022).
+    anexos: Mapped[list[dict[str, str]] | None] = mapped_column(JSONB)
+    # Quando entrou a última linha de `edital_mudanca` (só `editais.mudancas` grava).
+    mudou_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     busca: Mapped[str | None] = mapped_column(
         TSVECTOR, Computed("to_tsvector('portuguese', radar_unaccent(objeto))", persisted=True)
     )
+
+
+CampoMudanca = Literal[
+    "data_encerramento_proposta",
+    "data_abertura_proposta",
+    "situacao",
+    "valor_estimado",
+    "objeto",
+    "modalidade",
+    "documento_novo",
+]
+CAMPOS_MUDANCA = get_args(CampoMudanca)
+OrigemMudanca = Literal["coleta", "reconciliacao"]
+ORIGENS_MUDANCA = get_args(OrigemMudanca)
+
+
+class EditalMudanca(Base):
+    """Uma diferença entre o edital gravado e o que a coleta trouxe, ou um documento novo.
+
+    `situacao` guarda a situação original (o texto da fonte); datas em ISO sem fuso (Brasília);
+    valor como decimal em texto. Em `documento_novo`, `valor_novo` é o nome do anexo e
+    `tipo_documento` a classe tirada do nome (adendo, errata...).
+    """
+
+    __tablename__ = "edital_mudanca"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["fonte", "id_na_fonte"],
+            ["edital.fonte", "edital.id_na_fonte"],
+            name="fk_edital_mudanca_edital",
+            ondelete="CASCADE",
+        ),
+        CheckConstraint(f"campo IN ({_lista_sql(CAMPOS_MUDANCA)})", name="ck_edital_mudanca_campo"),
+        CheckConstraint(
+            f"origem IN ({_lista_sql(ORIGENS_MUDANCA)})", name="ck_edital_mudanca_origem"
+        ),
+        Index("ix_edital_mudanca_edital", "fonte", "id_na_fonte", "momento"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    fonte: Mapped[str] = mapped_column(Text)
+    id_na_fonte: Mapped[str] = mapped_column(Text)
+    momento: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    campo: Mapped[str] = mapped_column(Text)
+    valor_anterior: Mapped[str | None] = mapped_column(Text)
+    valor_novo: Mapped[str | None] = mapped_column(Text)
+    tipo_documento: Mapped[str | None] = mapped_column(Text)
+    origem: Mapped[str] = mapped_column(Text)
 
 
 SituacaoResultado = Literal[

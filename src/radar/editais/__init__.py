@@ -47,8 +47,11 @@ from radar.editais.historico import (
     limite_inexequivel,
 )
 from radar.editais.modelos import (
+    CAMPOS_MUDANCA,
     CRITERIOS,
+    CampoMudanca,
     Fonte,
+    OrigemMudanca,
     PreferenciaUsuario,
     ResultadoBusca,
     ResultadoExterno,
@@ -56,6 +59,7 @@ from radar.editais.modelos import (
     Situacao,
     Triagem,
 )
+from radar.editais.mudancas import MudancaLida, mudancas_do_edital, tipo_documento
 from radar.editais.painel import (
     LIMITE_NAO_VAMOS,
     LIMITE_SECAO,
@@ -94,6 +98,12 @@ from radar.editais.resultados import (
 from radar.editais.triagem import EstadoTriagem, TriagemResumo, apagar_triagem, gravar_triagem
 
 __all__ = [
+    "CAMPOS_MUDANCA",
+    "CampoMudanca",
+    "MudancaLida",
+    "OrigemMudanca",
+    "mudancas_do_edital",
+    "tipo_documento",
     "CRITERIOS",
     "PreferenciaUsuario",
     "gravar_prioridade",

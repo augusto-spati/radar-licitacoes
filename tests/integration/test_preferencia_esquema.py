@@ -21,6 +21,8 @@ LEITURA_API = (
     "resultado_externo",
     "preco_item",
     "planilha_edital",
+    # 0022: o detalhe lê o histórico de mudanças do edital.
+    "edital_mudanca",
 )
 ESCRITA_API = {
     "triagem": {"SELECT", "INSERT", "UPDATE", "DELETE"},

@@ -127,6 +127,8 @@ class EditalResumo:
     valor_do_edital: bool = field(default=False, kw_only=True)
     municipio_do_edital: bool = field(default=False, kw_only=True)
     orcamento_sigiloso: bool = field(default=False, kw_only=True)
+    # Última mudança gravada em `edital_mudanca` (o selo "Alterado" do front).
+    mudou_em: datetime | None = field(default=None, kw_only=True)
 
     @property
     def id_publico(self) -> str:
@@ -183,6 +185,7 @@ _COLUNAS_RESUMO: list[Any] = [
     Edital.link_origem,
     Edital.primeiro_visto_em,
     _PRAZO_A_CONFIRMAR.label("prazo_a_confirmar"),
+    Edital.mudou_em,
 ]
 
 

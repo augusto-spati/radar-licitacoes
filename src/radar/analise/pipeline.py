@@ -128,6 +128,7 @@ def versao_prompt_atual() -> str:
 
 
 def ja_analisado(sessao: Session, alvo: AlvoAnalise, modelo: str, versao: str) -> bool:
+    """Há análise do modelo na `versao` e a coleta não a marcou como desatualizada."""
     return (
         sessao.scalar(
             select(AnaliseEdital.id).where(
@@ -135,10 +136,47 @@ def ja_analisado(sessao: Session, alvo: AlvoAnalise, modelo: str, versao: str) -
                 AnaliseEdital.id_na_fonte == alvo.id_na_fonte,
                 AnaliseEdital.modelo == modelo,
                 AnaliseEdital.versao_prompt == versao,
+                AnaliseEdital.desatualizada_em.is_(None),
             )
         )
         is not None
     )
+
+
+def _hash_documentos(linhas: list[_Documento]) -> str:
+    return hashlib.sha256(
+        "|".join(f"{d.sequencial}:{d.sha256 or ''}" for d in linhas).encode()
+    ).hexdigest()
+
+
+def _desatualizada_com_mesmos_documentos(
+    sessao: Session, alvo: AlvoAnalise, modelo: str, versao: str, hash_documentos: str
+) -> AnaliseEdital | None:
+    """A análise marcada pela coleta cujos documentos, relidos, não mudaram: só tira a marca.
+
+    A coleta marca quando os documentos *podem* ter mudado (anexo novo, edital do PNCP
+    atualizado); se o hash dos documentos é o mesmo, refazer só gastaria. Commita.
+    """
+    analise = sessao.scalar(
+        select(AnaliseEdital).where(
+            AnaliseEdital.fonte == alvo.fonte,
+            AnaliseEdital.id_na_fonte == alvo.id_na_fonte,
+            AnaliseEdital.modelo == modelo,
+            AnaliseEdital.versao_prompt == versao,
+            AnaliseEdital.desatualizada_em.is_not(None),
+            AnaliseEdital.hash_documentos == hash_documentos,
+        )
+    )
+    if analise is None:
+        sessao.commit()
+        return None
+    analise.desatualizada_em = None
+    sessao.commit()
+    logger.info(
+        "analise_documentos_iguais",
+        extra={"fonte": alvo.fonte, "id_na_fonte": alvo.id_na_fonte, "modelo": modelo},
+    )
+    return analise
 
 
 def com_analise_desatualizada(sessao: Session, modelo: str, versao: str) -> set[tuple[str, str]]:
@@ -447,6 +485,12 @@ def analisar_edital(
         if not extraidos and all(d.sem_documento_util for d in documentos.linhas):
             # Só ZIPs de anexos (memorial, planilha): o edital ainda não está publicado.
             raise SemDocumentos(f"{alvo.fonte}~{alvo.id_na_fonte}")
+        hash_documentos = _hash_documentos(documentos.linhas)
+        igual = _desatualizada_com_mesmos_documentos(
+            sessao, alvo, dep.modelo, versao, hash_documentos
+        )
+        if igual is not None:
+            return igual
         docs_incompletos = any(
             d.status != "extraido" and not d.sem_documento_util for d in documentos.linhas
         )
@@ -479,9 +523,6 @@ def analisar_edital(
         else:
             usados = Resposta(texto="", tokens_entrada=entrada, tokens_saida=saida, latencia_ms=0)
             custo_usd = custo(usados, dep.config.preco(dep.modelo))
-        hash_documentos = hashlib.sha256(
-            "|".join(f"{d.sequencial}:{d.sha256 or ''}" for d in documentos.linhas).encode()
-        ).hexdigest()
         valores: dict[str, Any] = {
             "fonte": alvo.fonte,
             "id_na_fonte": alvo.id_na_fonte,
@@ -500,6 +541,7 @@ def analisar_edital(
             "tokens_saida": saida,
             "custo_usd": custo_usd,
             **_colunas_dados_do_edital(exigencias),
+            "desatualizada_em": None,
             "criada_em": agora,
         }
         atualizar = {
