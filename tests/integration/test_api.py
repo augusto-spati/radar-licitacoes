@@ -478,6 +478,25 @@ def test_historico_do_orgao(cliente: TestClient, sessao: Session) -> None:
     assert corpo["vencedores"][0]["nome"] == "Acme Ltda"
     assert corpo["vencedores"][0]["vitorias"] == 1
     assert corpo["reguas"][0]["poucos_casos"] is True
+    concorrencia = corpo["concorrencia"]
+    assert set(concorrencia) == {
+        "linhas",
+        "uf",
+        "valor_minimo",
+        "valor_maximo",
+        "amostras",
+        "poucas_amostras",
+        "concorrentes",
+        "incumbente",
+        "concentracao",
+    }
+    assert concorrencia["concentracao"] == {
+        "amostras": 1,
+        "maior_nome": "Acme Ltda",
+        "maior_participacao": "1.0000",
+        "hhi": "1.0000",
+        "poucas_amostras": True,
+    }
     codificado = cliente.get("/api/historicos/pncp~alvo%2F2026")
     assert codificado.json() == corpo
 

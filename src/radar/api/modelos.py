@@ -19,6 +19,8 @@ from radar.analise import (
 from radar.api.identidade import nome_de_exibicao
 from radar.coleta import FalhaColeta
 from radar.editais import (
+    Concorrencia,
+    ContratoVencido,
     EditalDetalhe,
     EditalResumo,
     Fonte,
@@ -349,6 +351,105 @@ class ReguaOut(BaseModel):
     poucos_casos: bool
 
 
+class ContratoVencidoOut(BaseModel):
+    id_publico: str
+    orgao_nome: str
+    data: str | None
+    valor_homologado: str | None
+    desconto: str | None
+    origem: OrigemHistorico
+
+
+class ConcorrenteOut(BaseModel):
+    nome: str
+    porte: str | None
+    vitorias: int
+    desconto_mediano: str | None
+    ultimo: ContratoVencidoOut
+
+
+class IncumbenteOut(BaseModel):
+    nome: str
+    porte: str | None
+    contrato: ContratoVencidoOut
+
+
+class ConcentracaoOut(BaseModel):
+    amostras: int
+    maior_nome: str | None
+    maior_participacao: str | None
+    hhi: str | None
+    poucas_amostras: bool
+
+
+class ConcorrenciaOut(BaseModel):
+    """Quem costuma ganhar serviço parecido (linhas do edital, mesma UF, estimado ±50%)."""
+
+    linhas: list[str]
+    uf: str | None
+    valor_minimo: str | None
+    valor_maximo: str | None
+    amostras: int
+    poucas_amostras: bool
+    concorrentes: list[ConcorrenteOut]
+    incumbente: IncumbenteOut | None
+    concentracao: ConcentracaoOut
+
+
+def _data_brasilia(data: datetime | None) -> str | None:
+    # Encerramento da proposta ou sessão de abertura: hora de Brasília sem fuso no banco.
+    return None if data is None else data.replace(tzinfo=FUSO).isoformat()
+
+
+def _contrato_vencido_out(c: ContratoVencido) -> ContratoVencidoOut:
+    return ContratoVencidoOut(
+        id_publico=c.id_publico,
+        orgao_nome=c.orgao_nome,
+        data=_data_brasilia(c.data),
+        valor_homologado=_decimal(c.valor_homologado),
+        desconto=_decimal(c.desconto),
+        origem=c.origem,
+    )
+
+
+def concorrencia_out(c: Concorrencia) -> ConcorrenciaOut:
+    k = c.concentracao
+    return ConcorrenciaOut(
+        linhas=c.linhas,
+        uf=c.uf,
+        valor_minimo=_decimal(c.valor_minimo),
+        valor_maximo=_decimal(c.valor_maximo),
+        amostras=c.amostras,
+        poucas_amostras=c.poucas_amostras,
+        concorrentes=[
+            ConcorrenteOut(
+                nome=v.nome,
+                porte=v.porte,
+                vitorias=v.vitorias,
+                desconto_mediano=_decimal(v.desconto_mediano),
+                ultimo=_contrato_vencido_out(v.ultimo),
+            )
+            for v in c.concorrentes
+        ],
+        incumbente=(
+            None
+            if c.incumbente is None
+            else IncumbenteOut(
+                nome=c.incumbente.nome,
+                porte=c.incumbente.porte,
+                contrato=_contrato_vencido_out(c.incumbente.contrato),
+            )
+        ),
+        concentracao=ConcentracaoOut(
+            amostras=k.amostras,
+            maior_nome=k.maior_nome,
+            maior_participacao=_decimal(k.maior_participacao),
+            hhi=_decimal(k.hhi),
+            poucas_amostras=k.poucas_amostras,
+        ),
+    )
+
+
 class HistoricoOut(BaseModel):
     orgao_cnpj: str | None
     orgao_nome: str
@@ -358,6 +459,8 @@ class HistoricoOut(BaseModel):
     vencedores: list[VencedorOut]
     reguas: list[ReguaOut]
     limite_inexequivel: str
+    # Dossiê de concorrência (sem IA); nulo só em resposta montada sem ele.
+    concorrencia: ConcorrenciaOut | None
 
 
 def historico_out(historico: HistoricoOrgao) -> HistoricoOut:
@@ -406,6 +509,9 @@ def historico_out(historico: HistoricoOrgao) -> HistoricoOut:
             for r in historico.reguas
         ],
         limite_inexequivel=str(historico.limite_inexequivel),
+        concorrencia=(
+            None if historico.concorrencia is None else concorrencia_out(historico.concorrencia)
+        ),
     )
 
 

@@ -10,6 +10,7 @@ os processos dele no TCE-PE.
 """
 
 import statistics
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
@@ -40,7 +41,14 @@ from radar.editais.externos import (
     OrigemHistorico,
     numero_licitacao,
 )
-from radar.editais.filtro import Criterios, _casamentos, bruto_do_edital, id_publico, obter_edital
+from radar.editais.filtro import (
+    Criterios,
+    EditalDetalhe,
+    _casamentos,
+    bruto_do_edital,
+    id_publico,
+    obter_edital,
+)
 from radar.editais.modelos import Edital, Fonte, ResultadoBusca, ResultadoExterno, ResultadoItem
 from radar.editais.resultados import PESSOA_FISICA
 
@@ -56,6 +64,10 @@ LIMITE_13303 = Decimal("0.70")
 UM_MILHAO = Decimal(1_000_000)
 CINCO_MILHOES = Decimal(5_000_000)
 _QUATRO_CASAS = Decimal("0.0001")
+# Dossiê de concorrência: "parecida" é o estimado a ±50% do deste edital.
+FAIXA_PARECIDA = Decimal("0.5")
+MINIMO_AMOSTRAS = 3
+TOP_CONCORRENTES = 5
 
 
 @dataclass(frozen=True)
@@ -94,6 +106,60 @@ class Regua:
 
 
 @dataclass(frozen=True)
+class ContratoVencido:
+    """Uma contratação ganha: a última de um concorrente ou a do incumbente."""
+
+    id_publico: str
+    orgao_nome: str
+    data: datetime | None
+    valor_homologado: Decimal | None
+    desconto: Decimal | None
+    origem: OrigemHistorico
+
+
+@dataclass(frozen=True)
+class Concorrente:
+    nome: str
+    porte: str | None
+    vitorias: int
+    desconto_mediano: Decimal | None
+    ultimo: ContratoVencido
+
+
+@dataclass(frozen=True)
+class Incumbente:
+    nome: str
+    porte: str | None
+    contrato: ContratoVencido
+
+
+@dataclass(frozen=True)
+class Concentracao:
+    """Vitórias do órgão no recorte (todas as linhas): quanto o maior leva e o HHI (0 a 1)."""
+
+    amostras: int
+    maior_nome: str | None
+    maior_participacao: Decimal | None
+    hhi: Decimal | None
+    poucas_amostras: bool
+
+
+@dataclass(frozen=True)
+class Concorrencia:
+    """Dossiê de concorrência: quem ganha serviço parecido, na mesma UF e faixa de valor."""
+
+    linhas: list[str]
+    uf: str | None
+    valor_minimo: Decimal | None
+    valor_maximo: Decimal | None
+    amostras: int
+    poucas_amostras: bool
+    concorrentes: list[Concorrente]
+    incumbente: Incumbente | None
+    concentracao: Concentracao
+
+
+@dataclass(frozen=True)
 class HistoricoOrgao:
     orgao_cnpj: str | None
     orgao_nome: str
@@ -103,6 +169,7 @@ class HistoricoOrgao:
     vencedores: list[Vencedor]
     reguas: list[Regua]
     limite_inexequivel: Decimal
+    concorrencia: Concorrencia | None = None
 
 
 def limite_inexequivel(orgao_cnpj: str | None) -> Decimal:
@@ -166,10 +233,10 @@ def _referencia_pncp() -> ColumnElement[Any]:
 def _casos(criterios: Criterios, agora: datetime) -> Subquery:
     """Casos do PNCP (edital + resumo) e de fora dele, dos últimos 24 meses, com alguma linha.
 
-    Colunas: fonte, id_na_fonte, orgao_cnpj, uf, objeto, data, valor_edital (o estimado do
-    edital, que dá a faixa), referencia (ordem das últimas), numero (só os externos), o resumo
-    (situacao, desconto, estimado e homologado considerados, vencedor) e um `linha_<i>`
-    booleano por linha do filtro, na ordem de `criterios.linhas`.
+    Colunas: fonte, id_na_fonte, orgao_cnpj, orgao_nome, uf, objeto, data, valor_edital (o
+    estimado do edital, que dá a faixa), referencia (ordem das últimas), numero (só os
+    externos), o resumo (situacao, desconto, estimado e homologado considerados, vencedor) e
+    um `linha_<i>` booleano por linha do filtro, na ordem de `criterios.linhas`.
     """
     agora_brasilia = agora.astimezone(FUSO).replace(tzinfo=None)
     inicio = _meses_atras(agora_brasilia, MESES_RECORTE)
@@ -180,6 +247,7 @@ def _casos(criterios: Criterios, agora: datetime) -> Subquery:
             Edital.fonte.label("fonte"),
             Edital.id_na_fonte.label("id_na_fonte"),
             Edital.orgao_cnpj.label("orgao_cnpj"),
+            Edital.orgao_nome.label("orgao_nome"),
             Edital.uf.label("uf"),
             Edital.objeto.label("objeto"),
             Edital.data_encerramento_proposta.label("data"),
@@ -211,6 +279,7 @@ def _casos(criterios: Criterios, agora: datetime) -> Subquery:
         externo.fonte.label("fonte"),
         externo.id_na_fonte.label("id_na_fonte"),
         externo.orgao_cnpj.label("orgao_cnpj"),
+        externo.orgao_nome.label("orgao_nome"),
         externo.uf.label("uf"),
         externo.objeto.label("objeto"),
         externo.data.label("data"),
@@ -288,6 +357,15 @@ def _mediana(valores: list[Decimal]) -> Decimal | None:
     return Decimal(statistics.median(valores)).quantize(_QUATRO_CASAS)
 
 
+def _chave_vencedor(linha: Any) -> tuple[str, str]:
+    """O CNPJ; sem ele, o nome. Pessoa física é uma por contratação (não há como somar)."""
+    if linha.vencedor_ni:
+        return ("ni", linha.vencedor_ni)
+    if linha.vencedor_nome == PESSOA_FISICA:
+        return ("pf", id_publico(linha.fonte, linha.id_na_fonte))
+    return ("nome", linha.vencedor_nome)
+
+
 def _vencedores(
     sessao: Session, casos: Subquery, filtro: list[ColumnElement[bool]]
 ) -> list[Vencedor]:
@@ -313,12 +391,7 @@ def _vencedores(
     )
     grupos: dict[tuple[str, str], dict[str, Any]] = {}
     for linha in sessao.execute(consulta):
-        if linha.vencedor_ni:
-            chave = ("ni", linha.vencedor_ni)
-        elif linha.vencedor_nome == PESSOA_FISICA:
-            chave = ("pf", id_publico(linha.fonte, linha.id_na_fonte))
-        else:
-            chave = ("nome", linha.vencedor_nome)
+        chave = _chave_vencedor(linha)
         # Mesma ordem de `_ultimas`: nome e porte vêm do resultado mais recente.
         grupo = grupos.setdefault(
             chave,
@@ -411,6 +484,148 @@ def _regua(
     )
 
 
+def _contrato_vencido(linha: Any) -> ContratoVencido:
+    return ContratoVencido(
+        id_publico=id_publico(linha.fonte, linha.id_na_fonte),
+        orgao_nome=linha.orgao_nome,
+        data=linha.data,
+        valor_homologado=linha.homologado_considerado,
+        # Desconto de `parcial` é provisório (regra da régua).
+        desconto=linha.desconto if linha.situacao == "homologada" else None,
+        origem=ROTULOS_FONTE[linha.fonte],
+    )
+
+
+def _ganhas(
+    sessao: Session,
+    casos: Subquery,
+    proprios: list[ColumnElement[bool]],
+    condicoes: list[ColumnElement[bool]],
+) -> list[Any]:
+    """Casos com vencedor, do mais recente ao mais antigo, com a coluna `proprio`."""
+    proprio = func.coalesce(or_(*proprios), false()) if proprios else false()
+    consulta = (
+        select(casos, proprio.label("proprio"))
+        .where(casos.c.vencedor_nome.is_not(None), *condicoes)
+        .order_by(*_ordem(casos))
+    )
+    return list(sessao.execute(consulta))
+
+
+def _concorrentes(ganhas: list[Any]) -> list[Concorrente]:
+    """Agrupa por vencedor (mais vitórias primeiro; empate, o que ganhou por último).
+
+    Pessoa física fica de fora: sem CPF não dá para saber se é a mesma pessoa.
+    """
+    grupos: dict[tuple[str, str], dict[str, Any]] = {}
+    for linha in ganhas:  # do mais recente ao mais antigo
+        chave = _chave_vencedor(linha)
+        if chave[0] == "pf":
+            continue
+        grupo = grupos.setdefault(
+            chave,
+            {
+                "nome": linha.vencedor_nome,
+                "porte": linha.vencedor_porte,
+                "vitorias": 0,
+                "descontos": [],
+                "ultimo": _contrato_vencido(linha),
+            },
+        )
+        grupo["vitorias"] += 1
+        if grupo["porte"] is None:
+            grupo["porte"] = linha.vencedor_porte
+        if linha.situacao == "homologada" and linha.desconto is not None:
+            grupo["descontos"].append(linha.desconto)
+    ordenados = sorted(grupos.values(), key=lambda g: -g["vitorias"])  # estável
+    return [
+        Concorrente(g["nome"], g["porte"], g["vitorias"], _mediana(g["descontos"]), g["ultimo"])
+        for g in ordenados[:TOP_CONCORRENTES]
+    ]
+
+
+def _concentracao(ganhas: list[Any]) -> Concentracao:
+    """Participação do maior vencedor e HHI (Σ participação²) pelo número de vitórias."""
+    contagem: Counter[tuple[str, str]] = Counter()
+    nomes: dict[tuple[str, str], str] = {}
+    for linha in ganhas:
+        chave = _chave_vencedor(linha)
+        contagem[chave] += 1
+        nomes.setdefault(chave, linha.vencedor_nome)  # o nome mais recente
+    total = sum(contagem.values())
+    if total == 0:
+        return Concentracao(0, None, None, None, poucas_amostras=True)
+    # Empate: most_common mantém a ordem de inserção, a do mais recente.
+    chave, maior = contagem.most_common(1)[0]
+    hhi = sum(Decimal(n) ** 2 for n in contagem.values()) / Decimal(total) ** 2
+    return Concentracao(
+        amostras=total,
+        maior_nome=nomes[chave],
+        maior_participacao=(Decimal(maior) / Decimal(total)).quantize(_QUATRO_CASAS),
+        hhi=hhi.quantize(_QUATRO_CASAS),
+        poucas_amostras=total < MINIMO_AMOSTRAS,
+    )
+
+
+def _da_linha(linha: Any, indices: list[int]) -> bool:
+    return not indices or any(getattr(linha, f"linha_{i}") for i in indices)
+
+
+def _concorrencia(
+    sessao: Session,
+    casos: Subquery,
+    criterios: Criterios,
+    proprios: list[ColumnElement[bool]],
+    edital: EditalDetalhe,
+) -> Concorrencia:
+    """Dossiê de concorrência do edital, sem IA.
+
+    Concorrentes: vencedores de contratações de qualquer órgão (PNCP e TCE-PE, 24 meses) que
+    casam alguma linha do edital (sem linha: qualquer uma), na UF dele e com o estimado do
+    edital passado a ±50% do estimado deste (sem valor: qualquer valor). O próprio edital fica
+    de fora. Incumbente: o vencedor da última contratação do mesmo órgão numa linha do edital.
+    Concentração: as vitórias do órgão em todas as linhas (como "Quem vence").
+    """
+    nomes = list(criterios.linhas)
+    indices = [nomes.index(linha) for linha in edital.linhas if linha in nomes]
+    condicoes: list[ColumnElement[bool]] = []
+    if indices:
+        condicoes.append(or_(*(casos.c[f"linha_{i}"] for i in indices)))
+    if edital.uf is not None:
+        condicoes.append(casos.c.uf == edital.uf)
+    valor = _positivo(edital.valor_estimado)
+    minimo = maximo = None
+    if valor is not None:
+        minimo = (valor * (1 - FAIXA_PARECIDA)).quantize(Decimal("0.01"))
+        maximo = (valor * (1 + FAIXA_PARECIDA)).quantize(Decimal("0.01"))
+        condicoes.append(casos.c.valor_edital.between(minimo, maximo))
+    parecidas = [g for g in _ganhas(sessao, casos, proprios, condicoes) if not g.proprio]
+    do_orgao = (
+        _ganhas(sessao, casos, proprios, [casos.c.orgao_cnpj == edital.orgao_cnpj])
+        if edital.orgao_cnpj
+        else []
+    )
+    anterior = next((g for g in do_orgao if not g.proprio and _da_linha(g, indices)), None)
+    incumbente = (
+        None
+        if anterior is None
+        else Incumbente(
+            anterior.vencedor_nome, anterior.vencedor_porte, _contrato_vencido(anterior)
+        )
+    )
+    return Concorrencia(
+        linhas=[nomes[i] for i in indices],
+        uf=edital.uf,
+        valor_minimo=minimo,
+        valor_maximo=maximo,
+        amostras=len(parecidas),
+        poucas_amostras=len(parecidas) < MINIMO_AMOSTRAS,
+        concorrentes=_concorrentes(parecidas),
+        incumbente=incumbente,
+        concentracao=_concentracao(do_orgao),
+    )
+
+
 def historico_do_edital(
     sessao: Session,
     criterios: Criterios,
@@ -430,6 +645,7 @@ def historico_do_edital(
     de todos os órgãos e das duas origens (PNCP e TCE-PE); com menos de 5 casos, vem também a
     régua da mesma linha sem UF e sem faixa. Edital sem CNPJ tem histórico vazio, mas régua.
     Com `modelo_analise`, a faixa usa o valor tirado do edital quando a fonte não traz valor.
+    `concorrencia`: o dossiê de concorrência (`_concorrencia`).
     """
     if agora.tzinfo is None or agora.utcoffset() is None:
         raise ValueError("agora precisa ter fuso horário")
@@ -457,4 +673,5 @@ def historico_do_edital(
         vencedores=_vencedores(sessao, casos, filtro),
         reguas=reguas,
         limite_inexequivel=limite_inexequivel(edital.orgao_cnpj),
+        concorrencia=_concorrencia(sessao, casos, criterios, proprios, edital),
     )

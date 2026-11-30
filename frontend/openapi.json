@@ -72,6 +72,192 @@
         "title": "AnaliseOut",
         "type": "object"
       },
+      "ConcentracaoOut": {
+        "properties": {
+          "amostras": {
+            "title": "Amostras",
+            "type": "integer"
+          },
+          "hhi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hhi"
+          },
+          "maior_nome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maior Nome"
+          },
+          "maior_participacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maior Participacao"
+          },
+          "poucas_amostras": {
+            "title": "Poucas Amostras",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "amostras",
+          "maior_nome",
+          "maior_participacao",
+          "hhi",
+          "poucas_amostras"
+        ],
+        "title": "ConcentracaoOut",
+        "type": "object"
+      },
+      "ConcorrenciaOut": {
+        "description": "Quem costuma ganhar serviço parecido (linhas do edital, mesma UF, estimado ±50%).",
+        "properties": {
+          "amostras": {
+            "title": "Amostras",
+            "type": "integer"
+          },
+          "concentracao": {
+            "$ref": "#/components/schemas/ConcentracaoOut"
+          },
+          "concorrentes": {
+            "items": {
+              "$ref": "#/components/schemas/ConcorrenteOut"
+            },
+            "title": "Concorrentes",
+            "type": "array"
+          },
+          "incumbente": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IncumbenteOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "linhas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Linhas",
+            "type": "array"
+          },
+          "poucas_amostras": {
+            "title": "Poucas Amostras",
+            "type": "boolean"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          },
+          "valor_maximo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Maximo"
+          },
+          "valor_minimo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Minimo"
+          }
+        },
+        "required": [
+          "linhas",
+          "uf",
+          "valor_minimo",
+          "valor_maximo",
+          "amostras",
+          "poucas_amostras",
+          "concorrentes",
+          "incumbente",
+          "concentracao"
+        ],
+        "title": "ConcorrenciaOut",
+        "type": "object"
+      },
+      "ConcorrenteOut": {
+        "properties": {
+          "desconto_mediano": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desconto Mediano"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "porte": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Porte"
+          },
+          "ultimo": {
+            "$ref": "#/components/schemas/ContratoVencidoOut"
+          },
+          "vitorias": {
+            "title": "Vitorias",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "nome",
+          "porte",
+          "vitorias",
+          "desconto_mediano",
+          "ultimo"
+        ],
+        "title": "ConcorrenteOut",
+        "type": "object"
+      },
       "ContadoresOut": {
         "properties": {
           "abertos": {
@@ -207,6 +393,69 @@
           "origem"
         ],
         "title": "ContratacaoPassadaOut",
+        "type": "object"
+      },
+      "ContratoVencidoOut": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "desconto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desconto"
+          },
+          "id_publico": {
+            "title": "Id Publico",
+            "type": "string"
+          },
+          "orgao_nome": {
+            "title": "Orgao Nome",
+            "type": "string"
+          },
+          "origem": {
+            "enum": [
+              "PNCP",
+              "TCE-PE"
+            ],
+            "title": "Origem",
+            "type": "string"
+          },
+          "valor_homologado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Homologado"
+          }
+        },
+        "required": [
+          "id_publico",
+          "orgao_nome",
+          "data",
+          "valor_homologado",
+          "desconto",
+          "origem"
+        ],
+        "title": "ContratoVencidoOut",
         "type": "object"
       },
       "Criterio": {
@@ -771,6 +1020,16 @@
       },
       "HistoricoOut": {
         "properties": {
+          "concorrencia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConcorrenciaOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "contagens": {
             "additionalProperties": {
               "type": "integer"
@@ -831,9 +1090,39 @@
           "ultimas",
           "vencedores",
           "reguas",
-          "limite_inexequivel"
+          "limite_inexequivel",
+          "concorrencia"
         ],
         "title": "HistoricoOut",
+        "type": "object"
+      },
+      "IncumbenteOut": {
+        "properties": {
+          "contrato": {
+            "$ref": "#/components/schemas/ContratoVencidoOut"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "porte": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Porte"
+          }
+        },
+        "required": [
+          "nome",
+          "porte",
+          "contrato"
+        ],
+        "title": "IncumbenteOut",
         "type": "object"
       },
       "ItemAnaliseOut": {
