@@ -28,6 +28,7 @@ from radar.api.modelos import (
     PreferenciasIn,
     PreferenciasOut,
     StatusOut,
+    TalvezOut,
     TriagemIn,
     TriagemOut,
     analise_out,
@@ -37,6 +38,7 @@ from radar.api.modelos import (
     painel_out,
     precos_out,
     resumo_out,
+    talvez_out,
     triagem_out,
 )
 from radar.coleta import falhas_de_coleta, ultima_atualizacao
@@ -53,6 +55,7 @@ from radar.editais import (
     gravar_triagem,
     historico_do_edital,
     ler_prioridade,
+    listar_talvez,
     obter_edital,
     resolver_prioridade,
     separar_id_publico,
@@ -236,6 +239,29 @@ def criar_app(
         separado = separar_painel(editais, agora, considerar_veredito=not perfil_exemplo)
         falhas = falhas_de_coleta(sessao, agora, [f.value for f in Fonte])
         return painel_out(separado, ultima_atualizacao(sessao), perfil_exemplo, falhas)
+
+    @app.get("/api/talvez-interesse")
+    def talvez_interesse(
+        sessao: SessaoDep,
+        dias: Annotated[int, Query(ge=1, le=365)] = 30,
+        limite: Annotated[int, Query(ge=1, le=200)] = 50,
+        todos: bool = False,
+    ) -> TalvezOut:
+        """Editais fora do filtro de palavras parecidos com os triados (`radar talvez calcular`).
+
+        Do maior score ao menor; sem "Não vamos" e sem o que passou a casar com o filtro. Só
+        abertos (`todos=true` traz os encerrados). Lista vazia (não 404) antes do 1º cálculo.
+        """
+        lista = listar_talvez(
+            sessao,
+            criterios,
+            relogio(),
+            dias,
+            limite,
+            modelo_analise=modelo_padrao,
+            somente_abertos=not todos,
+        )
+        return talvez_out(lista)
 
     @app.get("/api/editais/{id_publico:path}")
     def detalhe(id_publico: str, sessao: SessaoDep) -> EditalDetalheOut:

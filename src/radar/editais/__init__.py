@@ -54,6 +54,7 @@ from radar.editais.modelos import (
     ResultadoExterno,
     ResultadoItem,
     Situacao,
+    TalvezInteresse,
     Triagem,
 )
 from radar.editais.painel import (
@@ -91,9 +92,30 @@ from radar.editais.resultados import (
     interpretar_itens,
     resumir,
 )
+from radar.editais.talvez import (
+    ItemTalvez,
+    ListaTalvez,
+    ObjetoAlvo,
+    Parecido,
+    ResumoCalculo,
+    alvos_embedding,
+    calcular_talvez,
+    listar_talvez,
+    pontuar,
+)
 from radar.editais.triagem import EstadoTriagem, TriagemResumo, apagar_triagem, gravar_triagem
 
 __all__ = [
+    "ItemTalvez",
+    "ListaTalvez",
+    "ObjetoAlvo",
+    "Parecido",
+    "ResumoCalculo",
+    "TalvezInteresse",
+    "alvos_embedding",
+    "calcular_talvez",
+    "listar_talvez",
+    "pontuar",
     "CRITERIOS",
     "PreferenciaUsuario",
     "gravar_prioridade",

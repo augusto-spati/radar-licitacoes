@@ -26,6 +26,8 @@ ESCRITA_API = {
     "triagem": {"SELECT", "INSERT", "UPDATE", "DELETE"},
     "preferencia_usuario": {"SELECT", "INSERT", "UPDATE"},
 }
+# Leitura acrescentada depois da 0016 (0033: talvez interesse).
+LEITURA_NOVA = ("talvez_interesse",)
 
 _INSERIR = text(
     "INSERT INTO preferencia_usuario (sub, prioridade, atualizado_em) "
@@ -62,7 +64,7 @@ def test_grants_do_radar_api_sao_exatamente_estes(sessao: Session) -> None:
     grants: dict[str, set[str]] = {}
     for tabela, privilegio in linhas:
         grants.setdefault(tabela, set()).add(privilegio)
-    assert grants == {t: {"SELECT"} for t in LEITURA_API} | ESCRITA_API
+    assert grants == {t: {"SELECT"} for t in (*LEITURA_API, *LEITURA_NOVA)} | ESCRITA_API
 
 
 def test_radar_api_le_e_grava_preferencia_mas_nao_apaga(sessao: Session) -> None:

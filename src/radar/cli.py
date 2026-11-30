@@ -77,10 +77,12 @@ from radar.editais import (
     VencedorExterno,
     alvo_historico_tcepe,
     alvo_planilha,
+    alvos_embedding,
     alvos_planilha,
     alvos_resultado,
     apagar_casos_externos,
     bruto_do_edital,
+    calcular_talvez,
     carregar_criterios,
     caso_tcepe,
     casos_externos_gravados,
@@ -130,6 +132,7 @@ if TYPE_CHECKING:
     from radar.analise import (
         AlvoAnalise,
         ClienteArquivosPNCP,
+        ConfigEmbeddings,
         ConfigIA,
         ConfigPlanilhas,
         DocumentoPlanilha,
@@ -137,6 +140,7 @@ if TYPE_CHECKING:
         DocumentosCompesa,
         Provedor,
         ProvedorComCache,
+        ProvedorEmbedding,
     )
 
 logger = logging.getLogger(__name__)
@@ -156,6 +160,11 @@ app_planilhas = typer.Typer(
     help="Planilhas orçamentárias dos editais do PNCP (etapa 7b.2).", no_args_is_help=True
 )
 app.add_typer(app_planilhas, name="planilhas")
+app_talvez = typer.Typer(
+    help="Talvez interesse: editais fora do filtro parecidos com os triados.",
+    no_args_is_help=True,
+)
+app.add_typer(app_talvez, name="talvez")
 
 UA_TCEPE = "radar-licitacoes-estudo (github.com/augusto-spati/radar-licitacoes)"
 URL_SONDA_TCEPE = (
@@ -2042,3 +2051,74 @@ def api(
     configurar_logs()
     app_local = criar_app(config_filtro=config, identidade_fixa=IDENTIDADE_LOCAL)
     uvicorn.run(app_local, host="127.0.0.1", port=porta)
+
+
+def _criar_provedor_embedding(config: "ConfigEmbeddings") -> "ProvedorEmbedding":
+    from radar.analise import ProvedorTitan
+
+    return ProvedorTitan(config)
+
+
+@app_talvez.command("calcular")
+def talvez_calcular(
+    dias: Annotated[
+        int | None, typer.Option(min=1, max=365, help="Janela em dias (padrão: config/ia.toml).")
+    ] = None,
+    limite: Annotated[
+        int | None,
+        typer.Option(min=0, help="Máximo de embeddings novos (padrão: config/ia.toml)."),
+    ] = None,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Embeda os objetos que faltam (triados, sementes e fora do filtro) e refaz a lista.
+
+    Com `RADAR_IA_PROVEDOR=desligado` (ou `--limite 0`) não chama o Bedrock: só recalcula com
+    os vetores já gravados. O gasto entra no teto mensal da IA e no teto próprio.
+    """
+    from radar.analise import ObjetoParaEmbedar, carregar_config_embeddings, embedar_objetos
+
+    configurar_logs()
+    ambiente = obter_config()
+    config_emb = carregar_config_embeddings(ambiente.config_ia)
+    criterios = carregar_criterios(config)
+    janela = dias or config_emb.janela_dias
+    maximo = config_emb.max_por_rodada if limite is None else min(limite, config_emb.max_por_rodada)
+    agora = _agora()
+    with telemetria_do_processo("radar-talvez"), _criar_sessao() as sessao:
+        if ambiente.ia_provedor == "desligado" or maximo == 0:
+            typer.echo("talvez: embeddings desligados; só recalcula com os vetores gravados")
+        else:
+            alvos = alvos_embedding(sessao, criterios, agora, janela, config_emb.modelo, maximo)
+            sessao.commit()
+            resultado = embedar_objetos(
+                sessao,
+                [ObjetoParaEmbedar(a.fonte, a.id_na_fonte, a.objeto) for a in alvos],
+                _criar_provedor_embedding(config_emb),
+                config_emb,
+                _agora,
+                limite=maximo,
+            )
+            typer.echo(
+                f"embeddings: {resultado.novos} novos, {resultado.reaproveitados} reaproveitados, "
+                f"{resultado.ja_atuais} já atuais, {resultado.falhas} falhas, "
+                f"{resultado.pendentes} pendentes, {resultado.tokens} tokens, "
+                f"US$ {resultado.custo_usd:.6f}"
+            )
+            if resultado.motivo_parada:
+                typer.echo(f"embeddings: parou por {resultado.motivo_parada}")
+        resumo = calcular_talvez(
+            sessao,
+            criterios,
+            agora,
+            janela,
+            config_emb.modelo,
+            config_emb.minimo_rotulos_centroides,
+        )
+        sessao.commit()
+    if resumo.metodo is None:
+        typer.echo("talvez: nenhum edital triado nem semente com vetor; lista vazia")
+        return
+    typer.echo(
+        f"talvez: {resumo.candidatos} candidatos ({resumo.metodo}; "
+        f"{resumo.positivos} positivos, {resumo.negativos} não vamos, {resumo.sementes} sementes)"
+    )

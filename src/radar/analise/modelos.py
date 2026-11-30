@@ -13,13 +13,14 @@ from sqlalchemy import (
     Index,
     Integer,
     Numeric,
+    PrimaryKeyConstraint,
     SmallInteger,
     Text,
     UniqueConstraint,
     func,
 )
 from sqlalchemy import false as sa_false
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, REAL
 from sqlalchemy.orm import Mapped, mapped_column
 
 from radar.comum import Base
@@ -130,3 +131,27 @@ class RespostaLLM(Base):
     # Resposta cobrada mas inutilizável (ErroProvedor): só conta no gasto, nunca é reusada.
     invalida: Mapped[bool] = mapped_column(Boolean, server_default=sa_false())
     criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class EditalEmbedding(Base):
+    """Vetor do objeto do edital (talvez interesse). Sem FK para `edital`, como o resto daqui.
+
+    `vetor` é `real[]` normalizado (norma 1), não `vector` do pgvector: o banco dos testes é o
+    postgres:17 sem a extensão e o volume (milhares de linhas) cabe na similaridade em Python.
+    `hash_texto` é o sha256 do texto embedado: objeto igual (mesmo em outro edital) não paga.
+    """
+
+    __tablename__ = "edital_embedding"
+    __table_args__ = (
+        PrimaryKeyConstraint("fonte", "id_na_fonte", "modelo", name="pk_edital_embedding"),
+        Index("ix_edital_embedding_hash", "modelo", "dim", "hash_texto"),
+        CheckConstraint("cardinality(vetor) = dim", name="ck_edital_embedding_dim"),
+    )
+
+    fonte: Mapped[str] = mapped_column(Text)
+    id_na_fonte: Mapped[str] = mapped_column(Text)
+    modelo: Mapped[str] = mapped_column(Text)
+    dim: Mapped[int] = mapped_column(SmallInteger)
+    vetor: Mapped[list[float]] = mapped_column(ARRAY(REAL))
+    hash_texto: Mapped[str] = mapped_column(Text)
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

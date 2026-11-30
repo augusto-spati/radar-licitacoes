@@ -87,6 +87,8 @@ variable "modelos_ia" {
     "openai.gpt-oss-120b-1:0",
     "qwen.qwen3-32b-v1:0",
     "mistral.ministral-3-14b-instruct",
+    # Talvez interesse (radar talvez calcular): embeddings do objeto, InvokeModel in-region.
+    "amazon.titan-embed-text-v2:0",
   ]
 
   validation {

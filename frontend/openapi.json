@@ -911,6 +911,32 @@
         "title": "ItemAnaliseOut",
         "type": "object"
       },
+      "ItemTalvezOut": {
+        "properties": {
+          "edital": {
+            "$ref": "#/components/schemas/EditalResumoOut"
+          },
+          "parecido": {
+            "$ref": "#/components/schemas/ParecidoOut"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "similaridade": {
+            "title": "Similaridade",
+            "type": "number"
+          }
+        },
+        "required": [
+          "edital",
+          "score",
+          "similaridade",
+          "parecido"
+        ],
+        "title": "ItemTalvezOut",
+        "type": "object"
+      },
       "Linha": {
         "enum": [
           "redes",
@@ -953,6 +979,16 @@
         ],
         "title": "ListaOut",
         "type": "object"
+      },
+      "MetodoTalvez": {
+        "description": "Como o score foi calculado: vizinho mais parecido, sementes do filtro ou centroides.",
+        "enum": [
+          "vizinho",
+          "sementes",
+          "centroides"
+        ],
+        "title": "MetodoTalvez",
+        "type": "string"
       },
       "PainelOut": {
         "properties": {
@@ -997,6 +1033,42 @@
           "coleta"
         ],
         "title": "PainelOut",
+        "type": "object"
+      },
+      "ParecidoOut": {
+        "properties": {
+          "id_publico": {
+            "title": "Id Publico",
+            "type": "string"
+          },
+          "objeto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objeto"
+          },
+          "triagem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EstadoTriagem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id_publico",
+          "objeto",
+          "triagem"
+        ],
+        "title": "ParecidoOut",
         "type": "object"
       },
       "PrecosOut": {
@@ -1398,6 +1470,50 @@
           "atualizado_em"
         ],
         "title": "StatusOut",
+        "type": "object"
+      },
+      "TalvezOut": {
+        "properties": {
+          "calculado_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calculado Em"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemTalvezOut"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "metodo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetodoTalvez"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rotulos": {
+            "title": "Rotulos",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "calculado_em",
+          "metodo",
+          "rotulos",
+          "itens"
+        ],
+        "title": "TalvezOut",
         "type": "object"
       },
       "TriagemIn": {
@@ -2024,6 +2140,71 @@
           }
         },
         "summary": "Status"
+      }
+    },
+    "/api/talvez-interesse": {
+      "get": {
+        "description": "Editais fora do filtro de palavras parecidos com os triados (`radar talvez calcular`).\n\nDo maior score ao menor; sem \"Não vamos\" e sem o que passou a casar com o filtro. Só\nabertos (`todos=true` traz os encerrados). Lista vazia (não 404) antes do 1º cálculo.",
+        "operationId": "talvez_interesse_api_talvez_interesse_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dias",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Dias",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "todos",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Todos",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TalvezOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Talvez Interesse"
       }
     },
     "/api/triagem/{id_publico}": {

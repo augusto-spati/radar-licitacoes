@@ -28,6 +28,16 @@ from radar.analise.cache import (
 from radar.analise.comparacao import Comparacao, ItemComparacao
 from radar.analise.comparacao import Situacao as SituacaoItem
 from radar.analise.custos import TetoAtingido, estimar, gasto_do_mes, guarda_teto
+from radar.analise.embeddings import (
+    ConfigEmbeddings,
+    Embedding,
+    ObjetoParaEmbedar,
+    ProvedorEmbedding,
+    ProvedorTitan,
+    ResultadoEmbeddings,
+    carregar_config_embeddings,
+    embedar_objetos,
+)
 from radar.analise.evals import (
     INSTRUCAO_GRAVAR,
     Gabarito,
@@ -59,6 +69,7 @@ from radar.analise.extrator import SISTEMA, Extracao, extrair_exigencias
 from radar.analise.modelos import (
     AnaliseEdital,
     DocumentoEdital,
+    EditalEmbedding,
     PerfilResumo,
     RespostaLLM,
     StatusDocumento,
@@ -107,6 +118,14 @@ from radar.analise.provedor import (
 )
 
 __all__ = [
+    "ConfigEmbeddings",
+    "Embedding",
+    "ObjetoParaEmbedar",
+    "ProvedorEmbedding",
+    "ProvedorTitan",
+    "ResultadoEmbeddings",
+    "carregar_config_embeddings",
+    "embedar_objetos",
     "Busca",
     "ConfigPlanilhas",
     "DocumentoPlanilha",
@@ -138,6 +157,7 @@ __all__ = [
     "Achado",
     "AlvoAnalise",
     "AnaliseEdital",
+    "EditalEmbedding",
     "AnaliseLida",
     "Armazem",
     "ArmazemLocal",

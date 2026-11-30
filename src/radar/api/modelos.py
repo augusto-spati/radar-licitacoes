@@ -23,6 +23,7 @@ from radar.editais import (
     EditalResumo,
     Fonte,
     HistoricoOrgao,
+    ListaTalvez,
     OrigemHistorico,
     Painel,
     Situacao,
@@ -527,5 +528,59 @@ def painel_out(
         coleta=[
             FalhaColetaOut(fonte=Fonte(f.fonte), motivo=f.motivo, dados_de=iso_com_fuso(f.dados_de))
             for f in falhas
+        ],
+    )
+
+
+class MetodoTalvez(StrEnum):
+    """Como o score foi calculado: vizinho mais parecido, sementes do filtro ou centroides."""
+
+    vizinho = "vizinho"
+    sementes = "sementes"
+    centroides = "centroides"
+
+
+class ParecidoOut(BaseModel):
+    id_publico: str
+    objeto: str | None
+    # Triagem do edital parecido; nula quando ele é semente do filtro de palavras.
+    triagem: EstadoTriagem | None
+
+
+class ItemTalvezOut(BaseModel):
+    edital: EditalResumoOut
+    # Ordena a lista (maior primeiro); não é probabilidade.
+    score: float
+    # Cosseno com o edital parecido, de -1 a 1.
+    similaridade: float
+    parecido: ParecidoOut
+
+
+class TalvezOut(BaseModel):
+    calculado_em: str | None
+    metodo: MetodoTalvez | None
+    rotulos: int
+    itens: list[ItemTalvezOut]
+
+
+def talvez_out(lista: ListaTalvez) -> TalvezOut:
+    return TalvezOut(
+        calculado_em=iso_com_fuso(lista.calculado_em),
+        metodo=None if lista.metodo is None else MetodoTalvez(lista.metodo),
+        rotulos=lista.rotulos,
+        itens=[
+            ItemTalvezOut(
+                edital=resumo_out(item.edital),
+                score=round(item.score, 4),
+                similaridade=round(item.similaridade, 4),
+                parecido=ParecidoOut(
+                    id_publico=item.parecido.id_publico,
+                    objeto=item.parecido.objeto,
+                    triagem=None
+                    if item.parecido.triagem is None
+                    else EstadoTriagem(item.parecido.triagem),
+                ),
+            )
+            for item in lista.itens
         ],
     )
