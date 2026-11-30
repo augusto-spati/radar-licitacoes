@@ -10,6 +10,7 @@ import type {
   Linha,
   Lista,
   Painel,
+  Planilha,
   Precos,
   Preferencias,
   Status,
@@ -46,6 +47,8 @@ export interface Fonte {
   precos(id: string): Promise<Precos | null>;
   /** Pontos contestáveis e prazo-limite; null se o edital não existe ou o catálogo está fora. */
   contestaveis(id: string): Promise<Contestaveis | null>;
+  /** Planilha orçamentária inteira (vazia sem planilha lida); null se o edital não existe. */
+  planilha(id: string): Promise<Planilha | null>;
   status(): Promise<Status>;
   /** Grava (ou troca) a triagem do edital; devolve o que ficou gravado. */
   triar(id: string, estado: EstadoTriagem, motivo?: string | null): Promise<Triagem>;

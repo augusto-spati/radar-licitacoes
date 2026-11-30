@@ -5,6 +5,7 @@ import type {
   Contestaveis,
   EditalDetalhe,
   Historico,
+  Planilha,
   Precos,
   Preferencias,
   Triagem,
@@ -83,6 +84,21 @@ async function lerOuNulo<T>(caminho: string, vazios: number[] = [404]): Promise<
   return (await resposta.json()) as T;
 }
 
+/**
+ * Planilha do edital com todas as linhas: a API pagina `linhas` (500 por página) e manda o
+ * resto (ABC, totais) da planilha inteira em cada página; aqui as páginas são juntadas.
+ */
+async function lerPlanilha(id: string): Promise<Planilha | null> {
+  const caminho = `/api/planilhas/${caminhoDoId(id)}`;
+  const primeira = await lerOuNulo<Planilha>(caminho);
+  if (primeira === null) return null;
+  const linhas = [...primeira.linhas];
+  for (let pagina = 2; pagina <= primeira.paginas; pagina += 1) {
+    linhas.push(...(await lerJson<Planilha>(`${caminho}?pagina=${pagina}`)).linhas);
+  }
+  return {...primeira, linhas, pagina: 1, paginas: 1};
+}
+
 async function escrever(caminho: string, init: RequestInit): Promise<Response> {
   const resposta = await buscar(caminho, init);
   if (!resposta.ok) throw new ErroFonte(`A API respondeu ${resposta.status}`, resposta.status);
@@ -126,6 +142,8 @@ export const fonteApi: Fonte = {
   // 404: edital não encontrado; 503: a API está sem o catálogo. Sem análise vem só o prazo (200).
   contestaveis: id =>
     lerOuNulo<Contestaveis>(`/api/contestaveis/${caminhoDoId(id)}`, [404, 503]),
+  // 404: edital não encontrado; sem planilha lida vem vazia (200).
+  planilha: lerPlanilha,
   triar: async (id, estado, motivo) => {
     const corpo = motivo ? {estado, motivo} : {estado};
     const resposta = await escrever(`/api/triagem/${caminhoDoId(id)}`, {

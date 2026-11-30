@@ -1,4 +1,4 @@
-"""Esquema 0017: preferencia_usuario e grants exatos de radar_api."""
+"""Esquema 0017: preferencia_usuario e grants exatos de radar_api (com a 0023)."""
 
 import pytest
 from alembic import command
@@ -23,6 +23,9 @@ LEITURA_API = (
     "planilha_edital",
     # 0020: o detalhe lê o histórico de mudanças do edital.
     "edital_mudanca",
+    # 0023 (planilha-completa): a tabela de custos do edital.
+    "planilha_linha",
+    "planilha_resumo",
 )
 ESCRITA_API = {
     "triagem": {"SELECT", "INSERT", "UPDATE", "DELETE"},

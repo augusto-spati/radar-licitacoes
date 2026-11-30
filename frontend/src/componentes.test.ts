@@ -26,6 +26,7 @@ const COMPONENTES = [
   'FiltrosEditais.tsx',
   'HistoricoOrgao.tsx',
   'MudancasEdital.tsx',
+  'PlanilhaEdital.tsx',
   'PontosContestaveis.tsx',
   'PrecosReferencia.tsx',
   'PrioridadeCriterios.tsx',

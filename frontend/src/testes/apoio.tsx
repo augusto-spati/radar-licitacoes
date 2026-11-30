@@ -39,6 +39,7 @@ export function fonteFalsa(parcial: Partial<Fonte> = {}): Fonte {
     historico: async () => null,
     precos: async () => null,
     contestaveis: async () => null,
+    planilha: async () => null,
     status: async () => ({atualizado_em: null}),
     triar: async (_id, estado, motivo) => ({
       estado,

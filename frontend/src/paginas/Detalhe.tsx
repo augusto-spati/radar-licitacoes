@@ -16,6 +16,7 @@ import {Aderencia} from '../componentes/Aderencia';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {HistoricoOrgao} from '../componentes/HistoricoOrgao';
 import {MudancasEdital} from '../componentes/MudancasEdital';
+import {PlanilhaEdital} from '../componentes/PlanilhaEdital';
 import {PontosContestaveis} from '../componentes/PontosContestaveis';
 import {PrecosReferencia} from '../componentes/PrecosReferencia';
 import {TokensLinhas} from '../componentes/TokensLinhas';
@@ -255,6 +256,9 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
         <ContestaveisDoEdital id={edital.id_publico} />
       </Section>
       <HistoricoEPrecos edital={edital} />
+      <Section>
+        <PlanilhaEdital id={edital.id_publico} />
+      </Section>
     </VStack>
   );
 }

@@ -4,7 +4,7 @@ import re
 from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Self, cast
 from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, StringConstraints, model_validator
@@ -36,7 +36,7 @@ from radar.editais import (
     TriagemResumo,
     id_publico,
 )
-from radar.precos import Abrangencia, Origem, Referencia
+from radar.precos import Abrangencia, LinhaABC, Origem, Referencia, TabelaCustos
 
 FUSO = ZoneInfo("America/Sao_Paulo")
 
@@ -663,6 +663,163 @@ def precos_out(uf: str | None, referencias: list[Referencia]) -> PrecosOut:
             )
             for r in referencias
         ],
+    )
+
+
+class LinhaPlanilhaOut(BaseModel):
+    # Posição na planilha (a partir de 1). A lista vem com os itens na ordem da curva ABC e
+    # depois as linhas fora das somas.
+    ordem: int
+    item: str | None
+    # Código e fonte de referência como a planilha traz (SINAPI, SICRO, SABESP, próprio).
+    codigo_referencia: str | None
+    fonte_referencia: str | None
+    data_base: str | None
+    secao: str | None
+    descricao: str
+    unidade: str
+    # Números em notação decimal fixa ("1234.5"), nunca científica.
+    quantidade: str
+    preco_sem_bdi: str | None
+    # Preço unitário da linha (com BDI só se `bdi_nos_precos` da planilha for `sim`) e total.
+    preco_unitario: str
+    preco_total: str
+    bdi: str | None
+    # A conta fecha ao centavo: round(quantidade × unitário, 2) = total.
+    conferida: bool
+    # `item` entra nas somas; `agrupadora` (etapa com filhos ou sem conta), `bdi` e `total`
+    # ficam fora (`e_agrupadora`), sem percentual nem classe.
+    tipo: Literal["item", "agrupadora", "bdi", "total"]
+    e_agrupadora: bool
+    # Serviço-padrão (os oito das referências), nulo fora deles.
+    servico: str | None
+    pagina_documento: int | None
+    # Frações da soma dos itens (0.2481): da linha e acumulado na curva até ela.
+    percentual: str | None
+    percentual_acumulado: str | None
+    classe: Literal["A", "B", "C"] | None
+
+
+class ClasseAbcOut(BaseModel):
+    classe: Literal["A", "B", "C"]
+    linhas: int
+    valor: str
+    percentual: str
+
+
+class BdiDeclaradoOut(BaseModel):
+    # Fração (0.2484) e quantas linhas declaram esse BDI.
+    bdi: str
+    linhas: int
+
+
+class PlanilhaOut(BaseModel):
+    """Tabela de custos do edital: a planilha orçamentária inteira, com curva ABC e totais.
+
+    Sem planilha lida, `linhas` vem vazia e `total_linhas` é 0 (`status` diz o estado da
+    leitura, nulo se o edital nunca foi processado). ABC, totais e BDI são da planilha
+    inteira e só dos itens; só `linhas` é paginado (`por_pagina` por página).
+    """
+
+    status: str | None
+    documento: str | None
+    metodo: str | None
+    total_linhas: int
+    linhas_fora_das_somas: int
+    linhas_conta_exata: int
+    linhas_com_servico: int
+    # Soma dos itens.
+    total_planilha: str
+    # Total que o documento declara ("TOTAL GERAL"); `soma_confere` a ±1% (com o BDI de fora
+    # das linhas, se houver). Nulos sem total declarado.
+    total_declarado: str | None
+    soma_confere: bool | None
+    # `sim`: as linhas declaram BDI; `nao`: fora das linhas, conferido pelo total declarado
+    # (soma × (1 + BDI) bate a ±1%; `bdi_fora_das_linhas`);
+    # `desconhecido`: nada diz.
+    bdi_nos_precos: Literal["sim", "nao", "desconhecido"]
+    bdi_fora_das_linhas: str | None
+    # BDI que o documento cita (cabeçalho, rodapé, cláusula), conferido ou não: só dica.
+    bdi_citado: str | None
+    # Soma × (1 + BDI de fora das linhas); a soma quando não há.
+    total_com_bdi: str
+    valor_estimado: str | None
+    # total com BDI ÷ estimado; `confere_estimado` a ±2%. Nulos sem estimado ou sem itens.
+    razao_estimado: str | None
+    confere_estimado: bool | None
+    abc: list[ClasseAbcOut]
+    bdis: list[BdiDeclaradoOut]
+    pagina: int
+    paginas: int
+    por_pagina: int
+    linhas: list[LinhaPlanilhaOut]
+
+
+def _fixo(valor: Decimal | None) -> str | None:
+    """Decimal em notação fixa ("1000", nunca "1E+3"), para o front e o CSV."""
+    return None if valor is None else format(valor, "f")
+
+
+def _linha_planilha_out(c: LinhaABC) -> LinhaPlanilhaOut:
+    li = c.linha
+    return LinhaPlanilhaOut(
+        ordem=li.ordem,
+        item=li.item,
+        codigo_referencia=li.codigo_referencia,
+        fonte_referencia=li.fonte_referencia,
+        data_base=None if li.data_base is None else li.data_base.isoformat(),
+        secao=li.secao,
+        descricao=li.descricao,
+        unidade=li.unidade,
+        quantidade=format(li.quantidade, "f"),
+        preco_sem_bdi=_fixo(li.preco_sem_bdi),
+        preco_unitario=format(li.preco_unitario, "f"),
+        preco_total=format(li.preco_total, "f"),
+        bdi=_fixo(li.bdi),
+        conferida=li.conferida,
+        tipo=cast(Literal["item", "agrupadora", "bdi", "total"], li.tipo),
+        e_agrupadora=li.e_agrupadora,
+        servico=li.servico,
+        pagina_documento=li.pagina,
+        percentual=_fixo(c.percentual),
+        percentual_acumulado=_fixo(c.acumulado),
+        classe=c.classe,
+    )
+
+
+def planilha_out(tabela: TabelaCustos) -> PlanilhaOut:
+    return PlanilhaOut(
+        status=tabela.status,
+        documento=tabela.documento,
+        metodo=tabela.metodo,
+        total_linhas=tabela.total_linhas,
+        linhas_fora_das_somas=tabela.linhas_fora_das_somas,
+        linhas_conta_exata=tabela.linhas_conta_exata,
+        linhas_com_servico=tabela.linhas_com_servico,
+        total_planilha=format(tabela.total_planilha, "f"),
+        total_declarado=_fixo(tabela.total_declarado),
+        soma_confere=tabela.soma_confere,
+        bdi_nos_precos=tabela.bdi_nos_precos,
+        bdi_fora_das_linhas=_fixo(tabela.bdi_fora_das_linhas),
+        bdi_citado=_fixo(tabela.bdi_citado),
+        total_com_bdi=format(tabela.total_com_bdi, "f"),
+        valor_estimado=_fixo(tabela.valor_estimado),
+        razao_estimado=_fixo(tabela.razao_estimado),
+        confere_estimado=tabela.confere_estimado,
+        abc=[
+            ClasseAbcOut(
+                classe=c.classe,
+                linhas=c.linhas,
+                valor=format(c.valor, "f"),
+                percentual=format(c.percentual, "f"),
+            )
+            for c in tabela.abc
+        ],
+        bdis=[BdiDeclaradoOut(bdi=format(b, "f"), linhas=n) for b, n in tabela.bdis],
+        pagina=tabela.pagina,
+        paginas=tabela.paginas,
+        por_pagina=tabela.por_pagina,
+        linhas=[_linha_planilha_out(c) for c in tabela.linhas],
     )
 
 

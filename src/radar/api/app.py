@@ -35,6 +35,7 @@ from radar.api.modelos import (
     HistoricoOut,
     ListaOut,
     PainelOut,
+    PlanilhaOut,
     PrecosOut,
     PreferenciasIn,
     PreferenciasOut,
@@ -47,6 +48,7 @@ from radar.api.modelos import (
     historico_out,
     iso_com_fuso,
     painel_out,
+    planilha_out,
     precos_out,
     resumo_out,
     saude_ia_out,
@@ -76,7 +78,7 @@ from radar.editais import (
     separar_id_publico,
     separar_painel,
 )
-from radar.precos import referencias
+from radar.precos import planilha_do_edital, referencias
 
 FUSO = ZoneInfo("America/Sao_Paulo")
 logger = logging.getLogger(__name__)
@@ -336,6 +338,25 @@ def criar_app(
             edital.uf,
             referencias(sessao, edital.linhas, edital.uf, excluir_planilha_de=proprio),
         )
+
+    @app.get("/api/planilhas/{id_publico:path}")
+    def planilha(
+        id_publico: str,
+        sessao: SessaoDep,
+        pagina: Annotated[int, Query(ge=1, le=1000)] = 1,
+    ) -> PlanilhaOut:
+        """Tabela de custos: a planilha orçamentária inteira do edital, com curva ABC e totais.
+
+        Vazia (não 404) quando o edital não tem planilha lida; só editais do PNCP têm (7b.2).
+        `linhas` vem em páginas de 500, na ordem da curva ABC; o resto é da planilha inteira.
+        """
+        chave = separar_id_publico(id_publico)
+        edital = None if chave is None else obter_edital(sessao, *chave, criterios)
+        if edital is None:
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        # Planilha só do PNCP (7b.2): de outra fonte, a tabela vem vazia.
+        id_pncp = edital.id_na_fonte if edital.fonte == "pncp" else None
+        return planilha_out(planilha_do_edital(sessao, id_pncp, edital.valor_estimado, pagina))
 
     @app.get("/api/analises/{id_publico:path}")
     def analise(id_publico: str, sessao: SessaoDep) -> AnaliseOut:
