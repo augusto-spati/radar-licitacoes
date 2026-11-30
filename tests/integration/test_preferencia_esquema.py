@@ -21,6 +21,9 @@ LEITURA_API = (
     "resultado_externo",
     "preco_item",
     "planilha_edital",
+    # 0032: o "Vai sair" lê o PCA.
+    "pca_item",
+    "pca_busca",
 )
 ESCRITA_API = {
     "triagem": {"SELECT", "INSERT", "UPDATE", "DELETE"},
