@@ -55,6 +55,46 @@ O modelo nunca decide se a empresa está apta. Ele devolve achados com o trecho 
 - **Rascunho não vale.** Gabarito com `conferido: false` aparece numa seção separada do relatório, com o aviso "rascunho não conferido: métrica sem valor".
 - **Replay sem rede no CI.** O teste roda o harness com as respostas gravadas em `evals/respostas/` e com a rede bloqueada. Resposta ausente falha com a lista de chaves. Com gabarito conferido, compara com `evals/linha_de_base.json` e falha se o F1 de algum campo cair mais de 0,05. Isso protege a parte que é código (ancoragem, normalização, junção). Enquanto nenhum gabarito estiver conferido, esse teste é pulado, para o CI não ficar vermelho antes da rodada real.
 - **Rodada real, manual.** `radar avaliar rodar --modo gravar` com 2 a 3 modelos, perfil AWS `radar` e teto por rodada.
+- **Relatório das análises gravadas.** `radar evals relatorio [--conjunto ajuste|teste]` compara a análise mais nova de cada edital com o gabarito conferido, sem chamar o modelo. O padrão é só `ajuste`; `teste` só com `--conjunto teste`, uma vez, no fim. Só entram análises na versão atual do prompt e feitas sobre os mesmos documentos do texto do eval (`hash_documentos` refeito a partir de `evals/textos/<slug>.json`; `preparar` grava o `sha256_aberto`, do conteúdo depois de abrir o ZIP, que é o que o pipeline usa). As outras saem como "incomparável", com o motivo. Métricas de qualidade:
+  - recall, precisão e F1 por campo;
+  - **precisão do lastro:** nos pares em que a IA e o gabarito trazem o mesmo campo numérico (escalares e atestados casados), conta como acerto quando o número do gabarito está escrito no trecho que a IA citou e a página está certa. Página certa é a do gabarito ou outra ocorrência válida: o edital repete a cláusula no corpo, no TR e na minuta, então vale também a página que a IA citou quando o trecho dela está, literal, nessa página do texto do eval. Errar o número e errar a página caem juntos nessa métrica; o recall por campo separa o erro de valor. Para categóricos e documentos, que não têm número, há a "página certa": mesmo valor e página certa no mesmo sentido;
+  - **falso `apto` causado pela extração:** a análise, refeita com o perfil atual, diz `apto` e o gabarito, com o mesmo perfil e o mesmo comparador, não diz. Erro do próprio comparador aparece igual dos dois lados e não entra aqui.
+
+  Como diagnóstico, que não é métrica de qualidade, o relatório mostra a **integridade do lastro** (o trecho gravado está, literal, na página dele no texto do eval). O pipeline já garante isso no texto de produção (`ancorar`), então um número abaixo de 1 só indica que o texto do eval e o de produção divergiram. Mostra também os editais cujo veredito gravado difere do refeito com o perfil atual (falta `radar recomparar`). Com zero gabaritos conferidos no conjunto, diz isso e não abre o banco.
+- **Ressalva sobre o gabarito.** Os rascunhos dos 12 gabaritos foram feitos por Claude (rascunho, leitura cega e juiz adversarial). Enquanto não houver conferência humana, um modelo de produção da mesma família pode ter recall alto por compartilhar os mesmos pontos cegos.
+
+## Saúde da IA
+
+`radar ia saude [--json]` e `GET /api/saude-ia` (autenticado) mostram, para 7 e 30 dias e por fonte, o que as análises gravadas no Postgres dizem. Nenhuma métrica nova vai para o CloudWatch (o plano grátis está em 10 de 10). Nada aqui é acurácia: acerto só se mede contra gabarito conferido (seção Evals).
+
+Regras comuns:
+- Conta só a análise mais nova de cada edital do modelo padrão; a reanálise substitui, não soma.
+- A janela vale pela data dessa análise e é móvel: "7 dias" são as 168 horas até agora, não dias de calendário em Brasília.
+- Taxa sem denominador sai `-` (nula na API).
+- O banco devolve só as análises da maior janela; as versões do prompt são agregadas no SQL. A migração 0022 cria o índice `(modelo, criada_em)`.
+
+| Número | Definição |
+|---|---|
+| editais analisados | editais cuja análise mais nova caiu na janela |
+| custo registrado da análise atual / por edital | soma do `analise_edital.custo_usd` dessas análises, e a mesma soma dividida pelos editais. **Não é gasto:** a reanálise sobrescreve o custo anterior e a análise servida do cache custa quase zero |
+| gasto no provedor | soma da view `gasto_llm` (0022; só `criada_em`, `custo_usd` e `invalida`) na janela: todas as chamadas pagas, inclusive reanálises e respostas cobradas mas inutilizáveis (`invalida`). A API lê a view; o papel `radar_api` continua sem acesso a `resposta_llm` |
+| vereditos | contagem de `apto`, `inapto` e `verificar` |
+| incompletas, truncadas | análises com `incompleta` / `truncado` |
+| trechos inválidos | `trechos_invalidos` ÷ `trechos` (resposta do modelo que não validou) |
+| números sem lastro | valores numéricos (capital, patrimônio, garantias, prazo, valor estimado) e atestados com `numero_sem_lastro` ou `quantidade_sem_lastro`, divididos por todos esses itens extraídos |
+| verificar por campo | itens da comparação com `situacao = verificar` ÷ itens do campo |
+| documentos lidos / cobertura de leitura | `documentos_lidos` ÷ `documentos_disponiveis`, gravados na própria análise na hora em que ela foi feita (0022). Lido = `extraido`; o ZIP só com anexos que a análise não lê não conta como disponível |
+| editais com leitura parcial / sem registro de leitura | lidos < disponíveis / análise anterior à 0022 (colunas nulas) |
+| reanálises (versão nova) | linhas de análise do modelo na janela além da mais nova de cada edital (cada versão do prompt tem a sua linha) |
+| reexecuções (mesma versão) | `execucoes - 1` da análise atual: a reanálise na mesma versão sobrescreve a linha, e o contador (0022) é o único rastro dela. Conta desde a criação da linha, não só na janela, e começa em 1 nas análises antigas |
+| em versão antiga do prompt | editais da janela cuja análise mais nova não é da versão atual |
+| versões do prompt (bloco final) | editais por `versao_prompt` da análise mais nova, em todos os editais e sem janela |
+
+As novas tentativas do provedor (`nova_tentativa_erro_do_modelo`) só vão para o log. No banco ficam as respostas `invalida` (no gasto) e as reexecuções.
+
+A rota mostra custo, modelo e versões do prompt a qualquer usuário autenticado. Hoje o pool do Cognito é só da FR; se ele abrir para outros, a rota vai precisar de restrição por grupo.
+
+A análise exibida no detalhe traz `documentos_lidos` e `documentos_disponiveis`. Com leitura parcial, o aviso diz "Lidos N de M documentos". Nas análises anteriores à 0022, os dois vêm nulos e a frase não aparece.
 
 ## Números reais
 

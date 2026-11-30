@@ -21,6 +21,8 @@ from radar.analise import (
     carregar_config_ia,
     ler_perfil_resumo,
     obter_analise,
+    saude_da_ia,
+    versao_prompt_atual,
 )
 from radar.api.contestaveis import ContestaveisOut, contestaveis_out
 from radar.api.identidade import Identidade, identidade_do_evento
@@ -36,6 +38,7 @@ from radar.api.modelos import (
     PrecosOut,
     PreferenciasIn,
     PreferenciasOut,
+    SaudeIAOut,
     StatusOut,
     TriagemIn,
     TriagemOut,
@@ -46,6 +49,7 @@ from radar.api.modelos import (
     painel_out,
     precos_out,
     resumo_out,
+    saude_ia_out,
     triagem_out,
 )
 from radar.coleta import falhas_de_coleta, ultima_atualizacao
@@ -356,6 +360,17 @@ def criar_app(
             raise HTTPException(status_code=404, detail="edital não encontrado")
         lida = None if modelo_padrao is None else obter_analise(sessao, *chave, modelo_padrao)
         return contestaveis_out(edital, lida, catalogo, relogio().date())
+
+    @app.get("/api/saude-ia")
+    def saude_ia(sessao: SessaoDep, identidade: IdentidadeDep) -> SaudeIAOut:
+        """Saúde da IA (7 e 30 dias, por fonte) das análises gravadas do modelo padrão.
+
+        Lê `analise_edital` e a view `gasto_llm` (0022), nunca `resposta_llm`.
+        """
+        if modelo_padrao is None:
+            raise HTTPException(status_code=503, detail="análise indisponível")
+        saude = saude_da_ia(sessao, relogio(), modelo_padrao, versao_prompt_atual())
+        return saude_ia_out(saude)
 
     @app.put("/api/triagem/{id_publico:path}")
     def marcar_triagem(

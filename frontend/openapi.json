@@ -25,6 +25,28 @@
             "title": "Documentos",
             "type": "array"
           },
+          "documentos_disponiveis": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documentos Disponiveis"
+          },
+          "documentos_lidos": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documentos Lidos"
+          },
           "id_publico": {
             "title": "Id Publico",
             "type": "string"
@@ -66,10 +88,35 @@
           "veredito",
           "incompleta",
           "aviso",
+          "documentos_lidos",
+          "documentos_disponiveis",
           "itens",
           "documentos"
         ],
         "title": "AnaliseOut",
+        "type": "object"
+      },
+      "CampoVerificarOut": {
+        "properties": {
+          "campo": {
+            "title": "Campo",
+            "type": "string"
+          },
+          "itens": {
+            "title": "Itens",
+            "type": "integer"
+          },
+          "verificar": {
+            "title": "Verificar",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "campo",
+          "itens",
+          "verificar"
+        ],
+        "title": "CampoVerificarOut",
         "type": "object"
       },
       "ConcentracaoOut": {
@@ -1235,6 +1282,30 @@
         "title": "FundamentoPonto",
         "type": "object"
       },
+      "GastoIAOut": {
+        "description": "Todas as chamadas pagas ao provedor na janela, da view `gasto_llm`.",
+        "properties": {
+          "chamadas": {
+            "title": "Chamadas",
+            "type": "integer"
+          },
+          "custo_usd": {
+            "title": "Custo Usd",
+            "type": "string"
+          },
+          "invalidas": {
+            "title": "Invalidas",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "custo_usd",
+          "chamadas",
+          "invalidas"
+        ],
+        "title": "GastoIAOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1453,6 +1524,38 @@
         "title": "ItemAnaliseOut",
         "type": "object"
       },
+      "JanelaIAOut": {
+        "properties": {
+          "dias": {
+            "title": "Dias",
+            "type": "integer"
+          },
+          "fontes": {
+            "items": {
+              "$ref": "#/components/schemas/MetricasIAOut"
+            },
+            "title": "Fontes",
+            "type": "array"
+          },
+          "gasto": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GastoIAOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "dias",
+          "gasto",
+          "fontes"
+        ],
+        "title": "JanelaIAOut",
+        "type": "object"
+      },
       "Linha": {
         "enum": [
           "redes",
@@ -1494,6 +1597,152 @@
           "editais"
         ],
         "title": "ListaOut",
+        "type": "object"
+      },
+      "MetricasIAOut": {
+        "description": "Uma janela × uma fonte (`todas` = soma). Taxas de 0 a 1; nulas sem denominador.\n\n`custo_registrado_usd` é a soma do custo gravado na análise atual de cada edital, não o\ngasto (a reanálise sobrescreve o custo e a análise do cache custa ~0): gasto em `gasto`.",
+        "properties": {
+          "achados_descartados": {
+            "title": "Achados Descartados",
+            "type": "integer"
+          },
+          "cobertura_leitura": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cobertura Leitura"
+          },
+          "custo_registrado_por_edital_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custo Registrado Por Edital Usd"
+          },
+          "custo_registrado_usd": {
+            "title": "Custo Registrado Usd",
+            "type": "string"
+          },
+          "documentos_disponiveis": {
+            "title": "Documentos Disponiveis",
+            "type": "integer"
+          },
+          "documentos_lidos": {
+            "title": "Documentos Lidos",
+            "type": "integer"
+          },
+          "editais": {
+            "title": "Editais",
+            "type": "integer"
+          },
+          "editais_leitura_parcial": {
+            "title": "Editais Leitura Parcial",
+            "type": "integer"
+          },
+          "editais_sem_registro_leitura": {
+            "title": "Editais Sem Registro Leitura",
+            "type": "integer"
+          },
+          "evidencias_numericas": {
+            "title": "Evidencias Numericas",
+            "type": "integer"
+          },
+          "fonte": {
+            "title": "Fonte",
+            "type": "string"
+          },
+          "incompletas": {
+            "title": "Incompletas",
+            "type": "integer"
+          },
+          "reanalises_versao_nova": {
+            "title": "Reanalises Versao Nova",
+            "type": "integer"
+          },
+          "reexecucoes_mesma_versao": {
+            "title": "Reexecucoes Mesma Versao",
+            "type": "integer"
+          },
+          "sem_lastro": {
+            "title": "Sem Lastro",
+            "type": "integer"
+          },
+          "taxa_sem_lastro": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taxa Sem Lastro"
+          },
+          "trechos": {
+            "title": "Trechos",
+            "type": "integer"
+          },
+          "trechos_invalidos": {
+            "title": "Trechos Invalidos",
+            "type": "integer"
+          },
+          "truncadas": {
+            "title": "Truncadas",
+            "type": "integer"
+          },
+          "vereditos": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Vereditos",
+            "type": "object"
+          },
+          "verificar_por_campo": {
+            "items": {
+              "$ref": "#/components/schemas/CampoVerificarOut"
+            },
+            "title": "Verificar Por Campo",
+            "type": "array"
+          },
+          "versao_antiga": {
+            "title": "Versao Antiga",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fonte",
+          "editais",
+          "custo_registrado_usd",
+          "custo_registrado_por_edital_usd",
+          "vereditos",
+          "incompletas",
+          "truncadas",
+          "trechos",
+          "trechos_invalidos",
+          "achados_descartados",
+          "evidencias_numericas",
+          "sem_lastro",
+          "taxa_sem_lastro",
+          "verificar_por_campo",
+          "documentos_disponiveis",
+          "documentos_lidos",
+          "cobertura_leitura",
+          "editais_leitura_parcial",
+          "editais_sem_registro_leitura",
+          "reanalises_versao_nova",
+          "reexecucoes_mesma_versao",
+          "versao_antiga"
+        ],
+        "title": "MetricasIAOut",
         "type": "object"
       },
       "MudancaOut": {
@@ -2284,6 +2533,66 @@
         "title": "ReguaOut",
         "type": "object"
       },
+      "SaudeIAOut": {
+        "description": "Saúde da IA tirada das análises gravadas (só a mais nova de cada edital).",
+        "properties": {
+          "editais_versao_antiga": {
+            "title": "Editais Versao Antiga",
+            "type": "integer"
+          },
+          "editais_versao_antiga_por_fonte": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Editais Versao Antiga Por Fonte",
+            "type": "object"
+          },
+          "gerado_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gerado Em"
+          },
+          "janelas": {
+            "items": {
+              "$ref": "#/components/schemas/JanelaIAOut"
+            },
+            "title": "Janelas",
+            "type": "array"
+          },
+          "modelo": {
+            "title": "Modelo",
+            "type": "string"
+          },
+          "versao_atual": {
+            "title": "Versao Atual",
+            "type": "string"
+          },
+          "versoes": {
+            "items": {
+              "$ref": "#/components/schemas/VersaoPromptOut"
+            },
+            "title": "Versoes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "modelo",
+          "gerado_em",
+          "janelas",
+          "versao_atual",
+          "versoes",
+          "editais_versao_antiga",
+          "editais_versao_antiga_por_fonte"
+        ],
+        "title": "SaudeIAOut",
+        "type": "object"
+      },
       "SecaoPainelOut": {
         "properties": {
           "chave": {
@@ -2491,6 +2800,29 @@
           "descontos"
         ],
         "title": "VencedorOut",
+        "type": "object"
+      },
+      "VersaoPromptOut": {
+        "properties": {
+          "atual": {
+            "title": "Atual",
+            "type": "boolean"
+          },
+          "editais": {
+            "title": "Editais",
+            "type": "integer"
+          },
+          "versao": {
+            "title": "Versao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "versao",
+          "editais",
+          "atual"
+        ],
+        "title": "VersaoPromptOut",
         "type": "object"
       }
     }
@@ -3007,6 +3339,25 @@
           }
         },
         "summary": "Gravar Preferencias"
+      }
+    },
+    "/api/saude-ia": {
+      "get": {
+        "description": "Saúde da IA (7 e 30 dias, por fonte) das análises gravadas do modelo padrão.\n\nLê `analise_edital` e a view `gasto_llm` (0022), nunca `resposta_llm`.",
+        "operationId": "saude_ia_api_saude_ia_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaudeIAOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Saude Ia"
       }
     },
     "/api/status": {

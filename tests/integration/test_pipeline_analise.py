@@ -141,6 +141,8 @@ def test_analisa_e_grava_documento_e_analise(sessao: Session, tmp_path: Path) ->
     assert analise.exigencias["capital_social_minimo"]["pagina"] == 1
     assert analise.exigencias["consorcio"]["pagina"] == 2
     assert analise.custo_usd == Decimal("0.000084")  # 1000 × 0,06 + 100 × 0,24 por milhão
+    assert (analise.documentos_lidos, analise.documentos_disponiveis) == (1, 1)
+    assert analise.execucoes == 1
     [documento] = sessao.scalars(select(DocumentoEdital)).all()
     assert documento.status == "extraido"
     assert documento.paginas == 2
@@ -171,6 +173,7 @@ def test_documento_que_falha_marca_incompleta(sessao: Session, tmp_path: Path) -
     assert analise.veredito == "verificar"
     status = {d.sequencial: d.status for d in sessao.scalars(select(DocumentoEdital))}
     assert status == {1: "extraido", 2: "falha"}
+    assert (analise.documentos_lidos, analise.documentos_disponiveis) == (1, 2)
 
 
 def test_teto_no_meio_nao_grava_analise_mas_guarda_documentos(
@@ -221,6 +224,8 @@ def test_refazer_regrava_upsert(sessao: Session, tmp_path: Path) -> None:
     )
     assert _contar(sessao, AnaliseEdital) == 1
     assert segunda.exigencias["consorcio"] is None
+    # Mesma versão do prompt: a linha é sobrescrita, o contador guarda a reexecução.
+    assert segunda.execucoes == 2
     assert _contar(sessao, DocumentoEdital) == 1
 
 
@@ -294,6 +299,7 @@ def test_zip_sem_edital_fica_nao_pdf_com_motivo(sessao: Session, tmp_path: Path)
     analise = analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
     # O ZIP só tinha anexo que a análise não lê: não falta nada, a análise não é incompleta.
     assert not analise.incompleta
+    assert (analise.documentos_lidos, analise.documentos_disponiveis) == (1, 1)
     status = {d.sequencial: (d.status, d.erro) for d in sessao.scalars(select(DocumentoEdital))}
     assert status[1] == (
         "nao_pdf",

@@ -241,6 +241,8 @@ const analise = (parcial: Partial<Analise> = {}): Analise => ({
   veredito: 'verificar',
   incompleta: false,
   aviso: 'Segundo o que foi extraído do edital por IA.',
+  documentos_lidos: 1,
+  documentos_disponiveis: 1,
   itens: [
     {
       campo: 'capital_social_minimo',
@@ -316,11 +318,39 @@ describe('Detalhe: aderência (análise por IA)', () => {
   });
 
   it('veredito inapto e análise incompleta aparecem no aviso', async () => {
-    abrirCom(async () => analise({veredito: 'inapto', incompleta: true, itens: []}));
+    abrirCom(async () =>
+      analise({
+        veredito: 'inapto',
+        incompleta: true,
+        documentos_lidos: 1,
+        documentos_disponiveis: 2,
+        itens: [],
+      }),
+    );
     expect(await screen.findByText('Não atende ao perfil da FR')).toBeTruthy();
     expect(screen.getByText(/Análise incompleta/)).toBeTruthy();
+    expect(screen.getByText(/Lidos 1 de 2 documentos./)).toBeTruthy();
     expect(screen.getByText(/A IA não achou exigência/)).toBeTruthy();
   });
+
+  it.each([
+    [true, 2, 2, /parte do texto não foi analisada\.$/],
+    [true, null, null, /algum documento não pôde ser lido\.$/],
+    [false, 1, 1, /extraído do edital por IA\.$/],
+  ])(
+    'aviso com incompleta=%s e %s de %s documentos lidos',
+    async (incompleta, lidos, disponiveis, fim) => {
+      abrirCom(async () =>
+        analise({
+          incompleta,
+          documentos_lidos: lidos,
+          documentos_disponiveis: disponiveis,
+        }),
+      );
+      expect(await screen.findByText(fim)).toBeTruthy();
+      expect(screen.queryByText(/Lidos \d+ de/)).toBeNull();
+    },
+  );
 
   it('campo desconhecido aparece com o nome da API', async () => {
     const [item] = analise().itens;

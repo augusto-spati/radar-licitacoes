@@ -30,15 +30,20 @@ from radar.analise.comparacao import Situacao as SituacaoItem
 from radar.analise.custos import TetoAtingido, estimar, gasto_do_mes, guarda_teto
 from radar.analise.evals import (
     INSTRUCAO_GRAVAR,
+    AnaliseParaEval,
     Gabarito,
     LinhaDeBase,
     Relatorio,
+    RelatorioGravadas,
     TextoEval,
     avaliar,
+    gabaritos_conferidos,
+    gravadas_para_texto,
     ler_linha_de_base,
     mascarar_dados_pessoais,
     para_markdown,
     regressoes,
+    relatorio_gravadas,
     slug,
     validar_gabaritos,
 )
@@ -105,6 +110,12 @@ from radar.analise.provedor import (
     Resposta,
     carregar_config_ia,
 )
+from radar.analise.saude import (
+    JANELAS,
+    SaudeIA,
+    saude_da_ia,
+)
+from radar.analise.saude import para_texto as saude_para_texto
 
 # Pontos contestáveis (catálogo fechado, sem IA) e a minuta por template.
 from radar.analise.contestaveis import (  # isort: skip
@@ -136,6 +147,15 @@ from radar.analise.minuta_contestaveis import (  # isort: skip
 from radar.analise.minuta_contestaveis import CABECALHO as CABECALHO_MINUTA  # isort: skip
 
 __all__ = [
+    "AnaliseParaEval",
+    "JANELAS",
+    "RelatorioGravadas",
+    "SaudeIA",
+    "gabaritos_conferidos",
+    "gravadas_para_texto",
+    "relatorio_gravadas",
+    "saude_da_ia",
+    "saude_para_texto",
     "Busca",
     "ConfigPlanilhas",
     "DocumentoPlanilha",

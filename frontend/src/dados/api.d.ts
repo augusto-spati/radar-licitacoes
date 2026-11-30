@@ -200,6 +200,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saude-ia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Saude Ia
+         * @description Saúde da IA (7 e 30 dias, por fonte) das análises gravadas do modelo padrão.
+         *
+         *     Lê `analise_edital` e a view `gasto_llm` (0022), nunca `resposta_llm`.
+         */
+        get: operations["saude_ia_api_saude_ia_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/status": {
         parameters: {
             query?: never;
@@ -253,6 +275,10 @@ export interface components {
             criada_em: string | null;
             /** Documentos */
             documentos: components["schemas"]["DocumentoAnaliseOut"][];
+            /** Documentos Disponiveis */
+            documentos_disponiveis: number | null;
+            /** Documentos Lidos */
+            documentos_lidos: number | null;
             /** Id Publico */
             id_publico: string;
             /** Incompleta */
@@ -268,6 +294,15 @@ export interface components {
             veredito: "apto" | "inapto" | "verificar";
             /** Versao Prompt */
             versao_prompt: string;
+        };
+        /** CampoVerificarOut */
+        CampoVerificarOut: {
+            /** Campo */
+            campo: string;
+            /** Itens */
+            itens: number;
+            /** Verificar */
+            verificar: number;
         };
         /**
          * ConcentracaoOut
@@ -628,6 +663,18 @@ export interface components {
              */
             tipo: "lei" | "sumula" | "acordao";
         };
+        /**
+         * GastoIAOut
+         * @description Todas as chamadas pagas ao provedor na janela, da view `gasto_llm`.
+         */
+        GastoIAOut: {
+            /** Chamadas */
+            chamadas: number;
+            /** Custo Usd */
+            custo_usd: string;
+            /** Invalidas */
+            invalidas: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -695,6 +742,14 @@ export interface components {
             /** Trecho */
             trecho: string | null;
         };
+        /** JanelaIAOut */
+        JanelaIAOut: {
+            /** Dias */
+            dias: number;
+            /** Fontes */
+            fontes: components["schemas"]["MetricasIAOut"][];
+            gasto: components["schemas"]["GastoIAOut"] | null;
+        };
         /**
          * Linha
          * @enum {string}
@@ -708,6 +763,61 @@ export interface components {
             editais: components["schemas"]["EditalResumoOut"][];
             /** Perfil Exemplo */
             perfil_exemplo: boolean;
+        };
+        /**
+         * MetricasIAOut
+         * @description Uma janela × uma fonte (`todas` = soma). Taxas de 0 a 1; nulas sem denominador.
+         *
+         *     `custo_registrado_usd` é a soma do custo gravado na análise atual de cada edital, não o
+         *     gasto (a reanálise sobrescreve o custo e a análise do cache custa ~0): gasto em `gasto`.
+         */
+        MetricasIAOut: {
+            /** Achados Descartados */
+            achados_descartados: number;
+            /** Cobertura Leitura */
+            cobertura_leitura: number | null;
+            /** Custo Registrado Por Edital Usd */
+            custo_registrado_por_edital_usd: string | null;
+            /** Custo Registrado Usd */
+            custo_registrado_usd: string;
+            /** Documentos Disponiveis */
+            documentos_disponiveis: number;
+            /** Documentos Lidos */
+            documentos_lidos: number;
+            /** Editais */
+            editais: number;
+            /** Editais Leitura Parcial */
+            editais_leitura_parcial: number;
+            /** Editais Sem Registro Leitura */
+            editais_sem_registro_leitura: number;
+            /** Evidencias Numericas */
+            evidencias_numericas: number;
+            /** Fonte */
+            fonte: string;
+            /** Incompletas */
+            incompletas: number;
+            /** Reanalises Versao Nova */
+            reanalises_versao_nova: number;
+            /** Reexecucoes Mesma Versao */
+            reexecucoes_mesma_versao: number;
+            /** Sem Lastro */
+            sem_lastro: number;
+            /** Taxa Sem Lastro */
+            taxa_sem_lastro: number | null;
+            /** Trechos */
+            trechos: number;
+            /** Trechos Invalidos */
+            trechos_invalidos: number;
+            /** Truncadas */
+            truncadas: number;
+            /** Vereditos */
+            vereditos: {
+                [key: string]: number;
+            };
+            /** Verificar Por Campo */
+            verificar_por_campo: components["schemas"]["CampoVerificarOut"][];
+            /** Versao Antiga */
+            versao_antiga: number;
         };
         /**
          * MudancaOut
@@ -916,6 +1026,28 @@ export interface components {
             /** Uf */
             uf: string | null;
         };
+        /**
+         * SaudeIAOut
+         * @description Saúde da IA tirada das análises gravadas (só a mais nova de cada edital).
+         */
+        SaudeIAOut: {
+            /** Editais Versao Antiga */
+            editais_versao_antiga: number;
+            /** Editais Versao Antiga Por Fonte */
+            editais_versao_antiga_por_fonte: {
+                [key: string]: number;
+            };
+            /** Gerado Em */
+            gerado_em: string | null;
+            /** Janelas */
+            janelas: components["schemas"]["JanelaIAOut"][];
+            /** Modelo */
+            modelo: string;
+            /** Versao Atual */
+            versao_atual: string;
+            /** Versoes */
+            versoes: components["schemas"]["VersaoPromptOut"][];
+        };
         /** SecaoPainelOut */
         SecaoPainelOut: {
             /**
@@ -979,6 +1111,15 @@ export interface components {
             porte: string | null;
             /** Vitorias */
             vitorias: number;
+        };
+        /** VersaoPromptOut */
+        VersaoPromptOut: {
+            /** Atual */
+            atual: boolean;
+            /** Editais */
+            editais: number;
+            /** Versao */
+            versao: string;
         };
     };
     responses: never;
@@ -1284,6 +1425,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    saude_ia_api_saude_ia_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaudeIAOut"];
                 };
             };
         };
