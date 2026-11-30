@@ -537,6 +537,8 @@ export interface components {
             data_base_fim: string | null;
             /** Data Base Inicio */
             data_base_inicio: string | null;
+            /** Desconto Mediano */
+            desconto_mediano: string | null;
             /** Dn */
             dn: number | null;
             /** Escopo */
@@ -551,14 +553,22 @@ export interface components {
             linha: string;
             /** Material */
             material: string | null;
+            /** Maximo Estimado */
+            maximo_estimado: string | null;
             /** Mediana Contratado */
             mediana_contratado: string | null;
             /** Mediana Estimado */
             mediana_estimado: string | null;
             /** Mediana Estimado Contratados */
             mediana_estimado_contratados: string | null;
+            /** Minimo Estimado */
+            minimo_estimado: string | null;
             /** Origens */
             origens: ("tce_pe" | "pncp_planilha")[];
+            /** P25 Estimado */
+            p25_estimado: string | null;
+            /** P75 Estimado */
+            p75_estimado: string | null;
             /** Poucos Casos */
             poucos_casos: boolean;
             /** Processos Contratado */

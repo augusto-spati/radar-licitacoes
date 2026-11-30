@@ -611,10 +611,17 @@ def test_precos_do_edital(cliente: TestClient, sessao: Session) -> None:
                 "processos_estimado": 3,
                 "itens_estimado": 4,
                 "mediana_estimado": "200.00",
+                # Medianas por processo 120, 200 e 300 (quartis "inclusive").
+                "minimo_estimado": "120.00",
+                "p25_estimado": "160.00",
+                "p75_estimado": "250.00",
+                "maximo_estimado": "300.00",
                 "processos_contratado": 3,
                 "itens_contratado": 4,
                 "mediana_contratado": "160.00",
                 "mediana_estimado_contratados": "200.00",
+                # Contratado é 80% do estimado em todo item.
+                "desconto_mediano": "0.2000",
                 "poucos_casos": False,
                 "data_base_inicio": "2025-06-01",
                 "data_base_fim": "2025-06-01",

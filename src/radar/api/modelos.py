@@ -428,11 +428,18 @@ class ReferenciaOut(BaseModel):
     processos_estimado: int
     itens_estimado: int
     mediana_estimado: str | None
+    # Dispersão das medianas por processo do estimado: mínimo, P25, P75 e máximo.
+    minimo_estimado: str | None
+    p25_estimado: str | None
+    p75_estimado: str | None
+    maximo_estimado: str | None
     processos_contratado: int
     itens_contratado: int
     mediana_contratado: str | None
     # Estimado dos mesmos itens que têm contratado.
     mediana_estimado_contratados: str | None
+    # 1 − contratado ÷ estimado (TCE-PE), mediana por processo; fração ("0.1800" = 18%).
+    desconto_mediano: str | None
     # Menos de 3 processos do estimado.
     poucos_casos: bool
     data_base_inicio: str | None
@@ -463,10 +470,15 @@ def precos_out(uf: str | None, referencias: list[Referencia]) -> PrecosOut:
                 processos_estimado=r.processos_estimado,
                 itens_estimado=r.itens_estimado,
                 mediana_estimado=_decimal(r.mediana_estimado),
+                minimo_estimado=_decimal(r.minimo_estimado),
+                p25_estimado=_decimal(r.p25_estimado),
+                p75_estimado=_decimal(r.p75_estimado),
+                maximo_estimado=_decimal(r.maximo_estimado),
                 processos_contratado=r.processos_contratado,
                 itens_contratado=r.itens_contratado,
                 mediana_contratado=_decimal(r.mediana_contratado),
                 mediana_estimado_contratados=_decimal(r.mediana_estimado_contratados),
+                desconto_mediano=_decimal(r.desconto_mediano),
                 poucos_casos=r.poucos_casos,
                 data_base_inicio=None
                 if r.data_base_inicio is None

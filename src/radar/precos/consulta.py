@@ -9,6 +9,11 @@ Caso é processo, não item: a mediana de cada chave é a mediana das medianas d
 (um orçamento grande com muitos itens iguais não domina), e todo corte conta processos. `ufs`
 diz de onde vieram os números e `origens` de que fonte (TCE-PE, planilhas do PNCP); `abrangencia`
 é `uf` quando todos são da UF do edital e `outras_ufs` quando não.
+
+A dispersão do estimado (mínimo, P25, P75, máximo) é sobre as mesmas medianas por processo
+da mediana, com quartis "inclusive" (o P50 deles é a mediana). O desconto mediano é
+1 − contratado ÷ estimado de cada item do TCE-PE que tem os dois, mediana por processo e
+depois mediana das medianas, como fração ("0.1800" = 18%).
 """
 
 import statistics
@@ -40,6 +45,7 @@ CASOS_MINIMOS = 3
 # Item com BDI desconhecido sai do estimado quando a chave tem tantos processos sem essa marca.
 CASOS_SEM_BDI_DESCONHECIDO = 5
 _CENTAVO = Decimal("0.01")
+_QUATRO_CASAS = Decimal("0.0001")
 
 type _Chave = tuple[str, str | None, int | None, str | None, str | None]
 
@@ -66,12 +72,19 @@ class Referencia:
     itens_estimado: int
     # Mediana das medianas por processo.
     mediana_estimado: Decimal | None
+    # Dispersão das medianas por processo do estimado (mesma população da mediana).
+    minimo_estimado: Decimal | None
+    p25_estimado: Decimal | None
+    p75_estimado: Decimal | None
+    maximo_estimado: Decimal | None
     # Só TCE-PE (contratado casado com o estimado), sem suspeitos.
     processos_contratado: int
     itens_contratado: int
     mediana_contratado: Decimal | None
     # Estimado dos mesmos itens que têm contratado (mesma população, para comparar).
     mediana_estimado_contratados: Decimal | None
+    # 1 − contratado ÷ estimado, mediana por processo e depois das medianas (fração).
+    desconto_mediano: Decimal | None
     # Menos de `CASOS_MINIMOS` processos do estimado.
     poucos_casos: bool
     # Período da data-base dos preços do estimado usados (None quando a fonte não diz).
@@ -102,12 +115,47 @@ def _processos(casos: Iterable[_Caso]) -> int:
     return len({c.processo for c in casos})
 
 
-def _mediana_por_processo(pares: Iterable[tuple[tuple[str, str], Decimal]]) -> Decimal | None:
-    """Mediana das medianas de cada processo."""
+def _medianas_por_processo(pares: Iterable[tuple[tuple[str, str], Decimal]]) -> list[Decimal]:
+    """A mediana de cada processo, uma por processo."""
     por_processo: dict[tuple[str, str], list[Decimal]] = defaultdict(list)
     for processo, valor in pares:
         por_processo[processo].append(valor)
-    return _mediana([statistics.median(valores) for valores in por_processo.values()])
+    return [Decimal(statistics.median(valores)) for valores in por_processo.values()]
+
+
+def _mediana_por_processo(pares: Iterable[tuple[tuple[str, str], Decimal]]) -> Decimal | None:
+    """Mediana das medianas de cada processo."""
+    return _mediana(_medianas_por_processo(pares))
+
+
+type _Dispersao = tuple[Decimal | None, Decimal | None, Decimal | None, Decimal | None]
+
+
+def _dispersao(valores: Sequence[Decimal]) -> _Dispersao:
+    """(mínimo, P25, P75, máximo), em centavos; com um valor só, os quatro são ele."""
+    if not valores:
+        return None, None, None, None
+    if len(valores) == 1:
+        p25 = p75 = valores[0]
+    else:
+        p25, _, p75 = statistics.quantiles(valores, n=4, method="inclusive")
+    minimo, q1, q3, maximo = (
+        Decimal(v).quantize(_CENTAVO, rounding=ROUND_HALF_UP)
+        for v in (min(valores), p25, p75, max(valores))
+    )
+    return minimo, q1, q3, maximo
+
+
+def _desconto_mediano(contratados: Iterable[_Caso]) -> Decimal | None:
+    """Mediana por processo de 1 − contratado ÷ estimado, nos itens que têm os dois."""
+    medianas = _medianas_por_processo(
+        (c.processo, 1 - c.contratado / c.estimado)
+        for c in contratados
+        if c.contratado is not None and c.estimado is not None and c.estimado > 0
+    )
+    if not medianas:
+        return None
+    return Decimal(statistics.median(medianas)).quantize(_QUATRO_CASAS, rounding=ROUND_HALF_UP)
 
 
 def _estimados(casos: Iterable[_Caso]) -> list[_Caso]:
@@ -135,6 +183,10 @@ def _referencia(
     ufs = tuple(sorted({c.uf for c in [*estimados, *contratados]}))
     abrangencia: Abrangencia = "uf" if uf is not None and ufs == (uf,) else "outras_ufs"
     datas = [c.data_base for c in estimados if c.data_base is not None]
+    medianas = _medianas_por_processo(
+        (c.processo, c.estimado) for c in estimados if c.estimado is not None
+    )
+    minimo, p25, p75, maximo = _dispersao(medianas)
     _, material, dn, escopo, faixa = chave
     return Referencia(
         servico=servico.nome,
@@ -150,9 +202,11 @@ def _referencia(
         origens=tuple(sorted({cast(Origem, c.origem) for c in estimados})),
         processos_estimado=processos_estimado,
         itens_estimado=len(estimados),
-        mediana_estimado=_mediana_por_processo(
-            (c.processo, c.estimado) for c in estimados if c.estimado is not None
-        ),
+        mediana_estimado=_mediana(medianas),
+        minimo_estimado=minimo,
+        p25_estimado=p25,
+        p75_estimado=p75,
+        maximo_estimado=maximo,
         processos_contratado=_processos(contratados),
         itens_contratado=len(contratados),
         mediana_contratado=_mediana_por_processo(
@@ -161,6 +215,7 @@ def _referencia(
         mediana_estimado_contratados=_mediana_por_processo(
             (c.processo, c.estimado) for c in contratados if c.estimado is not None
         ),
+        desconto_mediano=_desconto_mediano(contratados),
         poucos_casos=processos_estimado < CASOS_MINIMOS,
         data_base_inicio=min(datas, default=None),
         data_base_fim=max(datas, default=None),
