@@ -96,12 +96,8 @@ Regras:
    percentual: o trecho precisa dizer sobre o que o percentual incide, como o edital escreve
    ("do valor estimado da contratação", "do valor estimado do lote", "do valor da sua
    proposta"); não troque um pelo outro.
-   `atestado_tecnico` é o atestado (ou CAT, certidão de acervo) que a licitante ou o
-   profissional apresenta para comprovar que já executou serviço parecido com o objeto. O
-   `numero` é a quantidade mínima que o atestado precisa comprovar, na unidade do edital
-   (m, km, un, ligações, leituras, postos...); percentual quando o edital pede um percentual
-   da quantidade ou da execução. Atestado sem quantidade escrita, ou só com prazo ou tempo
-   de experiência, também é achado: devolva-o com `numero` null.
+   Atestado exigido sem quantidade escrita (só o serviço, ou a CAT do profissional) também
+   é `atestado_tecnico`, com `numero` null.
 13. `subcontratacao`: `vedada` quando o edital proíbe subcontratar; `parcial` quando admite até
    um limite ou só de parte do objeto (o `numero` é o percentual máximo, se estiver escrito);
    `permitida` quando admite sem limite. O trecho precisa falar de subcontratação. "Vedada a
