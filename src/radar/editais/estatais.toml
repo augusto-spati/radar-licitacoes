@@ -1,0 +1,33 @@
+# Estatais de saneamento que licitam pela Lei 13.303 (piso do art. 56 § 3º), reconhecidas
+# pela sigla ou pelo nome no `orgao_nome`, ou pela fonte (portal próprio da companhia).
+# Lista explícita: acrescente aqui a estatal nova; o resto da regra está em
+# `radar.editais.historico.regime_do_orgao`.
+
+fontes = ["sanepar", "compesa", "caesb", "dae_jundiai"]
+
+siglas = [
+  "SANEPAR",
+  "SABESP",
+  "COPASA",
+  "COMPESA",
+  "CAESB",
+  "CASAN",
+  "CEDAE",
+  "EMBASA",
+  "CAGECE",
+  "CORSAN",
+  "SANEAGO",
+  "CAERN",
+  "CAGEPA",
+  "DESO",
+  "CASAL",
+  "CAESA",
+  "COSANPA",
+  "SANEATINS",
+  "CAERD",
+  "SANESUL",
+  "AGESPISA",
+  "CAEMA",
+  "DAE S/A",
+  "DAE S.A.",
+]

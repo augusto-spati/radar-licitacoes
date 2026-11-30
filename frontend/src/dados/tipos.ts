@@ -28,6 +28,12 @@ export type Regua = components['schemas']['ReguaOut'];
 // Preços de referência por serviço-padrão (etapa 7b): estimado do órgão e contratado (TCE-PE).
 export type Precos = components['schemas']['PrecosOut'];
 export type ReferenciaPreco = components['schemas']['ReferenciaOut'];
+// Pontos contestáveis (catálogo fechado, sem IA): prazo-limite, teses e a minuta por modelo.
+export type Contestaveis = components['schemas']['ContestaveisOut'];
+export type PontoContestavel = components['schemas']['PontoContestavelOut'];
+export type EvidenciaContestavel = components['schemas']['EvidenciaOut'];
+export type FundamentoContestavel = components['schemas']['FundamentoPonto'];
+export type PrazoContestavel = components['schemas']['PrazoOut'];
 // Prioridade da ordenação (etapa 8c): critérios fechados e a preferência de quem usa.
 export type Criterio = components['schemas']['Criterio'];
 export type Preferencias = components['schemas']['PreferenciasOut'];

@@ -13,7 +13,16 @@ from zoneinfo import ZoneInfo
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from sqlalchemy.orm import Session
 
-from radar.analise import ResumoDoPerfil, carregar_config_ia, ler_perfil_resumo, obter_analise
+from radar.analise import (
+    Catalogo,
+    CatalogoInvalido,
+    ResumoDoPerfil,
+    carregar_catalogo,
+    carregar_config_ia,
+    ler_perfil_resumo,
+    obter_analise,
+)
+from radar.api.contestaveis import ContestaveisOut, contestaveis_out
 from radar.api.identidade import Identidade, identidade_do_evento
 from radar.api.modelos import (
     AnaliseOut,
@@ -170,6 +179,22 @@ def criar_app(
             "config_ia_invalida", extra={"caminho": str(config.config_ia), "erro": repr(erro)}
         )
         modelo_padrao = None
+    # Catálogo dos pontos contestáveis ausente ou quebrado: só a rota dele fica fora.
+    caminho_catalogo = config.config_contestaveis or (
+        config.config_filtro.parent / "catalogo_contestaveis.toml"
+    )
+    catalogo: Catalogo | None
+    try:
+        catalogo = carregar_catalogo(caminho_catalogo)
+    except FileNotFoundError:
+        logger.warning("catalogo_contestaveis_ausente", extra={"caminho": str(caminho_catalogo)})
+        catalogo = None
+    except (tomllib.TOMLDecodeError, CatalogoInvalido, ValueError) as erro:
+        logger.error(
+            "catalogo_contestaveis_invalido",
+            extra={"caminho": str(caminho_catalogo), "erro": repr(erro)},
+        )
+        catalogo = None
     # `linha` e `uf` são enums dos critérios carregados: o OpenAPI (e o api.d.ts do
     # front) carrega as uniões `Linha` e `UF`, e valor fora delas é 422 da validação.
     # Para o mypy são strings (StrEnum é str); o tipo real só existe em tempo de execução.
@@ -355,6 +380,19 @@ def criar_app(
         if lida is None:
             raise HTTPException(status_code=404, detail="análise não encontrada")
         return analise_out(lida)
+
+    @app.get("/api/contestaveis/{id_publico:path}")
+    def contestaveis(id_publico: str, sessao: SessaoDep) -> ContestaveisOut:
+        """Pontos contestáveis (regras sobre um catálogo fechado, sem IA), prazo-limite estimado
+        e a minuta por template. Edital sem análise: só o prazo, com `analisado` falso."""
+        if catalogo is None:
+            raise HTTPException(status_code=503, detail="pontos contestáveis indisponíveis")
+        chave = separar_id_publico(id_publico)
+        edital = None if chave is None else obter_edital(sessao, *chave, criterios, modelo_padrao)
+        if edital is None or chave is None:
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        lida = None if modelo_padrao is None else obter_analise(sessao, *chave, modelo_padrao)
+        return contestaveis_out(edital, lida, catalogo, relogio().date())
 
     @app.put("/api/triagem/{id_publico:path}")
     def marcar_triagem(

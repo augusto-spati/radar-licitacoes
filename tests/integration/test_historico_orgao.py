@@ -89,16 +89,16 @@ def _passada(sessao: Session, id_na_fonte: str, dias: int = 30, **resultado: str
 
 def test_contagens_ultimas_e_vencedores(sessao: Session) -> None:
     _edital(sessao, "alvo", dias=-5)  # o edital da ficha, ainda aberto
-    _passada(sessao, "h1", dias=100, ni="111", nome="Acme", homologado="50")
-    _passada(sessao, "h2", dias=60, ni="111", nome="Acme Ltda", homologado="50")
-    _passada(sessao, "h3", dias=40, ni="222", nome="Beta", homologado="900")
+    _passada(sessao, "h1", dias=100, ni="11111111000111", nome="Acme", homologado="50")
+    _passada(sessao, "h2", dias=60, ni="11111111000111", nome="Acme Ltda", homologado="50")
+    _passada(sessao, "h3", dias=40, ni="22222222000122", nome="Beta", homologado="900")
     _passada(sessao, "f1", dias=20, situacao="fracassada", desconto=None, homologado=None)
     # Fora do recorte: outro órgão, sem linha, encerrado há mais de 24 meses, sem resultado.
     _edital(sessao, "outro", cnpj=OUTRO)
-    _resultado(sessao, "outro", ni="333", nome="Gama")
+    _resultado(sessao, "outro", ni="33333333000133", nome="Gama")
     _edital(sessao, "semlinha", objeto="Compra de cadeiras")
-    _resultado(sessao, "semlinha", ni="333", nome="Gama")
-    _passada(sessao, "antigo", dias=800, ni="333", nome="Gama")
+    _resultado(sessao, "semlinha", ni="33333333000133", nome="Gama")
+    _passada(sessao, "antigo", dias=800, ni="33333333000133", nome="Gama")
     _edital(sessao, "sembusca")
     sessao.flush()
     # h1 tem resultado recente: passa à frente pela data do resultado.
@@ -130,14 +130,22 @@ def test_contagens_ultimas_e_vencedores(sessao: Session) -> None:
     assert (primeira.valor_estimado, primeira.valor_homologado) == (Decimal(100), Decimal(50))
     # O nome vem do resultado mais recente (h1, pela data do resultado), como em `ultimas`.
     assert [(v.nome, v.vitorias) for v in historico.vencedores] == [("Acme", 2), ("Beta", 1)]
-    assert historico.vencedores[0].desconto_mediano == Decimal("0.2000")
-    assert historico.limite_inexequivel == Decimal("0.75")
+    # Dois descontos só: sem mediana (vale com 3 ou mais), mas a contagem vem.
+    assert (historico.vencedores[0].desconto_mediano, historico.vencedores[0].descontos) == (
+        None,
+        2,
+    )
+    # "Órgão Teste" não diz o regime: não identificado, com o limite conservador da 14.133.
+    assert (historico.regime, historico.limite_inexequivel) == (
+        "nao_identificado",
+        Decimal("0.75"),
+    )
 
 
 def test_desempate_de_vencedores_pela_soma_homologada(sessao: Session) -> None:
     _edital(sessao, "alvo", dias=-5)
-    _passada(sessao, "a", ni="111", nome="Pequena", homologado="10")
-    _passada(sessao, "b", ni="222", nome="Grande", homologado="1000")
+    _passada(sessao, "a", ni="11111111000111", nome="Pequena", homologado="10")
+    _passada(sessao, "b", ni="22222222000122", nome="Grande", homologado="1000")
     _passada(sessao, "c", nome="Pessoa física", homologado="5000")
     _passada(sessao, "d", nome="Pessoa física", homologado="5000")
     sessao.flush()
@@ -160,13 +168,13 @@ def test_regua_com_seis_casos(sessao: Session) -> None:
         _passada(sessao, f"r{i}", desconto=desconto)
     # Fora da régua: outra faixa, outra UF, parcial, homologada sem desconto, outra linha.
     _edital(sessao, "caro", valor="2000000")
-    _resultado(sessao, "caro", desconto="0.90")
+    _resultado(sessao, "caro", desconto="0.65")
     _edital(sessao, "pr", uf="PR")
-    _resultado(sessao, "pr", desconto="0.90")
-    _passada(sessao, "parcial", situacao="parcial", desconto="0.90")
+    _resultado(sessao, "pr", desconto="0.65")
+    _passada(sessao, "parcial", situacao="parcial", desconto="0.65")
     _passada(sessao, "sigiloso", desconto=None)
     _edital(sessao, "rede", objeto="Obra de rede de agua")
-    _resultado(sessao, "rede", desconto="0.90")
+    _resultado(sessao, "rede", desconto="0.65")
     sessao.flush()
 
     historico = historico_do_edital(sessao, CRITERIOS, "pncp", "alvo", AGORA)
@@ -232,17 +240,17 @@ def test_edital_sem_linha_usa_regua_de_todas_as_linhas(sessao: Session) -> None:
     ]
 
 
-def test_edital_da_sanepar_usa_o_cnpj_e_limite_de_estatal(sessao: Session) -> None:
+def test_edital_da_sanepar_usa_o_cnpj_e_regime_de_estatal(sessao: Session) -> None:
     _edital(sessao, "OBR-1/2026", cnpj=SANEPAR, uf="PR", dias=-5, fonte="sanepar")
     _edital(sessao, "pregao", cnpj=SANEPAR, uf="PR")
-    _resultado(sessao, "pregao", ni="111", nome="Acme")
+    _resultado(sessao, "pregao", ni="11111111000111", nome="Acme")
     sessao.flush()
 
     historico = historico_do_edital(sessao, CRITERIOS, "sanepar", "OBR-1/2026", AGORA)
 
     assert historico is not None
     assert historico.orgao_cnpj == SANEPAR
-    assert historico.limite_inexequivel == Decimal("0.70")
+    assert (historico.regime, historico.limite_inexequivel) == ("lei_13303", Decimal("0.70"))
     assert historico.total == 1
     assert [u.id_publico for u in historico.ultimas] == ["pncp~pregao"]
 
@@ -276,21 +284,22 @@ def test_faixas_de_valor() -> None:
 
 def test_parcial_conta_vitoria_mas_nao_entra_na_mediana(sessao: Session) -> None:
     _edital(sessao, "alvo", dias=-5)
-    _passada(sessao, "h", ni="111", nome="Acme", desconto="0.20")
-    _passada(sessao, "p", ni="111", nome="Acme", situacao="parcial", desconto="0.60")
+    _passada(sessao, "h", ni="11111111000111", nome="Acme", desconto="0.20")
+    _passada(sessao, "p", ni="11111111000111", nome="Acme", situacao="parcial", desconto="0.60")
     sessao.flush()
 
     historico = historico_do_edital(sessao, CRITERIOS, "pncp", "alvo", AGORA)
 
     assert historico is not None
     vencedor = historico.vencedores[0]
-    assert (vencedor.vitorias, vencedor.desconto_mediano) == (2, Decimal("0.20"))
+    # A parcial conta vitória, mas não desconto.
+    assert (vencedor.vitorias, vencedor.descontos, vencedor.desconto_mediano) == (2, 1, None)
 
 
 def test_o_proprio_edital_fica_fora_da_regua(sessao: Session) -> None:
     for i, desconto in enumerate(["0.10", "0.12", "0.15", "0.20", "0.25", "0.30"]):
         _passada(sessao, f"r{i}", desconto=desconto)
-    _passada(sessao, "alvo", dias=10, desconto="0.90", ni="111", nome="Acme")
+    _passada(sessao, "alvo", dias=10, desconto="0.65", ni="11111111000111", nome="Acme")
     sessao.flush()
 
     historico = historico_do_edital(sessao, CRITERIOS, "pncp", "alvo", AGORA)
@@ -305,17 +314,17 @@ def test_o_proprio_edital_fica_fora_da_regua(sessao: Session) -> None:
 
 def test_regua_usa_todos_os_orgaos_e_o_historico_so_o_do_edital(sessao: Session) -> None:
     _edital(sessao, "alvo", dias=-5)
-    _passada(sessao, "meu", desconto="0.10", ni="111", nome="Acme")
+    _passada(sessao, "meu", desconto="0.10", ni="11111111000111", nome="Acme")
     for i, desconto in enumerate(["0.20", "0.30", "0.40", "0.50"]):
         _edital(sessao, f"outro{i}", cnpj=OUTRO)
-        _resultado(sessao, f"outro{i}", desconto=desconto, ni="222", nome="Beta")
+        _resultado(sessao, f"outro{i}", desconto=desconto, ni="22222222000122", nome="Beta")
     # Outro órgão, mas fora da linha, da UF ou da faixa: não entra.
     _edital(sessao, "outro-rede", cnpj=OUTRO, objeto="Obra de rede de agua")
-    _resultado(sessao, "outro-rede", desconto="0.90")
+    _resultado(sessao, "outro-rede", desconto="0.65")
     _edital(sessao, "outro-pr", cnpj=OUTRO, uf="PR")
-    _resultado(sessao, "outro-pr", desconto="0.90")
+    _resultado(sessao, "outro-pr", desconto="0.65")
     _edital(sessao, "outro-caro", cnpj=OUTRO, valor="2000000")
-    _resultado(sessao, "outro-caro", desconto="0.90")
+    _resultado(sessao, "outro-caro", desconto="0.65")
     sessao.flush()
 
     historico = historico_do_edital(sessao, CRITERIOS, "pncp", "alvo", AGORA)
@@ -455,8 +464,11 @@ def test_edital_da_compesa_ve_os_processos_do_tcepe(sessao: Session) -> None:
         ("EMCOSA LTDA", 2),
         ("OUTRA LTDA", 1),
     ]
-    assert historico.vencedores[0].desconto_mediano == Decimal("0.1500")
-    assert historico.limite_inexequivel == Decimal("0.70")
+    assert (historico.vencedores[0].descontos, historico.vencedores[0].desconto_mediano) == (
+        2,
+        None,
+    )
+    assert (historico.regime, historico.limite_inexequivel) == ("lei_13303", Decimal("0.70"))
     # Régua redes × PE × 1–5 mi: os 3 da Compesa e o do outro órgão (régua usa todos).
     [regua, *_] = historico.reguas
     assert (regua.linha, regua.uf, regua.faixa, regua.casos) == ("redes", "PE", "1m_a_5m", 4)

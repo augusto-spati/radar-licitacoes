@@ -35,6 +35,9 @@ class Config(BaseSettings):
     # O perfil do repositório só tem valores de exemplo; o real fica fora dele (arquivo local
     # ou s3://<bucket privado>/perfil/perfil.toml).
     config_perfil: str = str(RAIZ_REPOSITORIO / "config" / "perfil.toml")
+    # Catálogo fechado dos pontos contestáveis. Sem valor, o arquivo ao lado de `config_filtro`
+    # (nas imagens o config/ inteiro é copiado para o mesmo lugar).
+    config_contestaveis: Path | None = None
     ia_provedor: Literal["desligado", "bedrock"] = "desligado"
     # Pasta local ou s3://<bucket>/<prefixo>: PDFs e textos extraídos (fora do banco).
     documentos: str = str(Path.home() / ".radar" / "documentos")
