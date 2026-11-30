@@ -9,11 +9,15 @@ vencedores ficam no mesmo CNPJ do órgão; a régua usa todos os órgãos. Um ed
 os processos dele no TCE-PE.
 """
 
+import re
 import statistics
+import tomllib
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
-from typing import Any
+from functools import cache
+from importlib import resources
+from typing import Any, Literal
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import (
@@ -34,6 +38,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, array
 from sqlalchemy.orm import Session
 
+from radar.comum.desconto import DESCONTO_MAXIMO, DESCONTO_MINIMO
 from radar.editais.externos import (
     FONTE_TCEPE,
     ROTULOS_FONTE,
@@ -56,15 +61,33 @@ from radar.editais.fornecedor import (
     nome_normalizado,
 )
 from radar.editais.modelos import Edital, Fonte, ResultadoBusca, ResultadoExterno, ResultadoItem
-from radar.editais.resultados import RAZAO_PLAUSIVEL_MAX, RAZAO_PLAUSIVEL_MIN
 
 FUSO = ZoneInfo("America/Sao_Paulo")
 MESES_RECORTE = 24
 ULTIMAS = 10
 TOP_VENCEDORES = 5
 MINIMO_CASOS = 5
-# Estatais da Lei 13.303 (limite 0,70); o resto segue a Lei 14.133 (0,75).
-ESTATAIS_13303 = frozenset({"76484013000145", "09769035000164"})
+# Regime de licitação do órgão (ver `regime_do_orgao`). Sem lista de CNPJ: estatais de
+# saneamento pela fonte ou pela sigla (lista explícita em `estatais.toml`), sociedades pelo
+# nome; administração direta e autarquias pelo nome; o resto, `nao_identificado`.
+type Regime = Literal["lei_13303", "lei_14133", "nao_identificado"]
+# "... S.A.", "... S/A", "... SA" no fim do nome; "Companhia de Saneamento/Água/Esgoto";
+# empresa pública ("EMPRESA MUNICIPAL DE ...").
+_NOME_13303 = re.compile(
+    r"\bS\s*[./]?\s*A\.?\s*$"
+    r"|\bCOMPANHIA\s+(?:\w+\s+)?DE\s+(?:SANEAMENTO|[ÁA]GUAS?|ESGOTOS?)\b"
+    r"|^\s*EMPRESA\b",
+    re.IGNORECASE,
+)
+# Administração direta, autarquias e fundações (Lei 14.133).
+_NOME_14133 = re.compile(
+    r"\b(?:MUNIC[ÍI]PIO|PREFEITURA|C[ÂA]MARA|SECRETARIA|ESTADO\s+D[EOA]|GOVERNO|MINIST[ÉE]RIO"
+    r"|SERVI[ÇC]O\s+AUT[ÔO]NOMO|SAAE|SAE|SEMAE|AUTARQUIA|DEPARTAMENTO|FUNDO|FUNDA[ÇC][ÃA]O"
+    r"|INSTITUTO|UNIVERSIDADE|AG[ÊE]NCIA|CONS[ÓO]RCIO|TRIBUNAL|COMANDO|POL[ÍI]CIA)\b",
+    re.IGNORECASE,
+)
+# 14.133 art. 59 § 4º (obras e engenharia, presunção relativa); 13.303 art. 56 § 3º: 70% do
+# menor entre o orçamento e a média das propostas acima de 50% dele (teto do piso).
 LIMITE_14133 = Decimal("0.75")
 LIMITE_13303 = Decimal("0.70")
 UM_MILHAO = Decimal(1_000_000)
@@ -192,13 +215,44 @@ class HistoricoOrgao:
     ultimas: list[ContratacaoPassada]
     vencedores: list[Vencedor]
     reguas: list[Regua]
+    regime: Regime
     limite_inexequivel: Decimal
     concorrencia: Concorrencia | None = None
 
 
-def limite_inexequivel(orgao_cnpj: str | None) -> Decimal:
-    """0,70 do estimado para estatal da Lei 13.303 (Sanepar, Compesa); 0,75 para o resto."""
-    return LIMITE_13303 if orgao_cnpj in ESTATAIS_13303 else LIMITE_14133
+@cache
+def _estatais() -> tuple[frozenset[str], re.Pattern[str]]:
+    """Fontes e siglas de `estatais.toml`; a sigla casa como palavra inteira no nome."""
+    dados = tomllib.loads(
+        resources.files("radar.editais").joinpath("estatais.toml").read_text(encoding="utf-8")
+    )
+    siglas = "|".join(re.escape(s) for s in dados["siglas"])
+    return (
+        frozenset(dados["fontes"]),
+        re.compile(rf"(?<![A-Z0-9])(?:{siglas})(?![A-Z0-9])", re.IGNORECASE),
+    )
+
+
+def regime_do_orgao(fonte: str, orgao_nome: str | None) -> Regime:
+    """Regime de licitação do órgão, na ordem:
+
+    1. `lei_13303`: fonte de estatal, sigla da lista, nome de sociedade ("S.A." no fim,
+       "Companhia de Saneamento") ou de empresa pública ("EMPRESA ...");
+    2. `lei_14133`: administração direta, autarquia ou fundação pelo nome;
+    3. `nao_identificado`: o resto (a tela mostra as duas regras).
+    """
+    fontes, siglas = _estatais()
+    nome = orgao_nome or ""
+    if fonte in fontes or siglas.search(nome) or _NOME_13303.search(nome):
+        return "lei_13303"
+    if _NOME_14133.search(nome):
+        return "lei_14133"
+    return "nao_identificado"
+
+
+def limite_inexequivel(regime: Regime) -> Decimal:
+    """0,70 (teto do piso da 13.303) só na estatal; 0,75 (14.133) no resto, o mais conservador."""
+    return LIMITE_13303 if regime == "lei_13303" else LIMITE_14133
 
 
 def faixa_de_valor(valor: Decimal | None) -> str | None:
@@ -269,9 +323,7 @@ def _homologado_total_pncp() -> ColumnElement[Any]:
     )
 
 
-# Desconto plausível: homologado ÷ estimado em [0,3; 1,5] (a regra do TCE-PE vale para o PNCP).
-DESCONTO_MINIMO = 1 - RAZAO_PLAUSIVEL_MAX
-DESCONTO_MAXIMO = 1 - RAZAO_PLAUSIVEL_MIN
+# Desconto plausível: `radar.comum.desconto` (a regra do TCE-PE vale para o PNCP).
 
 
 def _plausivel(desconto: Any) -> ColumnElement[Any]:
@@ -785,6 +837,7 @@ def historico_do_edital(
         reguas.append(regua)
         if regua.poucos_casos and (regua.uf is not None or regua.faixa is not None):
             reguas.append(_regua(sessao, casos, criterios, proprios, linha, None, None))
+    regime = regime_do_orgao(fonte, edital.orgao_nome)
     return HistoricoOrgao(
         orgao_cnpj=edital.orgao_cnpj,
         orgao_nome=edital.orgao_nome,
@@ -793,6 +846,7 @@ def historico_do_edital(
         ultimas=_ultimas(sessao, casos, filtro),
         vencedores=_vencedores(sessao, casos, filtro),
         reguas=reguas,
-        limite_inexequivel=limite_inexequivel(edital.orgao_cnpj),
+        regime=regime,
+        limite_inexequivel=limite_inexequivel(regime),
         concorrencia=_concorrencia(sessao, casos, criterios, proprios, edital),
     )

@@ -36,9 +36,9 @@ from sqlalchemy import and_, case, delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from radar.comum.desconto import RAZAO_PLAUSIVEL_MAX, RAZAO_PLAUSIVEL_MIN
 from radar.editais.fornecedor import PESSOA_FISICA, eh_pessoa_fisica, sem_cpf
 from radar.editais.modelos import FONTES_EXTERNAS, Fonte, ResultadoExterno
-from radar.editais.resultados import RAZAO_PLAUSIVEL_MAX, RAZAO_PLAUSIVEL_MIN
 
 FUSO = ZoneInfo("America/Sao_Paulo")
 FONTE_TCEPE = "tce_pe"
