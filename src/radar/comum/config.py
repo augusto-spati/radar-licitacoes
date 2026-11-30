@@ -38,6 +38,10 @@ class Config(BaseSettings):
     ia_provedor: Literal["desligado", "bedrock"] = "desligado"
     # Pasta local ou s3://<bucket>/<prefixo>: PDFs e textos extraídos (fora do banco).
     documentos: str = str(Path.home() / ".radar" / "documentos")
+    # Extração de PDF na análise: teto do prazo de um documento (o prazo é proporcional às
+    # páginas) e o tempo dos documentos de um edital (downloads e extrações).
+    prazo_extracao_max_s: float = Field(default=600.0, gt=0)
+    orcamento_documentos_edital_s: float = Field(default=1200.0, gt=0)
     # Fila das janelas do PNCP (coletar_janela) e a DLQ dela.
     fila_janelas_url: str | None = None
     fila_janelas_falhas_url: str | None = None

@@ -329,7 +329,7 @@ def test_preparar_mascara_cpf_e_rg(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     monkeypatch.setattr(cli, "_criar_cliente_arquivos", cliente)
     # O preparar extrai pelo pipeline (mesma leitura que o modelo recebe).
     monkeypatch.setattr(
-        radar.analise.pipeline, "extrair_paginas", lambda dados: TextoExtraido([pagina], 0)
+        radar.analise.pipeline, "extrair_paginas", lambda dados, **_: TextoExtraido([pagina], 0)
     )
     resultado = runner.invoke(
         cli.app,
