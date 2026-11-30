@@ -499,7 +499,8 @@ class RelatorioGravadas:
     por_campo: dict[str, Contagem] = field(default_factory=dict)
     editais: int = 0
     # Lastro: nos pares (mesmo campo na IA e no gabarito), o número do gabarito está escrito no
-    # trecho que a IA citou e a página é a do gabarito. Categóricos e documentos: só a página.
+    # trecho que a IA citou e a página está certa: a do gabarito ou outra ocorrência válida (o
+    # trecho da IA está nessa página do texto do eval). Categóricos e documentos: só a página.
     lastro_pares: int = 0
     lastro_certo: int = 0
     pagina_pares: int = 0
@@ -542,12 +543,23 @@ def _mesmo_atestado(a: Atestado, b: Atestado) -> bool:
     return ua == ub and _perto(qa, qb)
 
 
-def _lastro(r: RelatorioGravadas, ia: Exigencias, gab: Exigencias) -> None:
+def _pagina_certa(trecho: str, pagina: int, esperada: int, paginas: list[str]) -> bool:
+    """A página do gabarito, ou outra onde o trecho citado está (cláusula repetida no edital)."""
+    if pagina == esperada:
+        return True
+    alvo = sem_acento(_colapsar(trecho))
+    return bool(alvo) and 1 <= pagina <= len(paginas) and alvo in paginas[pagina - 1]
+
+
+def _lastro(r: RelatorioGravadas, ia: Exigencias, gab: Exigencias, paginas: list[str]) -> None:
+    """`paginas` = texto do eval já colapsado e sem acento."""
     for campo in ESCALARES:
         m, g = getattr(ia, campo), getattr(gab, campo)
         if m is not None and g is not None and g.numero is not None:
             r.lastro_pares += 1
-            r.lastro_certo += m.pagina == g.pagina and _numero_no_trecho(m.trecho, {g.numero})
+            r.lastro_certo += _pagina_certa(m.trecho, m.pagina, g.pagina, paginas) and (
+                _numero_no_trecho(m.trecho, {g.numero})
+            )
     restantes = list(ia.atestados)
     for g_at in gab.atestados:
         m_at = next((a for a in restantes if _mesmo_atestado(a, g_at)), None)
@@ -559,21 +571,22 @@ def _lastro(r: RelatorioGravadas, ia: Exigencias, gab: Exigencias) -> None:
         canonica = _par_atestado(g_at)[1]
         esperados = {g_at.quantidade} | ({canonica} if canonica is not None else set())
         r.lastro_pares += 1
-        r.lastro_certo += m_at.pagina == g_at.pagina and _numero_no_trecho(m_at.trecho, esperados)
+        r.lastro_certo += _pagina_certa(m_at.trecho, m_at.pagina, g_at.pagina, paginas) and (
+            _numero_no_trecho(m_at.trecho, esperados)
+        )
     for campo in CATEGORICOS:
         m, g = getattr(ia, campo), getattr(gab, campo)
         if m is not None and g is not None and m.valor == g.valor:
             r.pagina_pares += 1
-            r.pagina_certa += m.pagina == g.pagina
+            r.pagina_certa += _pagina_certa(m.trecho, m.pagina, g.pagina, paginas)
     paginas_gab = {d.valor: d.pagina for d in gab.documentos}
     for d in ia.documentos:
         if d.valor in paginas_gab:
             r.pagina_pares += 1
-            r.pagina_certa += d.pagina == paginas_gab[d.valor]
+            r.pagina_certa += _pagina_certa(d.trecho, d.pagina, paginas_gab[d.valor], paginas)
 
 
-def _integridade(r: RelatorioGravadas, ia: Exigencias, texto: TextoEval) -> None:
-    paginas = [sem_acento(_colapsar(p)) for p in texto.paginas]
+def _integridade(r: RelatorioGravadas, ia: Exigencias, paginas: list[str]) -> None:
     for _, trecho, pagina in _evidencias(ia):
         r.integridade_trechos += 1
         alvo = sem_acento(_colapsar(trecho))
@@ -621,8 +634,9 @@ def relatorio_gravadas(
             analise.exigencias, gabarito.exigencias
         ).items():
             r.por_campo.setdefault(campo, Contagem()).somar(contagem)
-        _lastro(r, analise.exigencias, gabarito.exigencias)
-        _integridade(r, analise.exigencias, texto)
+        paginas = [sem_acento(_colapsar(p)) for p in texto.paginas]
+        _lastro(r, analise.exigencias, gabarito.exigencias, paginas)
+        _integridade(r, analise.exigencias, paginas)
         veredito_ia = comparar(analise.exigencias, perfil, analise.incompleta).veredito
         if veredito_ia != analise.veredito:
             r.veredito_desatualizado.append(gabarito.edital)
@@ -652,7 +666,7 @@ def gravadas_para_texto(r: RelatorioGravadas, modelo: str) -> str:
     if r.editais:
         linhas += [
             f"- precisão do lastro: {_fmt(r.precisao_lastro)} ({r.lastro_certo} de "
-            f"{r.lastro_pares} números do gabarito no trecho citado, na página do gabarito)",
+            f"{r.lastro_pares} números do gabarito no trecho citado, na página certa)",
             f"- página certa (categóricos e documentos): {_fmt(r.acerto_pagina)} "
             f"({r.pagina_certa} de {r.pagina_pares})",
             f"- falso apto causado pela extração: {len(r.falsos_aptos)} de {r.aptos_ia} aptos"

@@ -577,7 +577,7 @@ class MetricasIAOut(BaseModel):
 
 
 class GastoIAOut(BaseModel):
-    """Todas as chamadas pagas ao provedor na janela (horas cheias), da view agregada."""
+    """Todas as chamadas pagas ao provedor na janela, da view `gasto_llm`."""
 
     custo_usd: str
     chamadas: int

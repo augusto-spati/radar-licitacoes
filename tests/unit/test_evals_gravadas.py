@@ -185,3 +185,19 @@ def test_conferido_sem_analise_fica_fora(tmp_path: Path) -> None:
     r = relatorio_gravadas(tmp_path, [_gabarito(Exigencias())], {}, PERFIL, VERSAO)
     assert r.conferidos == 1 and r.editais == 0 and r.sem_analise == [ID]
     assert "sem análise gravada" in gravadas_para_texto(r, "m")
+
+
+def test_outra_ocorrencia_valida_conta_como_pagina_certa(tmp_path: Path) -> None:
+    # A cláusula do capital se repete na página 2 (minuta); o gabarito aponta a página 1.
+    (tmp_path / "textos").mkdir()
+    paginas = [PAGINA_1, "Minuta: " + PAGINA_1, PAGINA_2]
+    corpo = {"edital": ID, "documentos": DOCUMENTOS, "paginas": paginas}
+    (tmp_path / "textos" / "pncp_1-1-000001_2026.json").write_text(json.dumps(corpo), "utf-8")
+    gab = Exigencias(capital_social_minimo=CAPITAL_GAB)
+    na_minuta = Exigencias(
+        capital_social_minimo=_valor("2000000", CAPITAL_GAB.trecho, pagina=2),
+    )
+    fora = Exigencias(capital_social_minimo=_valor("2000000", CAPITAL_GAB.trecho, pagina=3))
+
+    assert _relatorio(tmp_path, _gabarito(gab), _analise(na_minuta)).precisao_lastro == 1.0
+    assert _relatorio(tmp_path, _gabarito(gab), _analise(fora)).precisao_lastro == 0.0

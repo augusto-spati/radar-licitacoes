@@ -165,7 +165,7 @@ export interface paths {
          * Saude Ia
          * @description Saúde da IA (7 e 30 dias, por fonte) das análises gravadas do modelo padrão.
          *
-         *     Lê `analise_edital` e a view `gasto_llm_por_hora` (0027), nunca `resposta_llm`.
+         *     Lê `analise_edital` e a view `gasto_llm` (0027), nunca `resposta_llm`.
          */
         get: operations["saude_ia_api_saude_ia_get"];
         put?: never;
@@ -470,7 +470,7 @@ export interface components {
         Fonte: "pncp" | "sanepar" | "compesa" | "dae_jundiai" | "caesb";
         /**
          * GastoIAOut
-         * @description Todas as chamadas pagas ao provedor na janela (horas cheias), da view agregada.
+         * @description Todas as chamadas pagas ao provedor na janela, da view `gasto_llm`.
          */
         GastoIAOut: {
             /** Chamadas */

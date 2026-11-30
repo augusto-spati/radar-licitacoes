@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import Integer, Numeric, column, func, select, table
+from sqlalchemy import Boolean, DateTime, Numeric, column, func, select, table
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
@@ -29,13 +29,12 @@ _VALORES = (
     "prazo_execucao_dias",
     "valor_estimado",
 )
-# View da 0027: `resposta_llm` agregada por hora, sem chave nem resposta (a API lê esta).
-GASTO_POR_HORA = table(
-    "gasto_llm_por_hora",
-    column("hora"),
+# View da 0027: `resposta_llm` sem chave, modelo nem resposta (a API lê esta, não a tabela).
+GASTO_LLM = table(
+    "gasto_llm",
+    column("criada_em", DateTime(timezone=True)),
     column("custo_usd", Numeric()),
-    column("chamadas", Integer()),
-    column("invalidas", Integer()),
+    column("invalida", Boolean()),
 )
 
 
@@ -106,7 +105,7 @@ class Metricas:
 
 @dataclass
 class Gasto:
-    """Da view `gasto_llm_por_hora`: todas as chamadas pagas, inclusive reanálise e inválidas."""
+    """Da view `gasto_llm`: todas as chamadas pagas, inclusive reanálise e inválidas."""
 
     custo_usd: Decimal = Decimal(0)
     chamadas: int = 0
@@ -273,14 +272,14 @@ def _linhas_na_janela(sessao: Session, inicio: datetime, modelo: str) -> Counter
 
 
 def _gasto_llm(sessao: Session, inicio: datetime) -> Gasto:
-    """Horas cheias a partir de `inicio` (a view agrega por hora: a hora do corte fica fora)."""
-    g = GASTO_POR_HORA.c
+    """Filtra `criada_em` na view: o Postgres empurra o filtro para `ix_resposta_llm_criada_em`."""
+    g = GASTO_LLM.c
     custo, chamadas, invalidas = sessao.execute(
         select(
             func.coalesce(func.sum(g.custo_usd), 0),
-            func.coalesce(func.sum(g.chamadas), 0),
-            func.coalesce(func.sum(g.invalidas), 0),
-        ).where(g.hora >= inicio)
+            func.count(),
+            func.count().filter(g.invalida.is_(True)),
+        ).where(g.criada_em >= inicio)
     ).one()
     return Gasto(Decimal(custo or 0), int(chamadas or 0), int(invalidas or 0))
 
@@ -292,7 +291,7 @@ def saude_da_ia(
     versao_atual: str,
     janelas: tuple[int, ...] = JANELAS,
 ) -> SaudeIA:
-    """Lê o banco (`analise_edital` e a view `gasto_llm_por_hora`) e calcula."""
+    """Lê o banco (`analise_edital` e a view `gasto_llm`) e calcula."""
     maior = agora - timedelta(days=max(janelas))
     saude = calcular(
         _ultimas(sessao, modelo, maior),
@@ -360,7 +359,7 @@ def para_texto(saude: SaudeIA) -> str:
         gasto = saude.gasto_llm.get(dias)
         if gasto is not None:
             linhas.append(
-                f"gasto no provedor (todas as chamadas, horas cheias): {_usd(gasto.custo_usd)} "
+                f"gasto no provedor (todas as chamadas): {_usd(gasto.custo_usd)} "
                 f"em {gasto.chamadas} chamadas; cobradas e inutilizáveis: {gasto.invalidas}"
             )
     v = saude.versoes

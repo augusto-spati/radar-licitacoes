@@ -804,7 +804,7 @@
         "type": "string"
       },
       "GastoIAOut": {
-        "description": "Todas as chamadas pagas ao provedor na janela (horas cheias), da view agregada.",
+        "description": "Todas as chamadas pagas ao provedor na janela, da view `gasto_llm`.",
         "properties": {
           "chamadas": {
             "title": "Chamadas",
@@ -2342,7 +2342,7 @@
     },
     "/api/saude-ia": {
       "get": {
-        "description": "Saúde da IA (7 e 30 dias, por fonte) das análises gravadas do modelo padrão.\n\nLê `analise_edital` e a view `gasto_llm_por_hora` (0027), nunca `resposta_llm`.",
+        "description": "Saúde da IA (7 e 30 dias, por fonte) das análises gravadas do modelo padrão.\n\nLê `analise_edital` e a view `gasto_llm` (0027), nunca `resposta_llm`.",
         "operationId": "saude_ia_api_saude_ia_get",
         "responses": {
           "200": {

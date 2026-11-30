@@ -62,8 +62,8 @@ def test_grants_do_radar_api_sao_exatamente_estes(sessao: Session) -> None:
     grants: dict[str, set[str]] = {}
     for tabela, privilegio in linhas:
         grants.setdefault(tabela, set()).add(privilegio)
-    # A view da 0027 (gasto por hora, sem `resposta_llm` crua) é a única leitura além da 0016.
-    leitura = (*LEITURA_API, "gasto_llm_por_hora")
+    # A view da 0027 (custo sem chave nem resposta) é a única leitura além da 0016.
+    leitura = (*LEITURA_API, "gasto_llm")
     assert grants == {t: {"SELECT"} for t in leitura} | ESCRITA_API
     assert "resposta_llm" not in grants
 
