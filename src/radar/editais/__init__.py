@@ -50,6 +50,7 @@ from radar.editais.historico import (
     faixa_de_valor,
     historico_do_edital,
     limite_inexequivel,
+    regime_do_orgao,
 )
 from radar.editais.modelos import (
     CRITERIOS,
@@ -140,6 +141,7 @@ __all__ = [
     "faixa_de_valor",
     "historico_do_edital",
     "limite_inexequivel",
+    "regime_do_orgao",
     "AlvoResultado",
     "ItemResultado",
     "ResumoContratacao",

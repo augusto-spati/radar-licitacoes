@@ -2,7 +2,13 @@ import {ClickableCard} from '@astryxdesign/core/ClickableCard';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
-import {ehNovo, formatarPrazo, localidadeDoEdital, nomeCampo, valorDoEdital} from '../dados/formatos';
+import {
+  ehNovo,
+  formatarPrazo,
+  localidadeDoEdital,
+  rotuloAderencia,
+  valorDoEdital,
+} from '../dados/formatos';
 import type {EditalResumo} from '../dados/tipos';
 import type {UsoTriagem} from '../dados/useTriagem';
 import {SeloFonte} from './SeloFonte';
@@ -21,14 +27,11 @@ type Props = {
 /** Selo de aderência do resumo: veredito da análise ou, sem ela, "conferir edital". */
 type PropsAderencia = {veredito: EditalResumo['veredito']; motivo: string | null};
 
-function SeloAderencia({veredito, motivo}: PropsAderencia) {
-  if (veredito === 'apto') return <Token label="apto" size="sm" color="green" />;
-  if (veredito === 'inapto') return <Token label="inapto" size="sm" color="red" />;
-  if (veredito === 'verificar') {
-    const rotulo = motivo === null ? 'verificar' : `verificar: ${nomeCampo(motivo)}`;
-    return <Token label={rotulo} size="sm" color="yellow" />;
-  }
-  return <Token label="sem análise · conferir edital" size="sm" color="gray" />;
+const CORES_ADERENCIA = {apto: 'green', inapto: 'red', verificar: 'yellow'} as const;
+
+export function SeloAderencia({veredito, motivo}: PropsAderencia) {
+  const cor = veredito === null ? 'gray' : CORES_ADERENCIA[veredito];
+  return <Token label={rotuloAderencia(veredito, motivo)} size="sm" color={cor} />;
 }
 
 // Cartão do template `library` (LibraryCard), sem a miniatura: prazo em
