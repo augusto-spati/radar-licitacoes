@@ -23,6 +23,8 @@ from radar.editais import (
     EditalResumo,
     Fonte,
     HistoricoOrgao,
+    Mercado,
+    MunicipioMercado,
     OrigemHistorico,
     Painel,
     Situacao,
@@ -528,4 +530,86 @@ def painel_out(
             FalhaColetaOut(fonte=Fonte(f.fonte), motivo=f.motivo, dados_de=iso_com_fuso(f.dados_de))
             for f in falhas
         ],
+    )
+
+
+class OrdenacaoMercado(StrEnum):
+    """Ordem da página Mercado: potencial, perdas e população do maior para o menor;
+    hidrometração e vencimento da delegação do menor para o maior."""
+
+    potencial = "potencial"
+    perdas = "perdas"
+    perdas_ligacao = "perdas_ligacao"
+    hidrometracao = "hidrometracao"
+    populacao = "populacao"
+    vencimento = "vencimento"
+
+
+class MunicipioMercadoOut(BaseModel):
+    codigo_ibge: int
+    ano: int
+    uf: str
+    municipio: str
+    # Rótulo da origem do dado ("SINISA 2023").
+    fonte: str
+    prestador: str | None
+    sigla_prestador: str | None
+    natureza_juridica: str | None
+    populacao_total: int | None
+    populacao_atendida: int | None
+    # Percentuais de 0 a 100 (string decimal); perdas por ligação em l/ligação/dia.
+    perdas_distribuicao: str | None
+    perdas_por_ligacao: str | None
+    hidrometracao: str | None
+    perdas_faturamento: str | None
+    instrumento_delegacao: str | None
+    termino_delegacao: str | None
+    # Anos até o fim da delegação (uma casa); negativo se já venceu.
+    anos_ate_termino: str | None
+    # Potencial de perdas, 0 a 100 (radar.editais.mercado.potencial_perdas).
+    potencial: int | None
+    # Editais que o radar viu no município (situação aberta e total).
+    editais_abertos: int
+    editais_total: int
+
+
+class MercadoOut(BaseModel):
+    # Municípios que passaram no filtro, antes do `limite`.
+    total: int
+    municipios: list[MunicipioMercadoOut]
+
+
+class MercadoEditalOut(BaseModel):
+    # Nulo quando não há indicador para o município do edital.
+    municipio: MunicipioMercadoOut | None
+
+
+def municipio_mercado_out(m: MunicipioMercado) -> MunicipioMercadoOut:
+    return MunicipioMercadoOut(
+        codigo_ibge=m.codigo_ibge,
+        ano=m.ano,
+        uf=m.uf,
+        municipio=m.municipio,
+        fonte=m.fonte,
+        prestador=m.prestador,
+        sigla_prestador=m.sigla_prestador,
+        natureza_juridica=m.natureza_juridica,
+        populacao_total=m.populacao_total,
+        populacao_atendida=m.populacao_atendida,
+        perdas_distribuicao=_decimal(m.perdas_distribuicao),
+        perdas_por_ligacao=_decimal(m.perdas_por_ligacao),
+        hidrometracao=_decimal(m.hidrometracao),
+        perdas_faturamento=_decimal(m.perdas_faturamento),
+        instrumento_delegacao=m.instrumento_delegacao,
+        termino_delegacao=None if m.termino_delegacao is None else m.termino_delegacao.isoformat(),
+        anos_ate_termino=_decimal(m.anos_ate_termino),
+        potencial=m.potencial,
+        editais_abertos=m.editais_abertos,
+        editais_total=m.editais_total,
+    )
+
+
+def mercado_out(mercado: Mercado) -> MercadoOut:
+    return MercadoOut(
+        total=mercado.total, municipios=[municipio_mercado_out(m) for m in mercado.municipios]
     )

@@ -87,6 +87,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/mercado": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mercado
+         * @description Mapa de prospecção: indicadores de água (SINISA) dos municípios das UFs do filtro.
+         *
+         *     Sem `uf`, todas as do filtro. `vence_em_anos`: só delegação que termina até N anos à
+         *     frente (as vencidas entram). `total` conta antes do `limite`.
+         */
+        get: operations["mercado_api_mercado_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mercado/editais/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mercado Do Edital
+         * @description Indicadores do município do edital; `municipio` nulo (não 404) sem dados.
+         */
+        get: operations["mercado_do_edital_api_mercado_editais__id_publico__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/painel": {
         parameters: {
             query?: never;
@@ -495,6 +538,67 @@ export interface components {
             /** Perfil Exemplo */
             perfil_exemplo: boolean;
         };
+        /** MercadoEditalOut */
+        MercadoEditalOut: {
+            municipio: components["schemas"]["MunicipioMercadoOut"] | null;
+        };
+        /** MercadoOut */
+        MercadoOut: {
+            /** Municipios */
+            municipios: components["schemas"]["MunicipioMercadoOut"][];
+            /** Total */
+            total: number;
+        };
+        /** MunicipioMercadoOut */
+        MunicipioMercadoOut: {
+            /** Ano */
+            ano: number;
+            /** Anos Ate Termino */
+            anos_ate_termino: string | null;
+            /** Codigo Ibge */
+            codigo_ibge: number;
+            /** Editais Abertos */
+            editais_abertos: number;
+            /** Editais Total */
+            editais_total: number;
+            /** Fonte */
+            fonte: string;
+            /** Hidrometracao */
+            hidrometracao: string | null;
+            /** Instrumento Delegacao */
+            instrumento_delegacao: string | null;
+            /** Municipio */
+            municipio: string;
+            /** Natureza Juridica */
+            natureza_juridica: string | null;
+            /** Perdas Distribuicao */
+            perdas_distribuicao: string | null;
+            /** Perdas Faturamento */
+            perdas_faturamento: string | null;
+            /** Perdas Por Ligacao */
+            perdas_por_ligacao: string | null;
+            /** Populacao Atendida */
+            populacao_atendida: number | null;
+            /** Populacao Total */
+            populacao_total: number | null;
+            /** Potencial */
+            potencial: number | null;
+            /** Prestador */
+            prestador: string | null;
+            /** Sigla Prestador */
+            sigla_prestador: string | null;
+            /** Termino Delegacao */
+            termino_delegacao: string | null;
+            /** Uf */
+            uf: string;
+        };
+        /**
+         * OrdenacaoMercado
+         * @description Ordem da página Mercado: potencial, perdas e população do maior para o menor;
+         *     hidrometração e vencimento da delegação do menor para o maior.
+         * @enum {string}
+         */
+        OrdenacaoMercado: "potencial" | "perdas" | "perdas_ligacao" | "hidrometracao" | "populacao" | "vencimento";
         /** PainelOut */
         PainelOut: {
             /** Atualizado Em */
@@ -784,6 +888,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HistoricoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mercado_api_mercado_get: {
+        parameters: {
+            query?: {
+                uf?: components["schemas"]["UF"][] | null;
+                ordenar?: components["schemas"]["OrdenacaoMercado"];
+                vence_em_anos?: number | null;
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MercadoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mercado_do_edital_api_mercado_editais__id_publico__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MercadoEditalOut"];
                 };
             };
             /** @description Validation Error */

@@ -46,6 +46,20 @@ from radar.editais.historico import (
     historico_do_edital,
     limite_inexequivel,
 )
+from radar.editais.mercado import (
+    ORDENACOES,
+    ErroCsv,
+    LinhaIndicador,
+    Mercado,
+    MunicipioMercado,
+    Ordenacao,
+    chave_municipio,
+    gravar_indicadores,
+    indicador_do_municipio,
+    ler_arquivo,
+    listar_mercado,
+    potencial_perdas,
+)
 from radar.editais.modelos import (
     CRITERIOS,
     Fonte,
@@ -94,6 +108,18 @@ from radar.editais.resultados import (
 from radar.editais.triagem import EstadoTriagem, TriagemResumo, apagar_triagem, gravar_triagem
 
 __all__ = [
+    "ORDENACOES",
+    "ErroCsv",
+    "LinhaIndicador",
+    "Mercado",
+    "MunicipioMercado",
+    "Ordenacao",
+    "chave_municipio",
+    "gravar_indicadores",
+    "indicador_do_municipio",
+    "ler_arquivo",
+    "listar_mercado",
+    "potencial_perdas",
     "CRITERIOS",
     "PreferenciaUsuario",
     "gravar_prioridade",

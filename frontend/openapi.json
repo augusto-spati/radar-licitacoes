@@ -954,6 +954,258 @@
         "title": "ListaOut",
         "type": "object"
       },
+      "MercadoEditalOut": {
+        "properties": {
+          "municipio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MunicipioMercadoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "municipio"
+        ],
+        "title": "MercadoEditalOut",
+        "type": "object"
+      },
+      "MercadoOut": {
+        "properties": {
+          "municipios": {
+            "items": {
+              "$ref": "#/components/schemas/MunicipioMercadoOut"
+            },
+            "title": "Municipios",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "municipios"
+        ],
+        "title": "MercadoOut",
+        "type": "object"
+      },
+      "MunicipioMercadoOut": {
+        "properties": {
+          "ano": {
+            "title": "Ano",
+            "type": "integer"
+          },
+          "anos_ate_termino": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anos Ate Termino"
+          },
+          "codigo_ibge": {
+            "title": "Codigo Ibge",
+            "type": "integer"
+          },
+          "editais_abertos": {
+            "title": "Editais Abertos",
+            "type": "integer"
+          },
+          "editais_total": {
+            "title": "Editais Total",
+            "type": "integer"
+          },
+          "fonte": {
+            "title": "Fonte",
+            "type": "string"
+          },
+          "hidrometracao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hidrometracao"
+          },
+          "instrumento_delegacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrumento Delegacao"
+          },
+          "municipio": {
+            "title": "Municipio",
+            "type": "string"
+          },
+          "natureza_juridica": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Natureza Juridica"
+          },
+          "perdas_distribuicao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perdas Distribuicao"
+          },
+          "perdas_faturamento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perdas Faturamento"
+          },
+          "perdas_por_ligacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perdas Por Ligacao"
+          },
+          "populacao_atendida": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Populacao Atendida"
+          },
+          "populacao_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Populacao Total"
+          },
+          "potencial": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Potencial"
+          },
+          "prestador": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prestador"
+          },
+          "sigla_prestador": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sigla Prestador"
+          },
+          "termino_delegacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Termino Delegacao"
+          },
+          "uf": {
+            "title": "Uf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo_ibge",
+          "ano",
+          "uf",
+          "municipio",
+          "fonte",
+          "prestador",
+          "sigla_prestador",
+          "natureza_juridica",
+          "populacao_total",
+          "populacao_atendida",
+          "perdas_distribuicao",
+          "perdas_por_ligacao",
+          "hidrometracao",
+          "perdas_faturamento",
+          "instrumento_delegacao",
+          "termino_delegacao",
+          "anos_ate_termino",
+          "potencial",
+          "editais_abertos",
+          "editais_total"
+        ],
+        "title": "MunicipioMercadoOut",
+        "type": "object"
+      },
+      "OrdenacaoMercado": {
+        "description": "Ordem da página Mercado: potencial, perdas e população do maior para o menor;\nhidrometração e vencimento da delegação do menor para o maior.",
+        "enum": [
+          "potencial",
+          "perdas",
+          "perdas_ligacao",
+          "hidrometracao",
+          "populacao",
+          "vencimento"
+        ],
+        "title": "OrdenacaoMercado",
+        "type": "string"
+      },
       "PainelOut": {
         "properties": {
           "atualizado_em": {
@@ -1860,6 +2112,135 @@
           }
         },
         "summary": "Historico"
+      }
+    },
+    "/api/mercado": {
+      "get": {
+        "description": "Mapa de prospecção: indicadores de água (SINISA) dos municípios das UFs do filtro.\n\nSem `uf`, todas as do filtro. `vence_em_anos`: só delegação que termina até N anos à\nfrente (as vencidas entram). `total` conta antes do `limite`.",
+        "operationId": "mercado_api_mercado_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "uf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/UF"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ordenar",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/OrdenacaoMercado",
+              "default": "potencial"
+            }
+          },
+          {
+            "in": "query",
+            "name": "vence_em_anos",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 50,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Vence Em Anos"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 2000,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MercadoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mercado"
+      }
+    },
+    "/api/mercado/editais/{id_publico}": {
+      "get": {
+        "description": "Indicadores do município do edital; `municipio` nulo (não 404) sem dados.",
+        "operationId": "mercado_do_edital_api_mercado_editais__id_publico__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_publico",
+            "required": true,
+            "schema": {
+              "title": "Id Publico",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MercadoEditalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mercado Do Edital"
       }
     },
     "/api/painel": {

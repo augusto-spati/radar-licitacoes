@@ -74,6 +74,7 @@ from radar.editais import (
     AlvoPlanilha,
     Criterios,
     EditalResumo,
+    ErroCsv,
     VencedorExterno,
     alvo_historico_tcepe,
     alvo_planilha,
@@ -87,8 +88,10 @@ from radar.editais import (
     contratos_do_processo,
     datas_sessao_dae_jundiai,
     gravar_casos_externos,
+    gravar_indicadores,
     gravar_resultados,
     interpretar_itens,
+    ler_arquivo,
     obter_edital,
     registrar,
     separar_id_publico,
@@ -156,6 +159,10 @@ app_planilhas = typer.Typer(
     help="Planilhas orçamentárias dos editais do PNCP (etapa 7b.2).", no_args_is_help=True
 )
 app.add_typer(app_planilhas, name="planilhas")
+app_mercado = typer.Typer(
+    help="Mapa de prospecção: indicadores de água por município (SINISA).", no_args_is_help=True
+)
+app.add_typer(app_mercado, name="mercado")
 
 UA_TCEPE = "radar-licitacoes-estudo (github.com/augusto-spati/radar-licitacoes)"
 URL_SONDA_TCEPE = (
@@ -2042,3 +2049,41 @@ def api(
     configurar_logs()
     app_local = criar_app(config_filtro=config, identidade_fixa=IDENTIDADE_LOCAL)
     uvicorn.run(app_local, host="127.0.0.1", port=porta)
+
+
+@app_mercado.command("carregar")
+def mercado_carregar(
+    arquivo: Annotated[
+        Path,
+        typer.Option(
+            exists=True,
+            dir_okay=False,
+            help="CSV de indicadores (scripts/sinisa_para_csv.py gera a partir do SINISA).",
+        ),
+    ],
+    fonte: Annotated[
+        str | None, typer.Option(help='Rótulo da origem quando o CSV não traz ("SINISA 2023").')
+    ] = None,
+    ano: Annotated[
+        int | None, typer.Option(min=1990, max=2100, help="Ano quando o CSV não traz.")
+    ] = None,
+    todas_ufs: Annotated[
+        bool, typer.Option("--todas-ufs", help="Grava todas as UFs, não só as do filtro.")
+    ] = False,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Carrega indicadores de água por município e ano em `indicador_municipio` (upsert)."""
+    configurar_logs()
+    try:
+        linhas = ler_arquivo(arquivo, fonte_padrao=fonte, ano_padrao=ano)
+    except ErroCsv as erro:
+        typer.echo(f"mercado: {erro}", err=True)
+        raise typer.Exit(code=2) from None
+    lidas = len(linhas)
+    if not todas_ufs:
+        ufs = set(carregar_criterios(config).ufs)
+        linhas = [linha for linha in linhas if linha.uf in ufs]
+    with _criar_sessao() as sessao:
+        gravadas = gravar_indicadores(sessao, linhas)
+        sessao.commit()
+    typer.echo(f"mercado: {lidas} linhas válidas, {gravadas} gravadas")

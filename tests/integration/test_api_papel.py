@@ -23,8 +23,9 @@ from test_api import (
 from radar.api.app import criar_app
 from radar.api.identidade import Identidade
 from radar.coleta.modelos import ColetaRetrato
-from radar.editais import registrar
+from radar.editais import gravar_indicadores, ler_arquivo, registrar
 
+FICTICIOS = Path(__file__).resolve().parents[1] / "dados" / "mercado" / "indicadores_ficticios.csv"
 ALVO = "00394460000141-1-000123/2026"
 ID_PUB = f"pncp~{ALVO}"
 ORDEM = {"ordem": ["local", "valor", "aderencia", "prazo"]}
@@ -42,6 +43,14 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
     ("historico", "GET", "/api/historicos/{id_publico:path}", f"/api/historicos/{ID_PUB}", {}),
     ("precos", "GET", "/api/precos/{id_publico:path}", f"/api/precos/{ID_PUB}", {}),
     ("analise", "GET", "/api/analises/{id_publico:path}", f"/api/analises/{ID_PUB}", {}),
+    ("mercado", "GET", "/api/mercado", "/api/mercado", {"params": {"uf": "SP"}}),
+    (
+        "mercado_edital",
+        "GET",
+        "/api/mercado/editais/{id_publico:path}",
+        f"/api/mercado/editais/{ID_PUB}",
+        {},
+    ),
     (
         "put",
         "PUT",
@@ -68,6 +77,7 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     _gravar_resultado(sessao, "velho/2026")
     _gravar_preco(sessao, "h0", "100")
     _perfil_real(sessao)
+    gravar_indicadores(sessao, ler_arquivo(FICTICIOS))
     sessao.add(
         ColetaRetrato(fonte="sanepar", status="falha", iniciado_em=AGORA - timedelta(hours=1))
     )
@@ -96,6 +106,7 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     assert sessao.scalar(text("SELECT current_user")) == "radar_api"
     assert respostas["historico"].json()["total"] >= 1
     assert respostas["precos"].json()["referencias"]
+    assert respostas["mercado"].json()["total"] == 2
     assert respostas["preferencias_put"].json()["prioridade"][0] == "local"
     assert respostas["preferencias"].json()["disponiveis"] == [
         "prazo",
