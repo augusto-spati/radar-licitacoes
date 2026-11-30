@@ -38,6 +38,8 @@ ESCRITA_API = {
     "triagem": {"SELECT", "INSERT", "UPDATE", "DELETE"},
     "preferencia_usuario": {"SELECT", "INSERT", "UPDATE"},
 }
+# Leitura acrescentada depois da 0016 (0027: talvez interesse).
+LEITURA_NOVA = ("talvez_interesse",)
 
 _INSERIR = text(
     "INSERT INTO preferencia_usuario (sub, prioridade, atualizado_em) "
@@ -74,10 +76,12 @@ def test_grants_do_radar_api_sao_exatamente_estes(sessao: Session) -> None:
     grants: dict[str, set[str]] = {}
     for tabela, privilegio in linhas:
         grants.setdefault(tabela, set()).add(privilegio)
-    # A view da 0022 (custo sem chave nem resposta) entra junto das tabelas de leitura.
-    leitura = (*LEITURA_API, "gasto_llm")
+    # A view da 0022 (custo sem chave nem resposta) entra junto das tabelas de leitura; a 0027
+    # (talvez-interesse) só dá SELECT no talvez_interesse, nunca nos vetores.
+    leitura = (*LEITURA_API, *LEITURA_NOVA, "gasto_llm")
     assert grants == {t: {"SELECT"} for t in leitura} | ESCRITA_API
     assert "resposta_llm" not in grants
+    assert "edital_embedding" not in grants
 
 
 def test_radar_api_le_e_grava_preferencia_mas_nao_apaga(sessao: Session) -> None:

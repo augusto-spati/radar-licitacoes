@@ -48,6 +48,14 @@ from radar.coleta.resultados_pncp import (
     ErroResultados,
     criar_http_resultados,
 )
+from radar.coleta.retencao import (
+    LOTE_PADRAO,
+    RETENCAO_PADRAO_DIAS,
+    ResumoLimpeza,
+    TamanhoBanco,
+    limpar_paginas,
+    medir_banco,
+)
 from radar.coleta.retratos import (
     ClienteEducado,
     ErroFonte,
@@ -90,6 +98,12 @@ __all__ = [
     "numero_do_id",
     "pagina_encerradas",
     "url_detalhe",
+    "LOTE_PADRAO",
+    "RETENCAO_PADRAO_DIAS",
+    "ResumoLimpeza",
+    "TamanhoBanco",
+    "limpar_paginas",
+    "medir_banco",
     "LEASE_S",
     "LIMITE_ATRASO_H",
     "ORCAMENTO_LAMBDA_S",

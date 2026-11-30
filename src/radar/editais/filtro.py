@@ -596,15 +596,19 @@ def _montar_consulta(
     modelo_analise: str | None,
     recorte: Recorte,
     prioridade: Prioridade,
+    incluir_triados: bool = True,
 ) -> Select[tuple[Any, ...]]:
     casamentos = _casamentos(criterios)
+    # Triado é decisão explícita e vale mais que palavra: o edital marcado a partir do "talvez
+    # interesse" (fora dos termos) continua no Painel e na Lista.
+    entra = [*casamentos, Triagem.estado.is_not(None)] if incluir_triados else casamentos
     colunas, lateral = _colunas_analise(modelo_analise)
     veredito = null() if lateral is None else lateral.c.veredito
     # Só as colunas do EditalResumo: `bruto` e `busca` são pesados e não são lidos aqui.
     consulta = (
         select(*_COLUNAS_RESUMO, *_COLUNAS_TRIAGEM, *colunas, *_rotulos(casamentos))
         .select_from(_origem(lateral))
-        .where(or_(*casamentos) if casamentos else false())
+        .where(or_(*entra) if entra else false())
         .where(Edital.uf.in_(criterios.ufs))
         .where(_modalidade_aceita(criterios))
         .where(*_condicoes_recorte(recorte, agora, veredito))
@@ -626,10 +630,22 @@ def filtrar(
     modelo_analise: str | None = None,
     recorte: Recorte = Recorte(),
     prioridade: Prioridade = PRIORIDADE_PADRAO,
+    incluir_triados: bool = True,
 ) -> list[EditalResumo]:
-    """Editais das linhas de serviço, ordenados pela prioridade antes do `limite`."""
+    """Editais das linhas de serviço, ordenados pela prioridade antes do `limite`.
+
+    Com `incluir_triados`, entra também o edital triado que não casa com nenhum termo (UF,
+    modalidade e recorte continuam valendo). Quem filtra por uma linha passa False.
+    """
     consulta = _montar_consulta(
-        criterios, agora, somente_abertos, limite, modelo_analise, recorte, prioridade
+        criterios,
+        agora,
+        somente_abertos,
+        limite,
+        modelo_analise,
+        recorte,
+        prioridade,
+        incluir_triados,
     )
     linhas = sessao.execute(consulta)
     return [EditalResumo(**_campos_resumo(linha, criterios)) for linha in linhas]

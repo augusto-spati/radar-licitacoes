@@ -30,6 +30,7 @@ from radar.editais import (
     EditalResumo,
     Fonte,
     HistoricoOrgao,
+    ListaTalvez,
     MudancaLida,
     OrigemHistorico,
     OrigemMudanca,
@@ -1158,4 +1159,71 @@ def item_vai_sair_out(item: ItemVaiSair) -> ItemVaiSairOut:
         if edital is None or item.casamento is None
         else CasamentoPca(item.casamento),
         edital_id=edital,
+    )
+
+
+class MetodoTalvez(StrEnum):
+    """Como o score foi calculado: vizinho mais parecido, sementes do filtro ou centroides."""
+
+    vizinho = "vizinho"
+    sementes = "sementes"
+    centroides = "centroides"
+
+
+class NivelSemelhanca(StrEnum):
+    """Faixa do cosseno com o "parecido com" (sem calibração): alta, média ou baixa."""
+
+    alta = "alta"
+    media = "media"
+    baixa = "baixa"
+
+
+class ParecidoOut(BaseModel):
+    id_publico: str
+    objeto: str | None
+    # Triagem do edital parecido; nula quando ele é semente do filtro de palavras.
+    triagem: EstadoTriagem | None
+
+
+class ItemTalvezOut(BaseModel):
+    edital: EditalResumoOut
+    # Ordena a lista (maior primeiro); não é probabilidade.
+    score: float
+    # Cosseno com o edital parecido, de -1 a 1; a tela mostra o `nivel` com ele ao lado.
+    similaridade: float
+    nivel: NivelSemelhanca
+    parecido: ParecidoOut
+
+
+class TalvezOut(BaseModel):
+    # Janela usada (dias de publicação); o front a mostra no texto da seção.
+    dias: int
+    calculado_em: str | None
+    metodo: MetodoTalvez | None
+    rotulos: int
+    itens: list[ItemTalvezOut]
+
+
+def talvez_out(lista: ListaTalvez) -> TalvezOut:
+    return TalvezOut(
+        dias=lista.dias,
+        calculado_em=iso_com_fuso(lista.calculado_em),
+        metodo=None if lista.metodo is None else MetodoTalvez(lista.metodo),
+        rotulos=lista.rotulos,
+        itens=[
+            ItemTalvezOut(
+                edital=resumo_out(item.edital),
+                score=round(item.score, 4),
+                similaridade=round(item.similaridade, 4),
+                nivel=NivelSemelhanca(item.nivel),
+                parecido=ParecidoOut(
+                    id_publico=item.parecido.id_publico,
+                    objeto=item.parecido.objeto,
+                    triagem=None
+                    if item.parecido.triagem is None
+                    else EstadoTriagem(item.parecido.triagem),
+                ),
+            )
+            for item in lista.itens
+        ],
     )

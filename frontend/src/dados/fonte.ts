@@ -14,6 +14,7 @@ import type {
   Precos,
   Preferencias,
   Status,
+  TalvezInteresse,
   Triagem,
   UF,
   VaiSair,
@@ -69,6 +70,8 @@ export interface Fonte {
   salvarPrioridade(prioridade: Criterio[]): Promise<Preferencias>;
   /** Itens do PCA com data desejada até `meses` à frente (e atrasados de até 90 dias). */
   vaiSair(f: FiltrosVaiSair): Promise<VaiSair>;
+  /** Editais fora do filtro de palavras parecidos com os triados (janela do config/ia.toml). */
+  talvezInteresse(): Promise<TalvezInteresse>;
 }
 
 // VITE_FONTE='api' usa a API; qualquer outro valor (ou nenhum) usa o exemplo.

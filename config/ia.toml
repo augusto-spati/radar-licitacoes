@@ -74,3 +74,29 @@ max_downloads = 6
 # grande demais ou acima do teto é pulada (o edital segue com o resto).
 max_planilhas_por_edital = 5
 limite_descompactado_bytes = 100000000
+
+# "Talvez interesse" (radar talvez calcular): embedding do objeto do edital com o Titan Text
+# Embeddings V2, só pela InvokeModel (a Converse não serve embeddings). In-region em us-east-2
+# conferido no model card da AWS em 2026-11-29 (In-Region: sim; Geo e Global: não suportados).
+# Preço on-demand de us-east-2 na Price List (USE2-TitanEmbeddingV2-Text-input-tokens):
+# US$ 0,02 por milhão de tokens de entrada, sem saída. Objeto de ~60 tokens: 10 mil objetos
+# = ~US$ 0,012. O teto próprio cabe no teto mensal da IA, que também é conferido.
+[embeddings]
+modelo = "amazon.titan-embed-text-v2:0"
+dimensao = 256
+entrada_usd_mtok = 0.02
+teto_mensal_usd = 0.10
+max_por_rodada = 2000
+# Editais publicados nos últimos N dias (as UFs e modalidades do filtro.toml).
+janela_dias = 30
+# O objeto do PNCP chega a milhares de caracteres; o começo basta para o assunto.
+max_caracteres = 2000
+# Textos por gravação: cada lote grava os vetores e o gasto (uma linha em resposta_llm) juntos.
+lote = 50
+# Pontuação: média das k maiores similaridades (o máximo sozinho contra centenas de sementes
+# comprimia os scores no topo). Os editais que o filtro pega entram como sementes com peso
+# `peso_sementes` até haver `minimo_por_classe` positivos triados; centroides só com
+# `minimo_por_classe` positivos E negativos (com 1 positivo o centroide é um vetor só).
+k_vizinhos = 3
+peso_sementes = 0.5
+minimo_por_classe = 5

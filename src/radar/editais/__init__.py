@@ -84,6 +84,7 @@ from radar.editais.modelos import (
     ResultadoItem,
     ResumoEnviado,
     Situacao,
+    TalvezInteresse,
     TipoDocumento,
     Triagem,
 )
@@ -151,6 +152,21 @@ from radar.editais.resumo_diario import (
     reservar_envio,
     ultimo_envio,
 )
+from radar.editais.talvez import (
+    ItemTalvez,
+    ListaTalvez,
+    Nivel,
+    ObjetoAlvo,
+    ParametrosTalvez,
+    Parecido,
+    ResumoCalculo,
+    alvos_embedding,
+    calcular_talvez,
+    listar_talvez,
+)
+from radar.editais.talvez import (
+    pontuar as pontuar_talvez,
+)
 from radar.editais.triagem import EstadoTriagem, TriagemResumo, apagar_triagem, gravar_triagem
 
 __all__ = [
@@ -201,6 +217,18 @@ __all__ = [
     "carregar_parametros",
     "ler_config_aderencia",
     "ordenar_por_aderencia",
+    "ItemTalvez",
+    "ListaTalvez",
+    "Nivel",
+    "ObjetoAlvo",
+    "ParametrosTalvez",
+    "Parecido",
+    "ResumoCalculo",
+    "TalvezInteresse",
+    "alvos_embedding",
+    "calcular_talvez",
+    "listar_talvez",
+    "pontuar_talvez",
     "pontuar",
     "CRITERIOS",
     "PreferenciaUsuario",

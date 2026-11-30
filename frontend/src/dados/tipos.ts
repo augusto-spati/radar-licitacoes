@@ -49,3 +49,6 @@ export type MotivoPca = components['schemas']['MotivoPca'];
 // Encaixe com a empresa (0-100, sem IA; `aderencia` na API): quebra por critério, portas e
 // critérios estimados por falta de dado.
 export type AderenciaEmpresa = components['schemas']['AderenciaOut'];
+// Talvez interesse: fora do filtro de palavras, parecidos com os triados (embeddings).
+export type TalvezInteresse = components['schemas']['TalvezOut'];
+export type ItemTalvez = components['schemas']['ItemTalvezOut'];

@@ -1816,6 +1816,36 @@
         "title": "ItemAnaliseOut",
         "type": "object"
       },
+      "ItemTalvezOut": {
+        "properties": {
+          "edital": {
+            "$ref": "#/components/schemas/EditalResumoOut"
+          },
+          "nivel": {
+            "$ref": "#/components/schemas/NivelSemelhanca"
+          },
+          "parecido": {
+            "$ref": "#/components/schemas/ParecidoOut"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "similaridade": {
+            "title": "Similaridade",
+            "type": "number"
+          }
+        },
+        "required": [
+          "edital",
+          "score",
+          "similaridade",
+          "nivel",
+          "parecido"
+        ],
+        "title": "ItemTalvezOut",
+        "type": "object"
+      },
       "ItemVaiSairOut": {
         "properties": {
           "ano": {
@@ -2268,6 +2298,16 @@
         "title": "ListaOut",
         "type": "object"
       },
+      "MetodoTalvez": {
+        "description": "Como o score foi calculado: vizinho mais parecido, sementes do filtro ou centroides.",
+        "enum": [
+          "vizinho",
+          "sementes",
+          "centroides"
+        ],
+        "title": "MetodoTalvez",
+        "type": "string"
+      },
       "MetricasIAOut": {
         "description": "Uma janela × uma fonte (`todas` = soma). Taxas de 0 a 1; nulas sem denominador.\n\n`custo_registrado_usd` é a soma do custo gravado na análise atual de cada edital, não o\ngasto (a reanálise sobrescreve o custo e a análise do cache custa ~0): gasto em `gasto`.",
         "properties": {
@@ -2509,6 +2549,16 @@
         "title": "MudancaOut",
         "type": "object"
       },
+      "NivelSemelhanca": {
+        "description": "Faixa do cosseno com o \"parecido com\" (sem calibração): alta, média ou baixa.",
+        "enum": [
+          "alta",
+          "media",
+          "baixa"
+        ],
+        "title": "NivelSemelhanca",
+        "type": "string"
+      },
       "OpcaoDePrazo": {
         "description": "O prazo legal de um regime (um só quando o regime é conhecido; os dois quando não é).",
         "properties": {
@@ -2601,6 +2651,42 @@
           "coleta"
         ],
         "title": "PainelOut",
+        "type": "object"
+      },
+      "ParecidoOut": {
+        "properties": {
+          "id_publico": {
+            "title": "Id Publico",
+            "type": "string"
+          },
+          "objeto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objeto"
+          },
+          "triagem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EstadoTriagem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id_publico",
+          "objeto",
+          "triagem"
+        ],
+        "title": "ParecidoOut",
         "type": "object"
       },
       "PlanilhaOut": {
@@ -3673,6 +3759,55 @@
         "title": "StatusOut",
         "type": "object"
       },
+      "TalvezOut": {
+        "properties": {
+          "calculado_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calculado Em"
+          },
+          "dias": {
+            "title": "Dias",
+            "type": "integer"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemTalvezOut"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "metodo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetodoTalvez"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rotulos": {
+            "title": "Rotulos",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dias",
+          "calculado_em",
+          "metodo",
+          "rotulos",
+          "itens"
+        ],
+        "title": "TalvezOut",
+        "type": "object"
+      },
       "TriagemIn": {
         "properties": {
           "estado": {
@@ -4600,6 +4735,77 @@
           }
         },
         "summary": "Status"
+      }
+    },
+    "/api/talvez-interesse": {
+      "get": {
+        "description": "Editais fora do filtro de palavras parecidos com os triados (`radar talvez calcular`).\n\nDo maior score ao menor; sem \"Não vamos\" e sem o que passou a casar com o filtro. Só\nabertos (`todos=true` traz os encerrados). Lista vazia (não 404) antes do 1º cálculo.\nSem `dias`, a janela do config/ia.toml (a mesma do cálculo), devolvida em `dias`.",
+        "operationId": "talvez_interesse_api_talvez_interesse_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dias",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 365,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dias"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "todos",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Todos",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TalvezOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Talvez Interesse"
       }
     },
     "/api/triagem/{id_publico}": {

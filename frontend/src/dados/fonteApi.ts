@@ -116,6 +116,7 @@ export const fonteApi: Fonte = {
   listar: f => lerJson(`/api/editais${consulta(f)}`),
   status: () => lerJson('/api/status'),
   painel: ordem => lerJson(`/api/painel${consulta({ordem})}`),
+  talvezInteresse: () => lerJson('/api/talvez-interesse'),
   preferencias: () => lerJson('/api/preferencias'),
   salvarPrioridade: async prioridade => {
     const controle = new AbortController();

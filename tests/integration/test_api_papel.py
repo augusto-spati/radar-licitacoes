@@ -24,7 +24,7 @@ from test_api_planilha import _gravar_planilha
 from radar.api.app import criar_app
 from radar.api.identidade import Identidade
 from radar.coleta.modelos import ColetaRetrato
-from radar.editais import registrar
+from radar.editais import TalvezInteresse, registrar
 from radar.pca import PcaBusca, PcaItem
 
 ALVO = "00394460000141-1-000123/2026"
@@ -67,6 +67,13 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
     ("preferencias", "GET", "/api/preferencias", "/api/preferencias", {}),
     ("vai_sair", "GET", "/api/vai-sair", "/api/vai-sair", {}),
     ("preferencias_put", "PUT", "/api/preferencias", "/api/preferencias", {"json": PRIORIDADE}),
+    (
+        "talvez",
+        "GET",
+        "/api/talvez-interesse",
+        "/api/talvez-interesse",
+        {"params": {"todos": "true"}},
+    ),
 ]
 EXERCITADAS = {(metodo, rota) for _, metodo, rota, _, _ in CHAMADAS}
 
@@ -109,6 +116,20 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
             sequenciais=1,
             itens_lidos=1,
             itens_relevantes=1,
+        )
+    )
+    # Uma linha no talvez: a rota lê o cabeçalho e faz as junções (edital, triagem, análise).
+    sessao.add(
+        TalvezInteresse(
+            fonte="pncp",
+            id_na_fonte=ALVO,
+            score=0.5,
+            similaridade=0.5,
+            parecido_fonte="pncp",
+            parecido_id_na_fonte="velho/2026",
+            metodo="vizinho",
+            rotulos=1,
+            calculado_em=AGORA,
         )
     )
     sessao.flush()

@@ -67,6 +67,13 @@ export function fonteFalsa(parcial: Partial<Fonte> = {}): Fonte {
     }),
     salvarPrioridade: async prioridade => ({prioridade, disponiveis: TODOS_OS_CRITERIOS}),
     vaiSair: async ({meses}) => ({lido_em: null, meses, total: 0, truncado: false, itens: []}),
+    talvezInteresse: async () => ({
+      dias: 30,
+      calculado_em: null,
+      metodo: null,
+      rotulos: 0,
+      itens: [],
+    }),
     ...parcial,
   };
 }

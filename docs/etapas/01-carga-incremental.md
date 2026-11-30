@@ -95,6 +95,26 @@ A migração `0002` cria `radar_unaccent(text)`, que fixa o dicionário (`public
 
 Guardar o bruto custa espaço, mas permite: reprocessar sem chamar o PNCP de novo (o que leva horas) quando o tratamento muda ou tem bug; ver o que a fonte realmente mandou; e separar "o que a fonte disse" de "o que eu entendi". Na carga de 30 dias o banco chegou a 139 MB com os brutos. Registros que não passam na validação são contados como inválidos e vão para o log com o motivo; nunca são descartados em silêncio (na carga: zero).
 
+### Retenção do bruto (2026-11-29)
+
+As páginas de retrato já eram limpas no processamento (`limpar_brutos`); as do PNCP só cresciam (~100 MB por mês contra os 512 MB do Neon grátis). `radar manutencao limpar-paginas [--dias 30] [--dry-run] [--lote 5000]` (`src/radar/coleta/retencao.py`) apaga, em lotes com commit próprio, a página do PNCP que ninguém mais lê: **processada, coletada antes do corte e de janela `concluida` sem lease vivo**. Fica sempre:
+
+- página não processada (o consumidor vai lê-la; o frescor e o alarme de páginas paradas contam com ela);
+- toda página de janela pendente, em andamento ou em falha (a checagem de completude conta no banco as páginas de todas as fatias; `janelas_paradas` usa a mais nova);
+- página de retrato (limpeza própria).
+
+A idempotência não depende da página: mensagem repetida de página apagada sai `pagina_inexistente` e é confirmada; o edital é upsert pela chave com `hash_conteudo`. Janela concluída que o planejador reabre recomeça da página 1 e regrava tudo. Ninguém retoma uma janela concluída do meio, e a limpeza depende disso: a consulta lê a janela sem trava, então uma reabertura no meio do `DELETE` ainda perde as páginas velhas, o que só é inofensivo porque a coleta reaberta regrava tudo antes de conferir a completude. O `DELETE` repete as condições da página (não só na subconsulta): se a página for regravada no meio, o Postgres a pula na rechecagem.
+
+**O que se perde depois de N dias.** A seção acima ("reprocessar sem chamar o PNCP quando o tratamento tem bug") passa a valer só dentro da retenção. `edital.bruto` guarda a versão vencedora de cada edital **válido**, então o tratado dos válidos ainda pode ser refeito a partir dele. Já o registro que falha na validação (vai só para o log `registro_invalido`, com a chave e o motivo, sem o registro) e as versões antigas de um edital existiam só na página: depois do corte, recuperá-los exige coletar a janela de novo no PNCP.
+
+**Quando aparecer `registro_invalido`:** desligue a limpeza (`RADAR_LIMPAR_PAGINAS=false`) ou aumente `RADAR_RETENCAO_PAGINAS_DIAS` antes que a página passe do corte; corrija a validação; reprocesse a janela afetada reabrindo-a (`status='pendente'`, `proxima_pagina=1`, `lote+1` em `coleta_janela`), o que a faz ser coletada de novo: o upsert de cada página volta `processada_em` a nulo e enfileira `pagina_coletada`, e o consumidor registra com a validação nova; só então religue. Só zerar `processada_em` não basta, porque nada relê página sem mensagem na outbox. Se a página já tiver sido apagada, o caminho é o mesmo (a coleta reaberta busca no PNCP).
+
+**Na rodada diária:** `radar atualizar --limpar-paginas` (ou `RADAR_LIMPAR_PAGINAS=true`, retenção em `RADAR_RETENCAO_PAGINAS_DIAS`) limpa depois da coleta; erro na limpeza vira log `limpeza_paginas_erro` e não muda o `resultado:`. A retenção só é validada com a limpeza ligada: valor que não é inteiro >= 1 vira log `limpeza_paginas_config_invalida` e a limpeza é pulada, sem derrubar a coleta. Ligar em produção é acrescentar a variável no `environment` da task do coletor (`infra/prod/coletor.tf`), sem recurso novo. Toda rodada de `atualizar`, com ou sem a opção, loga `banco_tamanho` (`pg_database_size` e as 5 maiores tabelas) e `banco_perto_do_limite` (warning) acima de 400 MB. Não há métrica nova: o catálogo do CloudWatch está em 10/10; um filtro de log pode virar alarme depois, se valer.
+
+**O que o `DELETE` não faz:** encolher o arquivo. O espaço volta ao Postgres (autovacuum) e é reusado pelas páginas novas, então o banco para de crescer em vez de cair. Para devolver de vez, `VACUUM FULL pagina_bruta` à mão, fora da coleta (trava a tabela enquanto reescreve).
+
+**Compressão, avaliada e não feita.** O JSONB acima de ~2 KB já vai comprimido pelo TOAST (pglz). Numa página sintética de 50 registros (106 KB de JSON) o pglz guardou 11 KB, o lz4 13 KB e o gzip em `bytea` 7,5 KB: o gzip ganharia ~30% sobre o que já existe, mas a completude (`_CONTAGEM`, com `jsonb_array_elements`) e o consumidor leem o JSONB no banco, e tudo isso teria de ir para o Python. Não compensa perto da retenção, que corta tudo o que passa do corte. Se 30 dias ainda pesar, a alavanca seguinte é baixar `--dias` (a página só é lida até ser processada, minutos depois da coleta) ou, depois de processar, trocar o `conteudo` por só os `numeroControlePNCP` (a completude continua funcionando e o registro inteiro já está em `edital.bruto`).
+
 ### Auditoria de cobertura
 
 `radar auditar` é separado da coleta de propósito: quem coleta não deve ser o único a dizer que coletou bem. Ele gera a lista de pares (dia, modalidade) esperados e confere quais têm janela `concluida`. Os que têm janela `falha` aparecem com o erro; os que não têm janela nenhuma aparecem como faltando. Sai com código 1 se algum par não estiver coberto, então serve no agendador e no CI.
@@ -104,7 +124,7 @@ Guardar o bruto custa espaço, mas permite: reprocessar sem chamar o PNCP de nov
 | Decisão | O que se ganhou | O que se pagou |
 |---|---|---|
 | Janela de um dia por modalidade | Retomada barata, falha localizada | Muitas chamadas (120 janelas em 30 dias) |
-| Guardar o bruto | Reprocessar sem rede, rastrear a fonte | Espaço em disco (e no Neon, tratado na etapa 2) |
+| Guardar o bruto | Reprocessar sem rede, rastrear a fonte | Espaço em disco (no Neon, retenção de 30 dias das páginas do PNCP) |
 | Postgres e não SQLite (D2) | Upsert condicional, advisory lock, tsvector, JSONB | Precisa de Docker local |
 | Sem orquestrador como Prefect ou Dagster (D4) | A lógica incremental fica visível no código, que é o conteúdo do tema | Agendamento e alerta ficam por nossa conta |
 | Dispensa fora das modalidades | A fonte deu 500 no teste e a modalidade raramente cobre este serviço | Pode perder um edital raro |

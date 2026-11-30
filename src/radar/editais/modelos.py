@@ -5,6 +5,7 @@ from typing import Any, Literal, get_args
 
 from sqlalchemy import (
     CHAR,
+    REAL,
     BigInteger,
     Boolean,
     CheckConstraint,
@@ -348,3 +349,32 @@ class ResumoEnviado(Base):
     enviado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     # Id do SES (nulo até o envio voltar).
     id_mensagem: Mapped[str | None] = mapped_column(Text)
+
+
+METODOS_TALVEZ = ("vizinho", "sementes", "centroides")
+
+
+class TalvezInteresse(Base):
+    """Edital fora do filtro de palavras parecido com o que foi triado (`radar talvez calcular`).
+
+    Recalculada inteira a cada rodada. Nunca descarta nada: é só uma lista ordenada por `score`.
+    `parecido_*` é o edital triado (ou a semente do filtro) mais parecido; sem FK, como a triagem.
+    """
+
+    __tablename__ = "talvez_interesse"
+    __table_args__ = (
+        CheckConstraint(
+            f"metodo IN ({_lista_sql(METODOS_TALVEZ)})", name="ck_talvez_interesse_metodo"
+        ),
+        Index("ix_talvez_interesse_score", "score"),
+    )
+
+    fonte: Mapped[str] = mapped_column(Text, primary_key=True)
+    id_na_fonte: Mapped[str] = mapped_column(Text, primary_key=True)
+    score: Mapped[float] = mapped_column(REAL)
+    similaridade: Mapped[float] = mapped_column(REAL)
+    parecido_fonte: Mapped[str] = mapped_column(Text)
+    parecido_id_na_fonte: Mapped[str] = mapped_column(Text)
+    metodo: Mapped[str] = mapped_column(Text)
+    rotulos: Mapped[int] = mapped_column(Integer)
+    calculado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))

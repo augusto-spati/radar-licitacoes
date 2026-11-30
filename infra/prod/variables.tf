@@ -87,6 +87,8 @@ variable "modelos_ia" {
     "openai.gpt-oss-120b-1:0",
     "qwen.qwen3-32b-v1:0",
     "mistral.ministral-3-14b-instruct",
+    # Talvez interesse (radar talvez calcular): embeddings do objeto, InvokeModel in-region.
+    "amazon.titan-embed-text-v2:0",
   ]
 
   validation {
@@ -99,6 +101,12 @@ variable "analise_agendada" {
   description = "Liga a agenda diaria do `radar analisar`. O primeiro apply vai com false, ate uma execucao manual provar a role e os overrides do alvo universal."
   type        = bool
   default     = true
+}
+
+variable "talvez_agendado" {
+  description = "Liga a agenda diaria do `radar talvez calcular` (10:30, role do analisador). Fica false ate o controlador provar a execucao manual com a mesma task definition e os mesmos overrides."
+  type        = bool
+  default     = false
 }
 
 variable "perfil_no_s3" {

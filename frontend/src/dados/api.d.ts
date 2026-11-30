@@ -286,6 +286,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/talvez-interesse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Talvez Interesse
+         * @description Editais fora do filtro de palavras parecidos com os triados (`radar talvez calcular`).
+         *
+         *     Do maior score ao menor; sem "Não vamos" e sem o que passou a casar com o filtro. Só
+         *     abertos (`todos=true` traz os encerrados). Lista vazia (não 404) antes do 1º cálculo.
+         *     Sem `dias`, a janela do config/ia.toml (a mesma do cálculo), devolvida em `dias`.
+         */
+        get: operations["talvez_interesse_api_talvez_interesse_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/triagem/{id_publico}": {
         parameters: {
             query?: never;
@@ -910,6 +934,16 @@ export interface components {
             /** Trecho */
             trecho: string | null;
         };
+        /** ItemTalvezOut */
+        ItemTalvezOut: {
+            edital: components["schemas"]["EditalResumoOut"];
+            nivel: components["schemas"]["NivelSemelhanca"];
+            parecido: components["schemas"]["ParecidoOut"];
+            /** Score */
+            score: number;
+            /** Similaridade */
+            similaridade: number;
+        };
         /** ItemVaiSairOut */
         ItemVaiSairOut: {
             /** Ano */
@@ -1018,6 +1052,12 @@ export interface components {
             perfil_exemplo: boolean;
         };
         /**
+         * MetodoTalvez
+         * @description Como o score foi calculado: vizinho mais parecido, sementes do filtro ou centroides.
+         * @enum {string}
+         */
+        MetodoTalvez: "vizinho" | "sementes" | "centroides";
+        /**
          * MetricasIAOut
          * @description Uma janela × uma fonte (`todas` = soma). Taxas de 0 a 1; nulas sem denominador.
          *
@@ -1108,6 +1148,12 @@ export interface components {
             valor_novo: string | null;
         };
         /**
+         * NivelSemelhanca
+         * @description Faixa do cosseno com o "parecido com" (sem calibração): alta, média ou baixa.
+         * @enum {string}
+         */
+        NivelSemelhanca: "alta" | "media" | "baixa";
+        /**
          * OpcaoDePrazo
          * @description O prazo legal de um regime (um só quando o regime é conhecido; os dois quando não é).
          */
@@ -1141,6 +1187,14 @@ export interface components {
             perfil_exemplo: boolean;
             /** Secoes */
             secoes: components["schemas"]["SecaoPainelOut"][];
+        };
+        /** ParecidoOut */
+        ParecidoOut: {
+            /** Id Publico */
+            id_publico: string;
+            /** Objeto */
+            objeto: string | null;
+            triagem: components["schemas"]["EstadoTriagem"] | null;
         };
         /**
          * PlanilhaOut
@@ -1430,6 +1484,18 @@ export interface components {
         StatusOut: {
             /** Atualizado Em */
             atualizado_em: string | null;
+        };
+        /** TalvezOut */
+        TalvezOut: {
+            /** Calculado Em */
+            calculado_em: string | null;
+            /** Dias */
+            dias: number;
+            /** Itens */
+            itens: components["schemas"]["ItemTalvezOut"][];
+            metodo: components["schemas"]["MetodoTalvez"] | null;
+            /** Rotulos */
+            rotulos: number;
         };
         /** TriagemIn */
         TriagemIn: {
@@ -1912,6 +1978,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StatusOut"];
+                };
+            };
+        };
+    };
+    talvez_interesse_api_talvez_interesse_get: {
+        parameters: {
+            query?: {
+                dias?: number | null;
+                limite?: number;
+                todos?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TalvezOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

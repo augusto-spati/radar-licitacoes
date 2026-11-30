@@ -18,6 +18,7 @@ from radar.analise import (
     CatalogoInvalido,
     ResumoDoPerfil,
     carregar_catalogo,
+    carregar_config_embeddings,
     carregar_config_ia,
     ler_perfil_resumo,
     obter_analise,
@@ -42,6 +43,7 @@ from radar.api.modelos import (
     PreferenciasOut,
     SaudeIAOut,
     StatusOut,
+    TalvezOut,
     TriagemIn,
     TriagemOut,
     VaiSairOut,
@@ -55,6 +57,7 @@ from radar.api.modelos import (
     precos_out,
     resumo_out,
     saude_ia_out,
+    talvez_out,
     triagem_out,
 )
 from radar.api.modelos_propostas import ConcorrenciaPropostasOut, concorrencia_out
@@ -83,6 +86,7 @@ from radar.editais import (
     historico_do_edital,
     ler_config_aderencia,
     ler_prioridade,
+    listar_talvez,
     mudancas_do_edital,
     obter_edital,
     ordenar_por_aderencia,
@@ -99,6 +103,8 @@ FUSO = ZoneInfo("America/Sao_Paulo")
 # Com `ordenar=aderencia`, quantos editais (na ordem da prioridade) entram na conta da nota.
 TETO_ORDENAR_ENCAIXE = 1000
 logger = logging.getLogger(__name__)
+# Janela do "talvez interesse" sem `[embeddings]` legível no ia.toml (o padrão de lá).
+JANELA_TALVEZ_PADRAO = 30
 
 
 def _agora() -> datetime:
@@ -196,6 +202,11 @@ def criar_app(
             "config_ia_invalida", extra={"caminho": str(config.config_ia), "erro": repr(erro)}
         )
         modelo_padrao = None
+    # A janela do talvez é a do `radar talvez calcular` (um lugar só: config/ia.toml).
+    try:
+        janela_talvez = carregar_config_embeddings(config.config_ia).janela_dias
+    except (OSError, tomllib.TOMLDecodeError, KeyError, TypeError, ValueError, ArithmeticError):
+        janela_talvez = JANELA_TALVEZ_PADRAO
     # Catálogo dos pontos contestáveis ausente ou quebrado: só a rota dele fica fora.
     caminho_catalogo = config.config_contestaveis or (
         config.config_filtro.parent / "catalogo_contestaveis.toml"
@@ -314,6 +325,8 @@ def criar_app(
             modelo_analise=modelo_padrao,
             recorte=recorte,
             prioridade=prioridade,
+            # Com `linha`, só o que casa com ela: o triado de outro assunto não entra.
+            incluir_triados=linha is None,
         )
         calculadas = notas(sessao, editais, resumo)
         if por_aderencia:
@@ -408,6 +421,30 @@ def criar_app(
             truncado=resultado.total > len(resultado.itens),
             itens=[item_vai_sair_out(i) for i in resultado.itens],
         )
+
+    @app.get("/api/talvez-interesse")
+    def talvez_interesse(
+        sessao: SessaoDep,
+        dias: Annotated[int | None, Query(ge=1, le=365)] = None,
+        limite: Annotated[int, Query(ge=1, le=200)] = 50,
+        todos: bool = False,
+    ) -> TalvezOut:
+        """Editais fora do filtro de palavras parecidos com os triados (`radar talvez calcular`).
+
+        Do maior score ao menor; sem "Não vamos" e sem o que passou a casar com o filtro. Só
+        abertos (`todos=true` traz os encerrados). Lista vazia (não 404) antes do 1º cálculo.
+        Sem `dias`, a janela do config/ia.toml (a mesma do cálculo), devolvida em `dias`.
+        """
+        lista = listar_talvez(
+            sessao,
+            criterios,
+            relogio(),
+            dias or janela_talvez,
+            limite,
+            modelo_analise=modelo_padrao,
+            somente_abertos=not todos,
+        )
+        return talvez_out(lista)
 
     @app.get("/api/editais/{id_publico:path}")
     def detalhe(id_publico: str, sessao: SessaoDep) -> EditalDetalheOut:

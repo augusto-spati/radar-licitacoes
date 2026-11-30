@@ -1,6 +1,6 @@
 """A cadeia inteira de migrações sobe, desce até a base e sobe de novo num banco vazio.
 
-Guarda da integração das frentes de 29/11 (0020 a 0026 religadas em fila): um downgrade que
+Guarda da integração das frentes de 29/11 (0020 a 0027 religadas em fila): um downgrade que
 esquece um objeto ou depende de outra frente quebra aqui.
 """
 
@@ -19,6 +19,8 @@ NOVAS = {
     "sanepar_varredura",
     "pca_item",
     "pca_busca",
+    "edital_embedding",
+    "talvez_interesse",
 }
 
 
@@ -38,4 +40,4 @@ def test_cadeia_inteira_sobe_desce_e_sobe(banco_migracao: tuple[AlembicConfig, E
     command.downgrade(config, "base")
     command.upgrade(config, "head")
     with alvo.connect() as conexao:
-        assert conexao.scalar(text("SELECT version_num FROM alembic_version")) == "0026"
+        assert conexao.scalar(text("SELECT version_num FROM alembic_version")) == "0027"
