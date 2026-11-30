@@ -17,8 +17,8 @@ PRORROGACAO" na LE 269/2026) e
 mudam o edital: o Comunicado 1 da LE 269/2026 trocou os índices contábeis de 1,50/0,50/1,50
 para 1,00/1,00/1,00. Entram numa vaga própria (`MAX_COMUNICADOS`, os mais novos), antes do
 edital, para nunca serem a parte cortada em `max_trechos`, com o tipo `TIPO_COMUNICADO`: o
-pipeline marca as páginas deles e a junção faz valer sobre o edital só o que traz alteração
-explícita ("leia-se", "passa a ter a seguinte redação"). O aviso de publicação ("AVISO LE 269
+pipeline marca as páginas deles. O que sai delas é achado comum e NUNCA substitui o edital: se
+diverge, o campo dá `verificar` com os dois valores. O aviso de publicação ("AVISO LE 269
 2026"), as atas, a petição do licitante, os documentos de recurso e julgamento e as normas
 anexas ficam de fora. Comunicado sem edital não é analisado, e comunicado que não coube nas
 vagas deixa a análise incompleta (`comunicados_nao_lidos`).
@@ -62,10 +62,16 @@ MAX_COMUNICADOS = 3
 # gostaria que o edital exigisse e não entra.
 _NOMES_DE_COMUNICADO = ("comunicado", "errata", "retifica", "alteracao", "adendo", "resposta")
 # "ata " solto casaria "errATA ": a ata é a palavra inteira. Recurso, julgamento, classificação e
-# resultado são da fase depois da abertura; resolução e parecer são norma anexa.
+# resultado são da fase depois da abertura.
 _COMUNICADO_FORA = re.compile(
-    r"elementos|\bata\b|recurso|julgamento|classificac|resultado|pedido|relatorio|resolucao"
-    r"|parecer|homologa|adjudica"
+    r"elementos|\bata\b|recurso|julgamento|classificac|resultado|relatorio|homologa|adjudica"
+)
+# O pedido do licitante fica fora; a "RESPOSTA AO PEDIDO DE ESCLARECIMENTO" é da Sanepar e entra.
+# Resolução e parecer soltos são norma; "COMUNICADO 2 RESOLUCAO 689" é comunicado.
+_FORA_SE_SOZINHO = (
+    ("pedido", ("resposta",)),
+    ("resolucao", ("comunicado", "errata")),
+    ("parecer", ("comunicado", "errata")),
 )
 # Com mais comunicados do que vagas, primeiro os que dizem alterar o edital ou a habilitação,
 # depois os comunicados e por último as respostas.
@@ -107,6 +113,10 @@ def _eh_comunicado(normalizado: str) -> bool:
     return (
         any(t in normalizado for t in _NOMES_DE_COMUNICADO)
         and not _COMUNICADO_FORA.search(normalizado)
+        and not any(
+            termo in normalizado and not any(s in normalizado for s in salvo)
+            for termo, salvo in _FORA_SE_SOZINHO
+        )
         and not _eh_edital(normalizado)
     )
 

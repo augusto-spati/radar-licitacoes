@@ -162,10 +162,12 @@ class ValorEvidencia(BaseModel):
     # O teto do percentual sobre a proposta ou o lote foi calculado com o valor estimado tirado
     # do texto do edital (a fonte não publica o valor): pode ser o de um lote, não serve de teto.
     teto_do_edital: bool = False
-    # De onde veio, quando não foi do edital: "alteracao" (comunicado ou errata com alteração
-    # explícita, que substituiu o valor do edital) ou "comunicado" (só consta de comunicado, sem
-    # alteração explícita: a comparação nunca dá `atende` por ele). Vazio: do edital.
+    # "comunicado": o edital não traz o campo, o valor só consta de comunicado ou errata. A
+    # comparação nunca dá `atende` por ele. Vazio: do edital.
     origem: str = ""
+    # O comunicado diz uma coisa e o edital, outra ("comunicado (p. 3) diz 1; edital diz 1,5"):
+    # o comunicado nunca substitui o edital sozinho, a comparação dá `verificar` com este texto.
+    divergencia: str = ""
 
 
 class CategoriaEvidencia(BaseModel):
@@ -176,10 +178,12 @@ class CategoriaEvidencia(BaseModel):
     # O trecho fala do assunto, mas não sustenta o valor com clareza (consórcio "vedado" sem
     # frase de vedação do consórcio em si): a comparação dá `verificar`, nunca `nao_atende`.
     duvida: bool = False
-    # De onde veio, quando não foi do edital: "alteracao" (comunicado ou errata com alteração
-    # explícita, que substituiu o valor do edital) ou "comunicado" (só consta de comunicado, sem
-    # alteração explícita: a comparação nunca dá `atende` por ele). Vazio: do edital.
+    # "comunicado": o edital não traz o campo, o valor só consta de comunicado ou errata. A
+    # comparação nunca dá `atende` por ele. Vazio: do edital.
     origem: str = ""
+    # O comunicado diz uma coisa e o edital, outra ("comunicado (p. 3) diz 1; edital diz 1,5"):
+    # o comunicado nunca substitui o edital sozinho, a comparação dá `verificar` com este texto.
+    divergencia: str = ""
 
 
 class Atestado(BaseModel):
@@ -212,10 +216,12 @@ class IndiceContabil(BaseModel):
     pagina: int
     conflito: bool = False
     numero_sem_lastro: bool = False
-    # De onde veio, quando não foi do edital: "alteracao" (comunicado ou errata com alteração
-    # explícita, que substituiu o valor do edital) ou "comunicado" (só consta de comunicado, sem
-    # alteração explícita: a comparação nunca dá `atende` por ele). Vazio: do edital.
+    # "comunicado": o edital não traz o campo, o valor só consta de comunicado ou errata. A
+    # comparação nunca dá `atende` por ele. Vazio: do edital.
     origem: str = ""
+    # O comunicado diz uma coisa e o edital, outra ("comunicado (p. 3) diz 1; edital diz 1,5"):
+    # o comunicado nunca substitui o edital sozinho, a comparação dá `verificar` com este texto.
+    divergencia: str = ""
 
 
 class ItemRisco(BaseModel):

@@ -163,18 +163,22 @@ def paginas_de_retificacao(arquivos: list[tuple[ArquivoPNCP, int]]) -> frozenset
 
 # Norma anexada ao comunicado (o Comunicado 1 da LE 269/2026 tem 1 página de comunicado e 11 da
 # Resolução 689/2026, com a tabela de patrimônio e índices de TODAS as categorias de compra).
-_INICIO_DE_ANEXO = re.compile(
-    r"^(resolucao|anexo|parecer|lei\b|decreto|instrucao normativa|portaria|regulamento)"
-)
+# Só norma: "Anexo" e "Parecer" podem ser o próprio texto alterado ("fica alterado o Anexo II,
+# conforme a página seguinte") e ficam.
+_INICIO_DE_ANEXO = re.compile(r"^(resolucao|lei\b|decreto|instrucao normativa|portaria)")
 
 
 def sem_anexo_normativo(paginas: list[str]) -> list[str]:
     """As páginas de um comunicado sem a norma anexa: da primeira página (depois da 1ª) que
-    começa por "Resolução", "Anexo", "Parecer", "Lei"... em diante, o texto fica vazio. A
-    quantidade de páginas não muda. O que a norma diz para outras categorias de compra não é
-    exigência deste edital, e o modelo não tem como saber qual linha da tabela vale."""
+    começa por "Resolução", "Lei", "Decreto", "Portaria" ou "Instrução normativa" em diante, o
+    texto fica vazio (e o corte é logado). A quantidade de páginas não muda. O que a norma diz
+    para outras categorias de compra não é exigência deste edital, e o modelo não tem como
+    saber qual linha da tabela vale."""
     for indice, pagina in enumerate(paginas):
         if indice and _INICIO_DE_ANEXO.match(sem_acento(pagina)[:200]):
+            logger.info(
+                "norma_anexa_cortada", extra={"a_partir_de": indice + 1, "paginas": len(paginas)}
+            )
             return paginas[:indice] + [""] * (len(paginas) - indice)
     return paginas
 

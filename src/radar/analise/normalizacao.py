@@ -44,13 +44,9 @@ class AchadoAncorado:
     # O trecho fala do assunto, mas não sustenta o valor com clareza (consórcio "vedado" sem
     # frase de vedação do consórcio em si): a comparação dá `verificar`.
     duvida: bool = False
-    # O trecho vem depois do fecho de um "onde se lê ... leia-se" ou de um verbo de alteração
-    # ("fica alterado", "passa a ter a seguinte redação"): é texto novo de errata.
-    alteracao: bool = False
     # Ancorado em página de comunicado, errata ou resposta da Sanepar (quem marca é o extrator).
+    # É achado comum: nunca substitui o do edital (`juntar`).
     comunicado: bool = False
-    # Comunicado com alteração explícita: prevalece sobre o edital (`juntar`).
-    retificacao: bool = False
 
 
 @dataclass(frozen=True)
@@ -68,7 +64,7 @@ class Sinal:
 # Muda quando muda o código que transforma a resposta do modelo em exigências (guardas,
 # limpeza, leitura de comunicados): entra na versão da análise (`versao_prompt_atual`), para os
 # editais abertos serem analisados de novo. As respostas pagas continuam no cache.
-VERSAO_DO_POS_PROCESSAMENTO = "2026-11-29.2"
+VERSAO_DO_POS_PROCESSAMENTO = "2026-11-29.3"
 
 
 def sem_acento(texto: str) -> str:
@@ -401,49 +397,31 @@ def garantia_e_do_contrato(trecho: str) -> bool:
     return bool(_GARANTIA_DO_CONTRATO.search(plano)) and not _GARANTIA_DE_PROPOSTA.search(plano)
 
 
-# Errata: "onde se lê: <texto antigo> leia-se: <texto novo>". O texto antigo só é descartado
-# quando o fecho correspondente existe logo adiante; sem fecho reconhecido, nada é descartado
-# (descartar o que não devia apaga exigência do edital e dá "apto" sem lastro). O alcance é
-# curto: uma errata na frente do edital, no mesmo trecho, não alcança o texto do edital.
-ALCANCE_DA_ERRATA = 1500
+# Errata: "onde se lê: <texto antigo> leia-se: <texto novo>". O texto antigo é descartado só
+# quando o fecho correspondente está escrito adiante, a até `ALCANCE_DO_FECHO` caracteres do
+# "onde se lê"; sem fecho reconhecido, nada é descartado (descartar o que não devia apaga
+# exigência do edital e dá "apto" sem lastro). O texto NOVO não ganha nenhum tratamento: é
+# achado comum, como tudo o que vem de comunicado.
+ALCANCE_DO_FECHO = 1500
 _ONDE_SE_LE = re.compile(r"\bonde se le\b")
 _FECHO_DA_ERRATA = re.compile(
     r"\bleia\s*[-–—]?\s*se\b|\ble\s*[-–—]\s*se\b"
     r"|\bpass[ae]m?(-se)? a (ter|constar|vigorar|ler|ser)\b"
     r"|\bficam? alterad[oa]s? para\b|\bnova redacao\b"
 )
-# Verbo de alteração explícito, fora do "onde se lê ... leia-se".
-_VERBO_DE_ALTERACAO = re.compile(
-    r"\bficam? (alterad|retificad|substituid)|\bpass[ae]m? a (ter|constar|vigorar|ler|ser|exigir)\b"
-    r"|\bretific(a|am|a-se|amos|ou)\b|\baltera(m|-se|m-se|mos|ou)?\b|\balterad[oa]s? para\b"
-    r"|\bsubstitui(-se)? (o|a|os|as) (item|subitem|clausula|redacao|texto|anexo|quadro)"
-    r"|\bprorrog(a|am|a-se|ad[oa]s?)\b"
-)
-_ANTES_DO_VERBO = 300
 
 
-def situacao_na_errata(dobrado: str, inicio: int, fim: int) -> str:
-    """Onde o trecho [inicio, fim) do texto dobrado fica em relação a uma errata:
-
-    - `substituido`: entre um "onde se lê" e o fecho que vem logo depois (texto antigo);
-    - `novo`: depois do fecho de um "onde se lê", ou com verbo de alteração no trecho ou logo
-      antes (texto que altera o edital);
-    - "": nenhum dos dois, inclusive "onde se lê" sem fecho reconhecido (na dúvida, comum).
-    """
-    piso = max(0, inicio - ALCANCE_DA_ERRATA)
+def _substituido(dobrado: str, inicio: int, tamanho: int = 0) -> bool:
+    """O trecho [inicio, inicio + tamanho) fica entre um "onde se lê" e o fecho que vem logo
+    depois: é o texto antigo, que a errata tirou do edital."""
+    piso = max(0, inicio - ALCANCE_DO_FECHO)
     ondes = list(_ONDE_SE_LE.finditer(dobrado, piso, inicio))
-    if ondes:
-        onde = ondes[-1].end()
-        if _FECHO_DA_ERRATA.search(dobrado, onde, inicio):
-            return "novo"
-        adiante = _FECHO_DA_ERRATA.search(dobrado, fim, onde + ALCANCE_DA_ERRATA)
-        return "substituido" if adiante else ""
-    perto = dobrado[max(0, inicio - _ANTES_DO_VERBO) : fim]
-    return "novo" if _VERBO_DE_ALTERACAO.search(perto) else ""
-
-
-def _substituido(dobrado: str, posicao: int, tamanho: int = 0) -> bool:
-    return situacao_na_errata(dobrado, posicao, posicao + tamanho) == "substituido"
+    if not ondes:
+        return False
+    onde = ondes[-1].end()
+    if _FECHO_DA_ERRATA.search(dobrado, onde, inicio):
+        return False  # já depois do fecho: texto novo
+    return _FECHO_DA_ERRATA.search(dobrado, inicio + tamanho, onde + ALCANCE_DO_FECHO) is not None
 
 
 def _achar(dobrado: str, citado: str) -> int:
@@ -775,6 +753,25 @@ def _pagina_em(texto: str, posicao: int, pagina_inicial: int) -> int:
     return pagina
 
 
+def pagina_fora_de(
+    texto_trecho: str, literal: str, pagina_inicial: int, excluidas: frozenset[int]
+) -> int | None:
+    """A primeira página do trecho, fora das `excluidas`, em que o `literal` (trecho já
+    ancorado) também está escrito; None se só está nas excluídas."""
+    alvo = _dobrar(literal)[0]
+    pagina = pagina_inicial
+    inicio = 0
+    partes: list[tuple[int, str]] = []
+    for marcador in _MARCADOR.finditer(texto_trecho):
+        partes.append((pagina, texto_trecho[inicio : marcador.start()]))
+        pagina, inicio = int(marcador.group(1)), marcador.end()
+    partes.append((pagina, texto_trecho[inicio:]))
+    for numero, texto in partes:
+        if numero not in excluidas and alvo and alvo in _dobrar(texto)[0]:
+            return numero
+    return None
+
+
 def _descartar(motivo: str, campo: str) -> None:
     logger.info("achado_descartado", extra={"motivo": motivo, "campo": campo})
 
@@ -788,8 +785,8 @@ def ancorar(
     campos categóricos, vale o quase literal (`_ancorar_aproximado`, só erro de digitação da
     mesma palavra), e o achado fica com o trecho do edital. O trecho pode atravessar a quebra
     de página (o marcador não conta); a página é a do começo dele. Trecho dentro de "onde se
-    lê ... leia-se" (o texto que a errata substituiu) é descartado, e o que vem depois do fecho
-    ou de um verbo de alteração fica com `alteracao` (`situacao_na_errata`). Garantia de
+    lê ... leia-se" (o texto que a errata substituiu) é descartado, só quando o fecho está
+    escrito adiante (`_substituido`). Garantia de
     proposta cujo
     trecho fala da garantia do contrato vira `garantia_contratual`; consórcio "vedado" tirado de
     regra para consorciadas é descartado, e sem frase de vedação fica com `duvida`. Trecho com
@@ -843,8 +840,7 @@ def ancorar(
             inicio, fim, sem_lastro = encaixe
             achado = achado.model_copy(update={"trecho": dobrado.literal(inicio, fim)})
             logger.info("trecho_quase_literal", extra={"campo": achado.campo})
-        na_errata = situacao_na_errata(dobrado.dobrado, inicio, fim)
-        if na_errata == "substituido":
+        if _substituido(dobrado.dobrado, inicio, fim - inicio):
             # "Onde se lê: ... leia-se: ..." de comunicado ou errata: o texto antigo não é
             # exigência. Só com o fecho escrito logo adiante.
             descartados += 1
@@ -886,13 +882,7 @@ def ancorar(
             achado = achado.model_copy(update={"numero": None})
         pagina = _pagina_em(texto_trecho, dobrado.indices[inicio], pagina_inicial)
         ancorados.append(
-            AchadoAncorado(
-                achado,
-                pagina,
-                numero_sem_lastro=sem_lastro,
-                duvida=duvida,
-                alteracao=na_errata == "novo",
-            )
+            AchadoAncorado(achado, pagina, numero_sem_lastro=sem_lastro, duvida=duvida)
         )
     return ancorados, descartados
 
@@ -1008,11 +998,18 @@ _BASE_PROPOSTA = re.compile(
     r"(su[ae]s? |respectiv[ao]s? )?propostas?\b"
     r"|valor (ofertado|proposto)|\bpropostas? (de precos? )?(apresentad|ofertad)"
 )
-# "do lote", "de cada item", "para o grupo": sem vírgula no meio ("..., vedada a soma de
-# parcelas" e "..., conforme item 9.3" não são base de cálculo).
+# "do lote", "dos lotes", "do(s) lote(s)", "de cada item", "para o respectivo lote", "referente
+# ao lote", "relativo ao lote", "correspondente ao(s) lote(s)" e ", por lote". Fora disso, a
+# vírgula corta: "..., vedada a soma de parcelas" e "..., conforme item 9.3" não são base de
+# cálculo, nem "referente ao lote 2" (número do lote é referência, não base).
+_UNIDADE_DE_LOTE = r"(lote|item|grupo|parcela)(\(s\)|s)?|itens"
+_SEM_NUMERO = r"\b(?!\s*(n[o.º]*\s*)?\d)"
 _BASE_LOTE = re.compile(
-    r"valor[^.;%,]{0,60}?\b(d[oe]s?|de cada|por|para (o|os|cada)|d[oe] respectivo) "
-    r"(lotes?|itens|item|grupos?|parcelas?)\b(?!\s*(n[o.º]*\s*)?\d)"
+    r"valor[^.;%,]{0,60}?\b("
+    r"d[oe](\(s\)|s)?|de cada|por|para (o|os|cada)( respectivos?)?|d[oe] respectivo"
+    r"|(referente|relativ[oa]|correspondente) a?[oa]?(\(s\)|s)?"
+    rf") ({_UNIDADE_DE_LOTE}){_SEM_NUMERO}"
+    rf"|valor[^.;%]{{0,60}}?, por ({_UNIDADE_DE_LOTE}){_SEM_NUMERO}"
 )
 _TEXTO_DA_BASE = {"proposta": "do valor da proposta", "lote": "do valor do lote ou item"}
 
@@ -1586,38 +1583,56 @@ def _chave_unica(item: AchadoAncorado) -> tuple[str, ...] | None:
     return None
 
 
-def _com_prioridade_da_retificacao(
-    achados: list[AchadoAncorado],
-) -> tuple[list[AchadoAncorado], set[tuple[str, ...]]]:
-    """Onde um comunicado ALTERA um campo de forma explícita (`retificacao`: depois de "leia-se",
-    "passa a ter a seguinte redação", "fica alterado"), os achados do edital e os achados comuns
-    dos comunicados para esse campo saem: o Comunicado 1 da LE 269/2026 da Sanepar trocou os
-    índices 1,50/0,50/1,50 por 1,00/1,00/1,00, e a junção ficava com o mais restritivo, que já
-    não vale. Todo o resto que vem de comunicado (pergunta de licitante, resposta que mantém o
-    edital, norma citada) é achado comum: concorre com o edital e, se diverge, o campo fica em
-    conflito. Devolve também os campos alterados."""
-    retificadas = {
-        chave for item in achados if item.retificacao and (chave := _chave_unica(item)) is not None
-    }
-    if not retificadas:
-        return achados, retificadas
-    logger.info("retificacao_prevalece", extra={"campos": sorted(c[-1] for c in retificadas)})
-    return [i for i in achados if i.retificacao or _chave_unica(i) not in retificadas], retificadas
+def _valor_curto(item: AchadoAncorado) -> str:
+    """O valor do achado em poucas letras, para o motivo: "20%", "1,5", "vedado"."""
+    a = item.achado
+    if a.numero is None:
+        return _categoria(a.valor) or "sem número"
+    numero = _texto_numero(_decimal(a.numero) or Decimal(0)).replace(".", ",")
+    if "%" in a.unidade or _categoria(a.valor) == "percentual":
+        return f"{numero}%"
+    if a.campo == "indice_contabil":
+        return f"{a.unidade.strip()} {numero}".strip()
+    return f"{numero} {a.unidade.strip()}".strip()
 
 
-def _so_de_comunicado(achados: list[AchadoAncorado]) -> set[tuple[str, ...]]:
-    """Campos em que tudo o que há veio de comunicado sem alteração explícita: o edital não
-    trouxe nada. Não promovem a `atende` (`origem = "comunicado"`)."""
+def _por_chave(achados: list[AchadoAncorado]) -> dict[tuple[str, ...], list[AchadoAncorado]]:
     por_chave: dict[tuple[str, ...], list[AchadoAncorado]] = {}
     for item in achados:
         chave = _chave_unica(item)
         if chave is not None:
             por_chave.setdefault(chave, []).append(item)
+    return por_chave
+
+
+def _so_de_comunicado(achados: list[AchadoAncorado]) -> set[tuple[str, ...]]:
+    """Campos em que tudo o que há veio de comunicado: o edital não trouxe nada. Vale o valor
+    do comunicado, mas ele não promove a `atende` (`origem = "comunicado"`)."""
     return {
-        chave
-        for chave, itens in por_chave.items()
-        if all(i.comunicado and not i.retificacao for i in itens)
+        chave for chave, itens in _por_chave(achados).items() if all(i.comunicado for i in itens)
     }
+
+
+def _divergencias(
+    achados: list[AchadoAncorado], do_edital_por_codigo: dict[tuple[str, ...], str]
+) -> dict[tuple[str, ...], str]:
+    """Campos em que o comunicado diz um valor que o edital não diz: o texto "comunicado (p. N)
+    diz Y; edital diz Z". O comunicado nunca substitui o edital sozinho: pode ser alteração de
+    verdade, pergunta de licitante ou pedido indeferido, e o código não distingue com
+    segurança. Quem decide é quem lê. `do_edital_por_codigo`: valores que o código leu direto
+    do texto do edital (consórcio permitido)."""
+    saida: dict[tuple[str, ...], str] = {}
+    for chave, itens in _por_chave(achados).items():
+        do_edital = {_valor_curto(i) for i in itens if not i.comunicado}
+        if chave in do_edital_por_codigo:
+            do_edital.add(do_edital_por_codigo[chave])
+        do_comunicado = [i for i in itens if i.comunicado and _valor_curto(i) not in do_edital]
+        if not do_edital or not do_comunicado:
+            continue
+        vistos = dict.fromkeys((_valor_curto(i), i.pagina) for i in do_comunicado)
+        diz = " e ".join(f"{valor} (p. {pagina})" for valor, pagina in vistos)
+        saida[chave] = f"comunicado diz {diz}; edital diz {' e '.join(sorted(do_edital))}"
+    return saida
 
 
 # Campo do achado → atributo de `Exigencias`, nos campos de um valor só.
@@ -1634,14 +1649,15 @@ _ATRIBUTO_DO_CAMPO = {
 }
 
 
-def _marcar_origem(exigencias: Exigencias, chaves: set[tuple[str, ...]], origem: str) -> Exigencias:
+def _marcar(exigencias: Exigencias, valores: dict[tuple[str, ...], dict[str, str]]) -> Exigencias:
+    """Põe `origem` ou `divergencia` na evidência de cada campo de um valor só."""
     mudancas: dict[str, object] = {}
     for campo, atributo in _ATRIBUTO_DO_CAMPO.items():
         evidencia = getattr(exigencias, atributo)
-        if (campo,) in chaves and evidencia is not None:
-            mudancas[atributo] = evidencia.model_copy(update={"origem": origem})
+        if (campo,) in valores and evidencia is not None:
+            mudancas[atributo] = evidencia.model_copy(update=valores[(campo,)])
     indices = [
-        i.model_copy(update={"origem": origem}) if ("indice_contabil", i.indice) in chaves else i
+        i.model_copy(update=valores.get(("indice_contabil", i.indice), {}))
         for i in exigencias.indices_contabeis
     ]
     return exigencias.model_copy(update={**mudancas, "indices_contabeis": indices})
@@ -1654,10 +1670,10 @@ def juntar(
 ) -> tuple[Exigencias, int]:
     """Junta os achados ancorados de todos os trechos numa `Exigencias`.
 
-    Achado de comunicado com alteração explícita (`retificacao`) prevalece sobre o do edital
-    nos campos de um valor só (`_com_prioridade_da_retificacao`) e fica com `origem =
-    "alteracao"`; o que só consta de comunicado sem alteração explícita fica com `origem =
-    "comunicado"` e não promove a `atende`. Os `sinais` (`sinais_do_texto`) entram sem
+    Achado de comunicado é achado comum: nunca substitui o do edital. Se diz um valor que o
+    edital não diz, o campo fica com `divergencia` ("comunicado diz Y; edital diz Z") e a
+    comparação dá `verificar`; se o edital não traz o campo, vale o do comunicado com `origem
+    = "comunicado"`, que não promove a `atende`. Os `sinais` (`sinais_do_texto`) entram sem
     passar pelo modelo: consórcio permitido concorre com os achados de consórcio (com um
     "vedado", vira conflito e `verificar`); soma em consórcio e alternativa aos índices ficam
     em campos próprios.
@@ -1667,7 +1683,6 @@ def juntar(
     salvo em conflito; a fonte sempre vence.
     Devolve também quantos foram descartados por valor fora do vocabulário do campo.
     """
-    achados, alterados = _com_prioridade_da_retificacao(achados)
     so_de_comunicado = _so_de_comunicado(achados)
     sinais = sinais or []
     dados = _dados_do_edital(achados)
@@ -1873,15 +1888,15 @@ def juntar(
     for item in achados:
         tratadores[item.achado.campo](item)
 
-    consorcio_retificado = any(i.retificacao and i.achado.campo == "consorcio" for i in achados)
+    por_codigo: dict[tuple[str, ...], str] = {}
     somas: dict[str, CategoriaEvidencia] = {}
     alternativa: CategoriaEvidencia | None = None
     for s in sinais:
         evidencia = CategoriaEvidencia(valor=s.valor, trecho=s.trecho, pagina=s.pagina)
         if s.tipo == "consorcio":
-            if not consorcio_retificado:
-                categorias["consorcio"].append(evidencia)
-                so_de_comunicado.discard(("consorcio",))  # o texto do edital também diz
+            categorias["consorcio"].append(evidencia)
+            so_de_comunicado.discard(("consorcio",))  # o texto do edital também diz
+            por_codigo[("consorcio",)] = s.valor
         elif s.tipo == "soma_em_consorcio":
             somas.setdefault(s.valor, evidencia)
         elif s.tipo == "alternativa_aos_indices" and alternativa is None:
@@ -1909,6 +1924,9 @@ def juntar(
         riscos=_juntar_riscos(riscos),
         prazos_processo=_juntar_prazos(prazos),
     )
-    exigencias = _marcar_origem(exigencias, alterados, "alteracao")
-    exigencias = _marcar_origem(exigencias, so_de_comunicado, "comunicado")
-    return exigencias, descartados
+    marcas: dict[tuple[str, ...], dict[str, str]] = {
+        chave: {"origem": "comunicado"} for chave in so_de_comunicado
+    }
+    for chave, texto in _divergencias(achados, por_codigo).items():
+        marcas[chave] = {"divergencia": texto}
+    return _marcar(exigencias, marcas), descartados

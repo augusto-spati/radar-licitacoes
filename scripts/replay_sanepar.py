@@ -6,7 +6,7 @@ prompt ou de guarda. Por edital, o relatório mostra
 - os documentos lidos (comunicados, edital, TR, minuta) e as páginas de comunicado com texto;
 - os tokens de saída de cada trecho (o maior e a média) e quantos foram cortados em
   `max_tokens` ou vieram inválidos;
-- o que o modelo devolveu das páginas de comunicado (campo, valor, número, se é alteração);
+- o que o modelo devolveu das páginas de comunicado (campo, valor, número);
 - as exigências que entram no veredito e a comparação com o perfil.
 
 NÃO grava nada no banco de análises: lê `edital.bruto` (os anexos que a coleta guardou), baixa
@@ -30,8 +30,9 @@ O que olhar no resultado:
 1. `saída máx` perto de `max_tokens` (4.096) ou trecho `cortado`: subir `max_tokens` em
    `config/ia.toml` (6.144 ou 8.192) antes do merge, porque em temperatura 0 um trecho que
    corta, corta sempre, e todos os achados dele se perdem.
-2. Achados em página de comunicado sem `alteração`: são comuns (não substituem o edital).
-   Se o modelo devolve pergunta de licitante ou linha de norma, a regra 20 do prompt não pegou.
+2. Achados em página de comunicado: são comuns (nunca substituem o edital; se divergem, o
+   item dá `verificar` com os dois valores). Se o modelo devolve pergunta de licitante ou
+   linha de norma, a regra 20 do prompt não pegou.
 3. Os vereditos da OE-306/26 e da OE-269/26 contra o gabarito-rascunho da auditoria.
 """
 
@@ -96,18 +97,18 @@ class ReplayDoEdital:
     extracao: Extracao
     comparacao: Comparacao
     medidor: Medidor
-    de_comunicado: list[tuple[str, str, float | None, int, bool]]
+    de_comunicado: list[tuple[str, str, float | None, int]]
 
 
 def _achados_de_comunicado(
     preparadas: PaginasPreparadas, provedor: Provedor, modelo: str, config: ConfigIA
-) -> list[tuple[str, str, float | None, int, bool]]:
-    """(campo, valor, número, página, alteração) do que o modelo devolveu nas páginas de
+) -> list[tuple[str, str, float | None, int]]:
+    """(campo, valor, número, página) do que o modelo devolveu nas páginas de
     comunicado. Refaz a ancoragem com as respostas já em cache (não paga de novo)."""
     from radar.analise.exigencias import esquema_resposta
     from radar.analise.extrator import SISTEMA, delimitar
 
-    saida: list[tuple[str, str, float | None, int, bool]] = []
+    saida: list[tuple[str, str, float | None, int]] = []
     trechos = dividir(preparadas.paginas, config.caracteres_por_trecho)[: config.max_trechos]
     for trecho in trechos:
         if not any(
@@ -129,7 +130,7 @@ def _achados_de_comunicado(
             continue
         ancorados, _ = ancorar(achados, trecho.texto, trecho.pagina_inicial)
         saida.extend(
-            (a.achado.campo, a.achado.valor, a.achado.numero, a.pagina, a.alteracao)
+            (a.achado.campo, a.achado.valor, a.achado.numero, a.pagina)
             for a in ancorados
             if a.pagina in preparadas.retificacao
         )
@@ -191,14 +192,13 @@ def em_markdown(replay: ReplayDoEdital, max_tokens: int) -> str:
     linhas += ["", "Achados em página de comunicado:", ""]
     if not replay.de_comunicado:
         linhas.append("- nenhum")
-    for campo, valor, numero, pagina, alteracao in replay.de_comunicado:
-        marca = "alteração" if alteracao else "comum"
-        linhas.append(f"- p. {pagina} `{campo}` valor={valor!r} número={numero} ({marca})")
+    for campo, valor, numero, pagina in replay.de_comunicado:
+        linhas.append(f"- p. {pagina} `{campo}` valor={valor!r} número={numero}")
     linhas += ["", f"Veredito: **{replay.comparacao.veredito}**", ""]
     linhas += ["| campo | situação | exigido | motivo | p. |", "|---|---|---|---|---|"]
     for item in replay.comparacao.itens:
         exigido = item.exigido.replace("|", "/")[:90]
-        motivo = item.motivo.replace("|", "/")[:120]
+        motivo = item.motivo.replace("|", "/")[:220]
         linhas.append(f"| {item.campo} | {item.situacao} | {exigido} | {motivo} | {item.pagina} |")
     return "\n".join(linhas) + "\n"
 

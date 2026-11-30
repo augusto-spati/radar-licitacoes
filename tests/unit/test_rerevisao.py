@@ -152,23 +152,22 @@ def test_errata_na_frente_nunca_apaga_o_edital(fecho: str) -> None:
     "fecho",
     ["Leia-se:", "LEIA - SE:", "Lê-se:", "Leia–se:", "Passa a constar:", "Passa a vigorar:"],
 )
-def test_texto_antigo_sai_e_o_novo_e_alteracao_com_cada_fecho(fecho: str) -> None:
+def test_texto_antigo_sai_e_o_novo_fica_com_cada_fecho(fecho: str) -> None:
     texto = f"[[pagina 1]]\n{_errata(fecho)}"
     antigo = _achado("prazo_execucao", "", 300, "dias", "O prazo de execução será de 300 dias")
     novo = _achado("prazo_execucao", "", 360, "dias", PRAZO_NOVO)
     ancorados, descartados = ancorar([antigo, novo], texto, 1)
     assert descartados == 1
     [ancorado] = ancorados
-    assert ancorado.achado.numero == 360 and ancorado.alteracao
+    assert ancorado.achado.numero == 360 and not ancorado.comunicado
 
 
-def test_onde_se_le_sem_fecho_nao_descarta_nem_vira_alteracao() -> None:
+def test_onde_se_le_sem_fecho_nao_descarta() -> None:
     texto = f"[[pagina 1]]\n{_errata('Um fecho que o código não conhece:')}"
     antigo = _achado("prazo_execucao", "", 300, "dias", "O prazo de execução será de 300 dias")
     novo = _achado("prazo_execucao", "", 360, "dias", PRAZO_NOVO)
     ancorados, descartados = ancorar([antigo, novo], texto, 1)
-    assert descartados == 0
-    assert [a.alteracao for a in ancorados] == [False, False]
+    assert (len(ancorados), descartados) == (2, 0)
 
 
 def test_onde_se_le_distante_nao_alcanca_o_texto() -> None:
@@ -234,30 +233,6 @@ def test_o_que_so_consta_de_comunicado_sem_alteracao_nao_promove_a_atende() -> N
         assert item.situacao == "verificar", campo
     assert "comunicado" in _item(comparacao, "consorcio").motivo
     assert comparacao.veredito == "verificar"
-
-
-def test_alteracao_explicita_prevalece_e_o_motivo_avisa() -> None:
-    comunicado = (
-        "COMUNICADO 03\nFica alterado o item 22.3 do edital, que passa a ter a seguinte redação:"
-        " Patrimônio líquido mínimo de 5% (cinco por cento) do valor estimado da contratação.\n"
-    )
-    novo = _achado(
-        "patrimonio_liquido_minimo",
-        "percentual",
-        5,
-        "%",
-        "Patrimônio líquido mínimo de 5% (cinco por cento) do valor estimado da contratação",
-    )
-    exigencias, comparacao = _analisar(comunicado, [*DO_EDITAL, novo])
-    pl = exigencias.patrimonio_liquido_minimo
-    assert pl is not None and (pl.percentual, pl.conflito, pl.origem) == (
-        Decimal("5"),
-        False,
-        "alteracao",
-    )
-    item = _item(comparacao, "patrimonio_liquido_minimo")
-    assert item.situacao == "atende"  # 600 mil contra 500 mil
-    assert "alterado por comunicado" in item.motivo
 
 
 # Comunicado 1 da LE 269/2026: 1 página de comunicado, 1 de assinaturas e a Resolução 689/2026
@@ -589,12 +564,123 @@ def test_replay_sanepar_mede_trechos_e_separa_o_que_veio_de_comunicado() -> None
         "OE-1/26", lidos, _Provedor([*DO_EDITAL, *DAS_PERGUNTAS]), MODELO, CONFIG, _perfil()
     )
     assert replay.comparacao.veredito != "apto"
-    assert {(campo, alteracao) for campo, _, _, _, alteracao in replay.de_comunicado} == {
-        ("patrimonio_liquido_minimo", False),
-        ("visita_tecnica", False),
-        ("consorcio", False),
+    assert {campo for campo, _, _, _ in replay.de_comunicado} == {
+        "patrimonio_liquido_minimo",
+        "visita_tecnica",
+        "consorcio",
     }
     texto = modulo.em_markdown(replay, CONFIG.max_tokens)
     assert "saída máx: 1 de 4096" in texto
     assert "páginas de comunicado com texto: [1]" in texto
-    assert "`consorcio` valor='permitido'" in texto and "(comum)" in texto
+    assert "`consorcio` valor='permitido'" in texto
+    assert "comunicado diz permitido (p. 1); edital diz vedado" in texto
+
+
+# --- Simplificação (2ª re-revisão): o comunicado nunca substitui o edital sozinho ---------------
+PL_5 = "patrimônio líquido mínimo seja alterado para 5% (cinco por cento) do valor estimado"
+PEDIDOS = [
+    f"Pergunta 1: Solicitamos que o {PL_5} da contratação.\nResposta 1: Indeferido.\n",
+    "A impugnante requer que a exigência passe a ser de patrimônio líquido mínimo de 5% (cinco"
+    " por cento) do valor estimado da contratação. Resposta: improcedente.\n",
+    "Onde se lê: prazo de execução de 300 dias. Leia-se: prazo de execução de 360 dias.\n"
+    "Pergunta: Solicitamos que o patrimônio líquido mínimo seja de 5% (cinco por cento) do"
+    " valor estimado da contratação. Resposta: Indeferido.\n",
+    "Fica alterado o item 22.3, que passa a ter a seguinte redação: patrimônio líquido mínimo"
+    " de 5% (cinco por cento) do valor estimado da contratação.\n",
+]
+
+
+@pytest.mark.parametrize("comunicado", PEDIDOS)
+def test_pl_de_comunicado_nunca_substitui_o_do_edital(comunicado: str) -> None:
+    import re as _re
+
+    trecho = _re.search(
+        r"patrimônio líquido mínimo[^.]*5% \(cinco\s+por cento\) do valor estimado", comunicado
+    )
+    assert trecho is not None
+    novo = _achado("patrimonio_liquido_minimo", "percentual", 5, "%", trecho.group())
+    exigencias, comparacao = _analisar(
+        f"COMUNICADO 02\n{comunicado}", [*DO_EDITAL, novo], _perfil(faz_visita_tecnica=True)
+    )
+    pl = exigencias.patrimonio_liquido_minimo
+    assert pl is not None and pl.percentual == Decimal("10")
+    item = _item(comparacao, "patrimonio_liquido_minimo")
+    assert item.situacao == "verificar"
+    # O motivo diz os dois valores.
+    assert "comunicado" in item.motivo and "5%" in item.motivo and "10%" in item.motivo
+    assert "conferir qual vale" in item.motivo
+    assert comparacao.veredito == "verificar"
+
+
+def test_comunicado_que_coincide_com_o_edital_nao_muda_nada() -> None:
+    comunicado = f"COMUNICADO 02\nResposta: permanece a exigência do edital. {PL_10}.\n"
+    exigencias, comparacao = _analisar(comunicado, DO_EDITAL)
+    pl = exigencias.patrimonio_liquido_minimo
+    assert pl is not None and not pl.conflito and pl.divergencia == "" and pl.origem == ""
+    assert _item(comparacao, "patrimonio_liquido_minimo").situacao == "nao_atende"
+    assert comparacao.veredito == "inapto"
+
+
+def test_achado_ancorado_nao_tem_mais_alteracao_nem_retificacao() -> None:
+    from dataclasses import fields
+
+    from radar.analise.normalizacao import AchadoAncorado
+
+    nomes = {f.name for f in fields(AchadoAncorado)}
+    assert "comunicado" in nomes and not nomes & {"alteracao", "retificacao"}
+
+
+def test_so_norma_e_cortada_do_comunicado() -> None:
+    from radar.analise.pipeline import sem_anexo_normativo
+
+    corpo = "ERRATA 02\nFica alterado o Anexo II, conforme a página seguinte."
+    for inicio in (
+        "ANEXO II - REQUISITOS DE HABILITAÇÃO\nPatrimônio líquido mínimo de 20%",
+        "Anexo ao Comunicado 02\nPatrimônio líquido mínimo de 20%",
+        "PARECER TÉCNICO - RESPOSTA À IMPUGNAÇÃO\nmantém-se o edital",
+    ):
+        assert sem_anexo_normativo([corpo, inicio]) == [corpo, inicio]
+    for inicio in (
+        "RESOLUÇÃO CONJUNTA nº 0689/2026",
+        "LEI Nº 13.303, DE 30 DE JUNHO DE 2016",
+        "DECRETO Nº 2485/2019",
+        "PORTARIA Nº 12/2026",
+        "INSTRUÇÃO NORMATIVA Nº 5",
+    ):
+        assert sem_anexo_normativo([corpo, inicio, "continuação"]) == [corpo, "", ""]
+
+
+@pytest.mark.parametrize(
+    ("trecho", "base"),
+    [
+        ("10% do valor estimado do lote", "lote"),
+        ("10% do valor estimado dos lotes", "lote"),
+        ("10% do valor estimado do(s) lote(s)", "lote"),
+        ("10% do valor estimado para o respectivo lote", "lote"),
+        ("10% do valor orçado referente ao lote arrematado", "lote"),
+        ("10% do valor estimado relativo ao lote", "lote"),
+        ("10% do valor estimado correspondente ao(s) lote(s) ofertado(s)", "lote"),
+        ("10% do valor estimado, por lote", "lote"),
+        ("10% do valor estimado da contratação, vedada a soma de parcelas", ""),
+        ("10% do valor total estimado, conforme item 9.3", ""),
+        ("10% do valor estimado da contratação, referente ao lote 2", ""),
+    ],
+)
+def test_variantes_de_lote(trecho: str, base: str) -> None:
+    assert base_do_percentual(f"Patrimônio líquido mínimo de {trecho}") == base
+
+
+@pytest.mark.parametrize(
+    ("nome", "entra"),
+    [
+        ("RESPOSTA AO PEDIDO DE ESCLARECIMENTO 2", True),
+        ("COMUNICADO 2 RESOLUCAO 689", True),
+        ("PEDIDO DE ESCLARECIMENTO 3", False),
+        ("RESOLUCAO 689 2026", False),
+    ],
+)
+def test_resposta_ao_pedido_e_da_sanepar(nome: str, entra: bool) -> None:
+    from radar.analise.arquivos_sanepar import comunicados_sanepar
+
+    bruto = {"detalhe": {"anexos": [{"nome": nome, "id": "500"}]}}
+    assert bool(comunicados_sanepar(bruto)) is entra

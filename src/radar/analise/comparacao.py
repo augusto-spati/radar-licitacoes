@@ -69,21 +69,24 @@ def _item(
     motivo: str,
     evidencia: ValorEvidencia | CategoriaEvidencia | Atestado | IndiceContabil | None,
 ) -> ItemComparacao:
-    if (
+    divergencia = getattr(evidencia, "divergencia", "")
+    if divergencia and situacao != "informativo":
+        # O comunicado nunca substitui o edital sozinho: com valores diferentes, quem lê decide.
+        # O texto diz os valores (mais útil que o aviso genérico de conflito).
+        situacao = "verificar"
+        motivo = f"{motivo} ({divergencia} — conferir qual vale)"
+    elif (
         isinstance(evidencia, ValorEvidencia | CategoriaEvidencia)
         and evidencia.conflito
         and situacao != "informativo"
     ):
         situacao = "verificar"
         motivo = f"{motivo} ({_motivo_conflito(evidencia)})"
-    origem = getattr(evidencia, "origem", "")
-    if origem == "comunicado" and situacao == "atende":
+    if getattr(evidencia, "origem", "") == "comunicado" and situacao == "atende":
         # Nada que venha só de comunicado promove a `atende`: pode ser a pergunta de um
         # licitante ou uma norma citada, não o que o edital exige.
         situacao = "verificar"
-        motivo = f"{motivo} (só consta de comunicado, sem alteração explícita do edital: confira)"
-    elif origem == "alteracao" and situacao != "informativo":
-        motivo = f"{motivo} (alterado por comunicado)"
+        motivo = f"{motivo} (só consta de comunicado, o edital não traz: confira)"
     return ItemComparacao(
         campo=campo,
         situacao=situacao,

@@ -432,7 +432,7 @@ def test_texto_substituido_do_comunicado_nao_ancora() -> None:
     assert [a.achado.numero for a in ancorados] == [1.0]
 
 
-def test_comunicado_prevalece_sobre_o_edital() -> None:
+def test_comunicado_que_diverge_do_edital_da_verificar_com_os_dois_valores() -> None:
     from radar.analise.extrator import extrair_exigencias
 
     eg = "EG – Endividamento Geral = (Passivo Circulante + Passivo não Circulante) sobre Ativo"
@@ -448,10 +448,19 @@ def test_comunicado_prevalece_sobre_o_edital() -> None:
         paginas, _Provedor(achados), MODELO, CONFIG, None, paginas_de_retificacao=frozenset({1})
     )
     indices = {i.indice: i for i in extracao.exigencias.indices_contabeis}
-    # Sem a prioridade, ficaria o mais restritivo do edital (1,50 e 0,50) em conflito.
-    assert (indices["lc"].numero, indices["lc"].conflito) == (Decimal("1.0"), False)
-    assert (indices["eg"].numero, indices["eg"].conflito) == (Decimal("1.0"), False)
-    assert indices["lc"].pagina == 1
+    # O comunicado nunca substitui o edital sozinho (2ª re-revisão): fica o mais restritivo, do
+    # edital, e o item vai para `verificar` com os dois valores. O 1,50 e o 0,50 do "onde se
+    # lê" do comunicado foram descartados.
+    assert indices["lc"].numero == Decimal("1.5") and indices["eg"].numero == Decimal("0.5")
+    assert indices["lc"].divergencia == "comunicado diz >= 1 (p. 1); edital diz >= 1,5"
+    assert indices["eg"].divergencia == "comunicado diz <= 1 (p. 1); edital diz <= 0,5"
+    perfil = _perfil(indices_contabeis={"lc": Decimal("1.2"), "eg": Decimal("0.7")})
+    comparacao = comparar(extracao.exigencias, perfil, False)
+    for campo in ("indice_lc", "indice_eg"):
+        item = _item(comparacao, campo)
+        assert item.situacao == "verificar"
+        assert "comunicado diz" in item.motivo and "conferir qual vale" in item.motivo
+    assert comparacao.veredito == "verificar"
 
 
 def test_sem_comunicado_o_edital_vale_como_antes() -> None:
@@ -767,4 +776,4 @@ def test_quantidade_sem_lastro_continua_verificar() -> None:
 
 def test_achado_ancorado_novos_campos_tem_padrao() -> None:
     ancorado = AchadoAncorado(_achado("consorcio", "vedado", trecho="x" * 30), 1)
-    assert (ancorado.duvida, ancorado.retificacao) == (False, False)
+    assert (ancorado.duvida, ancorado.comunicado) == (False, False)

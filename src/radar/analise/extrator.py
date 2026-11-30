@@ -8,7 +8,14 @@ from importlib import resources
 from pydantic import ValidationError
 
 from radar.analise.exigencias import Exigencias, RespostaExtracao, esquema_resposta
-from radar.analise.normalizacao import AchadoAncorado, Sinal, ancorar, juntar, sinais_do_texto
+from radar.analise.normalizacao import (
+    AchadoAncorado,
+    Sinal,
+    ancorar,
+    juntar,
+    pagina_fora_de,
+    sinais_do_texto,
+)
 from radar.analise.provedor import ConfigIA, ErroProvedor, Pedido, Provedor
 from radar.analise.trechos import Trecho, dividir
 
@@ -69,6 +76,22 @@ def _so_informativo(
     return all(pagina in informativas for pagina in range(primeira, trecho.pagina_final + 1))
 
 
+def _marcar_comunicado(
+    ancorado: AchadoAncorado, trecho: Trecho, de_comunicado: frozenset[int]
+) -> AchadoAncorado:
+    """Achado ancorado em página de comunicado fica marcado (achado comum, que nunca substitui
+    o edital). Se o mesmo texto também está numa página do edital dentro do trecho (a resposta
+    que repete a cláusula), o achado é do edital: a âncora só parou na primeira ocorrência."""
+    if ancorado.pagina not in de_comunicado:
+        return ancorado
+    no_edital = pagina_fora_de(
+        trecho.texto, ancorado.achado.trecho, trecho.pagina_inicial, de_comunicado
+    )
+    if no_edital is not None:
+        return replace(ancorado, pagina=no_edital)
+    return replace(ancorado, comunicado=True)
+
+
 def extrair_exigencias(
     paginas: list[str],
     provedor: Provedor,
@@ -83,11 +106,11 @@ def extrair_exigencias(
     sem nova tentativa.
 
     `paginas_de_retificacao`: as páginas (do texto juntado) de comunicado, errata ou resposta
-    da Sanepar. O que sai delas só prevalece sobre o edital com alteração explícita ("leia-se",
-    "passa a ter a seguinte redação"); o resto é achado comum, e o que só consta delas não
-    promove a `atende`. `paginas_informativas`: as da minuta
-    do contrato, que não deixam a análise incompleta. Os sinais que o código lê direto do texto
-    (`sinais_do_texto`) entram mesmo quando a resposta do trecho não serve."""
+    da Sanepar. O que sai delas é achado comum e nunca substitui o do edital: se diverge, o
+    campo dá `verificar` com os dois valores; se só consta delas, não promove a `atende`.
+    `paginas_informativas`: as da minuta do contrato, que não deixam a análise incompleta. Os
+    sinais que o código lê direto do texto (`sinais_do_texto`) entram mesmo quando a resposta
+    do trecho não serve."""
     todos = dividir(paginas, config.caracteres_por_trecho)
     trechos = todos[: config.max_trechos]
     truncado = len(todos) > len(trechos)
@@ -149,13 +172,7 @@ def extrair_exigencias(
             )
             continue
         bons, perdidos = ancorar(achados, trecho.texto, trecho.pagina_inicial)
-        ancorados.extend(
-            # Em página de comunicado: prevalece só com alteração explícita; senão é comum.
-            replace(a, comunicado=True, retificacao=a.alteracao)
-            if a.pagina in paginas_de_retificacao
-            else a
-            for a in bons
-        )
+        ancorados.extend(_marcar_comunicado(a, trecho, paginas_de_retificacao) for a in bons)
         descartados += perdidos
     exigencias, fora_do_vocabulario = juntar(ancorados, valor_estimado, sinais)
     return Extracao(
