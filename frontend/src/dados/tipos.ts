@@ -58,3 +58,8 @@ export type ItemTalvez = components['schemas']['ItemTalvezOut'];
 // Contratos do PNCP que vencem na janela (contratos a vencer): vigência efetiva, aditivos e link.
 export type ContratosAVencer = components['schemas']['ContratosAVencerOut'];
 export type ContratoAVencer = components['schemas']['ContratoAVencerOut'];
+// Mapa de prospecção: indicadores de água (SINISA) por município e os do município do edital.
+export type Mercado = components['schemas']['MercadoOut'];
+export type MunicipioMercado = components['schemas']['MunicipioMercadoOut'];
+export type MercadoEdital = components['schemas']['MercadoEditalOut'];
+export type OrdenacaoMercado = components['schemas']['OrdenacaoMercado'];

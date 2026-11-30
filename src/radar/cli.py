@@ -96,6 +96,7 @@ from radar.editais import (
     AlvoPlanilha,
     Criterios,
     EditalResumo,
+    ErroCsv,
     Fonte,
     ParametrosTalvez,
     Recorte,
@@ -118,9 +119,11 @@ from radar.editais import (
     eventos_da_agenda,
     gerar_ics,
     gravar_casos_externos,
+    gravar_indicadores,
     gravar_resultados,
     inicio_padrao,
     interpretar_itens,
+    ler_arquivo,
     marcar_id_mensagem,
     montar_resumo,
     mudancas_desde,
@@ -227,6 +230,10 @@ app_manutencao = typer.Typer(
     help="Manutenção do banco (retenção de páginas brutas, tamanho).", no_args_is_help=True
 )
 app.add_typer(app_manutencao, name="manutencao")
+app_mercado = typer.Typer(
+    help="Mapa de prospecção: indicadores de água por município (SINISA).", no_args_is_help=True
+)
+app.add_typer(app_mercado, name="mercado")
 
 UA_TCEPE = "radar-licitacoes-estudo (github.com/augusto-spati/radar-licitacoes)"
 URL_SONDA_TCEPE = (
@@ -3104,3 +3111,49 @@ def talvez_calcular(
         f"talvez: {resumo.candidatos} candidatos ({resumo.metodo}; "
         f"{resumo.positivos} positivos, {resumo.negativos} não vamos, {resumo.sementes} sementes)"
     )
+
+
+@app_mercado.command("carregar")
+def mercado_carregar(
+    arquivo: Annotated[
+        Path,
+        typer.Option(
+            exists=True,
+            dir_okay=False,
+            help="CSV de indicadores (scripts/sinisa_para_csv.py gera a partir do SINISA).",
+        ),
+    ],
+    fonte: Annotated[
+        str | None, typer.Option(help='Rótulo da origem quando o CSV não traz ("SINISA 2023").')
+    ] = None,
+    ano: Annotated[
+        int | None, typer.Option(min=1990, max=2100, help="Ano quando o CSV não traz.")
+    ] = None,
+    todas_ufs: Annotated[
+        bool, typer.Option("--todas-ufs", help="Grava todas as UFs, não só as do filtro.")
+    ] = False,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Carrega indicadores de água por município e ano em `indicador_municipio` (upsert)."""
+    configurar_logs()
+    try:
+        linhas = ler_arquivo(arquivo, fonte_padrao=fonte, ano_padrao=ano)
+    except ErroCsv as erro:
+        typer.echo(f"mercado: {erro}", err=True)
+        raise typer.Exit(code=2) from None
+    lidas = len(linhas)
+    if lidas == 0:
+        # Código IBGE fora de 7 dígitos (o SNIS antigo usa 6), ano, UF ou nome faltando.
+        typer.echo(
+            "mercado: nenhuma linha válida (código IBGE de 7 dígitos, ano, UF e município são "
+            "obrigatórios em cada linha)",
+            err=True,
+        )
+        raise typer.Exit(code=2)
+    if not todas_ufs:
+        ufs = set(carregar_criterios(config).ufs)
+        linhas = [linha for linha in linhas if linha.uf in ufs]
+    with _criar_sessao() as sessao:
+        gravadas = gravar_indicadores(sessao, linhas)
+        sessao.commit()
+    typer.echo(f"mercado: {lidas} linhas válidas, {gravadas} gravadas")

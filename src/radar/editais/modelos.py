@@ -378,3 +378,41 @@ class TalvezInteresse(Base):
     metodo: Mapped[str] = mapped_column(Text)
     rotulos: Mapped[int] = mapped_column(Integer)
     calculado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class IndicadorMunicipio(Base):
+    """Indicadores de água do município num ano de referência (SINISA/SNIS), para prospecção.
+
+    Percentuais de 0 a 100; `perdas_por_ligacao` em litros por ligação por dia. `fonte` é o
+    rótulo mostrado na tela ("SINISA 2023"). `municipio_chave` casa com `edital.municipio`
+    (ver `radar.editais.mercado.chave_municipio`).
+    """
+
+    __tablename__ = "indicador_municipio"
+    __table_args__ = (
+        CheckConstraint(
+            "codigo_ibge BETWEEN 1000000 AND 9999999", name="ck_indicador_municipio_ibge"
+        ),
+        Index("ix_indicador_municipio_uf_chave", "uf", "municipio_chave"),
+    )
+
+    codigo_ibge: Mapped[int] = mapped_column(Integer, primary_key=True)
+    ano: Mapped[int] = mapped_column(Integer, primary_key=True)
+    uf: Mapped[str] = mapped_column(CHAR(2))
+    municipio: Mapped[str] = mapped_column(Text)
+    municipio_chave: Mapped[str] = mapped_column(Text)
+    prestador: Mapped[str | None] = mapped_column(Text)
+    sigla_prestador: Mapped[str | None] = mapped_column(Text)
+    natureza_juridica: Mapped[str | None] = mapped_column(Text)
+    populacao_total: Mapped[int | None] = mapped_column(Integer)
+    populacao_atendida: Mapped[int | None] = mapped_column(Integer)
+    perdas_distribuicao: Mapped[Decimal | None] = mapped_column(Numeric)
+    perdas_por_ligacao: Mapped[Decimal | None] = mapped_column(Numeric)
+    hidrometracao: Mapped[Decimal | None] = mapped_column(Numeric)
+    perdas_faturamento: Mapped[Decimal | None] = mapped_column(Numeric)
+    instrumento_delegacao: Mapped[str | None] = mapped_column(Text)
+    termino_delegacao: Mapped[date | None] = mapped_column(Date)
+    fonte: Mapped[str] = mapped_column(Text)
+    carregado_em: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )

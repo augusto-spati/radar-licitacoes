@@ -10,6 +10,7 @@ Antes de criar um componente: `astryx search`, depois `src/componentes/`; compon
   - `/`: painel (primeiro no menu)
   - `/editais`: lista de editais (no menu)
   - `/contratos`: contratos a vencer (no menu, depois da lista; contratos do PNCP que vencem em 6 a 24 meses e os rescindidos há até 12 meses)
+  - `/mercado`: mapa de prospecção, indicadores de água (SINISA) por município (no menu)
   - `/edital/:id`: detalhe
   - `/vai-sair`: itens do Plano de Contratações Anual (PCA) dos órgãos, em tabela com filtros e CSV (no menu)
   - `/entrar`: login por código no e-mail (Cognito, `src/dados/sessao.ts`); com a fonte de exemplo é só visual

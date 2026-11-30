@@ -1,4 +1,4 @@
-import type {Fonte, Filtros, FiltrosContratos} from './fonte';
+import type {Fonte, Filtros, FiltrosContratos, FiltrosMercado} from './fonte';
 import {obterToken, sair} from './sessao';
 import type {
   Analise,
@@ -6,6 +6,7 @@ import type {
   EditalDetalhe,
   Historico,
   Planilha,
+  MercadoEdital,
   Precos,
   Preferencias,
   Triagem,
@@ -72,6 +73,16 @@ function consulta({
   return texto === '' ? '' : `?${texto}`;
 }
 
+function consultaMercado({ufs, ordenar, venceEmAnos}: FiltrosMercado): string {
+  const params = new URLSearchParams();
+  for (const uf of ufs ?? []) params.append('uf', uf);
+  if (ordenar !== undefined) params.set('ordenar', ordenar);
+  if (venceEmAnos !== undefined) params.set('vence_em_anos', String(venceEmAnos));
+  // A tabela mostra até 500 municípios; o total vem na resposta.
+  params.set('limite', '500');
+  return `?${params.toString()}`;
+}
+
 // O id público é `<fonte>~<id>` e o id tem "/" (as rotas são {id_publico:path}):
 // codifica cada trecho e mantém a barra.
 const caminhoDoId = (id: string): string => id.split('/').map(encodeURIComponent).join('/');
@@ -122,6 +133,9 @@ export const fonteApi: Fonte = {
   listar: f => lerJson(`/api/editais${consulta(f)}`),
   contratosAVencer: f => lerJson(`/api/contratos-a-vencer${consultaContratos(f)}`),
   status: () => lerJson('/api/status'),
+  mercado: f => lerJson(`/api/mercado${consultaMercado(f)}`),
+  // 404: edital não encontrado; município sem indicador vem com `municipio` nulo (200).
+  mercadoDoEdital: id => lerOuNulo<MercadoEdital>(`/api/mercado/editais/${caminhoDoId(id)}`),
   painel: ordem => lerJson(`/api/painel${consulta({ordem})}`),
   talvezInteresse: () => lerJson('/api/talvez-interesse'),
   preferencias: () => lerJson('/api/preferencias'),

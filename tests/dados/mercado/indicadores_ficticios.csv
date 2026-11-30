@@ -1,0 +1,7 @@
+codigo_ibge,ano,uf,municipio,prestador,sigla_prestador,natureza_juridica,populacao_total,populacao_atendida,perdas_distribuicao,perdas_por_ligacao,hidrometracao,perdas_faturamento,instrumento_delegacao,termino_delegacao,fonte
+3599901,2023,SP,São José do Exemplo,Serviço Autônomo de Água do Exemplo,SAAE-EX,Autarquia,250000,240000,48.5,520.3,72.1,41.0,,,SINISA 2023
+3599901,2022,SP,São José do Exemplo,Serviço Autônomo de Água do Exemplo,SAAE-EX,Autarquia,248000,238000,51.0,540.0,70.0,43.0,,,SINISA 2022
+3599902,2023,SP,Vila D'Água Fictícia,Companhia Fictícia de Saneamento,CFS,Sociedade de economia mista,40000,38000,22.0,160.0,99.5,12.0,Contrato de Programa,01/06/2028,SINISA 2023
+4199903,2023,PR,Porto Imaginário,Concessionária Imaginária S.A.,CISA,Empresa privada,900000,880000,35.0,300.0,95.0,Não Calc.- Dados Não Inf.,Contrato de Concessão,2045-12-31,SINISA 2023
+2699904,2023,PE,Recanto Inventado,Companhia Fictícia de Saneamento,CFS,Sociedade de economia mista,15000,9000,,,,,Contrato de Programa,2025-01-01,SINISA 2023
+abc,2023,SP,Linha sem código,,,,,,,,,,,,SINISA 2023

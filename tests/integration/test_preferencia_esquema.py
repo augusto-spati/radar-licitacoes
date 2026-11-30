@@ -37,6 +37,8 @@ LEITURA_API = (
 ESCRITA_API = {
     "triagem": {"SELECT", "INSERT", "UPDATE", "DELETE"},
     "preferencia_usuario": {"SELECT", "INSERT", "UPDATE"},
+    # 0029: mapa de prospecção, só leitura.
+    "indicador_municipio": {"SELECT"},
 }
 # Leitura acrescentada depois da 0016 (0027: talvez interesse).
 LEITURA_NOVA = ("talvez_interesse",)

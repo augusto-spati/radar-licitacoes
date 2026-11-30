@@ -181,6 +181,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/mercado": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mercado
+         * @description Mapa de prospecção: indicadores de água (SINISA) dos municípios das UFs do filtro.
+         *
+         *     Sem `uf`, todas as do filtro. `vence_em_anos`: só delegação com data própria do
+         *     município (a genérica do prestador fica de fora) que termina até N anos à frente; as
+         *     vencidas entram. `total` conta antes do `limite`.
+         */
+        get: operations["mercado_api_mercado_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mercado/editais/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mercado Edital
+         * @description Indicadores do município do edital; `municipio` nulo (não 404) sem dados.
+         *
+         *     Prefere o município de execução que a análise do modelo padrão tirou do edital
+         *     (`origem` = `edital`); senão o da unidade compradora (`orgao`).
+         */
+        get: operations["mercado_edital_api_mercado_editais__id_publico__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/painel": {
         parameters: {
             query?: never;
@@ -1139,6 +1186,18 @@ export interface components {
             /** Perfil Exemplo */
             perfil_exemplo: boolean;
         };
+        /** MercadoEditalOut */
+        MercadoEditalOut: {
+            municipio: components["schemas"]["MunicipioMercadoOut"] | null;
+            origem: components["schemas"]["OrigemMunicipio"] | null;
+        };
+        /** MercadoOut */
+        MercadoOut: {
+            /** Municipios */
+            municipios: components["schemas"]["MunicipioMercadoOut"][];
+            /** Total */
+            total: number;
+        };
         /**
          * MetodoTalvez
          * @description Como o score foi calculado: vizinho mais parecido, sementes do filtro ou centroides.
@@ -1235,6 +1294,55 @@ export interface components {
             /** Valor Novo */
             valor_novo: string | null;
         };
+        /** MunicipioMercadoOut */
+        MunicipioMercadoOut: {
+            /** Ano */
+            ano: number;
+            /** Anos Ate Termino */
+            anos_ate_termino: string | null;
+            /** Codigo Ibge */
+            codigo_ibge: number;
+            /** Delegacao Vencida */
+            delegacao_vencida: boolean;
+            /** Editais Abertos */
+            editais_abertos: number;
+            /** Editais Total */
+            editais_total: number;
+            /** Fonte */
+            fonte: string;
+            /** Hidrometracao */
+            hidrometracao: string | null;
+            /** Instrumento Delegacao */
+            instrumento_delegacao: string | null;
+            /** Municipio */
+            municipio: string;
+            /** Natureza Juridica */
+            natureza_juridica: string | null;
+            /** Perdas Distribuicao */
+            perdas_distribuicao: string | null;
+            /** Perdas Estimadas */
+            perdas_estimadas: boolean;
+            /** Perdas Faturamento */
+            perdas_faturamento: string | null;
+            /** Perdas Por Ligacao */
+            perdas_por_ligacao: string | null;
+            /** Populacao Atendida */
+            populacao_atendida: number | null;
+            /** Populacao Total */
+            populacao_total: number | null;
+            /** Potencial */
+            potencial: number | null;
+            /** Prestador */
+            prestador: string | null;
+            /** Sigla Prestador */
+            sigla_prestador: string | null;
+            /** Termino Delegacao */
+            termino_delegacao: string | null;
+            /** Termino Generico */
+            termino_generico: boolean;
+            /** Uf */
+            uf: string;
+        };
         /**
          * NivelSemelhanca
          * @description Faixa do cosseno com o "parecido com" (sem calibração): alta, média ou baixa.
@@ -1258,12 +1366,26 @@ export interface components {
             regime: "lei_14133" | "lei_13303";
         };
         /**
+         * OrdenacaoMercado
+         * @description Ordem da página Mercado: potencial, perdas e população do maior para o menor;
+         *     hidrometração e vencimento da delegação do menor para o maior.
+         * @enum {string}
+         */
+        OrdenacaoMercado: "potencial" | "perdas" | "perdas_ligacao" | "hidrometracao" | "populacao" | "vencimento";
+        /**
          * OrdenarLista
          * @description `prioridade`: a ordem dos critérios (`ordem=`). `aderencia`: maior nota primeiro, com a
          *     prioridade no desempate.
          * @enum {string}
          */
         OrdenarLista: "prioridade" | "aderencia";
+        /**
+         * OrigemMunicipio
+         * @description `edital`: município de execução tirado do edital pela análise; `orgao`: o da unidade
+         *     compradora (pode ser só a sede de uma companhia estadual).
+         * @enum {string}
+         */
+        OrigemMunicipio: "edital" | "orgao";
         /** PainelOut */
         PainelOut: {
             /** Atualizado Em */
@@ -1961,6 +2083,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HistoricoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mercado_api_mercado_get: {
+        parameters: {
+            query?: {
+                uf?: components["schemas"]["UF"][] | null;
+                ordenar?: components["schemas"]["OrdenacaoMercado"];
+                vence_em_anos?: number | null;
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MercadoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mercado_edital_api_mercado_editais__id_publico__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MercadoEditalOut"];
                 };
             };
             /** @description Validation Error */

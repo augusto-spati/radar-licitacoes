@@ -352,6 +352,9 @@ export function criarFonteExemplo(
         .sort((a, b) => chave(a).localeCompare(chave(b)));
       return {hoje, meses, total: contratos.length, limite: 1000, contratos};
     },
+    // O exemplo é público e não traz os indicadores do SINISA: tabela vazia e sem selo.
+    mercado: async () => ({total: 0, municipios: []}),
+    mercadoDoEdital: async () => null,
     // Triagem só em memória: some ao recarregar a página.
     triar: async (id, estado, motivo) => {
       exigir(id);

@@ -21,6 +21,7 @@ import {PontosContestaveis} from '../componentes/PontosContestaveis';
 import {PontuacaoAderencia} from '../componentes/PontuacaoAderencia';
 import {PrecosReferencia} from '../componentes/PrecosReferencia';
 import {PropostasLicitacao} from '../componentes/PropostasLicitacao';
+import {SeloMercado} from '../componentes/SeloMercado';
 import {TokensLinhas} from '../componentes/TokensLinhas';
 import {TriagemEdital} from '../componentes/TriagemEdital';
 import {useFonte} from '../dados/FonteContext';
@@ -140,6 +141,26 @@ function ContestaveisDoEdital({id}: {id: string}) {
   return <PontosContestaveis carga={carga} onTentarDeNovo={tentarDeNovo} />;
 }
 
+// Indicadores do município (SINISA): uma linha nos dados do edital, só quando há dado.
+// Carregando, com erro ou sem indicador, a linha não aparece (não é informação do edital).
+function MercadoDoEdital({id}: {id: string}) {
+  const fonte = useFonte();
+  const {carga} = useCarga(() => fonte.mercadoDoEdital(id), id);
+  const dados = carga.estado === 'pronto' ? carga.dados : null;
+  const municipio = dados?.municipio ?? null;
+  if (municipio === null) return null;
+  // O do órgão pode ser só a sede (companhia estadual): o rótulo diz de onde veio.
+  const rotulo =
+    dados?.origem === 'edital'
+      ? `Mercado de ${municipio.municipio} (município do edital)`
+      : `Mercado de ${municipio.municipio} (município do órgão)`;
+  return (
+    <MetadataListItem label={rotulo}>
+      <SeloMercado municipio={municipio} />
+    </MetadataListItem>
+  );
+}
+
 // O mesmo limite do back (o `htmlMaxLength` conta em UTF-16, então nunca passa dele).
 const MAX_MOTIVO = 200;
 const FALHA_MOTIVO: Partial<Record<ResultadoTriagem, string>> = {
@@ -228,6 +249,7 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
             <MetadataListItem label="Órgão">{edital.orgao_nome}</MetadataListItem>
             <MetadataListItem label="CNPJ do órgão">{formatarCnpj(edital.orgao_cnpj)}</MetadataListItem>
             <MetadataListItem label="Município/UF">{localidadeComOrigem(edital)}</MetadataListItem>
+            <MercadoDoEdital id={edital.id_publico} />
             <MetadataListItem label="Modalidade">{edital.modalidade_nome}</MetadataListItem>
             <MetadataListItem label="Situação">{edital.situacao_nome}</MetadataListItem>
             <MetadataListItem label="Valor estimado">{valorComOrigem(edital)}</MetadataListItem>

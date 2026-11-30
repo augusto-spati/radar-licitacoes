@@ -25,9 +25,10 @@ from test_api_planilha import _gravar_planilha
 from radar.api.app import criar_app
 from radar.api.identidade import Identidade
 from radar.coleta.modelos import ColetaRetrato
-from radar.editais import TalvezInteresse, registrar
+from radar.editais import TalvezInteresse, gravar_indicadores, ler_arquivo, registrar
 from radar.pca import PcaBusca, PcaItem
 
+FICTICIOS = Path(__file__).resolve().parents[1] / "dados" / "mercado" / "indicadores_ficticios.csv"
 ALVO = "00394460000141-1-000123/2026"
 ID_PUB = f"pncp~{ALVO}"
 ORDEM = {"ordem": ["local", "valor", "aderencia", "prazo"]}
@@ -47,6 +48,14 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
     ("planilha", "GET", "/api/planilhas/{id_publico:path}", f"/api/planilhas/{ID_PUB}", {}),
     ("analise", "GET", "/api/analises/{id_publico:path}", f"/api/analises/{ID_PUB}", {}),
     ("saude_ia", "GET", "/api/saude-ia", "/api/saude-ia", {}),
+    ("mercado", "GET", "/api/mercado", "/api/mercado", {"params": {"uf": "SP"}}),
+    (
+        "mercado_edital",
+        "GET",
+        "/api/mercado/editais/{id_publico:path}",
+        f"/api/mercado/editais/{ID_PUB}",
+        {},
+    ),
     (
         "contestaveis",
         "GET",
@@ -100,6 +109,7 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     _gravar_planilha(sessao, ALVO)
     _perfil_real(sessao)
     gravar_contrato(sessao, "x-1/2026", "SP", AGORA.date() + timedelta(days=60))
+    gravar_indicadores(sessao, ler_arquivo(FICTICIOS))
     sessao.add(
         ColetaRetrato(fonte="sanepar", status="falha", iniciado_em=AGORA - timedelta(hours=1))
     )
@@ -170,6 +180,7 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     assert respostas["saude_ia"].json()["janelas"][1]["fontes"][0]["editais"] == 1
     assert respostas["planilha"].json()["total_linhas"] == 2
     assert len(respostas["vai_sair"].json()["itens"]) == 1
+    assert respostas["mercado"].json()["total"] == 2
     assert respostas["preferencias_put"].json()["prioridade"][0] == "local"
     assert respostas["agenda"].text.count("BEGIN:VEVENT") == 1
     assert [c["id_pncp"] for c in respostas["contratos"].json()["contratos"]] == ["x-1/2026"]

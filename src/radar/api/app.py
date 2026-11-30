@@ -36,6 +36,9 @@ from radar.api.modelos import (
     FiltroVeredito,
     HistoricoOut,
     ListaOut,
+    MercadoEditalOut,
+    MercadoOut,
+    OrdenacaoMercado,
     OrdenarLista,
     PainelOut,
     PlanilhaOut,
@@ -54,6 +57,8 @@ from radar.api.modelos import (
     historico_out,
     iso_com_fuso,
     item_vai_sair_out,
+    mercado_edital_out,
+    mercado_out,
     painel_out,
     planilha_out,
     precos_out,
@@ -88,7 +93,9 @@ from radar.editais import (
     historico_do_edital,
     ler_config_aderencia,
     ler_prioridade,
+    listar_mercado,
     listar_talvez,
+    mercado_do_edital,
     mudancas_do_edital,
     obter_edital,
     ordenar_por_aderencia,
@@ -560,6 +567,50 @@ def criar_app(
         if lida is None:
             raise HTTPException(status_code=404, detail="análise não encontrada")
         return analise_out(lida)
+
+    @app.get("/api/mercado")
+    def mercado(
+        sessao: SessaoDep,
+        uf: Annotated[list[UF] | None, Query()] = None,
+        ordenar: OrdenacaoMercado = OrdenacaoMercado.potencial,
+        vence_em_anos: Annotated[int | None, Query(ge=0, le=50)] = None,
+        limite: Annotated[int, Query(ge=1, le=2000)] = 200,
+    ) -> MercadoOut:
+        """Mapa de prospecção: indicadores de água (SINISA) dos municípios das UFs do filtro.
+
+        Sem `uf`, todas as do filtro. `vence_em_anos`: só delegação com data própria do
+        município (a genérica do prestador fica de fora) que termina até N anos à frente; as
+        vencidas entram. `total` conta antes do `limite`.
+        """
+        pedidas = {str(u) for u in uf or []}
+        ufs = [u for u in criterios.ufs if not pedidas or u in pedidas]
+        return mercado_out(
+            listar_mercado(
+                sessao,
+                ufs,
+                relogio().date(),
+                ordenar=ordenar.value,
+                vence_em_anos=vence_em_anos,
+                limite=limite,
+            )
+        )
+
+    @app.get("/api/mercado/editais/{id_publico:path}")
+    def mercado_edital(id_publico: str, sessao: SessaoDep) -> MercadoEditalOut:
+        """Indicadores do município do edital; `municipio` nulo (não 404) sem dados.
+
+        Prefere o município de execução que a análise do modelo padrão tirou do edital
+        (`origem` = `edital`); senão o da unidade compradora (`orgao`).
+        """
+        chave = separar_id_publico(id_publico)
+        achado = (
+            None
+            if chave is None
+            else mercado_do_edital(sessao, *chave, modelo_padrao, relogio().date())
+        )
+        if achado is None:
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        return mercado_edital_out(achado)
 
     @app.get("/api/contestaveis/{id_publico:path}")
     def contestaveis(id_publico: str, sessao: SessaoDep) -> ContestaveisOut:

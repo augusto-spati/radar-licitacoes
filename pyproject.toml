@@ -98,6 +98,7 @@ forbidden_modules = [
     "radar.coleta.sanepar_resultados",
     "radar.coleta.retencao",
     "radar.editais.filtro",
+    "radar.editais.mercado",
     "radar.editais.historico",
     "radar.editais.triagem",
     "radar.editais.preferencia",

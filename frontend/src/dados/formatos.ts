@@ -7,6 +7,7 @@ import type {
   FonteEdital,
   Linha,
   PrazoProcesso,
+  MunicipioMercado,
   Triagem,
   UF,
 } from './tipos';
@@ -384,6 +385,98 @@ export function somarMeses(dia: string, meses: number): string {
   const ultimo = new Date(Date.UTC(alvoAno, alvoMes, 0)).getUTCDate();
   return `${alvoAno}-${dois(alvoMes)}-${dois(Math.min(d, ultimo))}`;
 }
+
+/** Percentual que a API já manda de 0 a 100 ("48.5") em inteiro ("49%"); nulo vira travessão. */
+export function formatarPercentual100(v: string | null): string {
+  const n = v === null || v.trim() === '' ? NaN : Number(v);
+  return Number.isFinite(n) ? `${Math.round(n + FOLGA_ARREDONDAMENTO)}%` : '—';
+}
+
+/** "1,2 mi", "250 mil" ou "9.000" habitantes; nulo vira travessão. */
+export function formatarPopulacao(n: number | null): string {
+  if (n === null) return '—';
+  if (n >= LIMIAR_MILHAO) return `${numero(n / 1_000_000, 1)} mi`;
+  if (n >= 10_000) return `${numero(n / 1_000, 0)} mil`;
+  return numero(n, 0);
+}
+
+/** Perdas por ligação ("520.3") em "520 l/lig/dia"; nulo vira travessão. */
+export function formatarPerdasLigacao(v: string | null): string {
+  const n = v === null || v.trim() === '' ? NaN : Number(v);
+  return Number.isFinite(n) ? `${numero(n, 0)} l/lig/dia` : '—';
+}
+
+type DelegacaoMercado = Pick<
+  MunicipioMercado,
+  'termino_delegacao' | 'termino_generico' | 'delegacao_vencida'
+>;
+
+/**
+ * Fim da delegação para a tela: "06/2028"; a data em bloco do prestador (Sanepar, Compesa...)
+ * não é do município, e a vencida pode ter sido renovada depois do ano-base. Sem data, nulo.
+ */
+export function textoDelegacao(m: DelegacaoMercado): string | null {
+  if (m.termino_delegacao === null) return null;
+  if (m.termino_generico) return 'data do contrato do prestador (genérica)';
+  if (m.delegacao_vencida) {
+    return `vencida em ${m.termino_delegacao.slice(0, 4)}? confirmar renovação`;
+  }
+  return formatarMesAno(m.termino_delegacao);
+}
+
+// Sigla que não identifica ninguém: código numérico, UF ou "PREFEITURA".
+const SIGLA_VAZIA = /^(?:\d+|[A-Z]{2}|PREFEITURA)$/i;
+
+/** Sigla do prestador; o nome se a sigla não diz nada; "vários prestadores" se forem mais de um. */
+export function nomePrestador(m: Pick<MunicipioMercado, 'sigla_prestador' | 'prestador'>): string {
+  const sigla = m.sigla_prestador?.trim() ?? '';
+  if (sigla.includes(';') || (m.prestador ?? '').includes(';')) return 'vários prestadores';
+  if (sigla !== '' && !SIGLA_VAZIA.test(sigla)) return sigla;
+  return m.prestador ?? (sigla === '' ? '—' : sigla);
+}
+
+/** "82", "82 (perdas estimadas)" ou "dados insuficientes": a nota é do Radar, não do SINISA. */
+export function textoPotencial(m: Pick<MunicipioMercado, 'potencial' | 'perdas_estimadas'>) {
+  if (m.potencial === null) return 'dados insuficientes';
+  return m.perdas_estimadas ? `${m.potencial} (perdas estimadas)` : String(m.potencial);
+}
+
+type IndicadoresMercado = DelegacaoMercado &
+  Pick<
+    MunicipioMercado,
+    'perdas_distribuicao' | 'perdas_por_ligacao' | 'hidrometracao' | 'fonte' | 'perdas_estimadas'
+  >;
+
+/**
+ * Uma linha dos indicadores do município: "Perdas 48% (SINISA 2023) · 520 l/lig/dia ·
+ * hidrometração 72% · delegação até 06/2028". O que não tem dado fica de fora.
+ */
+export function resumoMercado(m: IndicadoresMercado): string {
+  const estimadas = m.perdas_estimadas ? ' estimadas' : '';
+  const perdas =
+    m.perdas_distribuicao === null
+      ? `Sem perdas medidas (${m.fonte})`
+      : `Perdas${estimadas} ${formatarPercentual100(m.perdas_distribuicao)} (${m.fonte})`;
+  const delegacao = textoDelegacao(m);
+  return [
+    perdas,
+    m.perdas_por_ligacao === null ? null : formatarPerdasLigacao(m.perdas_por_ligacao),
+    m.hidrometracao === null ? null : `hidrometração ${formatarPercentual100(m.hidrometracao)}`,
+    delegacao === null
+      ? null
+      : m.termino_generico || m.delegacao_vencida
+        ? `delegação: ${delegacao}`
+        : `delegação até ${delegacao}`,
+  ]
+    .filter(p => p !== null)
+    .join(' · ');
+}
+
+/** Página oficial dos resultados do SINISA (Ministério das Cidades). */
+export const LINK_SINISA =
+  'https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/sinisa/resultados-sinisa';
+
+
 // "mão de obra" não é obra: sai do texto antes de classificar.
 const MAO_DE_OBRA = /m[ãa]o[- ]de[- ]obra/gi;
 // Software ou sistema que não é de abastecimento/esgoto: não dá para saber.

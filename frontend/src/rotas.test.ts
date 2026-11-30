@@ -7,6 +7,7 @@ describe('rotas', () => {
       '/',
       '/editais',
       '/contratos',
+      '/mercado',
       '/edital/:id',
       '/vai-sair',
       '/entrar',
@@ -14,11 +15,12 @@ describe('rotas', () => {
     ]);
   });
 
-  it('só o painel, a lista, os contratos a vencer e o "Vai sair" aparecem no menu, nessa ordem', () => {
+  it('só o painel, a lista, os contratos a vencer, o mercado e o "Vai sair" aparecem no menu, nessa ordem', () => {
     expect(rotas.filter(rota => rota.noMenu).map(rota => rota.caminho)).toEqual([
       '/',
       '/editais',
       '/contratos',
+      '/mercado',
       '/vai-sair',
     ]);
   });

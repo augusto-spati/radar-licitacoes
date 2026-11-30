@@ -3,7 +3,7 @@ import {act, cleanup, fireEvent, screen, within} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import type {Fonte} from '../dados/fonte';
 import type {Analise, Historico, ReferenciaPreco} from '../dados/tipos';
-import {edital, fonteFalsa, renderizar} from '../testes/apoio';
+import {edital, fonteFalsa, municipioMercado, renderizar} from '../testes/apoio';
 import {Detalhe} from './Detalhe';
 
 afterEach(cleanup);
@@ -1134,6 +1134,55 @@ describe('Detalhe: preços de referência', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Tentar de novo'}));
     expect(await screen.findByText('R$ 182,40')).toBeTruthy();
     expect(pedir).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('Detalhe: mercado do município', () => {
+  const abrirComMercado = (mercadoDoEdital: Fonte['mercadoDoEdital']) =>
+    renderizar(<Detalhe />, {
+      fonte: fonteFalsa({obter: async () => edital(), mercadoDoEdital}),
+      endereco: `/edital/${encodeURIComponent(ID)}`,
+      padrao: '/edital/:id',
+    });
+
+  it('mostra os indicadores do município numa linha dos dados do edital', async () => {
+    const mercadoDoEdital = vi.fn<Fonte['mercadoDoEdital']>(async () => ({
+      municipio: municipioMercado(),
+      origem: 'edital',
+    }));
+    abrirComMercado(mercadoDoEdital);
+
+    expect(
+      await screen.findByText(
+        'Perdas 49% (SINISA 2023) · 520 l/lig/dia · hidrometração 72% · delegação até 06/2028',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText('potencial (Radar): 82')).toBeTruthy();
+    expect(screen.getByText('Mercado de Holambra (município do edital)')).toBeTruthy();
+    expect(mercadoDoEdital).toHaveBeenCalledWith(ID);
+  });
+
+  it('data genérica do prestador e município do órgão aparecem como tal', async () => {
+    abrirComMercado(async () => ({
+      municipio: municipioMercado({termino_generico: true, potencial: null, hidrometracao: null}),
+      origem: 'orgao',
+    }));
+
+    expect(
+      await screen.findByText(
+        'Perdas 49% (SINISA 2023) · 520 l/lig/dia · ' +
+          'delegação: data do contrato do prestador (genérica)',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText('potencial (Radar): dados insuficientes')).toBeTruthy();
+    expect(screen.getByText('Mercado de Holambra (município do órgão)')).toBeTruthy();
+  });
+
+  it('sem indicador para o município, a linha não aparece', async () => {
+    abrirComMercado(async () => ({municipio: null, origem: null}));
+
+    await screen.findByText('Execução de rede de esgoto no bairro Centro');
+    expect(screen.queryByText(/^Mercado de /)).toBeNull();
   });
 });
 
