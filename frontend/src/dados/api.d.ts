@@ -269,6 +269,8 @@ export interface components {
             modalidade: string | null;
             /** Municipio */
             municipio: string;
+            /** Numero Contrato */
+            numero_contrato: string | null;
             /** Numero Modalidade */
             numero_modalidade: string | null;
             /** Objeto */
@@ -293,8 +295,14 @@ export interface components {
             atribuicao: string;
             /** Avisos */
             avisos: components["schemas"]["AvisoDiarioOut"][];
+            /** Cortada */
+            cortada: boolean;
             /** Dias */
             dias: number;
+            /** Licenca Url */
+            licenca_url: string;
+            /** Nota */
+            nota: string;
         };
         /**
          * ConcentracaoOut

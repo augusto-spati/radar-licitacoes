@@ -21,11 +21,13 @@ Regras (todas sem IA):
 
 import re
 import unicodedata
+from array import array
 from bisect import bisect_left
 from dataclasses import dataclass
 from datetime import date
-from functools import lru_cache
 from typing import Literal
+
+from radar.comum.dados_pessoais import mascarar_documentos
 
 TipoAviso = Literal["aviso_licitacao", "extrato_contrato", "homologacao", "dispensa", "ratificacao"]
 TIPOS: tuple[TipoAviso, ...] = (
@@ -43,19 +45,29 @@ DEPOIS_ATO = 900
 PERTO_RUIDO = 160  # marcador de ruído colado no termo
 PERTO_SANEAMENTO = 450
 EXCERTO_MAX = 700
+EXCERTO_ANTES = 200  # o excerto começa no máximo isto antes do termo (o termo aparece na tela)
+EXCERTO_DEPOIS = 400
+ATO_MAX = 3000  # o ato acaba no próximo cabeçalho ou, sem ele, isto depois do termo
 
 # ---------- dobra (minúsculas, sem acento, espaços colapsados) com mapa de posições ----------
 
 
-def dobrar(texto: str) -> str:
-    return _dobrar_com_mapa(texto)[0]
+@dataclass(frozen=True)
+class TextoDobrado:
+    """O texto original, o dobrado e, para cada caractere dobrado, a posição no original.
+
+    Dobrado uma vez por diário (o coletor guarda e repassa): o mapa é `array('I')`, 4 bytes
+    por caractere, e não uma tupla de ints (que custava ~90 MB por MB de texto).
+    """
+
+    original: str
+    dobrado: str
+    mapa: "array[int]"
 
 
-@lru_cache(maxsize=8)
-def _dobrar_com_mapa(texto: str) -> tuple[str, tuple[int, ...]]:
-    """Texto dobrado e, para cada caractere dele, a posição de origem no texto original."""
+def dobrar_texto(texto: str) -> TextoDobrado:
     saida: list[str] = []
-    mapa: list[int] = []
+    mapa = array("I")
     espaco = False
     for posicao, caractere in enumerate(texto):
         if caractere.isspace():
@@ -65,12 +77,20 @@ def _dobrar_com_mapa(texto: str) -> tuple[str, tuple[int, ...]]:
             espaco = True
             continue
         espaco = False
+        if caractere.isascii():
+            saida.append(caractere.lower())
+            mapa.append(posicao)
+            continue
         for parte in unicodedata.normalize("NFKD", caractere):
             if unicodedata.combining(parte):
                 continue
             saida.append(parte.lower())
             mapa.append(posicao)
-    return "".join(saida), tuple(mapa)
+    return TextoDobrado(texto, "".join(saida), mapa)
+
+
+def dobrar(texto: str) -> str:
+    return dobrar_texto(texto).dobrado
 
 
 # ---------- variantes acentuadas dos termos ----------
@@ -143,16 +163,14 @@ def frases_da_busca(termos: list[str]) -> list[str]:
 # ---------- padrões (sobre o texto dobrado) ----------
 
 _N = r"(?:n\s*[.ºo°]*\s*[º°o]?\.?\s*)?"
-# Cabeçalhos de contratação, por tipo. A ordem só desempata posições iguais.
+# Cabeçalhos de contratação, por tipo. Só valem como cabeçalho no começo de linha ou em caixa
+# alta no original (`_eh_cabecalho`): "homologação" solta no meio do aviso não troca o tipo.
 _CABECALHOS: tuple[tuple[TipoAviso, re.Pattern[str]], ...] = (
-    (
-        "ratificacao",
-        re.compile(r"\b(?:termo de ratificacao|ratificacao d[aeo]|ratifico)\b"),
-    ),
+    ("ratificacao", re.compile(r"\b(?:termo de ratificacao|ratificacao d[aeo]|ratifico)\b")),
     (
         "homologacao",
         re.compile(
-            r"\b(?:homologacao|termo de homologacao|adjudicacao|homologo|adjudico"
+            r"\b(?:termo de homologacao|homologacao|adjudicacao"
             r"|resultado d[ae] (?:licitacao|julgamento|pregao|concorrencia))\b"
         ),
     ),
@@ -183,7 +201,7 @@ _CABECALHOS: tuple[tuple[TipoAviso, re.Pattern[str]], ...] = (
 # Cabeçalho fraco: modalidade com número solto ("Pregão Eletrônico nº 19/2026"). Também
 # aparece dentro de extratos e homologações; só vale (como aviso) sem cabeçalho forte no ato.
 _CABECALHO_FRACO = re.compile(
-    r"(?:pregao|concorrencia|tomada de precos)(?: eletronic[oa]| presencial| publica)?"
+    r"(?:pregao|concorrencia|tomada de precos)(?: eletronic[oa]| presencial| publica)?"
     r"(?: para registro de precos)?\s+" + _N + r"\d+\s*/\s*\d{2,4}"
 )
 _MESES = {
@@ -200,35 +218,64 @@ _MESES = {
     "novembro": 11,
     "dezembro": 12,
 }
-# Cabeçalhos de ruído: um destes entre o cabeçalho de contratação e o termo descarta o ato.
-# Lei, decreto e afins só pelo título ("LEI Nº 4.567, DE 10 DE NOVEMBRO DE 2026"): a citação
-# ("Lei nº 14.133/2021") aparece em todo ato de contratação.
-_TITULO_NORMA = (
-    r"(?:lei|decreto|portaria|resolucao|deliberacao)(?: complementar| municipal| [a-z]{2,5})?\s+"
-    + _N
-    + r"[\d./]+,?\s+de\s+\d{1,2}\s+de\s+(?:"
-    + "|".join(_MESES)
-    + r")"
+# Título de norma ou de ato de pessoal com número ("PORTARIA Nº 455/2026", "LEI Nº 4.567"): só
+# em caixa alta no original, porque a citação ("Lei nº 14.133/2021", "Portaria n.º 289/2026")
+# aparece no corpo de todo ato de contratação.
+_TITULO_RUIDO = re.compile(
+    r"\b(?:lei|lei complementar|decreto|portaria|resolucao|deliberacao|instrucao normativa)"
+    r"(?: municipal| [a-z]{2,5})?\s+" + _N + r"\d"
 )
+# Ruído em qualquer caixa: entre o cabeçalho de contratação e o termo, descarta o ato.
 _CABECALHOS_RUIDO = re.compile(
-    r"(?:" + _TITULO_NORMA + r"|concurso publico|processo seletivo|indicacao " + _N + r"\d"
-    r"|requerimento " + _N + r"\d|solicitando|indico|intimacao " + _N + r"\d|auto de infracao"
-    r"|notificacao|comunicado|edital de convocacao|sessao ordinaria|sessao extraordinaria"
-    r"|reuniao ordinaria|reuniao extraordinaria|conselho municipal|supressao de arvore)"
+    r"\b(?:concurso publico|processo seletivo|indicacao " + _N + r"\d|requerimento " + _N + r"\d"
+    r"|solicitando|indico|intimacao " + _N + r"\d|auto de infracao|edital de convocacao"
+    r"|sessao (?:ordinaria|extraordinaria)|reuniao (?:ordinaria|extraordinaria)"
+    r"|conselho municipal|supressao de arvore|abertura de inscric|nomei[ao]|nomear|nomeacao"
+    r"|exoner\w*)"
 )
-# Ruído colado no termo (vazamento de óleo, embalagem que não vaza...).
+# Ato de pessoal no parágrafo do termo (antes ou depois dele): descarta. Nomeação, exoneração,
+# designação, férias, servidor, candidato e inscrições trazem nome de pessoa física.
+_PESSOAL = re.compile(
+    r"\b(?:nomei[ao]|nomear|nomeacao|exoner\w*|design(?:a|o|ar|ada|ado|acao)|ferias"
+    r"|servidor(?:a|es|as)?|candidat\w*|inscric(?:ao|oes)|aposentadoria|licenca[- ]premio)\b"
+)
+# Ruído colado no termo. Sem palavras soltas comuns em aviso ("Informações:", "demais dados no
+# edital"): só as frases que marcam outra coisa.
 _RUIDO_PERTO = re.compile(
-    r"\b(?:oleo|oleos|combustive(?:l|is)|gas|gases|dados|informac(?:ao|oes)|telhado|calhas?"
-    r"|embalage(?:m|ns)|frasco|produto quimico|ar das mangueiras|freios?|pneus?|tinta"
-    r"|residuos? infectante|bolsa|anvisa|lgpd|quimico|cadeira|abdutora|musculacao|arvores?"
-    r"|especie|poda|raizes)\b"
+    r"\b(?:oleos?|combustive(?:l|is)|gas|gases|vazamento de dados|dados pessoais"
+    r"|vazamento de informac\w*|telhado|calhas?|embalage(?:m|ns)|frascos?|produto quimico"
+    r"|ar das mangueiras|freios?|pneus?|tinta|residuos? infectante|bolsa|anvisa|lgpd"
+    r"|cadeira|musculacao|academia|arvores?|especie|poda"
+    # cláusula anticorrupção ("não praticar fraude ou corrupção", Lei 12.846)
+    r"|corrupcao|anticorrupcao|conluio|12\.846"
+    # rede de TI
+    r"|rede logica|rede de dados|rede de computadores|computadores|cabeamento|fibra optica"
+    r"|telefonia|wi-fi|internet|informatica)\b"
 )
+# "raízes" só é ruído fora de desobstrução (a de Birigui era supressão de árvore).
+_RAIZES = re.compile(r"\braizes\b")
+_DESOBSTRUCAO = re.compile(r"\bdesobstru\w*")
+# Compra de peça para hidrômetro (lacre, tubete, caixa) não é serviço da linha.
+_PECAS_HIDROMETRO = re.compile(
+    r"\b(?:pecas|lacres?|tubetes?|reposicao|caixas? (?:de protecao|para hidrometros?)|kit)\b"
+)
+# Contexto de saneamento: só termos fortes. "água" solta, "autarquia", "ramal" (do telefone),
+# "perdas", "ete" e "eta" não valem.
 _SANEAMENTO = re.compile(
-    r"\b(?:agua|aguas|esgoto|esgotos|esgotamento|saneamento|abastecimento|hidrometros?"
-    r"|saae|semae|daae|dae|daev|sabesp|sanepar|copasa|compesa|caesb|sanasa|autarquia"
-    r"|adutora|adutoras|ramal|ramais|cavalete|cavaletes|rede coletora|perdas|macromedi\w*"
-    r"|pitometria|estacao elevatoria|ete|eta)\b"
+    r"\b(?:saae|semae|daae|daev|dae|sabesp|sanepar|copasa|compesa|caesb|sanasa|saneamento"
+    r"|aguas? e esgotos?|esgotos?|esgotamento sanitario|abastecimento(?: de agua| publico)?"
+    r"|rede (?:de |publica de )?(?:agua|esgotos?|distribuicao)|redes de (?:agua|esgotos?)"
+    r"|rede coletora|ligac(?:ao|oes) de (?:agua|esgoto)|ramal (?:predial|de agua|de esgoto)"
+    r"|hidrometros?|adutoras?|cavaletes?|macromedi\w*|pitometria|estacao elevatoria"
+    r"|estacao de tratamento)\b"
 )
+# Órgão de saneamento citado no ato (casamento: aviso de autarquia não casa com edital da
+# prefeitura). O mesmo padrão vale para o `orgao_nome` do edital.
+ORGAO_SANEAMENTO = re.compile(
+    r"\b(?:saae|semae|daae|daev|dae|sabesp|sanepar|copasa|compesa|caesb|sanasa"
+    r"|servico autonomo|departamento (?:autonomo )?de aguas?|aguas? e esgotos?|saneamento)\b"
+)
+_CNPJ = re.compile(r"(?<!\d)\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2}(?!\d)")
 _MODALIDADE = re.compile(
     r"\b(pregao eletronico|pregao presencial|pregao|concorrencia eletronica|concorrencia publica"
     r"|concorrencia|tomada de precos|convite|dispensa de licitacao|dispensa eletronica|dispensa"
@@ -239,12 +286,18 @@ _PROCESSO = re.compile(
     r"\bprocesso(?: administrativo| licitatorio| de compras?| digital| interno| sei)?\s*"
     r"(?:" + _N + r"|:\s*)(\d[\d.\-]*(?:/\d{2,4})?)"
 )
-_DATA = r"(\d{1,2})/(\d{1,2})/(\d{4})|(\d{1,2}) de (" + "|".join(_MESES) + r") de (\d{4})"
-_SESSAO = re.compile(
-    r"\b(?:sessao(?: publica)?|abertura(?: das propostas| da sessao| dos envelopes)?"
-    r"|encerramento|recebimento (?:das |de )?propostas|data/hora|realizar-se-a|disputa)"
-    r"[^.;]{0,80}?(?:" + _DATA + r")"
+# Número do contrato ou da ata (o extrato sem processo ainda tem ele).
+_CONTRATO = re.compile(
+    r"\b(?:contrato|ata de registro de precos?|ata|termo aditivo)\s+" + _N + r"(\d+\s*/\s*\d{2,4})"
 )
+_DATA = r"(\d{1,2})/(\d{1,2})/(\d{4})|(\d{1,2}) de (" + "|".join(_MESES) + r") de (\d{4})"
+# Data da sessão: só de sessão, abertura ou disputa. O encerramento das propostas só vale sem
+# elas; o recebimento das propostas nunca.
+_SESSAO = re.compile(
+    r"\b(?:sessao(?: publica)?|abertura(?: das propostas| da sessao| dos envelopes)?|disputa"
+    r"|realizar-se-a)[^.;]{0,80}?(?:" + _DATA + r")"
+)
+_SESSAO_ENCERRAMENTO = re.compile(r"\bencerramento[^.;]{0,60}?(?:" + _DATA + r")")
 _OBJETO = re.compile(r"\bobjeto\s*:?\s*")
 # Onde o objeto acaba: fim de frase ou o próximo rótulo do extrato.
 _FIM_OBJETO = re.compile(
@@ -252,8 +305,6 @@ _FIM_OBJETO = re.compile(
     r"|data|assinatura|edital disponivel|fundamento)\b"
 )
 OBJETO_MAX = 400
-_CPF = re.compile(r"\b\d{3}\.?\d{3}\.?\d{3}-\d{2}\b")
-_RG = re.compile(r"\b(rg|r\.g\.)(\s*n?[º°.]*\s*)[\d.\-x]{5,}", re.IGNORECASE)
 _MODALIDADES_NOMES = {
     "pregao eletronico": "Pregão eletrônico",
     "pregao presencial": "Pregão presencial",
@@ -282,14 +333,21 @@ class Trecho:
 
     termo: str
     tipo: TipoAviso
-    excerto: str
+    excerto: str  # já mascarado e recortado no ato
     processo: str | None
     modalidade: str | None
     numero_modalidade: str | None
+    numero_contrato: str | None
     data_sessao: date | None
     objeto: str | None
-    # Posição do cabeçalho do ato no texto: duas ocorrências no mesmo ato são o mesmo aviso.
+    # Órgão de saneamento citado no ato (dobrado, ex. "saae") e CNPJs do ato: casamento.
+    orgao: str | None
+    cnpjs: tuple[str, ...]
+    # Posição do cabeçalho do ato no texto: duas ocorrências no mesmo ato são o mesmo aviso
+    # (só dentro de um diário e de uma rodada; não entra na chave).
     inicio_ato: int
+    # A análise usou o texto integral do diário (e não só o excerto da API)?
+    no_texto_integral: bool = False
 
 
 @dataclass(frozen=True)
@@ -297,6 +355,10 @@ class _Achado:
     inicio: int
     fim: int
     grupos: tuple[str | None, ...]
+
+
+def _como_dobrado(texto: str | TextoDobrado) -> TextoDobrado:
+    return texto if isinstance(texto, TextoDobrado) else dobrar_texto(texto)
 
 
 def termo_no_texto(texto: str, termos: list[str]) -> tuple[str, int] | None:
@@ -310,7 +372,7 @@ def termo_no_texto(texto: str, termos: list[str]) -> tuple[str, int] | None:
     return melhor
 
 
-def localizar(excerto: str, termo: str, texto: str) -> int | None:
+def localizar(excerto: str, termo: str, texto: str | TextoDobrado) -> int | None:
     """Posição (no texto dobrado) do termo do excerto dentro do texto integral do diário.
 
     Procura o termo com um pedaço do excerto em volta (do maior para o menor); se nada bate e
@@ -318,7 +380,7 @@ def localizar(excerto: str, termo: str, texto: str) -> int | None:
     """
     excerto_d = dobrar(excerto)
     termo_d = dobrar(termo)
-    texto_d = dobrar(texto)
+    texto_d = _como_dobrado(texto).dobrado
     posicao = excerto_d.find(termo_d)
     if posicao < 0:
         return None
@@ -335,20 +397,50 @@ def _achados(padrao: re.Pattern[str], texto: str, ini: int, fim: int) -> list[_A
     return [_Achado(m.start(), m.end(), m.groups()) for m in padrao.finditer(texto, ini, fim)]
 
 
-def _paragrafo(original: str, mapa: tuple[int, ...], posicao: int) -> tuple[int, int]:
+def _caixa_alta(t: TextoDobrado, ini: int, fim: int) -> bool:
+    trecho = t.original[t.mapa[ini] : t.mapa[max(ini, fim - 1)] + 1]
+    # Só letras com caixa: o "º" de "Nº" é letra sem maiúscula.
+    letras = [c for c in trecho if c.lower() != c.upper()]
+    return bool(letras) and all(c.isupper() for c in letras)
+
+
+def _eh_cabecalho(t: TextoDobrado, ini: int, fim: int) -> bool:
+    """Começo de linha (ou do texto) ou caixa alta no original."""
+    origem = t.mapa[ini]
+    inicio_linha = t.original.rfind("\n", 0, origem) + 1
+    return t.original[inicio_linha:origem].strip() == "" or _caixa_alta(t, ini, fim)
+
+
+def _cabecalhos_fortes(t: TextoDobrado, ini: int, fim: int) -> list[tuple[int, TipoAviso]]:
+    return [
+        (m.start(), tipo)
+        for tipo, padrao in _CABECALHOS
+        for m in padrao.finditer(t.dobrado, ini, fim)
+        if _eh_cabecalho(t, m.start(), m.end())
+    ]
+
+
+def _ruidos(t: TextoDobrado, ini: int, fim: int) -> list[int]:
+    titulos = [
+        m.start() for m in _TITULO_RUIDO.finditer(t.dobrado, ini, fim) if _caixa_alta(t, *m.span())
+    ]
+    return titulos + [m.start() for m in _CABECALHOS_RUIDO.finditer(t.dobrado, ini, fim)]
+
+
+def _paragrafo(t: TextoDobrado, posicao: int) -> tuple[int, int]:
     """Início e fim (no texto dobrado) do parágrafo do original que contém `posicao`.
 
     Parágrafo = entre linhas em branco. Texto sem linha em branco (o excerto) vira uma janela
     de 400 caracteres para cada lado.
     """
-    origem = mapa[posicao]
-    antes = original.rfind("\n\n", 0, origem)
-    depois = original.find("\n\n", origem)
+    origem = t.mapa[posicao]
+    antes = t.original.rfind("\n\n", 0, origem)
+    depois = t.original.find("\n\n", origem)
     if antes < 0 and depois < 0:
-        return max(0, posicao - 400), min(len(mapa), posicao + 400)
+        return max(0, posicao - 400), min(len(t.mapa), posicao + 400)
     ini_o = 0 if antes < 0 else antes
-    fim_o = len(original) if depois < 0 else depois
-    return bisect_left(mapa, ini_o), bisect_left(mapa, fim_o)
+    fim_o = len(t.original) if depois < 0 else depois
+    return bisect_left(t.mapa, ini_o), bisect_left(t.mapa, fim_o)
 
 
 def _escolher(
@@ -378,17 +470,32 @@ def _data(grupos: tuple[str | None, ...]) -> date | None:
     return None
 
 
-def _trecho_original(original: str, mapa: tuple[int, ...], ini: int, fim: int) -> str:
-    if not mapa:
+def _data_sessao(
+    dobrado: str, termo: int, paragrafo: tuple[int, int], ato: int, fim_ato: int
+) -> date | None:
+    """Sessão, abertura ou disputa: no parágrafo, a maior data (a sessão vem depois do
+    recebimento); fora dele, a mais próxima no ato. Sem elas, o encerramento das propostas."""
+    for padrao in (_SESSAO, _SESSAO_ENCERRAMENTO):
+        datas = [d for a in _achados(padrao, dobrado, *paragrafo) if (d := _data(a.grupos))]
+        if datas:
+            return max(datas)
+        achado = _escolher(padrao, dobrado, termo, (termo, termo), ato)
+        if achado is not None and achado.inicio < fim_ato:
+            return _data(achado.grupos)
+    return None
+
+
+def _trecho_original(t: TextoDobrado, ini: int, fim: int) -> str:
+    if not t.mapa:
         return ""
-    ini_o = mapa[max(0, min(ini, len(mapa) - 1))]
-    fim_o = mapa[max(0, min(fim, len(mapa)) - 1)] + 1
-    return " ".join(original[ini_o:fim_o].split())
+    ini_o = t.mapa[max(0, min(ini, len(t.mapa) - 1))]
+    fim_o = t.mapa[max(0, min(fim, len(t.mapa)) - 1)] + 1
+    return " ".join(t.original[ini_o:fim_o].split())
 
 
 def mascarar(texto: str) -> str:
-    """Tira CPF e RG (pessoa física) do texto guardado."""
-    return _RG.sub(r"\1\2***", _CPF.sub("***", texto))
+    """Tira CPF (qualquer grafia) e RG do texto guardado (`radar.comum.dados_pessoais`)."""
+    return mascarar_documentos(texto)
 
 
 def numero_normalizado(numero: str | None) -> str | None:
@@ -405,14 +512,16 @@ def numero_normalizado(numero: str | None) -> str | None:
     return f"{digitos}/{ano_d}"
 
 
-def _sem_ruido_com_contexto(dobrado: str, posicao: int, fim_termo: int) -> bool:
-    if _RUIDO_PERTO.search(dobrado, max(0, posicao - PERTO_RUIDO), fim_termo + PERTO_RUIDO):
+def _sem_ruido_com_contexto(termo: str, dobrado: str, posicao: int, fim_termo: int) -> bool:
+    ini, fim = max(0, posicao - PERTO_RUIDO), fim_termo + PERTO_RUIDO
+    if _RUIDO_PERTO.search(dobrado, ini, fim):
         return False
-    return bool(
-        _SANEAMENTO.search(
-            dobrado, max(0, posicao - PERTO_SANEAMENTO), fim_termo + PERTO_SANEAMENTO
-        )
-    )
+    if _RAIZES.search(dobrado, ini, fim) and not _DESOBSTRUCAO.search(dobrado, ini, fim):
+        return False
+    if "hidrometro" in dobrar(termo) and _PECAS_HIDROMETRO.search(dobrado, ini, fim):
+        return False
+    perto = (max(0, posicao - PERTO_SANEAMENTO), fim_termo + PERTO_SANEAMENTO)
+    return bool(_SANEAMENTO.search(dobrado, *perto))
 
 
 def pode_ser_aviso(termo: str, texto: str) -> bool:
@@ -424,79 +533,105 @@ def pode_ser_aviso(termo: str, texto: str) -> bool:
     dobrado = dobrar(texto)
     termo_d = dobrar(termo)
     posicao = dobrado.find(termo_d)
-    return posicao >= 0 and _sem_ruido_com_contexto(dobrado, posicao, posicao + len(termo_d))
+    if posicao < 0:
+        return False
+    return _sem_ruido_com_contexto(termo, dobrado, posicao, posicao + len(termo_d))
 
 
-def analisar_trecho(termo: str, excerto: str, texto_integral: str | None = None) -> Trecho | None:
+def _numero(achado: _Achado | None, grupo: int) -> str | None:
+    if achado is None:
+        return None
+    return re.sub(r"\s+", "", achado.grupos[grupo] or "").strip(".-") or None
+
+
+def analisar_trecho(
+    termo: str, excerto: str, texto_integral: str | TextoDobrado | None = None
+) -> Trecho | None:
     """O aviso de contratação que o termo marca, ou None se for ruído.
 
-    Com `texto_integral`, o termo é procurado nele (pelo excerto em volta) e a análise usa o
-    ato inteiro; se não achar (ou sem texto), usa só o excerto.
+    Com `texto_integral` (de preferência já dobrado, uma vez por diário), o termo é procurado
+    nele pelo excerto em volta e a análise usa o ato inteiro; se não achar (ou sem texto), usa
+    só o excerto.
     """
-    original = excerto
+    t: TextoDobrado | None = None
     posicao: int | None = None
     if texto_integral:
-        posicao = localizar(excerto, termo, texto_integral)
+        integral = _como_dobrado(texto_integral)
+        posicao = localizar(excerto, termo, integral)
         if posicao is not None:
-            original = texto_integral
-    dobrado, mapa = _dobrar_com_mapa(original)
-    if posicao is None:
-        posicao = dobrado.find(dobrar(termo))
+            t = integral
+    if t is None or posicao is None:
+        t = dobrar_texto(excerto)
+        posicao = t.dobrado.find(dobrar(termo))
         if posicao < 0:
             return None
+    dobrado = t.dobrado
     fim_termo = posicao + len(dobrar(termo))
 
-    if not _sem_ruido_com_contexto(dobrado, posicao, fim_termo):
+    if not _sem_ruido_com_contexto(termo, dobrado, posicao, fim_termo):
         return None
 
     inicio_janela = max(0, posicao - ANTES_ATO)
-    cabecalhos = [
-        (achado.start(), tipo)
-        for tipo, padrao in _CABECALHOS
-        for achado in padrao.finditer(dobrado, inicio_janela, fim_termo)
-    ]
+    cabecalhos = _cabecalhos_fortes(t, inicio_janela, fim_termo)
     if not cabecalhos:
         cabecalhos = [
-            (achado.start(), "aviso_licitacao")
-            for achado in _CABECALHO_FRACO.finditer(dobrado, inicio_janela, fim_termo)
+            (m.start(), "aviso_licitacao")
+            for m in _CABECALHO_FRACO.finditer(dobrado, inicio_janela, fim_termo)
         ]
     if not cabecalhos:
         return None
     inicio_ato, tipo = max(cabecalhos, key=lambda c: c[0])
-    ruidos = [m.start() for m in _CABECALHOS_RUIDO.finditer(dobrado, inicio_ato, posicao)]
-    if ruidos:
+    if _ruidos(t, inicio_ato, posicao):
+        return None
+    # O ato acaba no próximo cabeçalho (de contratação ou de ruído) depois do termo, e o
+    # parágrafo do termo não passa do começo nem do fim do ato.
+    limite = min(len(dobrado), fim_termo + ATO_MAX)
+    seguintes = [p for p, _ in _cabecalhos_fortes(t, fim_termo, limite)]
+    fim_ato = min([limite, *seguintes, *_ruidos(t, fim_termo, limite)])
+    ini_par, fim_par = _paragrafo(t, posicao)
+    paragrafo = (max(ini_par, inicio_ato), min(fim_par, fim_ato))
+    if _PESSOAL.search(dobrado, *paragrafo):
         return None
 
-    paragrafo = _paragrafo(original, mapa, posicao)
     modalidade = _escolher(_MODALIDADE, dobrado, posicao, paragrafo, inicio_ato)
     processo = _escolher(_PROCESSO, dobrado, posicao, paragrafo, inicio_ato)
-    sessao = _escolher(_SESSAO, dobrado, posicao, paragrafo, inicio_ato)
+    contrato = _escolher(_CONTRATO, dobrado, posicao, paragrafo, inicio_ato)
     objeto = _escolher(_OBJETO, dobrado, posicao, paragrafo, inicio_ato)
+    data_sessao = (
+        _data_sessao(dobrado, posicao, paragrafo, inicio_ato, fim_ato)
+        if tipo == "aviso_licitacao"
+        else None
+    )
 
-    ini_excerto = max(paragrafo[0], posicao - 300)
-    excerto_final = _trecho_original(original, mapa, ini_excerto, fim_termo + 400)
+    ini_excerto = max(paragrafo[0], inicio_ato, posicao - EXCERTO_ANTES)
+    fim_excerto = min(paragrafo[1], fim_ato, fim_termo + EXCERTO_DEPOIS)
+    excerto_final = _trecho_original(t, ini_excerto, fim_excerto)
     if len(excerto_final) > EXCERTO_MAX:
         excerto_final = excerto_final[:EXCERTO_MAX].rsplit(" ", 1)[0] + " …"
     texto_objeto = None
-    if objeto is not None:
-        fim_objeto = _FIM_OBJETO.search(dobrado, objeto.fim + 10, objeto.fim + OBJETO_MAX)
+    if objeto is not None and objeto.fim < fim_ato:
+        teto = min(objeto.fim + OBJETO_MAX, fim_ato)
+        fim_objeto = _FIM_OBJETO.search(dobrado, objeto.fim + 10, teto)
         texto_objeto = _trecho_original(
-            original,
-            mapa,
-            objeto.fim,
-            (objeto.fim + OBJETO_MAX) if fim_objeto is None else fim_objeto.start(),
+            t, objeto.fim, teto if fim_objeto is None else fim_objeto.start()
         ).strip(" :-–—.;,")
+
+    contexto = dobrado[max(0, inicio_ato - 600) : fim_ato]
+    orgao = ORGAO_SANEAMENTO.search(contexto)
+    cnpjs = tuple(dict.fromkeys(re.sub(r"\D", "", c) for c in _CNPJ.findall(contexto)))
 
     return Trecho(
         termo=termo,
         tipo=tipo,
         excerto=mascarar(excerto_final),
-        processo=None if processo is None else (processo.grupos[0] or "").strip(".-") or None,
+        processo=_numero(processo, 0),
         modalidade=None if modalidade is None else _MODALIDADES_NOMES[modalidade.grupos[0] or ""],
-        numero_modalidade=None
-        if modalidade is None
-        else re.sub(r"\s+", "", modalidade.grupos[1] or ""),
-        data_sessao=None if sessao is None or tipo != "aviso_licitacao" else _data(sessao.grupos),
+        numero_modalidade=_numero(modalidade, 1),
+        numero_contrato=_numero(contrato, 0),
+        data_sessao=data_sessao,
         objeto=None if not texto_objeto else mascarar(texto_objeto),
+        orgao=None if orgao is None else orgao.group(0),
+        cnpjs=cnpjs,
         inicio_ato=inicio_ato,
+        no_texto_integral=t.original is not excerto,
     )

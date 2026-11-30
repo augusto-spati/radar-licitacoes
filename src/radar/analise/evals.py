@@ -19,6 +19,7 @@ from radar.analise.extracao import MINIMO_CARACTERES, TextoExtraido, status_do_t
 from radar.analise.extrator import extrair_exigencias
 from radar.analise.normalizacao import normalizar_unidade
 from radar.analise.provedor import ConfigIA, Pedido, Provedor, Resposta
+from radar.comum.dados_pessoais import mascarar_documentos
 
 Conjunto = Literal["ajuste", "teste"]
 TOLERANCIA = Decimal("0.01")
@@ -34,26 +35,9 @@ CAMPOS_EVAL = (*ESCALARES, *CATEGORICOS, "atestados", "documentos")
 INSTRUCAO_GRAVAR = "rode `radar avaliar rodar --modo gravar`"
 
 
-CPF_MASCARADO = "***.***.***-**"
-RG_MASCARADO = "**.***.***-*"
-# CPF formatado (000.000.000-00) ou com barra (000000000/00), fora de números maiores.
-_CPF_FORMATADO = re.compile(r"(?<![\d./])(?:\d{3}\.\d{3}\.\d{3}|\d{9})[-/]\d{2}(?![\d/-]|\.\d)")
-# "CPF ... 00000000000": 11 dígitos colados logo depois da palavra CPF.
-_CPF_ROTULADO = re.compile(r"(\bCPF\b[^\d\n]{0,25})\d{11}(?!\d)", re.IGNORECASE)
-# Assinatura digital ICP-Brasil: "NOME DO SIGNATARIO:00000000000".
-_CPF_ASSINATURA = re.compile(r"(?<=[A-Za-zÀ-ÿ]):\d{11}(?!\d)")
-# RG formatado (00.000.000-0) ou rotulado ("RG nº 000000000", "RG: 4.123.456").
-_RG_FORMATADO = re.compile(r"(?<![\d./])\d{1,2}\.\d{3}\.\d{3}-[\dXx](?![\d/-]|\.\d)")
-_RG_ROTULADO = re.compile(r"(\b(?:RG|R\.G\.)[^\d\n]{0,15})\d[\d.]{4,}(?:-[\dXx])?(?![\d])")
-
-
 def mascarar_dados_pessoais(texto: str) -> str:
     """Troca CPF e RG de pessoas por máscara: os textos dos evals ficam no repositório."""
-    texto = _CPF_FORMATADO.sub(CPF_MASCARADO, texto)
-    texto = _CPF_ROTULADO.sub(lambda m: m.group(1) + CPF_MASCARADO, texto)
-    texto = _CPF_ASSINATURA.sub(":" + "*" * 11, texto)
-    texto = _RG_FORMATADO.sub(RG_MASCARADO, texto)
-    return _RG_ROTULADO.sub(lambda m: m.group(1) + RG_MASCARADO, texto)
+    return mascarar_documentos(texto)
 
 
 class DocumentoGabarito(BaseModel):

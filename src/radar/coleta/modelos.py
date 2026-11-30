@@ -12,7 +12,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from radar.comum import Base
@@ -158,6 +158,7 @@ class AvisoDiario(Base):
         UniqueConstraint("chave", name="uq_aviso_diario_chave"),
         Index("ix_aviso_diario_data", "data_diario"),
         Index("ix_aviso_diario_uf", "uf"),
+        Index("ix_aviso_diario_visto", "primeiro_visto_em"),
         CheckConstraint(
             "tipo IN ('aviso_licitacao', 'extrato_contrato', 'homologacao', 'dispensa', "
             "'ratificacao')",
@@ -184,8 +185,14 @@ class AvisoDiario(Base):
     processo: Mapped[str | None] = mapped_column(Text)
     modalidade: Mapped[str | None] = mapped_column(Text)
     numero_modalidade: Mapped[str | None] = mapped_column(Text)
+    # Número do contrato ou da ata (extrato sem processo).
+    numero_contrato: Mapped[str | None] = mapped_column(Text)
     data_sessao: Mapped[date | None] = mapped_column(Date)
     objeto: Mapped[str | None] = mapped_column(Text)
+    # Órgão de saneamento citado no ato ("saae", "daev"...) e CNPJs do ato: o casamento só
+    # aceita edital do mesmo órgão.
+    orgao: Mapped[str | None] = mapped_column(Text)
+    cnpjs: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
     edital_fonte: Mapped[str | None] = mapped_column(Text)
     edital_id_na_fonte: Mapped[str | None] = mapped_column(Text)
     casamento: Mapped[str | None] = mapped_column(Text)

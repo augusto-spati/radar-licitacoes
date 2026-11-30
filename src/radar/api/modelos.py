@@ -18,6 +18,7 @@ from radar.analise import (
 )
 from radar.api.identidade import nome_de_exibicao
 from radar.coleta import AvisoDiario, FalhaColeta
+from radar.comum.dados_pessoais import mascarar_documentos
 from radar.editais import (
     Concorrencia,
     ContratoVencido,
@@ -693,6 +694,7 @@ class AvisoDiarioOut(BaseModel):
     processo: str | None
     modalidade: str | None
     numero_modalidade: str | None
+    numero_contrato: str | None
     data_sessao: str | None
     objeto: str | None
     # Edital já no banco que é o mesmo ato (id público `<fonte>~<id>`), e como casou.
@@ -702,8 +704,13 @@ class AvisoDiarioOut(BaseModel):
 
 
 class AvisosDiarioOut(BaseModel):
+    # CC-BY 4.0: fonte, link da licença e o aviso de que os excertos foram modificados.
     atribuicao: str
+    licenca_url: str
+    nota: str
     dias: int
+    # A lista para em 500 avisos: `cortada` diz que havia mais.
+    cortada: bool
     avisos: list[AvisoDiarioOut]
 
 
@@ -723,13 +730,14 @@ def aviso_diario_out(aviso: AvisoDiario) -> AvisoDiarioOut:
         linha=aviso.linha,
         termo=aviso.termo,
         tipo=TipoAvisoDiario(aviso.tipo),
-        excerto=aviso.excerto,
+        excerto=mascarar_documentos(aviso.excerto),
         url_diario=link_http(aviso.url_diario),
         processo=aviso.processo,
         modalidade=aviso.modalidade,
         numero_modalidade=aviso.numero_modalidade,
+        numero_contrato=aviso.numero_contrato,
         data_sessao=aviso.data_sessao.isoformat() if aviso.data_sessao else None,
-        objeto=aviso.objeto,
+        objeto=None if aviso.objeto is None else mascarar_documentos(aviso.objeto),
         edital_id_publico=edital,
         casamento=casamento,  # type: ignore[arg-type]
         primeiro_visto_em=iso_com_fuso(aviso.primeiro_visto_em) or "",

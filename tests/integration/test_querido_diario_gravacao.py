@@ -147,12 +147,52 @@ def test_casa_com_edital_que_chega_depois(sessao: Session) -> None:
 def test_listar_avisos_por_dias_e_uf(sessao: Session) -> None:
     coletar_querido_diario(sessao, _cliente(_ApiFalsa()), LINHAS, ["SP"], AGORA, dias=8)
 
-    todos = listar_avisos(sessao, AGORA, dias=30)
+    todos, cortada = listar_avisos(sessao, AGORA, dias=30)
     assert [a.data_diario for a in todos] == sorted((a.data_diario for a in todos), reverse=True)
-    assert len(todos) == 4
-    assert len(listar_avisos(sessao, AGORA, dias=2)) == 1  # só Rio Claro (27/11)
-    assert listar_avisos(sessao, AGORA, dias=30, uf="MG") == []
-    assert all(a.data_diario >= AGORA.date() - timedelta(days=30) for a in todos)
+    assert len(todos) == 4 and not cortada
+    # O diário de 09/11 (Salto) foi registrado hoje: com `dias=2` ainda aparece, porque vale a
+    # data mais nova entre a do diário e a do registro (diário raspado com atraso).
+    assert len(listar_avisos(sessao, AGORA, dias=2)[0]) == 4
+    # 40 dias depois, nem a data do diário nem a do registro entram na janela de 30.
+    assert listar_avisos(sessao, AGORA + timedelta(days=40), dias=30)[0] == []
+    assert listar_avisos(sessao, AGORA, dias=30, uf="MG")[0] == []
+    # Corte: com limite 2 a lista avisa que havia mais.
+    cortados, cortada = listar_avisos(sessao, AGORA, dias=30, limite=2)
+    assert len(cortados) == 2 and cortada
+
+
+def test_casamento_errado_por_objeto_e_refeito_quando_chega_o_processo(sessao: Session) -> None:
+    coletar_querido_diario(sessao, _cliente(_ApiFalsa()), LINHAS, ["SP"], AGORA, dias=8)
+    valinhos = sessao.scalars(select(AvisoDiario).where(AvisoDiario.municipio == "Valinhos")).one()
+    valinhos.edital_fonte, valinhos.edital_id_na_fonte, valinhos.casamento = (
+        "pncp",
+        "errado",
+        "objeto",
+    )
+    sessao.flush()
+    _edital_pncp(
+        sessao,
+        "46247808000101-1-000008/2026",
+        "Outro objeto qualquer",
+        {"unidadeOrgao": {"codigoIbge": "3556206"}, "processo": "485/2026"},
+    )
+    casar_pendentes(sessao, AGORA)
+    sessao.refresh(valinhos)
+    assert (valinhos.edital_id_na_fonte, valinhos.casamento) == (
+        "46247808000101-1-000008/2026",
+        "processo",
+    )
+
+
+def test_revisto_sem_texto_nao_apaga_o_que_a_rodada_com_texto_achou(sessao: Session) -> None:
+    coletar_querido_diario(sessao, _cliente(_ApiFalsa()), LINHAS, ["SP"], AGORA, dias=8)
+    # Segunda rodada sem texto integral (max_textos=0): só o excerto da API.
+    coletar_querido_diario(
+        sessao, _cliente(_ApiFalsa()), LINHAS, ["SP"], AGORA, dias=8, max_textos=0
+    )
+    valinhos = sessao.scalars(select(AvisoDiario).where(AvisoDiario.municipio == "Valinhos")).all()
+    assert len(valinhos) == 1
+    assert valinhos[0].processo == "485/2026"
 
 
 @pytest.fixture
@@ -220,7 +260,12 @@ def test_api_avisos_diario(sessao: Session, tmp_path: Path) -> None:
     cliente = TestClient(criar_app(fabrica, _filtro(tmp_path), relogio=lambda: AGORA))
 
     corpo = cliente.get("/api/avisos-diario", params={"dias": 30}).json()
-    assert corpo["atribuicao"] == "Fonte: Querido Diário (Open Knowledge Brasil), CC-BY 4.0"
+    assert corpo["atribuicao"] == (
+        "Fonte: Querido Diário (Open Knowledge Brasil), licença CC-BY 4.0"
+    )
+    assert corpo["licenca_url"] == "https://creativecommons.org/licenses/by/4.0/deed.pt_BR"
+    assert corpo["nota"] == "Excertos recortados e com dados pessoais mascarados."
+    assert corpo["cortada"] is False
     assert [a["municipio"] for a in corpo["avisos"]][0] == "Rio Claro"  # o diário mais novo
     valinhos = next(a for a in corpo["avisos"] if a["municipio"] == "Valinhos")
     assert valinhos["edital_id_publico"] == "pncp~46247808000101-1-000008/2026"

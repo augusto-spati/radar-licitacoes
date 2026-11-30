@@ -144,6 +144,17 @@
             "title": "Municipio",
             "type": "string"
           },
+          "numero_contrato": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero Contrato"
+          },
           "numero_modalidade": {
             "anyOf": [
               {
@@ -222,6 +233,7 @@
           "processo",
           "modalidade",
           "numero_modalidade",
+          "numero_contrato",
           "data_sessao",
           "objeto",
           "edital_id_publico",
@@ -244,14 +256,29 @@
             "title": "Avisos",
             "type": "array"
           },
+          "cortada": {
+            "title": "Cortada",
+            "type": "boolean"
+          },
           "dias": {
             "title": "Dias",
             "type": "integer"
+          },
+          "licenca_url": {
+            "title": "Licenca Url",
+            "type": "string"
+          },
+          "nota": {
+            "title": "Nota",
+            "type": "string"
           }
         },
         "required": [
           "atribuicao",
+          "licenca_url",
+          "nota",
           "dias",
+          "cortada",
           "avisos"
         ],
         "title": "AvisosDiarioOut",

@@ -2,6 +2,7 @@ import exemplo from './exemplo.json';
 import {ErroFonte} from './fonteApi';
 import type {Fonte, Filtros} from './fonte';
 import {
+  ATRIBUICAO_DIARIOS,
   DIAS_DECIDIR,
   DIAS_RETA_FINAL,
   ORDEM_PADRAO,
@@ -50,9 +51,6 @@ const dadosExemplo: Dados = {
   ...(exemplo as {atualizado_em: string | null; editais: Bruto[]}),
   editais: (exemplo as {editais: Bruto[]}).editais.map(completar),
 };
-
-// Mesma atribuição de radar.coleta.querido_diario.ATRIBUICAO_QUERIDO_DIARIO.
-const ATRIBUICAO_QUERIDO_DIARIO = 'Fonte: Querido Diário (Open Knowledge Brasil), CC-BY 4.0';
 
 // Mesmo tamanho de seção do painel do back (radar.editais.painel.LIMITE_SECAO).
 const LIMITE_SECAO = 30;
@@ -296,7 +294,7 @@ export function criarFonteExemplo(
     },
     preferencias: async () => preferencias(),
     // O exemplo não traz avisos de diário: a página mostra a lista vazia (com a atribuição).
-    avisosDiario: async dias => ({atribuicao: ATRIBUICAO_QUERIDO_DIARIO, dias, avisos: []}),
+    avisosDiario: async dias => ({...ATRIBUICAO_DIARIOS, dias, cortada: false, avisos: []}),
     salvarPrioridade: async nova => {
       // Como PreferenciasIn: só uma permutação dos quatro critérios (a API responde 422).
       if (PERMUTACAO_ERRADA(nova)) throw erro422();

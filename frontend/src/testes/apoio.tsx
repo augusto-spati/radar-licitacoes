@@ -11,6 +11,7 @@ import {neutralTheme} from '@astryxdesign/theme-neutral/built';
 import {LinkDoRoteador} from '../App';
 import type {Fonte} from '../dados/fonte';
 import {FonteContext} from '../dados/FonteContext';
+import {ATRIBUICAO_DIARIOS} from '../dados/formatos';
 import type {Criterio, EditalDetalhe} from '../dados/tipos';
 
 /** Relógio parado em `agora` em cada teste (só o Date; os timers seguem reais), com limpeza da tela. */
@@ -64,11 +65,7 @@ export function fonteFalsa(parcial: Partial<Fonte> = {}): Fonte {
       disponiveis: TODOS_OS_CRITERIOS,
     }),
     salvarPrioridade: async prioridade => ({prioridade, disponiveis: TODOS_OS_CRITERIOS}),
-    avisosDiario: async dias => ({
-      atribuicao: 'Fonte: Querido Diário (Open Knowledge Brasil), CC-BY 4.0',
-      dias,
-      avisos: [],
-    }),
+    avisosDiario: async dias => ({...ATRIBUICAO_DIARIOS, dias, cortada: false, avisos: []}),
     ...parcial,
   };
 }

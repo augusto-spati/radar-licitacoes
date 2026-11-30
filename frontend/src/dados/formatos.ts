@@ -379,3 +379,13 @@ export const LEI_DO_PISO = {
     'Lei 13.303 art. 56 §3º: em obras e serviços de engenharia, 70% do menor valor entre o ' +
     'orçamento e a média das propostas acima de 50% do orçamento — depende das propostas',
 } as const;
+
+/**
+ * Atribuição CC-BY 4.0 dos avisos dos diários (Querido Diário): a mesma de
+ * radar.coleta.querido_diario (fonte, link da licença e aviso de modificação).
+ */
+export const ATRIBUICAO_DIARIOS = {
+  atribuicao: 'Fonte: Querido Diário (Open Knowledge Brasil), licença CC-BY 4.0',
+  licenca_url: 'https://creativecommons.org/licenses/by/4.0/deed.pt_BR',
+  nota: 'Excertos recortados e com dados pessoais mascarados.',
+} as const;

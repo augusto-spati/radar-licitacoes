@@ -44,6 +44,8 @@ from radar.coleta.modelos import AvisoDiario, HistoricoCarga
 from radar.coleta.pncp import ClientePNCP, ErroPNCP, criar_http
 from radar.coleta.querido_diario import (
     ATRIBUICAO_QUERIDO_DIARIO,
+    LICENCA_URL,
+    NOTA_MODIFICACAO,
     ClienteQueridoDiario,
     ErroQueridoDiario,
     ResumoQueridoDiario,
@@ -81,6 +83,8 @@ from radar.coleta.trava import liberar_trava, obter_trava, trava_fonte
 
 __all__ = [
     "ATRIBUICAO_QUERIDO_DIARIO",
+    "LICENCA_URL",
+    "NOTA_MODIFICACAO",
     "AvisoDiario",
     "ClienteQueridoDiario",
     "ErroQueridoDiario",

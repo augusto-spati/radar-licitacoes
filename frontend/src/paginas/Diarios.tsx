@@ -13,7 +13,7 @@ import {useCarga} from '../dados/useCarga';
 /** Janela da página: avisos com diário dos últimos 30 dias. */
 export const DIAS_DIARIOS = 30;
 const SITE_QUERIDO_DIARIO = 'https://queridodiario.ok.org.br';
-const TRECHO_MAX = 240;
+const TRECHO_MAX = 320;
 
 const TIPOS: Record<TipoAvisoDiario, string> = {
   aviso_licitacao: 'Aviso de licitação',
@@ -28,8 +28,17 @@ const TIPOS: Record<TipoAvisoDiario, string> = {
 const dataCurta = (iso: string | null): string =>
   iso === null ? '—' : iso.split('-').reverse().join('/');
 
-const cortar = (texto: string): string =>
-  texto.length <= TRECHO_MAX ? texto : `${texto.slice(0, TRECHO_MAX).trimEnd()}…`;
+const semAcento = (texto: string): string =>
+  texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** Até TRECHO_MAX caracteres, com o termo dentro: sem objeto, o excerto pode começar antes. */
+function cortar(texto: string, termo: string): string {
+  if (texto.length <= TRECHO_MAX) return texto;
+  const onde = semAcento(texto).indexOf(semAcento(termo));
+  const inicio = onde < TRECHO_MAX / 2 ? 0 : Math.min(onde - 80, texto.length - TRECHO_MAX);
+  const meio = texto.slice(inicio, inicio + TRECHO_MAX).trim();
+  return `${inicio > 0 ? '…' : ''}${meio}${inicio + TRECHO_MAX < texto.length ? '…' : ''}`;
+}
 
 function Ato({aviso}: {aviso: AvisoDiario}) {
   const modalidade = [aviso.modalidade, aviso.numero_modalidade].filter(Boolean).join(' ');
@@ -52,7 +61,7 @@ function Trecho({aviso}: {aviso: AvisoDiario}) {
   const linha = ehLinha(aviso.linha) ? LINHAS[aviso.linha] : aviso.linha;
   return (
     <VStack gap={1}>
-      <Text type="body">{cortar(aviso.objeto ?? aviso.excerto)}</Text>
+      <Text type="body">{cortar(aviso.objeto ?? aviso.excerto, aviso.termo)}</Text>
       <Text type="supporting" color="secondary">
         {`${linha}: “${aviso.termo}”`}
       </Text>
@@ -104,11 +113,21 @@ function Conteudo({dados}: {dados: AvisosDiario}) {
           />
         }
       />
+      {dados.cortada && (
+        <Text type="supporting" color="secondary">
+          {`Mostrando os ${dados.avisos.length} mais recentes: há mais avisos no período.`}
+        </Text>
+      )}
       <Text type="supporting" color="secondary">
-        {`${dados.atribuicao}. `}
+        {`${dados.atribuicao} (`}
+        <Link href={dados.licenca_url} isExternalLink newTabLabel="(abre em nova aba)">
+          termos da licença
+        </Link>
+        {'), '}
         <Link href={SITE_QUERIDO_DIARIO} isExternalLink newTabLabel="(abre em nova aba)">
           queridodiario.ok.org.br
         </Link>
+        {`. ${dados.nota}`}
       </Text>
     </VStack>
   );

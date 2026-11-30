@@ -1176,9 +1176,10 @@ def coletar_querido_diario_cmd(
 ) -> None:
     """Avisos de contratação nos diários oficiais municipais (Querido Diário, CC-BY 4.0).
 
-    Uma busca por linha de serviço do filtro nos municípios cobertos das UFs do filtro.
-    Sai com 1 só se todas as buscas falharem (a API às vezes responde 520); falha parcial
-    sai com 0 e aparece na contagem.
+    Uma busca por linha de serviço do filtro nos municípios cobertos das UFs do filtro, com
+    prazo total de 20 min e disjuntor depois de 2 buscas seguidas com falha. Sai com 1 só se
+    todas as buscas feitas falharem (a API às vezes responde 520); falha parcial sai com 0,
+    aparece na contagem e cada busca que falha fica no log (`querido_diario_busca_falhou`).
     """
     configurar_logs()
     criterios = carregar_criterios(config)
@@ -1198,6 +1199,7 @@ def coletar_querido_diario_cmd(
         f"({resumo.falhas} com falha), {resumo.diarios} diários, {resumo.textos} textos, "
         f"{resumo.avisos} avisos ({resumo.novos} novos), {resumo.casados} casados com edital, "
         f"{cliente.requisicoes} requisições"
+        + (f", interrompida ({resumo.interrompida})" if resumo.interrompida else "")
     )
     for mensagem in resumo.erros:
         typer.echo(f"  falha: {mensagem}")

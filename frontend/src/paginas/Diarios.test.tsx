@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import {cleanup, screen, within} from '@testing-library/react';
 import {afterEach, describe, expect, it} from 'vitest';
+import {ATRIBUICAO_DIARIOS} from '../dados/formatos';
 import type {AvisoDiario, AvisosDiario} from '../dados/tipos';
 import {fonteFalsa, renderizar} from '../testes/apoio';
 import {DIAS_DIARIOS, Diarios} from './Diarios';
 
 afterEach(cleanup);
 
-const ATRIBUICAO = 'Fonte: Querido Diário (Open Knowledge Brasil), CC-BY 4.0';
 
 function aviso(parcial: Partial<AvisoDiario> = {}): AvisoDiario {
   return {
@@ -24,6 +24,7 @@ function aviso(parcial: Partial<AvisoDiario> = {}): AvisoDiario {
     processo: '485/2026',
     modalidade: 'Concorrência eletrônica',
     numero_modalidade: '08/2026',
+    numero_contrato: null,
     data_sessao: '2026-12-15',
     objeto: 'Execução de adutora de água tratada e rede de esgotos',
     edital_id_publico: null,
@@ -33,12 +34,12 @@ function aviso(parcial: Partial<AvisoDiario> = {}): AvisoDiario {
   };
 }
 
-const mostrar = (avisos: AvisoDiario[], pedidos: number[] = []) =>
+const mostrar = (avisos: AvisoDiario[], pedidos: number[] = [], cortada = false) =>
   renderizar(<Diarios />, {
     fonte: fonteFalsa({
       avisosDiario: async (dias): Promise<AvisosDiario> => {
         pedidos.push(dias);
-        return {atribuicao: ATRIBUICAO, dias, avisos};
+        return {...ATRIBUICAO_DIARIOS, dias, cortada, avisos};
       },
     }),
   });
@@ -60,7 +61,12 @@ describe('Diarios', () => {
     const diario = within(tabela).getByRole('link', {name: /Diário/});
     expect(diario.getAttribute('href')).toBe(aviso().url_diario);
     expect(within(tabela).queryByRole('link', {name: 'Edital'})).toBeNull();
-    expect(document.body.textContent).toContain(ATRIBUICAO);
+    expect(document.body.textContent).toContain(ATRIBUICAO_DIARIOS.atribuicao);
+    expect(document.body.textContent).toContain(ATRIBUICAO_DIARIOS.nota);
+    expect(
+      screen.getByRole('link', {name: /termos da licença/}).getAttribute('href'),
+    ).toBe(ATRIBUICAO_DIARIOS.licenca_url);
+    expect(screen.queryByText(/mais recentes/)).toBeNull();
     expect(pedidos).toEqual([DIAS_DIARIOS]);
   });
 
@@ -86,5 +92,18 @@ describe('Diarios', () => {
     });
     expect(await screen.findByText('Não foi possível carregar os avisos')).toBeTruthy();
     expect(screen.getByRole('button', {name: 'Tentar de novo'})).toBeTruthy();
+  });
+
+  it('lista cortada avisa que há mais avisos', async () => {
+    mostrar([aviso()], [], true);
+    expect(
+      await screen.findByText('Mostrando os 1 mais recentes: há mais avisos no período.'),
+    ).toBeTruthy();
+  });
+
+  it('sem objeto, o trecho mostra o termo mesmo com excerto longo', async () => {
+    const longo = `${'texto anterior '.repeat(30)}execução de adutora no bairro${' depois'.repeat(20)}`;
+    mostrar([aviso({objeto: null, excerto: longo})]);
+    expect(await screen.findByText(/adutora no bairro/)).toBeTruthy();
   });
 });

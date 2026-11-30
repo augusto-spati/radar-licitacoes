@@ -43,6 +43,8 @@ from radar.api.modelos import (
 )
 from radar.coleta import (
     ATRIBUICAO_QUERIDO_DIARIO,
+    LICENCA_URL,
+    NOTA_MODIFICACAO,
     falhas_de_coleta,
     listar_avisos,
     ultima_atualizacao,
@@ -255,10 +257,13 @@ def criar_app(
         Não são editais: cada um aponta para o diário e, quando casou, para o edital do mesmo
         ato. Do diário mais novo para o mais antigo, até 500.
         """
-        avisos = listar_avisos(sessao, relogio(), dias, None if uf is None else str(uf))
+        avisos, cortada = listar_avisos(sessao, relogio(), dias, None if uf is None else str(uf))
         return AvisosDiarioOut(
             atribuicao=ATRIBUICAO_QUERIDO_DIARIO,
+            licenca_url=LICENCA_URL,
+            nota=NOTA_MODIFICACAO,
             dias=dias,
+            cortada=cortada,
             avisos=[aviso_diario_out(a) for a in avisos],
         )
 

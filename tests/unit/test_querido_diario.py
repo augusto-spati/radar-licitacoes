@@ -86,9 +86,31 @@ def test_numero_normalizado() -> None:
     assert numero_normalizado(None) is None
 
 
-def test_mascarar_tira_cpf_e_rg() -> None:
-    texto = "portador do RG nº 6.417.002 e inscrito no CPF sob o nº 002.768.088-60, residente"
-    assert mascarar(texto) == "portador do RG nº *** e inscrito no CPF sob o nº ***, residente"
+@pytest.mark.parametrize(
+    "cpf",
+    [
+        "002.768.088-60",
+        "00276808860",
+        "002 768 088 60",
+        "002.768.088.60",
+        "002768088/60",
+        "002.768.088/60",
+    ],
+)
+def test_mascarar_tira_cpf_em_qualquer_grafia(cpf: str) -> None:
+    texto = f"JOÃO DA SILVA, inscrito no CPF sob o nº {cpf}, residente"
+    mascarado = mascarar(texto)
+    assert cpf not in mascarado
+    assert "***.***.***-**" in mascarado
+    assert mascarar(mascarado) == mascarado  # idempotente
+
+
+def test_mascarar_tira_rg_e_preserva_cnpj_e_processo() -> None:
+    texto = "RG nº 6.417.002, CNPJ 46.481.156/0001-32, processo 1.310/2026, R$ 1.677.542,72"
+    mascarado = mascarar(texto)
+    assert "6.417.002" not in mascarado
+    assert "46.481.156/0001-32" in mascarado
+    assert "1.310/2026" in mascarado and "1.677.542,72" in mascarado
 
 
 # ---------- análise com o texto integral ----------
@@ -197,12 +219,30 @@ def _aviso(**campos: Any) -> AvisoDiario:
         "numero_modalidade": "08/2026",
         "objeto": "Execução de adutora de água tratada e rede de esgotos",
         "excerto": "Concorrência Eletrônica n° 08/2026 adutora",
+        "modalidade": "Concorrência eletrônica",
+        "orgao": "daev",
+        "cnpjs": [],
     }
     return AvisoDiario(**(base | campos))
 
 
-def _candidato(id_: str, objeto: str, bruto: dict[str, Any] | None = None) -> dict[str, Any]:
-    return {"fonte": "pncp", "id_na_fonte": id_, "objeto": objeto, "bruto": bruto or {}}
+def _candidato(
+    id_: str,
+    objeto: str,
+    bruto: dict[str, Any] | None = None,
+    modalidade: str = "Concorrência - Eletrônica",
+    orgao_nome: str = "DEPARTAMENTO DE AGUAS E ESGOTOS DE VALINHOS",
+    orgao_cnpj: str | None = None,
+) -> dict[str, Any]:
+    return {
+        "fonte": "pncp",
+        "id_na_fonte": id_,
+        "objeto": objeto,
+        "bruto": bruto or {},
+        "modalidade_nome": modalidade,
+        "orgao_nome": orgao_nome,
+        "orgao_cnpj": orgao_cnpj,
+    }
 
 
 def test_casa_pelo_processo_antes_do_objeto() -> None:
@@ -213,18 +253,51 @@ def test_casa_pelo_processo_antes_do_objeto() -> None:
     assert casar(_aviso(), candidatos) == ("pncp", "b", "processo")
 
 
-def test_casa_pelo_numero_da_compra_do_pncp() -> None:
-    candidatos = [_candidato("c", "x", {"numeroCompra": "8", "anoCompra": 2026})]
-    assert casar(_aviso(processo=None), candidatos) == ("pncp", "c", "modalidade")
+def test_casa_pelo_numero_da_compra_so_com_a_mesma_modalidade() -> None:
+    concorrencia = _candidato("c", "x", {"numeroCompra": "8", "anoCompra": 2026})
+    dispensa = _candidato("d", "x", {"numeroCompra": "8", "anoCompra": 2026}, "Dispensa")
+    assert casar(_aviso(processo=None), [dispensa, concorrencia]) == ("pncp", "c", "modalidade")
+    assert casar(_aviso(processo=None), [dispensa]) is None
 
 
-def test_casa_pelo_objeto_parecido() -> None:
+def test_nao_casa_com_edital_de_outro_orgao_do_municipio() -> None:
+    # Aviso do SAAE (orgao citado no ato) x processo 485/2026 da prefeitura.
+    prefeitura = _candidato(
+        "p", "Outro", {"processo": "485/2026"}, orgao_nome="PREFEITURA MUNICIPAL DE VALINHOS"
+    )
+    assert casar(_aviso(), [prefeitura]) is None
+    # O CNPJ do órgão do edital citado no ato vale mais que o tipo de órgão.
+    citado = _candidato(
+        "q",
+        "Outro",
+        {"processo": "485/2026"},
+        orgao_nome="PREFEITURA MUNICIPAL DE VALINHOS",
+        orgao_cnpj="46.247.808/0001-01",
+    )
+    assert casar(_aviso(cnpjs=["46247808000101"]), [citado]) == ("pncp", "q", "processo")
+
+
+def test_casa_pelo_objeto_especifico_e_unico() -> None:
+    objeto = "Execução de adutora de água tratada, Residencial Nova Valinhos, lote único"
     candidatos = [
         _candidato("d", "Pavimentação asfáltica de vias urbanas do centro"),
-        _candidato("e", "EXECUÇÃO DE ADUTORA DE ÁGUA TRATADA E REDE DE ESGOTOS"),
+        _candidato("e", "EXECUÇÃO DE ADUTORA DE ÁGUA TRATADA - RESIDENCIAL NOVA VALINHOS"),
     ]
-    aviso = _aviso(processo=None, numero_modalidade=None)
+    aviso = _aviso(processo=None, numero_modalidade=None, objeto=objeto)
     assert casar(aviso, candidatos) == ("pncp", "e", "objeto")
+    # Dois candidatos acima do limiar: ambíguo, não casa.
+    gemeo = _candidato("f", "Adutora de água tratada no Residencial Nova Valinhos")
+    assert casar(aviso, [*candidatos, gemeo]) is None
+
+
+def test_objeto_generico_nao_casa() -> None:
+    generico = _candidato("g", "Serviços de manutenção de rede de água e esgoto")
+    aviso = _aviso(
+        processo=None,
+        numero_modalidade=None,
+        objeto="Serviços de manutenção de rede de água e esgoto no bairro Jardim",
+    )
+    assert casar(aviso, [generico]) is None
 
 
 def test_sem_casamento() -> None:
@@ -297,8 +370,8 @@ def test_520_e_retentado_com_espera_crescente_e_pausa_entre_pedidos() -> None:
 
 
 def test_falha_persistente_vira_erro() -> None:
-    cliente, _, _ = _cliente([httpx.Response(520)] * 3)
-    with pytest.raises(ErroQueridoDiario, match="3 tentativas"):
+    cliente, transporte, _ = _cliente([httpx.Response(520)] * 2)
+    with pytest.raises(ErroQueridoDiario, match="2 tentativas"):
         cliente.diarios(['"adutora"'], ["1"], date(2026, 11, 26))
 
 
