@@ -33,7 +33,8 @@ type Opcionais =
   | 'prazo_a_confirmar'
   | 'valor_do_edital'
   | 'municipio_do_edital'
-  | 'orcamento_sigiloso';
+  | 'orcamento_sigiloso'
+  | 'mudancas';
 type Bruto = Omit<EditalDetalhe, Opcionais> & Partial<Pick<EditalDetalhe, Opcionais>>;
 const completar = (e: Bruto): EditalDetalhe => ({
   ...e,
@@ -45,6 +46,7 @@ const completar = (e: Bruto): EditalDetalhe => ({
   valor_do_edital: e.valor_do_edital ?? false,
   municipio_do_edital: e.municipio_do_edital ?? false,
   orcamento_sigiloso: e.orcamento_sigiloso ?? false,
+  mudancas: e.mudancas ?? [],
 });
 const dadosExemplo: Dados = {
   ...(exemplo as {atualizado_em: string | null; editais: Bruto[]}),

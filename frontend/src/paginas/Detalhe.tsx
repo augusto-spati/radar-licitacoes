@@ -15,6 +15,7 @@ import {rtlStyles} from '@astryxdesign/core/utils';
 import {Aderencia} from '../componentes/Aderencia';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {HistoricoOrgao} from '../componentes/HistoricoOrgao';
+import {MudancasEdital} from '../componentes/MudancasEdital';
 import {PrecosReferencia} from '../componentes/PrecosReferencia';
 import {TokensLinhas} from '../componentes/TokensLinhas';
 import {TriagemEdital} from '../componentes/TriagemEdital';
@@ -225,6 +226,9 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
             </MetadataListItem>
           </MetadataList>
         </VStack>
+      </Section>
+      <Section>
+        <MudancasEdital mudancas={edital.mudancas} />
       </Section>
       <Section>
         <AderenciaDoEdital id={edital.id_publico} />
