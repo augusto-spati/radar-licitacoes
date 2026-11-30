@@ -333,6 +333,25 @@ describe('Detalhe: aderência (análise por IA)', () => {
     expect(screen.getByText(/A IA não achou exigência/)).toBeTruthy();
   });
 
+  it.each([
+    [true, 2, 2, /parte do texto não foi analisada\.$/],
+    [true, null, null, /algum documento não pôde ser lido\.$/],
+    [false, 1, 1, /extraído do edital por IA\.$/],
+  ])(
+    'aviso com incompleta=%s e %s de %s documentos lidos',
+    async (incompleta, lidos, disponiveis, fim) => {
+      abrirCom(async () =>
+        analise({
+          incompleta,
+          documentos_lidos: lidos,
+          documentos_disponiveis: disponiveis,
+        }),
+      );
+      expect(await screen.findByText(fim)).toBeTruthy();
+      expect(screen.queryByText(/Lidos \d+ de/)).toBeNull();
+    },
+  );
+
   it('campo desconhecido aparece com o nome da API', async () => {
     const [item] = analise().itens;
     abrirCom(async () => analise({veredito: 'apto', itens: [{...item, campo: 'campo_novo'}]}));

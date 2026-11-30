@@ -165,8 +165,7 @@ export interface paths {
          * Saude Ia
          * @description Saúde da IA (7 e 30 dias, por fonte) das análises gravadas do modelo padrão.
          *
-         *     Só lê `analise_edital` e `documento_edital`: o gasto no provedor (`resposta_llm`) fica
-         *     no `radar ia saude`, porque a API não tem grant nessa tabela.
+         *     Lê `analise_edital` e a view `gasto_llm_por_hora` (0027), nunca `resposta_llm`.
          */
         get: operations["saude_ia_api_saude_ia_get"];
         put?: never;
@@ -231,9 +230,9 @@ export interface components {
             /** Documentos */
             documentos: components["schemas"]["DocumentoAnaliseOut"][];
             /** Documentos Disponiveis */
-            documentos_disponiveis: number;
+            documentos_disponiveis: number | null;
             /** Documentos Lidos */
-            documentos_lidos: number;
+            documentos_lidos: number | null;
             /** Id Publico */
             id_publico: string;
             /** Incompleta */
@@ -469,6 +468,18 @@ export interface components {
          * @enum {string}
          */
         Fonte: "pncp" | "sanepar" | "compesa" | "dae_jundiai" | "caesb";
+        /**
+         * GastoIAOut
+         * @description Todas as chamadas pagas ao provedor na janela (horas cheias), da view agregada.
+         */
+        GastoIAOut: {
+            /** Chamadas */
+            chamadas: number;
+            /** Custo Usd */
+            custo_usd: string;
+            /** Invalidas */
+            invalidas: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -523,6 +534,7 @@ export interface components {
             dias: number;
             /** Fontes */
             fontes: components["schemas"]["MetricasIAOut"][];
+            gasto: components["schemas"]["GastoIAOut"] | null;
         };
         /**
          * Linha
@@ -541,36 +553,39 @@ export interface components {
         /**
          * MetricasIAOut
          * @description Uma janela × uma fonte (`todas` = soma). Taxas de 0 a 1; nulas sem denominador.
+         *
+         *     `custo_registrado_usd` é a soma do custo gravado na análise atual de cada edital, não o
+         *     gasto (a reanálise sobrescreve o custo e a análise do cache custa ~0): gasto em `gasto`.
          */
         MetricasIAOut: {
             /** Achados Descartados */
             achados_descartados: number;
             /** Cobertura Leitura */
             cobertura_leitura: number | null;
-            /** Custo Por Edital Usd */
-            custo_por_edital_usd: string | null;
-            /** Custo Usd */
-            custo_usd: string;
+            /** Custo Registrado Por Edital Usd */
+            custo_registrado_por_edital_usd: string | null;
+            /** Custo Registrado Usd */
+            custo_registrado_usd: string;
             /** Documentos Disponiveis */
             documentos_disponiveis: number;
             /** Documentos Lidos */
             documentos_lidos: number;
-            /** Documentos Por Status */
-            documentos_por_status: {
-                [key: string]: number;
-            };
             /** Editais */
             editais: number;
             /** Editais Leitura Parcial */
             editais_leitura_parcial: number;
+            /** Editais Sem Registro Leitura */
+            editais_sem_registro_leitura: number;
             /** Evidencias Numericas */
             evidencias_numericas: number;
             /** Fonte */
             fonte: string;
             /** Incompletas */
             incompletas: number;
-            /** Reanalises */
-            reanalises: number;
+            /** Reanalises Versao Nova */
+            reanalises_versao_nova: number;
+            /** Reexecucoes Mesma Versao */
+            reexecucoes_mesma_versao: number;
             /** Sem Lastro */
             sem_lastro: number;
             /** Taxa Sem Lastro */
@@ -587,6 +602,8 @@ export interface components {
             };
             /** Verificar Por Campo */
             verificar_por_campo: components["schemas"]["CampoVerificarOut"][];
+            /** Versao Antiga */
+            versao_antiga: number;
         };
         /** PainelOut */
         PainelOut: {

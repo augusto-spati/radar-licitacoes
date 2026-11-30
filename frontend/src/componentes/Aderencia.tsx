@@ -86,11 +86,17 @@ function Documento({documento}: {documento: DocumentoAnalise}) {
 
 function Resultado({analise}: {analise: Analise}) {
   const {status, titulo} = VEREDITOS[analise.veredito];
+  // Lidos/disponíveis são gravados na análise; nulos nas antigas (aí fica o texto genérico).
   const {documentos_lidos: lidos, documentos_disponiveis: disponiveis} = analise;
-  const parcial = lidos < disponiveis ? ` Lidos ${lidos} de ${disponiveis} documentos.` : '';
-  const incompleta = analise.incompleta
-    ? ` Análise incompleta: algum documento não pôde ser lido.${parcial}`
-    : parcial;
+  const conhecido = lidos != null && disponiveis != null;
+  const parcial =
+    conhecido && lidos < disponiveis ? ` Lidos ${lidos} de ${disponiveis} documentos.` : '';
+  const motivo = !conhecido
+    ? ' Análise incompleta: algum documento não pôde ser lido.'
+    : parcial
+      ? ' Análise incompleta.'
+      : ' Análise incompleta: parte do texto não foi analisada.';
+  const incompleta = `${analise.incompleta ? motivo : ''}${parcial}`;
   return (
     <VStack gap={3}>
       <Banner
