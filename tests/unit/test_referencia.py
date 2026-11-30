@@ -238,3 +238,22 @@ def test_preparar_texto_mascara_e_marca_paginas() -> None:
     assert texto.paginas_informativas == [3]
     assert [d.get("pagina_inicial") for d in texto.documentos] == [1, 3, None]
     assert texto.documentos[2]["status"] == "nao_pdf"
+
+
+def test_cli_selecionar_pede_a_analise_do_modelo_padrao(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Sem `modelo_analise`, `filtrar_editais` devolve `veredito` nulo e nenhum candidato."""
+    from contextlib import nullcontext
+
+    chamadas: list[dict[str, object]] = []
+
+    def filtrar(*args: object, **kwargs: object) -> list[object]:
+        chamadas.append(kwargs)
+        return []
+
+    monkeypatch.setattr(cli, "_criar_sessao", lambda: nullcontext(None))
+    monkeypatch.setattr(cli, "filtrar_editais", filtrar)
+    resultado = runner.invoke(cli.app, ["avaliar", "selecionar", "--raiz", str(tmp_path)])
+    assert resultado.exit_code == 0, resultado.output
+    assert chamadas[0]["modelo_analise"] == CONFIG.modelo_padrao

@@ -2869,7 +2869,12 @@ def avaliar_selecionar(
     candidatos: list[Candidato] = []
     with _criar_sessao() as sessao:
         abertos = filtrar_editais(
-            sessao, criterios, _agora(), somente_abertos=True, limite=CANDIDATOS_ANALISE
+            sessao,
+            criterios,
+            _agora(),
+            somente_abertos=True,
+            limite=CANDIDATOS_ANALISE,
+            modelo_analise=modelo,
         )
         for edital in abertos:
             if edital.fonte not in ("pncp", "sanepar") or edital.veredito is None:
