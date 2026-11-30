@@ -88,3 +88,25 @@ A correção "(NÃO INCLUI O FORNECIMENTO)" → assentamento (antes lido como co
 3. Por que o contexto da obra só vale quando a descrição não cita água nem esgoto?
 4. Como os dois tetos da 7b.2 convivem com o teto mensal da IA e com o cache?
 5. Como uma republicação no PNCP deixaria de inflar a contagem de casos da mediana?
+
+# Planilha completa: a tabela de custos do edital
+
+A 7b.2 lia todas as linhas da planilha e gravava em `preco_item` só as dos oito serviços-padrão (16 de 86 com termo no spike, 19%). Para orçar é preciso a planilha inteira.
+
+## O que foi feito
+
+- **Tabela `planilha_linha`** (migração 0021, `src/radar/precos/planilha_completa.py`): toda linha lida, na ordem do documento: item, código e fonte de referência como vieram (SINAPI, SICRO, SABESP, próprio; guardados para casar com a SINAPI depois), data-base, seção, descrição, unidade, quantidade, preço sem BDI, preço unitário com BDI, total, BDI da linha (a mesma regra de `preco_item`: plausível de 5% a 45%), `conferida` (quantidade × unitário ≈ total, 0,3%), serviço-padrão quando há, página, documento, sha256 e método. Uma planilha por edital: `radar planilhas atualizar` grava as linhas na mesma transação de `preco_item`, e regravar troca todas as linhas do edital. `preco_item` não mudou. Na republicação, as linhas de `preco_item` vão para o edital mais novo, mas cada edital fica com a sua planilha em `planilha_linha` (ela não entra em mediana nenhuma).
+- **Tabela de custos** (`GET /api/planilhas/{id_publico}`; o padrão de rotas é `/api/<recurso>/{id:path}`, porque `/api/editais/{id:path}` engoliria um sufixo): curva ABC por valor (do maior total para o menor; a classe vem do acumulado antes da linha: abaixo de 80% é A, abaixo de 95% é B, o resto C, então a linha que cruza os 80% é A), total da planilha contra o valor estimado do edital (razão e "confere" a ±2%; uma planilha de um lote só não confere, e isso é informação), BDIs declarados nas linhas com quantas linhas cada, contagens de linhas conferidas e com serviço-padrão. `linhas` vem em páginas de 500 (`?pagina=`); ABC, totais e BDI são sempre da planilha inteira. Edital sem planilha lida vem vazio (200), edital inexistente é 404. `radar_api` ganhou SELECT em `planilha_linha`.
+- **Tela**: seção "Planilha do edital" no detalhe (`PlanilhaEdital.tsx`): resumo (total contra o estimado, ABC, BDI declarado), filtro por classe, tabela compacta (item, descrição, un, qtd, PU, total, % acumulado, ABC) e exportação CSV (`;`, vírgula decimal, BOM, só as linhas do filtro). A fonte da API junta as páginas.
+- **Reprocessar** (`radar planilhas regravar [--limite 20] [--edital pncp~...] [--todas]`): os PDFs não ficam guardados, então baixa de novo do PNCP (até 6 downloads por edital, com a pausa do cliente) e lê sem IA. Planilha que só a IA leu vem do cache das respostas em modo replay (custo zero); sem a resposta no cache, o edital é pulado ("sem cache da IA"), nunca há chamada paga. Sem `--todas`, só os editais `extraida`/`republicada` que ainda não têm linhas. Não mexe em `preco_item` nem em `planilha_edital`. Usa a mesma trava de `planilhas atualizar`.
+
+## Depois do deploy
+
+Aplicar a 0021 e rodar `radar planilhas regravar` (em lotes de 20 até a saída dizer "0 editais") para preencher os editais já lidos. As rodadas diárias seguintes gravam a planilha inteira sozinhas.
+
+## O que fica para depois
+
+- SINAPI: casar `codigo_referencia` com a tabela mensal da CAIXA por UF e data-base, e mostrar Δ contra a referência.
+- O BDI declarado no cabeçalho ou numa planilha de BDI à parte (hoje só o da linha).
+- Lote e etapa como colunas próprias (hoje a seção da planilha guarda o título).
+- XLSX/ODS (a leitura continua só PDF).

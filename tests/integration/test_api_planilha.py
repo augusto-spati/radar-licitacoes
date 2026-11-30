@@ -3,8 +3,10 @@
 from datetime import date
 from decimal import Decimal
 
+from alembic import command
+from alembic.config import Config as AlembicConfig
 from fastapi.testclient import TestClient
-from sqlalchemy import func, select
+from sqlalchemy import Engine, func, inspect, select
 from sqlalchemy.orm import Session
 from test_api import (
     _registro,
@@ -146,3 +148,14 @@ def test_api_planilha_vazia_e_404(cliente: TestClient, sessao: Session) -> None:
 
     assert cliente.get("/api/planilhas/pncp~nao-existe/2026").status_code == 404
     assert cliente.get(f"/api/planilhas/pncp~{ALVO}", params={"pagina": 0}).status_code == 422
+
+
+def test_migracao_0021_sobe_e_desce(banco_migracao: tuple[AlembicConfig, Engine]) -> None:
+    config, alvo = banco_migracao
+    command.upgrade(config, "head")
+    assert "planilha_linha" in inspect(alvo).get_table_names()
+    command.downgrade(config, "0019")
+    assert "planilha_linha" not in inspect(alvo).get_table_names()
+    assert "planilha_edital" in inspect(alvo).get_table_names()
+    command.upgrade(config, "head")
+    assert "planilha_linha" in inspect(alvo).get_table_names()
