@@ -1313,11 +1313,13 @@ def _limpar_fora_do_alvo(sessao: Session, brutos: list[dict[str, Any]], alvos: s
 
 
 def _linhas_tcepe(processo: dict[str, Any], criterios: Criterios) -> list[str]:
-    """Linhas do `filtro.toml` cujo termo está no objeto (sem acento, U+FFFD vale uma letra)."""
+    """Linhas do `filtro.toml` cujo termo (solto ou de regra) está no objeto (sem acento, U+FFFD
+    vale uma letra). Só processos da Compesa: a empresa de água, sem o ruído que as regras
+    filtram."""
     return [
         nome
-        for nome, termos in criterios.linhas.items()
-        if processo_de_saneamento(processo, termos)
+        for nome in criterios.linhas
+        if processo_de_saneamento(processo, criterios.termos_da_linha(nome))
     ]
 
 

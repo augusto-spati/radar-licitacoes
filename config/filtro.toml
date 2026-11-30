@@ -18,7 +18,7 @@ contexto = [
     "ligacao de esgoto", "ligacoes de esgoto", "ramal", "hidrometro", "vazamento", "adutora",
     "saae", "semae", "samae", "dae", "dmae", "autarquia de agua",
 ]
-# Fora de toda regra: compra de água para beber.
+# Fora de todo casamento (termo solto e regras): compra de água para beber.
 contexto_fora = ["agua mineral", "bebedouro", "bebedouros", "garrafao", "garrafoes"]
 
 [linhas]
@@ -29,12 +29,12 @@ redes = [
     "ligacoes intradomiciliares",
 ]
 perdas = [
-    "perdas de agua", "setorizacao", "hidrometro", "macromedicao", "pitometria", "perdas reais",
+    "perdas de agua", "setorizacao", "macromedicao", "pitometria", "perdas reais",
     "perdas aparentes", "perdas fisicas", "perdas comerciais",
 ]
 comercial = [
     "leitura de hidrometro", "leitura de medidores", "leitura e entrega de contas",
-    "corte e religacao", "religacao", "religacoes", "entrega de contas", "cadastro comercial",
+    "entrega de contas", "cadastro comercial",
     "supressao e restabelecimento", "supressao do abastecimento", "supressao de ligacao",
     "supressao de ligacoes", "supressoes de ligacoes", "restabelecimento do abastecimento",
     "restabelecimento de ligacao", "restabelecimento de ligacoes", "corte do abastecimento",
@@ -52,6 +52,22 @@ termos = [
     "recomposicao asfaltica", "reposicao de calcada", "recomposicao de calcada",
     "reparo de calcada", "recomposicao de passeio", "reposicao de passeio",
 ]
+
+# Hidrômetro só como serviço (substituição, instalação, aferição...): a aquisição pura de
+# material fica de fora, como a de medidores.
+[[regras]]
+linha = "perdas"
+termos = ["hidrometro", "hidrometros"]
+contexto = [
+    "substituicao", "instalacao", "troca", "servico", "servicos", "manutencao", "afericao",
+]
+
+# Religação basta sozinha, menos a de energia elétrica (distribuidoras nas mesmas UFs).
+[[regras]]
+linha = "comercial"
+termos = ["corte e religacao", "religacao", "religacoes"]
+contexto = []
+fora = ["energia", "eletrica"]
 
 # Vazamento basta sozinho, menos o de gás, óleo ou dados.
 [[regras]]

@@ -166,7 +166,7 @@ def test_valor_sem_faixa_usa_valor_maximo_obra_ou_fica_estimado() -> None:
         ("SAAE - Serviço Autônomo de Água e Esgoto", "autarquia_saneamento"),
         ("DAE S/A Água e Esgoto", "autarquia_saneamento"),
         ("Consórcio Intermunicipal de Saneamento", "consorcio_publico"),
-        ("PREFEITURA MUNICIPAL DE OLINDA", "prefeitura"),
+        ("PREFEITURA MUNICIPAL DE EXEMPLÓPOLIS", "prefeitura"),
         ("Tribunal de Justiça", "outro"),
         ("Saecular Comércio", "outro"),  # "sae" só como palavra inteira
     ],
@@ -256,8 +256,8 @@ def test_geografia_longe_grande_so_com_ajuste_do_perfil() -> None:
     dados = _dados(
         municipio="Recife",
         uf="PE",
-        valor=Decimal("30000000"),
-        objeto="Global service de perdas por 60 meses",
+        valor=Decimal("9000000"),
+        objeto="Global service de perdas por 36 meses",
         **{k: v for k, v in COM_TUDO.items() if k != "itens"},
     )
     ajustado = carregar_parametros(
@@ -265,13 +265,13 @@ def test_geografia_longe_grande_so_com_ajuste_do_perfil() -> None:
         PERFIL
         | {
             "ajustes": {
-                "geografia": {"longe_grande": 0.6, "valor_grande": 20000000, "meses_grande": 24}
+                "geografia": {"longe_grande": 0.4, "valor_grande": 7000000, "meses_grande": 18}
             }
         },
     )
 
     assert "longe" in _criterio(dados, "geografia").motivo
-    assert _criterio(dados, "geografia", ajustado).pontos == 6
+    assert _criterio(dados, "geografia", ajustado).pontos == 4
 
 
 def test_geografia_sem_bases_e_estimada() -> None:
@@ -443,13 +443,13 @@ def test_pesos_do_perfil_sobrescrevem_e_a_nota_normaliza() -> None:
 def test_linhas_e_ajustes_do_perfil_sobrescrevem() -> None:
     perfil = PERFIL | {
         "linhas": {"redes": 1.0},
-        "ajustes": {"habilitacao": {"apto_em_consorcio": 0.72}},
+        "ajustes": {"habilitacao": {"apto_em_consorcio": 0.3}},
     }
     parametros = carregar_parametros(CONFIG, perfil)
 
     assert _criterio(_dados(linhas=["redes"]), "linha_servico", parametros).fracao == 1.0
     caro = _dados(valor=Decimal("10000000"))
-    assert _criterio(caro, "habilitacao", parametros).fracao == 0.72
+    assert _criterio(caro, "habilitacao", parametros).fracao == 0.3
 
 
 @pytest.mark.parametrize(
@@ -490,10 +490,10 @@ def test_perfil_sem_bloco_aderencia_grava_so_o_consorcio() -> None:
 
 
 def test_perfil_com_ajustes_validos() -> None:
-    bloco = "[aderencia.ajustes.geografia]\nlonge_grande = 0.6\nvalor_grande = 20000000\n"
+    bloco = "[aderencia.ajustes.geografia]\nlonge_grande = 0.4\nvalor_grande = 7000000\n"
     dados = parametros_aderencia(ler_perfil((PERFIL_MINIMO + bloco).encode()))
 
-    assert dados["ajustes"] == {"geografia": {"longe_grande": 0.6, "valor_grande": 20000000}}
+    assert dados["ajustes"] == {"geografia": {"longe_grande": 0.4, "valor_grande": 7000000}}
 
 
 @pytest.mark.parametrize(

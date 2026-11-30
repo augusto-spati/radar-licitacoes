@@ -69,7 +69,7 @@ class AderenciaPerfil(BaseModel):
     # Fração (0 a 1) de cada linha do filtro no critério linha de serviço.
     linhas: dict[str, Annotated[float, Field(ge=0, le=1)]] = {}
     # Sobrescreve seções de config/aderencia.toml (frações finas, limites, exceções), por
-    # exemplo `[aderencia.ajustes.habilitacao] apto_em_consorcio = 0.72`.
+    # exemplo `[aderencia.ajustes.habilitacao] apto_em_consorcio = 0.8`.
     ajustes: dict[str, dict[str, Any]] = {}
     bases: list[BasePerfil] = []
     raio_km: float | None = Field(default=None, gt=0)

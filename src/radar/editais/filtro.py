@@ -133,6 +133,11 @@ class Criterios:
         extras = [] if self.dispensa is None else self.dispensa.modalidades
         return [*self.modalidades, *(m for m in extras if m not in self.modalidades)]
 
+    def termos_da_linha(self, nome: str) -> list[str]:
+        """Os termos soltos e os das regras da linha (sem contexto): para casamento por
+        substring onde o contexto não se aplica (processos da Compesa no TCE-PE)."""
+        return [*self.linhas[nome], *(t for r in self.regras if r.linha == nome for t in r.termos)]
+
     def todos_os_termos(self) -> list[str]:
         """Todos os termos (soltos e das regras): superconjunto para pré-filtro."""
         termos = {t for lista in self.linhas.values() for t in lista}
@@ -280,8 +285,11 @@ def _casa_regra(criterios: Criterios, regra: Regra) -> ColumnElement[bool]:
 
 
 def _casa_linha(criterios: Criterios, nome: str) -> ColumnElement[bool]:
-    """Termo solto da linha, ou alguma regra da linha (termo + contexto, sem termo de fora)."""
+    """Termo solto da linha (sem termo de `contexto_fora`), ou alguma regra da linha (termo +
+    contexto, sem termo de fora)."""
     soltos = _casa_termos(criterios.linhas[nome])
+    if criterios.contexto_fora:
+        soltos = and_(soltos, _casa_termos(criterios.contexto_fora).is_(false()))
     regras = [_casa_regra(criterios, r) for r in criterios.regras if r.linha == nome]
     return or_(soltos, *regras) if regras else soltos
 

@@ -49,6 +49,9 @@ POSITIVOS = [
     ("Execução de ramais prediais e ligações intradomiciliares de esgoto", "redes"),
     ("Pesquisa de vazamentos não visíveis com geofone", "perdas"),
     ("Serviço de substituição de medidores de água", "comercial"),
+    ("Fornecimento e instalação de hidrômetros", "perdas"),
+    ("Substituição de hidrômetros", "perdas"),
+    ("Corte e religação de ligações de água", "comercial"),
     ("Supressão de ramais inativos de abastecimento", "comercial"),
 ]
 
@@ -74,8 +77,15 @@ NEGATIVOS = [
     "Detecção de vazamento de gás e supressão de incêndio",
     # Irregularidade só de ligação ou hidrômetro.
     "Apuração de irregularidades no contrato de coleta de esgoto",
-    # Medidor só como serviço.
+    # Medidor e hidrômetro só como serviço.
     "Aquisição de medidores de água e conexões",
+    "Aquisição de hidrômetros multijato DN 20",
+    # Religação de energia elétrica (distribuidora).
+    "Religação de energia elétrica em unidades consumidoras",
+    "Corte e religação de energia elétrica",
+    # contexto_fora vale também para termo solto.
+    "Fornecimento de água mineral e religação de bebedouros",
+    "Fornecimento de água mineral para a equipe de leitura de hidrômetros",
 ]
 
 
