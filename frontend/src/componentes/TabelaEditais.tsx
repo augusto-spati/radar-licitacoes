@@ -13,6 +13,7 @@ import {
   formatarDataHora,
   formatarPrazo,
   instante,
+  LIDO_PELA_IA,
   localidadeDoEdital,
   NOMES_FONTE,
   ROTULOS_TRIAGEM,
@@ -21,7 +22,7 @@ import {
 } from '../dados/formatos';
 import type {EditalResumo, Triagem} from '../dados/tipos';
 import type {UsoTriagem} from '../dados/useTriagem';
-import {SeloAderencia} from './CartaoEdital';
+import {SeloAConferir, SeloAderencia} from './CartaoEdital';
 import {SeloFonte} from './SeloFonte';
 
 /** Uma linha da tabela: o edital, a posição na ordem do servidor e a triagem atual. */
@@ -96,6 +97,7 @@ const CABECALHO_CSV = [
   'Dias restantes',
   'Órgão',
   'Município/UF',
+  'Origem do município',
   'Objeto',
   'Fonte',
   'Modalidade',
@@ -114,11 +116,13 @@ function linhaCsv({prioridade, edital: e, triagem}: Linha, agora: Date, comAdere
         ? 'sigiloso'
         : ''
       : e.valor_do_edital
-        ? 'tirado do edital'
+        ? LIDO_PELA_IA
         : 'fonte';
+  const origemMunicipio = e.municipio === null ? '' : e.municipio_do_edital ? LIDO_PELA_IA : 'fonte';
   const textos = [
     e.orgao_nome,
     localidadeDoEdital(e),
+    origemMunicipio,
     e.objeto,
     NOMES_FONTE[e.fonte],
     e.modalidade_nome,
@@ -202,9 +206,12 @@ export function TabelaEditais({
           <Text type="supporting" maxLines={2}>
             {e.orgao_nome}
           </Text>
-          <Text type="supporting" color="secondary">
-            {localidadeDoEdital(e)}
-          </Text>
+          <HStack gap={1} vAlign="center" wrap="wrap">
+            <Text type="supporting" color="secondary">
+              {localidadeDoEdital(e)}
+            </Text>
+            {e.municipio_do_edital && <SeloAConferir dado="local" />}
+          </HStack>
         </VStack>
       ),
     },
@@ -239,9 +246,12 @@ export function TabelaEditais({
       align: 'end',
       width: proportional(12, {minWidth: 120}),
       renderCell: l => (
-        <Text type="inherit" textWrap="nowrap" hasTabularNumbers>
-          {valorDoEdital(l.edital)}
-        </Text>
+        <VStack gap={0} hAlign="end">
+          <Text type="inherit" textWrap="nowrap" hasTabularNumbers>
+            {valorDoEdital(l.edital)}
+          </Text>
+          {l.edital.valor_do_edital && <SeloAConferir dado="valor" />}
+        </VStack>
       ),
     },
     {
