@@ -985,7 +985,7 @@
         "type": "object"
       },
       "MudancaOut": {
-        "description": "Uma mudança do edital. Datas sem fuso (Brasília, como as do edital); valor decimal em\ntexto; em `documento_novo`, `valor_novo` é o nome do anexo e `tipo_documento` a classe tirada\ndele (resposta, errata, retificacao, adendo, republicacao) ou nula.",
+        "description": "Uma mudança do edital. Datas sem fuso (Brasília, como as do edital); valor decimal em\ntexto; em `documento_novo`, `valor_novo` é o nome do anexo e `tipo_documento` a classe tirada\ndele ou nula. `relevante` falso: ciclo normal (abertura → julgamento) ou fechamento pela\nreconciliação, que ficam no histórico sem acender o selo \"alterado\".",
         "properties": {
           "campo": {
             "enum": [
@@ -1012,9 +1012,20 @@
             "title": "Origem",
             "type": "string"
           },
+          "relevante": {
+            "title": "Relevante",
+            "type": "boolean"
+          },
           "tipo_documento": {
             "anyOf": [
               {
+                "enum": [
+                  "resposta",
+                  "errata",
+                  "retificacao",
+                  "adendo",
+                  "republicacao"
+                ],
                 "type": "string"
               },
               {
@@ -1052,7 +1063,8 @@
           "valor_anterior",
           "valor_novo",
           "tipo_documento",
-          "origem"
+          "origem",
+          "relevante"
         ],
         "title": "MudancaOut",
         "type": "object"

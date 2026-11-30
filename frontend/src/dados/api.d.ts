@@ -508,7 +508,8 @@ export interface components {
          * MudancaOut
          * @description Uma mudança do edital. Datas sem fuso (Brasília, como as do edital); valor decimal em
          *     texto; em `documento_novo`, `valor_novo` é o nome do anexo e `tipo_documento` a classe tirada
-         *     dele (resposta, errata, retificacao, adendo, republicacao) ou nula.
+         *     dele ou nula. `relevante` falso: ciclo normal (abertura → julgamento) ou fechamento pela
+         *     reconciliação, que ficam no histórico sem acender o selo "alterado".
          */
         MudancaOut: {
             /**
@@ -523,8 +524,10 @@ export interface components {
              * @enum {string}
              */
             origem: "coleta" | "reconciliacao";
+            /** Relevante */
+            relevante: boolean;
             /** Tipo Documento */
-            tipo_documento: string | null;
+            tipo_documento: ("resposta" | "errata" | "retificacao" | "adendo" | "republicacao") | null;
             /** Valor Anterior */
             valor_anterior: string | null;
             /** Valor Novo */

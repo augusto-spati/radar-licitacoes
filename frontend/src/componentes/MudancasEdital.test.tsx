@@ -15,6 +15,7 @@ const mudanca = (parcial: Partial<Mudanca>): Mudanca => ({
   valor_novo: '2026-12-22T09:00:00',
   tipo_documento: null,
   origem: 'coleta',
+  relevante: true,
   ...parcial,
 });
 
@@ -74,11 +75,26 @@ describe('MudancasEdital', () => {
     expect(screen.getByText('Documento novo: Resposta à impugnação.pdf')).toBeTruthy();
     expect(screen.getByText('resposta a pedido')).toBeTruthy();
     expect(screen.getByText('Situação: Abertura → saiu da lista')).toBeTruthy();
-    expect(screen.getByText('percebido em 10/11/2026 07:00 · saiu da lista da fonte')).toBeTruthy();
+    expect(screen.getByText('percebido em 10/11/2026 07:00, na leitura da fonte')).toBeTruthy();
+  });
+
+  it('valor por extenso e objeto anterior no expansível', () => {
+    renderizar(
+      <MudancasEdital
+        mudancas={[
+          mudanca({campo: 'valor_estimado', valor_anterior: '150200', valor_novo: '150400'}),
+          mudanca({campo: 'objeto', valor_anterior: 'Objeto antigo', valor_novo: 'Objeto novo'}),
+        ]}
+      />,
+      {fonte: fonteFalsa()},
+    );
+    expect(screen.getByText('Valor estimado: R$ 150.200,00 → R$ 150.400,00')).toBeTruthy();
+    expect(screen.getByText('Objeto alterado')).toBeTruthy();
+    expect(screen.getByText('Ver o objeto anterior')).toBeTruthy();
   });
 
   it('sem mudança, diz que nada mudou', () => {
     renderizar(<MudancasEdital mudancas={[]} />, {fonte: fonteFalsa()});
-    expect(screen.getByText(/Nenhuma mudança percebida/)).toBeTruthy();
+    expect(screen.getByText(/desde que o radar passou a guardar o histórico/)).toBeTruthy();
   });
 });

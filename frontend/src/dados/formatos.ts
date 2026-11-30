@@ -189,6 +189,12 @@ const reais = (n: number) =>
     .format(n)
     .replace(/\u00a0/g, ' ');
 
+/** Valor por extenso, com centavos ("R$ 150.200,00"): no histórico o arredondamento engana. */
+export function formatarReais(v: string | null): string {
+  const n = v === null || v.trim() === '' ? NaN : Number(v);
+  return Number.isFinite(n) ? reais(n) : '—';
+}
+
 // Unidades canônicas dos serviços-padrão (config/servicos.toml); outra aparece como veio.
 const UNIDADES: Record<string, string> = {m2: 'm²', m3: 'm³'};
 
