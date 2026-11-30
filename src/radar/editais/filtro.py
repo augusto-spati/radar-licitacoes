@@ -85,6 +85,8 @@ class Criterios:
     linhas: dict[str, list[str]]
     ufs: list[str]
     modalidades: list[int]
+    # Termos que só a coleta de contratos usa (casam sem linha de serviço).
+    contratos_extras: list[str] = field(default_factory=list)
 
 
 SEPARADOR_ID = "~"
@@ -149,6 +151,7 @@ def carregar_criterios(caminho: Path) -> Criterios:
         linhas={nome: list(termos) for nome, termos in dados["linhas"].items()},
         ufs=list(dados["ufs"]),
         modalidades=list(dados["modalidades"]),
+        contratos_extras=list(dados.get("contratos", {}).get("termos_extras", [])),
     )
 
 

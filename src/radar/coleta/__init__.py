@@ -2,6 +2,18 @@
 
 from radar.coleta.caesb import FonteCaesb
 from radar.coleta.compesa import FonteCompesa
+from radar.coleta.contratos_pncp import (
+    FONTE_CONTRATOS,
+    ClienteContratosPNCP,
+    ContratoAVencer,
+    CriteriosContrato,
+    ResumoContratos,
+    coletar_dias,
+    consultar_termos,
+    contratos_a_vencer,
+    criar_http_contratos,
+    planejar_dias,
+)
 from radar.coleta.dae_jundiai import FonteDaeJundiai
 from radar.coleta.fatias import (
     LEASE_S,
@@ -71,6 +83,16 @@ from radar.coleta.tcepe import ClienteTcepe, ErroTcepe, NumeroSemBusca, criar_ht
 from radar.coleta.trava import liberar_trava, obter_trava, trava_fonte
 
 __all__ = [
+    "FONTE_CONTRATOS",
+    "ClienteContratosPNCP",
+    "ContratoAVencer",
+    "CriteriosContrato",
+    "ResumoContratos",
+    "consultar_termos",
+    "contratos_a_vencer",
+    "coletar_dias",
+    "criar_http_contratos",
+    "planejar_dias",
     "LEASE_S",
     "LIMITE_ATRASO_H",
     "ORCAMENTO_LAMBDA_S",

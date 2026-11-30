@@ -1,0 +1,189 @@
+"""Parser, filtro, termos e cliente dos contratos do PNCP (respostas reais reduzidas)."""
+
+import json
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+import httpx
+import pytest
+
+from radar.coleta.contratos_pncp import (
+    USER_AGENT,
+    ClienteContratosPNCP,
+    CriteriosContrato,
+    ErroContratos,
+    OrcamentoEsgotado,
+    interpretar_contrato,
+    linhas_do_objeto,
+    link_contrato,
+    resumir_termos,
+    somar_meses,
+)
+from radar.editais import carregar_criterios
+
+RAIZ = Path(__file__).resolve().parents[2]
+DADOS = RAIZ / "tests" / "dados" / "pncp_contratos"
+
+
+def _json(nome: str) -> Any:
+    return json.loads((DADOS / nome).read_text(encoding="utf-8"))
+
+
+def _criterios() -> CriteriosContrato:
+    criterios = carregar_criterios(RAIZ / "config" / "filtro.toml")
+    return CriteriosContrato(criterios.linhas, criterios.ufs, criterios.contratos_extras)
+
+
+def test_pagina_real_fica_com_os_contratos_de_servico_nas_ufs() -> None:
+    pagina = _json("contratos_pagina.json")
+    linhas = [interpretar_contrato(r, _criterios()) for r in pagina["data"]]
+    guardados = {linha["id_pncp"]: linha for linha in linhas if linha is not None}
+    # Fora: empenho (tipo 7), contrato da PB (UF fora do filtro) e alienação (sem termo).
+    assert set(guardados) == {"60509015000101-2-003760/2026", "48971139000109-2-000016/2025"}
+    saae = guardados["48971139000109-2-000016/2025"]
+    assert saae["uf"] == "SP"
+    assert saae["orgao_cnpj"] == "48971139000109"
+    assert saae["ano"] == 2025 and saae["sequencial"] == 16
+    assert saae["fornecedor_cnpj"] and saae["fornecedor_nome"]
+    assert saae["vigencia_fim"] == date(2027, 8, 11)
+    assert saae["data_publicacao"] == date(2026, 11, 10)
+    assert str(saae["valor_global"]) == "879496.0"
+    assert saae["linhas"] == ["perdas", "comercial"]  # leitura de hidrômetros
+    assert guardados["60509015000101-2-003760/2026"]["linhas"] == ["redes"]
+
+
+def test_empenho_e_compra_ficam_de_fora_mesmo_casando() -> None:
+    base = _json("contratos_pagina.json")["data"][0]
+    assert interpretar_contrato(base, _criterios()) is not None
+    empenho = {**base, "tipoContrato": {"id": 7, "nome": "Empenho"}}
+    compra = {**base, "categoriaProcesso": {"id": 2, "nome": "Compras"}}
+    assert interpretar_contrato(empenho, _criterios()) is None
+    assert interpretar_contrato(compra, _criterios()) is None
+
+
+def test_termo_extra_casa_sem_linha() -> None:
+    criterios = _criterios()
+    assert linhas_do_objeto("Serviços de engenharia sanitária e fossas", criterios) == []
+    assert linhas_do_objeto("Locação de veículos", criterios) is None
+    assert linhas_do_objeto("Pesquisa de VAZAMENTOS não visíveis", criterios) == ["perdas"]
+
+
+def test_termos_reais_dao_a_vigencia_do_ultimo_aditivo() -> None:
+    resumo = resumir_termos(_json("termos.json"))
+    # 2 aditivos (o 1º leva a 26/11/2026, o 2º a 26/11/2027) e 2 apostilamentos sem vigência.
+    assert resumo.aditivos == 2
+    assert resumo.vigencia_fim == date(2027, 11, 26)
+    assert resumo.fornecedor_cnpj is None
+    assert [t["sequencialTermoContrato"] for t in resumo.termos] == [1, 2, 3, 4]
+    assert "orgaoEntidade" not in resumo.termos[0]
+
+
+def test_termos_rescisao_e_troca_de_fornecedor() -> None:
+    resumo = resumir_termos(
+        [
+            {
+                "sequencialTermoContrato": 2,
+                "tipoTermoContratoNome": "Termo de Rescisão",
+                "dataAssinatura": "2026-03-01",
+            },
+            {
+                "sequencialTermoContrato": 1,
+                "tipoTermoContratoNome": "Termo Aditivo",
+                "dataVigenciaFim": "2027-12-31",
+                "qualificacaoFornecedor": True,
+                "niFornecedor": "11222333000144",
+                "nomeRazaoSocialFornecedor": "NOVA LTDA",
+            },
+        ]
+    )
+    assert resumo.vigencia_fim == date(2026, 3, 1)
+    assert resumo.aditivos == 1
+    assert (resumo.fornecedor_cnpj, resumo.fornecedor_nome) == ("11222333000144", "NOVA LTDA")
+
+
+def test_somar_meses_e_link() -> None:
+    assert somar_meses(date(2026, 11, 29), 24) == date(2028, 11, 29)
+    assert somar_meses(date(2026, 1, 31), 1) == date(2026, 2, 28)
+    assert somar_meses(date(2026, 12, 15), 1) == date(2027, 1, 15)
+    assert link_contrato("48971139000109", 2025, 16) == (
+        "https://pncp.gov.br/app/contratos/48971139000109/2025/16"
+    )
+
+
+class _Relogio:
+    def __init__(self) -> None:
+        self.agora = 0.0
+        self.esperas: list[float] = []
+
+    def dormir(self, segundos: float) -> None:
+        self.esperas.append(segundos)
+        self.agora += segundos
+
+    def __call__(self) -> float:
+        return self.agora
+
+
+def _cliente(
+    respostas: list[httpx.Response], limite: int = 10
+) -> tuple[ClienteContratosPNCP, list[httpx.Request], _Relogio]:
+    pedidos: list[httpx.Request] = []
+    fila = list(respostas)
+
+    def responder(pedido: httpx.Request) -> httpx.Response:
+        pedidos.append(pedido)
+        return fila.pop(0)
+
+    relogio = _Relogio()
+    http = httpx.Client(
+        transport=httpx.MockTransport(responder), headers={"User-Agent": USER_AGENT}
+    )
+    cliente = ClienteContratosPNCP(
+        http, limite_requisicoes=limite, dormir=relogio.dormir, relogio=relogio
+    )
+    return cliente, pedidos, relogio
+
+
+def test_cliente_pede_o_dia_em_500_com_pausa_entre_requisicoes() -> None:
+    pagina = _json("contratos_pagina.json")
+    cliente, pedidos, relogio = _cliente([httpx.Response(200, json=pagina), httpx.Response(204)])
+    lida = cliente.pagina_contratos(date(2026, 11, 10), 1)
+    assert lida.total_paginas == 1 and len(lida.registros) == len(pagina["data"])
+    assert cliente.pagina_contratos(date(2026, 11, 11), 2).registros == []
+    params = dict(pedidos[0].url.params)
+    assert params == {
+        "dataInicial": "20261110",
+        "dataFinal": "20261110",
+        "pagina": "1",
+        "tamanhoPagina": "500",
+    }
+    assert pedidos[0].url.path == "/api/consulta/v1/contratos"
+    assert pedidos[0].headers["User-Agent"].startswith("radar-licitacoes")
+    assert relogio.esperas == [1.5]  # a segunda esperou a pausa mínima
+    assert cliente.requisicoes == 2
+
+
+def test_cliente_termos_e_404() -> None:
+    cliente, pedidos, _ = _cliente(
+        [httpx.Response(200, json=_json("termos.json")), httpx.Response(404)]
+    )
+    assert len(cliente.termos("83074302000131", 2024, 2957)) == 4
+    assert cliente.termos("1", 2026, 1) == []
+    assert pedidos[0].url.path == "/pncp-api/v1/orgaos/83074302000131/contratos/2024/2957/termos"
+
+
+def test_cliente_retenta_429_e_gasta_o_orcamento() -> None:
+    cliente, _, relogio = _cliente([httpx.Response(429), httpx.Response(200, json=[])], limite=2)
+    assert cliente.termos("1", 2026, 1) == []
+    assert 30.0 in relogio.esperas  # 429 espera ao menos 30 s
+    with pytest.raises(OrcamentoEsgotado):
+        cliente.termos("1", 2026, 2)
+
+
+def test_cliente_desiste_apos_tentativas_e_recusa_formato() -> None:
+    cliente, _, _ = _cliente([httpx.Response(503)] * 3)
+    with pytest.raises(ErroContratos, match="3 tentativas"):
+        cliente.termos("1", 2026, 1)
+    cliente, _, _ = _cliente([httpx.Response(200, json={"data": "x"})])
+    with pytest.raises(ErroContratos, match="formato"):
+        cliente.pagina_contratos(date(2026, 11, 10), 1)

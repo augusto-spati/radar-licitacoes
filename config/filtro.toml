@@ -6,3 +6,7 @@ redes = ["rede de agua", "rede de esgoto", "ligacao de agua", "ligacao de esgoto
 perdas = ["vazamento", "perdas de agua", "setorizacao", "hidrometro", "macromedicao", "pitometria"]
 comercial = ["leitura de hidrometro", "leitura de medidores", "leitura e entrega de contas", "corte e religacao", "religacao", "fraude", "entrega de contas", "cadastro comercial"]
 consultoria = ["consultoria em saneamento", "plano de saneamento", "plano municipal de saneamento"]
+
+# Só a coleta de contratos (contratos a vencer): termos que entram sem linha de serviço.
+[contratos]
+termos_extras = ["hidrometria", "saneamento basico", "esgotamento sanitario", "engenharia sanitaria"]
