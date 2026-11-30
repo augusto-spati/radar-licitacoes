@@ -24,6 +24,7 @@ _ANTIGOS = "'extraido', 'sem_texto', 'nao_pdf', 'grande_demais', 'falha'"
 
 
 def upgrade() -> None:
+    op.execute("SET LOCAL lock_timeout = '5s'")
     op.add_column("documento_edital", sa.Column("paginas_total", sa.Integer(), nullable=True))
     op.drop_constraint("ck_documento_edital_status", "documento_edital", type_="check")
     op.create_check_constraint(
@@ -34,6 +35,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    op.execute("SET LOCAL lock_timeout = '5s'")
     # O CHECK antigo não aceita `parcial`: o documento volta a `falha` (a análise refaz).
     op.execute(
         "UPDATE documento_edital SET status = 'falha', "
