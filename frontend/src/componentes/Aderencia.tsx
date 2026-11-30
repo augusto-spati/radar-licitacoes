@@ -251,18 +251,20 @@ function emOrdem(riscos: RiscoAnalise[]): RiscoAnalise[] {
 }
 
 /** Prazos e condições do contrato, cada um com o trecho; lista vazia não aparece. */
-function ListasDaFicha({riscos, prazos}: {riscos: RiscoAnalise[]; prazos: PrazoProcesso[]}) {
+type PropsFicha = {riscos: RiscoAnalise[]; prazos: PrazoProcesso[]; nivel: 3 | 4};
+
+function ListasDaFicha({riscos, prazos, nivel}: PropsFicha) {
   return (
     <>
       {prazos.length > 0 && (
-        <List hasDividers header={<Heading level={3}>Prazos do processo</Heading>}>
+        <List hasDividers header={<Heading level={nivel}>Prazos do processo</Heading>}>
           {prazos.map((prazo, i) => (
             <Prazo key={i} prazo={prazo} />
           ))}
         </List>
       )}
       {riscos.length > 0 && (
-        <List hasDividers header={<Heading level={3}>Condições do contrato</Heading>}>
+        <List hasDividers header={<Heading level={nivel}>Condições do contrato</Heading>}>
           {riscos.map((risco, i) => (
             <Risco key={i} risco={risco} />
           ))}
@@ -295,13 +297,13 @@ function NaoConferidos({analise}: {analise: Analise}) {
       >
         <VStack gap={2}>
           {itens.length > 0 && (
-            <List hasDividers header={<Heading level={3}>Exigências</Heading>}>
+            <List hasDividers header={<Heading level={4}>Exigências</Heading>}>
               {itens.map((item, i) => (
                 <Exigencia key={i} item={item} />
               ))}
             </List>
           )}
-          <ListasDaFicha riscos={riscos} prazos={prazos} />
+          <ListasDaFicha riscos={riscos} prazos={prazos} nivel={4} />
         </VStack>
       </Collapsible>
     </VStack>
@@ -331,7 +333,7 @@ function RiscosPagamento({analise}: {analise: Analise}) {
           trecho.
         </Text>
       )}
-      <ListasDaFicha riscos={riscos} prazos={prazos} />
+      <ListasDaFicha riscos={riscos} prazos={prazos} nivel={3} />
     </VStack>
   );
 }
