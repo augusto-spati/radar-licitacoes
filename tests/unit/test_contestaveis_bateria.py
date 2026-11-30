@@ -1399,8 +1399,11 @@ def test_oe_269_atestados_fisicos_indices_e_pl_sem_a_meta_nem_o_somatorio(
     assert sum(a["quantidade_sem_lastro"] for a in exigencias["atestados"]) == 1
     assert pontos(resultado) == {IC: FIRME, A50: HIPOTESE, CP: HIPOTESE}
     do_atestado = next(p for p in resultado.pontos if p.id == A50)
-    assert "50 %" not in do_atestado.resumo and "30 cv" in do_atestado.resumo
-    assert len(do_atestado.evidencias) == 3
+    # Capacidade de reservação (2.000 m3) e potência (30 CV) não são quantidade de parcela:
+    # só a extensão de rede entra na hipótese dos 50%, na unidade que o edital escreve.
+    assert "50 %" not in do_atestado.resumo and "30 cv" not in do_atestado.resumo
+    assert "(1.000 metros)" in do_atestado.resumo
+    assert len(do_atestado.evidencias) == 1
     dos_indices = next(p for p in resultado.pontos if p.id == IC)
     assert dos_indices.tipo_pedido == "esclarecimento"
     assert "LC >= 1,5" in dos_indices.argumento and "EG <= 0,5" in dos_indices.argumento
