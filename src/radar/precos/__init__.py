@@ -16,9 +16,11 @@ from radar.precos.modelos import (
     PlanilhaEdital,
     PlanilhaLinha,
     PlanilhaLinhaNova,
+    PlanilhaResumo,
     PrecoItem,
     PrecoItemNovo,
     StatusPlanilha,
+    TipoLinha,
 )
 from radar.precos.planilha_completa import (
     POR_PAGINA,
@@ -28,15 +30,20 @@ from radar.precos.planilha_completa import (
     curva_abc,
     gravar_linhas,
     linhas_completas,
+    linhas_gravadas,
+    marcar_tentativa,
     planilha_do_edital,
     planilhas_para_regravar,
 )
 from radar.precos.planilha_leitura import (
     LinhaPlanilha,
+    bdi_do_rodape,
     coerente,
     ler_planilha,
     linhas_da_ia,
     pagina_de_composicao,
+    total_da_ia,
+    total_declarado,
 )
 from radar.precos.planilhas import (
     EditalPlanilha,
@@ -92,6 +99,13 @@ __all__ = [
     "POR_PAGINA",
     "PlanilhaLinha",
     "PlanilhaLinhaNova",
+    "PlanilhaResumo",
+    "TipoLinha",
+    "bdi_do_rodape",
+    "linhas_gravadas",
+    "marcar_tentativa",
+    "total_da_ia",
+    "total_declarado",
     "ResumoClasse",
     "TabelaCustos",
     "curva_abc",

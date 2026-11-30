@@ -3,8 +3,16 @@
 from datetime import date
 from decimal import Decimal
 
-from radar.precos import LinhaPlanilha, PlanilhaLinha, curva_abc, linhas_completas
-from radar.precos.planilha_completa import bdis_declarados, resumo_abc
+from radar.precos import (
+    LinhaPlanilha,
+    PlanilhaLinha,
+    bdi_do_rodape,
+    curva_abc,
+    ler_planilha,
+    linhas_completas,
+    total_declarado,
+)
+from radar.precos.planilha_completa import bdis_declarados, conta_ao_centavo, resumo_abc
 
 
 def _linha(ordem: int, total: str, bdi: str | None = None) -> PlanilhaLinha:
@@ -98,3 +106,59 @@ def test_linhas_completas_guarda_tudo_e_marca_o_servico() -> None:
     assert primeira.preco_total == Decimal("100.00")
     assert primeira.bdi == Decimal("0.2500")  # com ÷ sem − 1, plausível
     assert primeira.pagina == 3
+
+
+# A planilha da revisão (C1): etapas "VB/UN 1,00" com o total delas, linha do BDI e o total
+# geral no rodapé. Lidas como linhas, as etapas contariam em dobro.
+PLANILHA_COM_ETAPAS = """PLANILHA ORÇAMENTÁRIA
+ITEM DESCRIÇÃO UN QTD PREÇO TOTAL
+1 SERVIÇOS PRELIMINARES VB 1,00 15.000,00 15.000,00
+1.1 ESCAVACAO MECANICA DE VALA M3 10,00 1.000,00 10.000,00
+1.2 PLACA DE OBRA EM CHAPA M2 100,00 50,00 5.000,00
+2 PAVIMENTACAO UN 1,00 160.000,00 160.000,00
+2.1 RECOMPOSICAO ASFALTICA EM CBUQ M2 1.000,00 160,00 160.000,00
+BDI 25,00% VB 1,00 43.750,00 43.750,00
+TOTAL GERAL R$ 218.750,00
+"""
+
+
+def test_etapas_e_bdi_lidos_como_linha_ficam_fora_das_somas() -> None:
+    lidas = ler_planilha([PLANILHA_COM_ETAPAS])
+    novas = linhas_completas("Obra de pavimentação", lidas)
+
+    assert [(n.item, n.tipo) for n in novas] == [
+        ("1", "agrupadora"),
+        ("1.1", "item"),
+        ("1.2", "item"),
+        ("2", "agrupadora"),
+        ("2.1", "item"),
+        (None, "bdi"),
+    ]
+    assert all(n.e_agrupadora == (n.tipo != "item") for n in novas)
+    assert sum(n.preco_total for n in novas if not n.e_agrupadora) == Decimal(175000)
+    assert total_declarado([PLANILHA_COM_ETAPAS]) == Decimal("218750.00")
+    assert bdi_do_rodape([PLANILHA_COM_ETAPAS]) == Decimal("0.2500")
+
+
+def test_total_e_subtotal_lidos_como_linha() -> None:
+    linhas = [
+        _lida("1.1", "Placa de obra em chapa galvanizada", "m2", "100.00"),
+        _lida("1.2", "SUBTOTAL DA ETAPA", "vb", "100.00"),
+        _lida("1.3", "Valor do BDI", "vb", "100.00"),
+    ]
+    assert [n.tipo for n in linhas_completas("obra", linhas)] == ["item", "total", "bdi"]
+
+
+def test_conta_ao_centavo_separa_o_arredondamento() -> None:
+    assert conta_ao_centavo(Decimal("3"), Decimal("33.33"), Decimal("99.99"))
+    assert not conta_ao_centavo(Decimal("3"), Decimal("33.33"), Decimal("100.00"))
+
+
+def test_lotes_com_o_mesmo_item_nao_somem() -> None:
+    """M3: o mesmo item em dois lotes (seções diferentes) conta duas vezes; a cópia do mesmo
+    trecho na mesma seção conta uma."""
+    linha = "1.1 MOBILIZACAO E DESMOBILIZACAO DE EQUIPAMENTOS VB 1,00 5.000,00 5.000,00"
+    lote_1 = f"1 - LOTE 01 REDE DE AGUA\n{linha}\n"
+    lote_2 = f"2 - LOTE 02 REDE DE ESGOTO\n{linha}\n"
+    assert len(ler_planilha([lote_1 + lote_2])) == 2
+    assert len(ler_planilha([lote_1, lote_1])) == 1

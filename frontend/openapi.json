@@ -986,13 +986,20 @@
             "title": "Bdi"
           },
           "classe": {
-            "enum": [
-              "A",
-              "B",
-              "C"
+            "anyOf": [
+              {
+                "enum": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Classe",
-            "type": "string"
+            "title": "Classe"
           },
           "codigo_referencia": {
             "anyOf": [
@@ -1023,6 +1030,10 @@
           "descricao": {
             "title": "Descricao",
             "type": "string"
+          },
+          "e_agrupadora": {
+            "title": "E Agrupadora",
+            "type": "boolean"
           },
           "fonte_referencia": {
             "anyOf": [
@@ -1062,12 +1073,26 @@
             "title": "Pagina Documento"
           },
           "percentual": {
-            "title": "Percentual",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentual"
           },
           "percentual_acumulado": {
-            "title": "Percentual Acumulado",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentual Acumulado"
           },
           "preco_sem_bdi": {
             "anyOf": [
@@ -1114,6 +1139,16 @@
             ],
             "title": "Servico"
           },
+          "tipo": {
+            "enum": [
+              "item",
+              "agrupadora",
+              "bdi",
+              "total"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
           "unidade": {
             "title": "Unidade",
             "type": "string"
@@ -1134,6 +1169,8 @@
           "preco_total",
           "bdi",
           "conferida",
+          "tipo",
+          "e_agrupadora",
           "servico",
           "pagina_documento",
           "percentual",
@@ -1222,7 +1259,7 @@
         "type": "object"
       },
       "PlanilhaOut": {
-        "description": "Tabela de custos do edital: a planilha orçamentária inteira, com curva ABC e totais.\n\nSem planilha lida, `linhas` vem vazia e `total_linhas` é 0 (`status` diz o estado da\nleitura, nulo se o edital nunca foi processado). ABC, totais e BDI são da planilha\ninteira; só `linhas` é paginado (`por_pagina` por página, na ordem da curva).",
+        "description": "Tabela de custos do edital: a planilha orçamentária inteira, com curva ABC e totais.\n\nSem planilha lida, `linhas` vem vazia e `total_linhas` é 0 (`status` diz o estado da\nleitura, nulo se o edital nunca foi processado). ABC, totais e BDI são da planilha\ninteira e só dos itens; só `linhas` é paginado (`por_pagina` por página).",
         "properties": {
           "abc": {
             "items": {
@@ -1230,6 +1267,26 @@
             },
             "title": "Abc",
             "type": "array"
+          },
+          "bdi_fora_das_linhas": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bdi Fora Das Linhas"
+          },
+          "bdi_nos_precos": {
+            "enum": [
+              "sim",
+              "nao",
+              "desconhecido"
+            ],
+            "title": "Bdi Nos Precos",
+            "type": "string"
           },
           "bdis": {
             "items": {
@@ -1271,8 +1328,12 @@
             "title": "Linhas Com Servico",
             "type": "integer"
           },
-          "linhas_conferidas": {
-            "title": "Linhas Conferidas",
+          "linhas_conta_exata": {
+            "title": "Linhas Conta Exata",
+            "type": "integer"
+          },
+          "linhas_fora_das_somas": {
+            "title": "Linhas Fora Das Somas",
             "type": "integer"
           },
           "metodo": {
@@ -1309,6 +1370,17 @@
             ],
             "title": "Razao Estimado"
           },
+          "soma_confere": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soma Confere"
+          },
           "status": {
             "anyOf": [
               {
@@ -1319,6 +1391,21 @@
               }
             ],
             "title": "Status"
+          },
+          "total_com_bdi": {
+            "title": "Total Com Bdi",
+            "type": "string"
+          },
+          "total_declarado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Declarado"
           },
           "total_linhas": {
             "title": "Total Linhas",
@@ -1345,9 +1432,15 @@
           "documento",
           "metodo",
           "total_linhas",
-          "linhas_conferidas",
+          "linhas_fora_das_somas",
+          "linhas_conta_exata",
           "linhas_com_servico",
           "total_planilha",
+          "total_declarado",
+          "soma_confere",
+          "bdi_nos_precos",
+          "bdi_fora_das_linhas",
+          "total_com_bdi",
           "valor_estimado",
           "razao_estimado",
           "confere_estimado",

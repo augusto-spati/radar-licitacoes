@@ -290,8 +290,8 @@ def criar_app(
         edital = None if chave is None else obter_edital(sessao, *chave, criterios)
         if edital is None:
             raise HTTPException(status_code=404, detail="edital não encontrado")
-        # Planilha só do PNCP; de outra fonte, a chave não casa com nenhuma e vem vazia.
-        id_pncp = edital.id_na_fonte if edital.fonte == "pncp" else f"{edital.fonte}~"
+        # Planilha só do PNCP (7b.2): de outra fonte, a tabela vem vazia.
+        id_pncp = edital.id_na_fonte if edital.fonte == "pncp" else None
         return planilha_out(planilha_do_edital(sessao, id_pncp, edital.valor_estimado, pagina))
 
     @app.get("/api/analises/{id_publico:path}")

@@ -534,11 +534,8 @@ export interface components {
         LinhaPlanilhaOut: {
             /** Bdi */
             bdi: string | null;
-            /**
-             * Classe
-             * @enum {string}
-             */
-            classe: "A" | "B" | "C";
+            /** Classe */
+            classe: ("A" | "B" | "C") | null;
             /** Codigo Referencia */
             codigo_referencia: string | null;
             /** Conferida */
@@ -547,6 +544,8 @@ export interface components {
             data_base: string | null;
             /** Descricao */
             descricao: string;
+            /** E Agrupadora */
+            e_agrupadora: boolean;
             /** Fonte Referencia */
             fonte_referencia: string | null;
             /** Item */
@@ -556,9 +555,9 @@ export interface components {
             /** Pagina Documento */
             pagina_documento: number | null;
             /** Percentual */
-            percentual: string;
+            percentual: string | null;
             /** Percentual Acumulado */
-            percentual_acumulado: string;
+            percentual_acumulado: string | null;
             /** Preco Sem Bdi */
             preco_sem_bdi: string | null;
             /** Preco Total */
@@ -571,6 +570,11 @@ export interface components {
             secao: string | null;
             /** Servico */
             servico: string | null;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "item" | "agrupadora" | "bdi" | "total";
             /** Unidade */
             unidade: string;
         };
@@ -601,11 +605,18 @@ export interface components {
          *
          *     Sem planilha lida, `linhas` vem vazia e `total_linhas` é 0 (`status` diz o estado da
          *     leitura, nulo se o edital nunca foi processado). ABC, totais e BDI são da planilha
-         *     inteira; só `linhas` é paginado (`por_pagina` por página, na ordem da curva).
+         *     inteira e só dos itens; só `linhas` é paginado (`por_pagina` por página).
          */
         PlanilhaOut: {
             /** Abc */
             abc: components["schemas"]["ClasseAbcOut"][];
+            /** Bdi Fora Das Linhas */
+            bdi_fora_das_linhas: string | null;
+            /**
+             * Bdi Nos Precos
+             * @enum {string}
+             */
+            bdi_nos_precos: "sim" | "nao" | "desconhecido";
             /** Bdis */
             bdis: components["schemas"]["BdiDeclaradoOut"][];
             /** Confere Estimado */
@@ -616,8 +627,10 @@ export interface components {
             linhas: components["schemas"]["LinhaPlanilhaOut"][];
             /** Linhas Com Servico */
             linhas_com_servico: number;
-            /** Linhas Conferidas */
-            linhas_conferidas: number;
+            /** Linhas Conta Exata */
+            linhas_conta_exata: number;
+            /** Linhas Fora Das Somas */
+            linhas_fora_das_somas: number;
             /** Metodo */
             metodo: string | null;
             /** Pagina */
@@ -628,8 +641,14 @@ export interface components {
             por_pagina: number;
             /** Razao Estimado */
             razao_estimado: string | null;
+            /** Soma Confere */
+            soma_confere: boolean | null;
             /** Status */
             status: string | null;
+            /** Total Com Bdi */
+            total_com_bdi: string;
+            /** Total Declarado */
+            total_declarado: string | null;
             /** Total Linhas */
             total_linhas: number;
             /** Total Planilha */

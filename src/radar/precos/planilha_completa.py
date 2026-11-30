@@ -4,47 +4,103 @@
 todas as linhas lidas, na ordem do documento, com o código de referência como veio (SINAPI,
 SICRO, SABESP, próprio) para o casamento futuro com a tabela da referência.
 
+Tipo da linha (`tipo_das_linhas`): só `item` entra em somas, curva ABC e BDI. Fica fora (e
+gravada, com `e_agrupadora`) a etapa cujo item tem filhos na planilha ("2" com "2.1"; quando
+traz "VB 1,00" e o total da etapa, contaria em dobro), a linha sem conta que feche, a linha
+do valor do BDI ("BDI 25% VB 1,00 3.750,00") e o total ou subtotal lido como linha.
+
 Tabela de custos (`planilha_do_edital`):
-- Curva ABC por valor: linhas do maior total para o menor (empate pela ordem da planilha); a
+- Curva ABC por valor: itens do maior total para o menor (empate pela ordem da planilha); a
   classe sai do acumulado ANTES da linha: abaixo de 80% é A, abaixo de 95% é B, o resto C. A
   linha que cruza os 80% é A (a classe A cobre pelo menos 80% do valor).
-- Total da planilha (soma das linhas) contra o valor estimado do edital: razão e se confere
-  (±2%, a mesma folga da IA da 7b.2). Planilha de um lote só de um edital maior não confere,
-  e isso é informação, não erro.
-- BDI: só o que a planilha declara por linha (o `%` da linha ou com ÷ sem − 1, plausível);
-  os valores distintos com quantas linhas cada, do mais comum para o menos.
+- Soma dos itens contra o total que o documento declara ("TOTAL GERAL"): `soma_confere` a ±1%
+  (nulo sem total declarado). É o que pega linha contada em dobro ou faltando.
+- BDI: o que as linhas declaram (o `%` da linha ou com ÷ sem − 1, plausível), com quantas
+  linhas cada. Sem BDI nas linhas e com BDI no rodapé, o BDI está fora das linhas (a não ser
+  que a soma já bata com o total declarado): o total com BDI é a soma × (1 + BDI do rodapé).
+  `bdi_nos_precos` diz o que se sabe: `sim` (as linhas declaram), `nao` (fora das linhas) ou
+  `desconhecido`; a tela não afirma "preço com BDI" sem evidência.
+- Total com BDI contra o valor estimado do edital: razão e se confere (±2%). Acima de 1 sugere
+  linha em dobro; abaixo, um lote só ou BDI fora das linhas.
 """
 
+import re
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
-from decimal import Decimal
+from datetime import datetime
+from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
 from typing import Literal
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from radar.precos.modelos import MetodoPlanilha, PlanilhaEdital, PlanilhaLinha, PlanilhaLinhaNova
+from radar.precos.modelos import (
+    MetodoPlanilha,
+    PlanilhaEdital,
+    PlanilhaLinha,
+    PlanilhaLinhaNova,
+    PlanilhaResumo,
+    TipoLinha,
+)
 from radar.precos.planilha_leitura import LinhaPlanilha, coerente
 from radar.precos.planilhas import bdi_da_linha, classificar_linha
-from radar.precos.servicos import Servico
+from radar.precos.servicos import Servico, sem_acento
 
 Classe = Literal["A", "B", "C"]
+BdiNosPrecos = Literal["sim", "nao", "desconhecido"]
 LIMITE_A = Decimal("0.80")
 LIMITE_B = Decimal("0.95")
-# Total da planilha "confere" com o estimado do edital a ±2%.
+# Total da planilha "confere" com o estimado do edital a ±2%; a soma com o total declarado
+# no documento, a ±1%.
 FOLGA_ESTIMADO = Decimal("0.02")
+FOLGA_DECLARADO = Decimal("0.01")
 POR_PAGINA = 500
 _FRACAO = Decimal("0.0001")
+_CENTAVO = Decimal("0.01")
+_DESCRICAO_BDI = re.compile(r"^(?:valor\s+do\s+)?(?:taxa\s+de\s+)?(?:b\.?\s?d\.?\s?i\b|bonifica)")
+_DESCRICAO_TOTAL = re.compile(r"^(?:sub-?\s?total|total|valor\s+total)\b")
+
+
+def conta_ao_centavo(quantidade: Decimal, unitario: Decimal, total: Decimal) -> bool:
+    """round(quantidade × unitário, 2) = total, exato (arredondando para cima ou par)."""
+    produto = quantidade * unitario
+    return total in (
+        produto.quantize(_CENTAVO, ROUND_HALF_UP),
+        produto.quantize(_CENTAVO, ROUND_HALF_EVEN),
+    )
+
+
+def tipo_das_linhas(linhas: Sequence[LinhaPlanilha]) -> list[TipoLinha]:
+    """O papel de cada linha (ver docstring do módulo), na mesma ordem."""
+    itens = {li.item for li in linhas if li.item}
+    pais = {
+        pai for pai in itens if any(outro != pai and outro.startswith(f"{pai}.") for outro in itens)
+    }
+    tipos: list[TipoLinha] = []
+    for linha in linhas:
+        descricao = sem_acento(linha.descricao)
+        if _DESCRICAO_BDI.match(descricao):
+            tipos.append("bdi")
+        elif _DESCRICAO_TOTAL.match(descricao):
+            tipos.append("total")
+        elif (linha.item is not None and linha.item in pais) or not coerente(
+            linha.quantidade, linha.preco_com_bdi, linha.total
+        ):
+            tipos.append("agrupadora")
+        else:
+            tipos.append("item")
+    return tipos
 
 
 def linhas_completas(
     objeto: str, linhas: Sequence[LinhaPlanilha], servicos: tuple[Servico, ...] | None = None
 ) -> list[PlanilhaLinhaNova]:
-    """Todas as linhas lidas, na ordem, com o serviço-padrão quando a linha tem um."""
+    """Todas as linhas lidas, na ordem, com o tipo e o serviço-padrão quando o item tem um."""
     novas: list[PlanilhaLinhaNova] = []
-    for ordem, linha in enumerate(linhas, start=1):
-        classificacao = classificar_linha(objeto, linha, servicos)
+    for ordem, (linha, tipo) in enumerate(zip(linhas, tipo_das_linhas(linhas), strict=True), 1):
+        classificacao = classificar_linha(objeto, linha, servicos) if tipo == "item" else None
         novas.append(
             PlanilhaLinhaNova(
                 ordem=ordem,
@@ -60,9 +116,10 @@ def linhas_completas(
                 preco_unitario=linha.preco_com_bdi,
                 preco_total=linha.total,
                 bdi=bdi_da_linha(linha),
-                conferida=coerente(linha.quantidade, linha.preco_com_bdi, linha.total),
+                conferida=conta_ao_centavo(linha.quantidade, linha.preco_com_bdi, linha.total),
                 servico=None if classificacao is None else classificacao.servico,
                 pagina=linha.pagina,
+                tipo=tipo,
             )
         )
     return novas
@@ -76,8 +133,10 @@ def gravar_linhas(
     sha256: str,
     metodo: MetodoPlanilha,
     linhas: Sequence[PlanilhaLinhaNova],
+    total_declarado: Decimal | None = None,
+    bdi_rodape: Decimal | None = None,
 ) -> int:
-    """Troca a planilha inteira do edital pelas `linhas` (sem commit). Idempotente."""
+    """Troca a planilha inteira do edital pelas `linhas` e o rodapé dela (sem commit)."""
     sessao.execute(delete(PlanilhaLinha).where(PlanilhaLinha.id_pncp == id_pncp))
     sessao.add_all(
         PlanilhaLinha(
@@ -99,22 +158,60 @@ def gravar_linhas(
             preco_total=linha.preco_total,
             bdi=linha.bdi,
             conferida=linha.conferida,
+            tipo=linha.tipo,
+            e_agrupadora=linha.e_agrupadora,
             servico=linha.servico,
             pagina=linha.pagina,
         )
         for linha in linhas
     )
+    comando = insert(PlanilhaResumo).values(
+        id_pncp=id_pncp, total_declarado=total_declarado, bdi_rodape=bdi_rodape
+    )
+    sessao.execute(
+        comando.on_conflict_do_update(
+            index_elements=[PlanilhaResumo.id_pncp],
+            set_={
+                "total_declarado": comando.excluded.total_declarado,
+                "bdi_rodape": comando.excluded.bdi_rodape,
+            },
+        )
+    )
     sessao.flush()
     return len(linhas)
+
+
+def marcar_tentativa(sessao: Session, id_pncp: str, desfecho: str, agora: datetime) -> None:
+    """Anota a tentativa do `regravar` (sem commit), com ou sem linhas gravadas."""
+    comando = insert(PlanilhaResumo).values(
+        id_pncp=id_pncp, regravar_em=agora, regravar_desfecho=desfecho
+    )
+    sessao.execute(
+        comando.on_conflict_do_update(
+            index_elements=[PlanilhaResumo.id_pncp],
+            set_={"regravar_em": agora, "regravar_desfecho": desfecho},
+        )
+    )
+    sessao.flush()
+
+
+def linhas_gravadas(sessao: Session, id_pncp: str) -> int:
+    return int(
+        sessao.scalar(
+            select(func.count()).select_from(PlanilhaLinha).where(PlanilhaLinha.id_pncp == id_pncp)
+        )
+        or 0
+    )
 
 
 @dataclass(frozen=True)
 class LinhaABC:
     linha: PlanilhaLinha
-    # Fração do total da planilha (0,2481) e acumulado na ordem da curva, até esta linha.
-    percentual: Decimal
-    acumulado: Decimal
-    classe: Classe
+    # Fração da soma dos itens (0,2481) e acumulado na ordem da curva, até esta linha; nulos
+    # (e `classe` nula) na linha fora das somas.
+    percentual: Decimal | None
+    acumulado: Decimal | None
+    classe: Classe | None
 
 
 @dataclass(frozen=True)
@@ -126,8 +223,13 @@ class ResumoClasse:
 
 
 def curva_abc(linhas: Sequence[PlanilhaLinha]) -> list[LinhaABC]:
-    """Linhas na ordem da curva (maior total primeiro), com %, acumulado e classe."""
-    ordenadas = sorted(linhas, key=lambda li: (-li.preco_total, li.ordem))
+    """Itens na ordem da curva (maior total primeiro), com %, acumulado e classe.
+
+    Linhas fora das somas (`e_agrupadora`) não entram: quem quiser mostrá-las as põe depois.
+    """
+    ordenadas = sorted(
+        (li for li in linhas if not li.e_agrupadora), key=lambda li: (-li.preco_total, li.ordem)
+    )
     total = sum((li.preco_total for li in ordenadas), Decimal(0))
     curva: list[LinhaABC] = []
     acumulado = Decimal(0)
@@ -161,24 +263,40 @@ def resumo_abc(curva: Sequence[LinhaABC]) -> list[ResumoClasse]:
 
 
 def bdis_declarados(linhas: Sequence[PlanilhaLinha]) -> list[tuple[Decimal, int]]:
-    """(BDI, linhas) dos BDIs que a planilha declara, do mais comum para o menos."""
-    contagem = Counter(li.bdi.quantize(_FRACAO) for li in linhas if li.bdi is not None)
+    """(BDI, linhas) dos BDIs que os itens declaram, do mais comum para o menos."""
+    contagem = Counter(
+        li.bdi.quantize(_FRACAO) for li in linhas if li.bdi is not None and not li.e_agrupadora
+    )
     return sorted(contagem.items(), key=lambda par: (-par[1], par[0]))
+
+
+def _perto(a: Decimal, b: Decimal, folga: Decimal) -> bool:
+    return b > 0 and abs(a / b - 1) <= folga
 
 
 @dataclass(frozen=True)
 class TabelaCustos:
-    id_pncp: str
+    id_pncp: str | None
     # Estado da 7b.2 (`planilha_edital.status`); None quando o edital nunca foi processado.
     status: str | None
     documento: str | None
     metodo: str | None
     total_linhas: int
-    linhas_conferidas: int
+    # Linhas fora das somas (agrupadora, BDI, total).
+    linhas_fora_das_somas: int
+    # Itens com a conta fechando ao centavo.
+    linhas_conta_exata: int
     linhas_com_servico: int
+    # Soma dos itens.
     total_planilha: Decimal
+    total_declarado: Decimal | None
+    soma_confere: bool | None
+    bdi_nos_precos: BdiNosPrecos
+    # BDI do rodapé quando ele está fora das linhas; `total_com_bdi` = soma × (1 + ele).
+    bdi_fora_das_linhas: Decimal | None
+    total_com_bdi: Decimal
     valor_estimado: Decimal | None
-    # total ÷ estimado; None sem estimado (ou estimado zero).
+    # total com BDI ÷ estimado; None sem estimado (ou estimado zero).
     razao_estimado: Decimal | None
     confere_estimado: bool | None
     abc: list[ResumoClasse]
@@ -186,31 +304,64 @@ class TabelaCustos:
     pagina: int
     paginas: int
     por_pagina: int
-    # A página pedida, na ordem da curva ABC.
+    # A página pedida: itens na ordem da curva ABC, depois as linhas fora das somas.
     linhas: list[LinhaABC]
 
 
 def planilha_do_edital(
     sessao: Session,
-    id_pncp: str,
+    id_pncp: str | None,
     valor_estimado: Decimal | None,
     pagina: int = 1,
     por_pagina: int = POR_PAGINA,
 ) -> TabelaCustos:
     """A tabela de custos do edital; sem linhas gravadas, vem vazia (com o estado, se houver).
 
+    `id_pncp` nulo (edital de outra fonte, sem planilha da 7b.2): vazia, sem consulta.
     ABC, totais e BDI são da planilha inteira; só `linhas` é paginado.
     """
-    estado = sessao.get(PlanilhaEdital, id_pncp)
-    linhas = list(sessao.scalars(select(PlanilhaLinha).where(PlanilhaLinha.id_pncp == id_pncp)))
+    estado = None if id_pncp is None else sessao.get(PlanilhaEdital, id_pncp)
+    resumo = None if id_pncp is None else sessao.get(PlanilhaResumo, id_pncp)
+    linhas = (
+        []
+        if id_pncp is None
+        else list(
+            sessao.scalars(
+                select(PlanilhaLinha)
+                .where(PlanilhaLinha.id_pncp == id_pncp)
+                .order_by(PlanilhaLinha.ordem)
+            )
+        )
+    )
+    itens = [li for li in linhas if not li.e_agrupadora]
     curva = curva_abc(linhas)
-    total = sum((li.preco_total for li in linhas), Decimal(0))
-    razao = (
-        (total / valor_estimado).quantize(_FRACAO)
-        if valor_estimado is not None and valor_estimado > 0 and linhas
+    fora = [LinhaABC(li, None, None, None) for li in linhas if li.e_agrupadora]
+    soma = sum((li.preco_total for li in itens), Decimal(0))
+    bdis = bdis_declarados(linhas)
+    declarado = None if resumo is None else resumo.total_declarado
+    rodape = None if resumo is None else resumo.bdi_rodape
+    bdi_nas_linhas = bool(bdis) or any(li.preco_sem_bdi is not None for li in itens)
+    bdi_fora = (
+        rodape
+        if rodape is not None
+        and not bdi_nas_linhas
+        and not (declarado is not None and _perto(soma, declarado, FOLGA_DECLARADO))
         else None
     )
-    paginas = max(1, -(-len(curva) // por_pagina))
+    total_com_bdi = soma if bdi_fora is None else (soma * (1 + bdi_fora)).quantize(_CENTAVO)
+    soma_confere = (
+        None
+        if declarado is None or not itens
+        else _perto(soma, declarado, FOLGA_DECLARADO)
+        or _perto(total_com_bdi, declarado, FOLGA_DECLARADO)
+    )
+    razao = (
+        (total_com_bdi / valor_estimado).quantize(_FRACAO)
+        if valor_estimado is not None and valor_estimado > 0 and itens
+        else None
+    )
+    ordem_tela = curva + fora
+    paginas = max(1, -(-len(ordem_tela) // por_pagina))
     inicio = (pagina - 1) * por_pagina
     return TabelaCustos(
         id_pncp=id_pncp,
@@ -218,18 +369,24 @@ def planilha_do_edital(
         documento=linhas[0].documento if linhas else None if estado is None else estado.documento,
         metodo=linhas[0].metodo if linhas else None,
         total_linhas=len(linhas),
-        linhas_conferidas=sum(1 for li in linhas if li.conferida),
-        linhas_com_servico=sum(1 for li in linhas if li.servico is not None),
-        total_planilha=total,
+        linhas_fora_das_somas=len(fora),
+        linhas_conta_exata=sum(1 for li in itens if li.conferida),
+        linhas_com_servico=sum(1 for li in itens if li.servico is not None),
+        total_planilha=soma,
+        total_declarado=declarado,
+        soma_confere=soma_confere,
+        bdi_nos_precos="sim" if bdi_nas_linhas else "nao" if bdi_fora else "desconhecido",
+        bdi_fora_das_linhas=bdi_fora,
+        total_com_bdi=total_com_bdi,
         valor_estimado=valor_estimado,
         razao_estimado=razao,
         confere_estimado=None if razao is None else abs(razao - 1) <= FOLGA_ESTIMADO,
         abc=resumo_abc(curva),
-        bdis=bdis_declarados(linhas),
+        bdis=bdis,
         pagina=pagina,
         paginas=paginas,
         por_pagina=por_pagina,
-        linhas=curva[inicio : inicio + por_pagina],
+        linhas=ordem_tela[inicio : inicio + por_pagina],
     )
 
 
@@ -243,14 +400,18 @@ def planilhas_para_regravar(
 ) -> list[str]:
     """Editais com planilha lida pela 7b.2, do processado há mais tempo ao mais recente.
 
-    Sem `todas` (e sem `id_pncp`), só os que ainda não têm linhas em `planilha_linha`.
+    Padrão: só os que não têm linhas em `planilha_linha` e que o `regravar` nunca tentou
+    (assim a fila anda: um edital sem cache da IA não volta toda rodada). `todas` ignora as
+    duas coisas; `id_pncp` pega só aquele.
     """
     consulta = select(PlanilhaEdital.id_pncp).where(PlanilhaEdital.status.in_(STATUS_COM_PLANILHA))
     if id_pncp is not None:
         consulta = consulta.where(PlanilhaEdital.id_pncp == id_pncp)
     elif not todas:
+        tentados = select(PlanilhaResumo.id_pncp).where(PlanilhaResumo.regravar_em.is_not(None))
         consulta = consulta.where(
-            PlanilhaEdital.id_pncp.not_in(select(PlanilhaLinha.id_pncp).distinct())
+            PlanilhaEdital.id_pncp.not_in(select(PlanilhaLinha.id_pncp).distinct()),
+            PlanilhaEdital.id_pncp.not_in(tentados),
         )
     consulta = consulta.order_by(PlanilhaEdital.processada_em, PlanilhaEdital.id_pncp)
     return list(sessao.scalars(consulta.limit(limite)).all())

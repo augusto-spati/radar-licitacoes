@@ -23,6 +23,7 @@ LEITURA_API = (
     "planilha_edital",
     # 0021 (planilha-completa): a tabela de custos do edital.
     "planilha_linha",
+    "planilha_resumo",
 )
 ESCRITA_API = {
     "triagem": {"SELECT", "INSERT", "UPDATE", "DELETE"},

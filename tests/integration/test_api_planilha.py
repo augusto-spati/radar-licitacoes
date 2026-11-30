@@ -1,5 +1,6 @@
 """`planilha_linha` (gravação idempotente) e `GET /api/planilhas/{id}` (tabela de custos)."""
 
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 
@@ -18,6 +19,7 @@ from radar.editais import registrar
 from radar.precos import (
     PlanilhaLinha,
     PlanilhaLinhaNova,
+    TipoLinha,
     gravar_linhas,
     planilha_do_edital,
     planilhas_para_regravar,
@@ -115,7 +117,7 @@ def test_api_planilha_do_edital(cliente: TestClient, sessao: Session) -> None:  
     corpo = resposta.json()
     assert corpo["status"] == "extraida"
     assert (corpo["documento"], corpo["metodo"]) == ("PO.pdf", "deterministico")
-    assert (corpo["total_linhas"], corpo["linhas_conferidas"], corpo["linhas_com_servico"]) == (
+    assert (corpo["total_linhas"], corpo["linhas_conta_exata"], corpo["linhas_com_servico"]) == (
         2,
         2,
         1,
@@ -159,3 +161,79 @@ def test_migracao_0021_sobe_e_desce(banco_migracao: tuple[AlembicConfig, Engine]
     assert "planilha_edital" in inspect(alvo).get_table_names()
     command.upgrade(config, "head")
     assert "planilha_linha" in inspect(alvo).get_table_names()
+
+
+def _gravar_com_rodape(
+    sessao: Session,
+    linhas: list[PlanilhaLinhaNova],
+    total_declarado: str | None = None,
+    bdi_rodape: str | None = None,
+) -> None:
+    registrar_planilha(sessao, ALVO, "extraida", metodo="deterministico", documento="PO.pdf")
+    gravar_linhas(
+        sessao,
+        ALVO,
+        documento="PO.pdf",
+        sha256="a" * 64,
+        metodo="deterministico",
+        linhas=linhas,
+        total_declarado=None if total_declarado is None else Decimal(total_declarado),
+        bdi_rodape=None if bdi_rodape is None else Decimal(bdi_rodape),
+    )
+
+
+def _sem_bdi(ordem: int, total: str, tipo: TipoLinha = "item") -> PlanilhaLinhaNova:
+    return replace(_nova(ordem, total), bdi=None, tipo=tipo)
+
+
+def test_agrupadoras_ficam_fora_das_somas_e_soma_confere(sessao: Session) -> None:
+    """C1: etapa com filhos, linha de BDI e subtotal ficam gravadas, mas fora da ABC e do
+    total; a soma dos itens confere com o total declarado (com o BDI do rodapé)."""
+    _gravar_com_rodape(
+        sessao,
+        [
+            _sem_bdi(1, "15000", "agrupadora"),
+            _sem_bdi(2, "10000"),
+            _sem_bdi(3, "5000"),
+            _sem_bdi(4, "3750", "bdi"),
+            _sem_bdi(5, "15000", "total"),
+        ],
+        total_declarado="18750",
+        bdi_rodape="0.25",
+    )
+
+    tabela = planilha_do_edital(sessao, ALVO, Decimal("18750"))
+
+    assert tabela.total_planilha == Decimal(15000)
+    assert (tabela.total_linhas, tabela.linhas_fora_das_somas) == (5, 3)
+    assert sum(r.linhas for r in tabela.abc) == 2
+    assert [c.classe for c in tabela.linhas] == ["A", "A", None, None, None]
+    assert tabela.bdi_nos_precos == "nao"
+    assert tabela.bdi_fora_das_linhas == Decimal("0.25")
+    assert tabela.total_com_bdi == Decimal("18750.00")
+    assert tabela.soma_confere is True
+    assert tabela.razao_estimado == Decimal(1)
+
+
+def test_soma_que_nao_bate_com_o_total_declarado(sessao: Session) -> None:
+    # A etapa não foi marcada (ex.: sem filhos lidos): a soma passa do total declarado.
+    _gravar_com_rodape(sessao, [_nova(1, "15000"), _nova(2, "15000")], total_declarado="15000")
+
+    tabela = planilha_do_edital(sessao, ALVO, Decimal("15000"))
+
+    assert tabela.soma_confere is False
+    assert tabela.bdi_nos_precos == "sim"  # as linhas declaram BDI
+    assert tabela.bdi_fora_das_linhas is None
+    assert tabela.razao_estimado == Decimal(2)
+    assert tabela.confere_estimado is False
+
+
+def test_bdi_do_rodape_nao_se_aplica_quando_a_soma_ja_bate(sessao: Session) -> None:
+    _gravar_com_rodape(sessao, [_sem_bdi(1, "1000")], total_declarado="1000", bdi_rodape="0.25")
+
+    tabela = planilha_do_edital(sessao, ALVO, None)
+
+    assert tabela.bdi_fora_das_linhas is None
+    assert tabela.bdi_nos_precos == "desconhecido"
+    assert tabela.soma_confere is True
+    assert tabela.total_com_bdi == Decimal(1000)

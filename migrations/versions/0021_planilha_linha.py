@@ -1,4 +1,4 @@
-"""planilha_linha: a planilha orçamentária inteira de cada edital do PNCP
+"""planilha_linha e planilha_resumo: a planilha orçamentária inteira de cada edital do PNCP
 
 Revision ID: 0021
 Revises: 0019
@@ -6,9 +6,12 @@ Create Date: 2026-11-29 23:00:00.000000
 
 A 7b.2 lê todas as linhas da planilha, mas `preco_item` só guarda as dos oito serviços-padrão
 (~19%). `planilha_linha` guarda todas, na ordem do documento, com o código de referência
-(SINAPI, SICRO, próprio) para o casamento futuro, a guarda aritmética e o serviço-padrão
-quando há. É a base da tabela de custos do edital (`GET /api/planilhas/{id}`): `radar_api`
-ganha SELECT nela (o login `radar_api_lambda` é membro do grupo, 0016).
+(SINAPI, SICRO, próprio) para o casamento futuro, a conta ao centavo, o tipo da linha (item,
+agrupadora, BDI, total: só o item entra nas somas) e o serviço-padrão quando há.
+`planilha_resumo` guarda, por edital, o total e o BDI que o rodapé declara e a última
+tentativa do `radar planilhas regravar`. É a base da tabela de custos do edital
+(`GET /api/planilhas/{id}`): `radar_api` ganha SELECT nas duas (o login `radar_api_lambda` é
+membro do grupo, 0016).
 
 Numeração: esta frente parte da 0019; o controlador religa o down_revision no merge.
 """
@@ -22,6 +25,8 @@ revision: str = "0021"
 down_revision: str | None = "0019"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
+
+TABELAS = ("planilha_linha", "planilha_resumo")
 
 
 def upgrade() -> None:
@@ -46,24 +51,37 @@ def upgrade() -> None:
         sa.Column("preco_total", sa.Numeric(), nullable=False),
         sa.Column("bdi", sa.Numeric(), nullable=True),
         sa.Column("conferida", sa.Boolean(), nullable=False),
+        sa.Column("tipo", sa.Text(), nullable=False),
+        sa.Column("e_agrupadora", sa.Boolean(), nullable=False),
         sa.Column("servico", sa.Text(), nullable=True),
         sa.Column("pagina", sa.Integer(), nullable=True),
         sa.Column(
             "gravado_em", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False
         ),
+        # Também é o índice por edital (id_pncp é a primeira coluna).
         sa.UniqueConstraint("id_pncp", "ordem", name="uq_planilha_linha_ordem"),
         sa.CheckConstraint("metodo IN ('deterministico', 'ia')", name="ck_planilha_linha_metodo"),
+        sa.CheckConstraint(
+            "tipo IN ('item', 'agrupadora', 'bdi', 'total')", name="ck_planilha_linha_tipo"
+        ),
     )
-    op.create_index("ix_planilha_linha_id_pncp", "planilha_linha", ["id_pncp"])
-    op.execute("GRANT SELECT ON planilha_linha TO radar_api")
+    op.create_table(
+        "planilha_resumo",
+        sa.Column("id_pncp", sa.Text(), primary_key=True),
+        sa.Column("total_declarado", sa.Numeric(), nullable=True),
+        sa.Column("bdi_rodape", sa.Numeric(), nullable=True),
+        sa.Column("regravar_em", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("regravar_desfecho", sa.Text(), nullable=True),
+    )
+    op.execute(f"GRANT SELECT ON {', '.join(TABELAS)} TO radar_api")
 
 
 def downgrade() -> None:
     op.execute(
         "DO $$ BEGIN "
         "IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'radar_api') THEN "
-        "REVOKE ALL ON planilha_linha FROM radar_api; "
+        f"REVOKE ALL ON {', '.join(TABELAS)} FROM radar_api; "
         "END IF; END $$"
     )
-    op.drop_index("ix_planilha_linha_id_pncp", table_name="planilha_linha")
+    op.drop_table("planilha_resumo")
     op.drop_table("planilha_linha")
