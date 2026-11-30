@@ -195,3 +195,50 @@ def test_vazamentos_da_re_revisao_nao_seguram_clausula_de_execucao(
 ) -> None:
     _, descartados = ancorar([_achado(trecho, numero, unidade)], antes + trecho, 1)
     assert descartados == 1
+
+
+# --- Rodada 4: gradação (janela curta, janela longa, nada) ---------------------------------
+
+QUADRO_LONGO = "13.4 QUALIFICAÇÃO TÉCNICA - quadro de parcelas\n" + "".join(
+    f"Item {k:02d} - Execução de serviço de saneamento tipo {k} com materiais e equipamentos,"
+    f" conforme memorial descritivo | m | {k * 100}\n"
+    for k in range(1, 30)
+)
+FINAL = "Rede coletora de esgoto final, extensão mínima de 3.000 m"
+
+
+def test_quadro_longo_sem_lote_fica_marcado_e_nao_descartado() -> None:
+    """Re-revisão N2: título só no alto, item do fim além da janela curta. A linguagem está na
+    janela longa: o atestado fica, sem quantidade e marcado (vai a `verificar`)."""
+    texto = f"[[pagina 1]]\n{QUADRO_LONGO}{FINAL}."
+    assert len(QUADRO_LONGO) > 3000
+    ancorados, descartados = ancorar([_achado(FINAL, 3000)], texto, 1)
+    assert descartados == 0
+    [ancorado] = ancorados
+    assert ancorado.fora_da_habilitacao and ancorado.numero_sem_lastro
+    assert ancorado.achado.numero is None
+
+
+def test_clausula_de_sst_muito_longe_da_habilitacao_e_descartada() -> None:
+    sst = (
+        "30.13 Os serviços com mais de 50 (cinquenta) funcionários devem ter um Técnico de"
+        " Segurança do Trabalho em tempo integral no canteiro."
+    )
+    execucao = "Cláusula de pagamento e medição mensal dos serviços da contratada. " * 400
+    texto = f"[[pagina 1]]\n{SECAO}13.4 Atestados de capacidade técnica.\n{execucao}{sst}"
+    assert len(execucao) > 20000
+    _, descartados = ancorar([_achado(sst, 50, "un")], texto, 1)
+    assert descartados == 1
+
+
+def test_janela_longa_atravessa_o_pedaco_anterior() -> None:
+    """O título no pedaço anterior, a mais de 12 mil caracteres: o contexto da rodada 3 cobre
+    a janela longa; o item fica marcado em vez de descartado."""
+    execucao = "Disposições gerais sobre o fornecimento e a entrega dos materiais. " * 220
+    anterior = f"{QUADRO_LONGO[:60]}\n{execucao}"
+    assert 12000 < len(execucao) < 18000
+    texto = f"[[pagina 9]]\n{FINAL}."
+    ancorados, descartados = ancorar([_achado(FINAL, 3000)], texto, 9, anterior)
+    assert descartados == 0 and ancorados[0].fora_da_habilitacao
+    _, sem_contexto = ancorar([_achado(FINAL, 3000)], texto, 9)
+    assert sem_contexto == 1

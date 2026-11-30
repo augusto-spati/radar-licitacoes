@@ -1238,7 +1238,9 @@ def test_mencao_de_habilitacao_fora_da_janela_nao_segura_o_achado() -> None:
 
     exigencias, descartados = extrair([achado], TITULO_DO_QUADRO + SECAO_DE_EXECUCAO + VALA)
 
-    assert descartado_pela_trava(exigencias, descartados)
+    # Rodada 4: o título está além da janela curta, mas dentro da longa: fica marcado, sem
+    # quantidade (como a P2), nunca descartado nem com a quantidade.
+    assert descartados == 0 and so_marcado_fora_da_habilitacao(exigencias)
 
 
 def test_a_guarda_so_vale_para_o_atestado() -> None:
@@ -1406,11 +1408,12 @@ def test_oe_269_atestados_fisicos_indices_e_pl_sem_a_meta_nem_o_somatorio(
     exigencias, descartados = extrair([*OE269_ATESTADOS, *OE269_DEMAIS, OE269_META], texto, None)
     resultado = avaliar(exigencias, SANEPAR, catalogo, HOJE)
 
-    # A meta de remuneração, na seção de execução, sem linguagem de habilitação: descartada
-    # na ancoragem. Os atestados físicos ficam com a quantidade.
-    assert descartados == 1
-    assert not [a for a in exigencias["atestados"] if a["trecho"] == META]
-    assert not any(a["quantidade_sem_lastro"] for a in exigencias["atestados"])
+    # A meta de remuneração, na seção de execução: a habilitação está além da janela curta,
+    # mas dentro da longa (rodada 4): fica marcada, sem quantidade, e fora dos pontos.
+    assert descartados == 0
+    [meta] = [a for a in exigencias["atestados"] if a["trecho"] == META]
+    assert meta["quantidade"] is None and meta["quantidade_sem_lastro"] is True
+    assert sum(a["quantidade_sem_lastro"] for a in exigencias["atestados"]) == 1
     assert pontos(resultado) == {IC: FIRME, A50: HIPOTESE, CP: HIPOTESE}
     do_atestado = next(p for p in resultado.pontos if p.id == A50)
     # Capacidade de reservação (2.000 m3) e potência (30 CV) não são quantidade de parcela:

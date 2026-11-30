@@ -76,7 +76,8 @@ class Sinal:
 # 2026-11-30.4: "capacidade operacional" de ficha de produto não vale; o trecho da vedação
 # de consórcio vai até a justificativa da mesma frase.
 # 2026-11-30.5: faturamento e rentabilidade (`faturamento_ou_rentabilidade`) ficam um por trecho;
-# atestado sem linguagem de habilitação é descartado (`atestado_sem_habilitacao`).
+# atestado sem linguagem de habilitação é descartado (`atestado_sem_habilitacao`), com ela só
+# na janela longa fica marcado; a janela atravessa o começo do pedaço.
 VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.5"
 
 
@@ -912,12 +913,25 @@ def _com_linguagem_de_habilitacao(texto: _Texto, inicio: int, fim: int, anterior
     return False
 
 
+# Gradação da trava (rodada 4, re-revisão N2): sem linguagem de habilitação na janela curta,
+# mas com ela até `JANELA_LONGA` caracteres para trás (o quadro longo sem cabeçalho de lote,
+# com o título só no alto), o atestado fica marcado, como a guarda da P2 fazia (sem
+# quantidade, `verificar`). Só sem linguagem nenhuma também na janela longa ele é descartado.
+# Nenhum caminho fica pior que a P2.
+JANELA_LONGA = 20000
+
+
+def _linguagem_na_janela_longa(texto: _Texto, inicio: int, fim: int, anterior: str = "") -> bool:
+    janela, _ = _janela(texto, inicio, fim, JANELA_LONGA, anterior)
+    return bool(_COMPROVACAO_DE_HABILITACAO.search(janela))
+
+
 def contexto_anterior(paginas: list[str], pagina_inicial: int) -> str:
     """O fim do texto que vem antes do pedaço (as páginas anteriores à primeira dele), do
     tamanho da maior janela: só para as guardas de seção da ancoragem. Não vai ao modelo, não
     entra na chave do cache e nunca é lastro de trecho."""
-    # O dobrado colapsa espaços: com o dobro, a janela continua inteira depois de dobrar.
-    return "\n".join(paginas[: max(0, pagina_inicial - 1)])[-2 * JANELA_COM_LOTES :]
+    # O dobrado colapsa espaços: com folga, a janela longa continua inteira depois de dobrar.
+    return "\n".join(paginas[: max(0, pagina_inicial - 1)])[-2 * JANELA_LONGA :]
 
 
 def _descartar(motivo: str, campo: str) -> None:
@@ -943,7 +957,9 @@ def ancorar(
     3 palavras antes do trecho, na mesma oração, entra no trecho; se ele inverte o sentido
     contra o valor (`_negacao_contradiz`), o achado é descartado. Atestado sem nenhuma
     linguagem de comprovação de habilitação no trecho nem na janela anterior
-    (`_com_linguagem_de_habilitacao`) é descartado. Atestado com ela, mas sem título de
+    (`_com_linguagem_de_habilitacao`) é descartado se ela também falta na janela longa
+    (`JANELA_LONGA`); se só a longa a tem, fica marcado, sem quantidade. As janelas atravessam
+    o começo do pedaço pelo texto `anterior` (só contexto). Atestado com ela, mas sem título de
     habilitação técnica no trecho nem na janela anterior (`_em_habilitacao_tecnica`), parece
     cláusula de execução classificada errado: fica, sem quantidade e marcado
     (`fora_da_habilitacao`), para a comparação dar `verificar`. Nos campos numéricos, número
@@ -1023,15 +1039,23 @@ def ancorar(
             _descartar("dado_sem_lastro", achado.campo)
             continue
         fora_da_habilitacao = False
+        so_na_janela_longa = False
         if achado.campo == "atestado_tecnico" and not _com_linguagem_de_habilitacao(
             dobrado, inicio, fim, contexto
         ):
-            descartados += 1
-            _descartar("atestado_sem_habilitacao", achado.campo)
-            continue
+            if not _linguagem_na_janela_longa(dobrado, inicio, fim, contexto):
+                descartados += 1
+                _descartar("atestado_sem_habilitacao", achado.campo)
+                continue
+            so_na_janela_longa = True
         if achado.campo == "atestado_tecnico":
             na_habilitacao = _em_habilitacao_tecnica(dobrado, inicio, fim, contexto)
-            if na_habilitacao is False:
+            if so_na_janela_longa:
+                # Linguagem de habilitação só longe (quadro longo, título no alto): fica,
+                # marcado, como a P2 fazia; nunca com a quantidade.
+                fora_da_habilitacao = sem_lastro = True
+                logger.info("atestado_so_na_janela_longa", extra={"campo": achado.campo})
+            elif na_habilitacao is False:
                 # Não descarta: sem quantidade e marcado, o item continua na comparação.
                 fora_da_habilitacao = sem_lastro = True
                 logger.info("atestado_fora_da_habilitacao", extra={"campo": achado.campo})
