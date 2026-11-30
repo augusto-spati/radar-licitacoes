@@ -1,5 +1,6 @@
+import * as stylex from '@stylexjs/stylex';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
-import {Table} from '@astryxdesign/core/Table';
+import {proportional, Table, type TableColumn} from '@astryxdesign/core/Table';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
 import {formatarData, formatarPercentual, formatarValor, nomeLinha} from '../dados/formatos';
@@ -42,10 +43,10 @@ function contrato(k: Contrato): string {
     .join(', ');
 }
 
-/** "20% (3 casos)"; sem mediana (menos de 3), "— (2 casos)". */
+/** "20% (n=3)"; sem mediana (menos de 3), "— (n=2)". */
 function mediana(c: Concorrente): string {
   if (c.descontos === 0) return '—';
-  return `${formatarPercentual(c.desconto_mediano)} (${contar(c.descontos, 'caso', 'casos')})`;
+  return `${formatarPercentual(c.desconto_mediano)} (n=${c.descontos})`;
 }
 
 const POUCAS = <Token label="poucas amostras" size="sm" color="yellow" />;
@@ -68,11 +69,73 @@ function Concentracao({k}: {k: Concorrencia['concentracao']}) {
   );
 }
 
-const COLUNAS = [
-  {key: 'nome', header: 'Empresa', renderCell: (c: Concorrente) => c.nome},
-  {key: 'vitorias', header: 'Vitórias', align: 'end' as const},
-  {key: 'desconto_mediano', header: 'Desconto mediano', align: 'end' as const, renderCell: mediana},
-  {key: 'ultimo', header: 'Último contrato', renderCell: (c: Concorrente) => contrato(c.ultimo)},
+/** Número numa linha só, com algarismos de largura igual (as colunas alinham). */
+const numero = (texto: string) => (
+  <Text type="inherit" textWrap="nowrap" hasTabularNumbers>
+    {texto}
+  </Text>
+);
+
+// O selo da fonte não encolhe: quem corta é o nome do órgão.
+const estilos = stylex.create({fixo: {flexShrink: 0}});
+
+/** Fonte (se não for o PNCP) e o órgão do último contrato numa linha; o nome inteiro no tooltip. */
+function Orgao({k}: {k: Contrato}) {
+  return (
+    <HStack gap={1} vAlign="center">
+      {k.origem !== 'PNCP' && (
+        <Token label={k.origem} size="sm" color="gray" xstyle={estilos.fixo} />
+      )}
+      <Text type="inherit" maxLines={1}>
+        {k.orgao_nome}
+      </Text>
+    </HStack>
+  );
+}
+
+// Empresa e órgão dividem o espaço; os números ficam na largura deles, sem quebrar.
+const COLUNAS: TableColumn<Concorrente>[] = [
+  {key: 'nome', header: 'Empresa', width: proportional(3, {minWidth: 160}), renderCell: c => c.nome},
+  {
+    key: 'vitorias',
+    header: 'Vitórias',
+    align: 'end',
+    width: proportional(1, {minWidth: 64}),
+    renderCell: c => numero(String(c.vitorias)),
+  },
+  {
+    key: 'desconto_mediano',
+    header: 'Desconto mediano',
+    align: 'end',
+    width: proportional(1.2, {minWidth: 84}),
+    renderCell: c => numero(mediana(c)),
+  },
+  {
+    key: 'orgao',
+    header: 'Último contrato',
+    width: proportional(3, {minWidth: 140}),
+    renderCell: c => <Orgao k={c.ultimo} />,
+  },
+  {
+    key: 'data',
+    header: 'Resultado',
+    width: proportional(1.2, {minWidth: 84}),
+    renderCell: c => numero(c.ultimo.data === null ? '—' : formatarData(c.ultimo.data)),
+  },
+  {
+    key: 'homologado',
+    header: 'Homologado',
+    align: 'end',
+    width: proportional(1.2, {minWidth: 92}),
+    renderCell: c => numero(formatarValor(c.ultimo.valor_homologado)),
+  },
+  {
+    key: 'desconto',
+    header: 'Desconto',
+    align: 'end',
+    width: proportional(1, {minWidth: 72}),
+    renderCell: c => numero(c.ultimo.desconto === null ? '—' : formatarPercentual(c.ultimo.desconto)),
+  },
 ];
 
 type Props = {concorrencia: Historico['concorrencia']};

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import {cleanup, screen} from '@testing-library/react';
+import {cleanup, screen, within} from '@testing-library/react';
 import {afterEach, describe, expect, it} from 'vitest';
 import type {Historico} from '../dados/tipos';
 import {fonteFalsa, renderizar} from '../testes/apoio';
@@ -100,11 +100,40 @@ describe('ConcorrentesProvaveis', () => {
     expect(screen.getByRole('table', {name: 'Concorrentes prováveis'})).toBeTruthy();
     expect(screen.getByRole('columnheader', {name: 'Desconto mediano'})).toBeTruthy();
     expect(screen.getByRole('cell', {name: 'Alfa Saneamento'})).toBeTruthy();
-    expect(screen.getByRole('cell', {name: '20% (3 casos)'})).toBeTruthy();
-    expect(screen.getByRole('cell', {name: '— (1 caso)'})).toBeTruthy();
-    expect(
-      screen.getByRole('cell', {name: 'SAAE Ficticio, homologado R$ 800 mil, fonte TCE-PE'}),
-    ).toBeTruthy();
+    expect(screen.getByRole('cell', {name: '20% (n=3)'})).toBeTruthy();
+    expect(screen.getByRole('cell', {name: '— (n=1)'})).toBeTruthy();
+    // O último contrato em colunas: órgão (com a fonte, se não for o PNCP), data, valor, desconto.
+    const textos = (nome: string) =>
+      within(screen.getByRole('cell', {name: nome}).closest('tr')!)
+        .getAllByRole('cell')
+        .map(c => c.textContent);
+    expect(textos('Alfa Saneamento')).toEqual([
+      'Alfa Saneamento',
+      '3',
+      '20% (n=3)',
+      'SAAE Ficticio',
+      '10/05/2026',
+      'R$ 800 mil',
+      '20%',
+    ]);
+    expect(textos('Beta Obras')).toEqual([
+      'Beta Obras',
+      '1',
+      '— (n=1)',
+      'TCE-PESAAE Ficticio',
+      '—',
+      'R$ 800 mil',
+      '—',
+    ]);
+    expect(screen.getAllByRole('columnheader').map(c => c.textContent)).toEqual([
+      'Empresa',
+      'Vitórias',
+      'Desconto mediano',
+      'Último contrato',
+      'Resultado',
+      'Homologado',
+      'Desconto',
+    ]);
     expect(screen.queryByText('poucas amostras')).toBeNull();
   });
 

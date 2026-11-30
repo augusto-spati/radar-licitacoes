@@ -3,7 +3,7 @@ import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
 import {Link} from '@astryxdesign/core/Link';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
-import {Table, type TableColumn} from '@astryxdesign/core/Table';
+import {proportional, Table, type TableColumn} from '@astryxdesign/core/Table';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {ToggleButton, ToggleButtonGroup} from '@astryxdesign/core/ToggleButton';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
@@ -24,11 +24,19 @@ function lerMeses(valor: string | null): number {
   return PERIODOS.some(p => p === n) ? n : PERIODO_PADRAO;
 }
 
+// Pesos iguais aos pisos (em décimos), com sobra para órgão e objeto: mês, valor e situação
+// ficam na largura deles e o texto ganha o resto.
 const COLUNAS: TableColumn<ItemVaiSair>[] = [
-  {key: 'data_desejada', header: 'Mês', renderCell: i => formatarMesAno(i.data_desejada)},
+  {
+    key: 'data_desejada',
+    header: 'Mês',
+    width: proportional(8, {minWidth: 80}),
+    renderCell: i => formatarMesAno(i.data_desejada),
+  },
   {
     key: 'orgao_nome',
     header: 'Órgão',
+    width: proportional(22, {minWidth: 200}),
     renderCell: i => (
       <VStack gap={0}>
         <Text>{i.orgao_nome}</Text>
@@ -41,6 +49,7 @@ const COLUNAS: TableColumn<ItemVaiSair>[] = [
   {
     key: 'descricao',
     header: 'O que vai contratar',
+    width: proportional(36, {minWidth: 240}),
     renderCell: i => (
       <VStack gap={0}>
         <Text>{i.descricao ?? i.classificacao ?? 'sem descrição no PCA'}</Text>
@@ -52,10 +61,21 @@ const COLUNAS: TableColumn<ItemVaiSair>[] = [
       </VStack>
     ),
   },
-  {key: 'valor_estimado', header: 'Valor', align: 'end', renderCell: i => formatarValor(i.valor_estimado)},
+  {
+    key: 'valor_estimado',
+    header: 'Valor',
+    align: 'end',
+    width: proportional(9.6, {minWidth: 96}),
+    renderCell: i => (
+      <Text type="inherit" textWrap="nowrap" hasTabularNumbers>
+        {formatarValor(i.valor_estimado)}
+      </Text>
+    ),
+  },
   {
     key: 'publicado',
     header: 'Situação',
+    width: proportional(11, {minWidth: 110}),
     // "Possível edital" (casamento na dúvida) também leva ao edital: quem decide é a pessoa.
     renderCell: i =>
       i.edital_id === null || i.casamento === null ? (
