@@ -18,6 +18,9 @@ class Config(BaseSettings):
     exigir_identidade: bool = False
     # Critérios do filtro (linhas, UFs, modalidades). Na Lambda, aponte para o arquivo do pacote.
     config_filtro: Path = RAIZ_REPOSITORIO / "config" / "filtro.toml"
+    # Pesos e regras da pontuação de aderência; sem valor, o `aderencia.toml` ao lado do
+    # `config_filtro` (na Lambda, o do pacote).
+    config_aderencia: Path | None = None
     # Serverless + Neon: sem pool no processo (o pooler do Neon cuida das conexões).
     db_nullpool: bool = False
     # Fila das mensagens da outbox: local (consome no processo) ou SQS.
@@ -50,6 +53,22 @@ class Config(BaseSettings):
     telemetria: Literal["desligada", "xray"] = "desligada"
     metricas: Literal["desligada", "emf", "cloudwatch"] = "desligada"
     traces_fracao: float = Field(default=1.0, ge=0.0, le=1.0)
+    # Resumo diário por e-mail. Os e-mails nunca ficam no repositório (ele é público): chegam
+    # por variável de ambiente, que a agenda do Terraform preenche a partir do terraform.tfvars
+    # (não versionado), como o remetente do login. Destinatários separados por vírgula.
+    resumo_destinatarios: str = ""
+    resumo_remetente: str | None = None
+    # Endereço do painel (o site do CloudFront), para os links do e-mail e da agenda.
+    url_painel: str | None = None
+
+    def destinatarios_do_resumo(self) -> list[str]:
+        """Os destinatários em minúsculas, sem repetição e na ordem dada."""
+        vistos: list[str] = []
+        for parte in self.resumo_destinatarios.split(","):
+            email = parte.strip().lower()
+            if email and email not in vistos:
+                vistos.append(email)
+        return vistos
 
 
 def obter_config() -> Config:

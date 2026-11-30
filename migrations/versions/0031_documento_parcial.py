@@ -1,7 +1,7 @@
 """documento_edital: status parcial e paginas_total
 
 Revision ID: 0031
-Revises: 0019
+Revises: 0030
 Create Date: 2026-11-30 08:00:00.000000
 
 A extração de PDF passou a ler página a página com prazo e a guardar o texto já lido quando o
@@ -16,7 +16,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "0031"
-down_revision: str | None = "0019"
+down_revision: str | None = "0030"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

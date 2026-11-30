@@ -13,13 +13,15 @@ from sqlalchemy import (
     Index,
     Integer,
     Numeric,
+    PrimaryKeyConstraint,
     SmallInteger,
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy import false as sa_false
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, REAL
 from sqlalchemy.orm import Mapped, mapped_column
 
 from radar.comum import Base
@@ -75,6 +77,7 @@ class AnaliseEdital(Base):
         ),
         # Ascendente: o btree é varrido de trás para frente e serve o ORDER BY ... DESC.
         Index("ix_analise_edital_ultima", "fonte", "id_na_fonte", "modelo", "criada_em", "id"),
+        Index("ix_analise_edital_modelo_criada_em", "modelo", "criada_em"),
         CheckConstraint(f"veredito IN ({_lista_sql(VEREDITOS)})", name="ck_analise_veredito"),
     )
 
@@ -101,6 +104,16 @@ class AnaliseEdital(Base):
     valor_estimado_edital: Mapped[Decimal | None] = mapped_column(Numeric)
     orcamento_sigiloso: Mapped[bool] = mapped_column(Boolean, server_default=sa_false())
     municipio_edital: Mapped[str | None] = mapped_column(Text)
+    # A coleta marca (pelo nome da tabela: `editais` não importa `analise`) quando os documentos
+    # do edital podem ter mudado. A rodada seguinte refaz a análise só se o hash dos documentos
+    # mudou; senão só limpa a marca. Gravar a análise também limpa.
+    desatualizada_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # O que esta análise leu, gravado na hora (nulo nas anteriores à 0022): documentos com texto
+    # (`extraido`) de quantos havia para ler (ZIP só com anexos que a análise não lê não conta).
+    documentos_lidos: Mapped[int | None] = mapped_column(Integer)
+    documentos_disponiveis: Mapped[int | None] = mapped_column(Integer)
+    # Vezes que a linha foi gravada: a reanálise na mesma versão do prompt sobrescreve a linha.
+    execucoes: Mapped[int] = mapped_column(Integer, server_default=text("1"))
     criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -114,6 +127,10 @@ class PerfilResumo(Base):
     exemplo: Mapped[bool] = mapped_column(Boolean)
     uf_sede: Mapped[str | None] = mapped_column(CHAR(2))
     valor_maximo_obra: Mapped[Decimal | None] = mapped_column(Numeric)
+    # Bloco `[aderencia]` do perfil e `depende_de_consorcio` (a pontuação de aderência da API).
+    # Adiada: `sessao.get` não a seleciona, e a leitura dela (perfil_resumo) aguenta o banco
+    # ainda sem a migração 0026.
+    aderencia: Mapped[dict[str, Any] | None] = mapped_column(JSONB, deferred=True)
     atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
@@ -133,3 +150,27 @@ class RespostaLLM(Base):
     # Resposta cobrada mas inutilizável (ErroProvedor): só conta no gasto, nunca é reusada.
     invalida: Mapped[bool] = mapped_column(Boolean, server_default=sa_false())
     criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class EditalEmbedding(Base):
+    """Vetor do objeto do edital (talvez interesse). Sem FK para `edital`, como o resto daqui.
+
+    `vetor` é `real[]` normalizado (norma 1), não `vector` do pgvector: o banco dos testes é o
+    postgres:17 sem a extensão e o volume (milhares de linhas) cabe na similaridade em Python.
+    `hash_texto` é o sha256 do texto embedado: objeto igual (mesmo em outro edital) não paga.
+    """
+
+    __tablename__ = "edital_embedding"
+    __table_args__ = (
+        PrimaryKeyConstraint("fonte", "id_na_fonte", "modelo", name="pk_edital_embedding"),
+        Index("ix_edital_embedding_hash", "modelo", "dim", "hash_texto"),
+        CheckConstraint("cardinality(vetor) = dim", name="ck_edital_embedding_dim"),
+    )
+
+    fonte: Mapped[str] = mapped_column(Text)
+    id_na_fonte: Mapped[str] = mapped_column(Text)
+    modelo: Mapped[str] = mapped_column(Text)
+    dim: Mapped[int] = mapped_column(SmallInteger)
+    vetor: Mapped[list[float]] = mapped_column(ARRAY(REAL))
+    hash_texto: Mapped[str] = mapped_column(Text)
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

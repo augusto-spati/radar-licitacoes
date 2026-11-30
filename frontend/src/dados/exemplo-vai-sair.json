@@ -1,0 +1,91 @@
+{
+  "lido_em": "2026-11-28T04:12:00-03:00",
+  "itens": [
+    {
+      "id": "04691691000178-2027-1-41",
+      "orgao_cnpj": "04691691000178",
+      "orgao_nome": "SERVICO MUNICIPAL AUTONOMO DE AGUA E ESGOTO",
+      "unidade_nome": "SEMAE",
+      "uf": "SP",
+      "municipio": "São José do Rio Preto",
+      "ano": 2027,
+      "descricao": "Obras de Setorização e Integração de Redes no Sistema Alto Alegre",
+      "categoria": "Serviço",
+      "classificacao": "SERVIÇOS GERAIS DE CONSTRUÇÃO PARA OBRAS DE ENGENHARIA CIVIL",
+      "valor_estimado": "5684829.0",
+      "data_desejada": "2027-03-01",
+      "atualizado_em": "2026-11-20T10:00:00",
+      "linhas": [
+        "perdas"
+      ],
+      "motivo": "termo",
+      "publicado": false,
+      "edital_id": null,
+      "casamento": null
+    },
+    {
+      "id": "04691691000178-2027-1-58",
+      "orgao_cnpj": "04691691000178",
+      "orgao_nome": "SERVICO MUNICIPAL AUTONOMO DE AGUA E ESGOTO",
+      "unidade_nome": "SEMAE",
+      "uf": "SP",
+      "municipio": "São José do Rio Preto",
+      "ano": 2027,
+      "descricao": "Equipamento, treinamento e suporte técnico de sistema de detecção de vazamento",
+      "categoria": "Serviço",
+      "classificacao": "SERVIÇOS DE SANEAMENTO E SERVIÇOS SIMILARES",
+      "valor_estimado": "130000.0",
+      "data_desejada": "2027-02-01",
+      "atualizado_em": "2026-11-20T10:00:00",
+      "linhas": [
+        "perdas"
+      ],
+      "motivo": "termo",
+      "publicado": false,
+      "edital_id": null,
+      "casamento": null
+    },
+    {
+      "id": "78079639000100-2027-1-12",
+      "orgao_cnpj": "78079639000100",
+      "orgao_nome": "SERVICO AUTONOMO MUNICIPAL DE AGUA E ESGOTO",
+      "unidade_nome": "SAMAE IBIPORÃ",
+      "uf": "PR",
+      "municipio": "Ibiporã",
+      "ano": 2027,
+      "descricao": "Contratação de empresa especializada na execução de serviços de implantação de redes de distribuição de água",
+      "categoria": "Serviço",
+      "classificacao": "SERVIÇOS GERAIS DE CONSTRUÇÃO PARA OBRAS DE ENGENHARIA CIVIL",
+      "valor_estimado": "900000.0",
+      "data_desejada": "2027-01-30",
+      "atualizado_em": "2026-11-18T09:00:00",
+      "linhas": [
+        "redes"
+      ],
+      "motivo": "termo",
+      "publicado": false,
+      "edital_id": null,
+      "casamento": null
+    },
+    {
+      "id": "17819061000188-2027-1-7",
+      "orgao_cnpj": "17819061000188",
+      "orgao_nome": "SUPERINTENDENCIA DE AGUA E ESGOTOS DE ITUIUTABA",
+      "unidade_nome": "SAE ITUIUTABA",
+      "uf": "MG",
+      "municipio": "Ituiutaba",
+      "ano": 2027,
+      "descricao": null,
+      "categoria": "Obras e Serviços de Engenharia",
+      "classificacao": "SERVIÇOS DE SANEAMENTO E SERVIÇOS SIMILARES",
+      "valor_estimado": "600000.0",
+      "data_desejada": "2027-06-01",
+      "atualizado_em": "2026-11-10T08:00:00",
+      "linhas": [],
+      "motivo": "orgao_agua",
+      "publicado": false,
+      "edital_id": null,
+      "casamento": null
+    }
+  ]
+}

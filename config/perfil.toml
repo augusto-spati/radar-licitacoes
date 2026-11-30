@@ -58,3 +58,38 @@ descricao = "Execução de rede de distribuição de água"
 termos = ["rede de agua", "rede de distribuicao"]
 quantidade = 30000
 unidade = "m"
+
+# Pontuação de aderência 0-100 (opcional; o padrão está em config/aderencia.toml). Valores
+# fictícios. Base: `municipio` + `uf` (coordenadas da tabela do IBGE) ou `lat` + `lon`; cada uma
+# pode ter o próprio `raio_km`. Faixa de valor em reais: `valor_min` a `valor_max` para ir
+# sozinha, até `valor_consorcio_max` em consórcio. `tipos_cliente`: estatal_saneamento,
+# autarquia_saneamento, consorcio_publico, prefeitura, outro.
+[aderencia]
+raio_km = 300
+valor_min = 200000
+valor_max = 2000000
+valor_consorcio_max = 50000000
+tipos_cliente = ["autarquia_saneamento", "estatal_saneamento"]
+
+[[aderencia.bases]]
+nome = "Sede (exemplo)"
+municipio = "Campinas"
+uf = "SP"
+
+[[aderencia.bases]]
+nome = "Escritório (exemplo)"
+lat = -25.43
+lon = -49.27
+raio_km = 200
+
+# Também sobrescrevem config/aderencia.toml (descomente para usar): pesos, frações das linhas
+# do filtro e `ajustes` de qualquer seção (frações finas, exceções). A calibração real fica só
+# no perfil privado.
+# [aderencia.pesos]
+# geografia = 15
+# [aderencia.linhas]
+# redes = 0.6
+# [aderencia.ajustes.geografia]
+# longe_grande = 0.5      # longe, mas contrato grande e longo:
+# valor_grande = 10000000 # valor mínimo
+# meses_grande = 12       # e prazo mínimo

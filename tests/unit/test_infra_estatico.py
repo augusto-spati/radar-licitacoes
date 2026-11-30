@@ -214,12 +214,25 @@ def test_alarmes_cabem_no_gratis() -> None:
     assert total <= 10
 
 
+def _pede_o_pncp(tf: str) -> bool:
+    """Algum command pede a fonte `pncp` (editais): o nome sozinho, não `pncp_contratos`."""
+    comandos = "".join(re.findall(r"command\s*=\s*\[[^\]]*\]", tf))
+    return re.search(r"(?<![a-z_])pncp(?![a-z_])", comandos) is not None
+
+
+def test_pede_o_pncp_distingue_a_fonte_de_contratos() -> None:
+    assert _pede_o_pncp('command = ["atualizar", "--fontes", "pncp,sanepar"]')
+    assert not _pede_o_pncp('command = ["atualizar", "--fontes", "sanepar,pncp_contratos"]')
+
+
 def test_coletor_so_retratos() -> None:
     coletor = _tf("coletor.tf")
-    assert 'command     = ["atualizar", "--fontes", "sanepar,compesa,dae_jundiai,caesb"]' in coletor
-    # O agendamento sobrescreve o command: só retratos, sem o PNCP (que vai pelas janelas).
-    assert 'command = ["atualizar", "--fontes", "sanepar,compesa,dae_jundiai,caesb"]' in coletor
-    assert "pncp" not in "".join(re.findall(r"command\s*=\s*\[[^\]]*\]", coletor))
+    fontes = '"atualizar", "--fontes", "sanepar,compesa,dae_jundiai,caesb"]'
+    assert f"command     = [{fontes}" in coletor
+    # O agendamento sobrescreve o command: só retratos, sem o PNCP (que vai pelas janelas) e
+    # sem os contratos (agenda própria às 02:30).
+    assert f"command = [{fontes}" in coletor
+    assert not _pede_o_pncp(coletor)
     assert '{ name = "RADAR_FILA_JANELAS_URL", value = aws_sqs_queue.janelas.url }' in coletor
     assert "aws_sqs_queue.janelas.arn" in _tf("fila.tf")  # o relay do coletor pode enviar
 
@@ -232,7 +245,7 @@ def test_resultados_tem_agenda_diaria_0500_antes_da_coleta() -> None:
     assert 'schedule_expression = "cron(0 5 * * ? *)"' in bloco
     assert 'schedule_expression_timezone = "America/Sao_Paulo"' in bloco
     assert 'command = ["resultados", "atualizar"]' in coletor
-    assert "pncp" not in "".join(re.findall(r"command\s*=\s*\[[^\]]*\]", coletor))
+    assert not _pede_o_pncp(coletor)
 
 
 def test_tcepe_tem_agenda_semanal_domingo_0400() -> None:
@@ -510,6 +523,23 @@ def test_planilhas_tem_agenda_diaria_1000_depois_do_analisar() -> None:
     assert 'Name = "RADAR_IA_PROVEDOR", Value = "bedrock"' in trecho
 
 
+def test_talvez_tem_agenda_1030_com_a_role_do_analisador_e_desligada() -> None:
+    bloco = re.sub(r"\s+", " ", _tf("analise.tf"))
+    trecho = bloco[bloco.index('resource "aws_scheduler_schedule" "talvez_diario"') :]
+    assert 'name = "radar-talvez-diario"' in trecho
+    assert 'state = var.talvez_agendado ? "ENABLED" : "DISABLED"' in trecho
+    assert 'schedule_expression = "cron(30 10 * * ? *)"' in trecho
+    assert 'schedule_expression_timezone = "America/Sao_Paulo"' in trecho
+    assert 'Command = ["talvez", "calcular"]' in trecho
+    # Só a role do analisador chama o Titan (InvokeModel no ARN de var.modelos_ia).
+    assert "TaskRoleArn = aws_iam_role.analisador_task.arn" in trecho
+    assert 'Name = "RADAR_IA_PROVEDOR", Value = "bedrock"' in trecho
+    assert re.search(
+        r'variable "talvez_agendado"[^}]*default\s*=\s*false', _tf("variables.tf"), re.S
+    )
+    assert '"amazon.titan-embed-text-v2:0"' in _tf("variables.tf")
+
+
 def _bloco(texto: str, cabecalho: str) -> str:
     inicio = texto.index(cabecalho)
     fim = texto.index("\n}", inicio)
@@ -556,3 +586,74 @@ def test_lambdas_que_nao_sao_a_api_leem_a_url_do_dono() -> None:
         "".join(p.read_text(encoding="utf-8") for p in (RAIZ / "infra").rglob("*.tf")),
     )
     assert len(usos_api) == 1
+
+
+def test_resumo_diario_dias_uteis_0940_desligado_por_padrao() -> None:
+    resumo = re.sub(r"\s+", " ", _tf("resumo.tf"))
+    trecho = resumo[resumo.index('resource "aws_scheduler_schedule" "resumo_diario"') :]
+    assert 'name = "radar-resumo-diario"' in trecho
+    # Depois do analisar das 09:00 (analise.tf): os novos chegam com veredito.
+    assert 'schedule_expression = "cron(40 9 ? * MON-FRI *)"' in trecho
+    assert 'schedule_expression_timezone = "America/Sao_Paulo"' in trecho
+    assert 'state = var.resumo_agendado ? "ENABLED" : "DISABLED"' in trecho
+    assert 'Command = ["resumo", "enviar"]' in trecho
+    assert "TaskRoleArn = aws_iam_role.resumo_task.arn" in trecho
+    assert "TaskDefinition = local.familia_coletor" in trecho
+    variaveis = re.sub(r"\s+", " ", _tf("variables.tf"))
+    bloco = variaveis[variaveis.index('variable "resumo_agendado"') :]
+    assert "default = false" in bloco[: bloco.index("}")]
+    # O scheduler pode passar a role nova.
+    assert "aws_iam_role.resumo_task.arn," in _tf("coletor.tf")
+
+
+def test_resumo_so_envia_pelas_identidades_ses_e_sem_email_no_repo() -> None:
+    resumo = _tf("resumo.tf")
+    compacto = re.sub(r"\s+", " ", resumo)
+    assert 'actions = ["ses:SendEmail", "ses:SendRawEmail"]' in compacto
+    assert "resources = [for i in aws_sesv2_email_identity.email : i.arn]" in compacto
+    assert '"*"' not in resumo
+    # Nenhum e-mail literal: remetente e destinatários vêm do tfvars (não versionado).
+    assert not re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", resumo)
+    assert "local.email_remetente" in resumo and "local.emails_resumo" in resumo
+    # O resumo não cria métrica nem alarme (catálogo do CloudWatch esgotado).
+    assert "aws_cloudwatch_metric_alarm" not in resumo and "cloudwatch" not in resumo.lower()
+
+
+def test_resumo_from_so_o_remetente_e_plan_recusa_lista_vazia() -> None:
+    resumo = re.sub(r"\s+", " ", _tf("resumo.tf"))
+    assert 'variable = "ses:FromAddress"' in resumo
+    assert "values = [local.email_remetente]" in resumo
+    assert "condition = !var.resumo_agendado || length(local.emails_resumo) > 0" in resumo
+
+
+def test_api_tem_o_endereco_do_painel_para_a_agenda() -> None:
+    api = re.sub(r"\s+", " ", _tf("api.tf"))
+    assert 'RADAR_URL_PAINEL = "https://${aws_cloudfront_distribution.site.domain_name}"' in api
+
+
+def test_contratos_tem_agenda_propria_0230_longe_da_coleta_do_pncp() -> None:
+    coletor = _tf("coletor.tf")
+    bloco = re.sub(r"\s+", " ", coletor)
+    assert 'name = "radar-contratos-diario"' in bloco
+    # 02:30: longe dos resultados (05:00) e das Lambdas da 4b (06:00 a ~09:00).
+    assert 'schedule_expression = "cron(30 2 * * ? *)"' in bloco
+    assert 'command = ["contratos", "atualizar"]' in coletor
+    # Desligada por padrão: o controlador liga depois de conferir a primeira carga.
+    assert 'state = var.contratos_agendado ? "ENABLED" : "DISABLED"' in bloco
+    variaveis = re.sub(r"\s+", " ", _tf("variables.tf"))
+    assert re.search(r'variable "contratos_agendado" \{[^}]*default = false', variaveis)
+    assert "pncp_contratos" not in "".join(re.findall(r"command\s*=\s*\[[^\]]*\]", coletor))
+
+
+def test_querido_diario_tem_agenda_diaria_desligada_por_padrao() -> None:
+    bloco = re.sub(r"\s+", " ", _tf("coletor.tf"))
+    assert 'resource "aws_scheduler_schedule" "querido_diario_diario"' in bloco
+    trecho = bloco[bloco.index('"querido_diario_diario"') :]
+    assert 'state = var.querido_diario_agendado ? "ENABLED" : "DISABLED"' in trecho
+    assert 'schedule_expression = "cron(0 7 * * ? *)"' in trecho
+    assert 'command = ["coletar", "querido-diario", "--dias", "3"]' in trecho
+    assert "role_arn = aws_iam_role.scheduler_coletor.arn" in trecho
+    assert "security_groups = [aws_security_group.coletor.id]" in trecho
+    variaveis = re.sub(r"\s+", " ", _tf("variables.tf"))
+    trecho_var = variaveis[variaveis.index('variable "querido_diario_agendado"') :]
+    assert "default = false" in trecho_var[:400]

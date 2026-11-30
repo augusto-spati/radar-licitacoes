@@ -1,6 +1,46 @@
 {
   "components": {
     "schemas": {
+      "AderenciaOut": {
+        "description": "Encaixe com a empresa, 0 a 100, sem IA, calculado na leitura (aderencia.toml + perfil).",
+        "properties": {
+          "baixa_confianca": {
+            "title": "Baixa Confianca",
+            "type": "boolean"
+          },
+          "criterios": {
+            "items": {
+              "$ref": "#/components/schemas/CriterioAderenciaOut"
+            },
+            "title": "Criterios",
+            "type": "array"
+          },
+          "estimados": {
+            "title": "Estimados",
+            "type": "integer"
+          },
+          "pontos": {
+            "title": "Pontos",
+            "type": "integer"
+          },
+          "portas": {
+            "items": {
+              "$ref": "#/components/schemas/PortaAderenciaOut"
+            },
+            "title": "Portas",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pontos",
+          "criterios",
+          "portas",
+          "estimados",
+          "baixa_confianca"
+        ],
+        "title": "AderenciaOut",
+        "type": "object"
+      },
       "AnaliseOut": {
         "properties": {
           "aviso": {
@@ -24,6 +64,28 @@
             },
             "title": "Documentos",
             "type": "array"
+          },
+          "documentos_disponiveis": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documentos Disponiveis"
+          },
+          "documentos_lidos": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documentos Lidos"
           },
           "id_publico": {
             "title": "Id Publico",
@@ -80,12 +142,345 @@
           "veredito",
           "incompleta",
           "aviso",
+          "documentos_lidos",
+          "documentos_disponiveis",
           "itens",
           "riscos",
           "prazos_processo",
           "documentos"
         ],
         "title": "AnaliseOut",
+        "type": "object"
+      },
+      "AvisoDiarioOut": {
+        "description": "Aviso de um diário oficial (Querido Diário). Não é edital: aponta para o diário.",
+        "properties": {
+          "casamento": {
+            "anyOf": [
+              {
+                "enum": [
+                  "processo",
+                  "modalidade",
+                  "objeto"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Casamento"
+          },
+          "data_diario": {
+            "title": "Data Diario",
+            "type": "string"
+          },
+          "data_sessao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Sessao"
+          },
+          "edital_id_publico": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edital Id Publico"
+          },
+          "edital_objeto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edital Objeto"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "linha": {
+            "title": "Linha",
+            "type": "string"
+          },
+          "modalidade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modalidade"
+          },
+          "municipio": {
+            "title": "Municipio",
+            "type": "string"
+          },
+          "numero_contrato": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero Contrato"
+          },
+          "numero_modalidade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero Modalidade"
+          },
+          "orgao": {
+            "title": "Orgao",
+            "type": "string"
+          },
+          "orgao_cnpj": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orgao Cnpj"
+          },
+          "primeiro_visto_em": {
+            "title": "Primeiro Visto Em",
+            "type": "string"
+          },
+          "processo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processo"
+          },
+          "termo": {
+            "title": "Termo",
+            "type": "string"
+          },
+          "territorio_ibge": {
+            "title": "Territorio Ibge",
+            "type": "string"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoAvisoDiario"
+          },
+          "uf": {
+            "title": "Uf",
+            "type": "string"
+          },
+          "url_diario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url Diario"
+          }
+        },
+        "required": [
+          "id",
+          "municipio",
+          "territorio_ibge",
+          "uf",
+          "data_diario",
+          "linha",
+          "termo",
+          "tipo",
+          "url_diario",
+          "processo",
+          "modalidade",
+          "numero_modalidade",
+          "numero_contrato",
+          "data_sessao",
+          "orgao",
+          "orgao_cnpj",
+          "edital_id_publico",
+          "edital_objeto",
+          "casamento",
+          "primeiro_visto_em"
+        ],
+        "title": "AvisoDiarioOut",
+        "type": "object"
+      },
+      "AvisosDiarioOut": {
+        "properties": {
+          "atribuicao": {
+            "title": "Atribuicao",
+            "type": "string"
+          },
+          "avisos": {
+            "items": {
+              "$ref": "#/components/schemas/AvisoDiarioOut"
+            },
+            "title": "Avisos",
+            "type": "array"
+          },
+          "cortada": {
+            "title": "Cortada",
+            "type": "boolean"
+          },
+          "dias": {
+            "title": "Dias",
+            "type": "integer"
+          },
+          "licenca_url": {
+            "title": "Licenca Url",
+            "type": "string"
+          },
+          "nota": {
+            "title": "Nota",
+            "type": "string"
+          }
+        },
+        "required": [
+          "atribuicao",
+          "licenca_url",
+          "nota",
+          "dias",
+          "cortada",
+          "avisos"
+        ],
+        "title": "AvisosDiarioOut",
+        "type": "object"
+      },
+      "BdiDeclaradoOut": {
+        "properties": {
+          "bdi": {
+            "title": "Bdi",
+            "type": "string"
+          },
+          "linhas": {
+            "title": "Linhas",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bdi",
+          "linhas"
+        ],
+        "title": "BdiDeclaradoOut",
+        "type": "object"
+      },
+      "CampoVerificacaoOut": {
+        "description": "Verificação cruzada (2º modelo) de um campo: itens com selo e quantos divergiram.",
+        "properties": {
+          "campo": {
+            "title": "Campo",
+            "type": "string"
+          },
+          "divergentes": {
+            "title": "Divergentes",
+            "type": "integer"
+          },
+          "verificados": {
+            "title": "Verificados",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "campo",
+          "verificados",
+          "divergentes"
+        ],
+        "title": "CampoVerificacaoOut",
+        "type": "object"
+      },
+      "CampoVerificarOut": {
+        "properties": {
+          "campo": {
+            "title": "Campo",
+            "type": "string"
+          },
+          "itens": {
+            "title": "Itens",
+            "type": "integer"
+          },
+          "verificar": {
+            "title": "Verificar",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "campo",
+          "itens",
+          "verificar"
+        ],
+        "title": "CampoVerificarOut",
+        "type": "object"
+      },
+      "CasamentoPca": {
+        "description": "O item virou edital? `publicado`: objeto parecido de verdade; `possivel`: na dúvida.",
+        "enum": [
+          "publicado",
+          "possivel"
+        ],
+        "title": "CasamentoPca",
+        "type": "string"
+      },
+      "ClasseAbcOut": {
+        "properties": {
+          "classe": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "title": "Classe",
+            "type": "string"
+          },
+          "linhas": {
+            "title": "Linhas",
+            "type": "integer"
+          },
+          "percentual": {
+            "title": "Percentual",
+            "type": "string"
+          },
+          "valor": {
+            "title": "Valor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "classe",
+          "linhas",
+          "valor",
+          "percentual"
+        ],
+        "title": "ClasseAbcOut",
         "type": "object"
       },
       "ConcentracaoOut": {
@@ -235,6 +630,56 @@
         "title": "ConcorrenciaOut",
         "type": "object"
       },
+      "ConcorrenciaPropostasOut": {
+        "properties": {
+          "concorrentes": {
+            "items": {
+              "$ref": "#/components/schemas/ConcorrentePropostasOut"
+            },
+            "title": "Concorrentes",
+            "type": "array"
+          },
+          "disputas": {
+            "title": "Disputas",
+            "type": "integer"
+          },
+          "licitacoes": {
+            "title": "Licitacoes",
+            "type": "integer"
+          },
+          "linha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linha"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          }
+        },
+        "required": [
+          "linha",
+          "uf",
+          "licitacoes",
+          "disputas",
+          "concorrentes"
+        ],
+        "title": "ConcorrenciaPropostasOut",
+        "type": "object"
+      },
       "ConcorrenteOut": {
         "properties": {
           "desconto_mediano": {
@@ -284,6 +729,82 @@
           "ultimo"
         ],
         "title": "ConcorrenteOut",
+        "type": "object"
+      },
+      "ConcorrentePropostasOut": {
+        "properties": {
+          "cnpj": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnpj"
+          },
+          "desconto_mediano": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desconto Mediano"
+          },
+          "fora_da_faixa": {
+            "title": "Fora Da Faixa",
+            "type": "integer"
+          },
+          "participacoes": {
+            "title": "Participacoes",
+            "type": "integer"
+          },
+          "posicao_media": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posicao Media"
+          },
+          "proponente": {
+            "title": "Proponente",
+            "type": "string"
+          },
+          "ultima_participacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultima Participacao"
+          },
+          "vitorias": {
+            "title": "Vitorias",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "proponente",
+          "cnpj",
+          "participacoes",
+          "vitorias",
+          "fora_da_faixa",
+          "desconto_mediano",
+          "posicao_media",
+          "ultima_participacao"
+        ],
+        "title": "ConcorrentePropostasOut",
         "type": "object"
       },
       "ContadoresOut": {
@@ -517,6 +1038,202 @@
         "title": "ContratacaoPassadaOut",
         "type": "object"
       },
+      "ContratoAVencerOut": {
+        "description": "Contrato do PNCP que vence na janela (ou foi rescindido há pouco).\n\n`vigencia_fim_efetiva` já conta os termos lidos; com `termos_consultados` falso ela é a do\ncontrato e está a confirmar (o PNCP não atualiza a vigência quando sai um aditivo).",
+        "properties": {
+          "aditivos": {
+            "title": "Aditivos",
+            "type": "integer"
+          },
+          "fonte": {
+            "enum": [
+              "PNCP",
+              "TCE-PE"
+            ],
+            "title": "Fonte",
+            "type": "string"
+          },
+          "fornecedor_cnpj": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fornecedor Cnpj"
+          },
+          "fornecedor_nome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fornecedor Nome"
+          },
+          "id_pncp": {
+            "title": "Id Pncp",
+            "type": "string"
+          },
+          "linhas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Linhas",
+            "type": "array"
+          },
+          "link_pncp": {
+            "title": "Link Pncp",
+            "type": "string"
+          },
+          "municipio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio"
+          },
+          "objeto": {
+            "title": "Objeto",
+            "type": "string"
+          },
+          "orgao_cnpj": {
+            "title": "Orgao Cnpj",
+            "type": "string"
+          },
+          "orgao_nome": {
+            "title": "Orgao Nome",
+            "type": "string"
+          },
+          "rescindido_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rescindido Em"
+          },
+          "suspenso": {
+            "title": "Suspenso",
+            "type": "boolean"
+          },
+          "termos_consultados": {
+            "title": "Termos Consultados",
+            "type": "boolean"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          },
+          "unidade_nome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidade Nome"
+          },
+          "valor_atual": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Atual"
+          },
+          "valor_original": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Original"
+          },
+          "vencido_na_fonte": {
+            "title": "Vencido Na Fonte",
+            "type": "boolean"
+          },
+          "vigencia_fim": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigencia Fim"
+          },
+          "vigencia_fim_efetiva": {
+            "title": "Vigencia Fim Efetiva",
+            "type": "string"
+          },
+          "vigencia_inicio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigencia Inicio"
+          }
+        },
+        "required": [
+          "id_pncp",
+          "orgao_cnpj",
+          "orgao_nome",
+          "unidade_nome",
+          "uf",
+          "municipio",
+          "fornecedor_cnpj",
+          "fornecedor_nome",
+          "objeto",
+          "valor_original",
+          "valor_atual",
+          "vigencia_inicio",
+          "vigencia_fim",
+          "vigencia_fim_efetiva",
+          "rescindido_em",
+          "aditivos",
+          "termos_consultados",
+          "linhas",
+          "link_pncp",
+          "fonte",
+          "vencido_na_fonte",
+          "suspenso"
+        ],
+        "title": "ContratoAVencerOut",
+        "type": "object"
+      },
       "ContratoVencidoOut": {
         "properties": {
           "data": {
@@ -580,6 +1297,42 @@
         "title": "ContratoVencidoOut",
         "type": "object"
       },
+      "ContratosAVencerOut": {
+        "properties": {
+          "contratos": {
+            "items": {
+              "$ref": "#/components/schemas/ContratoAVencerOut"
+            },
+            "title": "Contratos",
+            "type": "array"
+          },
+          "hoje": {
+            "title": "Hoje",
+            "type": "string"
+          },
+          "limite": {
+            "title": "Limite",
+            "type": "integer"
+          },
+          "meses": {
+            "title": "Meses",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hoje",
+          "meses",
+          "total",
+          "limite",
+          "contratos"
+        ],
+        "title": "ContratosAVencerOut",
+        "type": "object"
+      },
       "Criterio": {
         "description": "Critérios da prioridade (8c), na ordem padrão.",
         "enum": [
@@ -590,6 +1343,44 @@
         ],
         "title": "Criterio",
         "type": "string"
+      },
+      "CriterioAderenciaOut": {
+        "properties": {
+          "criterio": {
+            "title": "Criterio",
+            "type": "string"
+          },
+          "estimado": {
+            "title": "Estimado",
+            "type": "boolean"
+          },
+          "maximo": {
+            "title": "Maximo",
+            "type": "integer"
+          },
+          "motivo": {
+            "title": "Motivo",
+            "type": "string"
+          },
+          "pontos": {
+            "title": "Pontos",
+            "type": "integer"
+          },
+          "rotulo": {
+            "title": "Rotulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "criterio",
+          "rotulo",
+          "pontos",
+          "maximo",
+          "motivo",
+          "estimado"
+        ],
+        "title": "CriterioAderenciaOut",
+        "type": "object"
       },
       "DocumentoAnaliseOut": {
         "properties": {
@@ -658,6 +1449,16 @@
       },
       "EditalDetalheOut": {
         "properties": {
+          "aderencia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AderenciaOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "data_abertura_proposta": {
             "anyOf": [
               {
@@ -742,6 +1543,25 @@
             ],
             "title": "Motivo Verificar"
           },
+          "mudancas": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/MudancaOut"
+            },
+            "title": "Mudancas",
+            "type": "array"
+          },
+          "mudou_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mudou Em"
+          },
           "municipio": {
             "anyOf": [
               {
@@ -797,6 +1617,14 @@
               }
             ],
             "title": "Primeiro Visto Em"
+          },
+          "proponentes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PropostaOut"
+            },
+            "title": "Proponentes",
+            "type": "array"
           },
           "situacao_nome": {
             "title": "Situacao Nome",
@@ -894,6 +1722,16 @@
       },
       "EditalResumoOut": {
         "properties": {
+          "aderencia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AderenciaOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "data_encerramento_proposta": {
             "anyOf": [
               {
@@ -955,6 +1793,17 @@
               }
             ],
             "title": "Motivo Verificar"
+          },
+          "mudou_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mudou Em"
           },
           "municipio": {
             "anyOf": [
@@ -1244,6 +2093,30 @@
         "title": "FundamentoPonto",
         "type": "object"
       },
+      "GastoIAOut": {
+        "description": "Todas as chamadas pagas ao provedor na janela, da view `gasto_llm`.",
+        "properties": {
+          "chamadas": {
+            "title": "Chamadas",
+            "type": "integer"
+          },
+          "custo_usd": {
+            "title": "Custo Usd",
+            "type": "string"
+          },
+          "invalidas": {
+            "title": "Invalidas",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "custo_usd",
+          "chamadas",
+          "invalidas"
+        ],
+        "title": "GastoIAOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1472,6 +2345,237 @@
         "title": "ItemAnaliseOut",
         "type": "object"
       },
+      "ItemTalvezOut": {
+        "properties": {
+          "edital": {
+            "$ref": "#/components/schemas/EditalResumoOut"
+          },
+          "nivel": {
+            "$ref": "#/components/schemas/NivelSemelhanca"
+          },
+          "parecido": {
+            "$ref": "#/components/schemas/ParecidoOut"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "similaridade": {
+            "title": "Similaridade",
+            "type": "number"
+          }
+        },
+        "required": [
+          "edital",
+          "score",
+          "similaridade",
+          "nivel",
+          "parecido"
+        ],
+        "title": "ItemTalvezOut",
+        "type": "object"
+      },
+      "ItemVaiSairOut": {
+        "properties": {
+          "ano": {
+            "title": "Ano",
+            "type": "integer"
+          },
+          "atualizado_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atualizado Em"
+          },
+          "casamento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CasamentoPca"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "categoria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoria"
+          },
+          "classificacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classificacao"
+          },
+          "data_desejada": {
+            "title": "Data Desejada",
+            "type": "string"
+          },
+          "descricao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descricao"
+          },
+          "edital_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edital Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "linhas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Linhas",
+            "type": "array"
+          },
+          "motivo": {
+            "$ref": "#/components/schemas/MotivoPca"
+          },
+          "municipio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio"
+          },
+          "orgao_cnpj": {
+            "title": "Orgao Cnpj",
+            "type": "string"
+          },
+          "orgao_nome": {
+            "title": "Orgao Nome",
+            "type": "string"
+          },
+          "publicado": {
+            "title": "Publicado",
+            "type": "boolean"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          },
+          "unidade_nome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidade Nome"
+          },
+          "valor_estimado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Estimado"
+          }
+        },
+        "required": [
+          "id",
+          "orgao_cnpj",
+          "orgao_nome",
+          "unidade_nome",
+          "uf",
+          "municipio",
+          "ano",
+          "descricao",
+          "categoria",
+          "classificacao",
+          "valor_estimado",
+          "data_desejada",
+          "atualizado_em",
+          "linhas",
+          "motivo",
+          "publicado",
+          "casamento",
+          "edital_id"
+        ],
+        "title": "ItemVaiSairOut",
+        "type": "object"
+      },
+      "JanelaIAOut": {
+        "properties": {
+          "dias": {
+            "title": "Dias",
+            "type": "integer"
+          },
+          "fontes": {
+            "items": {
+              "$ref": "#/components/schemas/MetricasIAOut"
+            },
+            "title": "Fontes",
+            "type": "array"
+          },
+          "gasto": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GastoIAOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "dias",
+          "gasto",
+          "fontes"
+        ],
+        "title": "JanelaIAOut",
+        "type": "object"
+      },
       "Linha": {
         "enum": [
           "redes",
@@ -1481,6 +2585,214 @@
         ],
         "title": "Linha",
         "type": "string"
+      },
+      "LinhaPlanilhaOut": {
+        "properties": {
+          "bdi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bdi"
+          },
+          "classe": {
+            "anyOf": [
+              {
+                "enum": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classe"
+          },
+          "codigo_referencia": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Referencia"
+          },
+          "conferida": {
+            "title": "Conferida",
+            "type": "boolean"
+          },
+          "data_base": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Base"
+          },
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "e_agrupadora": {
+            "title": "E Agrupadora",
+            "type": "boolean"
+          },
+          "fonte_referencia": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fonte Referencia"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item"
+          },
+          "ordem": {
+            "title": "Ordem",
+            "type": "integer"
+          },
+          "pagina_documento": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagina Documento"
+          },
+          "percentual": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentual"
+          },
+          "percentual_acumulado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentual Acumulado"
+          },
+          "preco_sem_bdi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preco Sem Bdi"
+          },
+          "preco_total": {
+            "title": "Preco Total",
+            "type": "string"
+          },
+          "preco_unitario": {
+            "title": "Preco Unitario",
+            "type": "string"
+          },
+          "quantidade": {
+            "title": "Quantidade",
+            "type": "string"
+          },
+          "secao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secao"
+          },
+          "servico": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Servico"
+          },
+          "tipo": {
+            "enum": [
+              "item",
+              "agrupadora",
+              "bdi",
+              "total"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
+          "unidade": {
+            "title": "Unidade",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ordem",
+          "item",
+          "codigo_referencia",
+          "fonte_referencia",
+          "data_base",
+          "secao",
+          "descricao",
+          "unidade",
+          "quantidade",
+          "preco_sem_bdi",
+          "preco_unitario",
+          "preco_total",
+          "bdi",
+          "conferida",
+          "tipo",
+          "e_agrupadora",
+          "servico",
+          "pagina_documento",
+          "percentual",
+          "percentual_acumulado",
+          "classe"
+        ],
+        "title": "LinhaPlanilhaOut",
+        "type": "object"
       },
       "ListaOut": {
         "properties": {
@@ -1514,6 +2826,540 @@
         ],
         "title": "ListaOut",
         "type": "object"
+      },
+      "MercadoEditalOut": {
+        "properties": {
+          "municipio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MunicipioMercadoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "origem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrigemMunicipio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "municipio",
+          "origem"
+        ],
+        "title": "MercadoEditalOut",
+        "type": "object"
+      },
+      "MercadoOut": {
+        "properties": {
+          "municipios": {
+            "items": {
+              "$ref": "#/components/schemas/MunicipioMercadoOut"
+            },
+            "title": "Municipios",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "municipios"
+        ],
+        "title": "MercadoOut",
+        "type": "object"
+      },
+      "MetodoTalvez": {
+        "description": "Como o score foi calculado: vizinho mais parecido, sementes do filtro ou centroides.",
+        "enum": [
+          "vizinho",
+          "sementes",
+          "centroides"
+        ],
+        "title": "MetodoTalvez",
+        "type": "string"
+      },
+      "MetricasIAOut": {
+        "description": "Uma janela × uma fonte (`todas` = soma). Taxas de 0 a 1; nulas sem denominador.\n\n`custo_registrado_usd` é a soma do custo gravado na análise atual de cada edital, não o\ngasto (a reanálise sobrescreve o custo e a análise do cache custa ~0): gasto em `gasto`.",
+        "properties": {
+          "achados_descartados": {
+            "title": "Achados Descartados",
+            "type": "integer"
+          },
+          "cobertura_leitura": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cobertura Leitura"
+          },
+          "custo_registrado_por_edital_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custo Registrado Por Edital Usd"
+          },
+          "custo_registrado_usd": {
+            "title": "Custo Registrado Usd",
+            "type": "string"
+          },
+          "documentos_disponiveis": {
+            "title": "Documentos Disponiveis",
+            "type": "integer"
+          },
+          "documentos_lidos": {
+            "title": "Documentos Lidos",
+            "type": "integer"
+          },
+          "editais": {
+            "title": "Editais",
+            "type": "integer"
+          },
+          "editais_leitura_parcial": {
+            "title": "Editais Leitura Parcial",
+            "type": "integer"
+          },
+          "editais_sem_registro_leitura": {
+            "title": "Editais Sem Registro Leitura",
+            "type": "integer"
+          },
+          "evidencias_numericas": {
+            "title": "Evidencias Numericas",
+            "type": "integer"
+          },
+          "fonte": {
+            "title": "Fonte",
+            "type": "string"
+          },
+          "incompletas": {
+            "title": "Incompletas",
+            "type": "integer"
+          },
+          "reanalises_versao_nova": {
+            "title": "Reanalises Versao Nova",
+            "type": "integer"
+          },
+          "reexecucoes_mesma_versao": {
+            "title": "Reexecucoes Mesma Versao",
+            "type": "integer"
+          },
+          "sem_lastro": {
+            "title": "Sem Lastro",
+            "type": "integer"
+          },
+          "taxa_sem_lastro": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taxa Sem Lastro"
+          },
+          "trechos": {
+            "title": "Trechos",
+            "type": "integer"
+          },
+          "trechos_invalidos": {
+            "title": "Trechos Invalidos",
+            "type": "integer"
+          },
+          "truncadas": {
+            "title": "Truncadas",
+            "type": "integer"
+          },
+          "vereditos": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Vereditos",
+            "type": "object"
+          },
+          "verificacao_por_campo": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/CampoVerificacaoOut"
+            },
+            "title": "Verificacao Por Campo",
+            "type": "array"
+          },
+          "verificar_por_campo": {
+            "items": {
+              "$ref": "#/components/schemas/CampoVerificarOut"
+            },
+            "title": "Verificar Por Campo",
+            "type": "array"
+          },
+          "versao_antiga": {
+            "title": "Versao Antiga",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fonte",
+          "editais",
+          "custo_registrado_usd",
+          "custo_registrado_por_edital_usd",
+          "vereditos",
+          "incompletas",
+          "truncadas",
+          "trechos",
+          "trechos_invalidos",
+          "achados_descartados",
+          "evidencias_numericas",
+          "sem_lastro",
+          "taxa_sem_lastro",
+          "verificar_por_campo",
+          "documentos_disponiveis",
+          "documentos_lidos",
+          "cobertura_leitura",
+          "editais_leitura_parcial",
+          "editais_sem_registro_leitura",
+          "reanalises_versao_nova",
+          "reexecucoes_mesma_versao",
+          "versao_antiga"
+        ],
+        "title": "MetricasIAOut",
+        "type": "object"
+      },
+      "MotivoPca": {
+        "description": "Por que o item do PCA entrou: termo da linha, classificação ou órgão de água.",
+        "enum": [
+          "termo",
+          "classificacao",
+          "orgao_agua"
+        ],
+        "title": "MotivoPca",
+        "type": "string"
+      },
+      "MudancaOut": {
+        "description": "Uma mudança do edital. Datas sem fuso (Brasília, como as do edital); valor decimal em\ntexto; em `documento_novo`, `valor_novo` é o nome do anexo e `tipo_documento` a classe tirada\ndele ou nula. `relevante` falso: ciclo normal (abertura → julgamento) ou fechamento pela\nreconciliação, que ficam no histórico sem acender o selo \"alterado\".",
+        "properties": {
+          "campo": {
+            "enum": [
+              "data_encerramento_proposta",
+              "data_abertura_proposta",
+              "situacao",
+              "valor_estimado",
+              "objeto",
+              "modalidade",
+              "documento_novo"
+            ],
+            "title": "Campo",
+            "type": "string"
+          },
+          "momento": {
+            "title": "Momento",
+            "type": "string"
+          },
+          "origem": {
+            "enum": [
+              "coleta",
+              "reconciliacao"
+            ],
+            "title": "Origem",
+            "type": "string"
+          },
+          "relevante": {
+            "title": "Relevante",
+            "type": "boolean"
+          },
+          "tipo_documento": {
+            "anyOf": [
+              {
+                "enum": [
+                  "resposta",
+                  "errata",
+                  "retificacao",
+                  "adendo",
+                  "republicacao"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo Documento"
+          },
+          "valor_anterior": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Anterior"
+          },
+          "valor_novo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Novo"
+          }
+        },
+        "required": [
+          "momento",
+          "campo",
+          "valor_anterior",
+          "valor_novo",
+          "tipo_documento",
+          "origem",
+          "relevante"
+        ],
+        "title": "MudancaOut",
+        "type": "object"
+      },
+      "MunicipioMercadoOut": {
+        "properties": {
+          "ano": {
+            "title": "Ano",
+            "type": "integer"
+          },
+          "anos_ate_termino": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anos Ate Termino"
+          },
+          "codigo_ibge": {
+            "title": "Codigo Ibge",
+            "type": "integer"
+          },
+          "delegacao_vencida": {
+            "title": "Delegacao Vencida",
+            "type": "boolean"
+          },
+          "editais_abertos": {
+            "title": "Editais Abertos",
+            "type": "integer"
+          },
+          "editais_total": {
+            "title": "Editais Total",
+            "type": "integer"
+          },
+          "fonte": {
+            "title": "Fonte",
+            "type": "string"
+          },
+          "hidrometracao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hidrometracao"
+          },
+          "instrumento_delegacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrumento Delegacao"
+          },
+          "municipio": {
+            "title": "Municipio",
+            "type": "string"
+          },
+          "natureza_juridica": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Natureza Juridica"
+          },
+          "perdas_distribuicao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perdas Distribuicao"
+          },
+          "perdas_estimadas": {
+            "title": "Perdas Estimadas",
+            "type": "boolean"
+          },
+          "perdas_faturamento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perdas Faturamento"
+          },
+          "perdas_por_ligacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perdas Por Ligacao"
+          },
+          "populacao_atendida": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Populacao Atendida"
+          },
+          "populacao_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Populacao Total"
+          },
+          "potencial": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Potencial"
+          },
+          "prestador": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prestador"
+          },
+          "sigla_prestador": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sigla Prestador"
+          },
+          "termino_delegacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Termino Delegacao"
+          },
+          "termino_generico": {
+            "title": "Termino Generico",
+            "type": "boolean"
+          },
+          "uf": {
+            "title": "Uf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo_ibge",
+          "ano",
+          "uf",
+          "municipio",
+          "fonte",
+          "prestador",
+          "sigla_prestador",
+          "natureza_juridica",
+          "populacao_total",
+          "populacao_atendida",
+          "perdas_distribuicao",
+          "perdas_por_ligacao",
+          "hidrometracao",
+          "perdas_faturamento",
+          "instrumento_delegacao",
+          "termino_delegacao",
+          "termino_generico",
+          "delegacao_vencida",
+          "anos_ate_termino",
+          "potencial",
+          "perdas_estimadas",
+          "editais_abertos",
+          "editais_total"
+        ],
+        "title": "MunicipioMercadoOut",
+        "type": "object"
+      },
+      "NivelSemelhanca": {
+        "description": "Faixa do cosseno com o \"parecido com\" (sem calibração): alta, média ou baixa.",
+        "enum": [
+          "alta",
+          "media",
+          "baixa"
+        ],
+        "title": "NivelSemelhanca",
+        "type": "string"
       },
       "OpcaoDePrazo": {
         "description": "O prazo legal de um regime (um só quando o regime é conhecido; os dois quando não é).",
@@ -1554,6 +3400,37 @@
         ],
         "title": "OpcaoDePrazo",
         "type": "object"
+      },
+      "OrdenacaoMercado": {
+        "description": "Ordem da página Mercado: potencial, perdas e população do maior para o menor;\nhidrometração e vencimento da delegação do menor para o maior.",
+        "enum": [
+          "potencial",
+          "perdas",
+          "perdas_ligacao",
+          "hidrometracao",
+          "populacao",
+          "vencimento"
+        ],
+        "title": "OrdenacaoMercado",
+        "type": "string"
+      },
+      "OrdenarLista": {
+        "description": "`prioridade`: a ordem dos critérios (`ordem=`). `aderencia`: maior nota primeiro, com a\nprioridade no desempate.",
+        "enum": [
+          "prioridade",
+          "aderencia"
+        ],
+        "title": "OrdenarLista",
+        "type": "string"
+      },
+      "OrigemMunicipio": {
+        "description": "`edital`: município de execução tirado do edital pela análise; `orgao`: o da unidade\ncompradora (pode ser só a sede de uma companhia estadual).",
+        "enum": [
+          "edital",
+          "orgao"
+        ],
+        "title": "OrigemMunicipio",
+        "type": "string"
       },
       "PainelOut": {
         "properties": {
@@ -1598,6 +3475,250 @@
           "coleta"
         ],
         "title": "PainelOut",
+        "type": "object"
+      },
+      "ParecidoOut": {
+        "properties": {
+          "id_publico": {
+            "title": "Id Publico",
+            "type": "string"
+          },
+          "objeto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objeto"
+          },
+          "triagem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EstadoTriagem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id_publico",
+          "objeto",
+          "triagem"
+        ],
+        "title": "ParecidoOut",
+        "type": "object"
+      },
+      "PlanilhaOut": {
+        "description": "Tabela de custos do edital: a planilha orçamentária inteira, com curva ABC e totais.\n\nSem planilha lida, `linhas` vem vazia e `total_linhas` é 0 (`status` diz o estado da\nleitura, nulo se o edital nunca foi processado). ABC, totais e BDI são da planilha\ninteira e só dos itens; só `linhas` é paginado (`por_pagina` por página).",
+        "properties": {
+          "abc": {
+            "items": {
+              "$ref": "#/components/schemas/ClasseAbcOut"
+            },
+            "title": "Abc",
+            "type": "array"
+          },
+          "bdi_citado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bdi Citado"
+          },
+          "bdi_fora_das_linhas": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bdi Fora Das Linhas"
+          },
+          "bdi_nos_precos": {
+            "enum": [
+              "sim",
+              "nao",
+              "desconhecido"
+            ],
+            "title": "Bdi Nos Precos",
+            "type": "string"
+          },
+          "bdis": {
+            "items": {
+              "$ref": "#/components/schemas/BdiDeclaradoOut"
+            },
+            "title": "Bdis",
+            "type": "array"
+          },
+          "confere_estimado": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confere Estimado"
+          },
+          "documento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documento"
+          },
+          "linhas": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaPlanilhaOut"
+            },
+            "title": "Linhas",
+            "type": "array"
+          },
+          "linhas_com_servico": {
+            "title": "Linhas Com Servico",
+            "type": "integer"
+          },
+          "linhas_conta_exata": {
+            "title": "Linhas Conta Exata",
+            "type": "integer"
+          },
+          "linhas_fora_das_somas": {
+            "title": "Linhas Fora Das Somas",
+            "type": "integer"
+          },
+          "metodo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metodo"
+          },
+          "pagina": {
+            "title": "Pagina",
+            "type": "integer"
+          },
+          "paginas": {
+            "title": "Paginas",
+            "type": "integer"
+          },
+          "por_pagina": {
+            "title": "Por Pagina",
+            "type": "integer"
+          },
+          "razao_estimado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Razao Estimado"
+          },
+          "soma_confere": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soma Confere"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "total_com_bdi": {
+            "title": "Total Com Bdi",
+            "type": "string"
+          },
+          "total_declarado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Declarado"
+          },
+          "total_linhas": {
+            "title": "Total Linhas",
+            "type": "integer"
+          },
+          "total_planilha": {
+            "title": "Total Planilha",
+            "type": "string"
+          },
+          "valor_estimado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Estimado"
+          }
+        },
+        "required": [
+          "status",
+          "documento",
+          "metodo",
+          "total_linhas",
+          "linhas_fora_das_somas",
+          "linhas_conta_exata",
+          "linhas_com_servico",
+          "total_planilha",
+          "total_declarado",
+          "soma_confere",
+          "bdi_nos_precos",
+          "bdi_fora_das_linhas",
+          "bdi_citado",
+          "total_com_bdi",
+          "valor_estimado",
+          "razao_estimado",
+          "confere_estimado",
+          "abc",
+          "bdis",
+          "pagina",
+          "paginas",
+          "por_pagina",
+          "linhas"
+        ],
+        "title": "PlanilhaOut",
         "type": "object"
       },
       "PontoContestavelOut": {
@@ -1688,6 +3809,40 @@
           "evidencias"
         ],
         "title": "PontoContestavelOut",
+        "type": "object"
+      },
+      "PortaAderenciaOut": {
+        "description": "Porta que acendeu: muda o rótulo do edital, nunca o esconde.",
+        "properties": {
+          "chave": {
+            "enum": [
+              "me_epp",
+              "consorcio_vedado",
+              "so_consorcio"
+            ],
+            "title": "Chave",
+            "type": "string"
+          },
+          "fora": {
+            "title": "Fora",
+            "type": "boolean"
+          },
+          "motivo": {
+            "title": "Motivo",
+            "type": "string"
+          },
+          "rotulo": {
+            "title": "Rotulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chave",
+          "rotulo",
+          "motivo",
+          "fora"
+        ],
+        "title": "PortaAderenciaOut",
         "type": "object"
       },
       "PrazoOut": {
@@ -2012,6 +4167,103 @@
           "disponiveis"
         ],
         "title": "PreferenciasOut",
+        "type": "object"
+      },
+      "PropostaOut": {
+        "properties": {
+          "cnpj": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnpj"
+          },
+          "desconto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desconto"
+          },
+          "estimado_do_processo": {
+            "title": "Estimado Do Processo",
+            "type": "boolean"
+          },
+          "lote": {
+            "title": "Lote",
+            "type": "string"
+          },
+          "posicao": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posicao"
+          },
+          "proponente": {
+            "title": "Proponente",
+            "type": "string"
+          },
+          "situacao": {
+            "enum": [
+              "vencedora",
+              "classificada",
+              "desclassificada",
+              "inabilitada",
+              "participante",
+              "acima_do_maximo",
+              "implausivel"
+            ],
+            "title": "Situacao",
+            "type": "string"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          },
+          "valor_estimado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Estimado"
+          }
+        },
+        "required": [
+          "lote",
+          "posicao",
+          "proponente",
+          "cnpj",
+          "valor",
+          "situacao",
+          "valor_estimado",
+          "estimado_do_processo",
+          "desconto"
+        ],
+        "title": "PropostaOut",
         "type": "object"
       },
       "ReferenciaOut": {
@@ -2444,6 +4696,66 @@
         "title": "RiscoOut",
         "type": "object"
       },
+      "SaudeIAOut": {
+        "description": "Saúde da IA tirada das análises gravadas (só a mais nova de cada edital).",
+        "properties": {
+          "editais_versao_antiga": {
+            "title": "Editais Versao Antiga",
+            "type": "integer"
+          },
+          "editais_versao_antiga_por_fonte": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Editais Versao Antiga Por Fonte",
+            "type": "object"
+          },
+          "gerado_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gerado Em"
+          },
+          "janelas": {
+            "items": {
+              "$ref": "#/components/schemas/JanelaIAOut"
+            },
+            "title": "Janelas",
+            "type": "array"
+          },
+          "modelo": {
+            "title": "Modelo",
+            "type": "string"
+          },
+          "versao_atual": {
+            "title": "Versao Atual",
+            "type": "string"
+          },
+          "versoes": {
+            "items": {
+              "$ref": "#/components/schemas/VersaoPromptOut"
+            },
+            "title": "Versoes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "modelo",
+          "gerado_em",
+          "janelas",
+          "versao_atual",
+          "versoes",
+          "editais_versao_antiga",
+          "editais_versao_antiga_por_fonte"
+        ],
+        "title": "SaudeIAOut",
+        "type": "object"
+      },
       "SecaoPainelOut": {
         "properties": {
           "chave": {
@@ -2496,6 +4808,66 @@
         ],
         "title": "StatusOut",
         "type": "object"
+      },
+      "TalvezOut": {
+        "properties": {
+          "calculado_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calculado Em"
+          },
+          "dias": {
+            "title": "Dias",
+            "type": "integer"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemTalvezOut"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "metodo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetodoTalvez"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rotulos": {
+            "title": "Rotulos",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dias",
+          "calculado_em",
+          "metodo",
+          "rotulos",
+          "itens"
+        ],
+        "title": "TalvezOut",
+        "type": "object"
+      },
+      "TipoAvisoDiario": {
+        "enum": [
+          "aviso_licitacao",
+          "extrato_contrato",
+          "homologacao",
+          "dispensa",
+          "ratificacao"
+        ],
+        "title": "TipoAvisoDiario",
+        "type": "string"
       },
       "TriagemIn": {
         "properties": {
@@ -2565,6 +4937,49 @@
         ],
         "title": "UF",
         "type": "string"
+      },
+      "VaiSairOut": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemVaiSairOut"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "lido_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lido Em"
+          },
+          "meses": {
+            "title": "Meses",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "truncado": {
+            "title": "Truncado",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "lido_em",
+          "meses",
+          "total",
+          "truncado",
+          "itens"
+        ],
+        "title": "VaiSairOut",
+        "type": "object"
       },
       "ValidationError": {
         "properties": {
@@ -2652,6 +5067,29 @@
         ],
         "title": "VencedorOut",
         "type": "object"
+      },
+      "VersaoPromptOut": {
+        "properties": {
+          "atual": {
+            "title": "Atual",
+            "type": "boolean"
+          },
+          "editais": {
+            "title": "Editais",
+            "type": "integer"
+          },
+          "versao": {
+            "title": "Versao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "versao",
+          "editais",
+          "atual"
+        ],
+        "title": "VersaoPromptOut",
+        "type": "object"
       }
     }
   },
@@ -2661,6 +5099,25 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/agenda.ics": {
+      "get": {
+        "description": "Prazos dos editais acompanhados em iCalendar (RFC 5545), para baixar e importar.\n\nAcompanhados: triados como Avaliando ou Vamos participar; sem nenhum triado, apto e\nverificar (perfil real). O triado que saiu dos abertos por situação anormal vem com\nSTATUS:CANCELLED. Atrás do mesmo JWT das outras rotas: não serve para assinatura\npor URL no calendário (o app de calendário não manda o token).",
+        "operationId": "agenda_api_agenda_ics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "text/calendar": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Agenda"
+      }
+    },
     "/api/analises/{id_publico}": {
       "get": {
         "description": "Exigências extraídas por IA e comparadas com o perfil (modelo padrão).",
@@ -2699,6 +5156,158 @@
           }
         },
         "summary": "Analise"
+      }
+    },
+    "/api/avisos-diario": {
+      "get": {
+        "description": "Avisos dos diários oficiais (Querido Diário, CC-BY 4.0) dos últimos `dias` dias.\n\nNão são editais: cada um aponta para o diário e, quando casou, para o edital do mesmo\nato. Do diário mais novo para o mais antigo, até 500.",
+        "operationId": "avisos_diario_api_avisos_diario_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dias",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 180,
+              "minimum": 1,
+              "title": "Dias",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "uf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/UF"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvisosDiarioOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Avisos Diario"
+      }
+    },
+    "/api/concorrentes": {
+      "get": {
+        "description": "Empresas que disputaram licitações da linha e UF (hoje só a Sanepar, com todas as\npropostas): participações, vitórias, desconto mediano e posição média. `meses` recorta\npela homologação; vazio (não 404) sem dados.",
+        "operationId": "concorrencia_api_concorrentes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "linha",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Linha"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Linha"
+            }
+          },
+          {
+            "in": "query",
+            "name": "uf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/UF"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          },
+          {
+            "in": "query",
+            "name": "meses",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 120,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Meses"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConcorrenciaPropostasOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Concorrencia"
       }
     },
     "/api/contestaveis/{id_publico}": {
@@ -2741,9 +5350,83 @@
         "summary": "Contestaveis"
       }
     },
+    "/api/contratos-a-vencer": {
+      "get": {
+        "description": "Rescindidos há até 12 meses (primeiro) e contratos com vigência efetiva de hoje a\n`meses` à frente, do mais próximo; republicações contam uma vez.\n\n`uf` (repetível) recorta pelas UFs do filtro; sem ela, todas. `total` diz quantos\ncasam antes do `limite`.",
+        "operationId": "contratos_api_contratos_a_vencer_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "meses",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "maximum": 24,
+              "minimum": 1,
+              "title": "Meses",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "uf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/UF"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 1000,
+              "maximum": 2000,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContratosAVencerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Contratos"
+      }
+    },
     "/api/editais": {
       "get": {
-        "description": "Sem `triagem`, esconde \"Não vamos\" (`nao_vamos=true` traz de volta).\n\n`ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os\ncritérios disponíveis na ordem padrão.",
+        "description": "Sem `triagem`, esconde \"Não vamos\" (`nao_vamos=true` traz de volta).\n\n`ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os\ncritérios disponíveis na ordem padrão. `ordenar=aderencia`: maior nota de aderência\nprimeiro (a prioridade desempata; porta \"Fora\" por último), antes do `limite`, entre os\nprimeiros 1000 da prioridade.",
         "operationId": "listar_api_editais_get",
         "parameters": [
           {
@@ -2897,6 +5580,15 @@
               ],
               "title": "Ordem"
             }
+          },
+          {
+            "in": "query",
+            "name": "ordenar",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/OrdenarLista",
+              "default": "prioridade"
+            }
           }
         ],
         "responses": {
@@ -3004,6 +5696,135 @@
         "summary": "Historico"
       }
     },
+    "/api/mercado": {
+      "get": {
+        "description": "Mapa de prospecção: indicadores de água (SINISA) dos municípios das UFs do filtro.\n\nSem `uf`, todas as do filtro. `vence_em_anos`: só delegação com data própria do\nmunicípio (a genérica do prestador fica de fora) que termina até N anos à frente; as\nvencidas entram. `total` conta antes do `limite`.",
+        "operationId": "mercado_api_mercado_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "uf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/UF"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ordenar",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/OrdenacaoMercado",
+              "default": "potencial"
+            }
+          },
+          {
+            "in": "query",
+            "name": "vence_em_anos",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 50,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Vence Em Anos"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 2000,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MercadoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mercado"
+      }
+    },
+    "/api/mercado/editais/{id_publico}": {
+      "get": {
+        "description": "Indicadores do município do edital; `municipio` nulo (não 404) sem dados.\n\nPrefere o município de execução que a análise do modelo padrão tirou do edital\n(`origem` = `edital`); senão o da unidade compradora (`orgao`).",
+        "operationId": "mercado_edital_api_mercado_editais__id_publico__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_publico",
+            "required": true,
+            "schema": {
+              "title": "Id Publico",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MercadoEditalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mercado Edital"
+      }
+    },
     "/api/painel": {
       "get": {
         "description": "Home em cinco seções; contadores da base inteira, nunca de lista cortada.\n\nA base traz os \"Não vamos\" (a Lista os esconde por padrão): a seção deles precisa.\n`ordem` só ordena dentro de cada seção: a base não tem corte, os contadores não mudam.",
@@ -3052,6 +5873,58 @@
           }
         },
         "summary": "Painel"
+      }
+    },
+    "/api/planilhas/{id_publico}": {
+      "get": {
+        "description": "Tabela de custos: a planilha orçamentária inteira do edital, com curva ABC e totais.\n\nVazia (não 404) quando o edital não tem planilha lida; só editais do PNCP têm (7b.2).\n`linhas` vem em páginas de 500, na ordem da curva ABC; o resto é da planilha inteira.",
+        "operationId": "planilha_api_planilhas__id_publico__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_publico",
+            "required": true,
+            "schema": {
+              "title": "Id Publico",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Pagina",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanilhaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Planilha"
       }
     },
     "/api/precos/{id_publico}": {
@@ -3150,6 +6023,25 @@
         "summary": "Gravar Preferencias"
       }
     },
+    "/api/saude-ia": {
+      "get": {
+        "description": "Saúde da IA (7 e 30 dias, por fonte) das análises gravadas do modelo padrão.\n\nLê `analise_edital` e a view `gasto_llm` (0022), nunca `resposta_llm`.",
+        "operationId": "saude_ia_api_saude_ia_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaudeIAOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Saude Ia"
+      }
+    },
     "/api/status": {
       "get": {
         "operationId": "status_api_status_get",
@@ -3166,6 +6058,77 @@
           }
         },
         "summary": "Status"
+      }
+    },
+    "/api/talvez-interesse": {
+      "get": {
+        "description": "Editais fora do filtro de palavras parecidos com os triados (`radar talvez calcular`).\n\nDo maior score ao menor; sem \"Não vamos\" e sem o que passou a casar com o filtro. Só\nabertos (`todos=true` traz os encerrados). Lista vazia (não 404) antes do 1º cálculo.\nSem `dias`, a janela do config/ia.toml (a mesma do cálculo), devolvida em `dias`.",
+        "operationId": "talvez_interesse_api_talvez_interesse_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dias",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 365,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dias"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "todos",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Todos",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TalvezOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Talvez Interesse"
       }
     },
     "/api/triagem/{id_publico}": {
@@ -3247,6 +6210,94 @@
           }
         },
         "summary": "Marcar Triagem"
+      }
+    },
+    "/api/vai-sair": {
+      "get": {
+        "description": "Itens do PCA (o que os órgãos planejam contratar) com data desejada até `meses` à\nfrente, mais os atrasados de até 90 dias; ordem: data desejada, depois maior valor.\n\nFiltros no servidor, antes do corte: `uf` (item de UF desconhecida sempre entra),\n`linha`, e `previstos` (tira os que já viraram edital; o \"possível edital\" fica).",
+        "operationId": "vai_sair_lista_api_vai_sair_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "meses",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 24,
+              "minimum": 1,
+              "title": "Meses",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "uf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/UF"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          },
+          {
+            "in": "query",
+            "name": "linha",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Linha"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Linha"
+            }
+          },
+          {
+            "in": "query",
+            "name": "previstos",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Previstos",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaiSairOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Vai Sair Lista"
       }
     }
   }

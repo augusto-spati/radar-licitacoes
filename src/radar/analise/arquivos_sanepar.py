@@ -41,6 +41,7 @@ from radar.analise.arquivos_pncp import (
     ClienteArquivosPNCP,
     ErroArquivos,
     GrandeDemais,
+    selecionar,
 )
 from radar.analise.normalizacao import sem_acento
 from radar.analise.pacotes import base_do_nome, escolher_no_pacote, legivel, ler_entrada, ler_pacote
@@ -121,10 +122,17 @@ def _eh_comunicado(normalizado: str) -> bool:
     )
 
 
-def editais_sanepar(bruto: dict[str, Any] | None) -> list[ArquivoPNCP]:
-    """Edital ou termo de referência com id numérico, até 3, na ordem do id."""
+def editais_sanepar(
+    bruto: dict[str, Any] | None, depois_de: int | None = None
+) -> list[ArquivoPNCP]:
+    """Edital ou termo de referência com id numérico, até 3, na ordem do id (`selecionar`).
+
+    Na reanálise de edital com documento novo (`depois_de`), uma vaga fica para o edital mais
+    novo (o republicado). Errata, resposta e comunicado não disputam estas vagas: entram sempre
+    na vaga própria dos comunicados (`comunicados_sanepar`).
+    """
     escolhidos = [arquivo for normalizado, arquivo in _numerados(bruto) if _eh_edital(normalizado)]
-    return sorted(escolhidos, key=lambda a: a.sequencial)[:MAX_DOCUMENTOS]
+    return selecionar(escolhidos, [], depois_de)
 
 
 def _todos_os_comunicados(bruto: dict[str, Any] | None) -> list[ArquivoPNCP]:
@@ -154,10 +162,12 @@ def comunicados_fora(bruto: dict[str, Any] | None) -> int:
     return max(0, len(_todos_os_comunicados(bruto)) - MAX_COMUNICADOS)
 
 
-def arquivos_sanepar(bruto: dict[str, Any] | None) -> list[ArquivoPNCP]:
+def arquivos_sanepar(
+    bruto: dict[str, Any] | None, depois_de: int | None = None
+) -> list[ArquivoPNCP]:
     """Os comunicados (vaga própria, primeiro) e depois o edital e o termo de referência. Sem
     edital nem termo de referência, nada: comunicado sozinho não é edital."""
-    editais = editais_sanepar(bruto)
+    editais = editais_sanepar(bruto, depois_de)
     return comunicados_sanepar(bruto) + editais if editais else []
 
 
@@ -198,7 +208,9 @@ class DocumentosSanepar:
             return self._baixados[url]
         return self._cliente.baixar(url)
 
-    def listar(self, bruto: dict[str, Any] | None) -> list[ArquivoPNCP]:
+    def listar(
+        self, bruto: dict[str, Any] | None, depois_de: int | None = None
+    ) -> list[ArquivoPNCP]:
         self._baixados.clear()  # só os documentos do edital atual ficam na memória
         # Os comunicados não contam nas 3 vagas nem na numeração dos documentos do ZIP (o
         # sequencial 2 continua sendo o TR do ZIP, como nas linhas já gravadas).
@@ -209,7 +221,7 @@ class DocumentosSanepar:
                 "sanepar_comunicados_nao_lidos",
                 extra={"lidos": len(comunicados), "fora": self.comunicados_nao_lidos},
             )
-        arquivos = editais_sanepar(bruto)
+        arquivos = editais_sanepar(bruto, depois_de)
         tem_edital = bool(arquivos)
         for url_zip in pacotes_sanepar(bruto):
             vagas = MAX_DOCUMENTOS - len(arquivos)

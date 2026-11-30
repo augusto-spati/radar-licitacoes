@@ -3,7 +3,7 @@ import {act, cleanup, fireEvent, screen, within} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import type {Fonte} from '../dados/fonte';
 import type {Analise, Historico, ReferenciaPreco} from '../dados/tipos';
-import {edital, fonteFalsa, renderizar} from '../testes/apoio';
+import {edital, fonteFalsa, municipioMercado, renderizar} from '../testes/apoio';
 import {Detalhe} from './Detalhe';
 
 afterEach(cleanup);
@@ -126,6 +126,28 @@ describe('Detalhe', () => {
     expect(valorDe('Valor estimado')).toBe('sigiloso');
   });
 
+  it('detalhe_propostas_da_licitacao_so_com_dados', async () => {
+    const proposta = {
+      lote: '1',
+      posicao: 1,
+      proponente: 'CONSTRUTORA MOGNO LTDA',
+      cnpj: null,
+      valor: '1645353.68',
+      situacao: 'vencedora' as const,
+      valor_estimado: '1925516.30',
+      estimado_do_processo: false,
+      desconto: '0.1455',
+    };
+    abrir(async () => edital({proponentes: [proposta]}));
+    expect(await screen.findByRole('heading', {name: 'Propostas desta licitação'})).toBeTruthy();
+    expect(screen.getByText('CONSTRUTORA MOGNO LTDA')).toBeTruthy();
+    cleanup();
+
+    abrir(async () => edital());
+    await screen.findByText('Execução de rede de esgoto no bairro Centro');
+    expect(screen.queryByRole('heading', {name: 'Propostas desta licitação'})).toBeNull();
+  });
+
   it.each(['', '   ', 'javascript:alert(1)', 'www.compras.gov.br/36'])(
     'link %j (vazio ou sem http) não vira botão: o front não monta link por conta própria',
     async link => {
@@ -241,6 +263,8 @@ const analise = (parcial: Partial<Analise> = {}): Analise => ({
   veredito: 'verificar',
   incompleta: false,
   aviso: 'Segundo o que foi extraído do edital por IA.',
+  documentos_lidos: 1,
+  documentos_disponiveis: 1,
   itens: [
     {
       campo: 'capital_social_minimo',
@@ -360,15 +384,43 @@ describe('Detalhe: aderência (análise por IA)', () => {
     expect(screen.getByText('baixado, mas o texto não foi extraído')).toBeTruthy();
     expect(screen.getByText('falhou ao baixar')).toBeTruthy();
     expect(screen.getByText('ZIP sem edital, termo de referência ou habilitação')).toBeTruthy();
-    expect(screen.getByText(/não pôde ser lido por inteiro/)).toBeTruthy();
+    expect(screen.getByText(/Análise incompleta/)).toBeTruthy();
   });
 
   it('veredito inapto e análise incompleta aparecem no aviso', async () => {
-    abrirCom(async () => analise({veredito: 'inapto', incompleta: true, itens: []}));
+    abrirCom(async () =>
+      analise({
+        veredito: 'inapto',
+        incompleta: true,
+        documentos_lidos: 1,
+        documentos_disponiveis: 2,
+        itens: [],
+      }),
+    );
     expect(await screen.findByText('Não atende ao perfil da FR')).toBeTruthy();
     expect(screen.getByText(/Análise incompleta/)).toBeTruthy();
+    expect(screen.getByText(/Lidos 1 de 2 documentos./)).toBeTruthy();
     expect(screen.getByText(/A IA não achou exigência/)).toBeTruthy();
   });
+
+  it.each([
+    [true, 2, 2, /parte do texto não foi analisada\.$/],
+    [true, null, null, /algum documento não pôde ser lido\.$/],
+    [false, 1, 1, /extraído do edital por IA\.$/],
+  ])(
+    'aviso com incompleta=%s e %s de %s documentos lidos',
+    async (incompleta, lidos, disponiveis, fim) => {
+      abrirCom(async () =>
+        analise({
+          incompleta,
+          documentos_lidos: lidos,
+          documentos_disponiveis: disponiveis,
+        }),
+      );
+      expect(await screen.findByText(fim)).toBeTruthy();
+      expect(screen.queryByText(/Lidos \d+ de/)).toBeNull();
+    },
+  );
 
   it('campo desconhecido aparece com o nome da API', async () => {
     const [item] = analise().itens;
@@ -1128,6 +1180,55 @@ describe('Detalhe: preços de referência', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Tentar de novo'}));
     expect(await screen.findByText('R$ 182,40')).toBeTruthy();
     expect(pedir).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('Detalhe: mercado do município', () => {
+  const abrirComMercado = (mercadoDoEdital: Fonte['mercadoDoEdital']) =>
+    renderizar(<Detalhe />, {
+      fonte: fonteFalsa({obter: async () => edital(), mercadoDoEdital}),
+      endereco: `/edital/${encodeURIComponent(ID)}`,
+      padrao: '/edital/:id',
+    });
+
+  it('mostra os indicadores do município numa linha dos dados do edital', async () => {
+    const mercadoDoEdital = vi.fn<Fonte['mercadoDoEdital']>(async () => ({
+      municipio: municipioMercado(),
+      origem: 'edital',
+    }));
+    abrirComMercado(mercadoDoEdital);
+
+    expect(
+      await screen.findByText(
+        'Perdas 49% (SINISA 2023) · 520 l/lig/dia · hidrometração 72% · delegação até 06/2028',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText('potencial (Radar): 82')).toBeTruthy();
+    expect(screen.getByText('Mercado de Holambra (município do edital)')).toBeTruthy();
+    expect(mercadoDoEdital).toHaveBeenCalledWith(ID);
+  });
+
+  it('data genérica do prestador e município do órgão aparecem como tal', async () => {
+    abrirComMercado(async () => ({
+      municipio: municipioMercado({termino_generico: true, potencial: null, hidrometracao: null}),
+      origem: 'orgao',
+    }));
+
+    expect(
+      await screen.findByText(
+        'Perdas 49% (SINISA 2023) · 520 l/lig/dia · ' +
+          'delegação: data do contrato do prestador (genérica)',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText('potencial (Radar): dados insuficientes')).toBeTruthy();
+    expect(screen.getByText('Mercado de Holambra (município do órgão)')).toBeTruthy();
+  });
+
+  it('sem indicador para o município, a linha não aparece', async () => {
+    abrirComMercado(async () => ({municipio: null, origem: null}));
+
+    await screen.findByText('Execução de rede de esgoto no bairro Centro');
+    expect(screen.queryByText(/^Mercado de /)).toBeNull();
   });
 });
 

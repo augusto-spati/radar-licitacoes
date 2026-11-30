@@ -1,0 +1,90 @@
+{
+ "total_gazettes": 6,
+ "gazettes": [
+  {
+   "territory_id": "3523909",
+   "date": "2026-11-27",
+   "scraped_at": "2026-11-29T07:10:13.983551",
+   "url": "https://data.queridodiario.ok.org.br/3523909/2026-11-27/f17e02a3002a4a429f430d96a987189479d3cf37.pdf",
+   "territory_name": "Itu",
+   "state_code": "SP",
+   "excerpts": [
+    "emendas e isolamentos. \n  \nCONHECIMENTOS ESPECÍFICOS PARA 212 - OFICIAL DE CONSERVAÇÃO PREDIAL (HIDRÁULICO): \nSistemas Prediais: Funcionamento básico de redes de água fria (alimentação, cavalete, hidrômetro, caixa \nd'água, barrilete, colunas e ramais), água quente e esgoto sanitário/pluvial. \nTubulações e Conexões: Identificação e aplicação de tubos e conexões em PVC soldável (marrom), PVC roscável"
+   ],
+   "edition": "2076A",
+   "is_extra_edition": true,
+   "txt_url": "https://data.queridodiario.ok.org.br/3523909/2026-11-27/f17e02a3002a4a429f430d96a987189479d3cf37.txt"
+  },
+  {
+   "territory_id": "4104907",
+   "date": "2026-11-24",
+   "scraped_at": "2026-11-25T03:51:08.835656",
+   "url": "https://data.queridodiario.ok.org.br/4104907/2026-11-24/14abfea1bae8de8d81281ab95781b22eaa88e3f3.pdf",
+   "territory_name": "Castro",
+   "state_code": "PR",
+   "excerpts": [
+    "DIMENSÕES PLANAS NOMINAIS DE 75 CM DE LARGURA X 105 CM \nDE ALTURA, OBSERVADAS AS TOLERÂNCIAS ADMITIDAS PELA NORMA. SOLDA \nCONTÍNUA, HOMOGÊNEA, UNIFORME E ESTANQUE, RESISTENTE À RUPTURA, \nPERFURAÇÃO E VAZAMENTO, COM FÁCIL SEPARAÇÃO E ABERTURA DAS \nUNIDADES, SEM DANIFICAR O PRODUTO. CADA SACO DEVERÁ APRESENTAR \nIDENTIFICAÇÃO VISÍVEL E INDELÉVEL COM SÍMBOLO DE RISCO BIOLÓGICO \nE A INSCRIÇÃO “RESÍDUO INFECTANTE”"
+   ],
+   "edition": "3521",
+   "is_extra_edition": false,
+   "txt_url": "https://data.queridodiario.ok.org.br/4104907/2026-11-24/14abfea1bae8de8d81281ab95781b22eaa88e3f3.txt"
+  },
+  {
+   "territory_id": "3536505",
+   "date": "2026-11-17",
+   "scraped_at": "2026-11-19T17:55:24.278524",
+   "url": "https://data.queridodiario.ok.org.br/3536505/2026-11-17/409ae1c3e05313e44492d9502b638d4c05b18ee0.pdf",
+   "territory_name": "Paulínia",
+   "state_code": "SP",
+   "excerpts": [
+    "§ 2° Devem ser asseguradas formas de revogação ou de cancelamento do acesso \nutilizado para as assinaturas previstas neste decreto, sobretudo em casos de com-\nprometimento de sua segurança ou de vazamento de dados.\nArt. 5º Os níveis mínimos para as assinaturas em interações eletrônicas com a \nAdministração Municipal são:\nI - assinatura simples: admitida para as hipóteses cujo conteúdo da interação"
+   ],
+   "edition": "2883",
+   "is_extra_edition": false,
+   "txt_url": "https://data.queridodiario.ok.org.br/3536505/2026-11-17/409ae1c3e05313e44492d9502b638d4c05b18ee0.txt"
+  },
+  {
+   "territory_id": "3111200",
+   "date": "2026-11-17",
+   "scraped_at": "2026-11-19T00:44:40.648427",
+   "url": "https://data.queridodiario.ok.org.br/3111200/2026-11-17/34054e94dd12d86fcec06adf7c9ee1fe8a87d1e5.pdf",
+   "territory_name": "Campo Belo",
+   "state_code": "MG",
+   "excerpts": [
+    "identificação de uma falha ou defeito, com a finalidade de restabelecer as condições\nadequadas de funcionamento do veículo ou equipamento.\nExemplos:\n- Substituição de uma peça quebrada;\n- Reparo de vazamento de óleo;\n- Conserto do sistema de freios após identificação de defeito;\n- Substituição de bateria danificada;\n- Reparo de motor ou componentes de uma roçadeira após falha.\nA adoção dessas rotinas"
+   ],
+   "edition": "2634",
+   "is_extra_edition": false,
+   "txt_url": "https://data.queridodiario.ok.org.br/3111200/2026-11-17/34054e94dd12d86fcec06adf7c9ee1fe8a87d1e5.txt"
+  },
+  {
+   "territory_id": "3548500",
+   "date": "2026-11-09",
+   "scraped_at": "2026-11-09T16:12:30.769928",
+   "url": "https://data.queridodiario.ok.org.br/3548500/2026-11-09/20b270f8cc59f2158f47f3a8f9cf65d3fd7de885.pdf",
+   "territory_name": "Santos",
+   "state_code": "SP",
+   "excerpts": [
+    "SABESP – COMPANHIA \nDE SANEAMENTO BÁSICO DO ESTADO DE SÃO \nPAULO – I.M. 055.518-6 – AV. GOV. MÁRIO COVAS \nJR, 1040 – ESTUÁRIO \n\nFICA A EMPRESA ACIMA CITADA, INTIMADA A \nREALIZAR OS DEVIDOS REPAROS AO VAZAMENTO \nCONSTATADO NO LOCAL (RUA SÃO MIGUEL, 103 – \nMORRO SÃO BENTO). NOS TERMOS DO ARTIGO 4º \nDA LEI 852/2014, SOB PENA DE MULTA.\n\nPRAZO: 15 DIAS ÚTEIS\nDATA: 21/10/2026\n\nINTIMAÇÃO 207478 - B – SABESP –"
+   ],
+   "is_extra_edition": false,
+   "txt_url": "https://data.queridodiario.ok.org.br/3548500/2026-11-09/20b270f8cc59f2158f47f3a8f9cf65d3fd7de885.txt"
+  },
+  {
+   "territory_id": "3545209",
+   "date": "2026-11-09",
+   "scraped_at": "2026-11-11T21:37:14.175006",
+   "url": "https://data.queridodiario.ok.org.br/3545209/2026-11-09/35543ad305471a4f756bc3febc86f365999bcbc4.pdf",
+   "territory_name": "Salto",
+   "state_code": "SP",
+   "excerpts": [
+    "850,63 R$ 11.908,82\n\n3 749 Serviço VAZAMENTO DE ÁGUA - CAVALETE R$ 153,90 R$ 115.271,10\n\n4 367 Serviço VAZAMENTO DE ÁGUA - RAMAL - CALÇADA R$ 550,80 R$ 202.143,60\n\n5 367 Serviço VAZAMENTO DE ÁGUA - RAMAL - RUA R$ 675,86 R$ 248.040,62\n\n6 148 Serviço\nVAZAMENTO DE ÁGUA - REDE NA RUA (REDES DE FERRO) -\nDIÂMETROS VARIADOS\n\nR$ 1.368,90 R$ 202.597,20\n\n7 347 Serviço\nVAZAMENTO DE ÁGUA - REDE NA RUA (REDES DE PVC",
+    "R$ 1.287,90 R$ 446.901,30\n\n8 154 Serviço\nVAZAMENTO DE ÁGUA - REDE NO PASSEIO (REDES DE FERRO)\n- DIÂMETROS VARIADOS\n\nR$ 1.001,48 R$ 154.227,92\n\n9 358 Serviço\nVAZAMENTO DE ÁGUA - REDE NO PASSEIO (REDES DE PVC,\nDEFOFO E PEAD) - DIÂMETROS VARIADOS\n\nR$ 801,90 R$ 287.080,20\n\nSUBTOTAL LOTE 01\nR$\n1.677.542,72\n\nLOTE 02 - REDES & RAMAIS DE ESGOTO\n\n10 85 Serviço\nVAZAMENTO DE ESGOTO EM REDE COLETORA/EMISSÁRIO NO",
+    "604,56 R$ 136.387,60\n\n11 37 Serviço\nVAZAMENTO DE ESGOTO EM REDE COLETORA/EMISSÁRIO NO\nLEITO CARROÇÁVEL (RUA) - (REDES DE PVC OU PEAD) -\nDIÂMETROS VARIADOS\n\nR$ 1.536,99 R$ 56.868,63\n\n12 85 Serviço\nVAZAMENTO DE ESGOTO EM REDE COLETORA NO PASSEIO\n(CALÇADA) - (REDES DE CONCRETO, MANILHA OU CERÂMICA)\n- DIÂMETROS VARIADOS\n\nR$ 1.536,99 R$ 130.644,15\n\n13 37 Serviço\nVAZAMENTO DE ESGOTO EM REDE COLETORA NO PASSEIO"
+   ],
+   "edition": "2358",
+   "is_extra_edition": false,
+   "txt_url": "https://data.queridodiario.ok.org.br/3545209/2026-11-09/35543ad305471a4f756bc3febc86f365999bcbc4.txt"
+  }
+ ]
+}

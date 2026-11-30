@@ -11,7 +11,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any, Protocol
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -252,15 +252,18 @@ def versao_prompt_atual(verificacao: ConfigVerificacao | None = None) -> str:
 
 
 def ja_analisado(sessao: Session, alvo: AlvoAnalise, modelo: str, versao: str) -> bool:
-    """Já tem análise do modelo na versão. Exceção: documento que falhou por prazo na extração
-    antiga (texto jogado fora) na rodada dessa análise ou depois: analisa de novo, uma vez (a
-    nova rodada regrava o documento ou, se ele saiu da lista, ele fica com data anterior)."""
+    """Já tem análise do modelo na versão, não marcada como desatualizada pela coleta.
+
+    Exceção: documento que falhou por prazo na extração antiga (texto jogado fora) na rodada
+    dessa análise ou depois: analisa de novo, uma vez (a nova rodada regrava o documento ou, se
+    ele saiu da lista, ele fica com data anterior)."""
     criada_em = sessao.scalar(
         select(AnaliseEdital.criada_em).where(
             AnaliseEdital.fonte == alvo.fonte,
             AnaliseEdital.id_na_fonte == alvo.id_na_fonte,
             AnaliseEdital.modelo == modelo,
             AnaliseEdital.versao_prompt == versao,
+            AnaliseEdital.desatualizada_em.is_(None),
         )
     )
     if criada_em is None:
@@ -277,6 +280,42 @@ def ja_analisado(sessao: Session, alvo: AlvoAnalise, modelo: str, versao: str) -
         .limit(1)
     )
     return prazo_antigo is None
+
+
+def _hash_documentos(linhas: list[_Documento]) -> str:
+    return hashlib.sha256(
+        "|".join(f"{d.sequencial}:{d.sha256 or ''}" for d in linhas).encode()
+    ).hexdigest()
+
+
+def _desatualizada_com_mesmos_documentos(
+    sessao: Session, alvo: AlvoAnalise, modelo: str, versao: str, hash_documentos: str
+) -> AnaliseEdital | None:
+    """A análise marcada pela coleta cujos documentos, relidos, não mudaram: só tira a marca.
+
+    A coleta marca quando os documentos *podem* ter mudado (anexo novo, edital do PNCP
+    atualizado); se o hash dos documentos é o mesmo, refazer só gastaria. Commita.
+    """
+    analise = sessao.scalar(
+        select(AnaliseEdital).where(
+            AnaliseEdital.fonte == alvo.fonte,
+            AnaliseEdital.id_na_fonte == alvo.id_na_fonte,
+            AnaliseEdital.modelo == modelo,
+            AnaliseEdital.versao_prompt == versao,
+            AnaliseEdital.desatualizada_em.is_not(None),
+            AnaliseEdital.hash_documentos == hash_documentos,
+        )
+    )
+    if analise is None:
+        sessao.commit()
+        return None
+    analise.desatualizada_em = None
+    sessao.commit()
+    logger.info(
+        "analise_documentos_iguais",
+        extra={"fonte": alvo.fonte, "id_na_fonte": alvo.id_na_fonte, "modelo": modelo},
+    )
+    return analise
 
 
 def com_analise_desatualizada(sessao: Session, modelo: str, versao: str) -> set[tuple[str, str]]:
@@ -521,6 +560,35 @@ def _gravar_tentativas(
     sessao.commit()
 
 
+def _ultimo_baixado_se_desatualizada(sessao: Session, alvo: AlvoAnalise, modelo: str) -> int | None:
+    """O maior sequencial já baixado do edital, se a coleta marcou a análise (documento novo).
+
+    Só os documentos diretos: os de dentro de um ZIP (`url#nome`) são numerados 1, 2, 3.
+    Sem marca, None: a seleção é a de sempre.
+    """
+    marcada = sessao.scalar(
+        select(AnaliseEdital.id).where(
+            AnaliseEdital.fonte == alvo.fonte,
+            AnaliseEdital.id_na_fonte == alvo.id_na_fonte,
+            AnaliseEdital.modelo == modelo,
+            AnaliseEdital.desatualizada_em.is_not(None),
+        )
+    )
+    ultimo = (
+        None
+        if marcada is None
+        else sessao.scalar(
+            select(func.max(DocumentoEdital.sequencial)).where(
+                DocumentoEdital.fonte == alvo.fonte,
+                DocumentoEdital.id_na_fonte == alvo.id_na_fonte,
+                DocumentoEdital.url.not_like("%#%"),
+            )
+        )
+    )
+    sessao.commit()  # fecha a leitura antes da rede
+    return ultimo
+
+
 def _arquivos_da_fonte(
     sessao: Session, alvo: AlvoAnalise, dep: Dependencias, agora: datetime
 ) -> tuple[Baixador, list[ArquivoPNCP]]:
@@ -529,11 +597,14 @@ def _arquivos_da_fonte(
         chave = chave_pncp(alvo.id_na_fonte)
         if chave is None:
             raise ValueError(f"id do PNCP fora do formato: {alvo.id_na_fonte}")
-        return dep.cliente_arquivos, escolher_documentos(dep.cliente_arquivos.listar(*chave))
+        depois_de = _ultimo_baixado_se_desatualizada(sessao, alvo, dep.modelo)
+        listados = dep.cliente_arquivos.listar(*chave)
+        return dep.cliente_arquivos, escolher_documentos(listados, depois_de)
     if alvo.fonte == "sanepar":
         if dep.documentos_sanepar is None:
             raise ValueError("sem cliente de documentos da Sanepar")
-        return dep.documentos_sanepar, dep.documentos_sanepar.listar(alvo.bruto)
+        depois_de = _ultimo_baixado_se_desatualizada(sessao, alvo, dep.modelo)
+        return dep.documentos_sanepar, dep.documentos_sanepar.listar(alvo.bruto, depois_de)
     if alvo.fonte == "compesa":
         if dep.documentos_compesa is None:
             raise ValueError("sem cliente de documentos da Compesa")
@@ -617,6 +688,12 @@ def analisar_edital(
         if not extraidos and all(d.sem_documento_util for d in documentos.linhas):
             # Só ZIPs de anexos (memorial, planilha): o edital ainda não está publicado.
             raise SemDocumentos(f"{alvo.fonte}~{alvo.id_na_fonte}")
+        hash_documentos = _hash_documentos(documentos.linhas)
+        igual = _desatualizada_com_mesmos_documentos(
+            sessao, alvo, dep.modelo, versao, hash_documentos
+        )
+        if igual is not None:
+            return igual
         docs_incompletos = any(
             d.status != "extraido" and not d.sem_documento_util and not d.informativo
             for d in documentos.linhas
@@ -686,9 +763,6 @@ def analisar_edital(
         else:
             usados = Resposta(texto="", tokens_entrada=entrada, tokens_saida=saida, latencia_ms=0)
             custo_usd = custo(usados, dep.config.preco(dep.modelo))
-        hash_documentos = hashlib.sha256(
-            "|".join(f"{d.sequencial}:{d.sha256 or ''}" for d in documentos.linhas).encode()
-        ).hexdigest()
         valores: dict[str, Any] = {
             "fonte": alvo.fonte,
             "id_na_fonte": alvo.id_na_fonte,
@@ -707,11 +781,16 @@ def analisar_edital(
             "tokens_saida": saida,
             "custo_usd": custo_usd,
             **_colunas_dados_do_edital(exigencias),
+            "desatualizada_em": None,
+            "documentos_lidos": len(extraidos),
+            "documentos_disponiveis": sum(not d.sem_documento_util for d in documentos.linhas),
             "criada_em": agora,
         }
-        atualizar = {
+        atualizar: dict[str, Any] = {
             k: v for k, v in valores.items() if k not in ("fonte", "id_na_fonte", "modelo")
         }
+        # Reanálise na mesma versão sobrescreve a linha: o contador é o rastro dela.
+        atualizar["execucoes"] = AnaliseEdital.execucoes + 1
         analise: AnaliseEdital = sessao.scalars(
             insert(AnaliseEdital)
             .values(**valores)

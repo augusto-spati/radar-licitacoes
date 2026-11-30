@@ -34,9 +34,21 @@ PRAZO_DOWNLOAD_S = 180.0
 MAX_REDIRECTS = 5
 ORIGEM_PERMITIDA = ("https", "pncp.gov.br")
 _TIPOS_ANALISADOS = ("edital", "termo de referencia")
+# Documento que altera o edital (republicação, errata, resposta a pedido): na reanálise de um
+# edital com documento novo, o novo entra na seleção mesmo fora dos tipos analisados.
+_ALTERACAO = re.compile(
+    r"\b(errata|retifica\w*|esclarecimento\w*|resposta\w*|adendo\w*|republica(cao|do|da))\b"
+)
+
 # Tipo "Minuta do Contrato" do PNCP: penalidades, medição, pagamento e reajuste moram lá.
 _TIPO_MINUTA = "minuta do contrato"
 MAX_MINUTAS = 1
+
+
+def altera_o_edital(texto: str) -> bool:
+    return _ALTERACAO.search(sem_acento(texto)) is not None
+
+
 _ID_PNCP = re.compile(r"^(\d{14})-\d+-(\d+)/(\d{4})$")
 
 
@@ -91,16 +103,54 @@ def criar_http_arquivos() -> httpx.Client:
     )
 
 
-def escolher_documentos(arquivos: list[ArquivoPNCP]) -> list[ArquivoPNCP]:
-    """Edital ou termo de referência (tipo sem acento), até 3, na ordem do sequencial; depois
-    deles, a minuta do contrato (até `MAX_MINUTAS`), numa vaga própria: como vai por último, é
-    ela que sobra se o edital estourar `max_trechos`."""
+def selecionar(
+    elegiveis: list[ArquivoPNCP], extras: list[ArquivoPNCP], depois_de: int | None
+) -> list[ArquivoPNCP]:
+    """Até `MAX_DOCUMENTOS`, na ordem do sequencial.
+
+    Sem `depois_de`: os primeiros elegíveis (edital, TR), como sempre.
+
+    Com `depois_de` (o maior sequencial já baixado, só na reanálise de edital marcado):
+    1. uma vaga fica sempre para o elegível mais novo (o edital republicado, de sequencial maior);
+    2. as vagas seguintes vão para os documentos posteriores a `depois_de` (outro elegível novo,
+       errata, resposta, esclarecimento), do mais novo para o mais antigo;
+    3. o que sobrar volta aos elegíveis antigos, do primeiro em diante (o edital original fica
+       junto do republicado se couber; sai o elegível antigo de sequencial maior).
+    """
+    if depois_de is None:
+        return sorted(elegiveis, key=lambda a: a.sequencial)[:MAX_DOCUMENTOS]
+    escolhidos: dict[int, ArquivoPNCP] = {}
+
+    def pegar(candidatos: list[ArquivoPNCP]) -> None:
+        for a in candidatos:
+            if len(escolhidos) >= MAX_DOCUMENTOS:
+                return
+            escolhidos.setdefault(a.sequencial, a)
+
+    mais_novo_primeiro = sorted([*elegiveis, *extras], key=lambda a: -a.sequencial)
+    pegar(sorted(elegiveis, key=lambda a: -a.sequencial)[:1])
+    pegar([a for a in mais_novo_primeiro if a.sequencial > depois_de])
+    pegar(sorted(elegiveis, key=lambda a: a.sequencial))
+    return sorted(escolhidos.values(), key=lambda a: a.sequencial)
+
+
+def escolher_documentos(
+    arquivos: list[ArquivoPNCP], depois_de: int | None = None
+) -> list[ArquivoPNCP]:
+    """Edital ou termo de referência (tipo sem acento), até 3 (`selecionar`, que na reanálise
+    abre vaga para o documento novo); depois deles, a minuta do contrato (até `MAX_MINUTAS`),
+    numa vaga própria: como vai por último, é ela que sobra se o edital estourar `max_trechos`."""
     por_sequencial = sorted(arquivos, key=lambda a: a.sequencial)
     elegiveis = [
         a for a in por_sequencial if any(t in sem_acento(a.tipo_nome) for t in _TIPOS_ANALISADOS)
     ]
     minutas = [a for a in por_sequencial if _TIPO_MINUTA in sem_acento(a.tipo_nome)]
-    return elegiveis[:MAX_DOCUMENTOS] + minutas[:MAX_MINUTAS]
+    extras = [
+        a
+        for a in por_sequencial
+        if a not in elegiveis and a not in minutas and altera_o_edital(f"{a.tipo_nome} {a.titulo}")
+    ]
+    return selecionar(elegiveis, extras, depois_de) + minutas[:MAX_MINUTAS]
 
 
 class ClienteArquivosPNCP:

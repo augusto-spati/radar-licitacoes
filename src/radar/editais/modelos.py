@@ -1,20 +1,25 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import Any, Literal, get_args
 
 from sqlalchemy import (
     CHAR,
+    REAL,
+    BigInteger,
     Boolean,
     CheckConstraint,
     Computed,
+    Date,
     DateTime,
     ForeignKeyConstraint,
+    Identity,
     Index,
     Integer,
     Numeric,
     Text,
     UniqueConstraint,
+    false,
     func,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
@@ -32,6 +37,11 @@ class Fonte(StrEnum):
     dae_jundiai = "dae_jundiai"
     caesb = "caesb"
 
+
+# PNCP: dispensa de licitação e o modo de disputa da dispensa eletrônica ("Dispensa Com
+# Disputa"). Sem disputa, a dispensa é contratação direta já decidida: não é oportunidade.
+MODALIDADE_DISPENSA = 8
+MODO_DISPENSA_COM_DISPUTA = 4
 
 Situacao = Literal["aberta", "em_julgamento", "encerrada", "outra"]
 SITUACOES = get_args(Situacao)
@@ -86,9 +96,74 @@ class Edital(Base):
     )
     hash_conteudo: Mapped[str | None] = mapped_column(Text)
     bruto: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    # Anexos vistos por último (`{"nome", "id"}`), para achar o documento novo na próxima coleta.
+    # Nulo = nunca comparado (PNCP, que não lista anexos, ou edital de antes da 0020).
+    anexos: Mapped[list[dict[str, str]] | None] = mapped_column(JSONB)
+    # Quando entrou a última mudança relevante de `edital_mudanca` (só `editais.mudancas` grava).
+    mudou_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Gravado com os dados da lista porque o detalhe falhou: o primeiro detalhe bom só vira a
+    # referência, sem comparar (senão o 09:30 do detalhe contra o 10:30 da lista viraria mudança).
+    detalhe_ausente: Mapped[bool] = mapped_column(Boolean, server_default=false())
     busca: Mapped[str | None] = mapped_column(
         TSVECTOR, Computed("to_tsvector('portuguese', radar_unaccent(objeto))", persisted=True)
     )
+
+
+CampoMudanca = Literal[
+    "data_encerramento_proposta",
+    "data_abertura_proposta",
+    "situacao",
+    "valor_estimado",
+    "objeto",
+    "modalidade",
+    "documento_novo",
+]
+CAMPOS_MUDANCA = get_args(CampoMudanca)
+OrigemMudanca = Literal["coleta", "reconciliacao"]
+ORIGENS_MUDANCA = get_args(OrigemMudanca)
+TipoDocumento = Literal["resposta", "errata", "retificacao", "adendo", "republicacao"]
+TIPOS_DOCUMENTO = get_args(TipoDocumento)
+
+
+class EditalMudanca(Base):
+    """Uma diferença entre o edital gravado e o que a coleta trouxe, ou um documento novo.
+
+    `situacao` guarda a situação original (o texto da fonte); datas em ISO sem fuso (Brasília);
+    valor como decimal em texto. Em `documento_novo`, `valor_novo` é o nome do anexo e
+    `tipo_documento` a classe tirada do nome (adendo, errata...).
+    """
+
+    __tablename__ = "edital_mudanca"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["fonte", "id_na_fonte"],
+            ["edital.fonte", "edital.id_na_fonte"],
+            name="fk_edital_mudanca_edital",
+            ondelete="CASCADE",
+        ),
+        CheckConstraint(f"campo IN ({_lista_sql(CAMPOS_MUDANCA)})", name="ck_edital_mudanca_campo"),
+        CheckConstraint(
+            f"origem IN ({_lista_sql(ORIGENS_MUDANCA)})", name="ck_edital_mudanca_origem"
+        ),
+        CheckConstraint(
+            f"tipo_documento IS NULL OR tipo_documento IN ({_lista_sql(TIPOS_DOCUMENTO)})",
+            name="ck_edital_mudanca_tipo_documento",
+        ),
+        Index("ix_edital_mudanca_edital", "fonte", "id_na_fonte", "momento"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    fonte: Mapped[str] = mapped_column(Text)
+    id_na_fonte: Mapped[str] = mapped_column(Text)
+    momento: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    campo: Mapped[str] = mapped_column(Text)
+    valor_anterior: Mapped[str | None] = mapped_column(Text)
+    valor_novo: Mapped[str | None] = mapped_column(Text)
+    tipo_documento: Mapped[str | None] = mapped_column(Text)
+    origem: Mapped[str] = mapped_column(Text)
+    # Acende `edital.mudou_em` (o selo "alterado"): prazo, valor, objeto, modalidade, documento
+    # novo e situação fora do ciclo normal. Abertura → julgamento e a reconciliação não acendem.
+    relevante: Mapped[bool] = mapped_column(Boolean)
 
 
 SituacaoResultado = Literal[
@@ -257,3 +332,87 @@ class PreferenciaUsuario(Base):
     sub: Mapped[str] = mapped_column(Text, primary_key=True)
     prioridade: Mapped[list[str]] = mapped_column(ARRAY(Text))
     atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ResumoEnviado(Base):
+    """Um resumo diário por destinatário e dia (Brasília): a trava contra envio duplo.
+
+    A linha entra na mesma transação do envio e só é commitada depois do SES aceitar; falha do
+    envio desfaz a linha e a próxima execução tenta de novo. Só a CLI (dono do banco) escreve:
+    `radar_api` não tem grant.
+    """
+
+    __tablename__ = "resumo_enviado"
+
+    dia: Mapped[date] = mapped_column(Date, primary_key=True)
+    destinatario: Mapped[str] = mapped_column(Text, primary_key=True)
+    enviado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # Id do SES (nulo até o envio voltar).
+    id_mensagem: Mapped[str | None] = mapped_column(Text)
+
+
+METODOS_TALVEZ = ("vizinho", "sementes", "centroides")
+
+
+class TalvezInteresse(Base):
+    """Edital fora do filtro de palavras parecido com o que foi triado (`radar talvez calcular`).
+
+    Recalculada inteira a cada rodada. Nunca descarta nada: é só uma lista ordenada por `score`.
+    `parecido_*` é o edital triado (ou a semente do filtro) mais parecido; sem FK, como a triagem.
+    """
+
+    __tablename__ = "talvez_interesse"
+    __table_args__ = (
+        CheckConstraint(
+            f"metodo IN ({_lista_sql(METODOS_TALVEZ)})", name="ck_talvez_interesse_metodo"
+        ),
+        Index("ix_talvez_interesse_score", "score"),
+    )
+
+    fonte: Mapped[str] = mapped_column(Text, primary_key=True)
+    id_na_fonte: Mapped[str] = mapped_column(Text, primary_key=True)
+    score: Mapped[float] = mapped_column(REAL)
+    similaridade: Mapped[float] = mapped_column(REAL)
+    parecido_fonte: Mapped[str] = mapped_column(Text)
+    parecido_id_na_fonte: Mapped[str] = mapped_column(Text)
+    metodo: Mapped[str] = mapped_column(Text)
+    rotulos: Mapped[int] = mapped_column(Integer)
+    calculado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class IndicadorMunicipio(Base):
+    """Indicadores de água do município num ano de referência (SINISA/SNIS), para prospecção.
+
+    Percentuais de 0 a 100; `perdas_por_ligacao` em litros por ligação por dia. `fonte` é o
+    rótulo mostrado na tela ("SINISA 2023"). `municipio_chave` casa com `edital.municipio`
+    (ver `radar.editais.mercado.chave_municipio`).
+    """
+
+    __tablename__ = "indicador_municipio"
+    __table_args__ = (
+        CheckConstraint(
+            "codigo_ibge BETWEEN 1000000 AND 9999999", name="ck_indicador_municipio_ibge"
+        ),
+        Index("ix_indicador_municipio_uf_chave", "uf", "municipio_chave"),
+    )
+
+    codigo_ibge: Mapped[int] = mapped_column(Integer, primary_key=True)
+    ano: Mapped[int] = mapped_column(Integer, primary_key=True)
+    uf: Mapped[str] = mapped_column(CHAR(2))
+    municipio: Mapped[str] = mapped_column(Text)
+    municipio_chave: Mapped[str] = mapped_column(Text)
+    prestador: Mapped[str | None] = mapped_column(Text)
+    sigla_prestador: Mapped[str | None] = mapped_column(Text)
+    natureza_juridica: Mapped[str | None] = mapped_column(Text)
+    populacao_total: Mapped[int | None] = mapped_column(Integer)
+    populacao_atendida: Mapped[int | None] = mapped_column(Integer)
+    perdas_distribuicao: Mapped[Decimal | None] = mapped_column(Numeric)
+    perdas_por_ligacao: Mapped[Decimal | None] = mapped_column(Numeric)
+    hidrometracao: Mapped[Decimal | None] = mapped_column(Numeric)
+    perdas_faturamento: Mapped[Decimal | None] = mapped_column(Numeric)
+    instrumento_delegacao: Mapped[str | None] = mapped_column(Text)
+    termino_delegacao: Mapped[date | None] = mapped_column(Date)
+    fonte: Mapped[str] = mapped_column(Text)
+    carregado_em: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )

@@ -4,6 +4,31 @@
  */
 
 export interface paths {
+    "/api/agenda.ics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Agenda
+         * @description Prazos dos editais acompanhados em iCalendar (RFC 5545), para baixar e importar.
+         *
+         *     Acompanhados: triados como Avaliando ou Vamos participar; sem nenhum triado, apto e
+         *     verificar (perfil real). O triado que saiu dos abertos por situação anormal vem com
+         *     STATUS:CANCELLED. Atrás do mesmo JWT das outras rotas: não serve para assinatura
+         *     por URL no calendário (o app de calendário não manda o token).
+         */
+        get: operations["agenda_api_agenda_ics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/analises/{id_publico}": {
         parameters: {
             query?: never;
@@ -16,6 +41,51 @@ export interface paths {
          * @description Exigências extraídas por IA e comparadas com o perfil (modelo padrão).
          */
         get: operations["analise_api_analises__id_publico__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/avisos-diario": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Avisos Diario
+         * @description Avisos dos diários oficiais (Querido Diário, CC-BY 4.0) dos últimos `dias` dias.
+         *
+         *     Não são editais: cada um aponta para o diário e, quando casou, para o edital do mesmo
+         *     ato. Do diário mais novo para o mais antigo, até 500.
+         */
+        get: operations["avisos_diario_api_avisos_diario_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/concorrentes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Concorrencia
+         * @description Empresas que disputaram licitações da linha e UF (hoje só a Sanepar, com todas as
+         *     propostas): participações, vitórias, desconto mediano e posição média. `meses` recorta
+         *     pela homologação; vazio (não 404) sem dados.
+         */
+        get: operations["concorrencia_api_concorrentes_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -45,6 +115,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/contratos-a-vencer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Contratos
+         * @description Rescindidos há até 12 meses (primeiro) e contratos com vigência efetiva de hoje a
+         *     `meses` à frente, do mais próximo; republicações contam uma vez.
+         *
+         *     `uf` (repetível) recorta pelas UFs do filtro; sem ela, todas. `total` diz quantos
+         *     casam antes do `limite`.
+         */
+        get: operations["contratos_api_contratos_a_vencer_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/editais": {
         parameters: {
             query?: never;
@@ -57,7 +151,9 @@ export interface paths {
          * @description Sem `triagem`, esconde "Não vamos" (`nao_vamos=true` traz de volta).
          *
          *     `ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os
-         *     critérios disponíveis na ordem padrão.
+         *     critérios disponíveis na ordem padrão. `ordenar=aderencia`: maior nota de aderência
+         *     primeiro (a prioridade desempata; porta "Fora" por último), antes do `limite`, entre os
+         *     primeiros 1000 da prioridade.
          */
         get: operations["listar_api_editais_get"];
         put?: never;
@@ -108,6 +204,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/mercado": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mercado
+         * @description Mapa de prospecção: indicadores de água (SINISA) dos municípios das UFs do filtro.
+         *
+         *     Sem `uf`, todas as do filtro. `vence_em_anos`: só delegação com data própria do
+         *     município (a genérica do prestador fica de fora) que termina até N anos à frente; as
+         *     vencidas entram. `total` conta antes do `limite`.
+         */
+        get: operations["mercado_api_mercado_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mercado/editais/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mercado Edital
+         * @description Indicadores do município do edital; `municipio` nulo (não 404) sem dados.
+         *
+         *     Prefere o município de execução que a análise do modelo padrão tirou do edital
+         *     (`origem` = `edital`); senão o da unidade compradora (`orgao`).
+         */
+        get: operations["mercado_edital_api_mercado_editais__id_publico__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/painel": {
         parameters: {
             query?: never;
@@ -123,6 +266,29 @@ export interface paths {
          *     `ordem` só ordena dentro de cada seção: a base não tem corte, os contadores não mudam.
          */
         get: operations["painel_api_painel_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/planilhas/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Planilha
+         * @description Tabela de custos: a planilha orçamentária inteira do edital, com curva ABC e totais.
+         *
+         *     Vazia (não 404) quando o edital não tem planilha lida; só editais do PNCP têm (7b.2).
+         *     `linhas` vem em páginas de 500, na ordem da curva ABC; o resto é da planilha inteira.
+         */
+        get: operations["planilha_api_planilhas__id_publico__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -175,6 +341,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saude-ia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Saude Ia
+         * @description Saúde da IA (7 e 30 dias, por fonte) das análises gravadas do modelo padrão.
+         *
+         *     Lê `analise_edital` e a view `gasto_llm` (0022), nunca `resposta_llm`.
+         */
+        get: operations["saude_ia_api_saude_ia_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/status": {
         parameters: {
             query?: never;
@@ -184,6 +372,30 @@ export interface paths {
         };
         /** Status */
         get: operations["status_api_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/talvez-interesse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Talvez Interesse
+         * @description Editais fora do filtro de palavras parecidos com os triados (`radar talvez calcular`).
+         *
+         *     Do maior score ao menor; sem "Não vamos" e sem o que passou a casar com o filtro. Só
+         *     abertos (`todos=true` traz os encerrados). Lista vazia (não 404) antes do 1º cálculo.
+         *     Sem `dias`, a janela do config/ia.toml (a mesma do cálculo), devolvida em `dias`.
+         */
+        get: operations["talvez_interesse_api_talvez_interesse_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -216,10 +428,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/vai-sair": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Vai Sair Lista
+         * @description Itens do PCA (o que os órgãos planejam contratar) com data desejada até `meses` à
+         *     frente, mais os atrasados de até 90 dias; ordem: data desejada, depois maior valor.
+         *
+         *     Filtros no servidor, antes do corte: `uf` (item de UF desconhecida sempre entra),
+         *     `linha`, e `previstos` (tira os que já viraram edital; o "possível edital" fica).
+         */
+        get: operations["vai_sair_lista_api_vai_sair_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AderenciaOut
+         * @description Encaixe com a empresa, 0 a 100, sem IA, calculado na leitura (aderencia.toml + perfil).
+         */
+        AderenciaOut: {
+            /** Baixa Confianca */
+            baixa_confianca: boolean;
+            /** Criterios */
+            criterios: components["schemas"]["CriterioAderenciaOut"][];
+            /** Estimados */
+            estimados: number;
+            /** Pontos */
+            pontos: number;
+            /** Portas */
+            portas: components["schemas"]["PortaAderenciaOut"][];
+        };
         /** AnaliseOut */
         AnaliseOut: {
             /** Aviso */
@@ -228,6 +480,10 @@ export interface components {
             criada_em: string | null;
             /** Documentos */
             documentos: components["schemas"]["DocumentoAnaliseOut"][];
+            /** Documentos Disponiveis */
+            documentos_disponiveis: number | null;
+            /** Documentos Lidos */
+            documentos_lidos: number | null;
             /** Id Publico */
             id_publico: string;
             /** Incompleta */
@@ -247,6 +503,114 @@ export interface components {
             veredito: "apto" | "inapto" | "verificar";
             /** Versao Prompt */
             versao_prompt: string;
+        };
+        /**
+         * AvisoDiarioOut
+         * @description Aviso de um diário oficial (Querido Diário). Não é edital: aponta para o diário.
+         */
+        AvisoDiarioOut: {
+            /** Casamento */
+            casamento: ("processo" | "modalidade" | "objeto") | null;
+            /** Data Diario */
+            data_diario: string;
+            /** Data Sessao */
+            data_sessao: string | null;
+            /** Edital Id Publico */
+            edital_id_publico: string | null;
+            /** Edital Objeto */
+            edital_objeto: string | null;
+            /** Id */
+            id: number;
+            /** Linha */
+            linha: string;
+            /** Modalidade */
+            modalidade: string | null;
+            /** Municipio */
+            municipio: string;
+            /** Numero Contrato */
+            numero_contrato: string | null;
+            /** Numero Modalidade */
+            numero_modalidade: string | null;
+            /** Orgao */
+            orgao: string;
+            /** Orgao Cnpj */
+            orgao_cnpj: string | null;
+            /** Primeiro Visto Em */
+            primeiro_visto_em: string;
+            /** Processo */
+            processo: string | null;
+            /** Termo */
+            termo: string;
+            /** Territorio Ibge */
+            territorio_ibge: string;
+            tipo: components["schemas"]["TipoAvisoDiario"];
+            /** Uf */
+            uf: string;
+            /** Url Diario */
+            url_diario: string | null;
+        };
+        /** AvisosDiarioOut */
+        AvisosDiarioOut: {
+            /** Atribuicao */
+            atribuicao: string;
+            /** Avisos */
+            avisos: components["schemas"]["AvisoDiarioOut"][];
+            /** Cortada */
+            cortada: boolean;
+            /** Dias */
+            dias: number;
+            /** Licenca Url */
+            licenca_url: string;
+            /** Nota */
+            nota: string;
+        };
+        /** BdiDeclaradoOut */
+        BdiDeclaradoOut: {
+            /** Bdi */
+            bdi: string;
+            /** Linhas */
+            linhas: number;
+        };
+        /**
+         * CampoVerificacaoOut
+         * @description Verificação cruzada (2º modelo) de um campo: itens com selo e quantos divergiram.
+         */
+        CampoVerificacaoOut: {
+            /** Campo */
+            campo: string;
+            /** Divergentes */
+            divergentes: number;
+            /** Verificados */
+            verificados: number;
+        };
+        /** CampoVerificarOut */
+        CampoVerificarOut: {
+            /** Campo */
+            campo: string;
+            /** Itens */
+            itens: number;
+            /** Verificar */
+            verificar: number;
+        };
+        /**
+         * CasamentoPca
+         * @description O item virou edital? `publicado`: objeto parecido de verdade; `possivel`: na dúvida.
+         * @enum {string}
+         */
+        CasamentoPca: "publicado" | "possivel";
+        /** ClasseAbcOut */
+        ClasseAbcOut: {
+            /**
+             * Classe
+             * @enum {string}
+             */
+            classe: "A" | "B" | "C";
+            /** Linhas */
+            linhas: number;
+            /** Percentual */
+            percentual: string;
+            /** Valor */
+            valor: string;
         };
         /**
          * ConcentracaoOut
@@ -290,6 +654,19 @@ export interface components {
             /** Valor Minimo */
             valor_minimo: string | null;
         };
+        /** ConcorrenciaPropostasOut */
+        ConcorrenciaPropostasOut: {
+            /** Concorrentes */
+            concorrentes: components["schemas"]["ConcorrentePropostasOut"][];
+            /** Disputas */
+            disputas: number;
+            /** Licitacoes */
+            licitacoes: number;
+            /** Linha */
+            linha: string | null;
+            /** Uf */
+            uf: string | null;
+        };
         /** ConcorrenteOut */
         ConcorrenteOut: {
             /** Desconto Mediano */
@@ -301,6 +678,25 @@ export interface components {
             /** Porte */
             porte: string | null;
             ultimo: components["schemas"]["ContratoVencidoOut"];
+            /** Vitorias */
+            vitorias: number;
+        };
+        /** ConcorrentePropostasOut */
+        ConcorrentePropostasOut: {
+            /** Cnpj */
+            cnpj: string | null;
+            /** Desconto Mediano */
+            desconto_mediano: string | null;
+            /** Fora Da Faixa */
+            fora_da_faixa: number;
+            /** Participacoes */
+            participacoes: number;
+            /** Posicao Media */
+            posicao_media: string | null;
+            /** Proponente */
+            proponente: string;
+            /** Ultima Participacao */
+            ultima_participacao: string | null;
             /** Vitorias */
             vitorias: number;
         };
@@ -375,6 +771,62 @@ export interface components {
             /** Vencedor Porte */
             vencedor_porte: string | null;
         };
+        /**
+         * ContratoAVencerOut
+         * @description Contrato do PNCP que vence na janela (ou foi rescindido há pouco).
+         *
+         *     `vigencia_fim_efetiva` já conta os termos lidos; com `termos_consultados` falso ela é a do
+         *     contrato e está a confirmar (o PNCP não atualiza a vigência quando sai um aditivo).
+         */
+        ContratoAVencerOut: {
+            /** Aditivos */
+            aditivos: number;
+            /**
+             * Fonte
+             * @enum {string}
+             */
+            fonte: "PNCP" | "TCE-PE";
+            /** Fornecedor Cnpj */
+            fornecedor_cnpj: string | null;
+            /** Fornecedor Nome */
+            fornecedor_nome: string | null;
+            /** Id Pncp */
+            id_pncp: string;
+            /** Linhas */
+            linhas: string[];
+            /** Link Pncp */
+            link_pncp: string;
+            /** Municipio */
+            municipio: string | null;
+            /** Objeto */
+            objeto: string;
+            /** Orgao Cnpj */
+            orgao_cnpj: string;
+            /** Orgao Nome */
+            orgao_nome: string;
+            /** Rescindido Em */
+            rescindido_em: string | null;
+            /** Suspenso */
+            suspenso: boolean;
+            /** Termos Consultados */
+            termos_consultados: boolean;
+            /** Uf */
+            uf: string | null;
+            /** Unidade Nome */
+            unidade_nome: string | null;
+            /** Valor Atual */
+            valor_atual: string | null;
+            /** Valor Original */
+            valor_original: string | null;
+            /** Vencido Na Fonte */
+            vencido_na_fonte: boolean;
+            /** Vigencia Fim */
+            vigencia_fim: string | null;
+            /** Vigencia Fim Efetiva */
+            vigencia_fim_efetiva: string;
+            /** Vigencia Inicio */
+            vigencia_inicio: string | null;
+        };
         /** ContratoVencidoOut */
         ContratoVencidoOut: {
             /** Data */
@@ -393,12 +845,40 @@ export interface components {
             /** Valor Homologado */
             valor_homologado: string | null;
         };
+        /** ContratosAVencerOut */
+        ContratosAVencerOut: {
+            /** Contratos */
+            contratos: components["schemas"]["ContratoAVencerOut"][];
+            /** Hoje */
+            hoje: string;
+            /** Limite */
+            limite: number;
+            /** Meses */
+            meses: number;
+            /** Total */
+            total: number;
+        };
         /**
          * Criterio
          * @description Critérios da prioridade (8c), na ordem padrão.
          * @enum {string}
          */
         Criterio: "prazo" | "aderencia" | "valor" | "local";
+        /** CriterioAderenciaOut */
+        CriterioAderenciaOut: {
+            /** Criterio */
+            criterio: string;
+            /** Estimado */
+            estimado: boolean;
+            /** Maximo */
+            maximo: number;
+            /** Motivo */
+            motivo: string;
+            /** Pontos */
+            pontos: number;
+            /** Rotulo */
+            rotulo: string;
+        };
         /** DocumentoAnaliseOut */
         DocumentoAnaliseOut: {
             /** Baixado */
@@ -421,6 +901,7 @@ export interface components {
         };
         /** EditalDetalheOut */
         EditalDetalheOut: {
+            aderencia?: components["schemas"]["AderenciaOut"] | null;
             /** Data Abertura Proposta */
             data_abertura_proposta: string | null;
             /** Data Encerramento Proposta */
@@ -440,6 +921,13 @@ export interface components {
             modalidade_nome: string;
             /** Motivo Verificar */
             motivo_verificar: string | null;
+            /**
+             * Mudancas
+             * @default []
+             */
+            mudancas: components["schemas"]["MudancaOut"][];
+            /** Mudou Em */
+            mudou_em?: string | null;
             /** Municipio */
             municipio: string | null;
             /**
@@ -465,6 +953,11 @@ export interface components {
             prazo_a_confirmar: boolean;
             /** Primeiro Visto Em */
             primeiro_visto_em: string | null;
+            /**
+             * Proponentes
+             * @default []
+             */
+            proponentes: components["schemas"]["PropostaOut"][];
             /** Situacao Nome */
             situacao_nome: string;
             /**
@@ -487,6 +980,7 @@ export interface components {
         };
         /** EditalResumoOut */
         EditalResumoOut: {
+            aderencia?: components["schemas"]["AderenciaOut"] | null;
             /** Data Encerramento Proposta */
             data_encerramento_proposta: string | null;
             fonte: components["schemas"]["Fonte"];
@@ -502,6 +996,8 @@ export interface components {
             modalidade_nome: string;
             /** Motivo Verificar */
             motivo_verificar: string | null;
+            /** Mudou Em */
+            mudou_em?: string | null;
             /** Municipio */
             municipio: string | null;
             /**
@@ -604,6 +1100,18 @@ export interface components {
              */
             tipo: "lei" | "sumula" | "acordao";
         };
+        /**
+         * GastoIAOut
+         * @description Todas as chamadas pagas ao provedor na janela, da view `gasto_llm`.
+         */
+        GastoIAOut: {
+            /** Chamadas */
+            chamadas: number;
+            /** Custo Usd */
+            custo_usd: string;
+            /** Invalidas */
+            invalidas: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -677,11 +1185,114 @@ export interface components {
              */
             verificacao: "" | "confirmada" | "divergente";
         };
+        /** ItemTalvezOut */
+        ItemTalvezOut: {
+            edital: components["schemas"]["EditalResumoOut"];
+            nivel: components["schemas"]["NivelSemelhanca"];
+            parecido: components["schemas"]["ParecidoOut"];
+            /** Score */
+            score: number;
+            /** Similaridade */
+            similaridade: number;
+        };
+        /** ItemVaiSairOut */
+        ItemVaiSairOut: {
+            /** Ano */
+            ano: number;
+            /** Atualizado Em */
+            atualizado_em: string | null;
+            casamento: components["schemas"]["CasamentoPca"] | null;
+            /** Categoria */
+            categoria: string | null;
+            /** Classificacao */
+            classificacao: string | null;
+            /** Data Desejada */
+            data_desejada: string;
+            /** Descricao */
+            descricao: string | null;
+            /** Edital Id */
+            edital_id: string | null;
+            /** Id */
+            id: string;
+            /** Linhas */
+            linhas: string[];
+            motivo: components["schemas"]["MotivoPca"];
+            /** Municipio */
+            municipio: string | null;
+            /** Orgao Cnpj */
+            orgao_cnpj: string;
+            /** Orgao Nome */
+            orgao_nome: string;
+            /** Publicado */
+            publicado: boolean;
+            /** Uf */
+            uf: string | null;
+            /** Unidade Nome */
+            unidade_nome: string | null;
+            /** Valor Estimado */
+            valor_estimado: string | null;
+        };
+        /** JanelaIAOut */
+        JanelaIAOut: {
+            /** Dias */
+            dias: number;
+            /** Fontes */
+            fontes: components["schemas"]["MetricasIAOut"][];
+            gasto: components["schemas"]["GastoIAOut"] | null;
+        };
         /**
          * Linha
          * @enum {string}
          */
         Linha: "redes" | "perdas" | "comercial" | "consultoria";
+        /** LinhaPlanilhaOut */
+        LinhaPlanilhaOut: {
+            /** Bdi */
+            bdi: string | null;
+            /** Classe */
+            classe: ("A" | "B" | "C") | null;
+            /** Codigo Referencia */
+            codigo_referencia: string | null;
+            /** Conferida */
+            conferida: boolean;
+            /** Data Base */
+            data_base: string | null;
+            /** Descricao */
+            descricao: string;
+            /** E Agrupadora */
+            e_agrupadora: boolean;
+            /** Fonte Referencia */
+            fonte_referencia: string | null;
+            /** Item */
+            item: string | null;
+            /** Ordem */
+            ordem: number;
+            /** Pagina Documento */
+            pagina_documento: number | null;
+            /** Percentual */
+            percentual: string | null;
+            /** Percentual Acumulado */
+            percentual_acumulado: string | null;
+            /** Preco Sem Bdi */
+            preco_sem_bdi: string | null;
+            /** Preco Total */
+            preco_total: string;
+            /** Preco Unitario */
+            preco_unitario: string;
+            /** Quantidade */
+            quantidade: string;
+            /** Secao */
+            secao: string | null;
+            /** Servico */
+            servico: string | null;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "item" | "agrupadora" | "bdi" | "total";
+            /** Unidade */
+            unidade: string;
+        };
         /** ListaOut */
         ListaOut: {
             /** Atualizado Em */
@@ -691,6 +1302,174 @@ export interface components {
             /** Perfil Exemplo */
             perfil_exemplo: boolean;
         };
+        /** MercadoEditalOut */
+        MercadoEditalOut: {
+            municipio: components["schemas"]["MunicipioMercadoOut"] | null;
+            origem: components["schemas"]["OrigemMunicipio"] | null;
+        };
+        /** MercadoOut */
+        MercadoOut: {
+            /** Municipios */
+            municipios: components["schemas"]["MunicipioMercadoOut"][];
+            /** Total */
+            total: number;
+        };
+        /**
+         * MetodoTalvez
+         * @description Como o score foi calculado: vizinho mais parecido, sementes do filtro ou centroides.
+         * @enum {string}
+         */
+        MetodoTalvez: "vizinho" | "sementes" | "centroides";
+        /**
+         * MetricasIAOut
+         * @description Uma janela × uma fonte (`todas` = soma). Taxas de 0 a 1; nulas sem denominador.
+         *
+         *     `custo_registrado_usd` é a soma do custo gravado na análise atual de cada edital, não o
+         *     gasto (a reanálise sobrescreve o custo e a análise do cache custa ~0): gasto em `gasto`.
+         */
+        MetricasIAOut: {
+            /** Achados Descartados */
+            achados_descartados: number;
+            /** Cobertura Leitura */
+            cobertura_leitura: number | null;
+            /** Custo Registrado Por Edital Usd */
+            custo_registrado_por_edital_usd: string | null;
+            /** Custo Registrado Usd */
+            custo_registrado_usd: string;
+            /** Documentos Disponiveis */
+            documentos_disponiveis: number;
+            /** Documentos Lidos */
+            documentos_lidos: number;
+            /** Editais */
+            editais: number;
+            /** Editais Leitura Parcial */
+            editais_leitura_parcial: number;
+            /** Editais Sem Registro Leitura */
+            editais_sem_registro_leitura: number;
+            /** Evidencias Numericas */
+            evidencias_numericas: number;
+            /** Fonte */
+            fonte: string;
+            /** Incompletas */
+            incompletas: number;
+            /** Reanalises Versao Nova */
+            reanalises_versao_nova: number;
+            /** Reexecucoes Mesma Versao */
+            reexecucoes_mesma_versao: number;
+            /** Sem Lastro */
+            sem_lastro: number;
+            /** Taxa Sem Lastro */
+            taxa_sem_lastro: number | null;
+            /** Trechos */
+            trechos: number;
+            /** Trechos Invalidos */
+            trechos_invalidos: number;
+            /** Truncadas */
+            truncadas: number;
+            /** Vereditos */
+            vereditos: {
+                [key: string]: number;
+            };
+            /**
+             * Verificacao Por Campo
+             * @default []
+             */
+            verificacao_por_campo: components["schemas"]["CampoVerificacaoOut"][];
+            /** Verificar Por Campo */
+            verificar_por_campo: components["schemas"]["CampoVerificarOut"][];
+            /** Versao Antiga */
+            versao_antiga: number;
+        };
+        /**
+         * MotivoPca
+         * @description Por que o item do PCA entrou: termo da linha, classificação ou órgão de água.
+         * @enum {string}
+         */
+        MotivoPca: "termo" | "classificacao" | "orgao_agua";
+        /**
+         * MudancaOut
+         * @description Uma mudança do edital. Datas sem fuso (Brasília, como as do edital); valor decimal em
+         *     texto; em `documento_novo`, `valor_novo` é o nome do anexo e `tipo_documento` a classe tirada
+         *     dele ou nula. `relevante` falso: ciclo normal (abertura → julgamento) ou fechamento pela
+         *     reconciliação, que ficam no histórico sem acender o selo "alterado".
+         */
+        MudancaOut: {
+            /**
+             * Campo
+             * @enum {string}
+             */
+            campo: "data_encerramento_proposta" | "data_abertura_proposta" | "situacao" | "valor_estimado" | "objeto" | "modalidade" | "documento_novo";
+            /** Momento */
+            momento: string;
+            /**
+             * Origem
+             * @enum {string}
+             */
+            origem: "coleta" | "reconciliacao";
+            /** Relevante */
+            relevante: boolean;
+            /** Tipo Documento */
+            tipo_documento: ("resposta" | "errata" | "retificacao" | "adendo" | "republicacao") | null;
+            /** Valor Anterior */
+            valor_anterior: string | null;
+            /** Valor Novo */
+            valor_novo: string | null;
+        };
+        /** MunicipioMercadoOut */
+        MunicipioMercadoOut: {
+            /** Ano */
+            ano: number;
+            /** Anos Ate Termino */
+            anos_ate_termino: string | null;
+            /** Codigo Ibge */
+            codigo_ibge: number;
+            /** Delegacao Vencida */
+            delegacao_vencida: boolean;
+            /** Editais Abertos */
+            editais_abertos: number;
+            /** Editais Total */
+            editais_total: number;
+            /** Fonte */
+            fonte: string;
+            /** Hidrometracao */
+            hidrometracao: string | null;
+            /** Instrumento Delegacao */
+            instrumento_delegacao: string | null;
+            /** Municipio */
+            municipio: string;
+            /** Natureza Juridica */
+            natureza_juridica: string | null;
+            /** Perdas Distribuicao */
+            perdas_distribuicao: string | null;
+            /** Perdas Estimadas */
+            perdas_estimadas: boolean;
+            /** Perdas Faturamento */
+            perdas_faturamento: string | null;
+            /** Perdas Por Ligacao */
+            perdas_por_ligacao: string | null;
+            /** Populacao Atendida */
+            populacao_atendida: number | null;
+            /** Populacao Total */
+            populacao_total: number | null;
+            /** Potencial */
+            potencial: number | null;
+            /** Prestador */
+            prestador: string | null;
+            /** Sigla Prestador */
+            sigla_prestador: string | null;
+            /** Termino Delegacao */
+            termino_delegacao: string | null;
+            /** Termino Generico */
+            termino_generico: boolean;
+            /** Uf */
+            uf: string;
+        };
+        /**
+         * NivelSemelhanca
+         * @description Faixa do cosseno com o "parecido com" (sem calibração): alta, média ou baixa.
+         * @enum {string}
+         */
+        NivelSemelhanca: "alta" | "media" | "baixa";
         /**
          * OpcaoDePrazo
          * @description O prazo legal de um regime (um só quando o regime é conhecido; os dois quando não é).
@@ -707,6 +1486,27 @@ export interface components {
              */
             regime: "lei_14133" | "lei_13303";
         };
+        /**
+         * OrdenacaoMercado
+         * @description Ordem da página Mercado: potencial, perdas e população do maior para o menor;
+         *     hidrometração e vencimento da delegação do menor para o maior.
+         * @enum {string}
+         */
+        OrdenacaoMercado: "potencial" | "perdas" | "perdas_ligacao" | "hidrometracao" | "populacao" | "vencimento";
+        /**
+         * OrdenarLista
+         * @description `prioridade`: a ordem dos critérios (`ordem=`). `aderencia`: maior nota primeiro, com a
+         *     prioridade no desempate.
+         * @enum {string}
+         */
+        OrdenarLista: "prioridade" | "aderencia";
+        /**
+         * OrigemMunicipio
+         * @description `edital`: município de execução tirado do edital pela análise; `orgao`: o da unidade
+         *     compradora (pode ser só a sede de uma companhia estadual).
+         * @enum {string}
+         */
+        OrigemMunicipio: "edital" | "orgao";
         /** PainelOut */
         PainelOut: {
             /** Atualizado Em */
@@ -718,6 +1518,73 @@ export interface components {
             perfil_exemplo: boolean;
             /** Secoes */
             secoes: components["schemas"]["SecaoPainelOut"][];
+        };
+        /** ParecidoOut */
+        ParecidoOut: {
+            /** Id Publico */
+            id_publico: string;
+            /** Objeto */
+            objeto: string | null;
+            triagem: components["schemas"]["EstadoTriagem"] | null;
+        };
+        /**
+         * PlanilhaOut
+         * @description Tabela de custos do edital: a planilha orçamentária inteira, com curva ABC e totais.
+         *
+         *     Sem planilha lida, `linhas` vem vazia e `total_linhas` é 0 (`status` diz o estado da
+         *     leitura, nulo se o edital nunca foi processado). ABC, totais e BDI são da planilha
+         *     inteira e só dos itens; só `linhas` é paginado (`por_pagina` por página).
+         */
+        PlanilhaOut: {
+            /** Abc */
+            abc: components["schemas"]["ClasseAbcOut"][];
+            /** Bdi Citado */
+            bdi_citado: string | null;
+            /** Bdi Fora Das Linhas */
+            bdi_fora_das_linhas: string | null;
+            /**
+             * Bdi Nos Precos
+             * @enum {string}
+             */
+            bdi_nos_precos: "sim" | "nao" | "desconhecido";
+            /** Bdis */
+            bdis: components["schemas"]["BdiDeclaradoOut"][];
+            /** Confere Estimado */
+            confere_estimado: boolean | null;
+            /** Documento */
+            documento: string | null;
+            /** Linhas */
+            linhas: components["schemas"]["LinhaPlanilhaOut"][];
+            /** Linhas Com Servico */
+            linhas_com_servico: number;
+            /** Linhas Conta Exata */
+            linhas_conta_exata: number;
+            /** Linhas Fora Das Somas */
+            linhas_fora_das_somas: number;
+            /** Metodo */
+            metodo: string | null;
+            /** Pagina */
+            pagina: number;
+            /** Paginas */
+            paginas: number;
+            /** Por Pagina */
+            por_pagina: number;
+            /** Razao Estimado */
+            razao_estimado: string | null;
+            /** Soma Confere */
+            soma_confere: boolean | null;
+            /** Status */
+            status: string | null;
+            /** Total Com Bdi */
+            total_com_bdi: string;
+            /** Total Declarado */
+            total_declarado: string | null;
+            /** Total Linhas */
+            total_linhas: number;
+            /** Total Planilha */
+            total_planilha: string;
+            /** Valor Estimado */
+            valor_estimado: string | null;
         };
         /** PontoContestavelOut */
         PontoContestavelOut: {
@@ -752,6 +1619,23 @@ export interface components {
             tipo_pedido: "impugnacao" | "esclarecimento";
             /** Titulo */
             titulo: string;
+        };
+        /**
+         * PortaAderenciaOut
+         * @description Porta que acendeu: muda o rótulo do edital, nunca o esconde.
+         */
+        PortaAderenciaOut: {
+            /**
+             * Chave
+             * @enum {string}
+             */
+            chave: "me_epp" | "consorcio_vedado" | "so_consorcio";
+            /** Fora */
+            fora: boolean;
+            /** Motivo */
+            motivo: string;
+            /** Rotulo */
+            rotulo: string;
         };
         /** PrazoOut */
         PrazoOut: {
@@ -828,6 +1712,30 @@ export interface components {
             disponiveis: components["schemas"]["Criterio"][];
             /** Prioridade */
             prioridade: components["schemas"]["Criterio"][];
+        };
+        /** PropostaOut */
+        PropostaOut: {
+            /** Cnpj */
+            cnpj: string | null;
+            /** Desconto */
+            desconto: string | null;
+            /** Estimado Do Processo */
+            estimado_do_processo: boolean;
+            /** Lote */
+            lote: string;
+            /** Posicao */
+            posicao: number | null;
+            /** Proponente */
+            proponente: string;
+            /**
+             * Situacao
+             * @enum {string}
+             */
+            situacao: "vencedora" | "classificada" | "desclassificada" | "inabilitada" | "participante" | "acima_do_maximo" | "implausivel";
+            /** Valor */
+            valor: string | null;
+            /** Valor Estimado */
+            valor_estimado: string | null;
         };
         /** ReferenciaOut */
         ReferenciaOut: {
@@ -935,6 +1843,28 @@ export interface components {
             /** Unidade */
             unidade: string;
         };
+        /**
+         * SaudeIAOut
+         * @description Saúde da IA tirada das análises gravadas (só a mais nova de cada edital).
+         */
+        SaudeIAOut: {
+            /** Editais Versao Antiga */
+            editais_versao_antiga: number;
+            /** Editais Versao Antiga Por Fonte */
+            editais_versao_antiga_por_fonte: {
+                [key: string]: number;
+            };
+            /** Gerado Em */
+            gerado_em: string | null;
+            /** Janelas */
+            janelas: components["schemas"]["JanelaIAOut"][];
+            /** Modelo */
+            modelo: string;
+            /** Versao Atual */
+            versao_atual: string;
+            /** Versoes */
+            versoes: components["schemas"]["VersaoPromptOut"][];
+        };
         /** SecaoPainelOut */
         SecaoPainelOut: {
             /**
@@ -952,6 +1882,23 @@ export interface components {
             /** Atualizado Em */
             atualizado_em: string | null;
         };
+        /** TalvezOut */
+        TalvezOut: {
+            /** Calculado Em */
+            calculado_em: string | null;
+            /** Dias */
+            dias: number;
+            /** Itens */
+            itens: components["schemas"]["ItemTalvezOut"][];
+            metodo: components["schemas"]["MetodoTalvez"] | null;
+            /** Rotulos */
+            rotulos: number;
+        };
+        /**
+         * TipoAvisoDiario
+         * @enum {string}
+         */
+        TipoAvisoDiario: "aviso_licitacao" | "extrato_contrato" | "homologacao" | "dispensa" | "ratificacao";
         /** TriagemIn */
         TriagemIn: {
             estado: components["schemas"]["EstadoTriagem"];
@@ -973,6 +1920,19 @@ export interface components {
          * @enum {string}
          */
         UF: "SP" | "PR" | "PE" | "MG" | "DF";
+        /** VaiSairOut */
+        VaiSairOut: {
+            /** Itens */
+            itens: components["schemas"]["ItemVaiSairOut"][];
+            /** Lido Em */
+            lido_em: string | null;
+            /** Meses */
+            meses: number;
+            /** Total */
+            total: number;
+            /** Truncado */
+            truncado: boolean;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -999,6 +1959,15 @@ export interface components {
             /** Vitorias */
             vitorias: number;
         };
+        /** VersaoPromptOut */
+        VersaoPromptOut: {
+            /** Atual */
+            atual: boolean;
+            /** Editais */
+            editais: number;
+            /** Versao */
+            versao: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -1008,6 +1977,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    agenda_api_agenda_ics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": string;
+                };
+            };
+        };
+    };
     analise_api_analises__id_publico__get: {
         parameters: {
             query?: never;
@@ -1026,6 +2015,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnaliseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    avisos_diario_api_avisos_diario_get: {
+        parameters: {
+            query?: {
+                dias?: number;
+                uf?: components["schemas"]["UF"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvisosDiarioOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    concorrencia_api_concorrentes_get: {
+        parameters: {
+            query?: {
+                linha?: components["schemas"]["Linha"] | null;
+                uf?: components["schemas"]["UF"] | null;
+                meses?: number | null;
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConcorrenciaPropostasOut"];
                 };
             };
             /** @description Validation Error */
@@ -1070,6 +2125,39 @@ export interface operations {
             };
         };
     };
+    contratos_api_contratos_a_vencer_get: {
+        parameters: {
+            query?: {
+                meses?: number;
+                uf?: components["schemas"]["UF"][] | null;
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContratosAVencerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     listar_api_editais_get: {
         parameters: {
             query?: {
@@ -1083,6 +2171,7 @@ export interface operations {
                 triagem?: components["schemas"]["FiltroTriagem"][] | null;
                 nao_vamos?: boolean;
                 ordem?: components["schemas"]["Criterio"][] | null;
+                ordenar?: components["schemas"]["OrdenarLista"];
             };
             header?: never;
             path?: never;
@@ -1172,6 +2261,71 @@ export interface operations {
             };
         };
     };
+    mercado_api_mercado_get: {
+        parameters: {
+            query?: {
+                uf?: components["schemas"]["UF"][] | null;
+                ordenar?: components["schemas"]["OrdenacaoMercado"];
+                vence_em_anos?: number | null;
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MercadoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mercado_edital_api_mercado_editais__id_publico__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MercadoEditalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     painel_api_painel_get: {
         parameters: {
             query?: {
@@ -1190,6 +2344,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PainelOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    planilha_api_planilhas__id_publico__get: {
+        parameters: {
+            query?: {
+                pagina?: number;
+            };
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanilhaOut"];
                 };
             };
             /** @description Validation Error */
@@ -1287,6 +2474,26 @@ export interface operations {
             };
         };
     };
+    saude_ia_api_saude_ia_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaudeIAOut"];
+                };
+            };
+        };
+    };
     status_api_status_get: {
         parameters: {
             query?: never;
@@ -1303,6 +2510,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StatusOut"];
+                };
+            };
+        };
+    };
+    talvez_interesse_api_talvez_interesse_get: {
+        parameters: {
+            query?: {
+                dias?: number | null;
+                limite?: number;
+                todos?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TalvezOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1359,6 +2599,40 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    vai_sair_lista_api_vai_sair_get: {
+        parameters: {
+            query?: {
+                meses?: number;
+                uf?: components["schemas"]["UF"][] | null;
+                linha?: components["schemas"]["Linha"] | null;
+                previstos?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VaiSairOut"];
+                };
             };
             /** @description Validation Error */
             422: {
