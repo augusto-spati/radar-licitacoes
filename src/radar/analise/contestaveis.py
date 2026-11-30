@@ -21,7 +21,7 @@ import re
 import tomllib
 import unicodedata
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal, InvalidOperation
 from importlib import resources
@@ -30,6 +30,7 @@ from typing import Any, Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from radar.analise.medicao import campos_medidos, medido
 from radar.analise.normalizacao import base_do_percentual, classe_da_vedacao_de_consorcio
 
 # Os dois regimes que o catálogo conhece (chaves de força, prazo e texto)...
@@ -69,6 +70,13 @@ AVISO_PRAZO_SEM_REGIME = (
 AVISO_PRAZO_EDITAL_MAIS_CURTO = (
     " O trecho do edital indica menos antecedência que o prazo legal considerado; o Radar"
     " manteve o legal, mais restritivo. Confira no edital."
+)
+
+
+# Ponto que se apoia em campo lido pela IA sem acerto medido (`radar.analise.medicao`).
+AVISO_NAO_MEDIDO = (
+    "Hipótese: o campo foi lido pela IA e ainda não tem acerto medido; confira no edital antes"
+    " de usar."
 )
 
 
@@ -2082,9 +2090,15 @@ def avaliar(
     edital: DadosEdital,
     catalogo: Catalogo,
     hoje: date,
+    medidos: frozenset[str] | None = None,
 ) -> Contestaveis:
     """Os pontos contestáveis do edital e o prazo-limite estimado. Sem exigências (edital não
-    analisado), só o prazo."""
+    analisado), só o prazo.
+
+    Ponto que se apoia em campo sem acerto medido (fora de `medidos`; padrão: o registro de
+    config/ia.toml) nunca sai firme: vira hipótese a conferir (`condicional`)."""
+    if medidos is None:
+        medidos = campos_medidos()
     if isinstance(exigencias, BaseModel):
         exigencias = exigencias.model_dump(mode="json")
     dados: Mapping[str, Any] = exigencias or {}
@@ -2103,6 +2117,12 @@ def avaliar(
             if catalogo.citacoes[chave].vale_em(regime)
         ]
         for disparo in REGRAS[entrada.regra](ctx, entrada):
+            if not disparo.condicional and any(
+                not medido(e.campo, medidos, dados) for e in disparo.evidencias
+            ):
+                disparo = replace(
+                    disparo, condicional=True, resumo=f"{disparo.resumo} {AVISO_NAO_MEDIDO}"
+                )
             titulo = entrada.titulo
             if disparo.condicional and entrada.titulo_condicional:
                 titulo = entrada.titulo_condicional

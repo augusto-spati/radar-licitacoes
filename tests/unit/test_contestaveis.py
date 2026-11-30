@@ -4,6 +4,7 @@ import json
 import tomllib
 from datetime import date, datetime
 from decimal import Decimal
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +17,6 @@ from radar.analise.contestaveis import (
     Contestaveis,
     DadosEdital,
     PontoContestavel,
-    avaliar,
     carregar_catalogo,
     citacoes_fora_do_catalogo,
     data_do_certame,
@@ -26,7 +26,9 @@ from radar.analise.contestaveis import (
     ler_catalogo,
     regime_do_edital,
 )
+from radar.analise.contestaveis import avaliar as _avaliar_com_registro
 from radar.analise.exigencias import Atestado, CategoriaEvidencia, Exigencias
+from radar.analise.medicao import TODOS
 from radar.analise.minuta_contestaveis import (
     CABECALHO,
     CORTE,
@@ -35,6 +37,10 @@ from radar.analise.minuta_contestaveis import (
     gerar_minuta,
     pontos_da_peca,
 )
+
+# Estes testes medem as regras; a contenção dos campos sem acerto medido tem teste próprio
+# (test_contencao_campos_ia.py).
+avaliar = partial(_avaliar_com_registro, medidos=TODOS)
 
 RAIZ = Path(__file__).resolve().parents[2]
 CAMINHO = RAIZ / "config" / "catalogo_contestaveis.toml"
