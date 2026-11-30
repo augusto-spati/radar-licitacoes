@@ -76,14 +76,23 @@ type Regime = Literal["lei_13303", "lei_14133", "nao_identificado"]
 _NOME_13303 = re.compile(
     r"\bS\s*[./]?\s*A\.?\s*$"
     r"|\bCOMPANHIA\s+(?:\w+\s+)?DE\s+(?:SANEAMENTO|[ÁA]GUAS?|ESGOTOS?)\b"
-    r"|^\s*EMPRESA\b",
+    r"|^\s*EMPRESA\b"
+    # Os mesmos nomes do catálogo de pontos contestáveis (`regimes`), para os dois cálculos
+    # não divergirem: NOVACAP (empresa pública do DF) e companhias de habitação e de
+    # urbanização (sociedades de economia mista).
+    r"|\b(?:NOVACAP|COHAB|CDHU)\b|\bURBANIZADORA\s+DA\s+NOVA\s+CAPITAL\b"
+    r"|\b(?:COMPANHIA|CIA\.?)\s+(?:\w+\s+){0,2}?(?:D[EOA]\s+)?"
+    r"(?:HABITA[ÇC][ÃA]O|URBANIZA[ÇC][ÃA]O)\b"
+    r"|\b(?:COMPANHIA|CIA\.?)\s+URBANIZADORA\b",
     re.IGNORECASE,
 )
 # Administração direta, autarquias e fundações (Lei 14.133).
 _NOME_14133 = re.compile(
     r"\b(?:MUNIC[ÍI]PIO|PREFEITURA|C[ÂA]MARA|SECRETARIA|ESTADO\s+D[EOA]|GOVERNO|MINIST[ÉE]RIO"
     r"|SERVI[ÇC]O\s+AUT[ÔO]NOMO|SAAE|SAE|SEMAE|AUTARQUIA|DEPARTAMENTO|FUNDO|FUNDA[ÇC][ÃA]O"
-    r"|INSTITUTO|UNIVERSIDADE|AG[ÊE]NCIA|CONS[ÓO]RCIO|TRIBUNAL|COMANDO|POL[ÍI]CIA)\b",
+    r"|INSTITUTO|UNIVERSIDADE|AG[ÊE]NCIA|CONS[ÓO]RCIO|TRIBUNAL|COMANDO|POL[ÍI]CIA"
+    # "Serviço de Água e Esgoto de Pirassununga" (SAEP): autarquia sem "autônomo" no nome.
+    r"|SERVI[ÇC]O\s+(?:\w+\s+)?DE\s+[ÁA]GUAS?\s+E\s+ESGOTOS?|SAEP)\b",
     re.IGNORECASE,
 )
 # 14.133 art. 59 § 4º (obras e engenharia, presunção relativa); 13.303 art. 56 § 3º: 70% do

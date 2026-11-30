@@ -45,6 +45,11 @@ MINUTA_SEM_CITACAO_SEGURA = (
     " não foi gerado. Os pontos acima continuam valendo como triagem."
 )
 MINUTA_EDITAL_FECHADO = "Minuta indisponível: o edital não está aberto."
+MINUTA_PRAZO_ENCERRADO = (
+    "Minuta indisponível: o prazo estimado para impugnar ou pedir esclarecimento encerrou em"
+    " {data}. Os pontos acima continuam valendo como triagem; confira no edital se o prazo"
+    " foi reaberto."
+)
 MINUTA_SEM_REGIME = (
     "Minuta indisponível: o Radar não identificou se o órgão é estatal (Lei 13.303/2016) ou"
     " administração direta (Lei 14.133/2021), e a peça depende disso. Confirme o regime no"
@@ -167,6 +172,10 @@ def _minuta(
         return None, MINUTA_EDITAL_FECHADO
     if resultado.regime == "nao_identificado":
         return None, MINUTA_SEM_REGIME
+    limite = resultado.prazo.data_limite
+    if resultado.prazo.vencido and limite is not None:
+        # Peça com prazo vencido não se protocola: a tela avisa em vez de oferecer a minuta.
+        return None, MINUTA_PRAZO_ENCERRADO.format(data=limite.strftime("%d/%m/%Y"))
     link = link_http(edital.link_origem) or link_reserva(edital.fonte, edital.id_na_fonte)
     try:
         minuta = gerar_minuta(

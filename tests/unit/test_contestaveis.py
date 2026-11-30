@@ -82,6 +82,10 @@ def _valor(numero: str | None, trecho: str = TRECHO_PL, **extra: Any) -> dict[st
     return {"numero": numero, "trecho": trecho, "pagina": 3, **extra}
 
 
+# A regra confere que o trecho veda o consórcio em si (não basta o `valor`).
+VEDACAO = "É vedada a participação de empresas reunidas em consórcio."
+
+
 def _cat(valor: str, trecho: str = "trecho", **extra: Any) -> dict[str, Any]:
     return {"valor": valor, "trecho": trecho, "pagina": 4, **extra}
 
@@ -551,7 +555,7 @@ def test_visita_nao_dispara(catalogo: Catalogo, visita: dict[str, Any]) -> None:
 
 
 def test_consorcio_vedado_dispara_como_esclarecimento(catalogo: Catalogo) -> None:
-    ponto = _ponto(_avaliar(catalogo, {"consorcio": _cat("vedado")}), "consorcio-vedado")
+    ponto = _ponto(_avaliar(catalogo, {"consorcio": _cat("vedado", VEDACAO)}), "consorcio-vedado")
 
     assert (ponto.forca, ponto.tipo_pedido) == ("fraca", "esclarecimento")
     assert ponto.titulo == "Consórcio vedado: pedir a justificativa"
@@ -561,7 +565,7 @@ def test_consorcio_vedado_dispara_como_esclarecimento(catalogo: Catalogo) -> Non
     assert [f.status for f in ponto.fundamentos] == ["verificado"] * 2 + ["secundario"] * 2
 
 
-@pytest.mark.parametrize("consorcio", [_cat("permitido"), _cat("vedado", conflito=True)])
+@pytest.mark.parametrize("consorcio", [_cat("permitido"), _cat("vedado", VEDACAO, conflito=True)])
 def test_consorcio_nao_dispara(catalogo: Catalogo, consorcio: dict[str, Any]) -> None:
     assert _ids(_avaliar(catalogo, {"consorcio": consorcio})) == set()
 
@@ -1166,7 +1170,7 @@ def test_regime_nao_identificado_mostra_os_dois_prazos_e_usa_o_mais_restritivo(
     catalogo: Catalogo,
 ) -> None:
     resultado = avaliar(
-        {"consorcio": _cat("vedado")}, _edital("pncp", orgao="Petrobras"), catalogo, HOJE
+        {"consorcio": _cat("vedado", VEDACAO)}, _edital("pncp", orgao="Petrobras"), catalogo, HOJE
     )
     prazo = resultado.prazo
 
@@ -1505,7 +1509,9 @@ def test_minuta_so_de_esclarecimento_nao_pede_retificacao(catalogo: Catalogo) ->
 
 
 def test_minuta_avisa_prazo_vencido(catalogo: Catalogo) -> None:
-    resultado = avaliar({"consorcio": _cat("vedado")}, _edital(), catalogo, date(2026, 12, 8))
+    resultado = avaliar(
+        {"consorcio": _cat("vedado", VEDACAO)}, _edital(), catalogo, date(2026, 12, 8)
+    )
 
     minuta = gerar_minuta(resultado, DADOS_MINUTA, catalogo, date(2026, 12, 8))
 
@@ -1523,7 +1529,7 @@ def test_minuta_avisa_prazo_vencido(catalogo: Catalogo) -> None:
 def test_minuta_nao_sai_com_citacao_fora_do_catalogo(
     catalogo: Catalogo, acrescimo: str, achado: str
 ) -> None:
-    resultado = _avaliar(catalogo, {"consorcio": _cat("vedado")})
+    resultado = _avaliar(catalogo, {"consorcio": _cat("vedado", VEDACAO)})
     ponto = resultado.pontos[0]
     adulterado = resultado.model_copy(
         update={"pontos": [ponto.model_copy(update={"argumento": ponto.argumento + acrescimo})]}

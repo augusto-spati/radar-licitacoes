@@ -21,7 +21,7 @@
 # Origem: pesquisa de 2026-11-29, revisão adversária do mesmo dia e auditorias jurídica e
 # técnica de 2026-11-30 (docs/etapas/09-pontos-contestaveis.md).
 
-versao = "2026-11-30.2"
+versao = "2026-11-30.3"
 
 # ---------------------------------------------------------------------------------------------
 # Regime jurídico. Sociedades de economia mista e empresas públicas seguem a Lei 13.303/2016 e
@@ -39,11 +39,21 @@ orgaos_13303 = [
     "correios",
     "ebct",
     "empresa brasileira de correios e telegrafos",
+    # Empresa pública do Distrito Federal (Lei 5.861/1972); licita pelo regulamento próprio.
+    "novacap",
+    "urbanizadora da nova capital",
+    # Companhias de habitação são sociedades de economia mista (COHAB Santista: "sociedade de
+    # economia mista municipal", no preâmbulo do edital).
+    "cohab",
+    "cdhu",
 ]
 # Expressões regulares sobre o nome sem acento. "Companhia" e "Empresa" só valem com o ramo de
 # saneamento: "Companhia de Engenharia de Combate" e "Cia de Comando" são órgãos militares.
 padroes_orgao_13303 = [
     '\b(?:companhia|empresa) (?:[a-z]+ ){0,3}?(?:de |do |da |dos |das )?(?:saneamento|aguas?|esgotos?)\b',
+    # Companhias de habitação e de urbanização (estatais estaduais e municipais).
+    '\b(?:companhia|cia\.?) (?:[a-z]+ ){0,2}?(?:de |do |da )?(?:habitacao|urbanizacao)\b',
+    '\b(?:companhia|cia\.?) urbanizadora\b',
 ]
 # Administração direta, autarquias e fundações (Lei 14.133). O que não casar com nada fica
 # "nao_identificado": o prazo usa o mais restritivo e a tela mostra os dois.
@@ -53,6 +63,10 @@ padroes_orgao_14133 = [
     # Autarquias e serviços municipais de saneamento, o público principal do Radar.
     '\b(?:samae|dmae|dmaes|sanep|semasa|saaeb|daae|daep|saneamento municipal)\b',
     '\bservico (?:[a-z]+ )?(?:autonomo|municipal|intermunicipal)\b',
+    # "Serviço de Água e Esgoto de Pirassununga" (SAEP): autarquia municipal sem "autônomo" no
+    # nome. "Companhia/Empresa de Água e Esgoto" já saiu como estatal, acima.
+    '\bservico (?:[a-z]+ )?de aguas? e esgotos?\b',
+    '\bsaep\b',
     '\bsuperintendencia\b',
     '\b(?:conselho|assembleia|hospital|procuradoria|defensoria|controladoria)\b',
     '\b(?:instituto|universidade|agencia|consorcio|tribunal|comando|policia)\b',
