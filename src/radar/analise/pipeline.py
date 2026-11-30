@@ -1000,3 +1000,24 @@ def recomparar(sessao: Session, perfil: Perfil, lote: int = 200) -> tuple[int, i
             analise.comparacao = comparacao.model_dump(mode="json")
         sessao.commit()
     return len(ids), mudaram
+
+
+def analises_recentes(
+    sessao: Session, modelo: str, n: int, versao: str | None = None
+) -> list[AnaliseEdital]:
+    """As `n` análises mais novas do modelo (uma por edital; só da `versao`, se dada)."""
+    consulta = select(AnaliseEdital).where(AnaliseEdital.modelo == modelo)
+    if versao is not None:
+        consulta = consulta.where(AnaliseEdital.versao_prompt == versao)
+    consulta = consulta.order_by(AnaliseEdital.criada_em.desc(), AnaliseEdital.id.desc())
+    vistos: set[tuple[str, str]] = set()
+    saida: list[AnaliseEdital] = []
+    for analise in sessao.scalars(consulta.limit(n * 5)):
+        chave = (analise.fonte, analise.id_na_fonte)
+        if chave in vistos:
+            continue
+        vistos.add(chave)
+        saida.append(analise)
+        if len(saida) >= n:
+            break
+    return saida

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITULO__</title>
+<style>
+:root { --fundo:#f7f7f5; --cartao:#fff; --texto:#1d1d1b; --suave:#6b6b66; --borda:#dcdcd6;
+  --certo:#1f7a3d; --errado:#b42318; --corrigir:#9a6700; --destaque:#eef3ff; }
+@media (prefers-color-scheme: dark) { :root { --fundo:#141413; --cartao:#1f1f1d;
+  --texto:#ececea; --suave:#a3a39d; --borda:#3a3a36; --certo:#4ac26b; --errado:#ff7b72;
+  --corrigir:#e3b341; --destaque:#1c2433; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--fundo); color:var(--texto);
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+header { position:sticky; top:0; background:var(--fundo); border-bottom:1px solid var(--borda);
+  padding:10px 16px; z-index:1; }
+header h1 { font-size:17px; margin:0 0 6px; }
+.barra { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.barra input { flex:1 1 140px; min-width:0; padding:8px; border:1px solid var(--borda);
+  border-radius:8px; background:var(--cartao); color:var(--texto); font-size:16px; }
+main { max-width:760px; margin:0 auto; padding:12px 16px 80px; }
+.cartao { background:var(--cartao); border:1px solid var(--borda); border-radius:12px;
+  padding:12px; margin:0 0 12px; }
+.cartao.certo { border-left:6px solid var(--certo); }
+.cartao.errado, .cartao.faltou { border-left:6px solid var(--errado); }
+.cartao.corrigir { border-left:6px solid var(--corrigir); }
+.meta { color:var(--suave); font-size:13px; overflow-wrap:anywhere; }
+.campo { font-weight:600; margin:4px 0; }
+.valor { font-size:18px; margin:4px 0 8px; overflow-wrap:anywhere; }
+blockquote { margin:0 0 8px; padding:8px 10px; background:var(--destaque); border-radius:8px;
+  overflow-wrap:anywhere; }
+a { color:inherit; }
+.botoes { display:flex; gap:8px; flex-wrap:wrap; }
+button { flex:1 1 30%; min-height:44px; border-radius:8px; border:1px solid var(--borda);
+  background:var(--cartao); color:var(--texto); font-size:15px; }
+button.ativo[data-v="certo"] { background:var(--certo); color:#fff; }
+button.ativo[data-v="errado"], button.ativo[data-v="faltou"] { background:var(--errado); color:#fff; }
+button.ativo[data-v="corrigir"] { background:var(--corrigir); color:#fff; }
+.correcao { width:100%; margin-top:8px; padding:8px; border:1px solid var(--borda);
+  border-radius:8px; background:var(--cartao); color:var(--texto); font-size:16px; }
+.oculto { display:none; }
+#baixar { position:fixed; left:16px; right:16px; bottom:12px; max-width:728px; margin:0 auto;
+  background:var(--texto); color:var(--fundo); font-weight:600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Conferência do lote __LOTE__</h1>
+  <div class="barra">
+    <input id="quem" placeholder="Seu nome (vai para conferido_por)" autocomplete="name">
+    <span id="progresso" class="meta"></span>
+  </div>
+</header>
+<main id="lista"></main>
+<button id="baixar" type="button">Baixar respostas (JSON)</button>
+<script id="dados" type="application/json">__DADOS__</script>
+<script>
+(function () {
+  "use strict";
+  var dados = JSON.parse(document.getElementById("dados").textContent);
+  var chave = "conferencia:" + dados.lote;
+  var respostas = {};
+  try { respostas = JSON.parse(localStorage.getItem(chave) || "{}") || {}; } catch (e) { respostas = {}; }
+  var quem = document.getElementById("quem");
+  try { quem.value = localStorage.getItem("conferencia:quem") || ""; } catch (e) {}
+  quem.addEventListener("input", function () {
+    try { localStorage.setItem("conferencia:quem", quem.value); } catch (e) {}
+  });
+  function salvar() {
+    try { localStorage.setItem(chave, JSON.stringify(respostas)); } catch (e) {}
+    var feitas = Object.keys(respostas).length;
+    document.getElementById("progresso").textContent =
+      feitas + " de " + dados.cartoes.length + " respondidos";
+  }
+  function el(tag, classe, texto) {
+    var n = document.createElement(tag);
+    if (classe) { n.className = classe; }
+    if (texto !== undefined && texto !== null) { n.textContent = texto; }
+    return n;
+  }
+  function chaveDe(c) { return c.edital + "|" + c.id; }
+  var lista = document.getElementById("lista");
+  dados.cartoes.forEach(function (c, i) {
+    var k = chaveDe(c);
+    var cartao = el("section", "cartao");
+    cartao.appendChild(el("div", "meta", (i + 1) + ". " + c.edital));
+    cartao.appendChild(el("div", "campo", c.rotulo));
+    cartao.appendChild(el("div", "valor", c.valor));
+    if (c.trecho) { cartao.appendChild(el("blockquote", null, c.trecho)); }
+    var onde = el("div", "meta");
+    if (c.pagina) { onde.appendChild(document.createTextNode("Página " + c.pagina + " do texto. ")); }
+    if (c.pdf) {
+      var a = el("a", null, c.pagina_pdf ? "Abrir o PDF na página " + c.pagina_pdf : "Abrir o documento");
+      a.href = c.pdf + (c.pagina_pdf && c.pdf.indexOf("#") < 0 ? "#page=" + c.pagina_pdf : "");
+      a.target = "_blank"; a.rel = "noopener noreferrer";
+      onde.appendChild(a);
+    }
+    cartao.appendChild(onde);
+    var botoes = el("div", "botoes");
+    var opcoes = c.vazio ? [["certo", "Não exige mesmo"], ["faltou", "Faltou"]]
+                         : [["certo", "Certo"], ["errado", "Errado"], ["corrigir", "Corrigir"]];
+    var entrada = el("input", "correcao oculto");
+    entrada.placeholder = c.vazio ? "O que faltou (valor e página)" : "Valor certo";
+    function marcar(v) {
+      Array.prototype.forEach.call(botoes.children, function (b) {
+        b.classList.toggle("ativo", b.dataset.v === v);
+      });
+      cartao.className = "cartao" + (v ? " " + v : "");
+      entrada.classList.toggle("oculto", !(v === "corrigir" || v === "faltou"));
+    }
+    opcoes.forEach(function (o) {
+      var b = el("button", null, o[1]);
+      b.type = "button"; b.dataset.v = o[0];
+      b.addEventListener("click", function () {
+        var atual = respostas[k];
+        if (atual && atual.veredito === o[0]) { delete respostas[k]; marcar(""); }
+        else {
+          respostas[k] = { edital: c.edital, metrica: c.metrica, id: c.id, veredito: o[0],
+                           valor: atual ? atual.valor || "" : "" };
+          marcar(o[0]);
+          if (o[0] === "corrigir" || o[0] === "faltou") { entrada.focus(); }
+        }
+        salvar();
+      });
+      botoes.appendChild(b);
+    });
+    entrada.addEventListener("input", function () {
+      if (respostas[k]) { respostas[k].valor = entrada.value; salvar(); }
+    });
+    cartao.appendChild(botoes);
+    cartao.appendChild(entrada);
+    if (respostas[k]) { entrada.value = respostas[k].valor || ""; marcar(respostas[k].veredito); }
+    lista.appendChild(cartao);
+  });
+  salvar();
+  document.getElementById("baixar").addEventListener("click", function () {
+    var corpo = { lote: dados.lote, conferido_por: quem.value.trim(),
+                  respostas: Object.keys(respostas).map(function (k) { return respostas[k]; }) };
+    var blob = new Blob([JSON.stringify(corpo, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "respostas-" + dados.lote + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+})();
+</script>
+</body>
+</html>

@@ -27,6 +27,15 @@ from radar.analise.cache import (
 )
 from radar.analise.comparacao import Comparacao, ItemComparacao, conter, veredito_dos_itens
 from radar.analise.comparacao import Situacao as SituacaoItem
+from radar.analise.conferencia import (
+    AnaliseAmostra,
+    Respostas,
+    amostra_para_markdown,
+    aplicar_respostas,
+    cartoes_do_lote,
+    metricas_presentes,
+    pagina_html,
+)
 from radar.analise.custos import TetoAtingido, estimar, gasto_do_mes, guarda_teto
 from radar.analise.embeddings import (
     ConfigEmbeddings,
@@ -39,7 +48,9 @@ from radar.analise.embeddings import (
     embedar_objetos,
 )
 from radar.analise.evals import (
+    CAMPOS_EVAL,
     INSTRUCAO_GRAVAR,
+    METRICA_DO_CAMPO,
     AnaliseParaEval,
     Gabarito,
     LinhaDeBase,
@@ -47,9 +58,11 @@ from radar.analise.evals import (
     RelatorioGravadas,
     TextoEval,
     avaliar,
+    comparativo_para_markdown,
     gabaritos_conferidos,
     gravadas_para_texto,
     ler_linha_de_base,
+    ler_texto,
     mascarar_dados_pessoais,
     para_markdown,
     regressoes,
@@ -74,7 +87,7 @@ from radar.analise.exigencias import (
     esquema_resposta,
 )
 from radar.analise.extracao import eh_pdf, extrair_paginas, status_do_texto
-from radar.analise.extrator import SISTEMA, Extracao, extrair_exigencias
+from radar.analise.extrator import SISTEMA, Extracao, chamadas_divididas, extrair_exigencias
 from radar.analise.ficha import RiscoLido, data_hora_iso, ler_ficha, texto_do_risco
 from radar.analise.medicao import campos_medidos, ler_campos_medidos, medido
 from radar.analise.modelos import (
@@ -98,6 +111,7 @@ from radar.analise.pipeline import (
     SemDocumentos,
     abrir_documento,
     analisar_edital,
+    analises_recentes,
     com_analise_desatualizada,
     ja_analisado,
     obter_analise,
@@ -128,12 +142,24 @@ from radar.analise.provedor import (
     Resposta,
     carregar_config_ia,
 )
+from radar.analise.referencia import (
+    Candidato,
+    ConfigReferencia,
+    carregar_config_referencia,
+    conjunto_do_edital,
+    escrever_gabarito,
+    extrair_referencia,
+    gabarito_de_referencia,
+    gravar_referencia,
+    selecionar_variados,
+)
 from radar.analise.saude import (
     JANELAS,
     SaudeIA,
     saude_da_ia,
 )
 from radar.analise.saude import para_texto as saude_para_texto
+from radar.analise.textos_eval import preparar_texto
 from radar.analise.verificacao import (
     VERSAO_VERIFICACAO,
     ConfigVerificacao,
@@ -173,6 +199,29 @@ from radar.analise.minuta_contestaveis import CABECALHO as CABECALHO_MINUTA  # i
 from radar.analise.minuta_contestaveis import pontos_da_peca  # isort: skip
 
 __all__ = [
+    "metricas_presentes",
+    "ler_texto",
+    "AnaliseAmostra",
+    "Respostas",
+    "amostra_para_markdown",
+    "aplicar_respostas",
+    "cartoes_do_lote",
+    "pagina_html",
+    "chamadas_divididas",
+    "analises_recentes",
+    "Candidato",
+    "ConfigReferencia",
+    "carregar_config_referencia",
+    "conjunto_do_edital",
+    "escrever_gabarito",
+    "extrair_referencia",
+    "gabarito_de_referencia",
+    "gravar_referencia",
+    "selecionar_variados",
+    "CAMPOS_EVAL",
+    "METRICA_DO_CAMPO",
+    "comparativo_para_markdown",
+    "preparar_texto",
     "AnaliseParaEval",
     "JANELAS",
     "RelatorioGravadas",

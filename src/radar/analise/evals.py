@@ -1037,3 +1037,80 @@ def gravadas_para_texto(r: RelatorioGravadas, modelo: str) -> str:
             )
         linhas += ["", "## Recall por campo", "", *_tabela(r.por_campo)]
     return "\n".join(linhas) + "\n"
+
+
+# --- Comparação de modelos -----------------------------------------------------------------
+
+
+def nome_da_rodada(r: Relatorio) -> str:
+    return r.modelo if r.estrategia == "unica" else f"{r.modelo} ({r.estrategia})"
+
+
+def _juntas(r: Relatorio) -> tuple[dict[str, Contagem], bool]:
+    """Todas as contagens da rodada somadas (conferidas e não) e se há alguma não conferida."""
+    soma: dict[str, Contagem] = {}
+    for contagens in (*r.por_campo.values(), r.nao_conferidos):
+        for campo, contagem in contagens.items():
+            soma.setdefault(campo, Contagem()).somar(contagem)
+    return soma, bool(r.nao_conferidos)
+
+
+def comparativo_para_markdown(relatorios: list[Relatorio]) -> str:
+    """Uma tabela de resumo (custo por edital, latência, falhas) e uma por métrica (precisão,
+    recall, F1 e alucinação de cada modelo), contra o mesmo gabarito."""
+    if not relatorios:
+        return "Nenhuma rodada para comparar.\n"
+    contra = relatorios[0].contra
+    juntas = [_juntas(r) for r in relatorios]
+    nao_conferido = any(tem for _, tem in juntas)
+    aviso = (
+        f"**{rotulo_nao_conferido(relatorios[0])}.** As métricas abaixo somam campos conferidos "
+        "e não conferidos; quem é o modelo da referência leva vantagem."
+        if nao_conferido
+        else "Só campos conferidos por humano."
+    )
+    linhas = [
+        f"# Comparação de modelos, contra {contra}",
+        "",
+        aviso,
+        "",
+        "| modelo | editais | custo/edital (US$) | custo total (US$) | latência p50/p95 por "
+        "chamada (ms) | trechos inválidos | achados descartados | respostas ausentes | F1 micro |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for r, (soma, _) in zip(relatorios, juntas, strict=True):
+        total = Contagem()
+        for c in soma.values():
+            total.somar(c)
+        por_edital = custo_por_edital(r)
+        linhas.append(
+            f"| {nome_da_rodada(r)} | {r.editais_medidos} "
+            f"| {'-' if por_edital is None else f'{por_edital:.4f}'} | {r.custo_usd:.4f} "
+            f"| {_percentil(r.latencias_ms, 50)}/{_percentil(r.latencias_ms, 95)} "
+            f"| {r.trechos_invalidos} | {r.achados_descartados} | {len(r.ausentes)} "
+            f"| {_fmt(total.f1)} |"
+        )
+    campos = [c for c in CAMPOS_EVAL if any(c in soma for soma, _ in juntas)]
+    nomes = [nome_da_rodada(r) for r in relatorios]
+    medidas: list[tuple[str, Callable[[Contagem], float | None]]] = [
+        ("F1", lambda c: c.f1),
+        ("Precisão", lambda c: c.precisao),
+        ("Recall", lambda c: c.recall),
+        ("Alucinação (valor onde o gabarito não tem)", lambda c: c.taxa_alucinacao),
+    ]
+    for titulo, metrica in medidas:
+        linhas += [
+            "",
+            f"## {titulo} por campo",
+            "",
+            "| campo | " + " | ".join(nomes) + " |",
+            "|---|" + "---:|" * len(nomes),
+        ]
+        for campo in campos:
+            valores = [_fmt(metrica(soma.get(campo, Contagem()))) for soma, _ in juntas]
+            linhas.append(f"| {campo} | " + " | ".join(valores) + " |")
+    falhas = [(nome_da_rodada(r), r.casos_falhos) for r in relatorios if r.casos_falhos]
+    if falhas:
+        linhas += ["", "## Casos que falharam", ""]
+        linhas += [f"- {nome}: {', '.join(casos)}" for nome, casos in falhas]
+    return "\n".join(linhas) + "\n"

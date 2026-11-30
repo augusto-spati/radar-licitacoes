@@ -27,3 +27,6 @@ crash.log
 .env.local
 .env.*.local
 .neon
+
+# Páginas de conferência dos gabaritos (radar avaliar conferencia): geradas, locais
+evals/conferencia/
