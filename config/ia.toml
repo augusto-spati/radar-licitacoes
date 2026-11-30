@@ -93,5 +93,10 @@ janela_dias = 30
 max_caracteres = 2000
 # Textos por gravação: cada lote grava os vetores e o gasto (uma linha em resposta_llm) juntos.
 lote = 50
-# Abaixo disto, ordena pelo vizinho mais parecido; a partir daqui, pelos centroides.
-minimo_rotulos_centroides = 20
+# Pontuação: média das k maiores similaridades (o máximo sozinho contra centenas de sementes
+# comprimia os scores no topo). Os editais que o filtro pega entram como sementes com peso
+# `peso_sementes` até haver `minimo_por_classe` positivos triados; centroides só com
+# `minimo_por_classe` positivos E negativos (com 1 positivo o centroide é um vetor só).
+k_vizinhos = 3
+peso_sementes = 0.5
+minimo_por_classe = 5

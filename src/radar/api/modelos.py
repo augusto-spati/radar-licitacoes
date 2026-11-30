@@ -540,6 +540,14 @@ class MetodoTalvez(StrEnum):
     centroides = "centroides"
 
 
+class NivelSemelhanca(StrEnum):
+    """Faixa do cosseno com o "parecido com" (sem calibração): alta, média ou baixa."""
+
+    alta = "alta"
+    media = "media"
+    baixa = "baixa"
+
+
 class ParecidoOut(BaseModel):
     id_publico: str
     objeto: str | None
@@ -551,12 +559,15 @@ class ItemTalvezOut(BaseModel):
     edital: EditalResumoOut
     # Ordena a lista (maior primeiro); não é probabilidade.
     score: float
-    # Cosseno com o edital parecido, de -1 a 1.
+    # Cosseno com o edital parecido, de -1 a 1; a tela mostra o `nivel` com ele ao lado.
     similaridade: float
+    nivel: NivelSemelhanca
     parecido: ParecidoOut
 
 
 class TalvezOut(BaseModel):
+    # Janela usada (dias de publicação); o front a mostra no texto da seção.
+    dias: int
     calculado_em: str | None
     metodo: MetodoTalvez | None
     rotulos: int
@@ -565,6 +576,7 @@ class TalvezOut(BaseModel):
 
 def talvez_out(lista: ListaTalvez) -> TalvezOut:
     return TalvezOut(
+        dias=lista.dias,
         calculado_em=iso_com_fuso(lista.calculado_em),
         metodo=None if lista.metodo is None else MetodoTalvez(lista.metodo),
         rotulos=lista.rotulos,
@@ -573,6 +585,7 @@ def talvez_out(lista: ListaTalvez) -> TalvezOut:
                 edital=resumo_out(item.edital),
                 score=round(item.score, 4),
                 similaridade=round(item.similaridade, 4),
+                nivel=NivelSemelhanca(item.nivel),
                 parecido=ParecidoOut(
                     id_publico=item.parecido.id_publico,
                     objeto=item.parecido.objeto,

@@ -184,6 +184,7 @@ export interface paths {
          *
          *     Do maior score ao menor; sem "Não vamos" e sem o que passou a casar com o filtro. Só
          *     abertos (`todos=true` traz os encerrados). Lista vazia (não 404) antes do 1º cálculo.
+         *     Sem `dias`, a janela do config/ia.toml (a mesma do cálculo), devolvida em `dias`.
          */
         get: operations["talvez_interesse_api_talvez_interesse_get"];
         put?: never;
@@ -507,6 +508,7 @@ export interface components {
         /** ItemTalvezOut */
         ItemTalvezOut: {
             edital: components["schemas"]["EditalResumoOut"];
+            nivel: components["schemas"]["NivelSemelhanca"];
             parecido: components["schemas"]["ParecidoOut"];
             /** Score */
             score: number;
@@ -533,6 +535,12 @@ export interface components {
          * @enum {string}
          */
         MetodoTalvez: "vizinho" | "sementes" | "centroides";
+        /**
+         * NivelSemelhanca
+         * @description Faixa do cosseno com o "parecido com" (sem calibração): alta, média ou baixa.
+         * @enum {string}
+         */
+        NivelSemelhanca: "alta" | "media" | "baixa";
         /** PainelOut */
         PainelOut: {
             /** Atualizado Em */
@@ -660,6 +668,8 @@ export interface components {
         TalvezOut: {
             /** Calculado Em */
             calculado_em: string | null;
+            /** Dias */
+            dias: number;
             /** Itens */
             itens: components["schemas"]["ItemTalvezOut"][];
             metodo: components["schemas"]["MetodoTalvez"] | null;
@@ -991,7 +1001,7 @@ export interface operations {
     talvez_interesse_api_talvez_interesse_get: {
         parameters: {
             query?: {
-                dias?: number;
+                dias?: number | null;
                 limite?: number;
                 todos?: boolean;
             };

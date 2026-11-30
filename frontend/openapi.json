@@ -916,6 +916,9 @@
           "edital": {
             "$ref": "#/components/schemas/EditalResumoOut"
           },
+          "nivel": {
+            "$ref": "#/components/schemas/NivelSemelhanca"
+          },
           "parecido": {
             "$ref": "#/components/schemas/ParecidoOut"
           },
@@ -932,6 +935,7 @@
           "edital",
           "score",
           "similaridade",
+          "nivel",
           "parecido"
         ],
         "title": "ItemTalvezOut",
@@ -988,6 +992,16 @@
           "centroides"
         ],
         "title": "MetodoTalvez",
+        "type": "string"
+      },
+      "NivelSemelhanca": {
+        "description": "Faixa do cosseno com o \"parecido com\" (sem calibração): alta, média ou baixa.",
+        "enum": [
+          "alta",
+          "media",
+          "baixa"
+        ],
+        "title": "NivelSemelhanca",
         "type": "string"
       },
       "PainelOut": {
@@ -1485,6 +1499,10 @@
             ],
             "title": "Calculado Em"
           },
+          "dias": {
+            "title": "Dias",
+            "type": "integer"
+          },
           "itens": {
             "items": {
               "$ref": "#/components/schemas/ItemTalvezOut"
@@ -1508,6 +1526,7 @@
           }
         },
         "required": [
+          "dias",
           "calculado_em",
           "metodo",
           "rotulos",
@@ -2144,7 +2163,7 @@
     },
     "/api/talvez-interesse": {
       "get": {
-        "description": "Editais fora do filtro de palavras parecidos com os triados (`radar talvez calcular`).\n\nDo maior score ao menor; sem \"Não vamos\" e sem o que passou a casar com o filtro. Só\nabertos (`todos=true` traz os encerrados). Lista vazia (não 404) antes do 1º cálculo.",
+        "description": "Editais fora do filtro de palavras parecidos com os triados (`radar talvez calcular`).\n\nDo maior score ao menor; sem \"Não vamos\" e sem o que passou a casar com o filtro. Só\nabertos (`todos=true` traz os encerrados). Lista vazia (não 404) antes do 1º cálculo.\nSem `dias`, a janela do config/ia.toml (a mesma do cálculo), devolvida em `dias`.",
         "operationId": "talvez_interesse_api_talvez_interesse_get",
         "parameters": [
           {
@@ -2152,11 +2171,17 @@
             "name": "dias",
             "required": false,
             "schema": {
-              "default": 30,
-              "maximum": 365,
-              "minimum": 1,
-              "title": "Dias",
-              "type": "integer"
+              "anyOf": [
+                {
+                  "maximum": 365,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dias"
             }
           },
           {

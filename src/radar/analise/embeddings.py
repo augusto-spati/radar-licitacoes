@@ -5,7 +5,6 @@ do texto (na própria `edital_embedding`) e o gasto em `resposta_llm`, que o tet
 soma. Cada lote grava os vetores e o gasto juntos, com commit logo depois das chamadas pagas.
 """
 
-import hashlib
 import json
 import logging
 import math
@@ -26,6 +25,7 @@ from sqlalchemy.orm import Session
 from radar.analise.custos import CARACTERES_POR_TOKEN, MILHAO, _inicio_do_mes, gasto_do_mes
 from radar.analise.modelos import EditalEmbedding, RespostaLLM
 from radar.analise.provedor import REGIAO, _criar_cliente, validar_modelo
+from radar.comum.textos import hash_texto, texto_do_objeto
 
 logger = logging.getLogger(__name__)
 
@@ -46,7 +46,9 @@ class ConfigEmbeddings:
     janela_dias: int
     max_caracteres: int
     lote: int
-    minimo_rotulos_centroides: int
+    k_vizinhos: int
+    peso_sementes: float
+    minimo_por_classe: int
 
 
 def carregar_config_embeddings(caminho: Path) -> ConfigEmbeddings:
@@ -67,15 +69,19 @@ def carregar_config_embeddings(caminho: Path) -> ConfigEmbeddings:
         janela_dias=int(secao["janela_dias"]),
         max_caracteres=int(secao["max_caracteres"]),
         lote=int(secao["lote"]),
-        minimo_rotulos_centroides=int(secao["minimo_rotulos_centroides"]),
+        k_vizinhos=int(secao["k_vizinhos"]),
+        peso_sementes=float(secao["peso_sementes"]),
+        minimo_por_classe=int(secao["minimo_por_classe"]),
     )
     validar_modelo(config.modelo, regiao)
     if config.dimensao not in DIMENSOES_TITAN:
         raise ValueError(f"dimensao {config.dimensao} fora de {DIMENSOES_TITAN}")
     if not Decimal(0) < config.teto_mensal_usd <= config.teto_mensal_ia_usd:
         raise ValueError("teto dos embeddings precisa caber: 0 < embeddings <= mês da IA")
-    if config.lote < 1 or config.max_por_rodada < 1 or config.max_caracteres < 1:
-        raise ValueError("lote, max_por_rodada e max_caracteres precisam ser positivos")
+    if min(config.lote, config.max_por_rodada, config.max_caracteres, config.k_vizinhos) < 1:
+        raise ValueError("lote, max_por_rodada, max_caracteres e k_vizinhos precisam ser >= 1")
+    if not 0 < config.peso_sementes <= 1 or config.minimo_por_classe < 1:
+        raise ValueError("peso_sementes em (0, 1] e minimo_por_classe >= 1")
     return config
 
 
@@ -126,18 +132,12 @@ class ProvedorTitan:
             raise ValueError("embedding ausente ou com dimensão errada")
         return Embedding(
             vetor=normalizar([float(v) for v in vetor]),
-            tokens=int(dados.get("inputTextTokenCount", 0)),
+            # Sem a contagem (não devia faltar), a estimativa do pior caso: nunca custo zero.
+            tokens=int(
+                dados.get("inputTextTokenCount") or -(-len(texto) // CARACTERES_POR_TOKEN)
+            ),
             latencia_ms=latencia_ms,
         )
-
-
-def texto_do_objeto(objeto: str, max_caracteres: int) -> str:
-    """Espaços colapsados e cortado em `max_caracteres` (o começo diz o assunto)."""
-    return " ".join(objeto.split())[:max_caracteres]
-
-
-def hash_texto(texto: str) -> str:
-    return hashlib.sha256(texto.encode("utf-8")).hexdigest()
 
 
 def custo_embedding(tokens: int, config: ConfigEmbeddings) -> Decimal:
@@ -151,11 +151,15 @@ def estimar_embedding(textos: Sequence[str], config: ConfigEmbeddings) -> Decima
 
 
 def gasto_embeddings_do_mes(sessao: Session, agora: datetime, modelo: str) -> Decimal:
-    """Só as linhas do modelo de embedding em `resposta_llm` no mês UTC de `agora`."""
+    """Só as linhas do modelo de embedding em `resposta_llm` no mês UTC de `agora` [início, fim)."""
     inicio = _inicio_do_mes(agora)
+    fim = (inicio.replace(year=inicio.year + 1, month=1) if inicio.month == 12
+           else inicio.replace(month=inicio.month + 1))  # fmt: skip
     total = sessao.scalar(
         select(func.coalesce(func.sum(RespostaLLM.custo_usd), 0)).where(
-            RespostaLLM.modelo == modelo, RespostaLLM.criada_em >= inicio
+            RespostaLLM.modelo == modelo,
+            RespostaLLM.criada_em >= inicio,
+            RespostaLLM.criada_em < fim,
         )
     )
     return Decimal(total or 0)

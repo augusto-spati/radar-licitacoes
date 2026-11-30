@@ -74,6 +74,7 @@ from radar.editais import (
     AlvoPlanilha,
     Criterios,
     EditalResumo,
+    ParametrosTalvez,
     VencedorExterno,
     alvo_historico_tcepe,
     alvo_planilha,
@@ -2088,7 +2089,15 @@ def talvez_calcular(
         if ambiente.ia_provedor == "desligado" or maximo == 0:
             typer.echo("talvez: embeddings desligados; só recalcula com os vetores gravados")
         else:
-            alvos = alvos_embedding(sessao, criterios, agora, janela, config_emb.modelo, maximo)
+            alvos = alvos_embedding(
+                sessao,
+                criterios,
+                agora,
+                janela,
+                config_emb.modelo,
+                maximo,
+                config_emb.max_caracteres,
+            )
             sessao.commit()
             resultado = embedar_objetos(
                 sessao,
@@ -2112,7 +2121,11 @@ def talvez_calcular(
             agora,
             janela,
             config_emb.modelo,
-            config_emb.minimo_rotulos_centroides,
+            ParametrosTalvez(
+                k_vizinhos=config_emb.k_vizinhos,
+                peso_sementes=config_emb.peso_sementes,
+                minimo_por_classe=config_emb.minimo_por_classe,
+            ),
         )
         sessao.commit()
     if resumo.metodo is None:

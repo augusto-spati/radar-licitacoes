@@ -18,7 +18,7 @@ from radar.analise.embeddings import (
     normalizar,
     texto_do_objeto,
 )
-from radar.editais.talvez import pontuar
+from radar.editais.talvez import nivel_semelhanca, pontuar
 
 RAIZ = Path(__file__).resolve().parents[2]
 
@@ -34,7 +34,9 @@ def _config(**mudancas: Any) -> ConfigEmbeddings:
         janela_dias=30,
         max_caracteres=2000,
         lote=50,
-        minimo_rotulos_centroides=20,
+        k_vizinhos=3,
+        peso_sementes=0.5,
+        minimo_por_classe=5,
     )
     return replace(base, **mudancas)
 
@@ -130,7 +132,7 @@ def test_pontuar_vizinho_ordena_e_diz_o_parecido() -> None:
         ("pncp", "meio"): _v(0.1, 0.7, 0.7),
     }
 
-    pontos = pontuar(candidatos, positivos, {}, "vizinho")
+    pontos = pontuar(candidatos, positivos, {}, "vizinho", k=1)
 
     assert [p.chave[1] for p in pontos] == ["perto", "meio", "longe"]
     assert pontos[0].parecido == ("pncp", "rede")
@@ -143,7 +145,7 @@ def test_pontuar_desconta_quem_fica_mais_perto_de_nao_vamos() -> None:
     negativos = {("pncp", "almox"): _v(0, 1, 0)}
     candidatos = {("pncp", "a"): _v(0.6, 0.8, 0), ("pncp", "b"): _v(0.6, 0, 0.8)}
 
-    pontos = pontuar(candidatos, positivos, negativos, "vizinho")
+    pontos = pontuar(candidatos, positivos, negativos, "vizinho", k=1)
 
     # Mesma similaridade com o positivo (0,6); "a" é 0,8 parecido com o "não vamos".
     assert [p.chave[1] for p in pontos] == ["b", "a"]
@@ -162,3 +164,45 @@ def test_pontuar_centroides_e_sem_positivos() -> None:
     assert math.isclose(ponto.score, centro[0] - 0.0)
     assert ponto.parecido == ("pncp", "p1")
     assert pontuar(candidatos, {}, negativos, "vizinho") == []
+
+
+def test_pontuar_usa_a_media_dos_k_mais_parecidos() -> None:
+    # Um candidato colado numa referência só e outro perto de três: com k=3, o segundo ganha.
+    positivos = {
+        ("pncp", "a"): _v(1, 0, 0, 0),
+        ("pncp", "b"): _v(0, 1, 0, 0),
+        ("pncp", "c"): _v(0, 0, 1, 0),
+    }
+    candidatos = {("pncp", "isolado"): _v(1, 0, 0, 0.1), ("pncp", "meio"): _v(1, 1, 1, 0)}
+
+    k1 = pontuar(candidatos, positivos, {}, "vizinho", k=1)
+    k3 = pontuar(candidatos, positivos, {}, "vizinho", k=3)
+
+    assert k1[0].chave[1] == "isolado"
+    assert k3[0].chave[1] == "meio"
+    assert math.isclose(k3[0].score, 1 / math.sqrt(3))
+
+
+def test_semente_pesa_menos_que_o_triado() -> None:
+    positivos = {("pncp", "semente"): _v(1, 0), ("pncp", "triado"): _v(0.8, 0.6)}
+    candidatos = {("pncp", "c"): _v(1, 0)}
+
+    (ponto,) = pontuar(
+        candidatos, positivos, {}, "sementes", k=1, pesos={("pncp", "semente"): 0.5}
+    )
+
+    # 0,5 x 1,0 < 1,0 x 0,8: o parecido é o triado, e a similaridade é o cosseno sem peso.
+    assert ponto.parecido == ("pncp", "triado")
+    assert math.isclose(ponto.similaridade, 0.8)
+    assert math.isclose(ponto.score, 0.8)
+
+
+def test_nivel_da_semelhanca() -> None:
+    assert [nivel_semelhanca(s) for s in (0.85, 0.7, 0.69, 0.5, 0.49, -0.2)] == [
+        "alta",
+        "alta",
+        "media",
+        "media",
+        "baixa",
+        "baixa",
+    ]
