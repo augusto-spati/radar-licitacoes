@@ -21,6 +21,8 @@ LEITURA_API = (
     "resultado_externo",
     "preco_item",
     "planilha_edital",
+    # 0030: os avisos dos diários oficiais (Querido Diário), só leitura.
+    "aviso_diario",
 )
 ESCRITA_API = {
     "triagem": {"SELECT", "INSERT", "UPDATE", "DELETE"},
