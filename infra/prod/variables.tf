@@ -106,3 +106,9 @@ variable "perfil_no_s3" {
   type        = bool
   default     = false
 }
+
+variable "agendar_pca" {
+  description = "Liga a agenda semanal do PCA do PNCP (radar coletar pca)."
+  type        = bool
+  default     = false
+}
