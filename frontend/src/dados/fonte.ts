@@ -1,5 +1,6 @@
 import type {
   Analise,
+  ContratosAVencer,
   Contestaveis,
   Criterio,
   EditalDetalhe,
@@ -44,6 +45,12 @@ export type Filtros = {
  */
 export type FiltrosVaiSair = {meses: number; ufs?: UF[]; linha?: Linha; previstos?: boolean};
 
+/** Janelas da página "Contratos a vencer", em meses. */
+export const JANELAS_CONTRATOS = [6, 12, 18, 24] as const;
+export type JanelaContratos = (typeof JANELAS_CONTRATOS)[number];
+
+export type FiltrosContratos = {meses: JanelaContratos; ufs?: UF[]};
+
 export interface Fonte {
   listar(f: Filtros): Promise<Lista>;
   obter(id: string): Promise<EditalDetalhe | null>;
@@ -72,6 +79,8 @@ export interface Fonte {
   vaiSair(f: FiltrosVaiSair): Promise<VaiSair>;
   /** Editais fora do filtro de palavras parecidos com os triados (janela do config/ia.toml). */
   talvezInteresse(): Promise<TalvezInteresse>;
+  /** Contratos do PNCP com vigência efetiva de hoje a `meses` à frente, do que vence antes. */
+  contratosAVencer(f: FiltrosContratos): Promise<ContratosAVencer>;
 }
 
 // VITE_FONTE='api' usa a API; qualquer outro valor (ou nenhum) usa o exemplo.

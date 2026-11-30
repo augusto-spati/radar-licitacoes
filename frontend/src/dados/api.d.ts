@@ -92,6 +92,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/contratos-a-vencer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Contratos
+         * @description Rescindidos há até 12 meses (primeiro) e contratos com vigência efetiva de hoje a
+         *     `meses` à frente, do mais próximo; republicações contam uma vez.
+         *
+         *     `uf` (repetível) recorta pelas UFs do filtro; sem ela, todas. `total` diz quantos
+         *     casam antes do `limite`.
+         */
+        get: operations["contratos_api_contratos_a_vencer_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/editais": {
         parameters: {
             query?: never;
@@ -605,6 +629,53 @@ export interface components {
             /** Vencedor Porte */
             vencedor_porte: string | null;
         };
+        /**
+         * ContratoAVencerOut
+         * @description Contrato do PNCP que vence na janela (ou foi rescindido há pouco).
+         *
+         *     `vigencia_fim_efetiva` já conta os termos lidos; com `termos_consultados` falso ela é a do
+         *     contrato e está a confirmar (o PNCP não atualiza a vigência quando sai um aditivo).
+         */
+        ContratoAVencerOut: {
+            /** Aditivos */
+            aditivos: number;
+            /** Fornecedor Cnpj */
+            fornecedor_cnpj: string | null;
+            /** Fornecedor Nome */
+            fornecedor_nome: string | null;
+            /** Id Pncp */
+            id_pncp: string;
+            /** Linhas */
+            linhas: string[];
+            /** Link Pncp */
+            link_pncp: string;
+            /** Municipio */
+            municipio: string | null;
+            /** Objeto */
+            objeto: string;
+            /** Orgao Cnpj */
+            orgao_cnpj: string;
+            /** Orgao Nome */
+            orgao_nome: string;
+            /** Rescindido Em */
+            rescindido_em: string | null;
+            /** Termos Consultados */
+            termos_consultados: boolean;
+            /** Uf */
+            uf: string | null;
+            /** Unidade Nome */
+            unidade_nome: string | null;
+            /** Valor Atual */
+            valor_atual: string | null;
+            /** Valor Original */
+            valor_original: string | null;
+            /** Vigencia Fim */
+            vigencia_fim: string | null;
+            /** Vigencia Fim Efetiva */
+            vigencia_fim_efetiva: string;
+            /** Vigencia Inicio */
+            vigencia_inicio: string | null;
+        };
         /** ContratoVencidoOut */
         ContratoVencidoOut: {
             /** Data */
@@ -622,6 +693,19 @@ export interface components {
             origem: "PNCP" | "TCE-PE";
             /** Valor Homologado */
             valor_homologado: string | null;
+        };
+        /** ContratosAVencerOut */
+        ContratosAVencerOut: {
+            /** Contratos */
+            contratos: components["schemas"]["ContratoAVencerOut"][];
+            /** Hoje */
+            hoje: string;
+            /** Limite */
+            limite: number;
+            /** Meses */
+            meses: number;
+            /** Total */
+            total: number;
         };
         /**
          * Criterio
@@ -1741,6 +1825,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContestaveisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    contratos_api_contratos_a_vencer_get: {
+        parameters: {
+            query?: {
+                meses?: number;
+                uf?: components["schemas"]["UF"][] | null;
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContratosAVencerOut"];
                 };
             };
             /** @description Validation Error */

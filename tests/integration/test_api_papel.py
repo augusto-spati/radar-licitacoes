@@ -19,6 +19,7 @@ from test_api import (
     _SessaoEmprestada,
     config_filtro,  # noqa: F401 (fixture)
 )
+from test_api_contratos import gravar_contrato
 from test_api_planilha import _gravar_planilha
 
 from radar.api.app import criar_app
@@ -74,6 +75,13 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
         "/api/talvez-interesse",
         {"params": {"todos": "true"}},
     ),
+    (
+        "contratos",
+        "GET",
+        "/api/contratos-a-vencer",
+        "/api/contratos-a-vencer",
+        {"params": {"meses": 12, "uf": ["SP"]}},
+    ),
 ]
 EXERCITADAS = {(metodo, rota) for _, metodo, rota, _, _ in CHAMADAS}
 
@@ -91,6 +99,7 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     _gravar_preco(sessao, "h0", "100")
     _gravar_planilha(sessao, ALVO)
     _perfil_real(sessao)
+    gravar_contrato(sessao, "x-1/2026", "SP", AGORA.date() + timedelta(days=60))
     sessao.add(
         ColetaRetrato(fonte="sanepar", status="falha", iniciado_em=AGORA - timedelta(hours=1))
     )
@@ -163,6 +172,7 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     assert len(respostas["vai_sair"].json()["itens"]) == 1
     assert respostas["preferencias_put"].json()["prioridade"][0] == "local"
     assert respostas["agenda"].text.count("BEGIN:VEVENT") == 1
+    assert [c["id_pncp"] for c in respostas["contratos"].json()["contratos"]] == ["x-1/2026"]
     assert respostas["preferencias"].json()["disponiveis"] == [
         "prazo",
         "aderencia",

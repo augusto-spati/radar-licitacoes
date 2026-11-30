@@ -137,3 +137,9 @@ variable "agendar_pca" {
   type        = bool
   default     = false
 }
+
+variable "contratos_agendado" {
+  description = "Liga a agenda diaria dos contratos a vencer (radar-contratos-diario, 02:30). Desligada ate conferir a primeira carga."
+  type        = bool
+  default     = false
+}

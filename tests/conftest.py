@@ -1,4 +1,6 @@
+import ipaddress
 import os
+import socket
 import uuid
 from collections.abc import Iterator
 from pathlib import Path
@@ -15,6 +17,59 @@ RAIZ = Path(__file__).resolve().parent.parent
 # O Ryuk (container de limpeza do testcontainers) costuma falhar no Docker Desktop do Windows.
 if os.name == "nt":
     os.environ.setdefault("TESTCONTAINERS_RYUK_DISABLED", "true")
+
+
+class RedeBloqueada(RuntimeError):
+    """Um teste tentou sair para a rede real (só `@pytest.mark.rede` pode)."""
+
+
+_CONECTAR = socket.socket.connect
+_CONECTAR_EX = socket.socket.connect_ex
+_LOCAIS = frozenset({"localhost", "host.docker.internal"})
+_VARIAVEIS_PROXY = tuple(
+    grafia for nome in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY") for grafia in (nome, nome.lower())
+)
+
+
+def _destino_local(endereco: object) -> bool:
+    """Loopback e nomes locais (Postgres do testcontainers, Docker); socket Unix também."""
+    if not isinstance(endereco, tuple) or not endereco:
+        return True  # AF_UNIX (caminho) e afins: nunca é a internet
+    host = str(endereco[0])
+    if host in _LOCAIS:
+        return True
+    try:
+        return ipaddress.ip_address(host.split("%")[0]).is_loopback
+    except ValueError:
+        return False
+
+
+def _conectar_guardado(self: socket.socket, endereco: object) -> None:
+    if not _destino_local(endereco):
+        raise RedeBloqueada(f"teste tentou acessar a rede real: {endereco!r}")
+    _CONECTAR(self, endereco)  # type: ignore[arg-type]
+
+
+def _conectar_ex_guardado(self: socket.socket, endereco: object) -> int:
+    if not _destino_local(endereco):
+        raise RedeBloqueada(f"teste tentou acessar a rede real: {endereco!r}")
+    return _CONECTAR_EX(self, endereco)  # type: ignore[arg-type]
+
+
+@pytest.fixture(autouse=True)
+def _sem_rede_real(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Bloqueia conexão fora do loopback em todo teste, menos os marcados `rede`.
+
+    O incidente dos contratos (11/2026): um teste antigo caiu num caminho novo e varreu o PNCP
+    de verdade. A guarda fica no socket, então pega httpx, urllib e boto3 igual.
+    """
+    if request.node.get_closest_marker("rede") is not None:
+        return
+    # Proxy em loopback (Fiddler, mitmproxy) levaria a requisição para fora sem a guarda ver.
+    for variavel in _VARIAVEIS_PROXY:
+        monkeypatch.delenv(variavel, raising=False)
+    monkeypatch.setattr(socket.socket, "connect", _conectar_guardado)
+    monkeypatch.setattr(socket.socket, "connect_ex", _conectar_ex_guardado)
 
 
 @pytest.fixture(scope="session")

@@ -74,6 +74,13 @@ export function fonteFalsa(parcial: Partial<Fonte> = {}): Fonte {
       rotulos: 0,
       itens: [],
     }),
+    contratosAVencer: async ({meses}) => ({
+      hoje: '2026-11-26',
+      meses,
+      total: 0,
+      limite: 1000,
+      contratos: [],
+    }),
     ...parcial,
   };
 }

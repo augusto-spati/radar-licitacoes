@@ -1,5 +1,5 @@
 # Coleta agendada: EventBridge Scheduler -> ECS RunTask (Fargate, sem service, sem NAT).
-# A task sobe, roda `radar atualizar --fontes sanepar` (so retratos) e para; so cobra
+# A task sobe, roda `radar atualizar --fontes sanepar,...` (so retratos) e para; so cobra
 # enquanto roda. O PNCP e coletado por janela nas Lambdas (janelas.tf); a Compesa fica
 # fora da nuvem (ver o schedule abaixo).
 
@@ -277,6 +277,54 @@ resource "aws_scheduler_schedule" "atualizar_diario" {
       containerOverrides = [{
         name    = "coletor"
         command = ["atualizar", "--fontes", "sanepar,compesa,dae_jundiai,caesb"]
+      }]
+    })
+
+    ecs_parameters {
+      task_definition_arn = local.arn_familia_coletor
+      launch_type         = "FARGATE"
+      task_count          = 1
+      platform_version    = "LATEST"
+
+      network_configuration {
+        subnets          = data.aws_subnets.padrao.ids
+        security_groups  = [aws_security_group.coletor.id]
+        assign_public_ip = true
+      }
+    }
+
+    retry_policy {
+      maximum_retry_attempts       = 1
+      maximum_event_age_in_seconds = 3600
+    }
+  }
+}
+
+# Agenda dos contratos a vencer: 02:30, longe da coleta do PNCP (resultados 05:00, planejador e
+# coletoras da 4b das 06:00 a ~09:00, analise 09:00). `radar contratos atualizar`: dias de
+# publicacao pendentes do PNCP (/contratos) e termos (/termos), ate 300 requisicoes por rodada (60 para os termos),
+# >= 1,5 s entre elas. Nao imprime `resultado:` (nao conta no alarme do coletor). Mesmo alvo e
+# role do atualizar_diario.
+resource "aws_scheduler_schedule" "contratos_diario" {
+  name                         = "radar-contratos-diario"
+  schedule_expression          = "cron(30 2 * * ? *)"
+  schedule_expression_timezone = "America/Sao_Paulo"
+  # Nasce desligada: o controlador liga (contratos_agendado = true) depois de conferir a
+  # primeira carga feita a mao.
+  state = var.contratos_agendado ? "ENABLED" : "DISABLED"
+
+  flexible_time_window {
+    mode = "OFF"
+  }
+
+  target {
+    arn      = aws_ecs_cluster.radar.arn
+    role_arn = aws_iam_role.scheduler_coletor.arn
+
+    input = jsonencode({
+      containerOverrides = [{
+        name    = "coletor"
+        command = ["contratos", "atualizar"]
       }]
     })
 

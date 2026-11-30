@@ -145,6 +145,13 @@ class Criterios:
         termos |= {t for regra in self.regras for t in regra.termos}
         return sorted(termos)
 
+    # Só a coleta de contratos (`[contratos]` do filtro.toml): termos a mais por linha, termos
+    # que casam sem linha e exclusões.
+    contratos_extras: list[str] = field(default_factory=list)
+    contratos_linhas: dict[str, list[str]] = field(default_factory=dict)
+    contratos_exclusoes: list[str] = field(default_factory=list)
+    contratos_exclusoes_fracas: list[str] = field(default_factory=list)
+
 
 SEPARADOR_ID = "~"
 
@@ -231,6 +238,7 @@ def carregar_criterios(caminho: Path) -> Criterios:
         if secao.get("ativa", False)
         else None
     )
+    contratos = dados.get("contratos", {})
     return Criterios(
         linhas=linhas,
         ufs=list(dados["ufs"]),
@@ -239,6 +247,10 @@ def carregar_criterios(caminho: Path) -> Criterios:
         contexto=contexto,
         contexto_fora=list(dados.get("contexto_fora", [])),
         dispensa=dispensa,
+        contratos_extras=list(contratos.get("termos_extras", [])),
+        contratos_linhas={n: list(t) for n, t in contratos.get("linhas", {}).items()},
+        contratos_exclusoes=list(contratos.get("exclusoes", [])),
+        contratos_exclusoes_fracas=list(contratos.get("exclusoes_fracas", [])),
     )
 
 

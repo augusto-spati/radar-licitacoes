@@ -1,4 +1,4 @@
-"""Esquema 0017: preferencia_usuario e grants exatos de radar_api (com a 0023)."""
+"""Esquema 0017: preferencia_usuario e grants exatos de radar_api (com a 0028)."""
 
 import pytest
 from alembic import command
@@ -77,8 +77,9 @@ def test_grants_do_radar_api_sao_exatamente_estes(sessao: Session) -> None:
     for tabela, privilegio in linhas:
         grants.setdefault(tabela, set()).add(privilegio)
     # A view da 0022 (custo sem chave nem resposta) entra junto das tabelas de leitura; a 0027
-    # (talvez-interesse) só dá SELECT no talvez_interesse, nunca nos vetores.
-    leitura = (*LEITURA_API, *LEITURA_NOVA, "gasto_llm")
+    # (talvez-interesse) só dá SELECT no talvez_interesse, nunca nos vetores; a 0028 (contratos
+    # a vencer) dá SELECT em `contrato` (o checkpoint fica fora).
+    leitura = (*LEITURA_API, *LEITURA_NOVA, "gasto_llm", "contrato")
     assert grants == {t: {"SELECT"} for t in leitura} | ESCRITA_API
     assert "resposta_llm" not in grants
     assert "edital_embedding" not in grants

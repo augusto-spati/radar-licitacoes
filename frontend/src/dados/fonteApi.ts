@@ -1,4 +1,4 @@
-import type {Fonte, Filtros} from './fonte';
+import type {Fonte, Filtros, FiltrosContratos} from './fonte';
 import {obterToken, sair} from './sessao';
 import type {
   Analise,
@@ -112,8 +112,15 @@ async function escrever(caminho: string, init: RequestInit): Promise<Response> {
  */
 export const PRAZO_PRIORIDADE_MS = 15_000;
 
+function consultaContratos({meses, ufs}: FiltrosContratos): string {
+  const params = new URLSearchParams({meses: String(meses)});
+  for (const uf of ufs ?? []) params.append('uf', uf);
+  return `?${params.toString()}`;
+}
+
 export const fonteApi: Fonte = {
   listar: f => lerJson(`/api/editais${consulta(f)}`),
+  contratosAVencer: f => lerJson(`/api/contratos-a-vencer${consultaContratos(f)}`),
   status: () => lerJson('/api/status'),
   painel: ordem => lerJson(`/api/painel${consulta({ordem})}`),
   talvezInteresse: () => lerJson('/api/talvez-interesse'),

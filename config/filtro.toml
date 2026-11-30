@@ -125,3 +125,25 @@ termos = [
 ativa = false
 modalidades = [8]
 valor_minimo = 50000
+
+# Só a coleta de contratos (contratos a vencer). Casa por palavra inteira, depois da mesma
+# normalização dos editais (sem acento, singular, sem "de/da/do"). Regras fixas no código:
+# "rede" só conta com água, esgoto, coletora, distribuição ou adutora no objeto; "religação"
+# com energia só se o objeto também fala de água ou esgoto; "rede" ou "ligação" com água ou esgoto já é `redes`.
+[contratos]
+# Termos que entram sem linha de serviço.
+termos_extras = ["saneamento basico", "engenharia sanitaria"]
+# Objeto com qualquer um destes fica de fora.
+exclusoes = ["rede logica", "cabeamento", "curso", "telhado", "pluvial", "frigorigena"]
+# Estes só tiram o objeto quando nenhum termo de linha casou ("redes de água e esgoto e rede
+# elétrica da ETA" fica; "manutenção da rede elétrica" sai).
+exclusoes_fracas = ["rede eletrica", "energia eletrica"]
+
+# Termos a mais por linha (somam aos de [linhas]): as formas comuns do objeto de contrato.
+# "vazamento", "hidrometro" e "religacao" saíram de [linhas] para [[regras]] (que a coleta de
+# contratos não lê): voltam aqui, onde as regras próprias dos contratos (exclusões, religação
+# com energia) já tratam o ruído.
+[contratos.linhas]
+redes = ["rede coletora", "rede de distribuicao", "abastecimento de agua", "sistema de abastecimento", "ligacao domiciliar", "ramal predial", "esgotamento sanitario", "estacao elevatoria"]
+perdas = ["pesquisa de vazamento", "deteccao de vazamento", "controle de perdas", "reducao de perdas", "hidrometria", "micromedicao", "geofone", "vazamento", "hidrometro"]
+comercial = ["leitura de hidrometro", "corte e religacao", "leiturista", "religacao"]

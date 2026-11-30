@@ -1,3 +1,4 @@
+import contratosExemplo from './contratos-exemplo.json';
 import exemplo from './exemplo.json';
 import exemploVaiSair from './exemplo-vai-sair.json';
 import {ErroFonte} from './fonteApi';
@@ -8,9 +9,12 @@ import {
   ORDEM_PADRAO,
   diasAteEncerrar,
   ehNovo,
+  hojeEmBrasilia,
   instante,
+  somarMeses,
 } from './formatos';
 import type {
+  ContratoAVencer,
   Criterio,
   EditalDetalhe,
   EditalResumo,
@@ -57,6 +61,8 @@ const dadosExemplo: Dados = {
   editais: (exemplo as {editais: Bruto[]}).editais.map(completar),
 };
 
+// Rescindidos ficam na lista por 12 meses (radar.coleta.contratos_pncp.MESES_RESCINDIDOS).
+const MESES_RESCINDIDOS = 12;
 // Mesmo tamanho de seção do painel do back (radar.editais.painel.LIMITE_SECAO).
 const LIMITE_SECAO = 30;
 // E o de "Não vamos" recentes (radar.editais.painel.LIMITE_NAO_VAMOS).
@@ -327,6 +333,25 @@ export function criarFonteExemplo(
     // Nem planilha orçamentária: o detalhe mostra "sem planilha".
     planilha: async () => null,
     status: async () => ({atualizado_em: dados.atualizado_em}),
+    // Contratos FICTÍCIOS (o exemplo é público); mesma janela, UF e ordem da API.
+    // Rescindidos há até 12 meses primeiro (do mais recente), depois a janela pela vigência.
+    contratosAVencer: async ({meses, ufs}) => {
+      const hoje = hojeEmBrasilia(agora());
+      const fim = somarMeses(hoje, meses);
+      const desde = somarMeses(hoje, -MESES_RESCINDIDOS);
+      const pedidas = ufs && ufs.length > 0 ? new Set<string>(ufs) : null;
+      const entra = (c: ContratoAVencer) =>
+        c.rescindido_em !== null
+          ? c.rescindido_em >= desde
+          : c.vigencia_fim_efetiva >= hoje && c.vigencia_fim_efetiva <= fim;
+      const chave = (c: ContratoAVencer) =>
+        c.rescindido_em === null ? `1${c.vigencia_fim_efetiva}` : `0${9e7 - Number(c.rescindido_em.replaceAll('-', ''))}`;
+      const contratos = (contratosExemplo.contratos as ContratoAVencer[])
+        .filter(entra)
+        .filter(c => pedidas === null || (c.uf !== null && pedidas.has(c.uf)))
+        .sort((a, b) => chave(a).localeCompare(chave(b)));
+      return {hoje, meses, total: contratos.length, limite: 1000, contratos};
+    },
     // Triagem só em memória: some ao recarregar a página.
     triar: async (id, estado, motivo) => {
       exigir(id);

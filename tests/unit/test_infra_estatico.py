@@ -214,12 +214,25 @@ def test_alarmes_cabem_no_gratis() -> None:
     assert total <= 10
 
 
+def _pede_o_pncp(tf: str) -> bool:
+    """Algum command pede a fonte `pncp` (editais): o nome sozinho, não `pncp_contratos`."""
+    comandos = "".join(re.findall(r"command\s*=\s*\[[^\]]*\]", tf))
+    return re.search(r"(?<![a-z_])pncp(?![a-z_])", comandos) is not None
+
+
+def test_pede_o_pncp_distingue_a_fonte_de_contratos() -> None:
+    assert _pede_o_pncp('command = ["atualizar", "--fontes", "pncp,sanepar"]')
+    assert not _pede_o_pncp('command = ["atualizar", "--fontes", "sanepar,pncp_contratos"]')
+
+
 def test_coletor_so_retratos() -> None:
     coletor = _tf("coletor.tf")
-    assert 'command     = ["atualizar", "--fontes", "sanepar,compesa,dae_jundiai,caesb"]' in coletor
-    # O agendamento sobrescreve o command: só retratos, sem o PNCP (que vai pelas janelas).
-    assert 'command = ["atualizar", "--fontes", "sanepar,compesa,dae_jundiai,caesb"]' in coletor
-    assert "pncp" not in "".join(re.findall(r"command\s*=\s*\[[^\]]*\]", coletor))
+    fontes = '"atualizar", "--fontes", "sanepar,compesa,dae_jundiai,caesb"]'
+    assert f"command     = [{fontes}" in coletor
+    # O agendamento sobrescreve o command: só retratos, sem o PNCP (que vai pelas janelas) e
+    # sem os contratos (agenda própria às 02:30).
+    assert f"command = [{fontes}" in coletor
+    assert not _pede_o_pncp(coletor)
     assert '{ name = "RADAR_FILA_JANELAS_URL", value = aws_sqs_queue.janelas.url }' in coletor
     assert "aws_sqs_queue.janelas.arn" in _tf("fila.tf")  # o relay do coletor pode enviar
 
@@ -232,7 +245,7 @@ def test_resultados_tem_agenda_diaria_0500_antes_da_coleta() -> None:
     assert 'schedule_expression = "cron(0 5 * * ? *)"' in bloco
     assert 'schedule_expression_timezone = "America/Sao_Paulo"' in bloco
     assert 'command = ["resultados", "atualizar"]' in coletor
-    assert "pncp" not in "".join(re.findall(r"command\s*=\s*\[[^\]]*\]", coletor))
+    assert not _pede_o_pncp(coletor)
 
 
 def test_tcepe_tem_agenda_semanal_domingo_0400() -> None:
@@ -616,3 +629,17 @@ def test_resumo_from_so_o_remetente_e_plan_recusa_lista_vazia() -> None:
 def test_api_tem_o_endereco_do_painel_para_a_agenda() -> None:
     api = re.sub(r"\s+", " ", _tf("api.tf"))
     assert 'RADAR_URL_PAINEL = "https://${aws_cloudfront_distribution.site.domain_name}"' in api
+
+
+def test_contratos_tem_agenda_propria_0230_longe_da_coleta_do_pncp() -> None:
+    coletor = _tf("coletor.tf")
+    bloco = re.sub(r"\s+", " ", coletor)
+    assert 'name = "radar-contratos-diario"' in bloco
+    # 02:30: longe dos resultados (05:00) e das Lambdas da 4b (06:00 a ~09:00).
+    assert 'schedule_expression = "cron(30 2 * * ? *)"' in bloco
+    assert 'command = ["contratos", "atualizar"]' in coletor
+    # Desligada por padrão: o controlador liga depois de conferir a primeira carga.
+    assert 'state = var.contratos_agendado ? "ENABLED" : "DISABLED"' in bloco
+    variaveis = re.sub(r"\s+", " ", _tf("variables.tf"))
+    assert re.search(r'variable "contratos_agendado" \{[^}]*default = false', variaveis)
+    assert "pncp_contratos" not in "".join(re.findall(r"command\s*=\s*\[[^\]]*\]", coletor))

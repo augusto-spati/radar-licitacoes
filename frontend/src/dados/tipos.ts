@@ -55,3 +55,6 @@ export type AderenciaEmpresa = components['schemas']['AderenciaOut'];
 // Talvez interesse: fora do filtro de palavras, parecidos com os triados (embeddings).
 export type TalvezInteresse = components['schemas']['TalvezOut'];
 export type ItemTalvez = components['schemas']['ItemTalvezOut'];
+// Contratos do PNCP que vencem na janela (contratos a vencer): vigência efetiva, aditivos e link.
+export type ContratosAVencer = components['schemas']['ContratosAVencerOut'];
+export type ContratoAVencer = components['schemas']['ContratoAVencerOut'];

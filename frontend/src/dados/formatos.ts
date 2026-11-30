@@ -68,8 +68,10 @@ export function formatarDataHora(iso: string | null): string {
 export const formatarData = (iso: string | null): string =>
   iso === null ? '—' : diaMesAno(paredeBrasilia(instante(iso)));
 
-/** Data sem hora da API ("2026-12-10") como "10/12/2026", sem passar por fuso. */
-export const formatarDia = (dia: string): string => dia.split('-').reverse().join('/');
+/** Data sem hora da API ("2026-12-10") como "10/12/2026", sem passar por fuso; nulo vira
+ * travessão. */
+export const formatarDia = (dia: string | null): string =>
+  dia === null ? '—' : dia.split('-').reverse().join('/');
 
 /**
  * Prazo do processo em uma linha: "10/12/2026 às 09:30", "de 01/12/2026 a 05/12/2026",
@@ -366,6 +368,22 @@ export const ordemAplicavel = (
   disponiveis: readonly Criterio[],
 ): Criterio[] => prioridade.filter(c => disponiveis.includes(c));
 
+/** Hoje no calendário de Brasília, como "aaaa-mm-dd". */
+export const hojeEmBrasilia = (agora: Date): string =>
+  paredeBrasilia(agora.getTime()).toISOString().slice(0, 10);
+
+/**
+ * "aaaa-mm-dd" mais `meses` (o dia cai no último do mês quando não existe: 31/01 + 1 = 28/02),
+ * a mesma regra de radar.coleta.contratos_pncp.somar_meses.
+ */
+export function somarMeses(dia: string, meses: number): string {
+  const [ano, mes, d] = dia.split('-').map(Number);
+  const total = mes - 1 + meses;
+  const alvoAno = ano + Math.floor(total / 12);
+  const alvoMes = (((total % 12) + 12) % 12) + 1;
+  const ultimo = new Date(Date.UTC(alvoAno, alvoMes, 0)).getUTCDate();
+  return `${alvoAno}-${dois(alvoMes)}-${dois(Math.min(d, ultimo))}`;
+}
 // "mão de obra" não é obra: sai do texto antes de classificar.
 const MAO_DE_OBRA = /m[ãa]o[- ]de[- ]obra/gi;
 // Software ou sistema que não é de abastecimento/esgoto: não dá para saber.

@@ -790,6 +790,183 @@
         "title": "ContratacaoPassadaOut",
         "type": "object"
       },
+      "ContratoAVencerOut": {
+        "description": "Contrato do PNCP que vence na janela (ou foi rescindido há pouco).\n\n`vigencia_fim_efetiva` já conta os termos lidos; com `termos_consultados` falso ela é a do\ncontrato e está a confirmar (o PNCP não atualiza a vigência quando sai um aditivo).",
+        "properties": {
+          "aditivos": {
+            "title": "Aditivos",
+            "type": "integer"
+          },
+          "fornecedor_cnpj": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fornecedor Cnpj"
+          },
+          "fornecedor_nome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fornecedor Nome"
+          },
+          "id_pncp": {
+            "title": "Id Pncp",
+            "type": "string"
+          },
+          "linhas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Linhas",
+            "type": "array"
+          },
+          "link_pncp": {
+            "title": "Link Pncp",
+            "type": "string"
+          },
+          "municipio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio"
+          },
+          "objeto": {
+            "title": "Objeto",
+            "type": "string"
+          },
+          "orgao_cnpj": {
+            "title": "Orgao Cnpj",
+            "type": "string"
+          },
+          "orgao_nome": {
+            "title": "Orgao Nome",
+            "type": "string"
+          },
+          "rescindido_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rescindido Em"
+          },
+          "termos_consultados": {
+            "title": "Termos Consultados",
+            "type": "boolean"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          },
+          "unidade_nome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidade Nome"
+          },
+          "valor_atual": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Atual"
+          },
+          "valor_original": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Original"
+          },
+          "vigencia_fim": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigencia Fim"
+          },
+          "vigencia_fim_efetiva": {
+            "title": "Vigencia Fim Efetiva",
+            "type": "string"
+          },
+          "vigencia_inicio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigencia Inicio"
+          }
+        },
+        "required": [
+          "id_pncp",
+          "orgao_cnpj",
+          "orgao_nome",
+          "unidade_nome",
+          "uf",
+          "municipio",
+          "fornecedor_cnpj",
+          "fornecedor_nome",
+          "objeto",
+          "valor_original",
+          "valor_atual",
+          "vigencia_inicio",
+          "vigencia_fim",
+          "vigencia_fim_efetiva",
+          "rescindido_em",
+          "aditivos",
+          "termos_consultados",
+          "linhas",
+          "link_pncp"
+        ],
+        "title": "ContratoAVencerOut",
+        "type": "object"
+      },
       "ContratoVencidoOut": {
         "properties": {
           "data": {
@@ -851,6 +1028,42 @@
           "origem"
         ],
         "title": "ContratoVencidoOut",
+        "type": "object"
+      },
+      "ContratosAVencerOut": {
+        "properties": {
+          "contratos": {
+            "items": {
+              "$ref": "#/components/schemas/ContratoAVencerOut"
+            },
+            "title": "Contratos",
+            "type": "array"
+          },
+          "hoje": {
+            "title": "Hoje",
+            "type": "string"
+          },
+          "limite": {
+            "title": "Limite",
+            "type": "integer"
+          },
+          "meses": {
+            "title": "Meses",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hoje",
+          "meses",
+          "total",
+          "limite",
+          "contratos"
+        ],
+        "title": "ContratosAVencerOut",
         "type": "object"
       },
       "Criterio": {
@@ -4448,6 +4661,80 @@
           }
         },
         "summary": "Contestaveis"
+      }
+    },
+    "/api/contratos-a-vencer": {
+      "get": {
+        "description": "Rescindidos há até 12 meses (primeiro) e contratos com vigência efetiva de hoje a\n`meses` à frente, do mais próximo; republicações contam uma vez.\n\n`uf` (repetível) recorta pelas UFs do filtro; sem ela, todas. `total` diz quantos\ncasam antes do `limite`.",
+        "operationId": "contratos_api_contratos_a_vencer_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "meses",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "maximum": 24,
+              "minimum": 1,
+              "title": "Meses",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "uf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/UF"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 1000,
+              "maximum": 2000,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContratosAVencerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Contratos"
       }
     },
     "/api/editais": {

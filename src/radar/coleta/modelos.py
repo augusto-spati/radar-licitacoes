@@ -1,5 +1,6 @@
 import uuid
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import (
@@ -9,10 +10,13 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    Numeric,
     Text,
     UniqueConstraint,
+    func,
+    text,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from radar.comum import Base
@@ -142,3 +146,80 @@ class HistoricoCarga(Base):
     registros_gravados: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     erro: Mapped[str | None] = mapped_column(Text)
     atualizada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ContratoColetaDia(Base):
+    """Checkpoint da coleta de contratos do PNCP: um dia de publicação por linha."""
+
+    __tablename__ = "contrato_coleta_dia"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pendente', 'concluida', 'falha')", name="ck_contrato_coleta_dia_status"
+        ),
+    )
+
+    dia: Mapped[date] = mapped_column(Date, primary_key=True)
+    status: Mapped[str] = mapped_column(Text)  # pendente | concluida | falha
+    proxima_pagina: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    total_paginas: Mapped[int | None] = mapped_column(Integer)
+    registros_lidos: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    registros_gravados: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    erro: Mapped[str | None] = mapped_column(Text)
+    atualizada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    concluida_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Contrato(Base):
+    """Contrato publicado no PNCP que casa com as linhas e UFs do filtro.
+
+    `vigencia_fim` é a do contrato; os termos dão `vigencia_fim_termos` (a maior das
+    prorrogações), `rescindido_em`, `valor_termos` e, se trocaram o fornecedor,
+    `fornecedor_termo_*`. Vigência efetiva: a rescisão, senão a maior entre a do contrato e a
+    dos termos (`coleta.contratos_pncp.vigencia_efetiva`, que o índice de expressão cobre).
+    """
+
+    __tablename__ = "contrato"
+    __table_args__ = (
+        Index(
+            "ix_contrato_vigencia_efetiva",
+            func.coalesce(
+                text("rescindido_em"),
+                func.greatest(text("vigencia_fim"), text("vigencia_fim_termos")),
+            ),
+        ),
+    )
+
+    id_pncp: Mapped[str] = mapped_column(Text, primary_key=True)  # numeroControlePNCP
+    orgao_cnpj: Mapped[str] = mapped_column(Text)
+    orgao_nome: Mapped[str] = mapped_column(Text)
+    unidade_nome: Mapped[str | None] = mapped_column(Text)
+    uf: Mapped[str | None] = mapped_column(Text)
+    municipio: Mapped[str | None] = mapped_column(Text)
+    ano: Mapped[int] = mapped_column(Integer)
+    sequencial: Mapped[int] = mapped_column(Integer)
+    numero: Mapped[str | None] = mapped_column(Text)
+    tipo: Mapped[str | None] = mapped_column(Text)
+    categoria: Mapped[str | None] = mapped_column(Text)
+    id_compra: Mapped[str | None] = mapped_column(Text)
+    fornecedor_cnpj: Mapped[str | None] = mapped_column(Text)
+    fornecedor_nome: Mapped[str | None] = mapped_column(Text)
+    objeto: Mapped[str] = mapped_column(Text)
+    valor_global: Mapped[Decimal | None] = mapped_column(Numeric)
+    valor_acumulado: Mapped[Decimal | None] = mapped_column(Numeric)
+    data_assinatura: Mapped[date | None] = mapped_column(Date)
+    vigencia_inicio: Mapped[date | None] = mapped_column(Date)
+    vigencia_fim: Mapped[date | None] = mapped_column(Date)
+    data_publicacao: Mapped[date | None] = mapped_column(Date)
+    linhas: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    bruto: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    # Termos do contrato (/termos da pncp-api): preenchidos pela rodada de termos.
+    termos: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)
+    aditivos: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    vigencia_fim_termos: Mapped[date | None] = mapped_column(Date)
+    rescindido_em: Mapped[date | None] = mapped_column(Date)
+    valor_termos: Mapped[Decimal | None] = mapped_column(Numeric)
+    fornecedor_termo_cnpj: Mapped[str | None] = mapped_column(Text)
+    fornecedor_termo_nome: Mapped[str | None] = mapped_column(Text)
+    termos_consultados_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    primeiro_visto_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))

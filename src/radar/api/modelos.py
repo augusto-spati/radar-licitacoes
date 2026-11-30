@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import Annotated, Literal, Self, cast
@@ -24,7 +24,7 @@ from radar.analise import (
 )
 from radar.api.identidade import nome_de_exibicao
 from radar.api.modelos_propostas import PropostaOut, propostas_out
-from radar.coleta import FalhaColeta
+from radar.coleta import FalhaColeta, ListaContratos
 from radar.editais import (
     Aderencia,
     CampoMudanca,
@@ -1319,5 +1319,83 @@ def talvez_out(lista: ListaTalvez) -> TalvezOut:
                 ),
             )
             for item in lista.itens
+        ],
+    )
+
+
+class ContratoAVencerOut(BaseModel):
+    """Contrato do PNCP que vence na janela (ou foi rescindido há pouco).
+
+    `vigencia_fim_efetiva` já conta os termos lidos; com `termos_consultados` falso ela é a do
+    contrato e está a confirmar (o PNCP não atualiza a vigência quando sai um aditivo).
+    """
+
+    id_pncp: str
+    orgao_cnpj: str
+    orgao_nome: str
+    unidade_nome: str | None
+    uf: str | None
+    municipio: str | None
+    fornecedor_cnpj: str | None
+    fornecedor_nome: str | None
+    objeto: str
+    # Valor global original e, quando os aditivos o mudaram, o valor atual.
+    valor_original: str | None
+    valor_atual: str | None
+    vigencia_inicio: str | None
+    vigencia_fim: str | None
+    vigencia_fim_efetiva: str
+    # Rescindido: o contrato acabou nesta data e o órgão precisa contratar de novo.
+    rescindido_em: str | None
+    aditivos: int
+    termos_consultados: bool
+    linhas: list[str]
+    link_pncp: str
+
+
+class ContratosAVencerOut(BaseModel):
+    hoje: str
+    meses: int
+    # Quantos casam antes do `limite`: maior que `len(contratos)` quer dizer lista cortada.
+    total: int
+    limite: int
+    contratos: list[ContratoAVencerOut]
+
+
+def _dia(valor: date | None) -> str | None:
+    return None if valor is None else valor.isoformat()
+
+
+def contratos_a_vencer_out(
+    lista: ListaContratos, hoje: date, meses: int, limite: int
+) -> ContratosAVencerOut:
+    return ContratosAVencerOut(
+        hoje=hoje.isoformat(),
+        meses=meses,
+        total=lista.total,
+        limite=limite,
+        contratos=[
+            ContratoAVencerOut(
+                id_pncp=c.id_pncp,
+                orgao_cnpj=c.orgao_cnpj,
+                orgao_nome=c.orgao_nome,
+                unidade_nome=c.unidade_nome,
+                uf=c.uf,
+                municipio=c.municipio,
+                fornecedor_cnpj=c.fornecedor_cnpj,
+                fornecedor_nome=c.fornecedor_nome,
+                objeto=c.objeto,
+                valor_original=_decimal(c.valor_original),
+                valor_atual=_decimal(c.valor_atual),
+                vigencia_inicio=_dia(c.vigencia_inicio),
+                vigencia_fim=_dia(c.vigencia_fim),
+                vigencia_fim_efetiva=c.vigencia_fim_efetiva.isoformat(),
+                rescindido_em=_dia(c.rescindido_em),
+                aditivos=c.aditivos,
+                termos_consultados=c.termos_consultados,
+                linhas=c.linhas,
+                link_pncp=c.link_pncp,
+            )
+            for c in lista.contratos
         ],
     )

@@ -1,4 +1,5 @@
 import {useSearchParams} from 'react-router';
+import {trocarNaConsulta} from './consulta';
 import {ehLinha, ehUF} from './formatos';
 import type {Linha, UF} from './tipos';
 
@@ -14,12 +15,7 @@ export function useFiltrosDaUrl() {
   const ufs: UF[] = consulta.getAll('uf').filter(ehUF);
 
   const mudar = (chave: string, valores: string[]) =>
-    setConsulta(atual => {
-      const nova = new URLSearchParams(atual);
-      nova.delete(chave);
-      for (const v of valores) nova.append(chave, v);
-      return nova;
-    });
+    setConsulta(atual => trocarNaConsulta(atual, chave, valores));
 
   const linhaEUfs = {
     linha,

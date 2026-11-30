@@ -22,13 +22,16 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from radar import __version__
 from radar.coleta import (
+    FONTE_CONTRATOS,
     LOTE_PADRAO,
     RETENCAO_PADRAO_DIAS,
+    ClienteContratosPNCP,
     ClienteEducado,
     ClientePCA,
     ClientePNCP,
     ClienteResultadosPNCP,
     ClienteTcepe,
+    CriteriosContrato,
     ErroFonte,
     ErroPCA,
     ErroResultados,
@@ -37,8 +40,11 @@ from radar.coleta import (
     FonteRetrato,
     NumeroSemBusca,
     carregar_historico,
+    coletar_dias,
     coletar_pendentes,
+    consultar_termos,
     criar_http,
+    criar_http_contratos,
     criar_http_educado,
     criar_http_pca,
     criar_http_resultados,
@@ -54,8 +60,10 @@ from radar.coleta import (
     meses_ate,
     obter_trava,
     paginas_publicadas_sem_processar,
+    planejar_dias,
     planejar_janelas,
     retratos_sem_processar,
+    trava_fonte,
     ultimo_retrato,
 )
 from radar.coleta import (
@@ -213,6 +221,8 @@ app_talvez = typer.Typer(
     no_args_is_help=True,
 )
 app.add_typer(app_talvez, name="talvez")
+app_contratos = typer.Typer(help="Contratos do PNCP (contratos a vencer).", no_args_is_help=True)
+app.add_typer(app_contratos, name="contratos")
 app_manutencao = typer.Typer(
     help="Manutenção do banco (retenção de páginas brutas, tamanho).", no_args_is_help=True
 )
@@ -453,6 +463,79 @@ def _rodar_pncp(sessao: Session, criterios: Criterios, hoje: date, lookback: int
         return 1
 
 
+# Contratos a vencer: dias de recuo, requisições por rodada (retentativas incluídas), quantas
+# delas ficam reservadas para os termos e até quantos meses à frente os termos são lidos.
+CONTRATOS_DIAS = 7
+CONTRATOS_LIMITE = 300
+CONTRATOS_TERMOS = 60
+# Carga inicial: 5 anos de publicação (serviço contínuo é prorrogado ano a ano, até 10 anos).
+CONTRATOS_DIAS_CARGA = 5 * 365
+CONTRATOS_MESES = 24
+# A rodada leva ~5 s por requisição: 2 h cobrem com folga até a carga inicial de 1.000.
+TRAVA_CONTRATOS = timedelta(hours=2)
+
+
+def _criar_cliente_contratos(limite: int) -> ClienteContratosPNCP:
+    return ClienteContratosPNCP(criar_http_contratos(), limite_requisicoes=limite)
+
+
+def _criterios_contrato(criterios: Criterios) -> CriteriosContrato:
+    """Linhas do filtro mais os termos de `[contratos.linhas]`; extras e exclusões."""
+    linhas = {
+        nome: [*termos, *criterios.contratos_linhas.get(nome, [])]
+        for nome, termos in criterios.linhas.items()
+    }
+    return CriteriosContrato(
+        linhas=linhas,
+        ufs=criterios.ufs,
+        extras=criterios.contratos_extras,
+        exclusoes=criterios.contratos_exclusoes,
+        exclusoes_fracas=criterios.contratos_exclusoes_fracas,
+    )
+
+
+def _rodar_contratos(
+    sessao: Session, criterios: Criterios, hoje: date, dias: int, limite: int, termos: int
+) -> int:
+    """Contratos do PNCP: dias de publicação pendentes, depois os termos; devolve as falhas.
+
+    Os dias novos (de ontem até `dias` atrás) entram no checkpoint; a varredura segue também os
+    pendentes mais antigos (a carga inicial em fatias). `termos` requisições do `limite` ficam
+    reservadas para os termos dos contratos que vencem perto.
+    """
+    filtro = _criterios_contrato(criterios)
+    try:
+        with trava_fonte(sessao, FONTE_CONTRATOS, TRAVA_CONTRATOS) as obtida:
+            if not obtida:
+                typer.echo("contratos: já em andamento noutro processo")
+                return 0
+            novos = planejar_dias(
+                sessao, [hoje - timedelta(days=n) for n in range(1, dias + 1)], _agora()
+            )
+            cliente = _criar_cliente_contratos(max(0, limite - termos))
+            try:
+                resumo = coletar_dias(sessao, cliente, filtro, _agora)
+                # PNCP recusando /contratos (429, 5xx): a rodada não insiste nos /termos.
+                if not resumo.falhas:
+                    cliente.limite = limite
+                    consultar_termos(sessao, cliente, hoje, CONTRATOS_MESES, termos, _agora, resumo)
+            finally:
+                cliente.fechar()
+    except Exception:  # Ctrl+C (BaseException) continua parando o processo
+        sessao.rollback()
+        logger.exception("contratos_erro_inesperado")
+        typer.echo("contratos: erro inesperado (veja o log)")
+        return 1
+    typer.echo(
+        f"contratos: {novos} dias novos, {resumo.dias_concluidos} dias concluídos, "
+        f"{resumo.paginas} páginas, {resumo.lidos} lidos, {resumo.gravados} gravados, "
+        f"{resumo.termos_consultados} termos, {resumo.dias_pendentes} dias pendentes, "
+        f"{cliente.requisicoes} requisições"
+        + (" (orçamento da rodada esgotado)" if resumo.orcamento_esgotado else "")
+    )
+    return resumo.falhas
+
+
 def _coletar(sessao: Session, cliente: ClientePNCP) -> int:
     """Coleta as janelas pendentes; devolve quantas falharam. Cada página vai para a outbox."""
     resumo = coletar_pendentes(sessao, cliente, _agora())
@@ -598,9 +681,19 @@ def atualizar(
         str | None,
         typer.Option(
             "--fontes",
-            help="Fontes separadas por vírgula, ex.: pncp,sanepar,dae_jundiai (padrão: todas).",
+            help="Fontes separadas por vírgula, ex.: pncp,sanepar,dae_jundiai,pncp_contratos"
+            " (padrão: todas menos pncp_contratos, que só roda quando pedida).",
         ),
     ] = None,
+    contratos_dias: Annotated[
+        int, typer.Option(min=1, help="pncp_contratos: dias de publicação de recuo.")
+    ] = CONTRATOS_DIAS,
+    contratos_limite: Annotated[
+        int, typer.Option(min=1, help="pncp_contratos: requisições por rodada.")
+    ] = CONTRATOS_LIMITE,
+    contratos_termos: Annotated[
+        int, typer.Option(min=0, help="pncp_contratos: requisições reservadas aos termos.")
+    ] = CONTRATOS_TERMOS,
     limpar: Annotated[
         bool,
         typer.Option(
@@ -630,7 +723,9 @@ def atualizar(
     limpar-paginas`.
     """
     retratos = fontes_retrato()
-    escolhidas = _escolher_fontes(fontes, ["pncp", *retratos])
+    escolhidas = _escolher_fontes(fontes, ["pncp", *retratos, FONTE_CONTRATOS])
+    if fontes is None:  # os contratos só rodam quando pedidos (varredura cara do PNCP)
+        escolhidas.remove(FONTE_CONTRATOS)
     configurar_logs()
     criterios = carregar_criterios(config)
     if "pncp" in escolhidas:
@@ -640,7 +735,8 @@ def atualizar(
     # Frescor do PNCP sempre (quem coleta é a Lambda; medir daqui não depende dela) e das
     # fontes de retrato escolhidas: uma fonte fora da nuvem (a Compesa) mediria 9999 h todo
     # dia e o alarme de frescor dispararia sem nada errado.
-    medidas = ["pncp", *(nome for nome in escolhidas if nome != "pncp")]
+    # Os contratos não viram edital: ficam fora do frescor (e do alarme dele).
+    medidas = ["pncp", *(n for n in escolhidas if n not in ("pncp", FONTE_CONTRATOS))]
     with telemetria_do_processo("radar-coletor"):
         ok = False
         try:
@@ -651,8 +747,13 @@ def atualizar(
                     if "pncp" in escolhidas:
                         falhas += _rodar_pncp(sessao, criterios, hoje, lookback)
                     for nome in escolhidas:
-                        if nome != "pncp":
+                        if nome in retratos:
                             falhas += _rodar_retrato(sessao, retratos[nome])
+                    if FONTE_CONTRATOS in escolhidas:
+                        falhas += _rodar_contratos(
+                            sessao, criterios, hoje, contratos_dias, contratos_limite,
+                            contratos_termos,
+                        )  # fmt: skip
                     return falhas
 
                 _medir_frescor(sessao, medidas)
@@ -665,6 +766,56 @@ def atualizar(
         finally:
             metricas.registrar("ExecucaoOk", 1 if ok else 0)
     _encerrar(*falhas)
+
+
+@app_contratos.command("atualizar")
+def contratos_atualizar(
+    dias: Annotated[
+        int, typer.Option(min=1, help="Dias de publicação de recuo (ontem para trás).")
+    ] = CONTRATOS_DIAS,
+    limite: Annotated[int, typer.Option(min=1, help="Requisições da rodada.")] = CONTRATOS_LIMITE,
+    termos: Annotated[
+        int, typer.Option(min=0, help="Requisições reservadas aos termos.")
+    ] = CONTRATOS_TERMOS,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Rodada diária dos contratos (agenda própria às 02:30, longe da coleta do PNCP).
+
+    Põe os dias novos no checkpoint e lê, com paciência, os pendentes (os novos e os da carga
+    inicial, do mais novo ao mais antigo) até o limite; depois os termos. Não imprime a linha
+    `resultado:` (não conta no alarme do coletor).
+    """
+    configurar_logs()
+    criterios = carregar_criterios(config)
+    with telemetria_do_processo("radar-contratos"), _criar_sessao() as sessao:
+        falhas = _rodar_contratos(sessao, criterios, _agora().date(), dias, limite, termos)
+    _sair_sem_resultado(falhas)
+
+
+@app_contratos.command("carregar")
+def contratos_carregar(
+    dias: Annotated[
+        int,
+        typer.Option(
+            min=1, max=3650, help="Dias de publicação anteriores a hoje (padrão: 5 anos)."
+        ),
+    ] = CONTRATOS_DIAS_CARGA,
+    limite: Annotated[int, typer.Option(min=0, help="Requisições desta rodada.")] = 400,
+    termos: Annotated[int, typer.Option(min=0, help="Requisições reservadas aos termos.")] = 50,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Carga inicial em fatias: põe os dias no checkpoint e lê até o limite da rodada.
+
+    Padrão de 5 anos: contrato de serviço contínuo publicado há anos e prorrogado ainda vence
+    na janela. Um dia útil tem ~19 páginas de 500; 5 anos são dezenas de milhares de
+    requisições, então o que não couber fica pendente e a rodada diária (`contratos atualizar`,
+    02:30) continua, do dia mais novo ao mais antigo. Com `--limite 0` só planeja os dias.
+    """
+    configurar_logs()
+    criterios = carregar_criterios(config)
+    with telemetria_do_processo("radar-contratos"), _criar_sessao() as sessao:
+        falhas = _rodar_contratos(sessao, criterios, _agora().date(), dias, limite, termos)
+    _sair_sem_resultado(falhas)
 
 
 @app_manutencao.command("limpar-paginas")
