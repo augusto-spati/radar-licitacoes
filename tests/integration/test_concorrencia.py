@@ -452,3 +452,19 @@ def test_orgao_sem_historico(sessao: Session) -> None:
     assert dossie.concorrentes == []
     k = dossie.concentracao
     assert (k.amostras, k.maiores, k.hhi, k.poucas_amostras) == (0, [], None, True)
+
+
+def test_nome_sem_cnpj_de_duas_raizes_fica_no_grupo_do_nome(sessao: Session) -> None:
+    _alvo(sessao)
+    # Duas empresas diferentes (raízes diferentes) com o mesmo nome normalizado.
+    _caso(sessao, "r1", ("77777777000177", "CONSTRUTORA DELTA FICTICIA LTDA"), dias=10)
+    _caso(sessao, "r2", ("88888888000188", "Construtora Delta Ficticia Ltda."), dias=20)
+    _caso(sessao, "s1", (None, "CONSTRUTORA DELTA FICTICIA"), dias=30)
+    _caso(sessao, "s2", (None, "CONSTRUTORA DELTA FICTICIA"), dias=40)
+
+    dossie = _dossie(sessao)
+
+    # Sem como saber de qual das duas são, as vitórias sem CNPJ ficam num grupo à parte.
+    assert sorted(c.vitorias for c in dossie.concorrentes) == [1, 1, 2]
+    [sem_cnpj] = [c for c in dossie.concorrentes if c.vitorias == 2]
+    assert sem_cnpj.nome == "CONSTRUTORA DELTA FICTICIA"

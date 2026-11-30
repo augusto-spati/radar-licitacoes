@@ -450,14 +450,18 @@ def _grupos(linhas: list[Any]) -> list[dict[str, Any]]:
     """Agrupa as vitórias por fornecedor, na ordem em que aparecem (a mais recente primeiro).
 
     Empresa: pelo CNPJ raiz (matriz e filiais juntas); sem CNPJ, pelo nome normalizado, que se
-    junta ao CNPJ raiz de mesmo nome (o TCE-PE às vezes não traz o CNPJ que o PNCP traz).
+    junta ao CNPJ raiz de mesmo nome (o TCE-PE às vezes não traz o CNPJ que o PNCP traz) só
+    quando o nome é de uma raiz só; nome de duas raízes fica no grupo do nome (não há como
+    saber de qual das duas é a vitória).
     Pessoa física: uma por contratação (não há como saber se é a mesma), sem nome.
     `parcial` conta vitória, mas o desconto provisório não entra na mediana (regra da régua).
     """
-    raiz_do_nome: dict[str, tuple[str, str]] = {}
+    raizes_do_nome: dict[str, set[str]] = {}
     for linha in linhas:
         if not _pessoa_fisica(linha) and (documento := cnpj(linha.vencedor_ni)) is not None:
-            raiz_do_nome.setdefault(nome_normalizado(linha.vencedor_nome), ("raiz", documento[:8]))
+            raizes_do_nome.setdefault(nome_normalizado(linha.vencedor_nome), set()).add(
+                documento[:8]
+            )
     grupos: dict[tuple[str, str], dict[str, Any]] = {}
     for linha in linhas:
         pessoa_fisica = _pessoa_fisica(linha)
@@ -465,8 +469,9 @@ def _grupos(linhas: list[Any]) -> list[dict[str, Any]]:
             chave = ("pf", id_publico(linha.fonte, linha.id_na_fonte))
         else:
             chave = chave_fornecedor(linha.vencedor_ni, linha.vencedor_nome)
-            if chave[0] == "nome":
-                chave = raiz_do_nome.get(chave[1], chave)
+            raizes = raizes_do_nome.get(chave[1], set()) if chave[0] == "nome" else set()
+            if len(raizes) == 1:
+                chave = ("raiz", next(iter(raizes)))
         grupo = grupos.setdefault(
             chave,
             {

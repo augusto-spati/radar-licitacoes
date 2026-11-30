@@ -15,8 +15,13 @@ import unicodedata
 
 PESSOA_FISICA = "Pessoa física"
 
-# 11 dígitos de CPF, com ou sem pontuação, que não fazem parte de um número maior (um CNPJ).
-_CPF = re.compile(r"(?<!\d)(?<!\d[./])\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?![\d./-]*\d)")
+# 11 dígitos de CPF, juntos ou separados por ponto, hífen, barra ou espaço entre os grupos, que
+# não fazem parte de um número maior (um CNPJ).
+_SEP = r"[\s./-]?"
+_CPF = re.compile(
+    rf"(?<!\d)(?<!\d[\s./-])\d{{3}}{_SEP}\d{{3}}{_SEP}\d{{3}}{_SEP}\d{{2}}(?![\s./-]?\d)"
+)
+
 _SUFIXOS = {"LTDA", "LIMITADA", "EIRELI", "ME", "EPP", "SA", "MEI", "SS"}
 _MARCAS_EMPRESA = re.compile(
     r"\b(LTDA|LIMITADA|EIRELI|EPP|ME|MEI|CIA|COMPANHIA|CONSORCIO|COOPERATIVA|"

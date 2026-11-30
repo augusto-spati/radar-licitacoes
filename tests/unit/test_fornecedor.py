@@ -51,3 +51,12 @@ def test_chave_pelo_cnpj_raiz() -> None:
     assert chave_fornecedor("33333333000133", "Alfa") == chave_fornecedor("33333333000214", "X")
     assert chave_fornecedor(None, "Alfa Ltda.") == ("nome", "ALFA")
     assert chave_fornecedor("123", "Alfa Ltda.") == ("nome", "ALFA")
+
+
+def test_cpf_com_espaco_ou_barra_tambem_sai_do_nome_do_mei() -> None:
+    mei = "33333333000133"
+    assert nome_exibido(mei, "FULANO DE TAL 123 456 789 09") == "FULANO DE TAL"
+    assert nome_exibido(mei, "FULANO DE TAL 123.456.789/09") == "FULANO DE TAL"
+    assert nome_exibido(mei, "FULANO DE TAL 123/456/789-09") == "FULANO DE TAL"
+    # Um CNPJ pontuado no nome continua lá.
+    assert nome_exibido(mei, "Alfa 12.345.678/0001-90 Ltda") == "Alfa 12.345.678/0001-90 Ltda"
