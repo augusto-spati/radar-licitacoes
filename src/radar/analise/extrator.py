@@ -51,14 +51,22 @@ class Extracao:
         return self.invalidos_informativos > 0 or (self.truncado and self.truncado_so_informativo)
 
 
-def _so_informativo(trecho: Trecho, informativas: frozenset[int]) -> bool:
-    """O trecho só traz páginas de documento informativo. A primeira página pode ser a de
-    sobreposição (a última do documento anterior, já enviada inteira no trecho anterior)."""
+def _so_informativo(
+    trecho: Trecho, informativas: frozenset[int], anterior: Trecho | None = None
+) -> bool:
+    """O trecho só traz páginas de documento informativo. A primeira página só fica de fora da
+    conta quando é a de sobreposição: a última do trecho `anterior`, que tinha mais de uma
+    página e por isso já a enviou inteira."""
     if not informativas or trecho.pagina_final not in informativas:
         return False
-    return all(
-        pagina in informativas for pagina in range(trecho.pagina_inicial + 1, trecho.pagina_final)
-    ) and (trecho.pagina_inicial in informativas or trecho.pagina_final > trecho.pagina_inicial)
+    sobreposta = (
+        anterior is not None
+        and anterior.pagina_final == trecho.pagina_inicial
+        and anterior.pagina_inicial < anterior.pagina_final
+        and trecho.pagina_final > trecho.pagina_inicial
+    )
+    primeira = trecho.pagina_inicial + 1 if sobreposta else trecho.pagina_inicial
+    return all(pagina in informativas for pagina in range(primeira, trecho.pagina_final + 1))
 
 
 def extrair_exigencias(
@@ -74,26 +82,33 @@ def extrair_exigencias(
     propagam; resposta que não valida ou cortada em `max_tokens` conta em `trechos_invalidos`,
     sem nova tentativa.
 
-    `paginas_de_retificacao`: as páginas (do texto juntado) de comunicado, errata ou resposta a
-    impugnação; o que sai delas prevalece sobre o edital. `paginas_informativas`: as da minuta
+    `paginas_de_retificacao`: as páginas (do texto juntado) de comunicado, errata ou resposta
+    da Sanepar. O que sai delas só prevalece sobre o edital com alteração explícita ("leia-se",
+    "passa a ter a seguinte redação"); o resto é achado comum, e o que só consta delas não
+    promove a `atende`. `paginas_informativas`: as da minuta
     do contrato, que não deixam a análise incompleta. Os sinais que o código lê direto do texto
     (`sinais_do_texto`) entram mesmo quando a resposta do trecho não serve."""
     todos = dividir(paginas, config.caracteres_por_trecho)
     trechos = todos[: config.max_trechos]
     truncado = len(todos) > len(trechos)
     so_informativo = truncado and all(
-        _so_informativo(t, paginas_informativas) for t in todos[len(trechos) :]
+        _so_informativo(todos[i], paginas_informativas, todos[i - 1])
+        for i in range(len(trechos), len(todos))
     )
     esquema = esquema_resposta()
     ancorados: list[AchadoAncorado] = []
     sinais: list[Sinal] = []
     invalidos = informativos = descartados = entrada = saida = 0
     for indice, trecho in enumerate(trechos, start=1):
+        # Sinal em página de comunicado não conta: pode ser a pergunta de um licitante.
         sinais.extend(
-            replace(s, retificacao=s.pagina in paginas_de_retificacao)
+            s
             for s in sinais_do_texto(trecho.texto, trecho.pagina_inicial)
+            if s.pagina not in paginas_de_retificacao
         )
-        informativo = _so_informativo(trecho, paginas_informativas)
+        informativo = _so_informativo(
+            trecho, paginas_informativas, trechos[indice - 2] if indice > 1 else None
+        )
         try:
             resposta = provedor.gerar(
                 Pedido(
@@ -135,7 +150,11 @@ def extrair_exigencias(
             continue
         bons, perdidos = ancorar(achados, trecho.texto, trecho.pagina_inicial)
         ancorados.extend(
-            replace(a, retificacao=True) if a.pagina in paginas_de_retificacao else a for a in bons
+            # Em página de comunicado: prevalece só com alteração explícita; senão é comum.
+            replace(a, comunicado=True, retificacao=a.alteracao)
+            if a.pagina in paginas_de_retificacao
+            else a
+            for a in bons
         )
         descartados += perdidos
     exigencias, fora_do_vocabulario = juntar(ancorados, valor_estimado, sinais)

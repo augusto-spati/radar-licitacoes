@@ -76,6 +76,14 @@ def _item(
     ):
         situacao = "verificar"
         motivo = f"{motivo} ({_motivo_conflito(evidencia)})"
+    origem = getattr(evidencia, "origem", "")
+    if origem == "comunicado" and situacao == "atende":
+        # Nada que venha só de comunicado promove a `atende`: pode ser a pergunta de um
+        # licitante ou uma norma citada, não o que o edital exige.
+        situacao = "verificar"
+        motivo = f"{motivo} (só consta de comunicado, sem alteração explícita do edital: confira)"
+    elif origem == "alteracao" and situacao != "informativo":
+        motivo = f"{motivo} (alterado por comunicado)"
     return ItemComparacao(
         campo=campo,
         situacao=situacao,
@@ -148,6 +156,13 @@ def _monetario(
         return _item(
             campo, "verificar", texto_exigido, _reais(None), "o perfil não informa", exigido
         )
+    if do_perfil >= exigido.numero and exigido.teto_do_edital:
+        # O teto saiu do valor que o modelo leu no edital, que pode ser o de um lote.
+        return _item(
+            campo, "verificar", texto_exigido, _reais(do_perfil),
+            "perfil ≥ teto, mas o teto usa o valor estimado tirado do edital: confira o valor",
+            exigido,
+        )  # fmt: skip
     if do_perfil >= exigido.numero:
         motivo = "perfil ≥ exigido"
         if da_proposta:

@@ -134,4 +134,8 @@ Regras:
 20. Comunicado, errata, aviso de alteração e resposta a impugnação ou esclarecimento alteram o
    edital. Em "onde se lê: ... leia-se: ...", o texto depois de "onde se lê" foi substituído e
    não vale: devolva só os achados do texto que vem depois de "leia-se" (ou de "passa a ter a
-   seguinte redação"), com o trecho copiado dessa parte.
+   seguinte redação"), com o trecho copiado dessa parte. A pergunta ou o pedido de um licitante
+   ("entendemos que...", "solicitamos que seja permitido...") não é exigência: só a resposta do
+   órgão, quando ela altera o edital, gera achado; resposta que mantém o edital ("permanece o
+   disposto", "indeferido") não gera. Lei, resolução ou norma anexada ou citada, com regras
+   para outros tipos de contratação, também não gera achado.

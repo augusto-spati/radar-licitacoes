@@ -159,6 +159,13 @@ class ValorEvidencia(BaseModel):
     # existe. O `numero` é então o teto (proposta igual ao valor estimado), não o exigido, e a
     # comparação nunca dá `nao_atende` por ele. Vazio: sobre o valor estimado, ou valor em reais.
     base_percentual: str = ""
+    # O teto do percentual sobre a proposta ou o lote foi calculado com o valor estimado tirado
+    # do texto do edital (a fonte não publica o valor): pode ser o de um lote, não serve de teto.
+    teto_do_edital: bool = False
+    # De onde veio, quando não foi do edital: "alteracao" (comunicado ou errata com alteração
+    # explícita, que substituiu o valor do edital) ou "comunicado" (só consta de comunicado, sem
+    # alteração explícita: a comparação nunca dá `atende` por ele). Vazio: do edital.
+    origem: str = ""
 
 
 class CategoriaEvidencia(BaseModel):
@@ -169,6 +176,10 @@ class CategoriaEvidencia(BaseModel):
     # O trecho fala do assunto, mas não sustenta o valor com clareza (consórcio "vedado" sem
     # frase de vedação do consórcio em si): a comparação dá `verificar`, nunca `nao_atende`.
     duvida: bool = False
+    # De onde veio, quando não foi do edital: "alteracao" (comunicado ou errata com alteração
+    # explícita, que substituiu o valor do edital) ou "comunicado" (só consta de comunicado, sem
+    # alteração explícita: a comparação nunca dá `atende` por ele). Vazio: do edital.
+    origem: str = ""
 
 
 class Atestado(BaseModel):
@@ -201,6 +212,10 @@ class IndiceContabil(BaseModel):
     pagina: int
     conflito: bool = False
     numero_sem_lastro: bool = False
+    # De onde veio, quando não foi do edital: "alteracao" (comunicado ou errata com alteração
+    # explícita, que substituiu o valor do edital) ou "comunicado" (só consta de comunicado, sem
+    # alteração explícita: a comparação nunca dá `atende` por ele). Vazio: do edital.
+    origem: str = ""
 
 
 class ItemRisco(BaseModel):

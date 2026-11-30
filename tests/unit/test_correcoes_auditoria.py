@@ -376,8 +376,8 @@ def test_comunicado_e_aviso_de_alteracao_entram_antes_do_edital() -> None:
 
     arquivos = arquivos_sanepar({"detalhe": {"anexos": ANEXOS_269}})
     assert [(a.sequencial, a.tipo_nome) for a in arquivos] == [
+        (220897, TIPO_COMUNICADO),  # o que diz alterar o edital vem primeiro
         (220937, TIPO_COMUNICADO),
-        (220897, TIPO_COMUNICADO),
         (215655, "Edital"),
     ]
     # O aviso de publicação ("AVISO LE 269 2026") não altera nada e fica de fora.
@@ -387,7 +387,7 @@ def test_comunicado_e_aviso_de_alteracao_entram_antes_do_edital() -> None:
 def test_comunicados_tem_vaga_propria_e_limite() -> None:
     from radar.analise.arquivos_sanepar import MAX_COMUNICADOS, arquivos_sanepar
 
-    anexos = [{"nome": f"ESCLARECIMENTO {n}", "id": str(100 + n)} for n in range(1, 8)]
+    anexos = [{"nome": f"RESPOSTA ESCLARECIMENTO {n}", "id": str(100 + n)} for n in range(1, 8)]
     anexos += [
         {"nome": "ERRATA 1", "id": "200"},
         {"nome": "RESPOSTA A IMPUGNACAO", "id": "201"},
@@ -397,9 +397,10 @@ def test_comunicados_tem_vaga_propria_e_limite() -> None:
         {"nome": "ATA DE ABERTURA", "id": "300"},
     ]
     arquivos = arquivos_sanepar({"detalhe": {"anexos": anexos}})
-    # Os mais novos (id maior) primeiro, até o limite; os 3 documentos do edital continuam.
+    # A errata primeiro, depois as respostas mais novas, até o limite; os 3 documentos do
+    # edital continuam.
     assert MAX_COMUNICADOS == 3
-    assert [a.sequencial for a in arquivos] == [201, 200, 107, 8, 9, 11]
+    assert [a.sequencial for a in arquivos] == [200, 201, 107, 8, 9, 11]
 
 
 def test_zip_continua_numerado_sem_contar_os_comunicados() -> None:
@@ -420,7 +421,7 @@ def test_zip_continua_numerado_sem_contar_os_comunicados() -> None:
     cliente = ClienteArquivosPNCP(http, pausa_s=0, espera_base=0, origem=ORIGEM_SANEPAR)
     arquivos = DocumentosSanepar(cliente).listar({"detalhe": {"anexos": ANEXOS_269}})
     # O TR do ZIP fica com o sequencial 2, como antes dos comunicados (a linha gravada é a mesma).
-    assert [a.sequencial for a in arquivos] == [220937, 220897, 215655, 2]
+    assert [a.sequencial for a in arquivos] == [220897, 220937, 215655, 2]
 
 
 def test_texto_substituido_do_comunicado_nao_ancora() -> None:
