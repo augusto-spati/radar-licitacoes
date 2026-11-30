@@ -32,6 +32,16 @@ Decisões **[decisão do Claude]**:
 
 Limites aceitos: num processo em lotes com algum lote fracassado, o `valorGlobal` inclui o lote fracassado e o desconto sai maior que o real (o homologado por item do processo não existe no TCE-PE; corrigir pediria o orçamento por item e a situação de cada item). Se um dia a Compesa publicar no PNCP, o mesmo processo pode aparecer nas duas origens: aí é preciso deduplicar entre origens (pelo número da licitação) antes de somar.
 
+## Dossiê de concorrência (29/11/2026)
+
+`HistoricoOut.concorrencia`, no mesmo `GET /api/historicos/{id}`, e a tabela "Concorrentes prováveis" dentro do bloco de histórico. Sem IA, só sobre os casos que o histórico já junta (`_casos`, PNCP e TCE-PE, 24 meses). **[decisão do Claude]**:
+
+- **Concorrentes.** Vencedores de contratações de qualquer órgão que casam alguma linha do edital (sem linha: qualquer uma), na UF dele e com o estimado do edital passado entre 50% e 150% do estimado deste (sem valor: qualquer valor). O próprio edital fica de fora. Top 5 por vitórias (empate: quem ganhou por último), com desconto mediano (só `homologada`, como a régua) e o último contrato (órgão, data, homologado, desconto, origem). Pessoa física conta na amostra, mas não entra na lista: sem CPF não dá para saber se é a mesma pessoa. Com menos de 3 contratações com vencedor, a tela marca "poucas amostras".
+- **Incumbente.** O vencedor da contratação mais recente do mesmo órgão numa linha do edital, de qualquer valor, sem o próprio edital.
+- **Concentração do órgão.** Sobre as vitórias do órgão em todas as linhas (as mesmas de "Quem vence", o próprio edital incluído): participação do maior vencedor e HHI simples (Σ participação², de 0 a 1; 1 = um fornecedor só), contados por número de vitórias, não por valor.
+- **Desempenho.** Duas consultas a mais sobre a mesma subconsulta; os filtros descem para `edital` (índice `ix_edital_uf`, depois a PK de `resultado_busca`). Com 20 mil editais sintéticos, a consulta do recorte levou 7 ms e o dossiê inteiro 70 ms. Não precisou de índice novo (sem migração).
+- **Limite.** Só se conhece o vencedor: "quem venceu" não é "quem vai disputar" (a tela diz isso).
+
 ## Números da pesquisa (amostra de 56 contratações de saneamento, jun–set/2026)
 
 - 66% têm resultado por item no PNCP; 11% fecharam sem vencedor; 23% ainda sem resultado 2 a 6 meses depois.
