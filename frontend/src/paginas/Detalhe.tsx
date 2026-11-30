@@ -120,8 +120,8 @@ function HistoricoEPrecos({edital}: {edital: EditalDetalhe}) {
         <PrecosReferencia
           carga={precos.carga}
           onTentarDeNovo={precos.tentarDeNovo}
-          valorEstimado={edital.valor_estimado}
-          historico={historico.carga.estado === 'pronto' ? historico.carga.dados : null}
+          edital={edital}
+          historico={historico.carga}
         />
       </Section>
     </>

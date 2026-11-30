@@ -74,8 +74,9 @@ const FOLGA_ARREDONDAMENTO = 1e-9;
  * Fração da API ("0.2415") em percentual inteiro ("24%"), meio para cima
  * ("0.285" → "29%"); nulo ou inválido vira travessão.
  */
-export function formatarPercentual(fracao: string | null): string {
-  const n = fracao === null || fracao.trim() === '' ? NaN : Number(fracao);
+export function formatarPercentual(fracao: string | null | undefined): string {
+  // `== null` cobre também o campo ausente (front novo com API antiga).
+  const n = fracao == null || fracao.trim() === '' ? NaN : Number(fracao);
   return Number.isFinite(n) ? `${Math.round(n * 100 + FOLGA_ARREDONDAMENTO)}%` : '—';
 }
 
@@ -204,8 +205,8 @@ export function formatarPrecoUnitario(v: string | null, unidade: string): string
 }
 
 /** Reais por extenso, com centavos e sem "mil"/"mi": "R$ 1.234,50"; nulo ou inválido, travessão. */
-export function formatarReais(v: string | number | null): string {
-  const n = v === null || (typeof v === 'string' && v.trim() === '') ? NaN : Number(v);
+export function formatarReais(v: string | number | null | undefined): string {
+  const n = v == null || (typeof v === 'string' && v.trim() === '') ? NaN : Number(v);
   return Number.isFinite(n) ? reais(n) : '—';
 }
 
@@ -335,3 +336,25 @@ export const ordemAplicavel = (
   prioridade: readonly Criterio[],
   disponiveis: readonly Criterio[],
 ): Criterio[] => prioridade.filter(c => disponiveis.includes(c));
+
+// Termos de obra ou serviço de engenharia no objeto. Linha "redes" também conta.
+const ENGENHARIA =
+  /\b(?:obras?|engenharia|implanta[çc][ãa]o|assentamento|amplia[çc][ãa]o|reforma|constru[çc][ãa]o|pavimenta[çc][ãa]o|adutora|redes? (?:de )?(?:água|agua|esgoto|distribui[çc][ãa]o|coletora))/i;
+// Compra ou locação sem nenhum termo de engenharia: fornecimento comum.
+const COMUM = /\b(?:aquisi[çc][ãa]o|fornecimento|compra|loca[çc][ãa]o)\b/i;
+
+/** `engenharia`, `comum` ou `indefinida` (não dá para saber pelo objeto e pelas linhas). */
+export type Natureza = 'engenharia' | 'comum' | 'indefinida';
+
+export function naturezaDoObjeto(e: Pick<EditalResumo, 'objeto' | 'linhas'>): Natureza {
+  if (ENGENHARIA.test(e.objeto) || e.linhas.includes('redes')) return 'engenharia';
+  return COMUM.test(e.objeto) ? 'comum' : 'indefinida';
+}
+
+/** O piso de inexequibilidade por regime, em texto (a régua e os preços usam o mesmo). */
+export const LEI_DO_PISO = {
+  lei_14133: 'presunção relativa, Lei 14.133 art. 59 §4º',
+  lei_13303:
+    'Lei 13.303 art. 56 §3º: 70% do menor valor entre o orçamento e a média das propostas ' +
+    'acima de 50% do orçamento — depende das propostas',
+} as const;

@@ -13,6 +13,17 @@ export function paraCsv(cabecalho: readonly string[], linhas: readonly (readonly
   return BOM + [cabecalho, ...linhas].map(l => l.map(campo).join(SEPARADOR)).join('\r\n') + '\r\n';
 }
 
+// Célula que começa com um destes vira fórmula no Excel e no LibreOffice, mesmo entre aspas.
+const INICIO_DE_FORMULA = /^[=+\-@\t\r]/;
+
+/**
+ * Texto livre (objeto, órgão: vêm de fontes externas) neutralizado contra injeção de fórmula
+ * (OWASP, CSV injection): um apóstrofo na frente quando começa com =, +, -, @, TAB ou CR.
+ * Número não passa por aqui (use `numeroCsv`).
+ */
+export const textoCsv = (valor: string): string =>
+  INICIO_DE_FORMULA.test(valor) ? `'${valor}` : valor;
+
 /** Número da API ("845000.5") com vírgula decimal e sem milhar ("845000,50"); nulo vira vazio. */
 export function numeroCsv(valor: string | null, casas = 2): string {
   const n = valor === null || valor.trim() === '' ? NaN : Number(valor);
@@ -26,5 +37,6 @@ export function baixarCsv(nome: string, conteudo: string): void {
   ancora.href = url;
   ancora.download = nome;
   ancora.click();
-  URL.revokeObjectURL(url);
+  // Revogar na hora pode cancelar o download em navegadores antigos.
+  setTimeout(() => URL.revokeObjectURL(url), 0);
 }

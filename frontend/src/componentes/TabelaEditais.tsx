@@ -1,5 +1,4 @@
 import * as stylex from '@stylexjs/stylex';
-import {useState} from 'react';
 import {Download} from 'lucide-react';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
@@ -8,7 +7,7 @@ import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {proportional, Table, type TableColumn, useTableSortable} from '@astryxdesign/core/Table';
 import {Text} from '@astryxdesign/core/Text';
 import {spacingVars} from '@astryxdesign/core/theme/tokens.stylex';
-import {baixarCsv, numeroCsv, paraCsv} from '../dados/csv';
+import {baixarCsv, numeroCsv, paraCsv, textoCsv} from '../dados/csv';
 import {
   diasAteEncerrar,
   formatarDataHora,
@@ -35,6 +34,9 @@ type Linha = {
 
 type Chave = 'prioridade' | 'prazo' | 'orgao' | 'fonte' | 'modalidade' | 'valor' | 'veredito' | 'triagem';
 type Ordem = Array<{sortKey: string; direction: 'ascending' | 'descending'}>;
+
+/** A ordenação escolhida no cabeçalho, como fica na URL (`?ordenar=valor&sentido=desc`). */
+export type Ordenacao = {coluna: string; sentido: 'asc' | 'desc'} | null;
 
 // Alvo de toque de 44 px, como na triagem: --spacing-11 (2,75rem) sobre o lg de 36 px.
 const estilos = stylex.create({alvo: {minHeight: spacingVars['--spacing-11']}});
@@ -75,6 +77,17 @@ function ordenar(linhas: Linha[], ordem: Ordem): Linha[] {
   });
 }
 
+/** Da URL para o plugin; coluna desconhecida vira "sem ordenação" (a prioridade). */
+const paraOrdem = (o: Ordenacao): Ordem =>
+  o === null || !ehChave(o.coluna)
+    ? []
+    : [{sortKey: o.coluna, direction: o.sentido === 'asc' ? 'ascending' : 'descending'}];
+
+const paraOrdenacao = ([criterio]: Ordem): Ordenacao =>
+  criterio === undefined
+    ? null
+    : {coluna: criterio.sortKey, sentido: criterio.direction === 'ascending' ? 'asc' : 'desc'};
+
 const rotuloTriagem = (t: Triagem | null) => (t === null ? 'sem triagem' : ROTULOS_TRIAGEM[t.estado]);
 
 const CABECALHO_CSV = [
@@ -87,6 +100,7 @@ const CABECALHO_CSV = [
   'Fonte',
   'Modalidade',
   'Valor estimado (R$)',
+  'Origem do valor',
   'Aderência',
   'Triagem',
   'Id',
@@ -94,19 +108,31 @@ const CABECALHO_CSV = [
 
 function linhaCsv({prioridade, edital: e, triagem}: Linha, agora: Date, comAderencia: boolean) {
   const prazo = e.data_encerramento_proposta;
-  return [
-    String(prioridade),
-    prazo === null ? '' : formatarDataHora(prazo),
-    prazo === null ? '' : String(diasAteEncerrar(prazo, agora)),
+  const origemValor =
+    e.valor_estimado === null
+      ? e.orcamento_sigiloso
+        ? 'sigiloso'
+        : ''
+      : e.valor_do_edital
+        ? 'tirado do edital'
+        : 'fonte';
+  const textos = [
     e.orgao_nome,
     localidadeDoEdital(e),
     e.objeto,
     NOMES_FONTE[e.fonte],
     e.modalidade_nome,
+  ].map(textoCsv);
+  return [
+    String(prioridade),
+    prazo === null ? (e.prazo_a_confirmar ? 'a confirmar' : '') : formatarDataHora(prazo),
+    prazo === null ? '' : String(diasAteEncerrar(prazo, agora)),
+    ...textos,
     numeroCsv(e.valor_estimado),
-    comAderencia ? rotuloAderencia(e.veredito, e.motivo_verificar) : '',
+    origemValor,
+    comAderencia ? textoCsv(rotuloAderencia(e.veredito, e.motivo_verificar)) : '',
     rotuloTriagem(triagem),
-    e.id_publico,
+    textoCsv(e.id_publico),
   ];
 }
 
@@ -117,15 +143,32 @@ type Props = {
   hrefDe: (e: EditalResumo) => string;
   comAderencia: boolean;
   triagem: UsoTriagem;
+  /** Vem da URL e volta para ela: sobrevive ao "Voltar" do detalhe e pode ser compartilhada. */
+  ordenacao: Ordenacao;
+  aoOrdenar: (o: Ordenacao) => void;
+  /** Recarregando com a tabela na tela (troca de prioridade). */
+  atualizando?: boolean;
 };
 
 /**
  * A lista em tabela compacta. A ordem do servidor (prioridade) vem antes do limite da API;
  * clicar num cabeçalho reordena só os editais já carregados, aqui no navegador.
  */
-export function TabelaEditais({editais, agora, hrefDe, comAderencia, triagem}: Props) {
-  const [ordem, setOrdem] = useState<Ordem>([]);
-  const ordenacao = useTableSortable<Linha>({sort: ordem, onSortChange: setOrdem});
+export function TabelaEditais({
+  editais,
+  agora,
+  hrefDe,
+  comAderencia,
+  triagem,
+  ordenacao: escolhida,
+  aoOrdenar,
+  atualizando = false,
+}: Props) {
+  const ordem = paraOrdem(escolhida);
+  const ordenacao = useTableSortable<Linha>({
+    sort: ordem,
+    onSortChange: nova => aoOrdenar(paraOrdenacao(nova)),
+  });
   const linhas = ordenar(
     editais.map((e, i) => ({id: e.id_publico, prioridade: i + 1, edital: e, triagem: triagem.de(e)})),
     ordem,
@@ -207,6 +250,8 @@ export function TabelaEditais({editais, agora, hrefDe, comAderencia, triagem}: P
         data={linhas}
         columns={colunas}
         idKey="id"
+        aria-label="Editais abertos"
+        aria-busy={atualizando}
         density="compact"
         verticalAlign="top"
         hasHover

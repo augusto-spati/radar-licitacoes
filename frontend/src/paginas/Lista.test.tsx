@@ -470,9 +470,12 @@ describe('Lista: visão em tabela', () => {
   it('ordenar pelo cabeçalho reordena só o carregado, com aria-sort e nulo no fim', async () => {
     const listar = abrir('?visao=tabela');
     await screen.findByRole('table');
+    expect(screen.getByRole('table', {name: 'Editais abertos'})).toBeTruthy();
     const valor = () => cabecalho('Valor estimado');
     fireEvent.click(within(valor()).getByRole('button'));
     expect(valor().getAttribute('aria-sort')).toBe('ascending');
+    // A ordenação vai para a URL (sobrevive ao "Voltar"), sem recarregar.
+    expect(endereco()).toBe('/editais?visao=tabela&ordenar=valor&sentido=asc');
     expect(objetos()).toEqual(['Rede de esgoto no Centro', 'Hidrometria', 'Controle de perdas; "lote 2"']);
     fireEvent.click(within(valor()).getByRole('button'));
     expect(valor().getAttribute('aria-sort')).toBe('descending');
@@ -484,6 +487,21 @@ describe('Lista: visão em tabela', () => {
     expect(objetos()).toEqual(['Controle de perdas; "lote 2"', 'Rede de esgoto no Centro', 'Hidrometria']);
     // A prioridade continua a do servidor: ordenar não pede nada à API.
     expect(listar).toHaveBeenCalledTimes(1);
+  });
+
+  it('a ordenação vem da URL e o link do detalhe a leva junto; coluna desconhecida é ignorada', async () => {
+    abrir('?visao=tabela&ordenar=valor&sentido=desc');
+    await screen.findByRole('table');
+    expect(cabecalho('Valor estimado').getAttribute('aria-sort')).toBe('descending');
+    expect(objetos()).toEqual(['Hidrometria', 'Rede de esgoto no Centro', 'Controle de perdas; "lote 2"']);
+    expect(screen.getAllByRole('link')[0]!.getAttribute('href')).toBe(
+      '/edital/pncp~c?visao=tabela&ordenar=valor&sentido=desc',
+    );
+    cleanup();
+
+    abrir('?visao=tabela&ordenar=inexistente&sentido=desc');
+    await screen.findByRole('table');
+    expect(objetos()).toEqual(['Rede de esgoto no Centro', 'Controle de perdas; "lote 2"', 'Hidrometria']);
   });
 
   it('exportar CSV baixa o que está na tela: ";", BOM e na ordem da tabela', async () => {
@@ -498,25 +516,60 @@ describe('Lista: visão em tabela', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Exportar CSV'}));
 
     expect(clique).toHaveBeenCalledTimes(1);
-    expect(soltar).toHaveBeenCalledWith('blob:editais');
+    await vi.waitFor(() => expect(soltar).toHaveBeenCalledWith('blob:editais'));
     const bytes = new Uint8Array(await criar.mock.calls[0]![0].arrayBuffer());
     // BOM UTF-8 (EF BB BF) na frente, para o Excel ler os acentos.
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
     const linhas = new TextDecoder().decode(bytes).split('\r\n');
     expect(linhas[0]).toBe(
       'Prioridade;Encerramento;Dias restantes;Órgão;Município/UF;Objeto;Fonte;Modalidade;' +
-        'Valor estimado (R$);Aderência;Triagem;Id',
+        'Valor estimado (R$);Origem do valor;Aderência;Triagem;Id',
     );
     // Prazo decrescente: 10/12, 01/12, 27/11. Aspas e ";" do objeto vão entre aspas.
     expect(linhas[1]).toBe(
       '2;10/12/2026 08:00;14;Compesa Alfa;—/PE;"Controle de perdas; ""lote 2""";Compesa;' +
-        'Pregão - Eletrônico;;apto;sem triagem;compesa~b',
+        'Pregão - Eletrônico;;;apto;sem triagem;compesa~b',
     );
     expect(linhas[2]!.startsWith('3;01/12/2026 08:00;5;DAE Gama;')).toBe(true);
-    expect(linhas[2]).toContain(';1500000,00;sem análise · conferir edital;');
-    expect(linhas[3]).toContain(';845000,00;verificar: Visita técnica;');
+    expect(linhas[2]).toContain(';1500000,00;fonte;sem análise · conferir edital;');
+    expect(linhas[3]).toContain(';845000,00;fonte;verificar: Visita técnica;');
     expect(linhas).toHaveLength(5);
     expect(linhas[4]).toBe('');
+    clique.mockRestore();
+  });
+
+  it('o CSV neutraliza fórmula no texto e diz prazo a confirmar, sigiloso e valor do edital', async () => {
+    const criar = vi.fn<(blob: Blob) => string>(() => 'blob:editais');
+    const clique = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    Object.assign(URL, {createObjectURL: criar, revokeObjectURL: vi.fn()});
+    const listar = vi.fn<Fonte['listar']>(async () => ({
+      atualizado_em: recente,
+      perfil_exemplo: false,
+      editais: [
+        edital({
+          id_publico: 'pncp~x',
+          objeto: '=HYPERLINK("http://x";"clique")',
+          orgao_nome: '-Órgão',
+          data_encerramento_proposta: null,
+          prazo_a_confirmar: true,
+          valor_estimado: null,
+          orcamento_sigiloso: true,
+        }),
+        edital({id_publico: 'pncp~y', objeto: '@soma', valor_do_edital: true}),
+      ],
+    }));
+    renderizar(<Lista />, {fonte: fonteFalsa({listar}), endereco: '/editais?visao=tabela', padrao: '/editais'});
+    await screen.findByRole('table');
+    fireEvent.click(screen.getByRole('button', {name: 'Exportar CSV'}));
+
+    const texto = await criar.mock.calls[0]![0].text();
+    const [, x, y] = texto.replace(/^\uFEFF/, '').split('\r\n');
+    expect(x).toBe(
+      `1;a confirmar;;'-Órgão;Holambra/SP;"'=HYPERLINK(""http://x"";""clique"")";PNCP;` +
+        'Concorrência - Eletrônica;;sigiloso;sem análise · conferir edital;sem triagem;pncp~x',
+    );
+    expect(y).toContain(";'@soma;");
+    expect(y).toContain(';845000,00;tirado do edital;');
     clique.mockRestore();
   });
 });

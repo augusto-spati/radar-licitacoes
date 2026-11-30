@@ -13,7 +13,7 @@ import {CartaoEdital} from '../componentes/CartaoEdital';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {FiltrosEditais} from '../componentes/FiltrosEditais';
 import {PrioridadeCriterios} from '../componentes/PrioridadeCriterios';
-import {TabelaEditais} from '../componentes/TabelaEditais';
+import {type Ordenacao, TabelaEditais} from '../componentes/TabelaEditais';
 import type {Filtros} from '../dados/fonte';
 import {useFonte} from '../dados/FonteContext';
 import {ROTULOS_TRIAGEM, ehFiltroTriagem, ehFiltroVeredito, ehLinha, ehUF} from '../dados/formatos';
@@ -31,6 +31,10 @@ const estilos = stylex.create({alvo: {minHeight: spacingVars['--spacing-11']}});
 // `?visao=tabela` mostra a tabela compacta; sem ela (o padrão), os cartões. É só apresentação:
 // não vai para a API nem recarrega a lista.
 const VISAO = 'visao';
+// A ordenação por coluna da tabela também é só apresentação (no navegador, sobre o carregado).
+const ORDENAR = 'ordenar';
+const SENTIDO = 'sentido';
+const SO_APRESENTACAO = [VISAO, ORDENAR, SENTIDO];
 
 // "Mostrar todos" tira o recorte; o `nao_vamos` tem o próprio botão e fica.
 const CHAVES_RECORTE = ['encerra_em_dias', 'novos', 'veredito', 'triagem'];
@@ -61,6 +65,9 @@ export function Lista() {
   const triagens = consulta.getAll('triagem').filter(ehFiltroTriagem);
   const naoVamos = consulta.get('nao_vamos') === 'true';
   const emTabela = consulta.get(VISAO) === 'tabela';
+  const coluna = consulta.get(ORDENAR);
+  const ordenacao: Ordenacao =
+    coluna === null ? null : {coluna, sentido: consulta.get(SENTIDO) === 'desc' ? 'desc' : 'asc'};
   const filtros: Filtros = {ufs};
   if (linha !== null) filtros.linha = linha;
   if (dias !== null) filtros.encerraEmDias = dias;
@@ -84,7 +91,7 @@ export function Lista() {
   ].filter(parte => parte !== null);
   const texto = consulta.toString();
   const semVisao = new URLSearchParams(consulta);
-  semVisao.delete(VISAO);
+  for (const chave of SO_APRESENTACAO) semVisao.delete(chave);
   // Trocar a prioridade recarrega sem tirar os cartões da tela (`suave`); filtro novo, não.
   const {carga, atualizando, tentarDeNovo} = useCarga(
     () => fonte.listar(filtros),
@@ -105,6 +112,18 @@ export function Lista() {
       const nova = new URLSearchParams(atual);
       nova.delete(chave);
       for (const v of valores) nova.append(chave, v);
+      return nova;
+    });
+
+  const ordenarPor = (o: Ordenacao) =>
+    setConsulta(atual => {
+      const nova = new URLSearchParams(atual);
+      nova.delete(ORDENAR);
+      nova.delete(SENTIDO);
+      if (o !== null) {
+        nova.set(ORDENAR, o.coluna);
+        nova.set(SENTIDO, o.sentido);
+      }
       return nova;
     });
 
@@ -184,6 +203,9 @@ export function Lista() {
                   hrefDe={hrefDe}
                   comAderencia={!carga.dados.perfil_exemplo}
                   triagem={triagem}
+                  ordenacao={ordenacao}
+                  aoOrdenar={ordenarPor}
+                  atualizando={atualizando}
                 />
               ) : (
                 <Grid columns={COLUNAS} gap={4} aria-busy={atualizando}>

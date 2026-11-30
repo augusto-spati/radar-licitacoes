@@ -2,10 +2,19 @@ import {VStack} from '@astryxdesign/core/Stack';
 import {proportional, Table, type TableColumn} from '@astryxdesign/core/Table';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
-import {formatarMesAno, formatarPercentual, formatarReais, nomeUnidade} from '../dados/formatos';
-import type {Historico, Precos, ReferenciaPreco, Regua} from '../dados/tipos';
+import {
+  formatarMesAno,
+  formatarPercentual,
+  formatarReais,
+  LEI_DO_PISO,
+  naturezaDoObjeto,
+  nomeLinha,
+  nomeUnidade,
+} from '../dados/formatos';
+import type {EditalResumo, Historico, Precos, ReferenciaPreco, Regua} from '../dados/tipos';
 import type {Carga} from '../dados/useCarga';
 import {Carregando, ErroAoCarregar} from './EstadoCarga';
+import {recorte} from './ReguaDesconto';
 
 // Nomes de tela das chaves dos serviços-padrão (config/servicos.toml e
 // src/radar/precos/servicos.py). Valor novo sem nome aqui aparece como veio da API.
@@ -117,7 +126,7 @@ const COLUNAS: TableColumn<Linha>[] = [
   ),
   {
     key: 'desconto',
-    header: 'Desconto mediano',
+    header: 'Desconto por item (TCE-PE)',
     align: 'end',
     renderCell: ({r}) =>
       r.processos_contratado === 0 ? (
@@ -126,7 +135,9 @@ const COLUNAS: TableColumn<Linha>[] = [
         <VStack gap={0} hAlign="end">
           <Text type="supporting">{formatarPercentual(r.desconto_mediano)}</Text>
           <Text type="supporting" color="secondary">
-            {`contratado ${formatarReais(r.mediana_contratado)}, ${casos(r.processos_contratado, r.itens_contratado)}, PE`}
+            {`contratado ${formatarReais(r.mediana_contratado)} sobre estimado ` +
+              `${formatarReais(r.mediana_estimado_contratados)} dos mesmos itens, ` +
+              casos(r.processos_contratado, r.itens_contratado)}
           </Text>
         </VStack>
       ),
@@ -162,13 +173,15 @@ function Lista({precos}: {precos: Precos}) {
         data={precos.referencias.map((r, i) => ({id: i, r, ufEdital: precos.uf}))}
         columns={COLUNAS}
         idKey="id"
+        aria-label="Preços de referência por serviço"
         density="compact"
         verticalAlign="top"
       />
       <Text type="supporting" color="secondary">
         Estimado é o preço do órgão, com BDI, por unidade: TCE-PE e planilhas de editais do PNCP.
         Mín., P25, mediana, P75 e máx. são das medianas de cada processo (amostra = processo).
-        Desconto mediano: 1 − contratado ÷ estimado dos mesmos itens, só Pernambuco (TCE-PE).
+        Desconto por item: 1 − contratado ÷ estimado dos mesmos itens, só Pernambuco (TCE-PE);
+        não é o desconto do vencedor por contratação, que dá o corte provável acima.
         Datas-base diferentes, sem correção monetária.
       </Text>
       {precos.referencias.some(r => r.processos_estimado < AMOSTRAS_MINIMAS) && (
@@ -181,53 +194,94 @@ function Lista({precos}: {precos: Precos}) {
   );
 }
 
-// Lei 14.133, art. 59, § 4º: em obras e serviços de engenharia, proposta abaixo de 75% do
-// estimado é presumida inexequível. Estatal da Lei 13.303 usa 70% (vem do histórico).
-const PISO_14133 = '0.75';
+// Abaixo de tantos casos a régua não dá corte provável (o mesmo corte das amostras de preço).
+const CASOS_CORTE = 3;
+// Lei 14.133, art. 59, § 4º (obras e engenharia): 75% do estimado, presunção relativa.
+const PISO_14133 = 0.75;
+// Lei 13.303, art. 56, § 3º: 70% do menor entre orçamento e média das propostas; aqui só o teto.
+const TETO_13303 = 0.7;
 
-/** A régua com mediana e mais casos: é dela que sai o corte provável. */
-function reguaDoCorte(historico: Historico | null): Regua | null {
-  const com = (historico?.reguas ?? []).filter(r => r.mediana !== null);
-  return com.reduce<Regua | null>((melhor, r) => (melhor === null || r.casos > melhor.casos ? r : melhor), null);
+/** A régua da linha de serviço do edital (a primeira) com mediana e pelo menos 3 casos. */
+function reguaDoCorte(reguas: Regua[], linha: string | null): {regua: Regua | null; casos: number} {
+  const da = reguas.filter(r => r.linha === linha && r.mediana !== null);
+  return {
+    regua: da.find(r => r.casos >= CASOS_CORTE) ?? null,
+    casos: Math.max(0, ...da.map(r => r.casos)),
+  };
 }
 
-const vezes = (valor: number, fracao: string | null) =>
-  fracao === null ? null : formatarReais(valor * (1 - Number(fracao)));
+const vezes = (valor: number, fracao: string | null) => valor * (1 - Number(fracao ?? NaN));
 
-type PropsEstimativas = {valorEstimado: string | null; historico: Historico | null};
+type DadosEdital = Pick<EditalResumo, 'valor_estimado' | 'valor_do_edital' | 'objeto' | 'linhas'>;
+type PropsEstimativas = {edital: DadosEdital; historico: Carga<Historico | null>};
+
+const SUPORTE = (texto: string) => (
+  <Text type="supporting" color="secondary">
+    {texto}
+  </Text>
+);
 
 /**
- * Topo da tabela: corte provável (estimado × (1 − desconto mediano dos vencedores)) e o piso
- * de inexequibilidade. São estimativas, não o preço que ganha.
+ * Topo da tabela: corte provável (estimado × (1 − desconto mediano do vencedor por contratação))
+ * e o piso de inexequibilidade pelo regime do órgão. São estimativas, não o preço que ganha.
+ * Nada aparece antes do histórico, que diz o regime e traz a régua.
  */
-function Estimativas({valorEstimado, historico}: PropsEstimativas) {
-  const valor = valorEstimado === null ? NaN : Number(valorEstimado);
-  if (!Number.isFinite(valor) || valor <= 0) {
-    return (
-      <Text type="supporting" color="secondary">
-        Sem valor estimado no edital: não dá para estimar o corte nem o piso.
-      </Text>
-    );
+function Estimativas({edital, historico}: PropsEstimativas) {
+  if (historico.estado === 'carregando') return SUPORTE('Corte e piso: aguardando o histórico do órgão.');
+  if (historico.estado === 'erro' || historico.dados === null) {
+    return SUPORTE('Sem histórico do órgão: não dá para estimar o corte nem o piso.');
   }
-  const limite = historico?.limite_inexequivel ?? PISO_14133;
-  const lei =
-    Number(limite) === Number(PISO_14133)
-      ? 'Lei 14.133, art. 59, § 4º, obras e serviços de engenharia'
-      : 'Lei 13.303, estatais';
-  const regua = reguaDoCorte(historico);
-  const corte =
-    regua === null
-      ? 'Corte provável (estimativa): sem desconto histórico para calcular.'
-      : `Corte provável (estimativa): ${vezes(valor, regua.mediana)}, com o desconto mediano de ` +
-        `${formatarPercentual(regua.mediana)} dos vencedores (${regua.casos} ${regua.casos === 1 ? 'caso' : 'casos'}; ` +
-        `faixa ${vezes(valor, regua.p75)} a ${vezes(valor, regua.p25)}).`;
+  const valor = edital.valor_estimado === null ? NaN : Number(edital.valor_estimado);
+  if (!Number.isFinite(valor) || valor <= 0) {
+    return SUPORTE('Sem valor estimado no edital: não dá para estimar o corte nem o piso.');
+  }
+  const {regime, reguas} = historico.dados;
+  const estimado = formatarReais(valor) + (edital.valor_do_edital ? ' (valor tirado do edital)' : '');
+  const linha = edital.linhas[0] ?? null;
+  const {regua, casos: n} = reguaDoCorte(reguas, linha);
+  const corte = regua === null ? null : vezes(valor, regua.mediana);
+  const faixaBaixa = regua === null ? null : vezes(valor, regua.p75);
+  const textoCorte =
+    regua === null || corte === null
+      ? `Corte provável: poucos casos (${n}) na linha ${linha === null ? 'do edital' : nomeLinha(linha)} ` +
+        'para estimar.'
+      : `Corte provável (estimativa): ${formatarReais(corte)}, com o desconto mediano do vencedor por ` +
+        `contratação de ${formatarPercentual(regua.mediana)} (${recorte(regua)}; ${regua.casos} casos; ` +
+        `faixa ${formatarReais(faixaBaixa)} a ${formatarReais(vezes(valor, regua.p25))}).`;
+
+  const natureza = naturezaDoObjeto(edital);
+  const talvez = natureza === 'indefinida';
+  let piso: number | null = null;
+  let textoPiso: string;
+  if (natureza === 'comum') {
+    textoPiso = 'Fornecimento ou serviço comum: a lei não fixa piso percentual de inexequibilidade.';
+  } else if (regime === 'lei_13303') {
+    textoPiso =
+      `${talvez ? 'Se for obra/serviço de engenharia: ' : ''}${LEI_DO_PISO.lei_13303}; ` +
+      `referência máxima: 70% do estimado = ${formatarReais(valor * TETO_13303)}.`;
+  } else {
+    piso = valor * PISO_14133;
+    textoPiso =
+      `${talvez ? 'Se for obra/serviço de engenharia, piso' : 'Piso'} de inexequibilidade ` +
+      `(estimativa; ${LEI_DO_PISO.lei_14133}): ${formatarReais(piso)}, 75% do estimado de ${estimado}.`;
+  }
+  const aviso =
+    piso === null || corte === null || faixaBaixa === null
+      ? null
+      : corte < piso
+        ? 'Atenção: o corte provável fica abaixo do piso; proposta nesse valor exige demonstrar exequibilidade.'
+        : faixaBaixa < piso
+          ? 'Atenção: parte da faixa do corte fica abaixo do piso; proposta ali exige demonstrar exequibilidade.'
+          : null;
   return (
     <VStack gap={1}>
-      <Text type="body">{corte}</Text>
-      <Text type="body">
-        {`Piso de inexequibilidade (estimativa): ${formatarReais(valor * Number(limite))}, ` +
-          `${formatarPercentual(limite)} do estimado de ${formatarReais(valor)} (${lei}).`}
-      </Text>
+      <Text type="body">{textoCorte}</Text>
+      <Text type="body">{textoPiso}</Text>
+      {aviso !== null && (
+        <Text type="body" weight="semibold">
+          {aviso}
+        </Text>
+      )}
     </VStack>
   );
 }
@@ -235,13 +289,13 @@ function Estimativas({valorEstimado, historico}: PropsEstimativas) {
 type Props = {
   carga: Carga<Precos | null>;
   onTentarDeNovo: () => void;
-  valorEstimado: string | null;
-  /** O histórico do órgão já carregado (régua e limite), ou nulo enquanto não há. */
-  historico: Historico | null;
+  edital: DadosEdital;
+  /** A carga do histórico do órgão: regime e régua de desconto. */
+  historico: Carga<Historico | null>;
 };
 
 /** Bloco "Preços de referência" do detalhe: corte e piso estimados e a tabela por serviço. */
-export function PrecosReferencia({carga, onTentarDeNovo, valorEstimado, historico}: Props) {
+export function PrecosReferencia({carga, onTentarDeNovo, edital, historico}: Props) {
   return (
     <VStack gap={2}>
       <VStack gap={0}>
@@ -250,7 +304,7 @@ export function PrecosReferencia({carga, onTentarDeNovo, valorEstimado, historic
           Preço unitário por serviço, nas linhas de serviço deste edital
         </Text>
       </VStack>
-      <Estimativas valorEstimado={valorEstimado} historico={historico} />
+      <Estimativas edital={edital} historico={historico} />
       {carga.estado === 'carregando' && <Carregando rotulo="Carregando preços" alturas={[80]} />}
       {carga.estado === 'erro' && (
         <ErroAoCarregar

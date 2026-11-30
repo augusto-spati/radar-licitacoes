@@ -2,8 +2,8 @@ import {List, ListItem} from '@astryxdesign/core/List';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
-import {formatarPercentual, nomeLinha} from '../dados/formatos';
-import type {Regua} from '../dados/tipos';
+import {formatarPercentual, LEI_DO_PISO, nomeLinha} from '../dados/formatos';
+import type {Historico, Regua} from '../dados/tipos';
 
 // Faixas de valor estimado da régua (src/radar/editais/historico.py). Faixa nova
 // sem nome aqui aparece como veio da API.
@@ -15,7 +15,7 @@ const FAIXAS: Record<string, string> = {
 
 const casos = (n: number) => (n === 1 ? '1 caso' : `${n} casos`);
 
-function recorte(regua: Regua): string {
+export function recorte(regua: Regua): string {
   const linha = regua.linha === null ? 'todas as linhas' : nomeLinha(regua.linha);
   const uf = regua.uf ?? 'todas as UFs';
   const faixa = regua.faixa === null ? 'qualquer valor' : (FAIXAS[regua.faixa] ?? regua.faixa);
@@ -34,10 +34,10 @@ function faixaDeDesconto(regua: Regua): string {
   );
 }
 
-type Props = {reguas: Regua[]; limite: string};
+type Props = {reguas: Regua[]; limite: string; regime: Historico['regime']};
 
 /** Faixa de desconto dos vencedores (uma por linha do edital) e o limite de inexequibilidade. */
-export function ReguaDesconto({reguas, limite}: Props) {
+export function ReguaDesconto({reguas, limite, regime}: Props) {
   return (
     <VStack gap={2}>
       {reguas.length > 0 && (
@@ -67,7 +67,10 @@ export function ReguaDesconto({reguas, limite}: Props) {
         </List>
       )}
       <Text type="supporting" color="secondary">
-        Abaixo de {formatarPercentual(limite)} do estimado a proposta é presumida inexequível.
+        {regime === 'lei_13303'
+          ? `Estatal: ${LEI_DO_PISO.lei_13303}.`
+          : `Obras e serviços de engenharia: abaixo de ${formatarPercentual(limite)} do estimado a ` +
+            `proposta é presumida inexequível (${LEI_DO_PISO.lei_14133}).`}
       </Text>
     </VStack>
   );
