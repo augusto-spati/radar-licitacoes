@@ -169,7 +169,8 @@ def test_zip_e_escaneado_nao_chamam_provedor(sessao: Session, tmp_path: Path) ->
     assert analise.veredito == "verificar"
     assert analise.incompleta
     status = sorted(d.status for d in sessao.scalars(select(DocumentoEdital)))
-    assert status == ["nao_pdf", "sem_texto"]
+    # Assinatura de ZIP que não abre é arquivo corrompido (M8), não "ZIP sem edital".
+    assert status == ["falha", "sem_texto"]
 
 
 def test_documento_que_falha_marca_incompleta(sessao: Session, tmp_path: Path) -> None:
@@ -312,6 +313,68 @@ def test_zip_sem_edital_fica_nao_pdf_com_motivo(sessao: Session, tmp_path: Path)
         "ZIP sem edital, termo de referência ou habilitação em PDF ou Word",
     )
     assert status[2] == ("extraido", None)
+
+
+def _zip_com_crc_errado() -> bytes:
+    """ZIP sem compressão com um byte do PDF trocado: abre, mas a leitura da entrada falha."""
+    pacote = bytearray(_zip({"EDITAL.pdf": PDF_TEXTO}))
+    meio = bytes(pacote).index(PDF_TEXTO) + len(PDF_TEXTO) // 2
+    pacote[meio] ^= 0xFF
+    return bytes(pacote)
+
+
+@pytest.mark.parametrize(
+    "conteudo",
+    [b"PK cortado no meio do download", _zip_com_crc_errado()],
+    ids=["nao_abre", "crc_errado"],
+)
+def test_zip_corrompido_e_falha_de_arquivo_baixado(
+    sessao: Session, tmp_path: Path, conteudo: bytes
+) -> None:
+    """M8 da revisão da extração: o ZIP foi baixado, mas não abre. Fica `falha` com o hash do
+    arquivo baixado (a API diz `baixado`, e a tela não mostra "falhou ao baixar"); a análise
+    fica incompleta e o edital não para por causa da exceção do zipfile."""
+    import hashlib
+
+    from radar.analise.pipeline import ZIP_CORROMPIDO
+
+    rede = Rede({1: conteudo, 2: PDF_TEXTO})
+    analise = analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+
+    assert analise.incompleta and analise.veredito == "verificar"
+    documento = sessao.scalars(select(DocumentoEdital).where(DocumentoEdital.sequencial == 1)).one()
+    assert documento.status == "falha"
+    assert documento.erro is not None and documento.erro.startswith(ZIP_CORROMPIDO)
+    assert documento.sha256 == hashlib.sha256(conteudo).hexdigest()
+    assert documento.tamanho == len(conteudo)
+
+
+def test_zip_com_entradas_demais_e_falha_de_arquivo_baixado(
+    sessao: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import radar.analise.pacotes as pacotes
+
+    monkeypatch.setattr(pacotes, "MAX_ENTRADAS", 1)
+    rede = Rede({1: _zip({"EDITAL.pdf": PDF_TEXTO, "TR.pdf": PDF_TEXTO}), 2: PDF_TEXTO})
+    analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+
+    documento = sessao.scalars(select(DocumentoEdital).where(DocumentoEdital.sequencial == 1)).one()
+    assert (documento.status, documento.erro) == ("falha", "pacote com mais de 1 arquivos")
+    assert documento.sha256 is not None
+
+
+def test_falha_no_download_continua_sem_hash(sessao: Session, tmp_path: Path) -> None:
+    class RedeQueFalha(Rede):
+        def tratar(self, requisicao: httpx.Request) -> httpx.Response:
+            if requisicao.url.path.endswith("/arquivos/1"):
+                return httpx.Response(404)
+            return super().tratar(requisicao)
+
+    rede = RedeQueFalha({1: PDF_TEXTO, 2: PDF_TEXTO})
+    analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+
+    documento = sessao.scalars(select(DocumentoEdital).where(DocumentoEdital.sequencial == 1)).one()
+    assert (documento.status, documento.sha256) == ("falha", None)
 
 
 def test_so_zips_de_anexos_e_sem_documento(sessao: Session, tmp_path: Path) -> None:

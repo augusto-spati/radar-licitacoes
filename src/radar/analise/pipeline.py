@@ -5,6 +5,8 @@ import json
 import logging
 import re
 import time
+import zipfile
+import zlib
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import datetime
@@ -70,6 +72,8 @@ class Baixador(Protocol):
 
 
 ZIP_SEM_DOCUMENTO_UTIL = "ZIP sem edital, termo de referência ou habilitação em PDF ou Word"
+ZIP_CORROMPIDO = "ZIP baixado, mas corrompido ou ilegível"
+_ENTRADA_ILEGIVEL = (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError)
 # Status com texto que entra na análise. `parcial`: o PDF foi lido só até o prazo; o texto lido
 # entra, mas a análise fica incompleta (nunca "apto" por omissão).
 COM_TEXTO = ("extraido", "parcial")
@@ -435,14 +439,20 @@ def _processar_documento(
     }
     paginas: list[str] = []
     status: StatusDocumento
+    baixado: bytes | None = None
     try:
         if teto_extracao_s is None:
             raise ErroArquivos(SEM_ORCAMENTO)
-        dados = _abrir_se_pacote(cliente.baixar(arquivo.url), valores, eh_minuta(arquivo))
-    except GrandeDemais as erro:
-        status, valores["erro"] = "grande_demais", str(erro)
-    except ErroArquivos as erro:
-        status, valores["erro"] = "falha", str(erro)
+        baixado = cliente.baixar(arquivo.url)
+        dados = _abrir_se_pacote(baixado, valores, eh_minuta(arquivo))
+    except (GrandeDemais, ErroArquivos) as erro:
+        grande = isinstance(erro, GrandeDemais)
+        status, valores["erro"] = "grande_demais" if grande else "falha", str(erro)
+        if baixado is not None:
+            # Baixou e não abriu (ZIP corrompido, entrada grande demais): o hash do arquivo
+            # baixado diz que o download funcionou, e a tela não mostra "falhou ao baixar".
+            sha_baixado = hashlib.sha256(baixado).hexdigest()
+            valores.update(sha256=sha_baixado, tamanho=len(baixado))
     else:
         sha = hashlib.sha256(dados).hexdigest()
         valores.update(sha256=sha, tamanho=len(dados))
@@ -499,17 +509,21 @@ def _abrir_se_pacote(dados: bytes, valores: dict[str, Any], minuta: bool = False
     if dados[:4] != b"PK" or eh_docx(dados):
         return dados
     pacote = ler_pacote(dados)
-    escolhidos = (
-        []
-        if pacote is None
-        else escolher_no_pacote(pacote.namelist(), limite=1, minuta_sozinha=minuta)
-    )
-    if pacote is None or not escolhidos:
+    if pacote is None:
+        # Assinatura de ZIP que não abre: arquivo corrompido ou cortado, não "ZIP sem edital"
+        # (que não deixaria a análise incompleta).
+        raise ErroArquivos(ZIP_CORROMPIDO)
+    escolhidos = escolher_no_pacote(pacote.namelist(), limite=1, minuta_sozinha=minuta)
+    if not escolhidos:
         valores["erro"] = ZIP_SEM_DOCUMENTO_UTIL
         return dados
     nome = escolhidos[0].nome
     valores["titulo"] = f"{valores['titulo']} › {base_do_nome(legivel(nome))}"
-    return ler_entrada(pacote, nome)
+    try:
+        return ler_entrada(pacote, nome)
+    except _ENTRADA_ILEGIVEL as erro:
+        # CRC errado, deflate quebrado, entrada cifrada ou compressão desconhecida.
+        raise ErroArquivos(f"{ZIP_CORROMPIDO}: {type(erro).__name__}: {erro}") from erro
 
 
 def _extrator(
