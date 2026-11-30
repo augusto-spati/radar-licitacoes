@@ -72,7 +72,9 @@ class Sinal:
 # versão não entra nela. Reanalisar por causa dela não chama a IA de novo.
 # 2026-11-30.2: guarda de habilitação técnica do atestado (`_em_habilitacao_tecnica`).
 # 2026-11-30.3: a guarda marca em vez de descartar; vocabulário e quadro por lotes.
-VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.3"
+# 2026-11-30.4: "capacidade operacional" de ficha de produto não vale; o trecho da vedação
+# de consórcio vai até a justificativa da mesma frase.
+VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.4"
 
 
 def sem_acento(texto: str) -> str:
@@ -363,6 +365,17 @@ _REGRA_DE_CONSORCIADA = re.compile(
     r"|consorciad[ao]s?[^.;]{0,60}isoladamente"
 )
 _ORACAO = re.compile(r"[.;]\s+")
+
+
+# A justificativa da vedação costuma estar na mesma frase, fora do pedaço que o modelo cita:
+# depois ("..., pelas seguintes razões: I – o objeto ...", Pains) ou antes ("Considerando que
+# ..., entende-se que é conveniente a vedação", CESAMA). Com ela na frase, o trecho gravado
+# vai até o fim (ou o começo) da frase, e a regra de pontos contestáveis vê a justificativa.
+_JUSTIFICATIVA_DA_VEDACAO = re.compile(
+    r"\bjustific|\btendo em vista\b|\bem razao d|\bem virtude d|\bconsiderando\b"
+    r"|\bpel[ao]s? (?:seguintes? )?(?:razoes|razao|motivos?)\b|\bja que\b|\buma vez que\b"
+    r"|\bvisto que\b|\bhaja vista\b|\bentende-se\b|\bporquanto\b|\bpois\b"
+)
 
 
 def _juntar_consorcio(trecho: str) -> str:
@@ -800,7 +813,13 @@ _HABILITACAO_TECNICA = re.compile(
     r"\batestad[oa]s?\b"
     r"(?! de (?:visita|vistoria|saude|execucao d[eao]s? (?:servicos|obras))\b| medic"
     r"| (?:da|pela) fiscalizacao)"
-    r"|\bcapacidade (?:tecnic|operacional)|\bcapacitacao tecnic|\bqualificacao tecnic"
+    # "Capacidade operacional" solta é ficha de produto ("Capacidade operacional: dosador com
+    # carga máxima...", Turvo, 30/11/2026): só vale a técnico-operacional, ou a operacional
+    # quando a frase fala de quem licita ou da comprovação.
+    r"|\bcapacidade tecnic"
+    r"|\bcapacidade operacional\b(?=[^.;]{0,80}"
+    r"\b(?:licitante|proponente|empresa|concorrente|comprov|atestad))"
+    r"|\bcapacitacao tecnic|\bqualificacao tecnic"
     r"|\bhabilitacao tecnic|\bacervo (?:tecnic|operacional)|\bcat\b|\bcao\b"
     r"|\bcomprovacao de aptidao|\baptidao (?:tecnic|para (?:o )?desempenho|para (?:a )?execucao)"
     r"|\bparcelas? de maior relevancia|\bquantitativos? minimos?\b|\bquadro de quantitativos\b"
@@ -940,6 +959,16 @@ def ancorar(
                 _descartar("regra_de_consorciada", achado.campo)
                 continue
             duvida = classe == "duvida"
+            comeco, termino = _frase(dobrado.dobrado, inicio, fim)
+            depois = _JUSTIFICATIVA_DA_VEDACAO.search(dobrado.dobrado, fim, termino)
+            antes = _JUSTIFICATIVA_DA_VEDACAO.search(dobrado.dobrado, comeco, inicio)
+            if depois or antes:
+                inicio = comeco if antes else inicio
+                fim = termino if depois else fim
+                while inicio < fim and dobrado.dobrado[inicio] == " ":
+                    inicio += 1
+                achado = achado.model_copy(update={"trecho": dobrado.literal(inicio, fim)})
+                logger.info("consorcio_com_justificativa_na_frase", extra={"campo": achado.campo})
         if achado.campo in CAMPOS_NUMERICOS and achado.numero is not None:
             sem_lastro = sem_lastro or not _numero_tem_lastro(achado)
         if sem_lastro:

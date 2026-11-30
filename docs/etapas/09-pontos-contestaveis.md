@@ -55,7 +55,7 @@ Decisões:
 
 Sanepar, Compesa, Caesb e DAE S/A Jundiaí são estatais: seguem a Lei 13.303/2016 e o regulamento interno. O regime sai em três passos:
 
-1. **estatal**: a fonte ou a sigla está na lista explícita `src/radar/editais/estatais.toml`, a mesma que o módulo `editais` usa (uma fonte só da verdade; `analise` lê o arquivo, sem importar `editais`). O catálogo acrescenta os Correios e o padrão "Companhia/Empresa ... de Saneamento/Água/Esgoto". Quando o regime vem do nome, a tela pede confirmação;
+1. **estatal**: a fonte ou a sigla está na lista explícita `src/radar/editais/estatais.toml`, a mesma que o módulo `editais` usa (uma fonte só da verdade; `analise` lê o arquivo, sem importar `editais`). O catálogo acrescenta os Correios, a NOVACAP, as companhias de habitação e de urbanização e o padrão "Companhia/Empresa ... de Saneamento/Água/Esgoto". Quando o regime vem do nome, a tela pede confirmação;
 2. **Lei 14.133**: administração direta, autarquia ou fundação pelo nome (prefeitura, secretaria, serviço autônomo, comando, batalhão...);
 3. **não identificado**: o resto. Uma estatal fora da lista não cai na 14.133 em silêncio: a tela mostra os dois prazos, o limite e a data segura usam o mais restritivo (5 dias úteis), os pontos saem com o texto que afirma menos (o da estatal) e não há minuta.
 
@@ -80,7 +80,7 @@ Se a extração trouxer o prazo de impugnação do próprio edital (`prazos_proc
 
 ## API e tela
 
-- `GET /api/contestaveis/{id_publico}`: `pontos_contestaveis` (força, `origem` do argumento, `ressalva`, fundamentos, evidências com documento e página do PDF), `prazo`, `regime`, `minuta` e `minuta_indisponivel`. É calculado na leitura, sem tabela nem migração: muda com o catálogo e com o dia, e por isso as correções de regra valem na hora para as análises já gravadas. Edital sem análise devolve só o prazo; edital que não está aberto ou de regime não identificado não tem minuta, e `minuta_indisponivel` diz por quê; sem catálogo, 503 e o resto da API funciona.
+- `GET /api/contestaveis/{id_publico}`: `pontos_contestaveis` (força, `origem` do argumento, `ressalva`, fundamentos, evidências com documento e página do PDF), `prazo`, `regime`, `minuta` e `minuta_indisponivel`. É calculado na leitura, sem tabela nem migração: muda com o catálogo e com o dia, e por isso as correções de regra valem na hora para as análises já gravadas. Edital sem análise devolve só o prazo; edital que não está aberto, de regime não identificado ou com o prazo estimado já vencido não tem minuta, e `minuta_indisponivel` diz por quê; sem catálogo, 503 e o resto da API funciona.
 - O catálogo é lido de `RADAR_CONFIG_CONTESTAVEIS` ou, sem ela, do arquivo ao lado do `filtro.toml`. Código e catálogo sobem juntos: o código novo recusa o catálogo antigo (falta `origem`). API e front também sobem juntos, no mesmo deploy do CI: o front novo com a API antiga quebraria o bloco (o ponto viria sem `origem`).
 - Front: `src/componentes/PontosContestaveis.tsx`, com os botões de copiar e baixar a minuta (`.md`). A tela separa por caminho, não por força:
   - **Vale impugnar**: ponto firme de impugnação, de tese forte ou média;
@@ -129,6 +129,32 @@ O que mudou com a revisão:
 - **Vínculo**: CTPS pedida como prova de experiência não é exigência de vínculo.
 - **Somatório**: "não se admitirá a recusa do somatório" não é vedação; a exceção de unidade localizada vale frase a frase.
 - **Ressalva** que cita decisão de que só o enunciado foi lido leva o aviso "a conferir no inteiro teor", na tela e nas notas da minuta.
+
+### Auditoria do que estava em produção
+
+A auditoria de 30/11 sobre a produção (40 pontos em 29 editais: 25 corretos, 7 falsos positivos, 8 discutíveis) virou estas correções, cada uma com teste a partir do item gravado ou do texto do edital (`tests/unit/test_contestaveis_producao.py`). Reaplicadas sobre as 54 análises gravadas, os pontos caem de 40 para 29.
+
+Valem na leitura, para o que já está gravado:
+
+- **Teto de capital e patrimônio em reais**: até R$ 1,00 ou 0,05 ponto percentual acima do teto é arredondamento, não excesso (Bituruna: R$ 44.573,75 sobre R$ 445.737,47). Percentual escrito no edital não tem tolerância.
+- **Consórcio vedado**: o trecho precisa vedar o consórcio em si (a mesma `classe_da_vedacao_de_consorcio` da extração, refeita na leitura); "A subcontratação não é permitida." não serve. Também não dispara se outro item extraído mostra que o edital admite consórcio (regra para consorciadas, soma das consorciadas, "isoladamente ou sob o regime de consórcio").
+- **Justificativa no trecho**: "pelas seguintes razões", "pelas razões expostas no item", "entende-se", "conveniente", "já que", "uma vez que", "visto que", "haja vista".
+- **Contagem de documentos**: "no mínimo 01 (um) atestado" ou "01 (uma) certidão ou atestado" não é quantidade de serviço.
+- **Faixa de especificação de produto** ("FITA NUMERADA DE 50 A 400 METROS") não é quantidade mínima.
+- **O trecho já responde**: se ele diz "N% do quantitativo" com N até 50, ou traz o total e o exigido lado a lado na mesma unidade ("1.848,00 m 924,00 m") com o exigido até a metade, não há hipótese. Quantidade inteira pode ser a metade arredondada para cima (26 de 51).
+- **Capacidade não é parcela**: vazão, potência e diâmetro (L/s, CV, mm, "com capacidade igual ou superior a 2.000 m3") ficam fora da hipótese dos 50%.
+- **Unidade exibida**: a extração guarda comprimento em km para comparar com o perfil; a tela e a minuta mostram o número e a unidade do trecho ("4.500.000 m"). Se o trecho não traz a unidade ao lado do número, sai só o número.
+- **Evidência repetida** (o mesmo quadro no edital e no termo de referência) aparece uma vez.
+- **Minuta com prazo vencido**: a peça não é gerada; `minuta_indisponivel` diz quando o prazo encerrou.
+- **Regime**: NOVACAP (empresa pública) e companhias de habitação e urbanização (COHAB, CDHU) são estatais; "Serviço de Água e Esgoto de ..." é autarquia municipal.
+
+Valem depois da reanálise (`VERSAO_DO_POS_PROCESSAMENTO = 2026-11-30.4`):
+
+- **Guarda de habilitação técnica**: "capacidade operacional" só vale quando a frase fala de quem licita ou da comprovação; a ficha "Capacidade operacional: dosador com carga máxima..." (Turvo) não segura mais a quantidade.
+- **Trecho da vedação de consórcio**: quando a justificativa está na mesma frase, depois ("..., pelas seguintes razões: I – ...", Pains) ou antes ("Considerando que ..., entende-se ...", CESAMA) do pedaço citado, o trecho gravado passa a ir até ela. Enquanto a análise antiga de Pains estiver gravada, o ponto continua aparecendo.
+- **Índices e patrimônio líquido da Sanepar** (item 22.3: LC ≥ 1,50, EG ≤ 0,50, LG ≥ 1,50 e PL de 20% da proposta): as regras leem `indices_contabeis[]` (`indice`, `operador`, `numero`) e o `percentual` com `base_percentual` do patrimônio como a extração os grava, mas as análises de produção são anteriores a esses campos. O teste com o item 22.3 do OE-306/26 mostra o pedido de justificativa dos índices e a hipótese do PL; em produção, só depois da reanálise.
+
+O que continua como estava: "salvo se autorizado no quadro do preâmbulo" (São Simão) ainda sai como vedação; a frase vizinha que diz "corresponde a 50%" não é vista quando fica fora do trecho; a dimensão de uma estrutura ("2,90 m de altura") entra na hipótese; `radar.editais.regime_do_orgao` (limite de inexequibilidade) não recebeu os nomes novos.
 
 ### Próximo passo: o prompt da extração
 
