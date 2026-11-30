@@ -63,8 +63,11 @@ class Sinal:
 
 # Muda quando muda o código que transforma a resposta do modelo em exigências (guardas,
 # limpeza, leitura de comunicados): entra na versão da análise (`versao_prompt_atual`), para os
-# editais abertos serem analisados de novo. As respostas pagas continuam no cache.
-VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.1"
+# editais abertos serem analisados de novo. As respostas pagas continuam no cache: a chave
+# (`cache.chave_cache`) é feita do modelo, do prompt, do esquema e do texto enviado, e esta
+# versão não entra nela. Reanalisar por causa dela não chama a IA de novo.
+# 2026-11-30.2: guarda de habilitação técnica do atestado (`_em_habilitacao_tecnica`).
+VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.2"
 
 
 def sem_acento(texto: str) -> str:
@@ -769,6 +772,35 @@ def sem_paginas(texto_trecho: str, pagina_inicial: int, excluidas: frozenset[int
     return "\n".join(partes)
 
 
+# Atestado só é exigência de habilitação técnica. O modelo às vezes devolve como
+# `atestado_tecnico` uma cláusula de execução com número ("cabos de aço ... mais de 5% de fios
+# partidos", "serviços com mais de 50 funcionários", multa, aditivo, meta). O trecho sozinho
+# nem sempre separa as duas coisas ("vala de 100 m" é física nas duas); a seção separa: o
+# quadro de atestados vem logo depois de "atestado", "capacidade técnica", "qualificação
+# técnica", "acervo técnico", "parcelas de maior relevância" ou "experiência anterior". Nos
+# editais reais conferidos (auditoria de 2026-11-30) os atestados verdadeiros ficam a até
+# 1.500 caracteres de uma dessas menções, e as cláusulas de execução, a mais de 3.000.
+JANELA_DE_HABILITACAO = 3000
+# "Atestado de visita", atestado médico e o "Atestado de Execução dos Serviços" que a
+# contratante emite no fim do contrato não são habilitação técnica.
+_HABILITACAO_TECNICA = re.compile(
+    r"\batestad[oa]s?\b(?! de (?:visita|vistoria|saude|execucao d[eo]s? servicos)\b| medic)"
+    r"|\bcapacidade tecnic|\bcapacitacao tecnic|\bqualificacao tecnic|\bacervo tecnic"
+    r"|\bparcelas? de maior relevancia"
+    r"|\bexperiencia (?:anterior|d[ao]s? (?:proponente|licitante|profissiona|empresa))"
+)
+
+
+def _em_habilitacao_tecnica(texto: _Texto, inicio: int, fim: int) -> bool | None:
+    """Há menção de habilitação técnica no próprio trecho ou nos `JANELA_DE_HABILITACAO`
+    caracteres antes dele? `None`: não há, mas a janela esbarrou no começo do pedaço enviado
+    (o título do quadro pode ter ficado no pedaço anterior), então não dá para dizer."""
+    piso = max(0, inicio - JANELA_DE_HABILITACAO)
+    if _HABILITACAO_TECNICA.search(texto.dobrado, piso, fim):
+        return True
+    return None if piso == 0 else False
+
+
 def _descartar(motivo: str, campo: str) -> None:
     logger.info("achado_descartado", extra={"motivo": motivo, "campo": campo})
 
@@ -790,7 +822,9 @@ def ancorar(
     menos de `MINIMO_TRECHO` caracteres é descartado (ancoraria em qualquer lugar). Nos campos
     categóricos, um "não" até
     3 palavras antes do trecho, na mesma oração, entra no trecho; se ele inverte o sentido
-    contra o valor (`_negacao_contradiz`), o achado é descartado. Nos campos numéricos, número
+    contra o valor (`_negacao_contradiz`), o achado é descartado. Atestado sem menção de
+    habilitação técnica no trecho nem na janela anterior (`_em_habilitacao_tecnica`) é cláusula
+    de execução classificada errado: descartado. Nos campos numéricos, número
     que não está escrito no trecho vira nulo (a comparação dá `verificar`). A página é a do
     último marcador `[[pagina N]]` antes do trecho (ou `pagina_inicial`), nunca a que o modelo
     disser.
@@ -864,6 +898,16 @@ def ancorar(
             descartados += 1
             _descartar("dado_sem_lastro", achado.campo)
             continue
+        if achado.campo == "atestado_tecnico":
+            na_habilitacao = _em_habilitacao_tecnica(dobrado, inicio, fim)
+            if na_habilitacao is False:
+                descartados += 1
+                _descartar("atestado_fora_da_habilitacao", achado.campo)
+                continue
+            if na_habilitacao is None:
+                # Começo do pedaço: sem como conferir a seção, o achado fica (as regras de
+                # pontos contestáveis ainda conferem o vocabulário e a unidade do trecho).
+                logger.info("atestado_sem_janela_de_habilitacao", extra={"campo": achado.campo})
         duvida = False
         if achado.campo == "consorcio" and _categoria(achado.valor) == "vedado":
             classe = classe_da_vedacao_de_consorcio(achado.trecho)

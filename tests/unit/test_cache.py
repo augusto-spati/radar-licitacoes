@@ -129,3 +129,25 @@ def test_erro_do_provedor_depois_de_pago_conta_o_gasto(tmp_path: Path) -> None:
     with pytest.raises(ErroProvedor):
         provedor.gerar(PEDIDO)
     assert provedor.chamadas_reais == 2
+
+
+def test_versao_do_pos_processamento_reanalisa_sem_pagar_a_ia_de_novo(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Subir `VERSAO_DO_POS_PROCESSAMENTO` muda a versão da análise (os editais abertos são
+    # analisados de novo), mas não a chave das respostas pagas: o pedido leva só o prompt, o
+    # esquema e o texto, e a versão não está em nenhum deles.
+    from radar.analise import normalizacao, pipeline
+    from radar.analise.exigencias import esquema_resposta
+    from radar.analise.extrator import SISTEMA
+
+    pedido = Pedido(
+        modelo=MODELO, sistema=SISTEMA, texto="t", esquema=esquema_resposta(), max_tokens=4096
+    )
+    chave, versao = chave_cache(pedido, "ferramenta"), pipeline.versao_prompt_atual()
+    assert normalizacao.VERSAO_DO_POS_PROCESSAMENTO not in SISTEMA
+
+    monkeypatch.setattr(pipeline, "VERSAO_DO_POS_PROCESSAMENTO", "outra")
+
+    assert pipeline.versao_prompt_atual() != versao
+    assert chave_cache(pedido, "ferramenta") == chave
