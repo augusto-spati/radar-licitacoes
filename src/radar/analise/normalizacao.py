@@ -13,6 +13,7 @@ from radar.analise.datas import datas_do_texto, horas_do_texto
 from radar.analise.exigencias import (
     CAMPOS_RISCO,
     DOCUMENTOS,
+    DOCUMENTOS_POR_TRECHO,
     INDICES,
     QUALIFICACOES,
     TIPOS_PRAZO,
@@ -74,7 +75,8 @@ class Sinal:
 # 2026-11-30.3: a guarda marca em vez de descartar; vocabulário e quadro por lotes.
 # 2026-11-30.4: "capacidade operacional" de ficha de produto não vale; o trecho da vedação
 # de consórcio vai até a justificativa da mesma frase.
-VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.4"
+# 2026-11-30.5: faturamento e rentabilidade (`faturamento_ou_rentabilidade`) ficam um por trecho.
+VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.5"
 
 
 def sem_acento(texto: str) -> str:
@@ -1877,8 +1879,11 @@ def juntar(
         if valor not in DOCUMENTOS:
             descartar(item, "fora_do_vocabulario")
             return
+        chave = valor
+        if valor in DOCUMENTOS_POR_TRECHO:
+            chave = f"{valor}:{sem_acento(_colapsar(a.trecho))}"
         documentos.setdefault(
-            valor, CategoriaEvidencia(valor=valor, trecho=a.trecho, pagina=item.pagina)
+            chave, CategoriaEvidencia(valor=valor, trecho=a.trecho, pagina=item.pagina)
         )
 
     # O mesmo trecho pode estar em dois pedaços (a página de sobreposição): num, com a janela

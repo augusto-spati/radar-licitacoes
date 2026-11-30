@@ -1,0 +1,214 @@
+"""P3 da auditoria de 2026-11-30: o prompt diz o que é atestado, e os evals fixam o caso do cabo
+de aço (cláusula de segurança lida como atestado). Provedor falso: nenhuma chamada à IA."""
+
+import json
+import shutil
+from pathlib import Path
+
+from typer.testing import CliRunner
+
+from radar import cli
+from radar.analise.cache import CacheArquivos, ProvedorComCache, chave_cache
+from radar.analise.comparacao import comparar
+from radar.analise.evals import CasoEval, avaliar, ler_casos, para_markdown, validar_gabaritos
+from radar.analise.exigencias import DOCUMENTOS, Achado, esquema_resposta
+from radar.analise.extrator import SISTEMA, extrair_exigencias
+from radar.analise.normalizacao import ancorar, juntar
+from radar.analise.perfil import carregar_perfil
+from radar.analise.provedor import Pedido, Resposta, carregar_config_ia
+
+RAIZ = Path(__file__).resolve().parents[2]
+EVALS = RAIZ / "evals"
+CONFIG = carregar_config_ia(RAIZ / "config" / "ia.toml")
+MODELO = CONFIG.modelo_padrao
+TRECHO_DO_CABO = (
+    "deverão ser substituídos quando apresentarem mais de 5% de fios partidos, em um trecho de 50"
+)
+
+runner = CliRunner()
+
+
+class ProvedorFalso:
+    """Guarda os pedidos; `cabo=True` imita o erro de produção (o atestado de 5%)."""
+
+    def __init__(self, cabo: bool = False) -> None:
+        self.cabo = cabo
+        self.pedidos: list[Pedido] = []
+
+    def gerar(self, pedido: Pedido) -> Resposta:
+        self.pedidos.append(pedido)
+        achados = []
+        if self.cabo and "fios partidos" in pedido.texto:
+            achados.append(
+                {
+                    "campo": "atestado_tecnico",
+                    "valor": "substituição de cabos de aço",
+                    "numero": 5,
+                    "unidade": "%",
+                    "trecho": TRECHO_DO_CABO,
+                }
+            )
+        texto = json.dumps({"achados": achados}, ensure_ascii=False)
+        return Resposta(texto=texto, tokens_entrada=1000, tokens_saida=50, latencia_ms=10)
+
+
+def _caso() -> CasoEval:
+    [caso] = [c for c in ler_casos(EVALS) if c.nome == "cabo-de-aco"]
+    return caso
+
+
+def test_prompt_enviado_tem_a_regra_do_atestado() -> None:
+    provedor = ProvedorFalso()
+    extrair_exigencias(_caso().paginas, provedor, MODELO, CONFIG, None)
+    assert provedor.pedidos
+    for pedido in provedor.pedidos:
+        sistema = pedido.sistema
+        assert "`atestado_tecnico` é só exigência de habilitação" in sistema
+        assert "Cláusula de execução do contrato nunca é atestado" in sistema
+        for assunto in (
+            "segurança",
+            "medição",
+            "tolerância",
+            "penalidade",
+            "garantia",
+            "reajuste",
+            "meta",
+            "equipe mínima",
+        ):
+            assert assunto in sistema, assunto
+        assert "quantidade física do serviço" in sistema
+        assert '"% das quantidades"' in sistema
+        assert '"22.2.2.1 Quadro A"' in sistema
+        assert "nunca junte pedaços separados" in sistema
+
+
+def test_o_exemplo_do_eval_nao_esta_no_prompt() -> None:
+    # O caso do eval fica fora do prompt: senão ele mede a cópia, não a regra.
+    assert "fios partidos" not in SISTEMA
+    assert "cabos de aço" not in SISTEMA
+
+
+def test_prompt_novo_invalida_o_cache() -> None:
+    """A chave do cache tem o texto do prompt: mudar a regra força a reextração."""
+    pedido = Pedido(
+        modelo=MODELO, sistema=SISTEMA, texto="t", esquema=esquema_resposta(), max_tokens=4096
+    )
+    antigo = Pedido(
+        modelo=MODELO,
+        sistema=SISTEMA.replace("Cláusula de execução do contrato nunca é atestado", ""),
+        texto="t",
+        esquema=esquema_resposta(),
+        max_tokens=4096,
+    )
+    assert chave_cache(pedido, "ferramenta") != chave_cache(antigo, "ferramenta")
+
+
+def test_casos_do_repositorio_sao_validos() -> None:
+    erros = [e for e in validar_gabaritos(EVALS) if e.startswith("casos/")]
+    assert erros == []
+    nomes = {c.nome for c in ler_casos(EVALS)}
+    assert {"cabo-de-aco", "clausulas-de-execucao"} <= nomes
+    caso = _caso()
+    assert caso.maximo == {"atestados": 0}
+    assert any("fios partidos" in p for p in caso.paginas)
+
+
+def _raiz_so_com_casos(tmp_path: Path) -> Path:
+    raiz = tmp_path / "evals"
+    shutil.copytree(EVALS / "casos", raiz / "casos")
+    return raiz
+
+
+def test_eval_pega_o_atestado_do_cabo_de_aco(tmp_path: Path) -> None:
+    raiz = _raiz_so_com_casos(tmp_path)
+    cache = CacheArquivos(raiz / "respostas")
+    gravador = ProvedorComCache(ProvedorFalso(cabo=True), cache, "gravar", CONFIG)
+    avaliar(raiz, gravador, MODELO, CONFIG, "todos", replay=False)
+
+    replay = ProvedorComCache(None, cache, "replay", CONFIG)
+    relatorio = avaliar(raiz, replay, MODELO, CONFIG, "ajuste")
+    assert relatorio.ausentes == []
+    assert relatorio.casos_falhos == ["cabo-de-aco"]
+    [falha] = relatorio.casos["cabo-de-aco"]
+    assert falha.startswith("atestados: 1 > 0")
+    assert relatorio.casos["clausulas-de-execucao"] == []
+    assert "FALHOU" in para_markdown(relatorio)
+
+    resultado = runner.invoke(
+        cli.app, ["avaliar", "rodar", "--modo", "replay", "--raiz", str(raiz)]
+    )
+    assert resultado.exit_code == 1
+    assert "casos que falharam: cabo-de-aco" in resultado.output
+
+
+def test_eval_passa_quando_o_modelo_segue_a_regra(tmp_path: Path) -> None:
+    raiz = _raiz_so_com_casos(tmp_path)
+    relatorio = avaliar(raiz, ProvedorFalso(), MODELO, CONFIG, "todos", replay=False)
+    assert relatorio.casos == {"cabo-de-aco": [], "clausulas-de-execucao": []}
+    assert "## Casos (0 de 2 falharam)" in para_markdown(relatorio)
+
+
+def test_casos_ficam_fora_do_conjunto_teste(tmp_path: Path) -> None:
+    raiz = _raiz_so_com_casos(tmp_path)
+    provedor = ProvedorFalso(cabo=True)
+    relatorio = avaliar(raiz, provedor, MODELO, CONFIG, "teste", replay=False)
+    assert relatorio.casos == {}
+    assert provedor.pedidos == []
+
+
+def test_caso_invalido_aparece_na_validacao(tmp_path: Path) -> None:
+    raiz = _raiz_so_com_casos(tmp_path)
+    caminho = raiz / "casos" / "cabo-de-aco.json"
+    dados = json.loads(caminho.read_text(encoding="utf-8"))
+    dados["maximo"] = {"capital_social_minimo": 0}
+    caminho.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
+    assert validar_gabaritos(raiz) == [
+        "casos/cabo-de-aco.json: campo que não é lista: capital_social_minimo"
+    ]
+
+
+# --- faturamento e rentabilidade --------------------------------------------------------
+
+FATURAMENTO = "Comprovação de faturamento bruto anual mínimo de R$ 2.000.000,00 no último exercício"
+RENTABILIDADE = "Índice de Rentabilidade do Patrimônio Líquido igual ou superior a 0,10"
+
+
+def test_prompt_tem_o_valor_de_faturamento() -> None:
+    assert "faturamento_ou_rentabilidade" in DOCUMENTOS
+    assert "`faturamento_ou_rentabilidade`" in SISTEMA
+
+
+def _documento(trecho: str) -> Achado:
+    return Achado(
+        campo="documento_habilitacao",
+        valor="faturamento_ou_rentabilidade",
+        numero=None,
+        unidade="",
+        trecho=trecho,
+    )
+
+
+def test_faturamento_e_rentabilidade_ficam_os_dois() -> None:
+    texto = f"[[pagina 1]]\n{FATURAMENTO}. {RENTABILIDADE}. Certidão negativa de falência."
+    falencia = Achado(
+        campo="documento_habilitacao",
+        valor="certidao_falencia",
+        numero=None,
+        unidade="",
+        trecho="Certidão negativa de falência",
+    )
+    ancorados, descartados = ancorar(
+        [_documento(FATURAMENTO), _documento(RENTABILIDADE), _documento(FATURAMENTO), falencia],
+        texto,
+        1,
+    )
+    assert descartados == 0
+    exigencias, _ = juntar(ancorados, None)
+    valores = [d.valor for d in exigencias.documentos]
+    assert valores.count("faturamento_ou_rentabilidade") == 2
+    assert valores.count("certidao_falencia") == 1
+
+    perfil = carregar_perfil(RAIZ / "config" / "perfil.toml")
+    [item] = [i for i in comparar(exigencias, perfil, False).itens if i.campo == "documentos"]
+    assert item.situacao == "verificar"
+    assert item.exigido.count("faturamento_ou_rentabilidade") == 1

@@ -75,8 +75,8 @@ def test_achado_sem_numero_vale_null() -> None:
     assert resposta.achados[0].numero is None
 
 
-def test_documentos_sao_onze() -> None:
-    assert len(DOCUMENTOS) == 11
+def test_documentos_sao_doze() -> None:
+    assert len(DOCUMENTOS) == 12
     assert "certidao_fgts" in DOCUMENTOS
 
 

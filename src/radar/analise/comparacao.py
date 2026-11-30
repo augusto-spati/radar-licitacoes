@@ -388,8 +388,10 @@ def _indice(
 
 
 def _documentos(exigidos: list[CategoriaEvidencia], perfil: Perfil) -> ItemComparacao:
-    faltam = [d.valor for d in exigidos if d.valor not in perfil.documentos]
-    exigido = ", ".join(d.valor for d in exigidos)
+    # O mesmo valor pode vir em mais de um trecho (`DOCUMENTOS_POR_TRECHO`): listado uma vez.
+    valores = list(dict.fromkeys(d.valor for d in exigidos))
+    faltam = [v for v in valores if v not in perfil.documentos]
+    exigido = ", ".join(valores)
     primeiro = exigidos[0]
     if faltam:
         return _item(

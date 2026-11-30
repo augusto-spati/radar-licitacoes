@@ -167,10 +167,12 @@ O prompt não mudou nesta rodada (mudar custa reextração de tudo). O conserto 
 
 Outros casos para o mesmo eval: "serviços com mais de 50 funcionários devem ter um Técnico de Segurança do Trabalho", multa de 0,5% ao dia, aditivo de 25%, meta de 50% da remuneração variável, "camada de CBUQ de espessura mínima de 3 cm" e "mais de 100 m de vala sem o respectivo assentamento". Os dois últimos são os que a regra sozinha não separa (unidade física); hoje só a guarda de seção os tira.
 
+Feito depois (P3 da auditoria): a regra 12 do prompt diz isso, pede no trecho do atestado o título do item ou do quadro quando ele vem logo antes, e a regra 21 põe faturamento, receita bruta e rentabilidade em `documento_habilitacao` `faturamento_ou_rentabilidade`. Os dois casos estão em `evals/casos/` (`cabo-de-aco`, texto real, e `clausulas-de-execucao`, sintético), com `maximo = {"atestados": 0}`. O prompt novo muda a chave do cache: os editais abertos são extraídos de novo, pagando a IA. Rodar `radar avaliar rodar --modo gravar` nos casos antes do deploy.
+
 ## O que ficou de fora
 
 - A quantidade total da parcela (o denominador da regra dos 50%) não sai da extração.
-- Mudança do prompt da extração (acima), campo próprio para faturamento, e separar no dado o atestado do profissional (CAT) do da empresa: quantidade mínima no acervo do profissional é outra tese e hoje cai na hipótese dos 50%.
+- Campo estruturado para faturamento (valor e base; hoje é só o trecho em `documentos`), e separar no dado o atestado do profissional (CAT) do da empresa: quantidade mínima no acervo do profissional é outra tese e hoje cai na hipótese dos 50%.
 - Índice com `conflito` (dois valores no edital, ou comunicado que muda o índice) continua calado, sem virar hipótese.
 - Três estados de citação (lei, enunciado, secundário): os enunciados lidos continuam como "secundário" até alguém abrir o inteiro teor.
 - Entradas sem campo ou sem citação segura: atestado para itens abaixo de 4% do valor, quantitativo no atestado do profissional, registro ou certificado não previsto em lei e a súmula TCU 272.

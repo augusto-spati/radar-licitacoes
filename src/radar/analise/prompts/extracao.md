@@ -24,7 +24,7 @@ Cada achado tem `campo`, `valor`, `numero`, `unidade` e `trecho`. Os campos poss
 | `consorcio` | `permitido` ou `vedado` | null | `""` |
 | `me_epp` | `exclusiva` (todos os itens só para ME/EPP), `cota` (parte reservada a ME/EPP, parte aberta) ou `ampla` | null | `""` |
 | `prazo_execucao` | `""` | prazo de execução ou de entrega, em dias ou meses | `dias` ou `meses` |
-| `documento_habilitacao` | um destes: `certidao_federal`, `certidao_fgts`, `certidao_trabalhista`, `certidao_estadual`, `certidao_municipal`, `certidao_falencia`, `balanco_patrimonial`, `registro_conselho`, `contrato_social`, `declaracao_menor`, `outro` | null | `""` |
+| `documento_habilitacao` | um destes: `certidao_federal`, `certidao_fgts`, `certidao_trabalhista`, `certidao_estadual`, `certidao_municipal`, `certidao_falencia`, `balanco_patrimonial`, `registro_conselho`, `contrato_social`, `declaracao_menor`, `faturamento_ou_rentabilidade`, `outro` | null | `""` |
 | `valor_estimado` | `""` se o texto der o valor; `sigiloso` se disser que o orçamento é sigiloso | reais, ou null se sigiloso | `reais` ou `""` |
 | `municipio_execucao` | nome do município onde a obra ou o serviço é executado, como o texto escreve | null | `""` |
 | `subcontratacao` | `permitida`, `parcial` (há limite) ou `vedada` | percentual máximo, se houver | `%` ou `""` |
@@ -96,6 +96,17 @@ Regras:
    percentual: o trecho precisa dizer sobre o que o percentual incide, como o edital escreve
    ("do valor estimado da contratação", "do valor estimado do lote", "do valor da sua
    proposta"); não troque um pelo outro.
+   `atestado_tecnico` é só exigência de habilitação: comprovar, por atestado, certidão ou
+   acervo, experiência ou capacidade técnica anterior da licitante ou do profissional.
+   Cláusula de execução do contrato nunca é atestado, mesmo com número e unidade: segurança
+   do trabalho, máquinas e equipamentos, medição, tolerância ou especificação técnica,
+   penalidade, garantia, reajuste, meta ou remuneração, acréscimo ou supressão, cronograma e
+   equipe mínima. O `numero` do atestado é a quantidade física do serviço (m, km, un,
+   ligações, m³, CV), nunca percentual, prazo, dinheiro, pessoas ou quantidade de atestados;
+   percentual só quando o edital pede "% das quantidades" (ou do quantitativo) da parcela, com
+   `unidade` `%`. No `trecho` do atestado, se o número e o título do item ou do quadro (ex.:
+   "22.2.2.1 Quadro A") vierem logo antes da exigência, no texto contínuo, comece o trecho
+   por eles; nunca junte pedaços separados.
 13. `subcontratacao`: `vedada` quando o edital proíbe subcontratar; `parcial` quando admite até
    um limite ou só de parte do objeto (o `numero` é o percentual máximo, se estiver escrito);
    `permitida` quando admite sem limite. O trecho precisa falar de subcontratação. "Vedada a
@@ -139,3 +150,7 @@ Regras:
    órgão, quando ela altera o edital, gera achado; resposta que mantém o edital ("permanece o
    disposto", "indeferido") não gera. Lei, resolução ou norma anexada ou citada, com regras
    para outros tipos de contratação, também não gera achado.
+21. Faturamento ou receita bruta mínima, e índice de rentabilidade ou de lucratividade,
+   exigidos para habilitação são `documento_habilitacao` `faturamento_ou_rentabilidade`, um
+   achado por exigência, com o trecho que traz o valor ou o índice exigido. Faturamento de
+   cláusula de pagamento, nota fiscal, pedido ou tributo não é exigência de habilitação.
