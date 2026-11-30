@@ -48,6 +48,7 @@ from radar.editais import (
     Recorte,
     apagar_triagem,
     carregar_criterios,
+    concorrentes,
     criterios_disponiveis,
     filtrar,
     gravar_prioridade,
@@ -55,11 +56,11 @@ from radar.editais import (
     historico_do_edital,
     ler_prioridade,
     obter_edital,
+    propostas_do_edital,
     resolver_prioridade,
     separar_id_publico,
     separar_painel,
 )
-from radar.editais.propostas import concorrentes, propostas_do_edital
 from radar.precos import referencias
 
 FUSO = ZoneInfo("America/Sao_Paulo")

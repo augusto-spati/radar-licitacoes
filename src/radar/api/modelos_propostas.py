@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from radar.editais.propostas import ConcorrenciaPropostas, Proposta
+from radar.editais import ConcorrenciaPropostas, Proposta
 
 SituacaoProposta = Literal[
     "vencedora",

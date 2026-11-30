@@ -241,9 +241,12 @@ def test_rodada_le_as_encerradas_ate_o_limite_e_nao_rele(sessao: Session) -> Non
 
     chamadas.clear()
     segunda = _rodar(sessao, rotas, chamadas)
-    # Só o 229/26 (que falhou) volta a ser alvo; os lidos não são pedidos de novo.
-    assert segunda.alvos["lista"] == 1
-    assert url_detalhe("115/26") not in chamadas
+    # O 229/26 deu 404 e ficou marcado; os lidos não são pedidos de novo: só a página 0, que
+    # já tem licitação lida, encerra a passada do topo do termo concluído.
+    assert segunda.alvos["lista"] == 0
+    assert chamadas == [url_encerradas("VAZAMENTO", 0)]
+    marcado = sessao.get(LicitacaoSanepar, "OE-229/26")
+    assert marcado is not None and (marcado.erro or "").startswith("HTTP 404")
 
 
 def test_rodada_rele_edital_do_radar_que_encerrou(sessao: Session) -> None:
@@ -369,6 +372,83 @@ def test_rodada_para_se_perder_a_trava(sessao: Session) -> None:
     with pytest.raises(TravaPerdida):
         _rodar(sessao, _rotas(), chamadas, renovar=lambda: next(respostas))
     assert len(chamadas) == 2
+
+
+class _Rotas(dict[str, httpx.Response]):
+    """Rotas com um padrão para o que não estiver nelas (404 ou detalhe ilegível)."""
+
+    def __init__(self, base: dict[str, httpx.Response], padrao: httpx.Response) -> None:
+        super().__init__(base)
+        self.padrao = padrao
+
+    def get(self, chave: str, _padrao: object = None) -> httpx.Response:  # type: ignore[override]
+        return self[chave] if chave in self else self.padrao
+
+
+def _listas(*termos: str) -> dict[str, httpx.Response]:
+    lista = _html("sanepar-lista-concluido-vazamento-p0.html")
+    return {url_encerradas(t, p): httpx.Response(200, text=lista) for t in termos for p in (0, 1)}
+
+
+def test_termo_concluido_nao_rouba_a_verba_dos_outros(sessao: Session) -> None:
+    """A simulação da re-revisão: VAZAMENTO concluído, PERDAS nunca visto, teto de 2 GETs."""
+    rotas = _Rotas(_listas("VAZAMENTO", "PERDAS"), httpx.Response(404))
+    _rodar(sessao, rotas, desde=date(2023, 1, 1), limite=100, max_requisicoes=500)
+    estado = sessao.get(SaneparVarredura, "VAZAMENTO")
+    assert estado is not None and estado.concluida
+
+    pedidas: list[list[str]] = []
+    for _ in range(3):
+        chamadas: list[str] = []
+        _rodar(
+            sessao,
+            rotas,
+            chamadas,
+            desde=date(2023, 1, 1),
+            limite=100,
+            max_requisicoes=2,
+            termos=("VAZAMENTO", "PERDAS"),
+        )
+        pedidas.append(chamadas)
+
+    # Rodízio: o PERDAS (nunca processado) vai primeiro e avança.
+    perdas = sessao.get(SaneparVarredura, "PERDAS")
+    assert perdas is not None
+    assert pedidas[0][0] == url_encerradas("PERDAS", 0)
+    # Os detalhes 404 ficaram marcados: nenhuma rodada pede de novo um que já deu 404.
+    detalhes = [u for rodada in pedidas for u in rodada if "/licitacao/detalhe/" in u]
+    assert len(detalhes) == len(set(detalhes))
+    # O VAZAMENTO concluído também volta à vez dele, mas só a página do topo.
+    assert url_encerradas("VAZAMENTO", 1) not in [u for rodada in pedidas for u in rodada]
+
+
+def test_detalhe_ilegivel_nao_desfaz_o_checkpoint(sessao: Session) -> None:
+    rotas = _Rotas(_listas("VAZAMENTO"), httpx.Response(200, text="<html>vazio</html>"))
+
+    resumo = _rodar(sessao, rotas, desde=date(2023, 1, 1), limite=100, max_requisicoes=500)
+
+    assert resumo.falhas > 0  # os detalhes ilegíveis
+    estado = sessao.get(SaneparVarredura, "VAZAMENTO")
+    assert estado is not None and estado.concluida
+    # E as leituras com erro continuam gravadas depois dos rollbacks.
+    erros = sessao.scalars(select(LicitacaoSanepar).where(LicitacaoSanepar.erro.is_not(None)))
+    assert len(erros.all()) == resumo.falhas
+
+
+def test_pagina_com_erro_permanente_e_pulada_depois_de_tres_falhas(sessao: Session) -> None:
+    rotas = _Rotas(_listas("VAZAMENTO"), httpx.Response(404))
+    rotas[url_encerradas("VAZAMENTO", 1)] = httpx.Response(500)
+    opcoes: dict[str, Any] = {"desde": date(2023, 1, 1), "limite": 100, "max_requisicoes": 500}
+
+    _rodar(sessao, rotas, **opcoes)
+    for _ in range(2):
+        estado = sessao.get(SaneparVarredura, "VAZAMENTO")
+        assert estado is not None and estado.proxima_pagina == 1
+        _rodar(sessao, rotas, **opcoes)
+
+    estado = sessao.get(SaneparVarredura, "VAZAMENTO")
+    assert estado is not None
+    assert (estado.proxima_pagina, estado.falhas) == (2, 0)  # na 3ª falha, pulou a página 1
 
 
 def test_migracao_0028_sobe_e_desce(banco_migracao: tuple[AlembicConfig, Engine]) -> None:

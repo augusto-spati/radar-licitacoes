@@ -29,11 +29,11 @@ from radar.editais import (
     HistoricoOrgao,
     OrigemHistorico,
     Painel,
+    Proposta,
     Situacao,
     TriagemResumo,
     id_publico,
 )
-from radar.editais.propostas import Proposta
 from radar.precos import Abrangencia, Origem, Referencia
 
 FUSO = ZoneInfo("America/Sao_Paulo")

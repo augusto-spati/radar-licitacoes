@@ -114,6 +114,7 @@ def upgrade() -> None:
         sa.Column("concluida", sa.Boolean(), nullable=False),
         sa.Column("falhas", sa.Integer(), server_default="0", nullable=False),
         sa.Column("erro", sa.Text(), nullable=True),
+        sa.Column("mais_nova", sa.Date(), nullable=True),
         sa.Column("atualizada_em", sa.DateTime(timezone=True), nullable=False),
         sa.PrimaryKeyConstraint("termo", name="pk_sanepar_varredura"),
     )

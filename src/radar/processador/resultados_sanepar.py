@@ -13,13 +13,19 @@ nesta ordem e até `limite` detalhes:
 3. encerradas da lista (`Situacao=Concluido`, um termo de objeto por vez, publicadas desde
    `desde`) com linha de serviço e nunca lidas. A varredura grava o checkpoint (termo e página)
    em `sanepar_varredura`: a carga histórica continua de onde parou, até `MAX_PAGINAS_BUSCA`
-   páginas por termo e rodada. Termo já varrido até o `desde` só relê do começo (as novas);
+   páginas por termo e rodada. Termo já varrido até o `desde` só lê o topo: para na primeira
+   página com licitação já lida, ou na mais nova vista antes menos `MARGEM_MAIS_NOVA`. Os
+   termos vão em rodízio, o processado há mais tempo primeiro;
 4. lidas com contrato, homologadas (ou publicadas) nos últimos `MESES_CONTRATO_VIVO` meses e
-   lidas há mais de `DIAS_RELER_CONTRATO` dias (o total e a vigência mudam com aditivo).
+   lidas há mais de `DIAS_RELER_CONTRATO` dias (o total e a vigência mudam com aditivo);
+5. lidas com erro (menos 404) há mais de `DIAS_RELER` dias, até `MAX_RELER_COM_ERRO`.
 
 Erros: 403, 429 e falha de transporte param a rodada (é bloqueio ou site fora). Outro erro HTTP
-numa página da lista para só aquele termo (o checkpoint fica onde estava); num detalhe, conta
-como falha. Detalhe ilegível (layout, valor ambíguo) ou que não grava fica registrado em
+numa página da lista para só aquele termo (o checkpoint fica onde estava; depois de
+`FALHAS_PARA_PULAR_PAGINA` falhas seguidas a página é pulada); num detalhe, conta como falha e
+fica marcado (o 404 nunca é pedido de novo). O checkpoint novo tem commit próprio antes de
+qualquer detalhe: o rollback de um detalhe ruim não o desfaz. Detalhe ilegível (layout,
+valor ambíguo) ou que não grava fica registrado em
 `licitacao_sanepar.erro` e é pulado. Commit por licitação e por página: uma rodada interrompida
 não perde o que já leu. `max_requisicoes` é o teto de GETs; `renovar` (a trava) é chamado antes
 de cada GET e, se devolver False, a rodada para (`TravaPerdida`).
@@ -30,29 +36,28 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 
-from sqlalchemy import select
 from sqlalchemy.exc import DataError, IntegrityError
 from sqlalchemy.orm import Session
 
-from radar.coleta import ClienteEducado, ErroFonte
-from radar.coleta.sanepar_resultados import (
+from radar.coleta import (
     MAX_PAGINAS_BUSCA,
     TERMOS_BUSCA,
+    ClienteEducado,
+    ErroFonte,
     ResultadoLido,
     ler_resultado,
     numero_do_id,
     pagina_encerradas,
     url_detalhe,
 )
-from radar.editais import Criterios
-from radar.editais.modelos import Edital
-from radar.editais.propostas import (
-    FONTE_SANEPAR,
+from radar.editais import (
     ContratoNovo,
+    Criterios,
     LicitacaoNova,
     LicitacaoSanepar,
     PropostaNova,
     SaneparVarredura,
+    editais_sanepar_encerrados,
     gravar_licitacao_sanepar,
     licitacoes_lidas,
     registrar_erro_de_leitura,
@@ -67,6 +72,10 @@ DIAS_ESPERA_CONTRATO_SEM_HOMOLOGACAO = 365
 MAX_ESPERA_CONTRATO = 15
 DIAS_RELER_CONTRATO = 90
 MESES_CONTRATO_VIVO = 36
+MAX_RELER_COM_ERRO = 10  # detalhes que deram erro (menos 404) relidos por rodada
+FALHAS_PARA_PULAR_PAGINA = 3  # página da lista que falha N vezes seguidas é pulada
+MARGEM_MAIS_NOVA = timedelta(days=30)  # a passada do topo vai até a mais nova vista − margem
+ERRO_404 = "HTTP 404"  # marca do detalhe que sumiu: não é pedido de novo
 _BLOQUEIO = (403, 429)
 
 Lidas = dict[str, LicitacaoSanepar]
@@ -87,7 +96,13 @@ class ResumoResultados:
     requisicoes: int = 0
     teto_atingido: bool = False
     alvos: dict[str, int] = field(
-        default_factory=lambda: {"radar": 0, "sem_contrato": 0, "lista": 0, "contrato": 0}
+        default_factory=lambda: {
+            "radar": 0,
+            "sem_contrato": 0,
+            "lista": 0,
+            "contrato": 0,
+            "com_erro": 0,
+        }
     )
 
 
@@ -107,27 +122,40 @@ def _velha(lida: LicitacaoSanepar, agora: datetime, dias: int) -> bool:
 def _alvos_do_radar(
     sessao: Session, criterios: Criterios, lidas: Lidas, agora: datetime
 ) -> list[tuple[str, str]]:
-    editais = sessao.execute(
-        select(Edital.id_na_fonte, Edital.objeto).where(
-            Edital.fonte == FONTE_SANEPAR,
-            Edital.situacao_normalizada.in_(("encerrada", "em_julgamento")),
-        )
-    ).all()
     alvos = []
-    for id_na_fonte, objeto in editais:
+    for id_na_fonte, objeto in editais_sanepar_encerrados(sessao):
         if numero_do_id(id_na_fonte) is None or not linhas_do_objeto(objeto, criterios):
             continue
         lida = lidas.get(id_na_fonte)
-        if lida is None or (lida.propostas == 0 and _velha(lida, agora, DIAS_RELER)):
+        if lida is None or (
+            lida.propostas == 0 and not _sumiu(lida) and _velha(lida, agora, DIAS_RELER)
+        ):
             alvos.append((id_na_fonte, objeto))
     return sorted(alvos)
+
+
+def _sumiu(lida: LicitacaoSanepar) -> bool:
+    return (lida.erro or "").startswith(ERRO_404)
+
+
+def _alvos_com_erro(lidas: Lidas, agora: datetime) -> list[str]:
+    """Lidas com erro (500, layout, valor ambíguo), menos as que deram 404, há mais de
+    `DIAS_RELER` dias: até `MAX_RELER_COM_ERRO` por rodada, as mais antigas primeiro."""
+    alvos = [
+        lida.id_na_fonte
+        for lida in lidas.values()
+        if lida.erro is not None and not _sumiu(lida) and _velha(lida, agora, DIAS_RELER)
+    ]
+    return sorted(alvos, key=lambda i: lidas[i].lido_em)[:MAX_RELER_COM_ERRO]
 
 
 def _alvos_sem_contrato(lidas: Lidas, agora: datetime) -> list[str]:
     hoje = agora.date()
     alvos = []
     for lida in lidas.values():
-        if lida.propostas == 0 or lida.contratos > 0 or not _velha(lida, agora, DIAS_RELER):
+        if lida.propostas == 0 or lida.contratos > 0 or _sumiu(lida):
+            continue
+        if not _velha(lida, agora, DIAS_RELER):
             continue
         if lida.data_homologacao is not None:
             dentro = lida.data_homologacao >= hoje - timedelta(days=DIAS_ESPERA_CONTRATO)
@@ -153,6 +181,7 @@ def _alvos_de_contrato(lidas: Lidas, agora: datetime) -> list[str]:
             lida.id_na_fonte
             for lida in lidas.values()
             if lida.contratos > 0
+            and not _sumiu(lida)
             and (ref := referencia(lida)) is not None
             and ref >= vivo
             and _velha(lida, agora, DIAS_RELER_CONTRATO)
@@ -243,6 +272,16 @@ class _Rodada:
                 raise
             self.resumo.falhas += 1
             logger.warning("resultado_sanepar_falhou", extra={"url": url, "status": erro.status})
+            # Marcado: o 404 não é pedido de novo; outro erro volta depois de `DIAS_RELER`.
+            registrar_erro_de_leitura(
+                self.sessao,
+                id_na_fonte,
+                numero,
+                objeto_reserva,
+                f"HTTP {erro.status}: {erro}",
+                self.relogio(),
+            )
+            self.sessao.commit()
             return True
         try:
             lido = ler_resultado(html, numero)
@@ -304,14 +343,36 @@ class _Rodada:
             estado.concluida = False
             estado.erro = None
             estado.atualizada_em = self.relogio()
+            # Commit já: o rollback de um detalhe ilegível não pode levar o estado novo junto.
+            self.sessao.commit()
         return estado
+
+    def ordem_dos_termos(self, termos: Sequence[str]) -> list[str]:
+        """Rodízio: o termo processado há mais tempo primeiro (nunca processado antes de todos);
+        no empate, a ordem dada."""
+        estados = {t: self.sessao.get(SaneparVarredura, t) for t in termos}
+        posicao = {t: i for i, t in enumerate(termos)}
+
+        def chave(termo: str) -> tuple[int, float, int]:
+            estado = estados[termo]
+            if estado is None:
+                return (0, 0.0, posicao[termo])
+            return (1, estado.atualizada_em.timestamp(), posicao[termo])
+
+        return sorted(termos, key=chave)
 
     def varrer(self, termo: str, desde: date, limite: int) -> bool:
         """Varre um termo (com checkpoint) lendo as novas; False se o teto acabou."""
         estado = self._estado(termo, desde)
-        incremental = estado.concluida  # já chegou ao `desde`: só as novas, do topo
+        # Já chegou ao `desde`: só as novas, do topo, até a mais nova vista antes (com margem)
+        # ou até a primeira página com uma licitação já lida.
+        incremental = estado.concluida
         pagina = 0 if incremental else estado.proxima_pagina
-        ate = desde if incremental else estado.desde
+        ate = estado.desde
+        if incremental:
+            ate = desde
+            if estado.mais_nova is not None:
+                ate = max(desde, estado.mais_nova - MARGEM_MAIS_NOVA)
         for _ in range(MAX_PAGINAS_BUSCA):
             if len(self.feitos) >= limite:
                 return True
@@ -327,12 +388,24 @@ class _Rodada:
                 estado.falhas += 1
                 estado.erro = str(erro)[:300]
                 estado.atualizada_em = self.relogio()
+                if not incremental and estado.falhas >= FALHAS_PARA_PULAR_PAGINA:
+                    # Erro permanente numa página funda: pula, para o termo não travar nela.
+                    logger.warning(
+                        "varredura_sanepar_pagina_pulada",
+                        extra={"termo": termo, "pagina": pagina},
+                    )
+                    estado.proxima_pagina = pagina + 1
+                    estado.falhas = 0
                 self.sessao.commit()
                 logger.warning(
                     "varredura_sanepar_falhou",
                     extra={"termo": termo, "pagina": pagina, "status": erro.status},
                 )
                 return True  # o termo para aqui; o checkpoint fica nesta página
+            datas = [ln.data_publicacao.date() for ln in lida.linhas if ln.data_publicacao]
+            if datas and (estado.mais_nova is None or max(datas) > estado.mais_nova):
+                estado.mais_nova = max(datas)
+            ja_vista = any(f"OE-{linha.numero}" in self.lidas for linha in lida.linhas)
             novas = [
                 (f"OE-{linha.numero}", linha.objeto)
                 for linha in lida.linhas
@@ -350,7 +423,7 @@ class _Rodada:
                 if not self.ler(id_na_fonte, objeto):
                     self._salvar(estado, pagina, False, incremental)
                     return False
-            if lida.fim:
+            if lida.fim or (incremental and ja_vista):
                 self._salvar(estado, 0, True, incremental)
                 return True
             pagina += 1
@@ -395,16 +468,19 @@ def rodar_resultados_sanepar(
     do_radar = _alvos_do_radar(sessao, criterios, lidas, agora)
     sem_contrato = [(i, lidas[i].objeto) for i in _alvos_sem_contrato(lidas, agora)]
     de_contrato = [(i, lidas[i].objeto) for i in _alvos_de_contrato(lidas, agora)]
+    com_erro = [(i, lidas[i].objeto) for i in _alvos_com_erro(lidas, agora)]
     rodada.lidas = {i: lidas[i] for i in lidas}  # só as chaves importam daqui em diante
     sessao.commit()  # só leitura até aqui: nada aberto durante a rede
     if not rodada.ler_varios(do_radar, limite, "radar"):
         return rodada.resumo
     if not rodada.ler_varios(sem_contrato, limite, "sem_contrato"):
         return rodada.resumo
-    for termo in termos:
+    for termo in rodada.ordem_dos_termos(termos):
         if len(rodada.feitos) >= limite:
             break
         if not rodada.varrer(termo, desde, limite):
             return rodada.resumo
-    rodada.ler_varios(de_contrato, limite, "contrato")
+    if not rodada.ler_varios(de_contrato, limite, "contrato"):
+        return rodada.resumo
+    rodada.ler_varios(com_erro, limite, "com_erro")
     return rodada.resumo

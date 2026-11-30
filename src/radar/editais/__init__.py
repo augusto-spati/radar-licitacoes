@@ -82,6 +82,23 @@ from radar.editais.prioridade import (
     criterios_disponiveis,
     resolver_prioridade,
 )
+from radar.editais.propostas import (
+    FONTE_SANEPAR,
+    ConcorrenciaPropostas,
+    ConcorrentePropostas,
+    ContratoNovo,
+    LicitacaoNova,
+    LicitacaoSanepar,
+    Proposta,
+    PropostaNova,
+    SaneparVarredura,
+    concorrentes,
+    editais_sanepar_encerrados,
+    gravar_licitacao_sanepar,
+    licitacoes_lidas,
+    propostas_do_edital,
+    registrar_erro_de_leitura,
+)
 from radar.editais.registro import (
     ResultadoRegistro,
     reconciliar_retrato,
@@ -100,6 +117,21 @@ from radar.editais.resultados import (
 from radar.editais.triagem import EstadoTriagem, TriagemResumo, apagar_triagem, gravar_triagem
 
 __all__ = [
+    "ConcorrenciaPropostas",
+    "ConcorrentePropostas",
+    "ContratoNovo",
+    "FONTE_SANEPAR",
+    "LicitacaoNova",
+    "LicitacaoSanepar",
+    "Proposta",
+    "PropostaNova",
+    "SaneparVarredura",
+    "concorrentes",
+    "editais_sanepar_encerrados",
+    "gravar_licitacao_sanepar",
+    "licitacoes_lidas",
+    "propostas_do_edital",
+    "registrar_erro_de_leitura",
     "CRITERIOS",
     "PreferenciaUsuario",
     "gravar_prioridade",

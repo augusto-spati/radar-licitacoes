@@ -14,7 +14,7 @@ Regras da gravação:
 - Substitui tudo o que havia da licitação (propostas e contratos): reler o mesmo HTML dá o mesmo
   estado (idempotente), e proposta que sumiu do HTML some daqui.
 - **Faixa plausível** (a mesma do TCE-PE e do PNCP, `RAZAO_PLAUSIVEL_MIN/MAX` de
-  `radar.editais.resultados`): proposta acima do estimado do lote vira `acima_do_maximo`
+  `radar.comum.desconto`): proposta acima do estimado do lote vira `acima_do_maximo`
   (desclassificada pela regra do edital: Lei 13.303, art. 56); abaixo de 0,3 do estimado,
   `implausivel`. As duas ficam sem desconto, sem posição e fora das medianas. A vencedora fica
   `vencedora` sempre; fora de [0,3; 1,5] fica sem desconto.
@@ -56,8 +56,9 @@ from sqlalchemy.dialects.postgresql import ARRAY, insert
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from radar.comum import Base
+from radar.comum.desconto import RAZAO_PLAUSIVEL_MAX, RAZAO_PLAUSIVEL_MIN
 from radar.editais.fornecedor import PESSOA_FISICA, chave_fornecedor, cnpj, nome_exibido
-from radar.editais.resultados import RAZAO_PLAUSIVEL_MAX, RAZAO_PLAUSIVEL_MIN
+from radar.editais.modelos import Edital
 
 FONTE_SANEPAR = "sanepar"
 CNPJ_SANEPAR = "76484013000145"
@@ -166,6 +167,9 @@ class SaneparVarredura(Base):
     proxima_pagina: Mapped[int] = mapped_column(Integer)
     concluida: Mapped[bool] = mapped_column(Boolean)  # chegou ao `desde` (ou ao fim da lista)
     falhas: Mapped[int] = mapped_column(Integer, server_default="0")  # páginas com erro seguidas
+    # Publicação mais nova vista no termo: a passada do topo de um termo concluído para nela
+    # (com margem), em vez de reler tudo até o `desde`.
+    mais_nova: Mapped[date | None] = mapped_column(Date)
     erro: Mapped[str | None] = mapped_column(Text)
     atualizada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
@@ -394,6 +398,19 @@ def registrar_erro_de_leitura(
         id_na_fonte, numero, objeto, None, "erro de leitura", [], None, None, None, [], []
     )
     _gravar_cabecalho(sessao, vazia, agora, 0, 0, erro[:500])
+
+
+def editais_sanepar_encerrados(sessao: Session) -> list[tuple[str, str]]:
+    """(id_na_fonte, objeto) dos editais Sanepar do radar já encerrados ou em julgamento."""
+    return [
+        (id_na_fonte, objeto)
+        for id_na_fonte, objeto in sessao.execute(
+            select(Edital.id_na_fonte, Edital.objeto).where(
+                Edital.fonte == FONTE_SANEPAR,
+                Edital.situacao_normalizada.in_(("encerrada", "em_julgamento")),
+            )
+        ).all()
+    ]
 
 
 def licitacoes_lidas(sessao: Session) -> dict[str, LicitacaoSanepar]:
