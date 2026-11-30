@@ -1,0 +1,9 @@
+{
+  "chave": "27df23f977d891d4d88862fa5dd748b6f7d0ed62fa77d9983df9c2ab540b5ffc",
+  "custo_usd": "0.00088392",
+  "latencia_ms": 2420,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 1.984.522,15\", \"numero\": 1984522.15, \"unidade\": \"reais\", \"trecho\": \"Com base nas cotações juntadas aos autos, o valor global estimado da contratação é de R$ 1.984.522,15 (um milhão, novecentos e oitenta e quatro mil, quinhentos e vinte e dois reais e quinze centavos).\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.1 - O presente Estudo Técnico Preliminar tem por finalidade analisar a viabilidade técnica e econômica da Aquisição de tubos, conexões, registros e bombas hidráulicas destinados à implantação, ampliação e melhoria das redes de esgotamento sanitário da sede urbana e dos sistemas de abastecimento de água (captação, adução e distribuição), oriundos de poços tubulares e da rede pública, nas comunidades rurais do Município de Trindade/PE,\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13416,
+  "tokens_saida": 329
+}

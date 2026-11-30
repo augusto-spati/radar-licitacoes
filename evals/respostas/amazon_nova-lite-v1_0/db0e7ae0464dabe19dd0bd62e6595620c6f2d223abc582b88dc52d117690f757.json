@@ -1,0 +1,9 @@
+{
+  "chave": "db0e7ae0464dabe19dd0bd62e6595620c6f2d223abc582b88dc52d117690f757",
+  "custo_usd": "0.00094374",
+  "latencia_ms": 3743,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 25.125,00\", \"numero\": 25125, \"unidade\": \"reais\", \"trecho\": \"R$ 25.125,00\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 19.522,50\", \"numero\": 19522.5, \"unidade\": \"reais\", \"trecho\": \"R$ 19.522,50\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 25.732,50\", \"numero\": 25732.5, \"unidade\": \"reais\", \"trecho\": \"R$ 25.732,50\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 1.060,00\", \"numero\": 1060, \"unidade\": \"reais\", \"trecho\": \"R$ 1.060,00\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 406,67\", \"numero\": 406.67, \"unidade\": \"reais\", \"trecho\": \"R$ 406,67\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 811,67\", \"numero\": 811.67, \"unidade\": \"reais\", \"trecho\": \"R$ 811,67\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 597,64\", \"numero\": 597.64, \"unidade\": \"reais\", \"trecho\": \"R$ 597,64\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Muriaé\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Muriaé\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"impugnar este Edital por irregularidade na aplicação da Lei nº 14.133, de 2021, devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.\"}]}",
+  "tokens_entrada": 13437,
+  "tokens_saida": 573
+}

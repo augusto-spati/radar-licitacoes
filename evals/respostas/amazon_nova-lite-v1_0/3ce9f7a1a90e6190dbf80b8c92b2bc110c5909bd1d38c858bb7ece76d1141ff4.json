@@ -1,0 +1,9 @@
+{
+  "chave": "3ce9f7a1a90e6190dbf80b8c92b2bc110c5909bd1d38c858bb7ece76d1141ff4",
+  "custo_usd": "0.00094242",
+  "latencia_ms": 4297,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Cambuí/MG\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Aquisição de tubos de PVC DEFOFO, com Junta Elástica Integrada – JEI, classe de pressão 1,0 MPa, DN 150 mm, conforme ABNT NBR 7665, destinados à execução de duas adutoras de água tratada do Sistema de Abastecimento Público do Município de Cambuí/MG, sendo a Adutora do Bairro Jardim Américo e a Adutora de Interligação do Reservatório da Pedreira.\"}, {\"campo\": \"pagamento\", \"valor\": \"apresentação das Notas Fiscais ou Faturas\", \"numero\": 15, \"unidade\": \"dias\", \"trecho\": \"A autarquia disporá de até 15 (quinze) dias contados do atesto da respectiva nota fiscal/fatura para efetuar o (s) pagamento (s);\"}, {\"campo\": \"penalidade\", \"valor\": \"rejeitar os documentos de cobrança por erros ou incorreções\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A autarquia disporá do prazo de 05 (cinco) dias úteis para efetuar o atesto, ou rejeitar os documentos de cobrança por erros ou incorreções em seu preenchimento;\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13403,
+  "tokens_saida": 576
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "6131eff086ba144895f8d6c46d691e973063bb067da9513da8d870739012739d",
+  "custo_usd": "0.00082062",
+  "latencia_ms": 2263,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"modo_disputa\", \"valor\": \"aberto e fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será adotado para o envio de lances no pregão eletrônico o modo de disputa “aberto e fechado”, conforme Instrução Normativa SEGES/ME Nº 73, de 30 de Setembro de 2022, que normatiza:\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto e fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"§ 8º No modo de disputa aberto e fechado, de que trata o inciso II do caput do art. 22, a etapa de envio de lances terá duração de quinze minutos.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor preco global\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O Critério de julgamento adotado será o de MENOR PREÇO GLOBAL conforme definido neste Edital e seus anexos.\"}]}",
+  "tokens_entrada": 12589,
+  "tokens_saida": 272
+}

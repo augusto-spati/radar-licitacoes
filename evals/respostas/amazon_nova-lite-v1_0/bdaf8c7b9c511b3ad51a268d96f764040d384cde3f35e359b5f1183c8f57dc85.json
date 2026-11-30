@@ -1,0 +1,9 @@
+{
+  "chave": "bdaf8c7b9c511b3ad51a268d96f764040d384cde3f35e359b5f1183c8f57dc85",
+  "custo_usd": "0.00078894",
+  "latencia_ms": 3107,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"4.10. O procedimento seguirá de acordo com o MODO DE DISPUTA ABERTO.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"4.7. O lance deverá ser ofertado pelo valor por item.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"4.11.  No pregão eletrônico o MODO DE DISPUTA “ABERTO”, os licitantes apresentarão lances públicos e sucessivos, com prorrogações.\"}]}",
+  "tokens_entrada": 12317,
+  "tokens_saida": 208
+}

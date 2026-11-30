@@ -1,0 +1,9 @@
+{
+  "chave": "39a8a2afc5fa1488c69f4a66bc4666b4dab15fd0607ebb2e0d51408dbae13793",
+  "custo_usd": "0.00091398",
+  "latencia_ms": 2797,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A etapa de lances da sessão pública será pelo modo de disputa aberto, conforme estabelecido no preâmbulo deste edital.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"06 (seis) meses\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução da obra: até 06 (seis) meses contados da data constante da emisão da ordem de Serviços pelo setor responsável pela gestão do objeto.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 1.397.565,97\", \"numero\": 1397565.97, \"unidade\": \"reais\", \"trecho\": \"O valor estimado para a presente contratação é de  R$ 1.397.565,97 (um milhão trezentos e noventa e sete mil quinhentos e sessenta e cinco reais e noventa e sete centavos).\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PARTICIPAÇÃO AMPLA\"}]}",
+  "tokens_entrada": 13593,
+  "tokens_saida": 410
+}

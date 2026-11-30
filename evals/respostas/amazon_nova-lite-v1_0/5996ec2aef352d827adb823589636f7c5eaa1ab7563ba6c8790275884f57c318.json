@@ -1,0 +1,9 @@
+{
+  "chave": "5996ec2aef352d827adb823589636f7c5eaa1ab7563ba6c8790275884f57c318",
+  "custo_usd": "0.00086706",
+  "latencia_ms": 27014,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prova de inscrição no cadastro de contribuintes [Estadual/Distrital] ou [Municipal/Distrital] relativo ao domicílio ou sede do fornecedor, pertinente ao seu ramo de atividade e compatível com o objeto contratual;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_estadual\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prova de regularidade fiscal perante a Fazenda Estadual, relativo ao domicílio ou sede do fornecedor;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_municipal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prova de regularidade fiscal perante a Fazenda Municipal, relativo ao domicílio ou sede do fornecedor;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_fgts\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prova de regularidade com o Fundo de Garantia do Tempo de Serviço (FGTS);\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_trabalhista\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prova de inexistência de débitos inadimplidos perante a Justiça do Trabalho;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_falencia\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão negativa de falência expedida pelo distribuidor da sede do fornecedor - Lei nº 14.133, de 2021, art. 69, caput, inciso II);\"}]}",
+  "tokens_entrada": 12423,
+  "tokens_saida": 507
+}

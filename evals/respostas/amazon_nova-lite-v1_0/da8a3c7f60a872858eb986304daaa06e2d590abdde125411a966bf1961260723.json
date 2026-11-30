@@ -1,0 +1,9 @@
+{
+  "chave": "da8a3c7f60a872858eb986304daaa06e2d590abdde125411a966bf1961260723",
+  "custo_usd": "0.00038958",
+  "latencia_ms": 2392,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"Técnico de Segurança do Trabalho\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"Os serviços com mais de 50 (cinquenta) funcionários devem ter um Técnico de Segurança do Trabalho em tempo integral no canteiro.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa de 0,5% por dia de atraso\", \"numero\": 0.5, \"unidade\": \"%\", \"trecho\": \"Pelo atraso injustificado na execução, a Contratada ficará sujeita a multa de 0,5% (meio por cento) por dia de atraso, calculada sobre o valor da parcela em atraso.\"}, {\"campo\": \"reajuste\", \"valor\": \"até 25% do valor inicial atualizado do contrato\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"A Contratada fica obrigada a aceitar, nas mesmas condições contratuais, os acréscimos ou supressões que se fizerem nas obras e serviços, até 25% (vinte e cinco por cento) do valor inicial atualizado do contrato.\"}]}",
+  "tokens_entrada": 5157,
+  "tokens_saida": 334
+}
