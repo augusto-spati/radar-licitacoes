@@ -146,6 +146,12 @@ app_avaliar = typer.Typer(
     help="Evals da extração com IA (gabarito em evals/).", no_args_is_help=True
 )
 app.add_typer(app_avaliar, name="avaliar")
+app_ia = typer.Typer(help="Operação da IA (saúde tirada do Postgres).", no_args_is_help=True)
+app.add_typer(app_ia, name="ia")
+app_evals = typer.Typer(
+    help="Evals sobre as análises gravadas (sem chamar o modelo).", no_args_is_help=True
+)
+app.add_typer(app_evals, name="evals")
 app_historico = typer.Typer(help="Carga histórica do PNCP.", no_args_is_help=True)
 app.add_typer(app_historico, name="historico")
 app_resultados = typer.Typer(help="Resultados das contratações (PNCP).", no_args_is_help=True)
@@ -2042,3 +2048,74 @@ def api(
     configurar_logs()
     app_local = criar_app(config_filtro=config, identidade_fixa=IDENTIDADE_LOCAL)
     uvicorn.run(app_local, host="127.0.0.1", port=porta)
+
+
+@app_ia.command("saude")
+def ia_saude(
+    modelo: Annotated[str | None, typer.Option(help="Padrão: modelo_padrao.")] = None,
+    como_json: Annotated[bool, typer.Option("--json", help="Saída em JSON (a da API).")] = False,
+) -> None:
+    """Saúde da IA nos últimos 7 e 30 dias, por fonte, tirada das análises gravadas."""
+    from radar.analise import (
+        carregar_config_ia,
+        saude_da_ia,
+        saude_para_texto,
+        versao_prompt_atual,
+    )
+    from radar.api.modelos import saude_ia_out
+
+    configurar_logs("WARNING")
+    modelo = modelo or carregar_config_ia(obter_config().config_ia).modelo_padrao
+    sessao = _criar_sessao()
+    try:
+        saude = saude_da_ia(sessao, _agora(), modelo, versao_prompt_atual())
+    finally:
+        sessao.close()
+    if como_json:
+        typer.echo(saude_ia_out(saude).model_dump_json(indent=2))
+    else:
+        typer.echo(saude_para_texto(saude), nl=False)
+
+
+@app_evals.command("relatorio")
+def evals_relatorio(
+    modelo: Annotated[str | None, typer.Option(help="Padrão: modelo_padrao.")] = None,
+    raiz: OpcaoRaizEvals = RAIZ_EVALS,
+) -> None:
+    """Recall por campo, precisão do lastro e falso apto das análises gravadas (sem IA).
+
+    Usa só os gabaritos conferidos; sem nenhum, diz isso e sai sem abrir o banco.
+    """
+    from radar.analise import (
+        AnaliseParaEval,
+        Exigencias,
+        RelatorioGravadas,
+        carregar_config_ia,
+        carregar_perfil_de,
+        gabaritos_conferidos,
+        gravadas_para_texto,
+        obter_analise,
+        relatorio_gravadas,
+    )
+
+    configurar_logs("WARNING")
+    ambiente = obter_config()
+    modelo = modelo or carregar_config_ia(ambiente.config_ia).modelo_padrao
+    gabaritos = gabaritos_conferidos(raiz)
+    if not gabaritos:
+        typer.echo(gravadas_para_texto(RelatorioGravadas(), modelo), nl=False)
+        return
+    perfil = carregar_perfil_de(ambiente.config_perfil)
+    analises: dict[str, AnaliseParaEval] = {}
+    sessao = _criar_sessao()
+    try:
+        for gabarito in gabaritos:
+            chave = separar_id_publico(gabarito.edital)
+            lida = None if chave is None else obter_analise(sessao, *chave, modelo)
+            if lida is not None:
+                analises[gabarito.edital] = AnaliseParaEval(
+                    Exigencias.model_validate(lida.analise.exigencias), lida.analise.incompleta
+                )
+    finally:
+        sessao.close()
+    typer.echo(gravadas_para_texto(relatorio_gravadas(raiz, gabaritos, analises, perfil), modelo))

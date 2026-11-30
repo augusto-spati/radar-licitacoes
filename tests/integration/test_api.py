@@ -350,6 +350,7 @@ def test_analise_com_barra_no_id(cliente: TestClient, sessao: Session) -> None:
     assert corpo["id_publico"] == "pncp~78200482000110-1-000298/2026"
     assert corpo["criada_em"] == "2026-11-27T09:00:00-03:00"
     assert "segundo o que foi extraído" in corpo["aviso"].lower()
+    assert (corpo["documentos_lidos"], corpo["documentos_disponiveis"]) == (1, 1)
     assert corpo["itens"][0]["pagina"] == 4
     assert corpo["itens"][0]["documento"] == "edital.pdf"
     assert corpo["documentos"] == [
@@ -1184,3 +1185,59 @@ def test_painel_ordena_dentro_de_cada_secao(cliente_escrita: TestClient, sessao:
     assert por_local == ["pncp~sp/2026", "pncp~pr/2026"]
     assert por_prazo == ["pncp~pr/2026", "pncp~sp/2026"]
     assert contadores_local == contadores_prazo
+
+
+def test_analise_leitura_parcial_expoe_lidos_e_disponiveis(
+    cliente: TestClient, sessao: Session
+) -> None:
+    from radar.analise import DocumentoEdital
+
+    _gravar_analise(sessao, "78200482000110-1-000298/2026")
+    sessao.add(
+        DocumentoEdital(
+            fonte="pncp",
+            id_na_fonte="78200482000110-1-000298/2026",
+            sequencial=2,
+            titulo="projeto.pdf",
+            tipo_nome="Projeto",
+            url="https://pncp.gov.br/pncp-api/v1/orgaos/1/compras/2026/298/arquivos/2",
+            status="sem_texto",
+            baixado_em=datetime(2026, 11, 27, 12, tzinfo=UTC),
+        )
+    )
+    sessao.flush()
+
+    corpo = cliente.get("/api/analises/pncp~78200482000110-1-000298/2026").json()
+
+    assert (corpo["documentos_lidos"], corpo["documentos_disponiveis"]) == (1, 2)
+
+
+def test_saude_ia_conta_a_analise_mais_nova(
+    cliente: TestClient, cliente_escrita: TestClient, sessao: Session
+) -> None:
+    _gravar_analise(sessao, "78200482000110-1-000298/2026")
+
+    assert cliente.get("/api/saude-ia").status_code == 401  # sem identidade
+    resposta = cliente_escrita.get("/api/saude-ia")
+
+    assert resposta.status_code == 200
+    corpo = resposta.json()
+    assert [j["dias"] for j in corpo["janelas"]] == [7, 30]
+    [todas, pncp] = corpo["janelas"][0]["fontes"]
+    assert (todas["fonte"], pncp["fonte"]) == ("todas", "pncp")
+    assert todas["editais"] == 1 and todas["vereditos"]["apto"] == 1
+    assert todas["documentos_lidos"] == 1 and todas["cobertura_leitura"] == 1.0
+    # A versão gravada no teste não é a do prompt atual.
+    assert corpo["editais_versao_antiga"] == 1
+
+
+def test_saude_ia_sem_config_ia_da_503(
+    sessao: Session, config_filtro: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("RADAR_CONFIG_IA", str(tmp_path / "nao-existe.toml"))
+    fabrica = cast(Callable[[], Session], lambda: _SessaoEmprestada(sessao))
+    cliente = TestClient(
+        criar_app(fabrica, config_filtro, relogio=lambda: AGORA, identidade_fixa=IDENTIDADE_LOCAL)
+    )
+
+    assert cliente.get("/api/saude-ia").status_code == 503

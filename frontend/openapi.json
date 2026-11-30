@@ -25,6 +25,14 @@
             "title": "Documentos",
             "type": "array"
           },
+          "documentos_disponiveis": {
+            "title": "Documentos Disponiveis",
+            "type": "integer"
+          },
+          "documentos_lidos": {
+            "title": "Documentos Lidos",
+            "type": "integer"
+          },
           "id_publico": {
             "title": "Id Publico",
             "type": "string"
@@ -66,10 +74,35 @@
           "veredito",
           "incompleta",
           "aviso",
+          "documentos_lidos",
+          "documentos_disponiveis",
           "itens",
           "documentos"
         ],
         "title": "AnaliseOut",
+        "type": "object"
+      },
+      "CampoVerificarOut": {
+        "properties": {
+          "campo": {
+            "title": "Campo",
+            "type": "string"
+          },
+          "itens": {
+            "title": "Itens",
+            "type": "integer"
+          },
+          "verificar": {
+            "title": "Verificar",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "campo",
+          "itens",
+          "verificar"
+        ],
+        "title": "CampoVerificarOut",
         "type": "object"
       },
       "ContadoresOut": {
@@ -911,6 +944,27 @@
         "title": "ItemAnaliseOut",
         "type": "object"
       },
+      "JanelaIAOut": {
+        "properties": {
+          "dias": {
+            "title": "Dias",
+            "type": "integer"
+          },
+          "fontes": {
+            "items": {
+              "$ref": "#/components/schemas/MetricasIAOut"
+            },
+            "title": "Fontes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "dias",
+          "fontes"
+        ],
+        "title": "JanelaIAOut",
+        "type": "object"
+      },
       "Linha": {
         "enum": [
           "redes",
@@ -952,6 +1006,145 @@
           "editais"
         ],
         "title": "ListaOut",
+        "type": "object"
+      },
+      "MetricasIAOut": {
+        "description": "Uma janela × uma fonte (`todas` = soma). Taxas de 0 a 1; nulas sem denominador.",
+        "properties": {
+          "achados_descartados": {
+            "title": "Achados Descartados",
+            "type": "integer"
+          },
+          "cobertura_leitura": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cobertura Leitura"
+          },
+          "custo_por_edital_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custo Por Edital Usd"
+          },
+          "custo_usd": {
+            "title": "Custo Usd",
+            "type": "string"
+          },
+          "documentos_disponiveis": {
+            "title": "Documentos Disponiveis",
+            "type": "integer"
+          },
+          "documentos_lidos": {
+            "title": "Documentos Lidos",
+            "type": "integer"
+          },
+          "documentos_por_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Documentos Por Status",
+            "type": "object"
+          },
+          "editais": {
+            "title": "Editais",
+            "type": "integer"
+          },
+          "editais_leitura_parcial": {
+            "title": "Editais Leitura Parcial",
+            "type": "integer"
+          },
+          "evidencias_numericas": {
+            "title": "Evidencias Numericas",
+            "type": "integer"
+          },
+          "fonte": {
+            "title": "Fonte",
+            "type": "string"
+          },
+          "incompletas": {
+            "title": "Incompletas",
+            "type": "integer"
+          },
+          "reanalises": {
+            "title": "Reanalises",
+            "type": "integer"
+          },
+          "sem_lastro": {
+            "title": "Sem Lastro",
+            "type": "integer"
+          },
+          "taxa_sem_lastro": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taxa Sem Lastro"
+          },
+          "trechos": {
+            "title": "Trechos",
+            "type": "integer"
+          },
+          "trechos_invalidos": {
+            "title": "Trechos Invalidos",
+            "type": "integer"
+          },
+          "truncadas": {
+            "title": "Truncadas",
+            "type": "integer"
+          },
+          "vereditos": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Vereditos",
+            "type": "object"
+          },
+          "verificar_por_campo": {
+            "items": {
+              "$ref": "#/components/schemas/CampoVerificarOut"
+            },
+            "title": "Verificar Por Campo",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fonte",
+          "editais",
+          "custo_usd",
+          "custo_por_edital_usd",
+          "vereditos",
+          "incompletas",
+          "truncadas",
+          "trechos",
+          "trechos_invalidos",
+          "achados_descartados",
+          "evidencias_numericas",
+          "sem_lastro",
+          "taxa_sem_lastro",
+          "verificar_por_campo",
+          "documentos_disponiveis",
+          "documentos_lidos",
+          "cobertura_leitura",
+          "documentos_por_status",
+          "editais_leitura_parcial",
+          "reanalises"
+        ],
+        "title": "MetricasIAOut",
         "type": "object"
       },
       "PainelOut": {
@@ -1347,6 +1540,66 @@
         "title": "ReguaOut",
         "type": "object"
       },
+      "SaudeIAOut": {
+        "description": "Saúde da IA tirada das análises gravadas (só a mais nova de cada edital).",
+        "properties": {
+          "editais_versao_antiga": {
+            "title": "Editais Versao Antiga",
+            "type": "integer"
+          },
+          "editais_versao_antiga_por_fonte": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Editais Versao Antiga Por Fonte",
+            "type": "object"
+          },
+          "gerado_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gerado Em"
+          },
+          "janelas": {
+            "items": {
+              "$ref": "#/components/schemas/JanelaIAOut"
+            },
+            "title": "Janelas",
+            "type": "array"
+          },
+          "modelo": {
+            "title": "Modelo",
+            "type": "string"
+          },
+          "versao_atual": {
+            "title": "Versao Atual",
+            "type": "string"
+          },
+          "versoes": {
+            "items": {
+              "$ref": "#/components/schemas/VersaoPromptOut"
+            },
+            "title": "Versoes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "modelo",
+          "gerado_em",
+          "janelas",
+          "versao_atual",
+          "versoes",
+          "editais_versao_antiga",
+          "editais_versao_antiga_por_fonte"
+        ],
+        "title": "SaudeIAOut",
+        "type": "object"
+      },
       "SecaoPainelOut": {
         "properties": {
           "chave": {
@@ -1549,6 +1802,29 @@
           "desconto_mediano"
         ],
         "title": "VencedorOut",
+        "type": "object"
+      },
+      "VersaoPromptOut": {
+        "properties": {
+          "atual": {
+            "title": "Atual",
+            "type": "boolean"
+          },
+          "editais": {
+            "title": "Editais",
+            "type": "integer"
+          },
+          "versao": {
+            "title": "Versao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "versao",
+          "editais",
+          "atual"
+        ],
+        "title": "VersaoPromptOut",
         "type": "object"
       }
     }
@@ -2006,6 +2282,25 @@
           }
         },
         "summary": "Gravar Preferencias"
+      }
+    },
+    "/api/saude-ia": {
+      "get": {
+        "description": "Saúde da IA (7 e 30 dias, por fonte) das análises gravadas do modelo padrão.\n\nSó lê `analise_edital` e `documento_edital`: o gasto no provedor (`resposta_llm`) fica\nno `radar ia saude`, porque a API não tem grant nessa tabela.",
+        "operationId": "saude_ia_api_saude_ia_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaudeIAOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Saude Ia"
       }
     },
     "/api/status": {

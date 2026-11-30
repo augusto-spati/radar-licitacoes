@@ -13,7 +13,14 @@ from zoneinfo import ZoneInfo
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from sqlalchemy.orm import Session
 
-from radar.analise import ResumoDoPerfil, carregar_config_ia, ler_perfil_resumo, obter_analise
+from radar.analise import (
+    ResumoDoPerfil,
+    carregar_config_ia,
+    ler_perfil_resumo,
+    obter_analise,
+    saude_da_ia,
+    versao_prompt_atual,
+)
 from radar.api.identidade import Identidade, identidade_do_evento
 from radar.api.modelos import (
     AnaliseOut,
@@ -27,6 +34,7 @@ from radar.api.modelos import (
     PrecosOut,
     PreferenciasIn,
     PreferenciasOut,
+    SaudeIAOut,
     StatusOut,
     TriagemIn,
     TriagemOut,
@@ -37,6 +45,7 @@ from radar.api.modelos import (
     painel_out,
     precos_out,
     resumo_out,
+    saude_ia_out,
     triagem_out,
 )
 from radar.coleta import falhas_de_coleta, ultima_atualizacao
@@ -283,6 +292,20 @@ def criar_app(
         if lida is None:
             raise HTTPException(status_code=404, detail="análise não encontrada")
         return analise_out(lida)
+
+    @app.get("/api/saude-ia")
+    def saude_ia(sessao: SessaoDep, identidade: IdentidadeDep) -> SaudeIAOut:
+        """Saúde da IA (7 e 30 dias, por fonte) das análises gravadas do modelo padrão.
+
+        Só lê `analise_edital` e `documento_edital`: o gasto no provedor (`resposta_llm`) fica
+        no `radar ia saude`, porque a API não tem grant nessa tabela.
+        """
+        if modelo_padrao is None:
+            raise HTTPException(status_code=503, detail="análise indisponível")
+        saude = saude_da_ia(
+            sessao, relogio(), modelo_padrao, versao_prompt_atual(), ler_respostas_llm=False
+        )
+        return saude_ia_out(saude)
 
     @app.put("/api/triagem/{id_publico:path}")
     def marcar_triagem(

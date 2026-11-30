@@ -42,6 +42,7 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
     ("historico", "GET", "/api/historicos/{id_publico:path}", f"/api/historicos/{ID_PUB}", {}),
     ("precos", "GET", "/api/precos/{id_publico:path}", f"/api/precos/{ID_PUB}", {}),
     ("analise", "GET", "/api/analises/{id_publico:path}", f"/api/analises/{ID_PUB}", {}),
+    ("saude_ia", "GET", "/api/saude-ia", "/api/saude-ia", {}),
     (
         "put",
         "PUT",
@@ -96,6 +97,7 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     assert sessao.scalar(text("SELECT current_user")) == "radar_api"
     assert respostas["historico"].json()["total"] >= 1
     assert respostas["precos"].json()["referencias"]
+    assert respostas["saude_ia"].json()["janelas"][1]["fontes"][0]["editais"] == 1
     assert respostas["preferencias_put"].json()["prioridade"][0] == "local"
     assert respostas["preferencias"].json()["disponiveis"] == [
         "prazo",

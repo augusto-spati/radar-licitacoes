@@ -11,9 +11,11 @@ from pydantic import BaseModel, StringConstraints, model_validator
 
 from radar.analise import (
     AnaliseLida,
+    SaudeIA,
     SituacaoItem,
     StatusDocumento,
     Veredito,
+    cobertura_de_leitura,
     pagina_no_documento,
 )
 from radar.api.identidade import nome_de_exibicao
@@ -276,6 +278,10 @@ class AnaliseOut(BaseModel):
     veredito: Veredito
     incompleta: bool
     aviso: str
+    # Cobertura da leitura: documentos com texto lido (`extraido`) de quantos havia para ler
+    # (ZIP só com anexos que a análise não lê não conta). Lidos < disponíveis = leitura parcial.
+    documentos_lidos: int
+    documentos_disponiveis: int
     itens: list[ItemAnaliseOut]
     documentos: list[DocumentoAnaliseOut]
 
@@ -290,7 +296,10 @@ def _item_out(item: dict[str, object], lida: AnaliseLida) -> ItemAnaliseOut:
 
 def analise_out(lida: AnaliseLida) -> AnaliseOut:
     analise = lida.analise
+    lidos, disponiveis = cobertura_de_leitura((d.status, d.erro) for d in lida.documentos)
     return AnaliseOut(
+        documentos_lidos=lidos,
+        documentos_disponiveis=disponiveis,
         id_publico=id_publico(analise.fonte, analise.id_na_fonte),
         modelo=analise.modelo,
         versao_prompt=analise.versao_prompt,
@@ -528,4 +537,107 @@ def painel_out(
             FalhaColetaOut(fonte=Fonte(f.fonte), motivo=f.motivo, dados_de=iso_com_fuso(f.dados_de))
             for f in falhas
         ],
+    )
+
+
+class CampoVerificarOut(BaseModel):
+    campo: str
+    itens: int
+    verificar: int
+
+
+class MetricasIAOut(BaseModel):
+    """Uma janela × uma fonte (`todas` = soma). Taxas de 0 a 1; nulas sem denominador."""
+
+    fonte: str
+    editais: int
+    custo_usd: str
+    custo_por_edital_usd: str | None
+    vereditos: dict[str, int]
+    incompletas: int
+    truncadas: int
+    trechos: int
+    trechos_invalidos: int
+    achados_descartados: int
+    evidencias_numericas: int
+    sem_lastro: int
+    taxa_sem_lastro: float | None
+    verificar_por_campo: list[CampoVerificarOut]
+    documentos_disponiveis: int
+    documentos_lidos: int
+    cobertura_leitura: float | None
+    documentos_por_status: dict[str, int]
+    editais_leitura_parcial: int
+    reanalises: int
+
+
+class JanelaIAOut(BaseModel):
+    dias: int
+    fontes: list[MetricasIAOut]
+
+
+class VersaoPromptOut(BaseModel):
+    versao: str
+    editais: int
+    atual: bool
+
+
+class SaudeIAOut(BaseModel):
+    """Saúde da IA tirada das análises gravadas (só a mais nova de cada edital)."""
+
+    modelo: str
+    gerado_em: str | None
+    janelas: list[JanelaIAOut]
+    versao_atual: str
+    versoes: list[VersaoPromptOut]
+    editais_versao_antiga: int
+    editais_versao_antiga_por_fonte: dict[str, int]
+
+
+def saude_ia_out(saude: SaudeIA) -> SaudeIAOut:
+    janelas = []
+    for dias, por_fonte in saude.janelas.items():
+        fontes = []
+        for fonte in sorted(por_fonte, key=lambda f: (f != "todas", f)):
+            m = por_fonte[fonte]
+            fontes.append(
+                MetricasIAOut(
+                    fonte=fonte,
+                    editais=m.editais,
+                    custo_usd=str(m.custo_usd),
+                    custo_por_edital_usd=_decimal(m.custo_por_edital_usd),
+                    vereditos=m.vereditos,
+                    incompletas=m.incompletas,
+                    truncadas=m.truncadas,
+                    trechos=m.trechos,
+                    trechos_invalidos=m.trechos_invalidos,
+                    achados_descartados=m.achados_descartados,
+                    evidencias_numericas=m.evidencias_numericas,
+                    sem_lastro=m.sem_lastro,
+                    taxa_sem_lastro=m.taxa_sem_lastro,
+                    verificar_por_campo=[
+                        CampoVerificarOut(campo=c, itens=v.itens, verificar=v.verificar)
+                        for c, v in sorted(m.por_campo.items())
+                    ],
+                    documentos_disponiveis=m.documentos_disponiveis,
+                    documentos_lidos=m.documentos_lidos,
+                    cobertura_leitura=m.cobertura_leitura,
+                    documentos_por_status=m.documentos_por_status,
+                    editais_leitura_parcial=m.editais_leitura_parcial,
+                    reanalises=m.reanalises,
+                )
+            )
+        janelas.append(JanelaIAOut(dias=dias, fontes=fontes))
+    v = saude.versoes
+    return SaudeIAOut(
+        modelo=saude.modelo,
+        gerado_em=iso_com_fuso(saude.gerado_em),
+        janelas=janelas,
+        versao_atual=v.atual,
+        versoes=[
+            VersaoPromptOut(versao=versao, editais=n, atual=versao == v.atual)
+            for versao, n in sorted(v.por_versao.items(), key=lambda par: (-par[1], par[0]))
+        ],
+        editais_versao_antiga=v.antigos,
+        editais_versao_antiga_por_fonte=v.antigos_por_fonte,
     )

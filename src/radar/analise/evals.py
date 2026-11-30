@@ -13,11 +13,13 @@ from typing import Literal
 from pydantic import BaseModel, ValidationError
 
 from radar.analise.cache import RespostaAusente
+from radar.analise.comparacao import comparar
 from radar.analise.custos import custo
 from radar.analise.exigencias import DOCUMENTOS, Atestado, Exigencias
 from radar.analise.extracao import MINIMO_CARACTERES, TextoExtraido, status_do_texto
 from radar.analise.extrator import extrair_exigencias
 from radar.analise.normalizacao import normalizar_unidade
+from radar.analise.perfil import Perfil
 from radar.analise.provedor import ConfigIA, Pedido, Provedor, Resposta
 
 Conjunto = Literal["ajuste", "teste"]
@@ -455,3 +457,110 @@ def regressoes(base: LinhaDeBase, relatorio: Relatorio) -> list[str]:
         elif f1 < f1_base - QUEDA_MAXIMA_F1:
             erros.append(f"{campo}: F1 caiu de {f1_base:.2f} para {f1:.2f}")
     return erros
+
+
+# --- Relatório das análises gravadas (sem chamar o modelo) -------------------------------
+
+
+@dataclass(frozen=True)
+class AnaliseParaEval:
+    """O que o relatório precisa de uma análise gravada (`analise_edital`)."""
+
+    exigencias: Exigencias
+    incompleta: bool
+
+
+@dataclass
+class RelatorioGravadas:
+    conferidos: int = 0
+    # id_publico de gabarito conferido sem análise gravada do modelo (fica fora das métricas).
+    sem_analise: list[str] = field(default_factory=list)
+    por_campo: dict[str, Contagem] = field(default_factory=dict)
+    editais: int = 0
+    # Lastro: trecho citado pela análise está, literal, na página que ela indica do texto do eval.
+    trechos_conferidos: int = 0
+    trechos_com_lastro: int = 0
+    sem_texto: list[str] = field(default_factory=list)
+    # Falso apto: a IA (refeita com o perfil atual) diz apto e o gabarito, com o mesmo perfil,
+    # não diz apto.
+    aptos_ia: int = 0
+    falsos_aptos: list[str] = field(default_factory=list)
+
+    @property
+    def precisao_lastro(self) -> float | None:
+        n = self.trechos_conferidos
+        return None if n == 0 else self.trechos_com_lastro / n
+
+
+def gabaritos_conferidos(raiz: Path) -> list[Gabarito]:
+    return [g for _, g in _gabaritos(raiz) if g.conferido]
+
+
+def relatorio_gravadas(
+    raiz: Path,
+    gabaritos: list[Gabarito],
+    analises: dict[str, AnaliseParaEval],
+    perfil: Perfil,
+) -> RelatorioGravadas:
+    """Recall por campo, precisão do lastro e falso apto das análises gravadas.
+
+    `analises` por id_publico. Só entram gabaritos conferidos (os outros são ignorados aqui).
+    """
+    r = RelatorioGravadas()
+    for gabarito in gabaritos:
+        if not gabarito.conferido:
+            continue
+        r.conferidos += 1
+        analise = analises.get(gabarito.edital)
+        if analise is None:
+            r.sem_analise.append(gabarito.edital)
+            continue
+        r.editais += 1
+        for campo, contagem in comparar_com_gabarito(
+            analise.exigencias, gabarito.exigencias
+        ).items():
+            r.por_campo.setdefault(campo, Contagem()).somar(contagem)
+        try:
+            paginas = [_colapsar(p) for p in ler_texto(raiz, gabarito.edital).paginas]
+        except FileNotFoundError:
+            r.sem_texto.append(gabarito.edital)
+        else:
+            for _, trecho, pagina in _evidencias(analise.exigencias):
+                r.trechos_conferidos += 1
+                alvo = _colapsar(trecho)
+                r.trechos_com_lastro += bool(
+                    alvo and 1 <= pagina <= len(paginas) and alvo in paginas[pagina - 1]
+                )
+        veredito_ia = comparar(analise.exigencias, perfil, analise.incompleta).veredito
+        if veredito_ia == "apto":
+            r.aptos_ia += 1
+            if comparar(gabarito.exigencias, perfil, incompleta=False).veredito != "apto":
+                r.falsos_aptos.append(gabarito.edital)
+    return r
+
+
+def gravadas_para_texto(r: RelatorioGravadas, modelo: str) -> str:
+    if r.conferidos == 0:
+        return (
+            'Nenhum gabarito conferido (evals/gabarito/*.json com "conferido": true): '
+            "não há recall, lastro nem falso apto para calcular. "
+            'Veja evals/README.md, seção "Conferir um gabarito".\n'
+        )
+    linhas = [
+        f"# Evals das análises gravadas: {modelo}",
+        "",
+        f"- gabaritos conferidos: {r.conferidos}; com análise gravada: {r.editais}",
+    ]
+    if r.sem_analise:
+        linhas.append(f"- sem análise gravada (fora das métricas): {', '.join(r.sem_analise)}")
+    if r.editais:
+        linhas += [
+            f"- precisão do lastro: {_fmt(r.precisao_lastro)} "
+            f"({r.trechos_com_lastro} de {r.trechos_conferidos} trechos na página indicada)",
+            f"- falso apto: {len(r.falsos_aptos)} de {r.aptos_ia} aptos da IA"
+            + (f" ({', '.join(r.falsos_aptos)})" if r.falsos_aptos else ""),
+        ]
+        if r.sem_texto:
+            linhas.append(f"- sem texto do eval (lastro não conferido): {', '.join(r.sem_texto)}")
+        linhas += ["", "## Recall por campo", "", *_tabela(r.por_campo)]
+    return "\n".join(linhas) + "\n"

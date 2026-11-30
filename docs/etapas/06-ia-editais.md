@@ -55,6 +55,33 @@ O modelo nunca decide se a empresa está apta. Ele devolve achados com o trecho 
 - **Rascunho não vale.** Gabarito com `conferido: false` aparece numa seção separada do relatório, com o aviso "rascunho não conferido: métrica sem valor".
 - **Replay sem rede no CI.** O teste roda o harness com as respostas gravadas em `evals/respostas/` e com a rede bloqueada. Resposta ausente falha com a lista de chaves. Com gabarito conferido, compara com `evals/linha_de_base.json` e falha se o F1 de algum campo cair mais de 0,05. Isso protege a parte que é código (ancoragem, normalização, junção). Enquanto nenhum gabarito estiver conferido, esse teste é pulado, para o CI não ficar vermelho antes da rodada real.
 - **Rodada real, manual.** `radar avaliar rodar --modo gravar` com 2 a 3 modelos, perfil AWS `radar` e teto por rodada.
+- **Relatório das análises gravadas.** `radar evals relatorio` compara a análise mais nova de cada edital com gabarito conferido, sem chamar o modelo: recall (e precisão, F1) por campo, precisão do lastro (fração dos trechos citados pela análise que estão, literais, na página indicada do texto do eval) e falso `apto` (a análise, refeita com o perfil atual, diz `apto` e o gabarito, com o mesmo perfil, não). Edital conferido sem análise gravada fica fora e é listado. Com zero gabaritos conferidos, diz isso e não abre o banco.
+
+## Saúde da IA
+
+`radar ia saude [--json]` e `GET /api/saude-ia` (autenticado) mostram, para 7 e 30 dias e por fonte, o que as análises gravadas no Postgres dizem. Nenhuma métrica nova vai para o CloudWatch (o plano grátis está em 10 de 10). Nada aqui é acurácia: acerto só se mede contra gabarito conferido (seção Evals).
+
+Regras comuns: conta só a análise mais nova de cada edital do modelo padrão (reanálise substitui, não soma); a janela vale pela data dessa análise; taxa sem denominador sai `-` (nula na API).
+
+| Número | Definição |
+|---|---|
+| editais analisados | editais cuja análise mais nova caiu na janela |
+| custo total / por edital | soma de `analise_edital.custo_usd` dessas análises / editais |
+| vereditos | contagem de `apto`, `inapto` e `verificar` |
+| incompletas, truncadas | análises com `incompleta` / `truncado` |
+| trechos inválidos | `trechos_invalidos` ÷ `trechos` (resposta do modelo que não validou) |
+| números sem lastro | valores numéricos (capital, patrimônio, garantias, prazo, valor estimado) e atestados com `numero_sem_lastro` ou `quantidade_sem_lastro`, ÷ todos esses itens extraídos |
+| verificar por campo | itens da comparação com `situacao = verificar` ÷ itens do campo |
+| documentos lidos / cobertura de leitura | documentos `extraido` ÷ documentos disponíveis do edital (ZIP só com anexos que a análise não lê não conta) |
+| editais com leitura parcial | editais com lidos < disponíveis |
+| documentos com falha | documentos com status `falha` |
+| reanálises | linhas de análise do modelo na janela além da mais nova de cada edital (outra versão do prompt) |
+| versões do prompt | editais por `versao_prompt` da análise mais nova (sem janela) e quantos ainda não estão na versão atual |
+| gasto no provedor (só no CLI) | soma de `resposta_llm.custo_usd` na janela, inclusive respostas cobradas e inutilizáveis (`invalida`) |
+
+A API não lê `resposta_llm` (o papel `radar_api` não tem grant nela de propósito); por isso o gasto no provedor fica só no CLI e não houve migração. As novas tentativas do provedor (`nova_tentativa_erro_do_modelo`) só vão para o log; a parte que fica no banco são as respostas `invalida`.
+
+A análise exibida no detalhe traz `documentos_lidos` e `documentos_disponiveis`; com leitura parcial, o aviso diz "Lidos N de M documentos".
 
 ## Números reais
 
