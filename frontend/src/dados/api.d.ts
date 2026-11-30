@@ -269,6 +269,8 @@ export interface components {
             minuta_arquivo: string;
             /** Minuta Cabecalho */
             minuta_cabecalho: string;
+            /** Minuta Indisponivel */
+            minuta_indisponivel: string | null;
             /** Pontos Contestaveis */
             pontos_contestaveis: components["schemas"]["PontoContestavelOut"][];
             prazo: components["schemas"]["PrazoOut"];
@@ -623,18 +625,22 @@ export interface components {
         PrazoOut: {
             /** Aviso */
             aviso: string;
-            /** Data Abertura */
-            data_abertura: string | null;
             /** Data Limite */
             data_limite: string | null;
+            /** Data Segura */
+            data_segura: string | null;
+            /** Data Sessao */
+            data_sessao: string | null;
             /** Dias Uteis Antes */
-            dias_uteis_antes: number;
+            dias_uteis_antes: number | null;
             /** Dias Uteis Restantes */
             dias_uteis_restantes: number | null;
             evidencia: components["schemas"]["EvidenciaOut"] | null;
             fundamento: components["schemas"]["FundamentoPonto"] | null;
             /** Origem */
             origem: string;
+            /** Origem Sessao */
+            origem_sessao: ("abertura" | "encerramento" | "mais_cedo") | null;
             /** Vencido */
             vencido: boolean | null;
         };

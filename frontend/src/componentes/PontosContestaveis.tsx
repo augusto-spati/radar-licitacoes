@@ -5,6 +5,7 @@ import {List, ListItem} from '@astryxdesign/core/List';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
+import {formatarDataHora} from '../dados/formatos';
 import type {
   Contestaveis,
   EvidenciaContestavel,
@@ -45,16 +46,52 @@ function onde({documento, pagina}: EvidenciaContestavel): string | null {
 const citar = (fundamentos: FundamentoContestavel[]): string =>
   fundamentos.map(f => (f.por_analogia ? `${f.texto} (por analogia)` : f.texto)).join('; ');
 
-/** O prazo em uma frase: o último dia e quantos dias úteis faltam. */
+/** O limite estimado em uma frase: o último dia e quantos dias úteis faltam. */
 export function textoDoPrazo(prazo: PrazoContestavel): string {
   if (prazo.data_limite === null) {
-    return 'Prazo-limite: o edital não tem data de abertura conhecida.';
+    return 'Prazo para impugnar: o edital não tem data de sessão conhecida.';
   }
-  const base = `Prazo-limite estimado para impugnar ou pedir esclarecimento: ${dataPura(prazo.data_limite)}`;
+  const base = `Limite estimado para impugnar: ${dataPura(prazo.data_limite)}`;
   if (prazo.vencido === true) return `${base} (já passou).`;
   const resta = prazo.dias_uteis_restantes ?? 0;
   const falta = resta === 1 ? 'último dia útil' : `${resta} dias úteis, contando hoje`;
   return `${base} (${falta}).`;
+}
+
+const SESSOES: Record<NonNullable<PrazoContestavel['origem_sessao']>, string> = {
+  abertura: 'data de abertura do cadastro',
+  encerramento: 'encerramento do recebimento das propostas',
+  mais_cedo: 'a mais cedo das datas do cadastro',
+};
+
+/** A sessão que o cálculo considerou, para conferir no edital. */
+export function textoDaSessao(prazo: PrazoContestavel): string | null {
+  if (prazo.data_sessao === null || prazo.origem_sessao === null) return null;
+  const sessao = formatarDataHora(prazo.data_sessao);
+  return `Sessão considerada: ${sessao} (${SESSOES[prazo.origem_sessao]}). Confira no edital.`;
+}
+
+function PrazoLimite({prazo}: {prazo: PrazoContestavel}) {
+  const sessao = textoDaSessao(prazo);
+  const contagem =
+    prazo.origem === 'edital'
+      ? 'Prazo lido no próprio edital.'
+      : prazo.fundamento === null
+        ? null
+        : `Contagem: ${prazo.dias_uteis_antes ?? '?'} dias úteis antes da sessão (${prazo.fundamento.texto}).`;
+  return (
+    <VStack gap={1}>
+      {prazo.data_segura !== null && prazo.vencido !== true && (
+        <Text type="body">Data segura para protocolar: {dataPura(prazo.data_segura)}.</Text>
+      )}
+      <Text type="body">{textoDoPrazo(prazo)}</Text>
+      {sessao !== null && <Text type="supporting">{sessao}</Text>}
+      {contagem !== null && <Text type="supporting">{contagem}</Text>}
+      <Text type="supporting" color="secondary">
+        {prazo.aviso}
+      </Text>
+    </VStack>
+  );
 }
 
 function Evidencia({evidencia}: {evidencia: EvidenciaContestavel}) {
@@ -127,7 +164,7 @@ function Minuta({minuta, arquivo, cabecalho}: PropsMinuta) {
       <Heading level={3}>Minuta</Heading>
       <Text type="supporting">
         {cabecalho}. O texto é montado por modelo, só com as teses do catálogo e os trechos do
-        edital; não é escrito por IA.
+        edital; não é escrito por IA. As notas internas, no fim do arquivo, não se protocolam.
       </Text>
       <HStack gap={2} wrap="wrap">
         <Button label="Copiar minuta" variant="secondary" onClick={() => void copiar()} />
@@ -146,15 +183,13 @@ function Resultado({dados}: {dados: Contestaveis}) {
   const pontos = dados.pontos_contestaveis;
   return (
     <VStack gap={3}>
-      <VStack gap={1}>
-        <Text type="body">{textoDoPrazo(dados.prazo)}</Text>
-        <Text type="supporting" color="secondary">
-          {dados.prazo.aviso}
-        </Text>
-        <Text type="supporting" color="secondary">
-          Regime considerado: {REGIMES[dados.regime]}.
-        </Text>
-      </VStack>
+      <PrazoLimite prazo={dados.prazo} />
+      <Text type="supporting" color="secondary">
+        Regime considerado: {REGIMES[dados.regime]}.
+        {dados.regime_origem === 'nome_orgao'
+          ? ' O regime foi deduzido do nome do órgão: confirme no edital.'
+          : ''}
+      </Text>
       {!dados.analisado && (
         <Text type="body" color="secondary">
           Este edital ainda não foi analisado: os pontos contestáveis aparecem depois da análise
@@ -184,6 +219,14 @@ function Resultado({dados}: {dados: Contestaveis}) {
               minuta={dados.minuta}
               arquivo={dados.minuta_arquivo}
               cabecalho={dados.minuta_cabecalho}
+            />
+          )}
+          {dados.minuta_indisponivel !== null && (
+            <Banner
+              status="error"
+              title="Minuta indisponível"
+              description={dados.minuta_indisponivel}
+              collapsible={false}
             />
           )}
         </VStack>

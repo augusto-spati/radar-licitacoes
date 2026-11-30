@@ -133,6 +133,17 @@
             "title": "Minuta Cabecalho",
             "type": "string"
           },
+          "minuta_indisponivel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minuta Indisponivel"
+          },
           "pontos_contestaveis": {
             "items": {
               "$ref": "#/components/schemas/PontoContestavelOut"
@@ -175,6 +186,7 @@
           "prazo",
           "pontos_contestaveis",
           "minuta",
+          "minuta_indisponivel",
           "minuta_cabecalho",
           "minuta_arquivo"
         ],
@@ -1248,17 +1260,6 @@
             "title": "Aviso",
             "type": "string"
           },
-          "data_abertura": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Data Abertura"
-          },
           "data_limite": {
             "anyOf": [
               {
@@ -1270,9 +1271,38 @@
             ],
             "title": "Data Limite"
           },
+          "data_segura": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Segura"
+          },
+          "data_sessao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Sessao"
+          },
           "dias_uteis_antes": {
-            "title": "Dias Uteis Antes",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dias Uteis Antes"
           },
           "dias_uteis_restantes": {
             "anyOf": [
@@ -1309,6 +1339,22 @@
             "title": "Origem",
             "type": "string"
           },
+          "origem_sessao": {
+            "anyOf": [
+              {
+                "enum": [
+                  "abertura",
+                  "encerramento",
+                  "mais_cedo"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origem Sessao"
+          },
           "vencido": {
             "anyOf": [
               {
@@ -1322,8 +1368,10 @@
           }
         },
         "required": [
-          "data_abertura",
+          "data_sessao",
+          "origem_sessao",
           "data_limite",
+          "data_segura",
           "dias_uteis_antes",
           "dias_uteis_restantes",
           "vencido",

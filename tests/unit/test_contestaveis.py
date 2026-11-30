@@ -1,5 +1,6 @@
 """Pontos contestáveis: cada regra do catálogo, prazo em dias úteis, regime e validador."""
 
+import json
 import tomllib
 from datetime import date, datetime
 from decimal import Decimal
@@ -28,6 +29,7 @@ from radar.analise.contestaveis import (
 from radar.analise.exigencias import Atestado, CategoriaEvidencia, Exigencias
 from radar.analise.minuta_contestaveis import (
     CABECALHO,
+    CORTE,
     CitacaoForaDoCatalogo,
     DadosMinuta,
     gerar_minuta,
@@ -44,17 +46,20 @@ def catalogo() -> Catalogo:
     return carregar_catalogo(CAMINHO)
 
 
-def _edital(fonte: str = "dae_jundiai", valor: str | None = "1000000") -> DadosEdital:
+def _edital(
+    fonte: str = "pncp", valor: str | None = "1000000", orgao: str = "Prefeitura de Exemplo"
+) -> DadosEdital:
     return DadosEdital(
         fonte=fonte,
-        orgao_nome="Prefeitura de Exemplo",
+        orgao_nome=orgao,
         valor_estimado=None if valor is None else Decimal(valor),
         data_abertura=ABERTURA,
+        data_encerramento=ABERTURA,
     )
 
 
 def _avaliar(
-    catalogo: Catalogo, exigencias: dict[str, Any], fonte: str = "dae_jundiai", **edital: Any
+    catalogo: Catalogo, exigencias: dict[str, Any], fonte: str = "pncp", **edital: Any
 ) -> Contestaveis:
     return avaliar(exigencias, _edital(fonte, **edital), catalogo, HOJE)
 
@@ -81,6 +86,15 @@ def _atestado(trecho: str = "atestado de rede", **extra: Any) -> dict[str, Any]:
     return {**base, "trecho": trecho, **extra}
 
 
+def _indice(indice: str, operador: str | None, numero: Any, **extra: Any) -> dict[str, Any]:
+    base = {"indice": indice, "operador": operador, "numero": numero, "pagina": 14}
+    return {**base, "trecho": f"{indice} {operador} {numero}", **extra}
+
+
+def _vinculo(trecho: str, valor: str = "vinculo_profissional") -> dict[str, Any]:
+    return {"qualificacao_pessoal": [{"valor": valor, "trecho": trecho, "pagina": 8}]}
+
+
 # ------------------------------------------------------------------------------------------
 # Catálogo
 # ------------------------------------------------------------------------------------------
@@ -88,46 +102,55 @@ def _atestado(trecho: str = "atestado de rede", **extra: Any) -> dict[str, Any]:
 
 def test_catalogo_do_repositorio_carrega_e_cobre_todas_as_regras(catalogo: Catalogo) -> None:
     assert {e.regra for e in catalogo.entradas} == set(REGRAS)
-    # Toda citação é usada por alguma entrada ou pelo prazo: nada solto no arquivo.
+    # Toda citação é usada por alguma entrada ou por um prazo: nada solto no arquivo.
     usadas = {chave for e in catalogo.entradas for chave in e.fundamentos}
-    assert usadas | {catalogo.prazo.fundamento} == set(catalogo.citacoes)
+    usadas |= {p.fundamento for p in catalogo.prazo.regimes.values()}
+    assert usadas == set(catalogo.citacoes)
 
 
-def test_catalogo_so_tem_as_sumulas_verificadas_e_acordaos_como_secundario(
+def test_catalogo_so_tem_sumulas_verificadas_e_acordaos_como_secundario(
     catalogo: Catalogo,
 ) -> None:
     sumulas = {c.numero: c.status for c in catalogo.citacoes.values() if c.tipo == "sumula"}
-    assert sumulas == {"263": "verificado", "275": "verificado", "289": "verificado"}
+    assert sumulas == {"263": "verificado", "289": "verificado"}
     acordaos = [c for c in catalogo.citacoes.values() if c.tipo == "acordao"]
     assert acordaos and all(c.status == "secundario" for c in acordaos)
 
 
+def test_catalogo_nao_tem_os_acordaos_de_teor_trocado_ou_ambiguo(catalogo: Catalogo) -> None:
+    numeros = {(c.numero, c.ano) for c in catalogo.citacoes.values() if c.tipo == "acordao"}
+
+    assert not numeros & {("1916", "2013"), ("234", "2015"), ("484", "2007"), ("138", "2024")}
+    # Os do número mínimo de atestados e do somatório, conferidos no guia do TCU.
+    assert {("849", "2014"), ("825", "2019"), ("2291", "2021")} <= numeros
+    minimo = catalogo.entrada("atestado-numero-minimo")
+    assert {"ac-849-2014-plenario", "ac-825-2019-plenario", "ac-2291-2021-plenario"} <= set(
+        minimo.fundamentos
+    )
+
+
 def _catalogo_com(mudar: Any) -> bytes:
+    """O catálogo do repositório com uma mudança, de volta em TOML."""
     dados = tomllib.loads(CAMINHO.read_text(encoding="utf-8"))
     mudar(dados)
-    import json
-
-    # TOML de volta a partir do dicionário: JSON é TOML válido para valores, não para a raiz.
     linhas = [f"versao = {json.dumps(dados['versao'])}"]
+
+    def valor_toml(valor: Any) -> str:
+        if isinstance(valor, dict):
+            interno = ", ".join(f"{json.dumps(k)} = {valor_toml(v)}" for k, v in valor.items())
+            return f"{{ {interno} }}"
+        return json.dumps(valor, ensure_ascii=False)
 
     def tabela(nome: str, conteudo: dict[str, Any]) -> None:
         linhas.append(f"[{nome}]")
-        for chave, valor in conteudo.items():
-            if isinstance(valor, dict):
-                interno = ", ".join(f"{json.dumps(k)} = {json.dumps(v)}" for k, v in valor.items())
-                linhas.append(f"{json.dumps(chave)} = {{ {interno} }}")
-            else:
-                linhas.append(f"{json.dumps(chave)} = {json.dumps(valor, ensure_ascii=False)}")
+        linhas.extend(f"{json.dumps(k)} = {valor_toml(v)}" for k, v in conteudo.items())
 
     tabela("regimes", dados["regimes"])
     tabela("prazo", dados["prazo"])
     for chave, citacao in dados["citacoes"].items():
         tabela(f"citacoes.{chave}", citacao)
     for entrada in dados["entradas"]:
-        parametros = entrada.pop("parametros", None)
         tabela("[entradas]", entrada)
-        if parametros is not None:
-            tabela("entradas.parametros", parametros)
     return "\n".join(linhas).encode("utf-8")
 
 
@@ -135,34 +158,70 @@ def test_reescrita_do_catalogo_nos_testes_e_fiel(catalogo: Catalogo) -> None:
     assert ler_catalogo(_catalogo_com(lambda d: None)) == catalogo
 
 
-def test_catalogo_recusa_texto_com_citacao_escrita_a_mao() -> None:
+def _entrada(dados: dict[str, Any], id_entrada: str) -> dict[str, Any]:
+    return next(e for e in dados["entradas"] if e["id"] == id_entrada)  # type: ignore[no-any-return]
+
+
+@pytest.mark.parametrize(
+    "acrescimo",
+    [
+        " Ver o Acórdão 9999/2020-Plenário.",
+        " Conforme a jurisprudência pacífica.",
+        " Nos termos do § 9º.",
+        " Ver a IN 5/2017.",
+    ],
+)
+def test_catalogo_recusa_texto_com_citacao_escrita_a_mao(acrescimo: str) -> None:
     def mudar(dados: dict[str, Any]) -> None:
-        dados["entradas"][0]["texto_modelo"] += " Ver o Acórdão 9999/2020-Plenário."
+        dados["entradas"][0]["texto_modelo"] += acrescimo
 
     with pytest.raises(CatalogoInvalido, match="escrita à mão"):
         ler_catalogo(_catalogo_com(mudar))
 
 
+def test_catalogo_recusa_resumo_com_outra_citacao_dentro() -> None:
+    def mudar(dados: dict[str, Any]) -> None:
+        dados["citacoes"]["l14133-art15"]["resumo"] += " Ver também o art. 16."
+
+    with pytest.raises(CatalogoInvalido, match="resumo"):
+        ler_catalogo(_catalogo_com(mudar))
+
+
 def test_catalogo_recusa_argumento_apoiado_em_citacao_secundaria() -> None:
     def mudar(dados: dict[str, Any]) -> None:
-        entrada = next(e for e in dados["entradas"] if e["id"] == "consorcio-vedado")
-        entrada["texto_modelo"] += " Conforme o {cit[ac-2633-2019-plenario]}."
+        _entrada(dados, "consorcio-vedado")["texto_modelo"] += (
+            " Conforme o {cit[ac-2633-2019-plenario]}."
+        )
 
     with pytest.raises(CatalogoInvalido, match="não é verificada"):
         ler_catalogo(_catalogo_com(mudar))
 
 
-def test_catalogo_recusa_fundamento_e_regra_desconhecidos() -> None:
+def test_catalogo_recusa_estatal_citando_a_14133_sem_dizer_analogia() -> None:
+    def mudar(dados: dict[str, Any]) -> None:
+        # Sem o texto próprio da estatal, valeria o da Lei 14.133, que afirma o limite legal.
+        del _entrada(dados, "capital-pl-acima-10")["texto_modelo_13303"]
+
+    with pytest.raises(CatalogoInvalido, match="só como analogia"):
+        ler_catalogo(_catalogo_com(mudar))
+
+
+def test_catalogo_recusa_fundamento_regra_e_prazo_incoerentes() -> None:
     def fundamento(dados: dict[str, Any]) -> None:
         dados["entradas"][0]["fundamentos"].append("sumula-tcu-999")
 
     def regra(dados: dict[str, Any]) -> None:
         dados["entradas"][0]["regra"] = "inventada"
 
+    def prazo(dados: dict[str, Any]) -> None:
+        dados["prazo"]["regimes"]["13303-analogia"]["fundamento"] = "ac-825-2019-plenario"
+
     with pytest.raises(CatalogoInvalido, match="fora do catálogo"):
         ler_catalogo(_catalogo_com(fundamento))
     with pytest.raises(CatalogoInvalido, match="regra desconhecida"):
         ler_catalogo(_catalogo_com(regra))
+    with pytest.raises(CatalogoInvalido, match="prazo"):
+        ler_catalogo(_catalogo_com(prazo))
 
 
 # ------------------------------------------------------------------------------------------
@@ -199,6 +258,17 @@ def test_atestado_ate_50_nao_dispara(catalogo: Catalogo) -> None:
     assert "atestado-acima-50" not in _ids(_avaliar(catalogo, exigencias))
 
 
+def test_percentual_perto_do_limite_nao_e_arredondado_para_o_limite(catalogo: Catalogo) -> None:
+    atestado = _atestado(quantidade="500.4", unidade="m", quantidade_total="1000")
+    capital = {"capital_social_minimo": _valor("100400")}
+
+    do_atestado = _ponto(_avaliar(catalogo, {"atestados": [atestado]}), "atestado-acima-50")
+    do_capital = _ponto(_avaliar(catalogo, capital), "capital-pl-acima-10")
+
+    assert "50,04%" in do_atestado.argumento and "corresponde a 50% " not in do_atestado.argumento
+    assert "10,04%" in do_capital.argumento and "corresponde a 10% " not in do_capital.argumento
+
+
 def test_atestado_sem_quantidade_total_vira_ponto_condicional_fraco(catalogo: Catalogo) -> None:
     exigencias = {"atestados": [_atestado(quantidade="4500000", unidade="m")]}
 
@@ -207,6 +277,15 @@ def test_atestado_sem_quantidade_total_vira_ponto_condicional_fraco(catalogo: Ca
     assert (ponto.forca, ponto.condicional) == ("fraca", True)
     assert ponto.resumo.startswith("Verificar quantidade total")
     assert "4.500.000 m" in ponto.argumento
+
+
+def test_ponto_condicional_de_estatal_diz_que_a_14133_e_analogia(catalogo: Catalogo) -> None:
+    exigencias = {"atestados": [_atestado(quantidade="4500000", unidade="m")]}
+
+    ponto = _ponto(_avaliar(catalogo, exigencias, fonte="sanepar"), "atestado-acima-50")
+
+    assert ponto.condicional and "como argumento por analogia" in ponto.argumento
+    assert "não rege diretamente esta contratação" in ponto.argumento
 
 
 def test_atestado_total_em_outra_unidade_tambem_e_condicional(catalogo: Catalogo) -> None:
@@ -228,14 +307,19 @@ def test_atestado_sem_quantidade_ou_sem_lastro_nao_dispara(catalogo: Catalogo) -
     assert "atestado-acima-50" not in _ids(_avaliar(catalogo, exigencias))
 
 
-def test_descricao_do_atestado_com_citacao_nao_entra_no_argumento(catalogo: Catalogo) -> None:
+def test_texto_da_ia_nao_entra_no_argumento(catalogo: Catalogo) -> None:
+    # `descricao` e `unidade` vêm do modelo: a descrição nunca entra; a unidade, só se for
+    # curta e sem cara de citação.
     atestado = _atestado(
-        descricao="rede nos termos do art. 30 da Lei 8.666", quantidade="10", unidade="km"
+        descricao="rede nos termos do art. 30 da Lei 8.666",
+        quantidade="10",
+        unidade="km (Súmula 999)",
     )
 
     ponto = _ponto(_avaliar(catalogo, {"atestados": [atestado]}), "atestado-acima-50")
 
-    assert "8.666" not in ponto.argumento and "8.666" not in ponto.resumo
+    for texto in (ponto.argumento, ponto.resumo):
+        assert "8.666" not in texto and "999" not in texto and "rede nos termos" not in texto
     assert citacoes_fora_do_catalogo(ponto.argumento, catalogo) == []
 
 
@@ -253,13 +337,35 @@ def test_atestado_com_limite_de_tempo_ou_local_dispara(
         _avaliar(catalogo, {"atestados": [_atestado(trecho)]}), "atestado-limite-tempo-local"
     )
 
-    assert ponto.forca == "forte" and f"limite de {limite}" in ponto.argumento
+    assert ponto.forca == "media" and f"limite de {limite}" in ponto.argumento
 
 
-def test_atestado_sem_limite_nao_dispara(catalogo: Catalogo) -> None:
-    exigencias = {"atestados": [_atestado("atestado de execução de rede de água em PEAD")]}
+@pytest.mark.parametrize(
+    "trecho",
+    [
+        "atestado de execução de rede de água em PEAD",
+        # Local de execução do objeto não é exigência de sede (frase da revisão).
+        "atestado de obra executada, emitido por pessoa jurídica de direito público ou"
+        " privado; a obra será realizada no município de Curitiba",
+        "atestado de obra executada, emitido por pessoa jurídica, sendo que a obra será"
+        " realizada no município de Curitiba",
+        "os serviços a serem executados no município de Curitiba exigem atestado de rede",
+        "não será exigido que o atestado seja dos últimos 5 anos",
+        "o contrato terá vigência nos últimos 12 meses do exercício",
+    ],
+)
+def test_atestado_sem_limite_nao_dispara(catalogo: Catalogo, trecho: str) -> None:
+    assert _ids(_avaliar(catalogo, {"atestados": [_atestado(trecho)]})) == set()
 
-    assert _ids(_avaliar(catalogo, exigencias)) == set()
+
+def test_limite_so_na_observacao_ou_na_descricao_da_ia_nao_dispara(catalogo: Catalogo) -> None:
+    atestado = _atestado(
+        "atestado de rede de água",
+        descricao="atestado executado nos últimos 5 anos no Estado do Paraná",
+        observacao="no mínimo 3 atestados, vedado o somatório",
+    )
+
+    assert _ids(_avaliar(catalogo, {"atestados": [atestado]})) == set()
 
 
 @pytest.mark.parametrize(
@@ -268,7 +374,8 @@ def test_atestado_sem_limite_nao_dispara(catalogo: Catalogo) -> None:
         ("apresentar no mínimo 3 (três) atestados de capacidade técnica", "número mínimo de 3"),
         ("no mínimo dois atestados", "número mínimo de 2"),
         ("não será admitido o somatório de atestados", "vedação ao somatório"),
-        ("comprovado em um único atestado", "um único atestado"),
+        ("é vedado o somatório de atestados para a parcela", "vedação ao somatório"),
+        ("a quantidade deverá ser comprovada em um único atestado", "um único atestado"),
     ],
 )
 def test_numero_minimo_de_atestados_dispara(
@@ -281,7 +388,15 @@ def test_numero_minimo_de_atestados_dispara(
 
 @pytest.mark.parametrize(
     "trecho",
-    ["no mínimo 1 (um) atestado de capacidade técnica", "será admitido o somatório de atestados"],
+    [
+        "no mínimo 1 (um) atestado de capacidade técnica",
+        "será admitido o somatório de atestados",
+        # Frases da revisão: alternativa e permissão não são imposição.
+        "A comprovação poderá ser feita em um único atestado ou pelo somatório de atestados",
+        "Não será aceito atestado sem registro no CREA, sendo admitido o somatório de atestados",
+        "não será exigido no mínimo 3 atestados",
+        "comprovado em um único atestado",
+    ],
 )
 def test_numero_minimo_de_atestados_nao_dispara(catalogo: Catalogo, trecho: str) -> None:
     exigencias = {"atestados": [_atestado(trecho)]}
@@ -289,12 +404,16 @@ def test_numero_minimo_de_atestados_nao_dispara(catalogo: Catalogo, trecho: str)
     assert "atestado-numero-minimo" not in _ids(_avaliar(catalogo, exigencias))
 
 
-def test_visita_obrigatoria_sem_declaracao_dispara(catalogo: Catalogo) -> None:
+def test_visita_obrigatoria_pede_para_verificar_a_declaracao(catalogo: Catalogo) -> None:
     exigencias = {"visita_tecnica": _cat("obrigatoria", "a visita técnica é obrigatória")}
 
     ponto = _ponto(_avaliar(catalogo, exigencias), "visita-tecnica-obrigatoria")
 
-    assert ponto.forca == "media" and ponto.tipo_pedido == "impugnacao"
+    assert (ponto.forca, ponto.tipo_pedido) == ("media", "esclarecimento")
+    assert "Verificar se o edital admite declaração" in ponto.resumo
+    assert "Solicita-se esclarecer se o edital admite essa declaração" in ponto.argumento
+    # A peça não afirma que o edital não prevê a declaração: o Radar não leu o edital inteiro.
+    assert "não prevê" not in ponto.argumento and "Requer-se" not in ponto.argumento
     assert "art. 63, § 3º, da Lei nº 14.133/2021" in ponto.argumento
 
 
@@ -325,18 +444,18 @@ def test_consorcio_nao_dispara(catalogo: Catalogo, consorcio: dict[str, Any]) ->
 
 
 @pytest.mark.parametrize(
-    ("indices", "esperado"),
+    ("indice", "esperado"),
     [
-        ([{"indice": "EG", "operador": "<=", "valor": 0.5, "trecho": "EG ≤ 0,50"}], "EG ≤ 0,5"),
-        ([{"indice": "LC", "operador": ">=", "valor": "1.5", "trecho": "LC ≥ 1,5"}], "LC ≥ 1,5"),
-        ([{"sigla": "Liquidez Geral", "numero": 2, "trecho": "LG maior que 2"}], "LG ≥ 2"),
-        ({"SG": {"operador": "≥", "valor": 1.2, "trecho": "SG ≥ 1,2"}}, "SG ≥ 1,2"),
+        (_indice("eg", "<=", "0.5"), "EG <= 0,5"),
+        (_indice("lc", ">=", "1.5"), "LC >= 1,5"),
+        (_indice("lg", ">", 2), "LG > 2"),
+        (_indice("sg", ">=", 1.2), "SG >= 1,2"),
     ],
 )
 def test_indice_contabil_fora_do_usual_dispara(
-    catalogo: Catalogo, indices: Any, esperado: str
+    catalogo: Catalogo, indice: dict[str, Any], esperado: str
 ) -> None:
-    ponto = _ponto(_avaliar(catalogo, {"indices_contabeis": indices}), "indices-contabeis")
+    ponto = _ponto(_avaliar(catalogo, {"indices_contabeis": [indice]}), "indices-contabeis")
 
     assert ponto.forca == "media" and esperado in ponto.argumento
     assert "Súmula TCU nº 289" in ponto.argumento
@@ -345,12 +464,18 @@ def test_indice_contabil_fora_do_usual_dispara(
 @pytest.mark.parametrize(
     "indices",
     [
-        [{"indice": "LG", "operador": ">=", "valor": 1.0, "trecho": "LG ≥ 1"}],
-        [{"indice": "EG", "operador": "<=", "valor": 1.0, "trecho": "EG ≤ 1"}],
-        [{"indice": "LC", "operador": ">=", "valor": 1.5, "trecho": "LC", "conflito": True}],
-        [{"indice": "XYZ", "valor": 9, "trecho": "índice desconhecido"}],
-        [{"indice": "LC", "valor": None, "trecho": "LC sem número"}],
+        [_indice("lg", ">=", "1.0")],
+        [_indice("eg", "<=", "1.0")],
+        [_indice("lc", ">=", "1.5", conflito=True)],
+        [_indice("lc", ">=", "1.5", numero_sem_lastro=True)],
+        # Operador nulo: a extração achou o sentido contrário ao usual do índice.
+        [_indice("lc", None, "1.5")],
+        [_indice("lc", "<=", "1.5")],
+        [_indice("eg", ">=", "0.5")],
+        [_indice("xyz", ">=", 9)],
+        [_indice("lc", ">=", None)],
         "formato inesperado",
+        {"lc": {"operador": ">=", "numero": 3}},
         None,
     ],
 )
@@ -359,30 +484,50 @@ def test_indice_contabil_nao_dispara(catalogo: Catalogo, indices: Any) -> None:
 
 
 @pytest.mark.parametrize(
-    "exigencias",
+    "trecho",
     [
-        {"documentos": [_cat("outro", "comprovação de faturamento mínimo anual de R$ 1 milhão")]},
-        {"documentos": [_cat("balanco_patrimonial", "índice de rentabilidade superior a 5%")]},
-        {"indices_contabeis": [{"indice": "rentabilidade", "valor": 0.1, "trecho": "ROE"}]},
+        "comprovação de faturamento mínimo anual de R$ 1.000.000,00",
+        "a licitante deverá demonstrar faturamento bruto não inferior a R$ 5 milhões",
+        "será exigido índice de rentabilidade superior a 5%",
     ],
 )
-def test_faturamento_ou_rentabilidade_dispara(
-    catalogo: Catalogo, exigencias: dict[str, Any]
-) -> None:
+def test_faturamento_ou_rentabilidade_dispara(catalogo: Catalogo, trecho: str) -> None:
+    exigencias = {"documentos": [_cat("balanco_patrimonial", trecho)]}
+
     ponto = _ponto(_avaliar(catalogo, exigencias), "faturamento-ou-rentabilidade")
 
-    assert ponto.forca == "forte"
+    assert ponto.forca == "media"
     assert "art. 69, § 2º, da Lei nº 14.133/2021" in ponto.argumento
 
 
-def test_faturamento_nao_dispara_sem_exigencia(catalogo: Catalogo) -> None:
-    exigencias = {
-        "documentos": [_cat("balanco_patrimonial", "balanço patrimonial do último exercício")],
-        # Dado do edital, não exigência: fora da busca por texto.
-        "valor_estimado": _valor("100", "faturamento mínimo anual"),
-    }
+@pytest.mark.parametrize(
+    "trecho",
+    [
+        "balanço patrimonial do último exercício",
+        # Frases da revisão: cobrança do contrato e enquadramento de porte.
+        "O faturamento mensal será emitido após a medição aprovada pela fiscalização",
+        "Empresas com faturamento bruto anual até o limite legal terão tratamento diferenciado",
+        "não será exigido faturamento mínimo das licitantes",
+        "é vedada a exigência de comprovação de faturamento mínimo",
+        "o faturamento mínimo mensal do contrato é de R$ 10.000,00",
+    ],
+)
+def test_faturamento_nao_dispara(catalogo: Catalogo, trecho: str) -> None:
+    exigencias = {"documentos": [_cat("balanco_patrimonial", trecho)]}
 
     assert _ids(_avaliar(catalogo, exigencias)) == set()
+
+
+def test_faturamento_fora_dos_documentos_de_habilitacao_nao_dispara(catalogo: Catalogo) -> None:
+    trecho = "comprovação de faturamento mínimo anual de R$ 1.000.000,00"
+    exigencias = {
+        "atestados": [_atestado(trecho)],
+        "riscos": [{"campo": "pagamento", "trecho": trecho, "pagina": 2}],
+        "valor_estimado": _valor("100", trecho),
+        "documentos": [_cat("outro", "certidão", observacao=trecho, descricao=trecho)],
+    }
+
+    assert "faturamento-ou-rentabilidade" not in _ids(_avaliar(catalogo, exigencias))
 
 
 @pytest.mark.parametrize("campo", ["capital_social_minimo", "patrimonio_liquido_minimo"])
@@ -391,6 +536,7 @@ def test_capital_ou_pl_acima_de_10_por_cento_dispara(catalogo: Catalogo, campo: 
 
     assert ponto.forca == "forte" and "20%" in ponto.argumento
     assert "art. 69, § 4º, da Lei nº 14.133/2021" in ponto.argumento
+    assert "Confira a base" in ponto.resumo
 
 
 @pytest.mark.parametrize(
@@ -401,6 +547,7 @@ def test_capital_ou_pl_acima_de_10_por_cento_dispara(catalogo: Catalogo, campo: 
         (_valor("200000", conflito=True), "1000000"),
         (_valor("200000", numero_sem_lastro=True), "1000000"),
         (_valor(None), "1000000"),
+        (_valor(None, percentual="10"), None),  # 10% fixado no edital: no limite
     ],
 )
 def test_capital_ou_pl_nao_dispara(
@@ -411,68 +558,59 @@ def test_capital_ou_pl_nao_dispara(
     assert _ids(resultado) == set()
 
 
-def test_pl_percentual_acima_do_teto_dispara_uma_vez_so(catalogo: Catalogo) -> None:
+def test_percentual_fixado_no_edital_vale_mesmo_sem_valor_estimado(catalogo: Catalogo) -> None:
+    # Formato da extração: `percentual` ao lado do `numero` (nulo sem valor estimado).
     exigencias = {
-        "pl_percentual": _valor("20", "PL de 20% do valor da proposta", base="valor_proposta"),
-        "patrimonio_liquido_minimo": _valor("200000"),
+        "patrimonio_liquido_minimo": _valor(
+            None, "PL de 20% do valor estimado", percentual="20", observacao="texto da IA"
+        )
     }
 
-    ponto = _ponto(_avaliar(catalogo, exigencias), "capital-pl-acima-10")
+    ponto = _ponto(_avaliar(catalogo, exigencias, valor=None), "capital-pl-acima-10")
 
-    assert "20% do valor da proposta" in ponto.argumento
-    assert [e.campo for e in ponto.evidencias] == ["pl_percentual"]
-
-
-def test_pl_percentual_ate_o_teto_nao_dispara(catalogo: Catalogo) -> None:
-    assert _ids(_avaliar(catalogo, {"pl_percentual": _valor("10")}, valor=None)) == set()
-
-
-def test_capital_e_garantia_de_proposta_cumulados_dispara_fraco(catalogo: Catalogo) -> None:
-    exigencias = {
-        "capital_social_minimo": _valor("50000"),
-        "garantia_proposta_percentual": _valor("1"),
-    }
-
-    ponto = _ponto(_avaliar(catalogo, exigencias), "capital-garantia-cumulados")
-
-    assert ponto.forca == "fraca" and "Súmula TCU nº 275" in ponto.argumento
-    assert len(ponto.evidencias) == 2
-
-
-def test_garantia_de_execucao_nao_conta_como_cumulacao(catalogo: Catalogo) -> None:
-    exigencias = {
-        "capital_social_minimo": _valor("50000"),
-        "garantia_contratual_percentual": _valor("5"),
-    }
-
-    assert _ids(_avaliar(catalogo, exigencias)) == set()
+    assert "corresponde a 20% do valor estimado da contratação" in ponto.argumento
+    assert "texto da IA" not in ponto.argumento
 
 
 def test_vinculo_empregaticio_dispara(catalogo: Catalogo) -> None:
-    exigencias = {
-        "qualificacao_pessoal": [
-            {"valor": "engenheiro civil", "trecho": "vínculo comprovado por CTPS", "pagina": 8}
-        ]
-    }
+    exigencias = _vinculo("o vínculo do responsável técnico deverá ser comprovado por CTPS")
 
     ponto = _ponto(_avaliar(catalogo, exigencias), "vinculo-empregaticio")
 
     assert ponto.forca == "media" and ponto.evidencias[0].campo == "qualificacao_pessoal"
 
 
-def test_vinculo_com_alternativa_nao_dispara(catalogo: Catalogo) -> None:
-    trecho = (
-        "vínculo por carteira de trabalho, contrato de prestação de serviços ou contrato social"
-    )
+@pytest.mark.parametrize(
+    "exigencias",
+    [
+        # Frases da revisão: negação.
+        _vinculo("Não será exigido vínculo empregatício do profissional, bastando declaração"),
+        _vinculo("É vedada a exigência de vínculo empregatício"),
+        _vinculo(
+            "vínculo comprovado por carteira de trabalho, contrato de prestação de serviços ou"
+            " contrato social"
+        ),
+        _vinculo("comprovar vínculo por CTPS ou declaração de contratação futura"),
+        # Outra qualificação com o mesmo texto: o campo estruturado decide.
+        _vinculo("o vínculo deverá ser comprovado por CTPS", valor="responsavel_tecnico"),
+        # Fora do campo estruturado, texto solto não dispara.
+        {"atestados": [_atestado("o vínculo deverá ser comprovado por CTPS")]},
+        {"documentos": [_cat("outro", "o vínculo deverá ser comprovado por CTPS")]},
+    ],
+)
+def test_vinculo_nao_dispara(catalogo: Catalogo, exigencias: dict[str, Any]) -> None:
+    assert _ids(_avaliar(catalogo, exigencias)) == set()
 
-    assert _ids(_avaliar(catalogo, {"atestados": [_atestado(trecho)]})) == set()
 
-
-def test_campos_futuros_sem_regra_no_catalogo_sao_ignorados(catalogo: Catalogo) -> None:
+def test_campos_sem_entrada_no_catalogo_sao_ignorados(catalogo: Catalogo) -> None:
     exigencias = {
         "subcontratacao": _cat("vedada", "é vedada a subcontratação"),
-        "criterio_julgamento": _cat("menor_preco"),
+        "riscos": [{"campo": "criterio_julgamento", "trecho": "menor preço", "pagina": 1}],
         "me_epp": _cat("exclusiva"),
+        # Garantia de proposta junto com patrimônio líquido não é mais ponto (a entrada saiu).
+        "garantia_proposta_percentual": _valor("1"),
+        "garantia_contratual_percentual": _valor("5"),
+        "capital_social_minimo": _valor("50000"),
     }
 
     assert _ids(_avaliar(catalogo, exigencias)) == set()
@@ -510,13 +648,23 @@ def test_aceita_o_modelo_exigencias_de_hoje(catalogo: Catalogo) -> None:
         ("sanepar", "SANEPAR", ("13303-analogia", "fonte")),
         ("compesa", "COMPESA", ("13303-analogia", "fonte")),
         ("caesb", "CAESB", ("13303-analogia", "fonte")),
-        ("dae_jundiai", "DAE S/A - ÁGUA E ESGOTO (JUNDIAÍ)", ("13303-analogia", "nome_orgao")),
+        ("dae_jundiai", "DAE S/A - ÁGUA E ESGOTO (JUNDIAÍ)", ("13303-analogia", "fonte")),
+        ("pncp", "DAE S/A - ÁGUA E ESGOTO (JUNDIAÍ)", ("13303-analogia", "nome_orgao")),
+        ("pncp", "Copasa MG", ("13303-analogia", "nome_orgao")),
+        ("pncp", "SABESP - Unidade de Negócio Norte", ("13303-analogia", "nome_orgao")),
+        ("pncp", "Empresa Brasileira de Correios e Telégrafos", ("13303-analogia", "nome_orgao")),
+        ("pncp", "Empresa Brasileira de Correios", ("13303-analogia", "nome_orgao")),
+        ("pncp", "EBCT - Superintendência Estadual", ("13303-analogia", "nome_orgao")),
         ("pncp", "Companhia de Saneamento de Exemplo", ("13303-analogia", "nome_orgao")),
-        ("pncp", "CIA. DE ÁGUAS DE EXEMPLO", ("13303-analogia", "nome_orgao")),
-        ("pncp", "Exemplo Saneamento S.A.", ("13303-analogia", "nome_orgao")),
+        ("pncp", "Companhia Pernambucana de Saneamento", ("13303-analogia", "nome_orgao")),
+        ("pncp", "Companhia de Água e Esgoto do Ceará", ("13303-analogia", "nome_orgao")),
+        ("pncp", "Companhia Catarinense de Águas e Saneamento", ("13303-analogia", "nome_orgao")),
+        # Órgãos militares e siglas parecidas são administração direta (frases da revisão).
+        ("pncp", "1ª Companhia de Engenharia de Combate", ("14133", "padrao")),
+        ("pncp", "Cia de Comando da 5ª Região Militar", ("14133", "padrao")),
+        ("pncp", "Secretaria de Estado da Saúde - S.A.S", ("14133", "padrao")),
         ("pncp", "Município de Exemplo", ("14133", "padrao")),
-        ("pncp", "Agência Reguladora de Exemplo", ("14133", "padrao")),
-        ("pncp", "Polícia Militar de Exemplo", ("14133", "padrao")),
+        ("pncp", "Agência Reguladora de Águas de Exemplo", ("14133", "padrao")),
         ("pncp", "Serviço Autônomo de Água e Esgoto", ("14133", "padrao")),
         ("pncp", None, ("14133", "padrao")),
     ],
@@ -527,7 +675,9 @@ def test_regime_pela_fonte_ou_pelo_nome_do_orgao(
     assert regime_do_edital(fonte, orgao, catalogo) == esperado
 
 
-def test_estatal_cita_a_14133_por_analogia_e_com_forca_menor(catalogo: Catalogo) -> None:
+def test_estatal_cita_a_14133_como_analogia_moderada_e_com_forca_menor(
+    catalogo: Catalogo,
+) -> None:
     exigencias = {"patrimonio_liquido_minimo": _valor("200000"), "consorcio": _cat("vedado")}
 
     direta = _avaliar(catalogo, exigencias, fonte="pncp")
@@ -537,14 +687,22 @@ def test_estatal_cita_a_14133_por_analogia_e_com_forca_menor(catalogo: Catalogo)
     pl_direta = _ponto(direta, "capital-pl-acima-10")
     pl_estatal = _ponto(estatal, "capital-pl-acima-10")
     assert (pl_direta.forca, pl_estatal.forca) == ("forte", "fraca")
-    assert "analogia" not in pl_direta.argumento and "por analogia" in pl_estatal.argumento
+    assert "analogia" not in pl_direta.argumento
+    assert "pode ser invocado como argumento por analogia" in pl_estatal.argumento
+    assert "não rege diretamente esta contratação" in pl_estatal.argumento
     assert not any(f.por_analogia for f in pl_direta.fundamentos)
     assert all(f.por_analogia for f in pl_estatal.fundamentos if f.tipo == "lei")
     assert _ponto(estatal, "consorcio-vedado").forca == "fraca"
 
 
+def test_nenhum_texto_de_estatal_diz_que_a_14133_e_aplicavel(catalogo: Catalogo) -> None:
+    for entrada in catalogo.entradas:
+        for texto in (entrada.texto_modelo_13303, entrada.texto_condicional_13303):
+            assert texto is None or "aplicáve" not in texto, entrada.id
+
+
 def test_citacao_da_13303_so_aparece_no_regime_estatal(catalogo: Catalogo) -> None:
-    exigencias = {"indices_contabeis": [{"indice": "EG", "valor": 0.5, "trecho": "EG ≤ 0,50"}]}
+    exigencias = {"indices_contabeis": [_indice("eg", "<=", "0.5")]}
 
     def chaves(fonte: str) -> set[str]:
         ponto = _ponto(_avaliar(catalogo, exigencias, fonte=fonte), "indices-contabeis")
@@ -574,6 +732,32 @@ def test_dias_uteis_pulam_feriado_nacional_fixo_e_sexta_feira_santa() -> None:
     assert dia_util(date(2026, 12, 24))
 
 
+def test_carnaval_e_corpus_christi_nao_sao_dias_uteis() -> None:
+    # Páscoa de 2027: 28/03. Carnaval: seg 08/02 e ter 09/02. Corpus Christi: qui 27/05.
+    assert not dia_util(date(2027, 2, 8)) and not dia_util(date(2027, 2, 9))
+    assert dia_util(date(2027, 2, 5)) and dia_util(date(2027, 2, 10))
+    assert not dia_util(date(2027, 5, 27)) and dia_util(date(2027, 5, 28))
+    # Páscoa de 2026: 05/04. Carnaval: 16 e 17/02. Corpus Christi: 04/06.
+    assert not dia_util(date(2026, 2, 16)) and not dia_util(date(2026, 2, 17))
+    assert not dia_util(date(2026, 6, 4))
+
+
+def test_sessao_logo_depois_do_carnaval_nao_poe_o_limite_na_segunda_de_carnaval(
+    catalogo: Catalogo,
+) -> None:
+    # Cenário da revisão: sessão na quinta 11/02/2027. Contando para trás: qua 10, sex 05,
+    # qui 04 (segunda 08 e terça 09 são Carnaval).
+    sessao = datetime(2027, 2, 11, 10, 0)
+    hoje = date(2027, 1, 20)
+
+    direta = avaliar({}, DadosEdital(fonte="pncp", data_encerramento=sessao), catalogo, hoje).prazo
+    estatal = avaliar({}, DadosEdital(fonte="sanepar", data_abertura=sessao), catalogo, hoje).prazo
+
+    assert (direta.data_limite, direta.data_segura) == (date(2027, 2, 4), date(2027, 2, 3))
+    # Estatal, 5 dias úteis: qua 10, sex 05, qui 04, qua 03, ter 02.
+    assert (estatal.data_limite, estatal.data_segura) == (date(2027, 2, 2), date(2027, 2, 1))
+
+
 def test_dias_uteis_restantes_contam_hoje_e_o_limite() -> None:
     # Seg 30/11 a sex 04/12: cinco dias úteis.
     assert dias_uteis_entre(date(2026, 11, 30), date(2026, 12, 4)) == 5
@@ -581,73 +765,118 @@ def test_dias_uteis_restantes_contam_hoje_e_o_limite() -> None:
     assert dias_uteis_entre(date(2026, 12, 5), date(2026, 12, 4)) == 0
 
 
-def test_prazo_do_edital_aberto_e_vencido(catalogo: Catalogo) -> None:
+def test_prazo_tem_limite_estimado_data_segura_e_sessao_considerada(catalogo: Catalogo) -> None:
     aberto = avaliar({}, _edital(), catalogo, HOJE).prazo
     vencido = avaliar({}, _edital(), catalogo, date(2026, 12, 7)).prazo
 
-    assert (aberto.data_limite, aberto.dias_uteis_restantes, aberto.vencido) == (
-        date(2026, 12, 4),
-        5,
-        False,
-    )
+    assert (aberto.data_limite, aberto.data_segura) == (date(2026, 12, 4), date(2026, 12, 3))
+    assert (aberto.dias_uteis_restantes, aberto.vencido) == (5, False)
+    assert (aberto.data_sessao, aberto.origem_sessao) == (ABERTURA, "encerramento")
     assert (vencido.dias_uteis_restantes, vencido.vencido) == (0, True)
     assert aberto.origem == "lei" and aberto.fundamento is not None
     assert aberto.fundamento.texto == "art. 164 da Lei nº 14.133/2021"
-    assert "prevalece" in aberto.aviso and "Estimativa" in aberto.aviso
+    for trecho in ("Estimativa", "prevalece", "data segura", "leitura mais restritiva"):
+        assert trecho in aberto.aviso
 
 
-def test_prazo_sem_data_de_abertura(catalogo: Catalogo) -> None:
+def test_prazo_sem_data_de_sessao(catalogo: Catalogo) -> None:
     prazo = avaliar({}, DadosEdital(fonte="pncp"), catalogo, HOJE).prazo
 
-    assert (prazo.data_limite, prazo.dias_uteis_restantes, prazo.vencido) == (None, None, None)
+    assert (prazo.data_sessao, prazo.data_limite, prazo.data_segura) == (None, None, None)
+    assert (prazo.dias_uteis_restantes, prazo.vencido) == (None, None)
 
 
-def test_prazo_de_estatal_avisa_que_o_regulamento_nao_foi_verificado(catalogo: Catalogo) -> None:
+def test_prazo_de_estatal_e_de_5_dias_uteis_pela_lei_13303(catalogo: Catalogo) -> None:
     prazo = avaliar({}, _edital("sanepar"), catalogo, HOJE).prazo
 
-    assert "regulamento interno não foi verificado" in prazo.aviso
-    assert prazo.fundamento is not None and prazo.fundamento.por_analogia
+    # Sessão na quarta 09/12/2026: 08, 07, 04, 03 e 02/12.
+    assert (prazo.dias_uteis_antes, prazo.data_limite) == (5, date(2026, 12, 2))
+    assert prazo.data_segura == date(2026, 12, 1)
+    assert prazo.fundamento is not None
+    assert prazo.fundamento.texto == "art. 87, § 1º, da Lei nº 13.303/2016"
+    assert prazo.fundamento.status == "verificado" and not prazo.fundamento.por_analogia
+    assert "art. 87, § 1º, da Lei nº 13.303/2016" in prazo.aviso
+    assert "regulamento interno da empresa e do edital, que prevalecem" in prazo.aviso
+    assert "pedido de esclarecimento" in prazo.aviso
+    assert citacoes_fora_do_catalogo(prazo.aviso, catalogo) == []
 
 
-@pytest.mark.parametrize(
-    "prazos",
-    [
-        {"impugnacao": {"numero": 5, "unidade": "dias úteis", "trecho": "até 5 dias úteis"}},
-        [{"tipo": "impugnacao", "dias_uteis": 5, "trecho": "até 5 dias úteis", "pagina": 2}],
-    ],
-)
-def test_prazo_lido_no_edital_prevalece(catalogo: Catalogo, prazos: Any) -> None:
+def test_estatal_reconhecida_pelo_nome_tambem_tem_5_dias(catalogo: Catalogo) -> None:
+    prazo = avaliar({}, _edital("pncp", orgao="Copasa MG"), catalogo, HOJE).prazo
+
+    assert (prazo.dias_uteis_antes, prazo.data_limite) == (5, date(2026, 12, 2))
+
+
+def _prazo_do_processo(**campos: Any) -> dict[str, Any]:
+    base = {"tipo": "impugnacao", "data": None, "dias_antes": None, "dias_uteis": False}
+    return {**base, "trecho": "impugnações até...", "pagina": 2, **campos}
+
+
+def test_prazo_relativo_lido_no_edital_prevalece(catalogo: Catalogo) -> None:
+    prazos = [_prazo_do_processo(dias_antes=2, dias_uteis=True)]
+
     prazo = avaliar({"prazos_processo": prazos}, _edital("sanepar"), catalogo, HOJE).prazo
 
-    assert (prazo.origem, prazo.dias_uteis_antes) == ("edital", 5)
-    assert prazo.data_limite == date(2026, 12, 2)
-    assert prazo.evidencia is not None and prazo.evidencia.trecho == "até 5 dias úteis"
+    assert (prazo.origem, prazo.dias_uteis_antes) == ("edital", 2)
+    assert (prazo.data_limite, prazo.data_segura) == (date(2026, 12, 7), date(2026, 12, 4))
+    assert prazo.evidencia is not None and prazo.evidencia.trecho == "impugnações até..."
+    # Com o prazo do próprio edital, o aviso não repete o prazo da lei.
+    assert "5 dias úteis" not in prazo.aviso
+
+
+def test_prazo_em_data_por_extenso_lida_no_edital_prevalece(catalogo: Catalogo) -> None:
+    prazos = [_prazo_do_processo(data="2026-12-01", hora="17:00")]
+
+    prazo = avaliar({"prazos_processo": prazos}, _edital(), catalogo, HOJE).prazo
+
+    assert (prazo.origem, prazo.dias_uteis_antes) == ("edital", None)
+    assert (prazo.data_limite, prazo.data_segura) == (date(2026, 12, 1), date(2026, 11, 30))
+
+
+def test_prazo_em_dias_corridos_recua_para_dia_util(catalogo: Catalogo) -> None:
+    # 3 dias corridos antes da quarta 09/12 é domingo 06/12: vale a sexta 04/12.
+    prazos = [_prazo_do_processo(dias_antes=3, dias_uteis=False)]
+
+    prazo = avaliar({"prazos_processo": prazos}, _edital(), catalogo, HOJE).prazo
+
+    assert (prazo.origem, prazo.data_limite) == ("edital", date(2026, 12, 4))
 
 
 @pytest.mark.parametrize(
     "prazos",
     [
-        {"impugnacao": {"numero": 2, "unidade": "dias corridos", "trecho": "2 dias"}},
-        {"impugnacao": {"numero": 99, "trecho": "99"}},
-        {"recurso": {"numero": 5, "trecho": "5 dias úteis"}},
+        # Só `tipo = "impugnacao"` é prazo de protocolo: esclarecimento, sessão e visita não.
+        [_prazo_do_processo(tipo="esclarecimento", dias_antes=1, dias_uteis=True)],
+        [_prazo_do_processo(tipo="sessao", data="2026-12-01")],
+        [_prazo_do_processo(dias_antes=99, dias_uteis=True)],
+        [_prazo_do_processo()],
+        # Data "limite" depois da sessão é leitura errada.
+        [_prazo_do_processo(data="2026-12-20")],
+        {"impugnacao": {"numero": 1}},
         "texto solto",
     ],
 )
-def test_prazo_do_edital_em_formato_inesperado_cai_no_do_catalogo(
-    catalogo: Catalogo, prazos: Any
-) -> None:
+def test_prazo_do_edital_inaproveitavel_cai_no_do_catalogo(catalogo: Catalogo, prazos: Any) -> None:
     prazo = avaliar({"prazos_processo": prazos}, _edital(), catalogo, HOJE).prazo
 
     assert (prazo.origem, prazo.dias_uteis_antes) == ("lei", 3)
+    assert prazo.data_limite == date(2026, 12, 4)
 
 
-def test_data_do_certame_e_a_mais_tardia() -> None:
+def test_data_da_sessao_por_fonte_e_a_mais_cedo_para_fonte_desconhecida(
+    catalogo: Catalogo,
+) -> None:
     cedo, tarde = datetime(2026, 11, 20, 8), datetime(2026, 12, 9, 11)
 
-    assert data_do_certame(cedo, tarde) == tarde
-    assert data_do_certame(tarde, cedo) == tarde
-    assert data_do_certame(None, cedo) == cedo
-    assert data_do_certame(None, None) is None
+    assert data_do_certame("pncp", cedo, tarde, catalogo) == (tarde, "encerramento")
+    assert data_do_certame("caesb", cedo, tarde, catalogo) == (tarde, "encerramento")
+    assert data_do_certame("sanepar", tarde, cedo, catalogo) == (tarde, "abertura")
+    # Fonte nova: o lado seguro é a data mais cedo (o limite sai antes, nunca depois).
+    assert data_do_certame("fonte_nova", cedo, tarde, catalogo) == (cedo, "mais_cedo")
+    assert data_do_certame("fonte_nova", tarde, cedo, catalogo) == (cedo, "mais_cedo")
+    # A data da sessão da fonte falta: a que houver.
+    assert data_do_certame("pncp", cedo, None, catalogo) == (cedo, "mais_cedo")
+    assert data_do_certame("pncp", None, None, catalogo) == (None, None)
 
 
 # ------------------------------------------------------------------------------------------
@@ -660,13 +889,28 @@ def test_data_do_certame_e_a_mais_tardia() -> None:
     [
         "Conforme o Acórdão 1234/2020-Plenário, a exigência é irregular.",
         "Ac. 2291/2021 veda o somatório.",
-        "Acórdão TCU nº 924/2021-Plenário",  # número do catálogo, ano errado
+        "Acórdão TCU nº 825/2018-Plenário",  # número do catálogo, ano errado
+        "Acórdão TCU nº 825/2019-2ª Câmara",  # colegiado errado
+        "Acórdão nº 2622 de 2013",
         "A Súmula TCU nº 222 trata do tema.",
         "Súmula 30 do TCE-SP",
+        "Súmula STJ 263",  # número do catálogo, tribunal errado
         "nos termos do art. 30 da Lei nº 14.133/2021",
+        "art. 58 da Lei 14.133",  # o art. 58 do catálogo é da Lei 13.303
+        "art. 58, inciso II, da Lei nº 14.133/2021",
+        "art. 67, § 9º, da Lei nº 14.133/2021",  # parágrafo fora do catálogo
+        "arts. 67 e 70 da Lei nº 14.133/2021",
         "art. 67 da Lei 8.666/1993",
+        "Lei 8.666",
         "o Decreto nº 10.024/2019 dispõe",
         "Instrução Normativa SEGES nº 3/2018",
+        "IN 5/2017",
+        "IN SEGES nº 5",
+        "Tema 1.038 do STJ",
+        "REsp 1.234.567",
+        "jurisprudência pacífica do TCU",
+        "conforme o parágrafo único",
+        "nos termos do inciso II",
     ],
 )
 def test_validador_reprova_citacao_fora_do_catalogo(catalogo: Catalogo, texto: str) -> None:
@@ -677,10 +921,11 @@ def test_validador_reprova_citacao_fora_do_catalogo(catalogo: Catalogo, texto: s
     "texto",
     [
         "art. 67, § 2º, da Lei nº 14.133/2021 e Súmula TCU nº 263",
-        "Acórdão TCU nº 924/2022-Plenário e Acórdão TCU nº 7982/2017-2ª Câmara",
+        "art. 67, inciso I, da Lei nº 14.133/2021; art. 87, § 1º, da Lei nº 13.303/2016",
+        "Acórdão TCU nº 825/2019-Plenário e Acórdão TCU nº 7982/2017-2ª Câmara",
         "Lei 13.303/2016, por analogia a Lei 14.133",
         "texto sem citação nenhuma, com 3 dias úteis e R$ 1.234,56 em 04/12/2026",
-        "> o edital cita o art. 30 da Lei 8.666/1993 e o Acórdão 1/2001",
+        "> o edital cita o art. 30 da Lei 8.666/1993, o Acórdão 1/2001 e a IN 5/2017",
     ],
 )
 def test_validador_aprova_o_que_esta_no_catalogo_e_o_trecho_citado(
@@ -689,13 +934,19 @@ def test_validador_aprova_o_que_esta_no_catalogo_e_o_trecho_citado(
     assert citacoes_fora_do_catalogo(texto, catalogo) == []
 
 
+def test_validador_aprova_toda_citacao_do_catalogo_por_extenso(catalogo: Catalogo) -> None:
+    for citacao in catalogo.citacoes.values():
+        assert citacoes_fora_do_catalogo(citacao.texto(), catalogo) == [], citacao.chave
+        assert citacoes_fora_do_catalogo(citacao.resumo, catalogo) == [], citacao.chave
+
+
 def _tudo() -> dict[str, Any]:
     """Exigências que disparam todas as entradas do catálogo."""
     return {
         "atestados": [
             _atestado(
-                "no mínimo 3 atestados, executados nos últimos 5 anos, conforme art. 30 da"
-                " Lei 8.666/1993",
+                "apresentar no mínimo 3 atestados de obra executada nos últimos 5 anos,"
+                " conforme art. 30 da Lei 8.666/1993",
                 quantidade="6000",
                 unidade="m",
                 quantidade_total="10000",
@@ -704,11 +955,10 @@ def _tudo() -> dict[str, Any]:
         ],
         "visita_tecnica": _cat("obrigatoria", "visita obrigatória"),
         "consorcio": _cat("vedado", "vedada a participação de consórcios"),
-        "indices_contabeis": [{"indice": "EG", "valor": 0.5, "trecho": "EG ≤ 0,50", "pagina": 14}],
-        "documentos": [_cat("outro", "faturamento mínimo anual de R$ 5 milhões")],
+        "indices_contabeis": [_indice("eg", "<=", "0.5")],
+        "documentos": [_cat("outro", "comprovar faturamento mínimo anual de R$ 5 milhões")],
         "patrimonio_liquido_minimo": _valor("200000", "PL mínimo"),
-        "garantia_proposta_percentual": _valor("1", "garantia de proposta de 1%"),
-        "qualificacao_pessoal": [{"valor": "engenheiro", "trecho": "CTPS assinada", "pagina": 8}],
+        **_vinculo("o profissional deverá comprovar vínculo por CTPS assinada"),
     }
 
 
@@ -736,18 +986,60 @@ def test_minuta_usa_todas_as_entradas_e_so_cita_o_catalogo(catalogo: Catalogo, f
         if "8.666" in linha or "Decreto" in linha:
             assert linha.startswith("> ")
     assert "## Pedido de esclarecimento" in minuta and "## Impugnação" in minuta
-    assert "## Pontos a verificar antes de protocolar" in minuta
-    assert "Prazo-limite estimado para protocolar: 04/12/2026" in minuta
-    assert "A conferir no inteiro teor antes de citar" in minuta
-    assert ("por analogia" in minuta) == (fonte == "sanepar")
+    assert ("argumento por analogia" in minuta) == (fonte == "sanepar")
     for ponto in resultado.pontos:
         assert ponto.titulo in minuta and ponto.argumento in minuta
         for evidencia in ponto.evidencias:
             assert f"> {evidencia.trecho}" in minuta
 
 
-def test_minuta_sem_pontos_e_nula(catalogo: Catalogo) -> None:
+@pytest.mark.parametrize("fonte", ["pncp", "sanepar"])
+def test_minuta_separa_o_que_se_protocola_das_notas_internas(
+    catalogo: Catalogo, fonte: str
+) -> None:
+    resultado = _avaliar(catalogo, _tudo(), fonte=fonte)
+    minuta = gerar_minuta(resultado, DADOS_MINUTA, catalogo, HOJE)
+    assert minuta is not None
+
+    peca, notas = minuta.split(f"## {CORTE}")
+
+    # Na peça: nada de força, de "a conferir", de acórdão, de prazo ou de ponto condicional.
+    for interno in ("Força estimada", "A conferir", "Acórdão", "Limite estimado", "Radar não"):
+        assert interno not in peca, interno
+    assert "## Pedido" in peca and "[Nome e assinatura do representante legal]" in peca
+    # Nas notas: as duas datas, a sessão considerada e os fundamentos com o status.
+    limite, segura = (
+        ("02/12/2026", "01/12/2026")
+        if fonte == "sanepar"
+        else (
+            "04/12/2026",
+            "03/12/2026",
+        )
+    )
+    assert f"Limite estimado: {limite}" in notas
+    assert f"Data segura para protocolar: {segura}" in notas
+    assert "Sessão considerada: 09/12/2026 11:00" in notas
+    assert "A conferir no inteiro teor antes de citar" in notas
+    assert "Conferido na fonte oficial" in notas and "Força estimada da tese" in notas
+    assert "Pontos a verificar antes de protocolar (fora do pedido)" in notas
+
+
+def test_minuta_so_com_ponto_condicional_ou_sem_ponto_e_nula(catalogo: Catalogo) -> None:
+    so_condicional = _avaliar(catalogo, {"atestados": [_atestado(quantidade="100", unidade="km")]})
+    assert [p.condicional for p in so_condicional.pontos] == [True]
+
+    assert gerar_minuta(so_condicional, DADOS_MINUTA, catalogo, HOJE) is None
     assert gerar_minuta(_avaliar(catalogo, {}), DADOS_MINUTA, catalogo, HOJE) is None
+
+
+def test_minuta_so_de_esclarecimento_nao_pede_retificacao(catalogo: Catalogo) -> None:
+    resultado = _avaliar(catalogo, {"visita_tecnica": _cat("obrigatoria", "visita obrigatória")})
+
+    minuta = gerar_minuta(resultado, DADOS_MINUTA, catalogo, HOJE)
+
+    assert minuta is not None and "## Impugnação" not in minuta
+    assert "retificação do edital" not in minuta
+    assert "Solicita-se esclarecer se o edital admite essa declaração" in minuta
 
 
 def test_minuta_avisa_prazo_vencido(catalogo: Catalogo) -> None:
@@ -758,20 +1050,24 @@ def test_minuta_avisa_prazo_vencido(catalogo: Catalogo) -> None:
     assert minuta is not None and "PRAZO ESTIMADO JÁ VENCIDO" in minuta
 
 
-def test_minuta_nao_sai_com_citacao_fora_do_catalogo(catalogo: Catalogo) -> None:
+@pytest.mark.parametrize(
+    ("acrescimo", "achado"),
+    [
+        (" Ver o Acórdão 1234/2020-Plenário.", "Acórdão"),
+        (" Ver o art. 67, § 9º, da Lei nº 14.133/2021.", "art. 6"),
+        (" Conforme o Tema 1.038.", "Tema 1"),
+    ],
+)
+def test_minuta_nao_sai_com_citacao_fora_do_catalogo(
+    catalogo: Catalogo, acrescimo: str, achado: str
+) -> None:
     resultado = _avaliar(catalogo, {"consorcio": _cat("vedado")})
     ponto = resultado.pontos[0]
     adulterado = resultado.model_copy(
-        update={
-            "pontos": [
-                ponto.model_copy(
-                    update={"argumento": f"{ponto.argumento} Ver o Acórdão 1234/2020-Plenário."}
-                )
-            ]
-        }
+        update={"pontos": [ponto.model_copy(update={"argumento": ponto.argumento + acrescimo})]}
     )
 
     with pytest.raises(CitacaoForaDoCatalogo) as erro:
         gerar_minuta(adulterado, DADOS_MINUTA, catalogo, HOJE)
 
-    assert erro.value.citacoes == ["Acórdão 1234/2020"]
+    assert achado in erro.value.citacoes

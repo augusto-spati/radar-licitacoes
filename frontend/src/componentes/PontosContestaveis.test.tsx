@@ -4,16 +4,26 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 import type {Contestaveis, PontoContestavel} from '../dados/tipos';
 import type {Carga} from '../dados/useCarga';
 import {fonteFalsa, renderizar} from '../testes/apoio';
-import {PontosContestaveis, textoDoPrazo} from './PontosContestaveis';
+import {PontosContestaveis, textoDaSessao, textoDoPrazo} from './PontosContestaveis';
 
 const prazo = (parcial: Partial<Contestaveis['prazo']> = {}): Contestaveis['prazo'] => ({
-  data_abertura: '2026-12-09T11:00:00',
+  data_sessao: '2026-12-09T11:00:00',
+  origem_sessao: 'encerramento',
   data_limite: '2026-12-04',
+  data_segura: '2026-12-03',
   dias_uteis_antes: 3,
   dias_uteis_restantes: 5,
   vencido: false,
   origem: 'lei',
-  fundamento: null,
+  fundamento: {
+    chave: 'l14133-art164',
+    tipo: 'lei',
+    texto: 'art. 164 da Lei nº 14.133/2021',
+    status: 'verificado',
+    resumo: 'Até 3 dias úteis antes da abertura.',
+    fonte: 'https://www.planalto.gov.br/',
+    por_analogia: false,
+  },
   evidencia: null,
   aviso: 'Estimativa: o prazo do edital prevalece.',
   ...parcial,
@@ -68,6 +78,7 @@ const dados = (parcial: Partial<Contestaveis> = {}): Contestaveis => ({
   prazo: prazo(),
   pontos_contestaveis: [ponto()],
   minuta: '# Rascunho — revisão jurídica obrigatória antes de protocolar\n\ntexto',
+  minuta_indisponivel: null,
   minuta_cabecalho: 'Rascunho — revisão jurídica obrigatória antes de protocolar',
   minuta_arquivo: 'minuta-pncp-1-1-1-2026.md',
   ...parcial,
@@ -93,7 +104,7 @@ afterEach(() => {
 describe('textoDoPrazo', () => {
   it('diz o último dia e quantos dias úteis faltam', () => {
     expect(textoDoPrazo(prazo())).toBe(
-      'Prazo-limite estimado para impugnar ou pedir esclarecimento: 04/12/2026 (5 dias úteis, contando hoje).',
+      'Limite estimado para impugnar: 04/12/2026 (5 dias úteis, contando hoje).',
     );
     expect(textoDoPrazo(prazo({dias_uteis_restantes: 1}))).toContain('(último dia útil)');
   });
@@ -103,8 +114,18 @@ describe('textoDoPrazo', () => {
       '04/12/2026 (já passou).',
     );
     expect(textoDoPrazo(prazo({data_limite: null, vencido: null}))).toBe(
-      'Prazo-limite: o edital não tem data de abertura conhecida.',
+      'Prazo para impugnar: o edital não tem data de sessão conhecida.',
     );
+  });
+
+  it('diz qual sessão foi considerada e de que data do cadastro ela veio', () => {
+    expect(textoDaSessao(prazo())).toBe(
+      'Sessão considerada: 09/12/2026 11:00 (encerramento do recebimento das propostas). Confira no edital.',
+    );
+    expect(textoDaSessao(prazo({origem_sessao: 'mais_cedo'}))).toContain(
+      '(a mais cedo das datas do cadastro)',
+    );
+    expect(textoDaSessao(prazo({data_sessao: null, origem_sessao: null}))).toBeNull();
   });
 });
 
@@ -112,8 +133,16 @@ describe('PontosContestaveis', () => {
   it('mostra força, fundamento, evidência e prazo-limite de cada ponto', () => {
     montar(pronto());
     expect(screen.getByRole('heading', {level: 2, name: 'Pontos contestáveis'})).toBeTruthy();
+    expect(screen.getByText('Data segura para protocolar: 03/12/2026.')).toBeTruthy();
     expect(screen.getByText(/04\/12\/2026 \(5 dias úteis, contando hoje\)/)).toBeTruthy();
+    expect(screen.getByText(/^Sessão considerada: 09\/12\/2026 11:00/)).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Contagem: 3 dias úteis antes da sessão (art. 164 da Lei nº 14.133/2021).',
+      ),
+    ).toBeTruthy();
     expect(screen.getByText('Estimativa: o prazo do edital prevalece.')).toBeTruthy();
+    expect(screen.queryByText(/deduzido do nome do órgão/)).toBeNull();
     expect(screen.getByText('Regime considerado: Lei 14.133/2021.')).toBeTruthy();
     expect(screen.getByText('Tese forte')).toBeTruthy();
     expect(screen.getByText('Caminho sugerido: impugnação.')).toBeTruthy();
@@ -142,6 +171,30 @@ describe('PontosContestaveis', () => {
       screen.getByText('Fundamento: art. 69, § 4º, da Lei nº 14.133/2021 (por analogia).'),
     ).toBeTruthy();
     expect(screen.getByText(/Regime considerado: estatal/)).toBeTruthy();
+  });
+
+  it('pede confirmação quando o regime veio do nome do órgão', () => {
+    montar(pronto({regime: '13303-analogia', regime_origem: 'nome_orgao'}));
+    expect(
+      screen.getByText(/O regime foi deduzido do nome do órgão: confirme no edital\./),
+    ).toBeTruthy();
+  });
+
+  it('diz na tela quando a minuta foi reprovada ou não pode sair', () => {
+    const motivo = 'Minuta indisponível: o texto montado traria citação que não está no catálogo.';
+    montar(pronto({minuta: null, minuta_indisponivel: motivo}));
+    expect(screen.getByText(motivo)).toBeTruthy();
+    expect(screen.queryByRole('button', {name: 'Copiar minuta'})).toBeNull();
+    expect(screen.getByText('Tese forte')).toBeTruthy();
+  });
+
+  it('prazo vencido não mostra data segura; prazo do edital diz a origem', () => {
+    montar(pronto({prazo: prazo({vencido: true, dias_uteis_restantes: 0})}));
+    expect(screen.queryByText(/Data segura/)).toBeNull();
+    expect(screen.getByText(/04\/12\/2026 \(já passou\)/)).toBeTruthy();
+    cleanup();
+    montar(pronto({prazo: prazo({origem: 'edital', dias_uteis_antes: null})}));
+    expect(screen.getByText('Prazo lido no próprio edital.')).toBeTruthy();
   });
 
   it('copia a minuta e avisa', async () => {

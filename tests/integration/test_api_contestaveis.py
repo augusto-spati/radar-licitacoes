@@ -53,14 +53,14 @@ def cliente(sessao: Session, tmp_path: Path) -> TestClient:
     return TestClient(criar_app(fabrica, filtro, relogio=lambda: AGORA))
 
 
-def _registrar(sessao: Session) -> None:
+def _registrar(sessao: Session, situacao: int = 1) -> None:
     registro = copy.deepcopy(AMOSTRA)
     registro["numeroControlePNCP"] = NUMERO
     registro["objetoCompra"] = "Pesquisa de vazamento"
     registro["dataAberturaProposta"] = "2026-11-20T08:00:00"
     registro["dataEncerramentoProposta"] = "2026-12-09T11:00:00"
     registro["valorTotalEstimado"] = 1000000.0
-    registro["situacaoCompraId"] = 1
+    registro["situacaoCompraId"] = situacao
     registrar(sessao, [registro])
 
 
@@ -132,7 +132,10 @@ def test_sem_analise_devolve_so_o_prazo(cliente: TestClient, sessao: Session) ->
     assert corpo["analisado"] is False
     assert corpo["pontos_contestaveis"] == [] and corpo["minuta"] is None
     # A sessão é o encerramento das propostas (09/12), não o início do recebimento (20/11).
-    assert corpo["prazo"]["data_abertura"] == "2026-12-09T11:00:00"
+    assert corpo["prazo"]["data_sessao"] == "2026-12-09T11:00:00"
+    assert corpo["prazo"]["origem_sessao"] == "encerramento"
+    assert corpo["prazo"]["data_segura"] == "2026-12-03"
+    assert corpo["minuta_indisponivel"] is None
     assert corpo["prazo"]["data_limite"] == "2026-12-04"
     assert corpo["prazo"]["dias_uteis_restantes"] == 5 and corpo["prazo"]["vencido"] is False
     assert corpo["regime"] == "14133"
@@ -178,8 +181,64 @@ def test_pontos_com_evidencia_na_pagina_do_pdf_e_minuta(
     minuta = corpo["minuta"]
     assert minuta.startswith("# Rascunho — revisão jurídica obrigatória antes de protocolar")
     assert "> termo de referencia.pdf" in minuta and "(página 3)" in minuta
+    assert "Limite estimado: 04/12/2026" in minuta and "Data segura para protocolar" in minuta
+    assert corpo["minuta_indisponivel"] is None
     assert corpo["minuta_arquivo"] == "minuta-pncp-78200482000110-1-000298-2026.md"
     assert cliente.get(ROTA.replace("/2026", "%2F2026")).json() == corpo
+
+
+CONSORCIO_VEDADO = {"consorcio": {"valor": "vedado", "trecho": "vedado", "pagina": 5}}
+
+
+def test_edital_que_nao_esta_aberto_nao_tem_minuta_e_a_resposta_diz_por_que(
+    cliente: TestClient, sessao: Session
+) -> None:
+    _registrar(sessao, situacao=3)
+    _analisar(sessao, CONSORCIO_VEDADO)
+
+    corpo = cliente.get(ROTA).json()
+
+    assert [p["id"] for p in corpo["pontos_contestaveis"]] == ["consorcio-vedado"]
+    assert corpo["minuta"] is None
+    assert corpo["minuta_indisponivel"] == "Minuta indisponível: o edital não está aberto."
+
+
+def test_minuta_reprovada_pelo_validador_aparece_na_resposta(
+    cliente: TestClient, sessao: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from radar.analise import CitacaoForaDoCatalogo
+    from radar.api import contestaveis as modulo
+
+    def reprovar(*_: object) -> str:
+        raise CitacaoForaDoCatalogo(["Acórdão 1/2001"])
+
+    monkeypatch.setattr(modulo, "gerar_minuta", reprovar)
+    _registrar(sessao)
+    _analisar(sessao, CONSORCIO_VEDADO)
+
+    corpo = cliente.get(ROTA).json()
+
+    assert corpo["minuta"] is None and len(corpo["pontos_contestaveis"]) == 1
+    assert corpo["minuta_indisponivel"].startswith("Minuta indisponível: o texto montado")
+
+
+def test_so_ponto_a_verificar_nao_gera_minuta_nem_motivo(
+    cliente: TestClient, sessao: Session
+) -> None:
+    _registrar(sessao)
+    atestado = {
+        "descricao": "rede",
+        "quantidade": "100",
+        "unidade": "km",
+        "trecho": "atestado de 100 km",
+        "pagina": 2,
+    }
+    _analisar(sessao, {"atestados": [atestado]})
+
+    corpo = cliente.get(ROTA).json()
+
+    assert [p["condicional"] for p in corpo["pontos_contestaveis"]] == [True]
+    assert corpo["minuta"] is None and corpo["minuta_indisponivel"] is None
 
 
 def test_sem_catalogo_da_503_e_o_resto_funciona(

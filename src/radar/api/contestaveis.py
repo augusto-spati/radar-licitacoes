@@ -17,10 +17,10 @@ from radar.analise import (
     Forca,
     FundamentoPonto,
     OrigemRegime,
+    OrigemSessao,
     Regime,
     TipoPedido,
     avaliar_contestaveis,
-    data_do_certame,
     gerar_minuta,
     pagina_no_documento,
 )
@@ -36,6 +36,11 @@ AVISO_CONTESTAVEIS = (
     ' Só aparecem teses de um catálogo fechado; as marcadas como "a conferir" não tiveram o'
     " inteiro teor verificado. Confira o trecho no edital antes de agir."
 )
+MINUTA_SEM_CITACAO_SEGURA = (
+    "Minuta indisponível: o texto montado traria citação que não está no catálogo, e por isso"
+    " não foi gerado. Os pontos acima continuam valendo como triagem."
+)
+MINUTA_EDITAL_FECHADO = "Minuta indisponível: o edital não está aberto."
 
 
 class EvidenciaOut(BaseModel):
@@ -47,10 +52,13 @@ class EvidenciaOut(BaseModel):
 
 
 class PrazoOut(BaseModel):
-    # Sessão de abertura considerada (ISO sem fuso, hora de Brasília) e o último dia (AAAA-MM-DD).
-    data_abertura: str | None
+    # A sessão considerada (ISO sem fuso, hora de Brasília) e de qual data do cadastro ela veio.
+    data_sessao: str | None
+    origem_sessao: OrigemSessao | None
+    # O limite estimado e a data segura para protocolar, antes dele (AAAA-MM-DD).
     data_limite: str | None
-    dias_uteis_antes: int
+    data_segura: str | None
+    dias_uteis_antes: int | None
     dias_uteis_restantes: int | None
     vencido: bool | None
     origem: str
@@ -77,12 +85,15 @@ class ContestaveisOut(BaseModel):
     analisado: bool
     versao_catalogo: str
     regime: Regime
+    # `nome_orgao`: o regime saiu do nome do órgão, não da fonte; a tela pede confirmação.
     regime_origem: OrigemRegime
     aviso: str
     prazo: PrazoOut
     pontos_contestaveis: list[PontoContestavelOut]
-    # Rascunho em Markdown (por template, sem IA); nulo sem ponto contestável.
+    # Rascunho em Markdown (por template, sem IA); nulo sem ponto firme ou quando reprovado.
     minuta: str | None
+    # Por que não há minuta apesar de haver ponto firme (para a tela dizer).
+    minuta_indisponivel: str | None
     minuta_cabecalho: str
     minuta_arquivo: str
 
@@ -103,8 +114,10 @@ def _evidencia_out(evidencia: Evidencia) -> EvidenciaOut:
 
 def _prazo_out(prazo: Prazo) -> PrazoOut:
     return PrazoOut(
-        data_abertura=None if prazo.data_abertura is None else prazo.data_abertura.isoformat(),
+        data_sessao=None if prazo.data_sessao is None else prazo.data_sessao.isoformat(),
+        origem_sessao=prazo.origem_sessao,
         data_limite=None if prazo.data_limite is None else prazo.data_limite.isoformat(),
+        data_segura=None if prazo.data_segura is None else prazo.data_segura.isoformat(),
         dias_uteis_antes=prazo.dias_uteis_antes,
         dias_uteis_restantes=prazo.dias_uteis_restantes,
         vencido=prazo.vencido,
@@ -119,33 +132,14 @@ def _nome_do_arquivo(id_publico: str) -> str:
     return f"minuta-{re.sub(r'[^A-Za-z0-9]+', '-', id_publico).strip('-').lower()}.md"
 
 
-def contestaveis_out(
-    edital: EditalDetalhe, lida: AnaliseLida | None, catalogo: Catalogo, hoje: date
-) -> ContestaveisOut:
-    """Calculado na leitura, sem IA: muda com o catálogo e com o dia, sem regravar nada."""
-    dados = DadosEdital(
-        fonte=edital.fonte,
-        orgao_nome=edital.orgao_nome,
-        valor_estimado=edital.valor_estimado,
-        data_abertura=data_do_certame(
-            edital.data_abertura_proposta, edital.data_encerramento_proposta
-        ),
-    )
-    bruto = avaliar_contestaveis(
-        None if lida is None else lida.analise.exigencias, dados, catalogo, hoje
-    )
-    prazo = bruto.prazo
-    if prazo.evidencia is not None:
-        prazo = prazo.model_copy(update={"evidencia": _no_pdf(prazo.evidencia, lida)})
-    resultado: Contestaveis = bruto.model_copy(
-        update={
-            "prazo": prazo,
-            "pontos": [
-                p.model_copy(update={"evidencias": [_no_pdf(e, lida) for e in p.evidencias]})
-                for p in bruto.pontos
-            ],
-        }
-    )
+def _minuta(
+    edital: EditalDetalhe, resultado: Contestaveis, catalogo: Catalogo, hoje: date
+) -> tuple[str | None, str | None]:
+    """(minuta, por que não há). Sem ponto firme não há minuta nem motivo a dar."""
+    if not any(not p.condicional for p in resultado.pontos):
+        return None, None
+    if edital.situacao_normalizada != "aberta":
+        return None, MINUTA_EDITAL_FECHADO
     link = link_http(edital.link_origem) or link_reserva(edital.fonte, edital.id_na_fonte)
     try:
         minuta = gerar_minuta(
@@ -165,7 +159,37 @@ def contestaveis_out(
             "minuta_citacao_fora_do_catalogo",
             extra={"id_publico": edital.id_publico, "citacoes": erro.citacoes},
         )
-        minuta = None
+        return None, MINUTA_SEM_CITACAO_SEGURA
+    return minuta, None
+
+
+def contestaveis_out(
+    edital: EditalDetalhe, lida: AnaliseLida | None, catalogo: Catalogo, hoje: date
+) -> ContestaveisOut:
+    """Calculado na leitura, sem IA: muda com o catálogo e com o dia, sem regravar nada."""
+    dados = DadosEdital(
+        fonte=edital.fonte,
+        orgao_nome=edital.orgao_nome,
+        valor_estimado=edital.valor_estimado,
+        data_abertura=edital.data_abertura_proposta,
+        data_encerramento=edital.data_encerramento_proposta,
+    )
+    bruto = avaliar_contestaveis(
+        None if lida is None else lida.analise.exigencias, dados, catalogo, hoje
+    )
+    prazo = bruto.prazo
+    if prazo.evidencia is not None:
+        prazo = prazo.model_copy(update={"evidencia": _no_pdf(prazo.evidencia, lida)})
+    resultado: Contestaveis = bruto.model_copy(
+        update={
+            "prazo": prazo,
+            "pontos": [
+                p.model_copy(update={"evidencias": [_no_pdf(e, lida) for e in p.evidencias]})
+                for p in bruto.pontos
+            ],
+        }
+    )
+    minuta, indisponivel = _minuta(edital, resultado, catalogo, hoje)
     return ContestaveisOut(
         id_publico=edital.id_publico,
         analisado=lida is not None,
@@ -189,6 +213,7 @@ def contestaveis_out(
             for p in resultado.pontos
         ],
         minuta=minuta,
+        minuta_indisponivel=indisponivel,
         minuta_cabecalho=CABECALHO_MINUTA,
         minuta_arquivo=_nome_do_arquivo(edital.id_publico),
     )
