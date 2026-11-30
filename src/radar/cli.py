@@ -544,7 +544,8 @@ def _rodar_contratos_tcepe(sessao: Session, criterios: Criterios, hoje: date, li
         return 1
     typer.echo(
         f"contratos tcepe-compesa: {resumo.lidos} instrumentos lidos, {resumo.gravados} "
-        f"gravados, {resumo.contratadas} contratadas lidas, {resumo.falhas} falhas"
+        f"gravados, {resumo.apagados} apagados, {resumo.contratadas} contratadas lidas, "
+        f"{resumo.falhas} falhas"
     )
     return resumo.falhas
 

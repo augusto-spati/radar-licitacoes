@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 import pytest
-from sqlalchemy import Engine, select, text
+from sqlalchemy import Engine, func, select, text
 from sqlalchemy.orm import Session, sessionmaker
 from typer.testing import CliRunner
 
@@ -23,7 +23,12 @@ from radar.coleta import (
     consultar_termos,
     contratos_a_vencer,
 )
-from radar.coleta.contratos_tcepe import CNPJ_COMPESA, interpretar_instrumento
+from radar.coleta.contratos_tcepe import (
+    CNPJ_COMPESA,
+    PESSOA_FISICA,
+    _contratada,
+    interpretar_instrumento,
+)
 from radar.coleta.modelos import Contrato
 from radar.comum import Base, fabrica_sessao
 
@@ -38,9 +43,10 @@ CRITERIOS = CriteriosContrato(
     },
     ufs=["PE"],
 )
-# Os três contratos em execução da fixture que casam (os outros: ata, convênio, rescindido,
-# fim de vigência, natureza "Compras" e objetos fora destas linhas).
-CASAM = {"tcepe:60057332", "tcepe:60061482", "tcepe:60061598"}
+# Os dois contratos em execução da fixture que casam (os outros: ata, convênio, rescindido,
+# fim de vigência, natureza "Compras", objetos fora destas linhas e "REDE DE DISTRIBUIÇÃO DE
+# ÁGUA" sem manutenção/operação/ligação, que na Compesa é obra).
+CASAM = {"tcepe:60061482", "tcepe:60061598"}
 URL = "https://sistemas.tcepe.tc.br/DadosAbertos"
 
 
@@ -52,10 +58,18 @@ def _latin1(corpo: Any) -> bytes:
     return json.dumps(corpo, ensure_ascii=False).encode("iso-8859-1", errors="replace")
 
 
-def _responder(pedidos: list[httpx.Request]) -> Callable[[httpx.Request], httpx.Response]:
+def _envelope(conteudo: list[dict[str, Any]]) -> dict[str, Any]:
+    return {"resposta": {"status": "OK", "limiteResultado": "100000", "conteudo": conteudo}}
+
+
+def _responder(
+    pedidos: list[httpx.Request], instrumentos: list[dict[str, Any]] | None = None
+) -> Callable[[httpx.Request], httpx.Response]:
     def responder(pedido: httpx.Request) -> httpx.Response:
         pedidos.append(pedido)
         if pedido.url.path.endswith("Remessa_InstrumentoJuridico!json"):
+            if instrumentos is not None:
+                return httpx.Response(200, content=_latin1(_envelope(instrumentos)))
             return httpx.Response(200, content=_latin1(_json("instrumentos_802.json")))
         if pedido.url.path.endswith("Remessa_InstrumentoJuridicoParticipantes!json"):
             if pedido.url.params["instrumentoJuridicoIdId"] == "60061482":
@@ -67,10 +81,18 @@ def _responder(pedidos: list[httpx.Request]) -> Callable[[httpx.Request], httpx.
     return responder
 
 
-def _cliente() -> tuple[ClienteTcepe, list[httpx.Request]]:
+def _cliente(
+    instrumentos: list[dict[str, Any]] | None = None,
+) -> tuple[ClienteTcepe, list[httpx.Request]]:
     pedidos: list[httpx.Request] = []
-    http = httpx.Client(base_url=URL, transport=httpx.MockTransport(_responder(pedidos)))
-    return ClienteTcepe(http, pausa_s=0), pedidos
+    transporte = httpx.MockTransport(_responder(pedidos, instrumentos))
+    return ClienteTcepe(httpx.Client(base_url=URL, transport=transporte), pausa_s=0), pedidos
+
+
+def _copias(n: int, **campos: str) -> list[dict[str, Any]]:
+    """`n` instrumentos que casam (cópias do 60061482 com outro id), com `campos` trocados."""
+    base = next(r for r in _registros() if r["instrumentoJuridicoId"] == "60061482")
+    return [{**base, "instrumentoJuridicoId": str(70000000 + i), **campos} for i in range(n)]
 
 
 def _registros() -> list[dict[str, Any]]:
@@ -98,7 +120,7 @@ def test_sem_pe_nas_ufs_nada_fica() -> None:
 def test_coleta_grava_le_a_contratada_e_nao_apaga_na_releitura(sessao: Session) -> None:
     cliente, pedidos = _cliente()
     resumo = coletar_compesa(sessao, cliente, CRITERIOS, lambda: AGORA, 10, HOJE)
-    assert (resumo.lidos, resumo.gravados, resumo.falhas) == (10, 3, 0)
+    assert (resumo.lidos, resumo.gravados, resumo.falhas) == (10, 2, 0)
     assert resumo.contratadas == 1  # só a fixture do 60061482 tem participante
     caminhos = [p.url.path for p in pedidos]
     assert caminhos.count("/DadosAbertos/Remessa_InstrumentoJuridico!json") == 1
@@ -219,3 +241,49 @@ def test_atualizar_so_roda_o_tcepe_quando_pedido(
     )
     assert resultado.exit_code == 0, resultado.output
     assert "contratos tcepe-compesa: 10 instrumentos lidos" in resultado.output
+
+
+def test_leitura_completa_apaga_o_que_saiu_e_a_parcial_nao_mexe(sessao: Session) -> None:
+    dez = _copias(10)
+    coletar_compesa(sessao, _cliente(dez)[0], CRITERIOS, lambda: AGORA, 0, HOJE)
+    assert sessao.scalar(select(func.count()).select_from(Contrato)) == 10
+
+    # Um virou rescindido: a leitura seguinte (9 de 10, acima de 80%) o tira da tabela.
+    segunda = [*dez[:9], {**dez[9], "estagioInstrumentoJuridicoNome": "Concluído - Rescindido"}]
+    resumo = coletar_compesa(sessao, _cliente(segunda)[0], CRITERIOS, lambda: AGORA, 0, HOJE)
+    assert (resumo.apagados, resumo.falhas) == (1, 0)
+    ids = {c.id_pncp for c in contratos_a_vencer(sessao, HOJE, 24).contratos}
+    assert "tcepe:70000009" not in ids and len(ids) == 9
+
+    # Resposta parcial (5 de 9): não grava nem apaga.
+    resumo = coletar_compesa(sessao, _cliente(dez[:5])[0], CRITERIOS, lambda: AGORA, 0, HOJE)
+    assert (resumo.gravados, resumo.apagados, resumo.falhas) == (0, 0, 1)
+    assert sessao.scalar(select(func.count()).select_from(Contrato)) == 9
+
+
+def test_mesmo_numero_nao_junta_e_vencido_em_execucao_vira_grupo(sessao: Session) -> None:
+    # Dois instrumentos com o mesmo Numero/Ano e sem contratada; um com a data já vencida.
+    dois = _copias(2)
+    dois[1]["DataFimVigencia"] = "2026-10-01"
+    dois.append(
+        {
+            **dois[0],
+            "instrumentoJuridicoId": "70000009",
+            "estagioInstrumentoJuridicoNome": "Suspenso",
+        }
+    )
+    coletar_compesa(sessao, _cliente(dois)[0], CRITERIOS, lambda: AGORA, 0, HOJE)
+    saida = contratos_a_vencer_out(contratos_a_vencer(sessao, HOJE, 24), HOJE, 24, 1000)
+    por_id = {c.id_pncp: c for c in saida.contratos}
+    assert set(por_id) == {"tcepe:70000000", "tcepe:70000001", "tcepe:70000009"}
+    assert por_id["tcepe:70000001"].vencido_na_fonte is True
+    assert por_id["tcepe:70000000"].vencido_na_fonte is False
+    assert por_id["tcepe:70000009"].suspenso is True
+    assert saida.contratos[0].id_pncp == "tcepe:70000001"  # o vencido vem antes da janela
+
+
+def test_contratada_pessoa_fisica_nao_grava_nome() -> None:
+    pf = [{"participanteNome": "FULANO", "participanteDocumento": "***094194**",
+           "tipoParticipanteId": "PF"}]  # fmt: skip
+    assert _contratada(pf) == (None, PESSOA_FISICA)
+    assert _contratada([]) == (None, None)

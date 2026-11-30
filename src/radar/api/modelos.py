@@ -1376,6 +1376,9 @@ class ContratoAVencerOut(BaseModel):
     link_pncp: str
     # De onde veio: "PNCP" ou "TCE-PE" (Compesa, que não publica contratos no PNCP).
     fonte: Literal["PNCP", "TCE-PE"]
+    # TCE-PE: "Em execução" com a vigência informada já vencida (provável prorrogação: confirmar).
+    vencido_na_fonte: bool
+    suspenso: bool
 
 
 class ContratosAVencerOut(BaseModel):
@@ -1421,6 +1424,8 @@ def contratos_a_vencer_out(
                 linhas=c.linhas,
                 link_pncp=c.link_pncp,
                 fonte="TCE-PE" if c.fonte == "tcepe" else "PNCP",
+                vencido_na_fonte=c.vencido_na_fonte,
+                suspenso=c.suspenso,
             )
             for c in lista.contratos
         ],

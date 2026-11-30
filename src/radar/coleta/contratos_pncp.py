@@ -85,6 +85,7 @@ RECUO_TERMOS_RELEITURA = timedelta(days=365)
 REVISAR_TERMOS = timedelta(days=14)
 # Rescindidos aparecem na lista (como oportunidade) por este tempo depois da rescisão.
 MESES_RESCINDIDOS = 12
+MESES_VENCIDOS_TCEPE = 60  # em execução no TCE-PE com data vencida há até 5 anos
 
 
 class ErroContratos(Exception):
@@ -794,6 +795,9 @@ class ContratoAVencer:
     linhas: list[str]
     link_pncp: str  # no TCE-PE, a consulta do contrato nos dados abertos do tribunal
     fonte: str = "pncp"
+    # TCE-PE: em execução com a vigência informada já vencida (provável prorrogação).
+    vencido_na_fonte: bool = False
+    suspenso: bool = False
 
 
 @dataclass(frozen=True)
@@ -810,6 +814,11 @@ def _link(c: Contrato) -> str:
     if c.fonte == "tcepe":
         return link_tcepe(c.bruto)
     return link_contrato(c.orgao_cnpj, c.ano, c.sequencial)
+
+
+def _suspenso(bruto: dict[str, Any]) -> bool:
+    estagio = bruto.get("estagioInstrumentoJuridicoNome")
+    return isinstance(estagio, str) and _normalizar(estagio) == "suspenso"
 
 
 def _valor_atual(c: Contrato) -> Decimal | None:
@@ -844,9 +853,13 @@ def contratos_a_vencer(
     republicacao = (
         func.row_number()
         .over(
+            # No TCE-PE não há republicação: cada instrumento é ele mesmo.
             partition_by=(
                 Contrato.orgao_cnpj,
-                func.coalesce(Contrato.numero, Contrato.id_pncp),
+                case(
+                    (Contrato.fonte == "tcepe", Contrato.id_pncp),
+                    else_=func.coalesce(Contrato.numero, Contrato.id_pncp),
+                ),
                 func.coalesce(Contrato.fornecedor_cnpj, ""),
             ),
             order_by=(Contrato.data_publicacao.desc().nulls_last(), Contrato.id_pncp.desc()),
@@ -862,6 +875,13 @@ def contratos_a_vencer(
                 efetiva >= somar_meses(hoje, -MESES_RESCINDIDOS),
             ),
             and_(efetiva >= hoje, efetiva <= somar_meses(hoje, meses)),
+            # TCE-PE em execução com a data informada vencida: provável prorrogação.
+            and_(
+                Contrato.fonte == "tcepe",
+                Contrato.rescindido_em.is_(None),
+                efetiva >= somar_meses(hoje, -MESES_VENCIDOS_TCEPE),
+                efetiva < hoje,
+            ),
         )
     ]
     if ufs:
@@ -904,6 +924,8 @@ def contratos_a_vencer(
                 linhas=list(c.linhas),
                 link_pncp=_link(c),
                 fonte=c.fonte,
+                vencido_na_fonte=c.fonte == "tcepe" and fim < hoje,
+                suspenso=c.fonte == "tcepe" and _suspenso(c.bruto),
             )
         )
     return ListaContratos(contratos, total)

@@ -60,11 +60,33 @@ function Vencimento({c}: {c: ContratoAVencer}) {
       </VStack>
     );
   }
+  // TCE-PE: em execução com a data informada já vencida (a remessa não traz o aditivo).
+  if (c.vencido_na_fonte) {
+    return (
+      <DuasLinhas
+        principal={`Vencido no TCE-PE em ${formatarDia(c.vigencia_fim_efetiva)}`}
+        apoio="provável prorrogação, confirmar"
+      />
+    );
+  }
   return (
     <DuasLinhas
       principal={formatarDia(c.vigencia_fim_efetiva)}
       apoio={c.termos_consultados ? null : 'a confirmar (aditivos não lidos)'}
     />
+  );
+}
+
+/** Data de vencimento e, se o TCE-PE marca o contrato como suspenso, o selo. */
+function VencimentoComSelo({c}: {c: ContratoAVencer}) {
+  if (!c.suspenso) return <Vencimento c={c} />;
+  return (
+    <VStack gap={1}>
+      <Vencimento c={c} />
+      <Text type="supporting" weight="semibold" color="accent">
+        suspenso
+      </Text>
+    </VStack>
   );
 }
 
@@ -82,7 +104,7 @@ const COLUNAS = [
     key: 'vigencia_fim_efetiva',
     header: 'Vence em',
     width: proportional(1, {minWidth: 116}),
-    renderCell: (c: ContratoAVencer) => <Vencimento c={c} />,
+    renderCell: (c: ContratoAVencer) => <VencimentoComSelo c={c} />,
   },
   {
     key: 'orgao_nome',
@@ -149,7 +171,7 @@ const CABECALHO_CSV = [
   'Valor original',
   'Valor atual',
   'Aditivos',
-  'Link PNCP',
+  'Link',
   'Fonte',
 ];
 

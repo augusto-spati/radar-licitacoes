@@ -34,6 +34,8 @@ function contrato(parcial: Partial<ContratoAVencer> = {}): ContratoAVencer {
     linhas: ['comercial'],
     link_pncp: 'https://pncp.gov.br/app/contratos/48971139000109/2025/16',
     fonte: 'PNCP',
+    vencido_na_fonte: false,
+    suspenso: false,
     ...parcial,
   };
 }
@@ -100,6 +102,25 @@ describe('ContratosAVencer', () => {
     expect(screen.getByRole('link', {name: 'Abrir no TCE-PE'}).getAttribute('href')).toBe(tcepe);
     // Sem link (processo não informado ao tribunal): só o nome da fonte.
     expect(screen.getByText('TCE-PE')).toBeTruthy();
+  });
+
+  it('TCE-PE vencido em execução vira "provável prorrogação" e o suspenso ganha selo', async () => {
+    renderizar(<ContratosAVencer />, {
+      fonte: fonteFalsa({
+        contratosAVencer: lista([
+          contrato({
+            id_pncp: 'tcepe:1',
+            fonte: 'TCE-PE',
+            vencido_na_fonte: true,
+            vigencia_fim_efetiva: '2026-10-01',
+          }),
+          contrato({id_pncp: 'tcepe:2', fonte: 'TCE-PE', suspenso: true}),
+        ]),
+      }),
+    });
+    expect(await screen.findByText('Vencido no TCE-PE em 01/10/2026')).toBeTruthy();
+    expect(screen.getByText('provável prorrogação, confirmar')).toBeTruthy();
+    expect(screen.getByText('suspenso')).toBeTruthy();
   });
 
   it('avisa quando a lista veio cortada', async () => {

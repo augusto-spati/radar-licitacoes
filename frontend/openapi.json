@@ -1124,6 +1124,10 @@
             ],
             "title": "Rescindido Em"
           },
+          "suspenso": {
+            "title": "Suspenso",
+            "type": "boolean"
+          },
           "termos_consultados": {
             "title": "Termos Consultados",
             "type": "boolean"
@@ -1172,6 +1176,10 @@
             ],
             "title": "Valor Original"
           },
+          "vencido_na_fonte": {
+            "title": "Vencido Na Fonte",
+            "type": "boolean"
+          },
           "vigencia_fim": {
             "anyOf": [
               {
@@ -1219,7 +1227,9 @@
           "termos_consultados",
           "linhas",
           "link_pncp",
-          "fonte"
+          "fonte",
+          "vencido_na_fonte",
+          "suspenso"
         ],
         "title": "ContratoAVencerOut",
         "type": "object"

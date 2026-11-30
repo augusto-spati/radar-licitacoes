@@ -25,11 +25,12 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from radar.coleta.contratos_pncp import CriteriosContrato, linhas_do_objeto
+from radar.coleta.historico import _normalizar
 from radar.coleta.modelos import Contrato
 from radar.coleta.tcepe import ClienteTcepe, ErroTcepe, link_tcepe
 
@@ -42,12 +43,18 @@ UJ_COMPESA = 802
 CNPJ_COMPESA = "09769035000164"
 NOME_COMPESA = "Companhia Pernambucana de Saneamento - COMPESA"
 UF_COMPESA = "PE"
+PESSOA_FISICA = "Pessoa física"
 PREFIXO_ID = "tcepe:"
 
 # Tipos de instrumento que são contrato (o resto é ata, convênio, acordo, termo com OSC).
 TIPOS_CONTRATO = frozenset({"contrato com pc / arp", "contrato com arp (ug nao participante)"})
 ESTAGIOS_VIGENTES = frozenset({"em execucao", "suspenso"})
-NATUREZAS_EXCLUIDAS = frozenset({"compras"})
+NATUREZAS_EXCLUIDAS = frozenset({"compras", "obras"})
+# Na Compesa, "redes" só conta com serviço contínuo no objeto: "SISTEMA DE ABASTECIMENTO DE
+# ÁGUA" e "ADUTORA" sozinhos são obra/implantação, não a licitação de serviço que interessa.
+CONTEXTO_REDES_COMPESA = frozenset({"manutencao", "operacao", "ligacao"})
+# Abaixo disto (fração das linhas tcepe já gravadas) a leitura é tratada como parcial.
+FRACAO_MINIMA_LEITURA = 0.8
 
 
 def _chave(texto: Any) -> str:
@@ -98,6 +105,12 @@ def interpretar_instrumento(
     if fim is None or objeto is None:
         return None
     linhas = linhas_do_objeto(objeto, criterios)
+    if (
+        linhas
+        and "redes" in linhas
+        and not CONTEXTO_REDES_COMPESA & set(_normalizar(objeto).split())
+    ):
+        linhas = [nome for nome in linhas if nome != "redes"] or None
     if linhas is None:
         return None
     instrumento = _texto(bruto.get("instrumentoJuridicoId"))
@@ -178,16 +191,14 @@ def gravar_instrumentos(sessao: Session, linhas: list[dict[str, Any]], agora: da
 
 
 def _contratada(participantes: list[dict[str, Any]]) -> tuple[str | None, str | None]:
-    """O primeiro participante PJ (o CPF vem mascarado e não serve de chave)."""
+    """O primeiro participante PJ; pessoa física vira "Pessoa física" (sem nome nem CPF)."""
     for p in participantes:
         documento = _texto(p.get("participanteDocumento"))
         nome = _texto(p.get("participanteNome"))
-        if documento and documento.isdigit() and len(documento) == 14:
+        if documento and documento.isdigit() and len(documento) == 14 and nome:
             return documento, nome
-    for p in participantes:
-        nome = _texto(p.get("participanteNome"))
-        if nome:
-            return None, nome
+    if participantes:
+        return None, PESSOA_FISICA
     return None, None
 
 
@@ -196,6 +207,7 @@ class ResumoTcepe:
     lidos: int = 0
     gravados: int = 0
     contratadas: int = 0
+    apagados: int = 0
     falhas: int = 0
 
 
@@ -222,7 +234,27 @@ def coletar_compesa(
         for bruto in registros
         if isinstance(bruto, dict) and (linha := interpretar_instrumento(bruto, criterios))
     ]
+    anteriores = (
+        sessao.scalar(select(func.count()).select_from(Contrato).where(Contrato.fonte == FONTE))
+        or 0
+    )
+    if anteriores and len(linhas) < FRACAO_MINIMA_LEITURA * anteriores:
+        # Resposta parcial (ou filtro que encolheu demais): não grava nem apaga nada.
+        logger.error(
+            "contratos_tcepe_leitura_parcial",
+            extra={"casaram": len(linhas), "anteriores": anteriores},
+        )
+        resumo.falhas += 1
+        return resumo
     resumo.gravados = gravar_instrumentos(sessao, linhas, agora())
+    # Leitura completa: o que não veio (rescindido, concluído, fora do filtro) sai da tabela.
+    resultado = sessao.execute(
+        delete(Contrato).where(
+            Contrato.fonte == FONTE,
+            Contrato.id_pncp.not_in([linha["id_pncp"] for linha in linhas] or [""]),
+        )
+    )
+    resumo.apagados = int(getattr(resultado, "rowcount", 0) or 0)
     sessao.commit()
     if limite_contratadas <= 0:
         return resumo
