@@ -6,8 +6,8 @@ O texto sai só de três lugares: as frases fixas deste arquivo, as entradas do 
 resto passa pelo validador, que reprova qualquer citação que não esteja no catálogo.
 
 A minuta tem duas partes: o texto a protocolar e, depois de um corte, as notas internas (prazo,
-força de cada tese, fundamentos conferidos e a conferir, pontos a verificar), que não se
-protocolam.
+força e origem de cada tese, ressalvas, fundamentos conferidos e a conferir, hipóteses a
+conferir), que não se protocolam.
 """
 
 from dataclasses import dataclass
@@ -33,6 +33,11 @@ _ROTULO_REGIME = {
     ),
 }
 _FORCA = {"forte": "forte", "media": "média", "fraca": "fraca"}
+_ORIGEM = {
+    "lei": "limite escrito na lei que rege a contratação",
+    "tcu": "entendimento do tribunal de contas, em geral firmado sob a lei anterior",
+    "analogia": "analogia com a lei das licitações da administração direta",
+}
 _SESSAO = {
     "abertura": "data de abertura do cadastro",
     "encerramento": "encerramento do recebimento das propostas",
@@ -125,7 +130,12 @@ def _nota_do_prazo(prazo: Prazo) -> list[str]:
 def _nota_do_ponto(numero: int, ponto: PontoContestavel) -> list[str]:
     linhas = [f"### Ponto {numero}: {ponto.titulo}", ""]
     linhas.append(f"- Força estimada da tese: {_FORCA[ponto.forca]}.")
+    linhas.append(f"- De onde vem o argumento: {_ORIGEM[ponto.origem]}.")
     linhas.append(f"- O que o Radar viu: {ponto.resumo}")
+    if ponto.ressalva:
+        linhas.append(
+            f"- Ressalva (o que limita a tese; confira antes de protocolar): {ponto.ressalva}"
+        )
     for f in ponto.fundamentos:
         analogia = " (argumento por analogia)" if f.por_analogia else ""
         if f.status == "verificado":
@@ -138,18 +148,32 @@ def _nota_do_ponto(numero: int, ponto: PontoContestavel) -> list[str]:
     return [*linhas, ""]
 
 
+def pontos_da_peca(pontos: list[PontoContestavel]) -> list[PontoContestavel]:
+    """Os pontos que entram na minuta: a mesma regra de visibilidade da tela.
+
+    Entram os pedidos de esclarecimento firmes (qualquer força: perguntar não afirma tese) e
+    as impugnações firmes de tese forte ou média. Tese fraca de impugnação, que a tela
+    esconde, não entra em parte nenhuma da minuta; hipótese a conferir não entra na peça (fica
+    só nas notas internas, como na tela fica recolhida)."""
+    return [
+        p
+        for p in pontos
+        if not p.condicional and (p.tipo_pedido == "esclarecimento" or p.forca != "fraca")
+    ]
+
+
 def gerar_minuta(
     contestaveis: Contestaveis,
     dados: DadosMinuta,
     catalogo: Catalogo,
     hoje: date,
 ) -> str | None:
-    """A minuta em Markdown; `None` se não há ponto firme (só pontos "a verificar" não fazem
-    peça) ou se o regime do órgão não foi identificado.
+    """A minuta em Markdown; `None` se não há ponto para a peça (`pontos_da_peca`: hipótese
+    e tese fraca de impugnação não fazem peça) ou se o regime do órgão não foi identificado.
 
     Levanta `CitacaoForaDoCatalogo` se o texto montado trouxer citação que o catálogo não tem.
     """
-    firmes = [p for p in contestaveis.pontos if not p.condicional]
+    firmes = pontos_da_peca(contestaveis.pontos)
     # Sem saber se o órgão é estatal não há como dizer que lei rege a peça: não sai.
     if not firmes or contestaveis.regime == "nao_identificado":
         return None
@@ -218,7 +242,7 @@ def gerar_minuta(
     for numero, ponto in enumerate(ordenados, start=1):
         linhas.extend(_nota_do_ponto(numero, ponto))
     if condicionais:
-        linhas.extend(["### Pontos a verificar antes de protocolar (fora do pedido)", ""])
+        linhas.extend(["### Hipóteses a conferir antes de protocolar (fora do pedido)", ""])
         for ponto in condicionais:
             linhas.extend([f"**{ponto.titulo}**", ""])
             for evidencia in ponto.evidencias:

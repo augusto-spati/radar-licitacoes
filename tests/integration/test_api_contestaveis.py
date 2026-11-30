@@ -170,7 +170,9 @@ def test_pontos_com_evidencia_na_pagina_do_pdf_e_minuta(
     pontos = {p["id"]: p for p in corpo["pontos_contestaveis"]}
     assert set(pontos) == {"capital-pl-acima-10", "consorcio-vedado"}
     pl = pontos["capital-pl-acima-10"]
-    assert pl["forca"] == "forte" and "20%" in pl["resumo"]
+    # Pelo valor do cadastro a tese é média; a tela mostra a origem do argumento (a lei).
+    assert (pl["forca"], pl["origem"]) == ("media", "lei") and "20%" in pl["resumo"]
+    assert "confira a base" in pl["ressalva"]
     # Página 15 do texto juntado = página 3 do segundo documento.
     assert pl["evidencias"] == [
         {
@@ -262,6 +264,10 @@ def test_so_ponto_a_verificar_nao_gera_minuta_nem_motivo(
     corpo = cliente.get(ROTA).json()
 
     assert [p["condicional"] for p in corpo["pontos_contestaveis"]] == [True]
+    # Hipótese: título que não afirma e nenhum fundamento no cartão.
+    [hipotese] = corpo["pontos_contestaveis"]
+    assert hipotese["titulo"].startswith("Atestado com quantidade mínima: conferir")
+    assert hipotese["fundamentos"] == []
     assert corpo["minuta"] is None and corpo["minuta_indisponivel"] is None
 
 
@@ -276,3 +282,25 @@ def test_sem_catalogo_da_503_e_o_resto_funciona(
 
     assert cliente.get(ROTA).status_code == 503
     assert cliente.get("/api/status").status_code == 200
+
+
+def test_so_tese_fraca_de_impugnacao_nao_gera_minuta_nem_motivo(
+    cliente: TestClient, sessao: Session
+) -> None:
+    # Em estatal o vínculo de emprego é tese por analogia, fraca: a tela esconde o ponto e a
+    # minuta segue a mesma regra. O ponto continua na resposta, para a tela contar.
+    _registrar(sessao, orgao="Companhia de Saneamento de Exemplo")
+    vinculo = {
+        "valor": "vinculo_profissional",
+        "trecho": "O responsável técnico deverá comprovar vínculo por CTPS.",
+        "pagina": 8,
+    }
+    _analisar(sessao, {"qualificacao_pessoal": [vinculo]})
+
+    corpo = cliente.get(ROTA).json()
+
+    assert corpo["regime"] == "lei_13303"
+    assert [(p["id"], p["forca"]) for p in corpo["pontos_contestaveis"]] == [
+        ("vinculo-empregaticio", "fraca")
+    ]
+    assert corpo["minuta"] is None and corpo["minuta_indisponivel"] is None
