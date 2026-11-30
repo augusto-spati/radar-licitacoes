@@ -6,6 +6,7 @@ import type {
   FiltroVeredito,
   FonteEdital,
   Linha,
+  PrazoProcesso,
   Triagem,
   UF,
 } from './tipos';
@@ -66,6 +67,28 @@ export function formatarDataHora(iso: string | null): string {
 /** "dd/mm/aaaa" no relógio de Brasília; nulo vira travessão. */
 export const formatarData = (iso: string | null): string =>
   iso === null ? '—' : diaMesAno(paredeBrasilia(instante(iso)));
+
+/** Data sem hora da API ("2026-12-10") como "10/12/2026", sem passar por fuso. */
+export const formatarDia = (dia: string): string => dia.split('-').reverse().join('/');
+
+/**
+ * Prazo do processo em uma linha: "10/12/2026 às 09:30", "de 01/12/2026 a 05/12/2026",
+ * "até 3 dias úteis antes da abertura". Data e prazo relativo juntos saem os dois.
+ */
+export function textoDoPrazo(prazo: PrazoProcesso): string {
+  const partes: string[] = [];
+  if (prazo.data !== null && prazo.data_fim !== null) {
+    partes.push(`de ${formatarDia(prazo.data)} a ${formatarDia(prazo.data_fim)}`);
+  } else if (prazo.data !== null) {
+    partes.push(`${formatarDia(prazo.data)}${prazo.hora === null ? '' : ` às ${prazo.hora}`}`);
+  }
+  if (prazo.dias_antes !== null) {
+    const dias = prazo.dias_antes === 1 ? 'dia' : 'dias';
+    const uteis = prazo.dias_uteis ? (prazo.dias_antes === 1 ? ' útil' : ' úteis') : '';
+    partes.push(`até ${prazo.dias_antes} ${dias}${uteis} antes da abertura`);
+  }
+  return partes.join('; ');
+}
 
 // Folga contra o erro de ponto flutuante: 0.285 * 100 dá 28.499999999999996.
 const FOLGA_ARREDONDAMENTO = 1e-9;
@@ -301,6 +324,12 @@ const CAMPOS: Record<string, string> = {
   prazo_execucao_dias: 'Prazo de execução',
   documentos: 'Documentos de habilitação',
   atestados: 'Atestado técnico',
+  subcontratacao: 'Subcontratação',
+  qualificacao_pessoal: 'Qualificação do profissional',
+  indice_lg: 'Liquidez geral (LG)',
+  indice_lc: 'Liquidez corrente (LC)',
+  indice_sg: 'Solvência geral (SG)',
+  indice_eg: 'Endividamento geral (EG)',
 };
 
 export const nomeCampo = (campo: string): string => CAMPOS[campo] ?? campo;

@@ -20,6 +20,9 @@ export type UF = components['schemas']['UF'];
 export type Analise = components['schemas']['AnaliseOut'];
 export type ItemAnalise = components['schemas']['ItemAnaliseOut'];
 export type DocumentoAnalise = components['schemas']['DocumentoAnaliseOut'];
+// Ficha "Riscos e pagamento" e prazos do processo: informativos, fora do veredito.
+export type RiscoAnalise = components['schemas']['RiscoOut'];
+export type PrazoProcesso = components['schemas']['PrazoProcessoOut'];
 // Histórico do órgão do edital (etapa 7a): contagens, vencedores, últimas e régua de desconto.
 export type Historico = components['schemas']['HistoricoOut'];
 export type ContratacaoPassada = components['schemas']['ContratacaoPassadaOut'];

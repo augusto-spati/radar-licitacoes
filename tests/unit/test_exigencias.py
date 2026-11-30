@@ -48,7 +48,7 @@ def test_esquema_resposta_regras_bedrock() -> None:
 def test_esquema_lista_os_campos() -> None:
     campo = esquema_resposta()["properties"]["achados"]["items"]["properties"]["campo"]
     assert "capital_social_minimo" in campo["enum"]
-    assert len(campo["enum"]) == 12
+    assert len(campo["enum"]) == 24
     assert {"valor_estimado", "municipio_execucao"} <= set(campo["enum"])
 
 

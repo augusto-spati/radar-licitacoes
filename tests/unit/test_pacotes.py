@@ -22,3 +22,27 @@ def test_edital_explicito_vem_antes_do_nome_da_modalidade() -> None:
         "Edital CP 03.pdf",
         "Concorrencia 03-2026.pdf",
     ]
+
+
+def test_minuta_do_contrato_entra_numa_vaga_propria_depois_dos_tres() -> None:
+    """Penalidades, medição e reajuste moram na minuta: ela entra por último, sem tirar o
+    lugar do edital, do TR nem da habilitação; minuta de ata ou de proposta não."""
+    nomes = [
+        "ANEXO VII - MINUTA DO CONTRATO.pdf",
+        "ANEXO VIII - Minuta de Contrato (lote 2).docx",
+        "ANEXO IX - Minuta da Ata de Registro de Preços.pdf",
+        "Anexo X - Minuta de proposta.pdf",
+        "EDITAL-LC213-2026.pdf",
+        "ANEXO-VI-TERMO-REFERENCIA.pdf",
+        "Qualificacao_Economico_Financeira.pdf",
+        "Habilitacao_juridica.pdf",
+    ]
+    escolhidos = escolher_no_pacote(nomes)
+    assert [(e.nome, e.tipo) for e in escolhidos] == [
+        ("EDITAL-LC213-2026.pdf", "Edital"),
+        ("ANEXO-VI-TERMO-REFERENCIA.pdf", "Termo de referência"),
+        ("Habilitacao_juridica.pdf", "Habilitação"),
+        ("ANEXO VII - MINUTA DO CONTRATO.pdf", "Minuta do contrato"),
+    ]
+    # Quem pede um só (documento do PNCP que chega como ZIP) continua recebendo o edital 1º.
+    assert escolher_no_pacote(nomes, limite=1)[0].tipo == "Edital"

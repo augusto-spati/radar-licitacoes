@@ -48,14 +48,19 @@ from radar.analise.exigencias import (
     Achado,
     Atestado,
     Campo,
+    CampoRisco,
     CategoriaEvidencia,
     Exigencias,
+    ItemRisco,
+    PrazoProcesso,
     RespostaExtracao,
+    TipoPrazo,
     ValorEvidencia,
     esquema_resposta,
 )
 from radar.analise.extracao import eh_pdf, extrair_paginas, status_do_texto
 from radar.analise.extrator import SISTEMA, Extracao, extrair_exigencias
+from radar.analise.ficha import RiscoLido, data_hora_iso, ler_ficha, texto_do_risco
 from radar.analise.modelos import (
     AnaliseEdital,
     DocumentoEdital,
@@ -136,6 +141,14 @@ from radar.analise.minuta_contestaveis import (  # isort: skip
 from radar.analise.minuta_contestaveis import CABECALHO as CABECALHO_MINUTA  # isort: skip
 
 __all__ = [
+    "CampoRisco",
+    "ItemRisco",
+    "PrazoProcesso",
+    "RiscoLido",
+    "TipoPrazo",
+    "data_hora_iso",
+    "ler_ficha",
+    "texto_do_risco",
     "Busca",
     "ConfigPlanilhas",
     "DocumentoPlanilha",

@@ -265,3 +265,30 @@ def test_pacote_com_entradas_demais_nao_derruba_os_outros_editais() -> None:
     arquivos = documentos.listar(_bruto([malformada, ruim, *DETALHE["documentos"]]))
 
     assert [a.url for a in arquivos] == [f"{URL_ZIP}#Edital.pdf"]
+
+
+def test_minuta_de_um_zip_nao_toma_a_vaga_do_edital_retificado_de_outro() -> None:
+    # Revisão da ia-campos (I4): ZIP 1 com edital, TR e minuta; ZIP 2 com o edital retificado.
+    # O corte em 3 ficava com a minuta e perdia a retificação.
+    url_2 = f"{ORIGEM}/v1/download/retificacao"
+    pdf = pdf_com_texto([["DOCUMENTO"]])
+    zip_1 = _zip(
+        {
+            "Edital LC 198-2026.pdf": pdf,
+            "Anexo I - Termo de Referencia.pdf": pdf,
+            "Anexo VII - Minuta do Contrato.pdf": pdf,
+        }
+    )
+    zip_2 = _zip({"Edital LC 198-2026 - Retificado.pdf": pdf})
+    documentos = _documentos({URL_ZIP: zip_1, url_2: zip_2}, [])
+    segundo = {"nome": "Edital retificado.zip", "tipo": "Edital", "url": url_2, "tipoDownLoad": 0}
+
+    arquivos = documentos.listar(_bruto([*DETALHE["documentos"], segundo]))
+
+    assert [a.tipo_nome for a in arquivos] == [
+        "Edital",
+        "Termo de referência",
+        "Edital",
+        "Minuta do contrato",
+    ]
+    assert arquivos[2].titulo == "Edital LC 198-2026 - Retificado.pdf"

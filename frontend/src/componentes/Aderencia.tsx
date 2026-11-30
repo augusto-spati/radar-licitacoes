@@ -4,8 +4,14 @@ import {List, ListItem} from '@astryxdesign/core/List';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
-import {formatarDataHora, linkHttp, nomeCampo} from '../dados/formatos';
-import type {Analise, DocumentoAnalise, ItemAnalise} from '../dados/tipos';
+import {formatarDataHora, linkHttp, nomeCampo, textoDoPrazo} from '../dados/formatos';
+import type {
+  Analise,
+  DocumentoAnalise,
+  ItemAnalise,
+  PrazoProcesso,
+  RiscoAnalise,
+} from '../dados/tipos';
 import type {Carga} from '../dados/useCarga';
 import {Carregando, ErroAoCarregar} from './EstadoCarga';
 
@@ -34,14 +40,45 @@ const STATUS_DOCUMENTO: Record<DocumentoAnalise['status'], string | null> = {
   falha: 'falhou ao baixar',
 };
 
-function onde(item: ItemAnalise): string | null {
+// Grupos da ficha "Riscos e pagamento", na ordem em que aparecem.
+const GRUPOS_RISCO: Record<RiscoAnalise['campo'], string> = {
+  criterio_julgamento: 'Critério de julgamento',
+  modo_disputa: 'Modo de disputa',
+  pagamento: 'Pagamento',
+  reajuste: 'Reajuste',
+  bdi_referencia: 'BDI do orçamento do órgão',
+  mobilizacao: 'Mobilização',
+  exigencia_operacional: 'Exigência operacional',
+  penalidade: 'Penalidade',
+};
+const ORDEM_RISCO = Object.keys(GRUPOS_RISCO);
+
+const PRAZOS: Record<PrazoProcesso['tipo'], string> = {
+  impugnacao: 'Limite para impugnação',
+  esclarecimento: 'Limite para pedido de esclarecimento',
+  sessao: 'Sessão pública',
+  visita_tecnica: 'Visita técnica',
+};
+
+type Local = {documento: string | null; pagina: number | null};
+
+function onde(item: Local): string | null {
   if (item.documento === null) return item.pagina === null ? null : `página ${item.pagina}`;
   return item.pagina === null ? item.documento : `${item.documento}, página ${item.pagina}`;
 }
 
+/** O trecho literal do edital, com o documento e a página quando há. */
+function Trecho({trecho, local}: {trecho: string; local: Local}) {
+  const lugar = onde(local);
+  return (
+    <Text type="supporting" color="secondary">
+      “{trecho}”{lugar === null ? '' : ` (${lugar})`}
+    </Text>
+  );
+}
+
 function Exigencia({item}: {item: ItemAnalise}) {
   const {rotulo, cor} = SITUACOES[item.situacao];
-  const local = onde(item);
   return (
     <ListItem
       align="start"
@@ -52,11 +89,7 @@ function Exigencia({item}: {item: ItemAnalise}) {
           <Text type="supporting">Exigido: {item.exigido}</Text>
           <Text type="supporting">Perfil da FR: {item.perfil}</Text>
           <Text type="supporting">Por quê: {item.motivo}</Text>
-          {item.trecho !== null && (
-            <Text type="supporting" color="secondary">
-              “{item.trecho}”{local === null ? '' : ` (${local})`}
-            </Text>
-          )}
+          {item.trecho !== null && <Trecho trecho={item.trecho} local={item} />}
         </VStack>
       }
     />
@@ -122,6 +155,87 @@ function Resultado({analise}: {analise: Analise}) {
   );
 }
 
+function Risco({risco}: {risco: RiscoAnalise}) {
+  return (
+    <ListItem
+      align="start"
+      label={GRUPOS_RISCO[risco.campo]}
+      endContent={
+        risco.numero_a_conferir || risco.conflito ? (
+          <Token label="Conferir" size="sm" color="yellow" />
+        ) : undefined
+      }
+      description={
+        <VStack gap={1}>
+          <Text type="supporting">{risco.texto}</Text>
+          {risco.numero_a_conferir && (
+            <Text type="supporting">
+              O número que a IA citou não está no trecho: confira no edital.
+            </Text>
+          )}
+          {risco.conflito && (
+            <Text type="supporting">O edital traz mais de um valor: confira no edital.</Text>
+          )}
+          <Trecho trecho={risco.trecho} local={risco} />
+        </VStack>
+      }
+    />
+  );
+}
+
+function Prazo({prazo}: {prazo: PrazoProcesso}) {
+  return (
+    <ListItem
+      align="start"
+      label={PRAZOS[prazo.tipo]}
+      description={
+        <VStack gap={1}>
+          <Text type="supporting">{textoDoPrazo(prazo)}</Text>
+          <Trecho trecho={prazo.trecho} local={prazo} />
+        </VStack>
+      }
+    />
+  );
+}
+
+/** Seção "Riscos e pagamento": ficha informativa, somente leitura, fora do veredito. */
+function RiscosPagamento({analise}: {analise: Analise}) {
+  const riscos = [...analise.riscos].sort(
+    (a, b) => ORDEM_RISCO.indexOf(a.campo) - ORDEM_RISCO.indexOf(b.campo),
+  );
+  const prazos = analise.prazos_processo;
+  return (
+    <VStack gap={2}>
+      <Heading level={2}>Riscos e pagamento</Heading>
+      {riscos.length === 0 && prazos.length === 0 ? (
+        <Text type="body" color="secondary">
+          A IA não achou prazos do processo, condições de pagamento nem penalidades nos documentos
+          lidos.
+        </Text>
+      ) : (
+        <Text type="supporting" color="secondary">
+          Informativo: não muda o veredito. Segundo o que a IA extraiu; confira cada item no
+          trecho.
+        </Text>
+      )}
+      {prazos.length > 0 && (
+        <List hasDividers header={<Heading level={3}>Prazos do processo</Heading>}>
+          {prazos.map((prazo, i) => (
+            <Prazo key={i} prazo={prazo} />
+          ))}
+        </List>
+      )}
+      {riscos.length > 0 && (
+        <List hasDividers header={<Heading level={3}>Condições do contrato</Heading>}>
+          {riscos.map((risco, i) => (
+            <Risco key={i} risco={risco} />
+          ))}
+        </List>
+      )}
+    </VStack>
+  );
+}
+
 type Props = {carga: Carga<Analise | null>; onTentarDeNovo: () => void};
 
 /** Bloco "Aderência à FR" do detalhe: o resultado da análise por IA, quando há. */
@@ -143,7 +257,10 @@ export function Aderencia({carga, onTentarDeNovo}: Props) {
             editais abertos, assim que o órgão publica o edital.
           </Text>
         ) : (
-          <Resultado analise={carga.dados} />
+          <VStack gap={4}>
+            <Resultado analise={carga.dados} />
+            <RiscosPagamento analise={carga.dados} />
+          </VStack>
         ))}
     </VStack>
   );

@@ -44,6 +44,20 @@
             "title": "Modelo",
             "type": "string"
           },
+          "prazos_processo": {
+            "items": {
+              "$ref": "#/components/schemas/PrazoProcessoOut"
+            },
+            "title": "Prazos Processo",
+            "type": "array"
+          },
+          "riscos": {
+            "items": {
+              "$ref": "#/components/schemas/RiscoOut"
+            },
+            "title": "Riscos",
+            "type": "array"
+          },
           "veredito": {
             "enum": [
               "apto",
@@ -67,6 +81,8 @@
           "incompleta",
           "aviso",
           "itens",
+          "riscos",
+          "prazos_processo",
           "documentos"
         ],
         "title": "AnaliseOut",
@@ -1761,6 +1777,120 @@
         "title": "PrazoOut",
         "type": "object"
       },
+      "PrazoProcessoOut": {
+        "description": "Prazo do processo, com datas ISO (base de um futuro .ics). `data` e `hora` saem do\ntrecho do edital; `data_hora` junta as duas no horário de Brasília.",
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "data_fim": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Fim"
+          },
+          "data_hora": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Hora"
+          },
+          "dias_antes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dias Antes"
+          },
+          "dias_uteis": {
+            "title": "Dias Uteis",
+            "type": "boolean"
+          },
+          "documento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documento"
+          },
+          "hora": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hora"
+          },
+          "pagina": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagina"
+          },
+          "tipo": {
+            "enum": [
+              "impugnacao",
+              "esclarecimento",
+              "sessao",
+              "visita_tecnica"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
+          "trecho": {
+            "title": "Trecho",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo",
+          "data",
+          "hora",
+          "data_hora",
+          "data_fim",
+          "dias_antes",
+          "dias_uteis",
+          "trecho",
+          "documento",
+          "pagina"
+        ],
+        "title": "PrazoProcessoOut",
+        "type": "object"
+      },
       "PrecosOut": {
         "properties": {
           "referencias": {
@@ -2167,6 +2297,96 @@
           "poucos_casos"
         ],
         "title": "ReguaOut",
+        "type": "object"
+      },
+      "RiscoOut": {
+        "description": "Item da ficha \"Riscos e pagamento\": informativo, não entra no veredito.",
+        "properties": {
+          "campo": {
+            "enum": [
+              "pagamento",
+              "penalidade",
+              "mobilizacao",
+              "exigencia_operacional",
+              "reajuste",
+              "criterio_julgamento",
+              "modo_disputa",
+              "bdi_referencia"
+            ],
+            "title": "Campo",
+            "type": "string"
+          },
+          "conflito": {
+            "title": "Conflito",
+            "type": "boolean"
+          },
+          "documento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documento"
+          },
+          "numero": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero"
+          },
+          "numero_a_conferir": {
+            "title": "Numero A Conferir",
+            "type": "boolean"
+          },
+          "pagina": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagina"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          },
+          "trecho": {
+            "title": "Trecho",
+            "type": "string"
+          },
+          "unidade": {
+            "title": "Unidade",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campo",
+          "tipo",
+          "texto",
+          "numero",
+          "unidade",
+          "conflito",
+          "numero_a_conferir",
+          "trecho",
+          "documento",
+          "pagina"
+        ],
+        "title": "RiscoOut",
         "type": "object"
       },
       "SecaoPainelOut": {
