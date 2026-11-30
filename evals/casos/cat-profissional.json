@@ -9,5 +9,6 @@
   ],
   "minimo": {
     "atestados": 1
-  }
+  },
+  "limite_conhecido": "limite do Nova Lite: nestas páginas, com os prompts das rodadas 4 e 5, e no edital inteiro, com os de 5cee729 e da rodada 2, o modelo não devolve atestado_tecnico (só documentos de habilitação jurídica); a normalização não descarta nada. Medido em 2026-11-30."
 }

@@ -206,16 +206,50 @@ def test_modelo_que_nao_devolve_nada_passa_nos_negativos_e_falha_nos_positivos(
         raiz, ProvedorComCache(None, cache, "replay", CONFIG), MODELO, CONFIG, "ajuste"
     )
     assert {n for n, f in relatorio.casos.items() if not f} == NEGATIVOS
-    assert set(relatorio.casos_falhos) == POSITIVOS
+    # `cat-profissional` falha, mas como limite conhecido do modelo: fora dos que dão erro.
+    assert set(relatorio.casos_falhos) == POSITIVOS - {"cat-profissional"}
+    assert relatorio.falhas_conhecidas == ["cat-profissional"]
     assert relatorio.casos["quadro-tecnico-operacional"] == ["atestados: 0 < 3"]
-    assert "## Casos (4 de 6 falharam)" in para_markdown(relatorio)
+    texto = para_markdown(relatorio)
+    assert "## Casos (3 de 6 falharam; 1 falha(s) conhecida(s))" in texto
+    assert "- cat-profissional: falha conhecida (limite do Nova Lite" in texto
 
     resultado = runner.invoke(
         cli.app, ["avaliar", "rodar", "--modo", "replay", "--raiz", str(raiz)]
     )
     assert resultado.exit_code == 1
     assert "casos que falharam:" in resultado.output
-    assert "cat-profissional" in resultado.output
+    assert "percentual-da-execucao" in resultado.output
+
+
+def test_falha_conhecida_sozinha_nao_faz_o_rodar_sair_com_erro(tmp_path: Path) -> None:
+    raiz = _raiz_so_com_casos(tmp_path)
+    for caminho in (raiz / "casos").glob("*.json"):
+        if caminho.stem != "cat-profissional":
+            caminho.unlink()
+    cache = CacheArquivos(raiz / "respostas")
+    gravador = ProvedorComCache(ProvedorFalso(), cache, "gravar", CONFIG)
+    avaliar(raiz, gravador, MODELO, CONFIG, "todos", replay=False)
+    resultado = runner.invoke(
+        cli.app, ["avaliar", "rodar", "--modo", "replay", "--raiz", str(raiz)]
+    )
+    assert resultado.exit_code == 0, resultado.output
+    assert "falha conhecida" in resultado.output
+
+    # Sem o limite, a mesma falha dá erro.
+    caminho = raiz / "casos" / "cat-profissional.json"
+    dados = json.loads(caminho.read_text(encoding="utf-8"))
+    dados["limite_conhecido"] = ""
+    caminho.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
+    resultado = runner.invoke(
+        cli.app, ["avaliar", "rodar", "--modo", "replay", "--raiz", str(raiz)]
+    )
+    assert resultado.exit_code == 1
+
+
+def test_so_o_caso_da_cat_e_limite_conhecido() -> None:
+    conhecidos = {c.nome for c in ler_casos(EVALS) if c.limite_conhecido}
+    assert conhecidos == {"cat-profissional"}
 
 
 class ProvedorDoGabarito:

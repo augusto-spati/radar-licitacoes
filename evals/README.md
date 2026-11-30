@@ -17,7 +17,10 @@ feito à mão. O CI roda em replay (respostas commitadas, sem rede e sem custo).
   pode ter (ex.: `{"atestados": 0}` na cláusula de segurança do cabo de aço) e `minimo`, quantos
   precisa ter (o atestado verdadeiro que uma regra nova não pode derrubar). Roda junto do
   conjunto `ajuste`, então texto real só de edital do `ajuste` (`edital` aponta de onde veio);
-  caso fora dos limites faz o `rodar` sair com erro.
+  caso fora dos limites faz o `rodar` sair com erro. `limite_conhecido` (texto com o motivo)
+  marca a falha que já se sabe que é do modelo, não da normalização: o relatório a mostra como
+  "falha conhecida" e o `rodar` não sai com erro por ela. Hoje só `cat-profissional` (o Nova
+  Lite não devolve a CAT do profissional nessas páginas com nenhum dos prompts medidos).
 - `respostas/<modelo>/<chave>.json`: respostas do modelo em cache (geradas por `--modo gravar`).
 - `linha_de_base.json`: F1 por campo do modelo padrão no conjunto `ajuste`; o CI falha se algum
   cair mais de 0,05, se a base for de outro modelo, se o conjunto `ajuste` sumir do relatório ou

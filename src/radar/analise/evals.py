@@ -101,6 +101,9 @@ class CasoEval(BaseModel):
     paginas: list[str]
     maximo: dict[str, int] = {}
     minimo: dict[str, int] = {}
+    # Falha que já se sabe que é do modelo (não da normalização), com o motivo: o relatório a
+    # mostra como "falha conhecida" e o `rodar` não sai com erro por ela. Vazio: sem limite.
+    limite_conhecido: str = ""
 
 
 class TextoEval(BaseModel):
@@ -235,10 +238,21 @@ class Relatorio:
     editais: dict[str, int] = field(default_factory=dict)
     # nome do caso → o que passou do máximo ("atestados: 1 > 0"); lista vazia = passou.
     casos: dict[str, list[str]] = field(default_factory=dict)
+    # nome do caso → motivo do limite conhecido do modelo (`CasoEval.limite_conhecido`).
+    limites_conhecidos: dict[str, str] = field(default_factory=dict)
 
     @property
     def casos_falhos(self) -> list[str]:
-        return [nome for nome, falhas in self.casos.items() if falhas]
+        """Os que falharam fora de um limite conhecido: fazem o `rodar` sair com erro."""
+        return [
+            nome
+            for nome, falhas in self.casos.items()
+            if falhas and nome not in self.limites_conhecidos
+        ]
+
+    @property
+    def falhas_conhecidas(self) -> list[str]:
+        return [n for n, falhas in self.casos.items() if falhas and n in self.limites_conhecidos]
 
 
 class _Medidor:
@@ -352,6 +366,8 @@ def avaliar(
             if len(medidor.ausentes) > faltas_antes:
                 continue
             relatorio.casos[caso.nome] = conferir_caso(caso, extracao.exigencias)
+            if caso.limite_conhecido:
+                relatorio.limites_conhecidos[caso.nome] = caso.limite_conhecido
     relatorio.custo_usd = medidor.custo_usd
     relatorio.latencias_ms = medidor.latencias_ms
     relatorio.ausentes = medidor.ausentes
@@ -416,9 +432,19 @@ def para_markdown(r: Relatorio) -> str:
             *_tabela(r.nao_conferidos),
         ]
     if r.casos:
-        linhas += ["", f"## Casos ({len(r.casos_falhos)} de {len(r.casos)} falharam)", ""]
+        conhecidas = len(r.falhas_conhecidas)
+        extra = f"; {conhecidas} falha(s) conhecida(s)" if conhecidas else ""
+        titulo = f"## Casos ({len(r.casos_falhos)} de {len(r.casos)} falharam{extra})"
+        linhas += ["", titulo, ""]
         for nome, falhas in r.casos.items():
-            linhas.append(f"- {nome}: " + ("ok" if not falhas else "FALHOU: " + "; ".join(falhas)))
+            if not falhas:
+                situacao = "ok"
+            elif nome in r.limites_conhecidos:
+                motivo = r.limites_conhecidos[nome]
+                situacao = f"falha conhecida ({motivo}): " + "; ".join(falhas)
+            else:
+                situacao = "FALHOU: " + "; ".join(falhas)
+            linhas.append(f"- {nome}: {situacao}")
     if r.ausentes:
         linhas += [
             "",
