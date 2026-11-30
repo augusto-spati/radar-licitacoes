@@ -1,0 +1,9 @@
+{
+  "chave": "d9f44dfb2518ce33337878b1a4910b0e8e673feea0def90ff6bf12b2dc98979c",
+  "custo_usd": "0.0008961",
+  "latencia_ms": 3254,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O valor global da contratação é de R$ _______________ (_____________).\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"nas comunidades rurais do Município de Trindade/PE, para atender às necessidades das Secretarias Municipais de Obras, Urbanismo e Serviços e de Agricultura.\"}, {\"campo\": \"pagamento\", \"valor\": \"por meio de ordem bancária, para crédito no Banco ________________, Agência __________, Conta Corrente ___________ ou em cheque nominal à empresa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O pagamento será realizado por meio de ordem bancária, para crédito no Banco ________________, Agência __________, Conta Corrente ___________ ou em cheque nominal à empresa.\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por paralisação\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A prorrogação, depois de cada exercício financeiro, poderá se concretizar com a celebração de termo aditivo em que se estabeleça ou reafirme os preços ora pactuados e a unidade orçamentária que arcará com o encargo.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"12 (doze) meses\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"A contratação se estenderá pelo prazo de 12 (doze) meses, podendo ter a sua duração prorrogada por sucessivos períodos, respeitada a vigência máxima decenal, conforme o art. 107 da Lei Federal n.º 14.133, de 2021, e sua extinção ocorrerá ao fim dos 12 (doze) meses, ou a qualquer tempo, por iniciativa das partes, conjunta ou separadamente.\"}]}",
+  "tokens_entrada": 13007,
+  "tokens_saida": 482
+}
