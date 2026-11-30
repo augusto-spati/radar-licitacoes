@@ -100,6 +100,87 @@
         "title": "ContadoresOut",
         "type": "object"
       },
+      "ContestaveisOut": {
+        "properties": {
+          "analisado": {
+            "title": "Analisado",
+            "type": "boolean"
+          },
+          "aviso": {
+            "title": "Aviso",
+            "type": "string"
+          },
+          "id_publico": {
+            "title": "Id Publico",
+            "type": "string"
+          },
+          "minuta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minuta"
+          },
+          "minuta_arquivo": {
+            "title": "Minuta Arquivo",
+            "type": "string"
+          },
+          "minuta_cabecalho": {
+            "title": "Minuta Cabecalho",
+            "type": "string"
+          },
+          "pontos_contestaveis": {
+            "items": {
+              "$ref": "#/components/schemas/PontoContestavelOut"
+            },
+            "title": "Pontos Contestaveis",
+            "type": "array"
+          },
+          "prazo": {
+            "$ref": "#/components/schemas/PrazoOut"
+          },
+          "regime": {
+            "enum": [
+              "14133",
+              "13303-analogia"
+            ],
+            "title": "Regime",
+            "type": "string"
+          },
+          "regime_origem": {
+            "enum": [
+              "fonte",
+              "nome_orgao",
+              "padrao"
+            ],
+            "title": "Regime Origem",
+            "type": "string"
+          },
+          "versao_catalogo": {
+            "title": "Versao Catalogo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id_publico",
+          "analisado",
+          "versao_catalogo",
+          "regime",
+          "regime_origem",
+          "aviso",
+          "prazo",
+          "pontos_contestaveis",
+          "minuta",
+          "minuta_cabecalho",
+          "minuta_arquivo"
+        ],
+        "title": "ContestaveisOut",
+        "type": "object"
+      },
       "ContratacaoPassadaOut": {
         "properties": {
           "data": {
@@ -691,6 +772,48 @@
         "title": "EstadoTriagem",
         "type": "string"
       },
+      "EvidenciaOut": {
+        "properties": {
+          "campo": {
+            "title": "Campo",
+            "type": "string"
+          },
+          "documento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documento"
+          },
+          "pagina": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagina"
+          },
+          "trecho": {
+            "title": "Trecho",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campo",
+          "trecho",
+          "documento",
+          "pagina"
+        ],
+        "title": "EvidenciaOut",
+        "type": "object"
+      },
       "FalhaColetaOut": {
         "properties": {
           "dados_de": {
@@ -755,6 +878,58 @@
         ],
         "title": "Fonte",
         "type": "string"
+      },
+      "FundamentoPonto": {
+        "properties": {
+          "chave": {
+            "title": "Chave",
+            "type": "string"
+          },
+          "fonte": {
+            "title": "Fonte",
+            "type": "string"
+          },
+          "por_analogia": {
+            "title": "Por Analogia",
+            "type": "boolean"
+          },
+          "resumo": {
+            "title": "Resumo",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "verificado",
+              "secundario"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "lei",
+              "sumula",
+              "acordao"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chave",
+          "tipo",
+          "texto",
+          "status",
+          "resumo",
+          "fonte",
+          "por_analogia"
+        ],
+        "title": "FundamentoPonto",
+        "type": "object"
       },
       "HTTPValidationError": {
         "properties": {
@@ -997,6 +1172,167 @@
           "coleta"
         ],
         "title": "PainelOut",
+        "type": "object"
+      },
+      "PontoContestavelOut": {
+        "properties": {
+          "argumento": {
+            "title": "Argumento",
+            "type": "string"
+          },
+          "condicional": {
+            "title": "Condicional",
+            "type": "boolean"
+          },
+          "evidencias": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenciaOut"
+            },
+            "title": "Evidencias",
+            "type": "array"
+          },
+          "forca": {
+            "enum": [
+              "forte",
+              "media",
+              "fraca"
+            ],
+            "title": "Forca",
+            "type": "string"
+          },
+          "fundamentos": {
+            "items": {
+              "$ref": "#/components/schemas/FundamentoPonto"
+            },
+            "title": "Fundamentos",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "resumo": {
+            "title": "Resumo",
+            "type": "string"
+          },
+          "tipo_pedido": {
+            "enum": [
+              "impugnacao",
+              "esclarecimento"
+            ],
+            "title": "Tipo Pedido",
+            "type": "string"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "titulo",
+          "forca",
+          "condicional",
+          "tipo_pedido",
+          "resumo",
+          "argumento",
+          "fundamentos",
+          "evidencias"
+        ],
+        "title": "PontoContestavelOut",
+        "type": "object"
+      },
+      "PrazoOut": {
+        "properties": {
+          "aviso": {
+            "title": "Aviso",
+            "type": "string"
+          },
+          "data_abertura": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Abertura"
+          },
+          "data_limite": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Limite"
+          },
+          "dias_uteis_antes": {
+            "title": "Dias Uteis Antes",
+            "type": "integer"
+          },
+          "dias_uteis_restantes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dias Uteis Restantes"
+          },
+          "evidencia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenciaOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fundamento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundamentoPonto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "origem": {
+            "title": "Origem",
+            "type": "string"
+          },
+          "vencido": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vencido"
+          }
+        },
+        "required": [
+          "data_abertura",
+          "data_limite",
+          "dias_uteis_antes",
+          "dias_uteis_restantes",
+          "vencido",
+          "origem",
+          "fundamento",
+          "evidencia",
+          "aviso"
+        ],
+        "title": "PrazoOut",
         "type": "object"
       },
       "PrecosOut": {
@@ -1597,6 +1933,46 @@
           }
         },
         "summary": "Analise"
+      }
+    },
+    "/api/contestaveis/{id_publico}": {
+      "get": {
+        "description": "Pontos contestáveis (regras sobre um catálogo fechado, sem IA), prazo-limite estimado\ne a minuta por template. Edital sem análise: só o prazo, com `analisado` falso.",
+        "operationId": "contestaveis_api_contestaveis__id_publico__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_publico",
+            "required": true,
+            "schema": {
+              "title": "Id Publico",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContestaveisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Contestaveis"
       }
     },
     "/api/editais": {
