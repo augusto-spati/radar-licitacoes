@@ -330,14 +330,13 @@ def test_atestado_ate_50_nao_dispara(catalogo: Catalogo) -> None:
 
 def test_percentual_perto_do_limite_nao_e_arredondado_para_o_limite(catalogo: Catalogo) -> None:
     atestado = _atestado(quantidade="500.4", unidade="m", quantidade_total="1000")
-    # Capital: até 0,05 ponto acima do teto é arredondamento (não é ponto); 10,06% já é.
-    capital = {"capital_social_minimo": _valor("100600", TRECHO_CAPITAL)}
+    capital = {"capital_social_minimo": _valor("100400", TRECHO_CAPITAL)}
 
     do_atestado = _ponto(_avaliar(catalogo, {"atestados": [atestado]}), "atestado-acima-50")
     do_capital = _ponto(_avaliar(catalogo, capital), "capital-pl-acima-10")
 
     assert "50,04%" in do_atestado.argumento and "corresponde a 50% " not in do_atestado.argumento
-    assert "10,1%" in do_capital.argumento and "corresponde a 10% " not in do_capital.argumento
+    assert "10,04%" in do_capital.argumento and "corresponde a 10% " not in do_capital.argumento
 
 
 def test_atestado_sem_quantidade_total_vira_ponto_condicional_fraco(catalogo: Catalogo) -> None:

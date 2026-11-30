@@ -1681,10 +1681,10 @@ def _percentual_e_do_capital(texto: str, percentual: Decimal) -> bool:
     return False
 
 
-# Tolerância de arredondamento do valor em reais: um real, ou 0,05 ponto percentual, acima do
-# teto não é excesso (o edital arredonda o teto no centavo).
+# Tolerância de arredondamento do valor em reais: até um real acima do teto não é excesso (o
+# edital arredonda o teto no centavo). Só em reais: em percentual, 0,05 ponto de um contrato
+# de R$ 100 milhões seriam R$ 50 mil.
 _TOLERANCIA_EM_REAIS = Decimal("1.00")
-_TOLERANCIA_EM_FRACAO = Decimal("0.0005")
 
 _BASES_DO_PERCENTUAL = {
     "": ("valor estimado da contratação", "do valor estimado"),
@@ -1771,8 +1771,7 @@ def capital_ou_pl_acima_do_teto(ctx: Contexto, entrada: Entrada) -> list[Disparo
         if do_edital is None and numero is not None and estimado is not None:
             # Valor em reais: o teto arredondado no centavo passa do limite por frações (10%
             # de R$ 445.737,47 são R$ 44.573,747, e Bituruna escreve R$ 44.573,75).
-            excesso = numero - limite * estimado
-            if excesso <= _TOLERANCIA_EM_REAIS or razao - limite <= _TOLERANCIA_EM_FRACAO:
+            if numero - limite * estimado <= _TOLERANCIA_EM_REAIS:
                 continue
         percentual = _percentual(razao, limite)
         disparos.append(

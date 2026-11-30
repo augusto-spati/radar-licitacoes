@@ -125,14 +125,13 @@ def test_bituruna_pl_de_10_por_cento_arredondado_no_centavo_nao_e_ponto(
     ("numero", "dispara"),
     [
         ("44574.74", False),  # menos de R$ 1,00 acima do teto
-        ("44790.00", False),  # 10,05% (0,05 ponto): ainda arredondamento
-        ("44900.00", True),  # 10,07%
+        ("44574.74", False),  # menos de R$ 1,00 acima do teto
+        ("44575.00", True),  # R$ 1,25 acima
+        ("44790.00", True),  # 10,05%: R$ 216 acima não é arredondamento
         ("89147.49", True),  # 20%
     ],
 )
-def test_tolerancia_do_teto_e_de_um_real_ou_cinco_centesimos_de_ponto(
-    catalogo: Catalogo, numero: str, dispara: bool
-) -> None:
+def test_tolerancia_do_teto_e_de_um_real(catalogo: Catalogo, numero: str, dispara: bool) -> None:
     exigencias = pl(numero, "Patrimônio líquido mínimo de R$ 0,00")
 
     assert (CP in avaliado(catalogo, exigencias, BITURUNA)) is dispara

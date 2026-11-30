@@ -136,7 +136,7 @@ A auditoria de 30/11 sobre a produção (40 pontos em 29 editais: 25 corretos, 7
 
 Valem na leitura, para o que já está gravado:
 
-- **Teto de capital e patrimônio em reais**: até R$ 1,00 ou 0,05 ponto percentual acima do teto é arredondamento, não excesso (Bituruna: R$ 44.573,75 sobre R$ 445.737,47). Percentual escrito no edital não tem tolerância.
+- **Teto de capital e patrimônio em reais**: até R$ 1,00 acima do teto é arredondamento, não excesso (Bituruna: R$ 44.573,75 sobre R$ 445.737,47). Percentual escrito no edital não tem tolerância.
 - **Consórcio vedado**: o trecho precisa vedar o consórcio em si (a mesma `classe_da_vedacao_de_consorcio` da extração, refeita na leitura); "A subcontratação não é permitida." não serve. Também não dispara se outro item extraído mostra que o edital admite consórcio (regra para consorciadas, soma das consorciadas, "isoladamente ou sob o regime de consórcio").
 - **Justificativa no trecho**: "pelas seguintes razões", "pelas razões expostas no item", "entende-se", "conveniente", "já que", "uma vez que", "visto que", "haja vista".
 - **Contagem de documentos**: "no mínimo 01 (um) atestado" ou "01 (uma) certidão ou atestado" não é quantidade de serviço.
@@ -154,7 +154,7 @@ Valem depois da reanálise (`VERSAO_DO_POS_PROCESSAMENTO = 2026-11-30.4`):
 - **Trecho da vedação de consórcio**: quando a justificativa está na mesma frase, depois ("..., pelas seguintes razões: I – ...", Pains) ou antes ("Considerando que ..., entende-se ...", CESAMA) do pedaço citado, o trecho gravado passa a ir até ela. Enquanto a análise antiga de Pains estiver gravada, o ponto continua aparecendo.
 - **Índices e patrimônio líquido da Sanepar** (item 22.3: LC ≥ 1,50, EG ≤ 0,50, LG ≥ 1,50 e PL de 20% da proposta): as regras leem `indices_contabeis[]` (`indice`, `operador`, `numero`) e o `percentual` com `base_percentual` do patrimônio como a extração os grava, mas as análises de produção são anteriores a esses campos. O teste com o item 22.3 do OE-306/26 mostra o pedido de justificativa dos índices e a hipótese do PL; em produção, só depois da reanálise.
 
-O que continua como estava: "salvo se autorizado no quadro do preâmbulo" (São Simão) ainda sai como vedação; a frase vizinha que diz "corresponde a 50%" não é vista quando fica fora do trecho; a dimensão de uma estrutura ("2,90 m de altura") entra na hipótese; `radar.editais.regime_do_orgao` (limite de inexequibilidade) não recebeu os nomes novos.
+O que continua como estava: "salvo se autorizado no quadro do preâmbulo" (São Simão) ainda sai como vedação; a frase vizinha que diz "corresponde a 50%" não é vista quando fica fora do trecho; a dimensão de uma estrutura ("2,90 m de altura") entra na hipótese. `radar.editais.regime_do_orgao` (limite de inexequibilidade) recebeu os mesmos nomes novos de regime.
 
 ### Próximo passo: o prompt da extração
 
