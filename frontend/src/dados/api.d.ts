@@ -36,7 +36,8 @@ export interface paths {
          * @description Sem `triagem`, esconde "Não vamos" (`nao_vamos=true` traz de volta).
          *
          *     `ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os
-         *     critérios disponíveis na ordem padrão.
+         *     critérios disponíveis na ordem padrão. `ordenar=aderencia`: maior nota de aderência
+         *     primeiro (a prioridade desempata), também antes do `limite`.
          */
         get: operations["listar_api_editais_get"];
         put?: never;
@@ -199,6 +200,18 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AderenciaOut
+         * @description Aderência à empresa, 0 a 100, sem IA, calculada na leitura (aderencia.toml + perfil).
+         */
+        AderenciaOut: {
+            /** Criterios */
+            criterios: components["schemas"]["CriterioAderenciaOut"][];
+            /** Pontos */
+            pontos: number;
+            /** Portas */
+            portas: components["schemas"]["PortaAderenciaOut"][];
+        };
         /** AnaliseOut */
         AnaliseOut: {
             /** Aviso */
@@ -268,6 +281,19 @@ export interface components {
          * @enum {string}
          */
         Criterio: "prazo" | "aderencia" | "valor" | "local";
+        /** CriterioAderenciaOut */
+        CriterioAderenciaOut: {
+            /** Criterio */
+            criterio: string;
+            /** Maximo */
+            maximo: number;
+            /** Motivo */
+            motivo: string;
+            /** Pontos */
+            pontos: number;
+            /** Rotulo */
+            rotulo: string;
+        };
         /** DocumentoAnaliseOut */
         DocumentoAnaliseOut: {
             /** Paginas */
@@ -284,6 +310,7 @@ export interface components {
         };
         /** EditalDetalheOut */
         EditalDetalheOut: {
+            aderencia?: components["schemas"]["AderenciaOut"] | null;
             /** Data Abertura Proposta */
             data_abertura_proposta: string | null;
             /** Data Encerramento Proposta */
@@ -350,6 +377,7 @@ export interface components {
         };
         /** EditalResumoOut */
         EditalResumoOut: {
+            aderencia?: components["schemas"]["AderenciaOut"] | null;
             /** Data Encerramento Proposta */
             data_encerramento_proposta: string | null;
             fonte: components["schemas"]["Fonte"];
@@ -495,6 +523,13 @@ export interface components {
             /** Perfil Exemplo */
             perfil_exemplo: boolean;
         };
+        /**
+         * OrdenarLista
+         * @description `prioridade`: a ordem dos critérios (`ordem=`). `aderencia`: maior nota primeiro, com a
+         *     prioridade no desempate.
+         * @enum {string}
+         */
+        OrdenarLista: "prioridade" | "aderencia";
         /** PainelOut */
         PainelOut: {
             /** Atualizado Em */
@@ -506,6 +541,23 @@ export interface components {
             perfil_exemplo: boolean;
             /** Secoes */
             secoes: components["schemas"]["SecaoPainelOut"][];
+        };
+        /**
+         * PortaAderenciaOut
+         * @description Porta que acendeu: muda o rótulo do edital, nunca o esconde.
+         */
+        PortaAderenciaOut: {
+            /**
+             * Chave
+             * @enum {string}
+             */
+            chave: "me_epp" | "consorcio_vedado" | "so_consorcio";
+            /** Fora */
+            fora: boolean;
+            /** Motivo */
+            motivo: string;
+            /** Rotulo */
+            rotulo: string;
         };
         /** PrecosOut */
         PrecosOut: {
@@ -708,6 +760,7 @@ export interface operations {
                 triagem?: components["schemas"]["FiltroTriagem"][] | null;
                 nao_vamos?: boolean;
                 ordem?: components["schemas"]["Criterio"][] | null;
+                ordenar?: components["schemas"]["OrdenarLista"];
             };
             header?: never;
             path?: never;

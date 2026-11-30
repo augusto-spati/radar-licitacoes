@@ -19,6 +19,7 @@ from radar.analise import (
 from radar.api.identidade import nome_de_exibicao
 from radar.coleta import FalhaColeta
 from radar.editais import (
+    Aderencia,
     EditalDetalhe,
     EditalResumo,
     Fonte,
@@ -104,6 +105,62 @@ def triagem_out(triagem: TriagemResumo) -> TriagemOut:
     )
 
 
+class OrdenarLista(StrEnum):
+    """`prioridade`: a ordem dos critérios (`ordem=`). `aderencia`: maior nota primeiro, com a
+    prioridade no desempate."""
+
+    prioridade = "prioridade"
+    aderencia = "aderencia"
+
+
+class CriterioAderenciaOut(BaseModel):
+    criterio: str
+    rotulo: str
+    pontos: int
+    maximo: int
+    motivo: str
+
+
+class PortaAderenciaOut(BaseModel):
+    """Porta que acendeu: muda o rótulo do edital, nunca o esconde."""
+
+    chave: Literal["me_epp", "consorcio_vedado", "so_consorcio"]
+    rotulo: str
+    motivo: str
+    # true: a empresa não entra (sozinha nem em consórcio) segundo o que foi extraído.
+    fora: bool
+
+
+class AderenciaOut(BaseModel):
+    """Aderência à empresa, 0 a 100, sem IA, calculada na leitura (aderencia.toml + perfil)."""
+
+    pontos: int
+    criterios: list[CriterioAderenciaOut]
+    portas: list[PortaAderenciaOut]
+
+
+def aderencia_out(aderencia: Aderencia | None) -> AderenciaOut | None:
+    if aderencia is None:
+        return None
+    return AderenciaOut(
+        pontos=aderencia.pontos,
+        criterios=[
+            CriterioAderenciaOut(
+                criterio=c.criterio,
+                rotulo=c.rotulo,
+                pontos=c.pontos,
+                maximo=c.maximo,
+                motivo=c.motivo,
+            )
+            for c in aderencia.criterios
+        ],
+        portas=[
+            PortaAderenciaOut(chave=p.chave, rotulo=p.rotulo, motivo=p.motivo, fora=p.fora)  # type: ignore[arg-type]
+            for p in aderencia.portas
+        ],
+    )
+
+
 class EditalResumoOut(BaseModel):
     fonte: Fonte
     id_publico: str
@@ -130,6 +187,8 @@ class EditalResumoOut(BaseModel):
     municipio_do_edital: bool = False
     # Sem valor estimado e o edital diz que o orçamento é sigiloso.
     orcamento_sigiloso: bool = False
+    # Nulo quando a API está sem config/aderencia.toml (ou no painel, que não calcula).
+    aderencia: AderenciaOut | None = None
 
 
 class EditalDetalheOut(EditalResumoOut):
@@ -207,7 +266,7 @@ def link_reserva(fonte: str, id_na_fonte: str) -> str | None:
     return None
 
 
-def resumo_out(edital: EditalResumo) -> EditalResumoOut:
+def resumo_out(edital: EditalResumo, aderencia: Aderencia | None = None) -> EditalResumoOut:
     return EditalResumoOut(
         fonte=Fonte(edital.fonte),
         id_publico=edital.id_publico,
@@ -229,12 +288,13 @@ def resumo_out(edital: EditalResumo) -> EditalResumoOut:
         valor_do_edital=edital.valor_do_edital,
         municipio_do_edital=edital.municipio_do_edital,
         orcamento_sigiloso=edital.orcamento_sigiloso,
+        aderencia=aderencia_out(aderencia),
     )
 
 
-def detalhe_out(edital: EditalDetalhe) -> EditalDetalheOut:
+def detalhe_out(edital: EditalDetalhe, aderencia: Aderencia | None = None) -> EditalDetalheOut:
     return EditalDetalheOut(
-        **resumo_out(edital).model_dump(),
+        **resumo_out(edital, aderencia).model_dump(),
         orgao_cnpj=edital.orgao_cnpj,
         situacao_nome=edital.situacao_nome,
         situacao_normalizada=edital.situacao_normalizada,
