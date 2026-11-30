@@ -348,6 +348,25 @@
             ],
             "title": "Motivo Verificar"
           },
+          "mudancas": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/MudancaOut"
+            },
+            "title": "Mudancas",
+            "type": "array"
+          },
+          "mudou_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mudou Em"
+          },
           "municipio": {
             "anyOf": [
               {
@@ -561,6 +580,17 @@
               }
             ],
             "title": "Motivo Verificar"
+          },
+          "mudou_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mudou Em"
           },
           "municipio": {
             "anyOf": [
@@ -952,6 +982,79 @@
           "editais"
         ],
         "title": "ListaOut",
+        "type": "object"
+      },
+      "MudancaOut": {
+        "description": "Uma mudança do edital. Datas sem fuso (Brasília, como as do edital); valor decimal em\ntexto; em `documento_novo`, `valor_novo` é o nome do anexo e `tipo_documento` a classe tirada\ndele (resposta, errata, retificacao, adendo, republicacao) ou nula.",
+        "properties": {
+          "campo": {
+            "enum": [
+              "data_encerramento_proposta",
+              "data_abertura_proposta",
+              "situacao",
+              "valor_estimado",
+              "objeto",
+              "modalidade",
+              "documento_novo"
+            ],
+            "title": "Campo",
+            "type": "string"
+          },
+          "momento": {
+            "title": "Momento",
+            "type": "string"
+          },
+          "origem": {
+            "enum": [
+              "coleta",
+              "reconciliacao"
+            ],
+            "title": "Origem",
+            "type": "string"
+          },
+          "tipo_documento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo Documento"
+          },
+          "valor_anterior": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Anterior"
+          },
+          "valor_novo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Novo"
+          }
+        },
+        "required": [
+          "momento",
+          "campo",
+          "valor_anterior",
+          "valor_novo",
+          "tipo_documento",
+          "origem"
+        ],
+        "title": "MudancaOut",
         "type": "object"
       },
       "PainelOut": {
