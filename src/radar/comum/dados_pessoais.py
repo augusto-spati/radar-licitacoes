@@ -1,15 +1,14 @@
-"""Documentos e nomes de pessoa física em texto de diário oficial (LGPD, Querido Diário).
+"""Documentos de pessoa física em texto de diário oficial (LGPD, Querido Diário).
 
-Regra do coletor de diários: nada de texto livre do diário é gravado nem mostrado; só campos
-estruturados e o objeto, recortado da cláusula "Objeto:" e conferido aqui. Esta máscara é
-mais larga que a dos evals (`radar.analise.evals`, que fica como estava) e que a do dossiê
-(`radar.editais.fornecedor`): o texto do diário vem de PDF e OCR, com o CPF em qualquer grafia,
-e qualquer sequência que pareça documento é tratada como documento.
+Regra do coletor de diários: nada de texto livre do diário é gravado nem mostrado, nem o
+objeto; só campos estruturados. Estas funções decidem quando um ato cita pessoa física (e
+então não é gravado). Esta máscara é mais larga que a dos evals (`radar.analise.evals`, que
+fica como estava) e que a do dossiê (`radar.editais.fornecedor`): o texto do diário vem
+de PDF e OCR, com o CPF em qualquer grafia, e qualquer sequência que pareça documento é
+tratada como documento.
 
 - `mascarar_documentos`: troca CPF e RG por máscara (idempotente).
 - `tem_documento`: o texto, mesmo depois da máscara, ainda mostra documento ou máscara.
-- `tem_nome_de_pessoa`: duas ou mais palavras capitalizadas seguidas sem nenhum termo de
-  empresa, órgão, lugar ou de contratação (um nome próprio de gente, provavelmente).
 - `tem_marca_de_empresa`: as marcas de empresa do dossiê (LTDA, ENGENHARIA...).
 """
 
@@ -101,55 +100,3 @@ def tem_marca_de_empresa(nome: str | None) -> bool:
     if re.search(r"\bS\s*[./]\s*A\b", maiusculo):  # S/A, S.A. (e não o sobrenome Sá)
         return True
     return _MARCAS_EMPRESA.search(re.sub(r"[^A-Z0-9]+", " ", maiusculo)) is not None
-
-
-# Palavras que tiram a cara de nome de gente de uma sequência capitalizada: empresa, órgão,
-# lugar e o vocabulário de contratação e saneamento.
-_VOCABULARIO = frozenset(
-    _sem_acento(
-        """
-        ltda limitada eireli epp me mei cia companhia consorcio cooperativa associacao instituto
-        fundacao empresa empresas grupo engenharia construtora construcoes construcao servico
-        servicos comercio comercial industria saneamento obra obras empreendimentos tecnologia
-        ambiental projetos projeto solucoes distribuidora hidraulica terraplenagem pavimentacao
-        sistemas sistema locacao transportes eletrica sa
-        saae semae daae daev dae sabesp sanepar copasa compesa caesb sanasa prefeitura municipio
-        municipal camara secretaria departamento autonomo autarquia governo estado estadual
-        federal uniao superintendencia diretoria divisao setor unidade fundo
-        rua avenida av estrada rodovia bairro bairros jardim vila parque distrito residencial
-        centro conjunto loteamento lote quadra praca travessa alameda zona rural urbana regiao
-        execucao contratacao especializada prestacao fornecimento aquisicao manutencao
-        implantacao instalacao substituicao ampliacao reforma construcao recuperacao
-        elaboracao operacao leitura entrega ligacao ligacoes religacao corte rede redes agua
-        aguas esgoto esgotos esgotamento sanitario sanitaria adutora adutoras tubulacao
-        tubulacoes hidrometro hidrometros medidores macromedicao pitometria vazamento
-        vazamentos perdas setorizacao estacao elevatoria tratamento reservatorio reservatorios
-        poco pocos captacao abastecimento distribuicao coleta material materiais equipamento
-        equipamentos pecas registro precos ata contrato pregao concorrencia tomada dispensa
-        lote item itens edital objeto plano programa consultoria cadastro contas
-        eletronico eletronica presencial publico publica tratada bruta potavel implementacao
-        nova novo para com sem por pelo pela pelos pelas no na nos nas em ao aos sob entre
-        conforme todos todas diversos diversas geral gerais
-        """
-    ).split()
-)
-_CONECTORES = frozenset("de da do das dos e del di du a o".split())
-_PALAVRA = re.compile(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'’-]*|\S")
-
-
-def tem_nome_de_pessoa(texto: str) -> bool:
-    """Há 2+ palavras capitalizadas seguidas (com "de", "da"... no meio) fora do vocabulário
-    de empresa, órgão, lugar e contratação? Ex.: "JOÃO DA SILVA", "Maria Souza"."""
-    seguidas = 0
-    for token in _PALAVRA.findall(texto):
-        palavra = _sem_acento(token).lower()
-        if palavra in _CONECTORES:
-            continue
-        maiuscula = token[:1].isupper() and token[:1].isalpha()
-        if maiuscula and len(palavra) >= 2 and palavra not in _VOCABULARIO:
-            seguidas += 1
-            if seguidas >= 2:
-                return True
-        else:
-            seguidas = 0
-    return False

@@ -7,16 +7,15 @@ Create Date: 2026-11-29 23:00:00.000000
 Avisos de contratação achados nos diários oficiais municipais pela API do Querido Diário (Open
 Knowledge Brasil, dados CC-BY 4.0). Tabela própria: o aviso não é edital, então `edital` e o
 `ck_edital_fonte` não mudam. A API só lê: `radar_api` (grupo do login `radar_api_lambda`)
-ganha SELECT; quem grava é o coletor, com o dono do banco. Não há coluna de
-excerto: do diário só ficam campos estruturados e o objeto recortado e conferido (LGPD,
-`radar.comum.dados_pessoais`).
+ganha SELECT; quem grava é o coletor, com o dono do banco. Nenhum texto livre do
+diário é gravado, nem excerto nem objeto (LGPD): só campos estruturados (tipo, números, data
+da sessão, órgão por lista de permissão e o CNPJ dele, município, termo e link).
 """
 
 from collections.abc import Sequence
 
 import sqlalchemy as sa
 from alembic import op
-from sqlalchemy.dialects import postgresql
 
 revision: str = "0030"
 down_revision: str | None = "0019"
@@ -43,9 +42,8 @@ def upgrade() -> None:
         sa.Column("numero_modalidade", sa.Text(), nullable=True),
         sa.Column("numero_contrato", sa.Text(), nullable=True),
         sa.Column("data_sessao", sa.Date(), nullable=True),
-        sa.Column("objeto", sa.Text(), nullable=True),
-        sa.Column("orgao", sa.Text(), nullable=True),
-        sa.Column("cnpjs", postgresql.ARRAY(sa.Text()), server_default="{}", nullable=False),
+        sa.Column("orgao", sa.Text(), nullable=False),
+        sa.Column("orgao_cnpj", sa.Text(), nullable=True),
         sa.Column("edital_fonte", sa.Text(), nullable=True),
         sa.Column("edital_id_na_fonte", sa.Text(), nullable=True),
         sa.Column("casamento", sa.Text(), nullable=True),

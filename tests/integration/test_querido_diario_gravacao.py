@@ -270,6 +270,8 @@ def test_api_avisos_diario(sessao: Session, tmp_path: Path) -> None:
     assert [a["municipio"] for a in corpo["avisos"]][0] == "Rio Claro"  # o diário mais novo
     valinhos = next(a for a in corpo["avisos"] if a["municipio"] == "Valinhos")
     assert valinhos["edital_id_publico"] == "pncp~46247808000101-1-000008/2026"
+    # O objeto mostrado é o do edital (PNCP), nunca o do diário.
+    assert valinhos["edital_objeto"] == "Execução de adutora de água tratada e rede de esgotos"
     assert valinhos["casamento"] == "processo"
     assert valinhos["data_sessao"] == "2026-12-15"
     assert valinhos["url_diario"].startswith("https://")
@@ -335,7 +337,8 @@ def test_nenhum_nome_nem_documento_chega_a_api(sessao: Session, tmp_path: Path) 
     assert [(a["tipo"], a["numero_modalidade"]) for a in corpo["avisos"]] == [
         ("aviso_licitacao", "21/2026")
     ]
-    assert corpo["avisos"][0]["objeto"] == "execução de rede de esgoto no bairro Jardim"
+    assert corpo["avisos"][0]["orgao"] in {"SAAE", "Serviço Autônomo de Água e Esgoto"}
+    assert "objeto" not in corpo["avisos"][0]
     texto = resposta.text
     for nome in ("JOS", "ALVES", "JOÃO", "JO\u00c3O", "SILVA", "MARIA", "SOUZA", "PEREIRA"):
         assert nome not in texto

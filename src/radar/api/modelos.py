@@ -18,7 +18,6 @@ from radar.analise import (
 )
 from radar.api.identidade import nome_de_exibicao
 from radar.coleta import AvisoDiario, FalhaColeta
-from radar.comum.dados_pessoais import mascarar_documentos, tem_documento, tem_nome_de_pessoa
 from radar.editais import (
     Concorrencia,
     ContratoVencido,
@@ -695,12 +694,13 @@ class AvisoDiarioOut(BaseModel):
     numero_modalidade: str | None
     numero_contrato: str | None
     data_sessao: str | None
-    # Objeto recortado e conferido; nulo quando poderia mostrar pessoa (a tela diz "ver no
-    # diário").
-    objeto: str | None
-    orgao: str | None
-    # Edital já no banco que é o mesmo ato (id público `<fonte>~<id>`), e como casou.
+    # Órgão do cabeçalho por lista de permissão ("órgão não identificado" fora dela) e CNPJ.
+    orgao: str
+    orgao_cnpj: str | None
+    # Edital já no banco que é o mesmo ato (id público `<fonte>~<id>`), como casou e o objeto
+    # dele (do PNCP ou do portal da fonte). Do diário não sai texto nenhum, nem o objeto.
     edital_id_publico: str | None
+    edital_objeto: str | None
     casamento: Literal["processo", "modalidade", "objeto"] | None
     primeiro_visto_em: str
 
@@ -716,17 +716,7 @@ class AvisosDiarioOut(BaseModel):
     avisos: list[AvisoDiarioOut]
 
 
-def _objeto_exibivel(objeto: str | None) -> str | None:
-    """Última barreira: o objeto gravado passa pela máscara e pela conferência de novo."""
-    if objeto is None:
-        return None
-    mascarado = mascarar_documentos(objeto)
-    if tem_documento(mascarado) or tem_nome_de_pessoa(mascarado):
-        return None
-    return mascarado
-
-
-def aviso_diario_out(aviso: AvisoDiario) -> AvisoDiarioOut:
+def aviso_diario_out(aviso: AvisoDiario, edital_objeto: str | None = None) -> AvisoDiarioOut:
     edital = (
         id_publico(aviso.edital_fonte, aviso.edital_id_na_fonte)
         if aviso.edital_fonte and aviso.edital_id_na_fonte
@@ -748,9 +738,10 @@ def aviso_diario_out(aviso: AvisoDiario) -> AvisoDiarioOut:
         numero_modalidade=aviso.numero_modalidade,
         numero_contrato=aviso.numero_contrato,
         data_sessao=aviso.data_sessao.isoformat() if aviso.data_sessao else None,
-        objeto=_objeto_exibivel(aviso.objeto),
         orgao=aviso.orgao,
+        orgao_cnpj=aviso.orgao_cnpj,
         edital_id_publico=edital,
+        edital_objeto=edital_objeto if edital else None,
         casamento=casamento,  # type: ignore[arg-type]
         primeiro_visto_em=iso_com_fuso(aviso.primeiro_visto_em) or "",
     )

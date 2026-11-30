@@ -52,6 +52,7 @@ from radar.coleta.querido_diario import (
     coletar_querido_diario,
     criar_http_querido_diario,
     listar_avisos,
+    objetos_dos_editais,
 )
 from radar.coleta.resultados_pncp import (
     ClienteResultadosPNCP,
@@ -100,6 +101,7 @@ __all__ = [
     "coletar_querido_diario",
     "criar_http_querido_diario",
     "listar_avisos",
+    "objetos_dos_editais",
     "LOTE_PADRAO",
     "RETENCAO_PADRAO_DIAS",
     "ResumoLimpeza",

@@ -117,6 +117,17 @@
             ],
             "title": "Edital Id Publico"
           },
+          "edital_objeto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edital Objeto"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -162,18 +173,11 @@
             ],
             "title": "Numero Modalidade"
           },
-          "objeto": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Objeto"
-          },
           "orgao": {
+            "title": "Orgao",
+            "type": "string"
+          },
+          "orgao_cnpj": {
             "anyOf": [
               {
                 "type": "string"
@@ -182,7 +186,7 @@
                 "type": "null"
               }
             ],
-            "title": "Orgao"
+            "title": "Orgao Cnpj"
           },
           "primeiro_visto_em": {
             "title": "Primeiro Visto Em",
@@ -241,9 +245,10 @@
           "numero_modalidade",
           "numero_contrato",
           "data_sessao",
-          "objeto",
           "orgao",
+          "orgao_cnpj",
           "edital_id_publico",
+          "edital_objeto",
           "casamento",
           "primeiro_visto_em"
         ],

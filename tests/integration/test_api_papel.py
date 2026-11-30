@@ -95,6 +95,7 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
             linha="redes",
             termo="adutora",
             tipo="aviso_licitacao",
+            orgao="SAAE",
             url_diario="https://data.queridodiario.ok.org.br/3556206/x.pdf",
             primeiro_visto_em=AGORA,
             visto_em=AGORA,

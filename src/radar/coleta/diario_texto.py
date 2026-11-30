@@ -28,10 +28,10 @@ from datetime import date
 from typing import Literal
 
 from radar.comum.dados_pessoais import (
+    CPF,
     mascarar_documentos,
     tem_documento,
     tem_marca_de_empresa,
-    tem_nome_de_pessoa,
 )
 
 TipoAviso = Literal["aviso_licitacao", "extrato_contrato", "homologacao", "dispensa", "ratificacao"]
@@ -252,7 +252,6 @@ _PESSOAL = re.compile(
 # Pessoa física contratada: CPF no ato, "pessoa física", ou "em favor de" seguido de nome
 # sem marca de empresa (`_em_favor_de_pessoa`).
 _PESSOA_FISICA = re.compile(r"\bpessoas? fisicas?\b")
-_EM_FAVOR = re.compile(r"\bem favor d[aeo]s?\s+")
 # "fraude" só conta com contexto comercial de água: ligação, hidrômetro, medidor, consumo.
 _CONTEXTO_FRAUDE = re.compile(r"\b(?:ligac\w*|hidrometros?|medidor\w*|consumo|agua)\b")
 # Ruído colado no termo. Sem palavras soltas comuns em aviso ("Informações:", "demais dados no
@@ -285,13 +284,64 @@ _SANEAMENTO = re.compile(
     r"|hidrometros?|adutoras?|cavaletes?|macromedi\w*|pitometria|estacao elevatoria"
     r"|estacao de tratamento)\b"
 )
-# Órgão de saneamento citado no ato (casamento: aviso de autarquia não casa com edital da
-# prefeitura). O mesmo padrão vale para o `orgao_nome` do edital.
+# Órgão de saneamento (casamento: aviso de autarquia não casa com edital da prefeitura). Vale
+# para o `orgao_nome` do edital.
 ORGAO_SANEAMENTO = re.compile(
     r"\b(?:saae|semae|daae|daev|dae|sabesp|sanepar|copasa|compesa|caesb|sanasa"
     r"|servico autonomo|departamento (?:autonomo )?de aguas?|aguas? e esgotos?|saneamento)\b"
 )
-_CNPJ = re.compile(r"(?<!\d)\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2}(?!\d)")
+# Lista de permissão do órgão do cabeçalho: só estes rótulos fixos são gravados e mostrados.
+ORGAO_NAO_IDENTIFICADO = "órgão não identificado"
+ORGAOS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
+    (re.compile(padrao), rotulo)
+    for padrao, rotulo in (
+        (r"\bsaae\b", "SAAE"),
+        (r"\bsemae\b", "SEMAE"),
+        (r"\bdaae\b", "DAAE"),
+        (r"\bdaev\b", "DAEV"),
+        (r"\bdae\b", "DAE"),
+        (r"\bsabesp\b", "Sabesp"),
+        (r"\bsanepar\b", "Sanepar"),
+        (r"\bcopasa\b", "Copasa"),
+        (r"\bcompesa\b", "Compesa"),
+        (r"\bcaesb\b", "Caesb"),
+        (r"\bsanasa\b", "Sanasa"),
+        (r"\bservico autonomo de aguas? e esgotos?\b", "Serviço Autônomo de Água e Esgoto"),
+        (r"\bdepartamento (?:autonomo )?de aguas? e esgotos?\b", "Departamento de Água e Esgoto"),
+        (r"\bautarquia municipal\b", "Autarquia municipal"),
+        (r"\bprefeitura (?:municipal|da estancia|do municipio)\b", "Prefeitura Municipal"),
+        (r"\bcamara municipal\b", "Câmara Municipal"),
+        (r"\bsecretaria municipal\b", "Secretaria Municipal"),
+    )
+)
+ORGAOS_DE_SANEAMENTO = frozenset(
+    {
+        "SAAE",
+        "SEMAE",
+        "DAAE",
+        "DAEV",
+        "DAE",
+        "Sabesp",
+        "Sanepar",
+        "Copasa",
+        "Compesa",
+        "Caesb",
+        "Sanasa",
+        "Serviço Autônomo de Água e Esgoto",
+        "Departamento de Água e Esgoto",
+    }
+)
+_CNPJ_FORMATADO = re.compile(r"(?<!\d)\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}(?!\d)")
+# Rótulos de contratado: o nome que vem depois tem de ter marca de empresa (senão é pessoa
+# física e o ato não é gravado), e o CNPJ logo depois deles não é o do órgão.
+_ROTULO_CONTRATADO = re.compile(
+    r"\b(?:contratad[oa]s?|favorecid[oa]s?|credor(?:a|es)?|beneficiari[oa]s?|adjudicad[oa]s?"
+    r"|vencedor(?:a|es)?|empresa|mei|em favor d[aeo]s?|locador(?:a)?|proprietari[oa])\b"
+)
+_CONTRATADO = re.compile(
+    r"\b(?:contratad[oa]|favorecid[oa]|credor(?:a)?|beneficiari[oa]|adjudicad[oa] (?:a|ao|a)"
+    r"|em favor d[aeo]s?|locador(?:a)?|proprietari[oa])\s*:?\s*"
+)
 _MODALIDADE = re.compile(
     r"\b(pregao eletronico|pregao presencial|pregao|concorrencia eletronica|concorrencia publica"
     r"|concorrencia|tomada de precos|convite|dispensa de licitacao|dispensa eletronica|dispensa"
@@ -354,10 +404,11 @@ class Trecho:
     numero_modalidade: str | None
     numero_contrato: str | None
     data_sessao: date | None
-    objeto: str | None
-    # Órgão de saneamento citado no ato (dobrado, ex. "saae") e CNPJs do ato: casamento.
-    orgao: str | None
-    cnpjs: tuple[str, ...]
+    # Objeto do diário (dobrado), só para o casamento em memória: nunca gravado nem mostrado.
+    objeto_casamento: str | None
+    # Órgão do cabeçalho (rótulo da lista `ORGAOS` ou "órgão não identificado") e CNPJ dele.
+    orgao: str
+    orgao_cnpj: str | None
     # Posição do cabeçalho do ato no texto: duas ocorrências no mesmo ato são o mesmo aviso
     # (só dentro de um diário e de uma rodada; não entra na chave).
     inicio_ato: int
@@ -570,36 +621,63 @@ def pode_ser_aviso(termo: str, texto: str) -> bool:
     return _sem_ruido_com_contexto(termo, dobrado, posicao, posicao + len(termo_d))
 
 
-def _objeto_seguro(bruto: str) -> str | None:
-    """O objeto mascarado, ou None se ainda mostrar documento ou nome de pessoa (a tela mostra
-    "ver no diário")."""
-    objeto = mascarar(bruto.strip(" :-–—.;,"))[:OBJETO_MAX].strip()
-    if not objeto or tem_documento(objeto) or tem_nome_de_pessoa(objeto):
-        return None
-    return objeto
-
-
 def _pessoa_fisica_contratada(t: TextoDobrado, ini: int, fim: int, tipo: TipoAviso) -> bool:
-    """O ato contrata ou cita pessoa física: CPF ou documento, "pessoa física", ou "em favor
-    de" com nome sem marca de empresa. O aviso de licitação sem documento é a exceção (ele
-    pode dizer "vedada a participação de pessoa física")."""
+    """O ato contrata ou cita pessoa física: CPF ou documento, "pessoa física", ou um rótulo de
+    contratado ("Contratado:", "em favor de", "Favorecido", "Credor", "Adjudicado a"...) com nome
+    sem marca de empresa. O aviso de licitação sem documento é a exceção (ele pode dizer
+    "vedada a participação de pessoa física")."""
     original = _trecho_original(t, ini, fim)
     documento = tem_documento(original)
     if tipo == "aviso_licitacao" and not documento:
         return False
     if documento or _PESSOA_FISICA.search(t.dobrado, ini, fim):
         return True
-    for m in _EM_FAVOR.finditer(t.dobrado, ini, fim):
+    for m in _CONTRATADO.finditer(t.dobrado, ini, fim):
         seguinte = _trecho_original(t, m.end(), min(fim, m.end() + 80))
-        if not tem_marca_de_empresa(seguinte):
+        nome = re.split(r"[,;.(]|\bcnpj\b|\bvalor\b|\bobjeto\b", seguinte, flags=re.I)[0]
+        # MEI é pessoa física (a razão social é o nome do titular), mesmo com CNPJ.
+        if not tem_marca_de_empresa(nome) or _MEI.search(nome):
             return True
     return False
+
+
+_MEI = re.compile(r"\bMEI\b|microempreendedor individual", re.IGNORECASE)
+
+
+# Números só no formato número/ano (o processo também aceita o número do SEI): o que não casa
+# fica nulo, para nunca levar um documento ("Processo nº 123.456.789-01") ou outro número.
+_NUMERO_ANO = re.compile(r"\d{1,6}(?:[.\-]\d{1,6}){0,2}/(?:\d{4}|\d{2})")
 
 
 def _numero(achado: _Achado | None, grupo: int) -> str | None:
     if achado is None:
         return None
-    return re.sub(r"\s+", "", achado.grupos[grupo] or "").strip(".-") or None
+    valor = re.sub(r"\s+", "", achado.grupos[grupo] or "").strip(".-")
+    if not _NUMERO_ANO.fullmatch(valor) or CPF.search(valor):
+        return None
+    digitos = re.sub(r"\D", "", valor.partition("/")[0])
+    return valor if len(digitos) <= 10 else None
+
+
+def orgao_do_ato(t: TextoDobrado, inicio_ato: int, fim_ato: int) -> str:
+    """O órgão público do cabeçalho do ato, por lista de permissão (`ORGAOS`); fora dela,
+    "órgão não identificado". Procura no começo do ato e nas linhas logo antes do cabeçalho."""
+    janela = t.dobrado[max(0, inicio_ato - 300) : min(fim_ato, inicio_ato + 600)]
+    achados = [(m.start(), rotulo) for padrao, rotulo in ORGAOS for m in padrao.finditer(janela)]
+    if not achados:
+        return ORGAO_NAO_IDENTIFICADO
+    return min(achados, key=lambda a: abs(a[0] - (inicio_ato - max(0, inicio_ato - 300))))[1]
+
+
+def cnpj_do_orgao(t: TextoDobrado, inicio_ato: int, fim_ato: int) -> str | None:
+    """O CNPJ do órgão: formatado (00.000.000/0000-00), dentro do ato, e não logo depois de
+    rótulo de contratado (o de MEI é de pessoa física)."""
+    for m in _CNPJ_FORMATADO.finditer(t.dobrado, inicio_ato, fim_ato):
+        antes = t.dobrado[max(inicio_ato, m.start() - 120) : m.start()]
+        if _ROTULO_CONTRATADO.search(antes):
+            continue
+        return re.sub(r"\D", "", m.group(0))
+    return None
 
 
 def analisar_trecho(
@@ -663,17 +741,12 @@ def analisar_trecho(
         else None
     )
 
-    texto_objeto = None
+    # O objeto do diário só serve ao casamento, em memória: nunca é gravado nem mostrado.
+    objeto_casamento = None
     if objeto is not None and objeto.fim < fim_ato:
         teto = min(objeto.fim + OBJETO_MAX, fim_ato)
         fim_objeto = _FIM_OBJETO.search(dobrado, objeto.fim + 10, teto)
-        texto_objeto = _objeto_seguro(
-            _trecho_original(t, objeto.fim, teto if fim_objeto is None else fim_objeto.start())
-        )
-
-    contexto = dobrado[max(0, inicio_ato - 600) : fim_ato]
-    orgao = ORGAO_SANEAMENTO.search(contexto)
-    cnpjs = tuple(dict.fromkeys(re.sub(r"\D", "", c) for c in _CNPJ.findall(contexto)))
+        objeto_casamento = dobrado[objeto.fim : teto if fim_objeto is None else fim_objeto.start()]
 
     return Trecho(
         termo=termo,
@@ -683,9 +756,9 @@ def analisar_trecho(
         numero_modalidade=_numero(modalidade, 1),
         numero_contrato=_numero(contrato, 0),
         data_sessao=data_sessao,
-        objeto=texto_objeto,
-        orgao=None if orgao is None else orgao.group(0),
-        cnpjs=cnpjs,
+        objeto_casamento=objeto_casamento,
+        orgao=orgao_do_ato(t, inicio_ato, fim_ato),
+        orgao_cnpj=cnpj_do_orgao(t, inicio_ato, fim_ato),
         inicio_ato=inicio_ato,
         no_texto_integral=t.original is not excerto,
     )

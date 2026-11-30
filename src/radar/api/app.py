@@ -56,6 +56,7 @@ from radar.coleta import (
     NOTA_MODIFICACAO,
     falhas_de_coleta,
     listar_avisos,
+    objetos_dos_editais,
     ultima_atualizacao,
 )
 from radar.comum import criar_engine, fabrica_sessao, obter_config
@@ -283,13 +284,24 @@ def criar_app(
         ato. Do diário mais novo para o mais antigo, até 500.
         """
         avisos, cortada = listar_avisos(sessao, relogio(), dias, None if uf is None else str(uf))
+        objetos = objetos_dos_editais(
+            sessao,
+            [
+                (a.edital_fonte, a.edital_id_na_fonte)
+                for a in avisos
+                if a.edital_fonte and a.edital_id_na_fonte
+            ],
+        )
         return AvisosDiarioOut(
             atribuicao=ATRIBUICAO_QUERIDO_DIARIO,
             licenca_url=LICENCA_URL,
             nota=NOTA_MODIFICACAO,
             dias=dias,
             cortada=cortada,
-            avisos=[aviso_diario_out(a) for a in avisos],
+            avisos=[
+                aviso_diario_out(a, objetos.get((a.edital_fonte or "", a.edital_id_na_fonte or "")))
+                for a in avisos
+            ],
         )
 
     @app.get("/api/editais/{id_publico:path}")

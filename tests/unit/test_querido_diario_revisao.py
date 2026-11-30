@@ -77,7 +77,7 @@ def test_aviso_com_cpf_no_ato_nao_e_gravado_e_objeto_para_no_ato() -> None:
     )
     trecho = analisar_trecho("rede de esgoto", sem_cpf)
     assert trecho is not None
-    assert trecho.objeto == "execução de rede de esgoto no bairro Jardim, SAAE"
+    assert trecho.orgao == "SAAE"
 
 
 # ---------- I1: ruído que passava ----------

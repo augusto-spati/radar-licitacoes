@@ -388,5 +388,5 @@ export const ATRIBUICAO_DIARIOS = {
   atribuicao: 'Fonte: Querido Diário (Open Knowledge Brasil), licença CC-BY 4.0',
   licenca_url: 'https://creativecommons.org/licenses/by/4.0/deed.pt_BR',
   nota:
-    'Só campos extraídos do diário: o texto não é reproduzido; objeto recortado e com dados pessoais mascarados.',
+    'Só campos extraídos do diário (tipo, números, datas e órgão): o texto dele não é reproduzido; o objeto mostrado é o do edital casado.',
 } as const;

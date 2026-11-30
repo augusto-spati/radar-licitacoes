@@ -12,7 +12,6 @@ from radar.comum.dados_pessoais import (
     CPF_MASCARADO,
     mascarar_documentos,
     tem_documento,
-    tem_nome_de_pessoa,
 )
 
 NOMES = ("JOSÉ", "MARIA", "JOÃO", "PEDRO", "Fulano", "SILVA", "ALVES", "SOUZA")
@@ -22,7 +21,7 @@ def _sem_pessoa(trecho: Trecho | None) -> None:
     """Nenhum campo do trecho mostra nome ou documento."""
     if trecho is None:
         return
-    for campo in (trecho.objeto, trecho.processo, trecho.numero_modalidade, trecho.orgao):
+    for campo in (trecho.processo, trecho.numero_modalidade, trecho.orgao, trecho.orgao_cnpj):
         if campo is None:
             continue
         assert not any(nome.lower() in campo.lower() for nome in NOMES), campo
@@ -111,16 +110,16 @@ def test_aviso_de_licitacao_que_cita_pessoa_fisica_sem_documento_passa() -> None
         "Vedada a participação de pessoa física."
     )
     trecho = analisar_trecho("ligacao de agua", texto)
-    assert trecho is not None and trecho.objeto == "ligação de água no bairro Jardim"
+    assert trecho is not None and trecho.tipo == "aviso_licitacao"
 
 
-def test_objeto_com_nome_de_pessoa_vira_ver_no_diario() -> None:
+def test_objeto_do_diario_so_existe_em_memoria() -> None:
     texto = (
         "AVISO DE LICITAÇÃO Pregão nº 8/2026 do SAAE. Objeto: serviços de leitura de hidrômetro "
         "acompanhados por Carlos Eduardo Ramos. Sessão em 15/12/2026."
     )
     trecho = analisar_trecho("leitura de hidrometro", texto)
-    assert trecho is not None and trecho.objeto is None
+    assert trecho is not None and not hasattr(trecho, "objeto")
     assert trecho.numero_modalidade == "8/2026"
 
 
@@ -161,14 +160,6 @@ def test_rg_rotulado_de_outro_jeito(texto: str) -> None:
 def test_mascara_preserva_cnpj_processo_valor_e_telefone() -> None:
     texto = "CNPJ 46.481.156/0001-32, processo 1.310/2026, R$ 1.677.542,72, fone (019) 2122-4410"
     assert mascarar_documentos(texto) == texto
-
-
-def test_nome_de_pessoa_e_vocabulario() -> None:
-    assert tem_nome_de_pessoa("contratação de JOÃO DA SILVA para leitura")
-    assert tem_nome_de_pessoa("acompanhado por Maria Souza")
-    assert not tem_nome_de_pessoa("Execução de adutora de água tratada e rede de esgotos")
-    assert not tem_nome_de_pessoa("SERVIÇO AUTÔNOMO DE ÁGUA E ESGOTO DE SALTO")
-    assert not tem_nome_de_pessoa("HIDRO SANEAMENTO LTDA")
 
 
 # ---------- I1 e I3 ----------

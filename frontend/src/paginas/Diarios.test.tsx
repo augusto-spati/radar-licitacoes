@@ -19,14 +19,15 @@ function aviso(parcial: Partial<AvisoDiario> = {}): AvisoDiario {
     linha: 'redes',
     termo: 'adutora',
     tipo: 'aviso_licitacao',
-    orgao: 'daev',
+    orgao: 'DAEV',
+    orgao_cnpj: null,
     url_diario: 'https://data.queridodiario.ok.org.br/3556206/2026-11-19/x.pdf',
     processo: '485/2026',
     modalidade: 'Concorrência eletrônica',
     numero_modalidade: '08/2026',
     numero_contrato: null,
     data_sessao: '2026-12-15',
-    objeto: 'Execução de adutora de água tratada e rede de esgotos',
+    edital_objeto: null,
     edital_id_publico: null,
     casamento: null,
     primeiro_visto_em: '2026-11-29T12:00:00-03:00',
@@ -51,7 +52,7 @@ describe('Diarios', () => {
     expect(await screen.findByRole('heading', {level: 1, name: 'Diários oficiais'})).toBeTruthy();
     const tabela = await screen.findByRole('table');
     expect(within(tabela).getByText('19/11/2026')).toBeTruthy();
-    expect(within(tabela).getByText('Valinhos/SP')).toBeTruthy();
+    expect(within(tabela).getByText('Valinhos/SP · DAEV')).toBeTruthy();
     expect(within(tabela).getByText('Aviso de licitação')).toBeTruthy();
     expect(
       within(tabela).getByText('Concorrência eletrônica 08/2026 · processo 485/2026'),
@@ -101,8 +102,19 @@ describe('Diarios', () => {
     ).toBeTruthy();
   });
 
-  it('sem objeto conferido, mostra ver no diário e nenhum texto do diário', async () => {
-    mostrar([aviso({objeto: null})]);
+  it('sem edital casado, mostra ver no diário (nenhum texto do diário)', async () => {
+    mostrar([aviso()]);
     expect(await screen.findByText('Objeto: ver no diário')).toBeTruthy();
+  });
+
+  it('casado, mostra o objeto do edital', async () => {
+    mostrar([
+      aviso({
+        edital_id_publico: 'pncp~1/2026',
+        casamento: 'processo',
+        edital_objeto: 'Execução de adutora (objeto do PNCP)',
+      }),
+    ]);
+    expect(await screen.findByText('Execução de adutora (objeto do PNCP)')).toBeTruthy();
   });
 });

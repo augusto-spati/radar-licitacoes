@@ -48,9 +48,9 @@ function Objeto({aviso}: {aviso: AvisoDiario}) {
   const linha = ehLinha(aviso.linha) ? LINHAS[aviso.linha] : aviso.linha;
   return (
     <VStack gap={1}>
-      {/* Só o objeto recortado e conferido: sem ele (poderia mostrar pessoa), "ver no diário". */}
-      <Text type="body" color={aviso.objeto === null ? 'secondary' : undefined}>
-        {aviso.objeto ?? 'Objeto: ver no diário'}
+      {/* Do diário não sai texto: o objeto é o do edital casado (PNCP ou portal da fonte). */}
+      <Text type="body" color={aviso.edital_objeto === null ? 'secondary' : undefined}>
+        {aviso.edital_objeto ?? 'Objeto: ver no diário'}
       </Text>
       <Text type="supporting" color="secondary">
         {`${linha}: “${aviso.termo}”`}
@@ -76,7 +76,11 @@ function Links({aviso}: {aviso: AvisoDiario}) {
 
 const COLUNAS = [
   {key: 'data', header: 'Diário', renderCell: (a: AvisoDiario) => dataCurta(a.data_diario)},
-  {key: 'local', header: 'Município', renderCell: (a: AvisoDiario) => `${a.municipio}/${a.uf}`},
+  {
+    key: 'local',
+    header: 'Município e órgão',
+    renderCell: (a: AvisoDiario) => `${a.municipio}/${a.uf} · ${a.orgao}`,
+  },
   {key: 'ato', header: 'Ato', renderCell: (a: AvisoDiario) => <Ato aviso={a} />},
   {key: 'trecho', header: 'Objeto', renderCell: (a: AvisoDiario) => <Objeto aviso={a} />},
   {key: 'sessao', header: 'Sessão', renderCell: (a: AvisoDiario) => dataCurta(a.data_sessao)},

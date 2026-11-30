@@ -2,8 +2,9 @@
 
 Fonte: https://queridodiario.ok.org.br (Open Knowledge Brasil). Dados sob Creative Commons
 Atribuição 4.0 (CC-BY, https://creativecommons.org/licenses/by/4.0/deed.pt_BR): quem mostra
-os avisos cita a fonte, o link da licença e que os excertos foram recortados e têm os dados
-pessoais mascarados (a tela, a API e a doc fazem isso). API pública, sem login e sem chave.
+os avisos cita a fonte, o link da licença e o que mudou (a tela, a API e a doc fazem isso):
+do diário só saem campos estruturados, nunca texto (nem excerto, nem objeto). API pública,
+sem login e sem chave.
 
 Por que existe: contratações pequenas de autarquias de água (dispensas, atas, resultados)
 saem no diário do município e às vezes não chegam ao PNCP, e o diário costuma sair dias antes
@@ -42,13 +43,13 @@ from sqlalchemy import (
     Date,
     DateTime,
     Text,
-    case,
     column,
     func,
     literal_column,
     or_,
     select,
     table,
+    tuple_,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -62,14 +63,15 @@ from tenacity import (
 )
 
 from radar.coleta.diario_texto import (
+    ORGAO_NAO_IDENTIFICADO,
     ORGAO_SANEAMENTO,
+    ORGAOS_DE_SANEAMENTO,
     TextoDobrado,
     Trecho,
     analisar_trecho,
     dobrar,
     dobrar_texto,
     frases_da_busca,
-    mascarar,
     numero_normalizado,
     pode_ser_aviso,
     termo_no_texto,
@@ -84,8 +86,8 @@ USER_AGENT = "radar-licitacoes-estudo (github.com/augusto-spati/radar-licitacoes
 ATRIBUICAO_QUERIDO_DIARIO = "Fonte: Querido Diário (Open Knowledge Brasil), licença CC-BY 4.0"
 LICENCA_URL = "https://creativecommons.org/licenses/by/4.0/deed.pt_BR"
 NOTA_MODIFICACAO = (
-    "Só campos extraídos do diário: o texto não é reproduzido; objeto recortado e com dados "
-    "pessoais mascarados."
+    "Só campos extraídos do diário (tipo, números, datas e órgão): o texto dele não é "
+    "reproduzido; o objeto mostrado é o do edital casado."
 )
 INTERVALO_S = 1.5
 TIMEOUT = httpx.Timeout(60.0, connect=10.0)
@@ -479,7 +481,8 @@ def coletar_querido_diario(
                 avisos.setdefault(aviso.chave, aviso)
     resumo.avisos = len(avisos)
     resumo.novos = gravar_avisos(sessao, list(avisos.values()), agora)
-    resumo.casados = casar_pendentes(sessao, agora)
+    objetos = {a.chave: a.trecho.objeto_casamento for a in avisos.values()}
+    resumo.casados = casar_pendentes(sessao, agora, objetos)
     sessao.commit()
     logger.info(
         "querido_diario_rodada",
@@ -532,18 +535,17 @@ _REVISTOS = (
     "numero_modalidade",
     "numero_contrato",
     "data_sessao",
-    "objeto",
     "orgao",
-    "cnpjs",
+    "orgao_cnpj",
 )
 
 
 def gravar_avisos(sessao: Session, avisos: list[AvisoNovo], agora: datetime) -> int:
     """Upsert por `chave`; devolve quantos eram novos.
 
-    Revisto: o tipo é o da análise nova; os números, a data, o objeto e o órgão só trocam por
-    um valor preenchido (a rodada sem o texto integral não apaga o que a outra achou). Não há
-    excerto: do diário só ficam campos estruturados e o objeto conferido (LGPD).
+    Revisto: o tipo é o da análise nova; os números, a data e o órgão só trocam por um valor
+    preenchido (a rodada sem o texto integral não apaga o que a outra achou). Nenhum texto
+    livre do diário é gravado, nem o objeto (LGPD): só campos estruturados.
     """
     novos = 0
     for aviso in avisos:
@@ -564,9 +566,8 @@ def gravar_avisos(sessao: Session, avisos: list[AvisoNovo], agora: datetime) -> 
             "numero_modalidade": t.numero_modalidade,
             "numero_contrato": t.numero_contrato,
             "data_sessao": t.data_sessao,
-            "objeto": None if t.objeto is None else mascarar(t.objeto),
             "orgao": t.orgao,
-            "cnpjs": list(t.cnpjs),
+            "orgao_cnpj": t.orgao_cnpj,
             "raspado_em": d.raspado_em,
             "primeiro_visto_em": agora,
             "visto_em": agora,
@@ -578,9 +579,9 @@ def gravar_avisos(sessao: Session, avisos: list[AvisoNovo], agora: datetime) -> 
         for campo in _REVISTOS:
             if campo == "tipo":
                 revisao[campo] = novo[campo]
-            elif campo == "cnpjs":
-                cheio = func.cardinality(novo[campo]) > 0
-                revisao[campo] = case((cheio, novo[campo]), else_=tabela[campo])
+            elif campo == "orgao":
+                identificado = func.nullif(novo[campo], ORGAO_NAO_IDENTIFICADO)
+                revisao[campo] = func.coalesce(identificado, tabela[campo])
             else:
                 revisao[campo] = func.coalesce(novo[campo], tabela[campo])
         comando: Any = insercao.on_conflict_do_update(
@@ -644,19 +645,22 @@ def orgao_compativel(aviso: AvisoDiario, candidato: dict[str, Any]) -> bool:
     """Mesmo órgão: o CNPJ do órgão do edital citado no ato, ou os dois do mesmo tipo
     (autarquia de saneamento x prefeitura e outros)."""
     cnpj = re.sub(r"\D", "", str(candidato.get("orgao_cnpj") or ""))
-    if cnpj and cnpj in (aviso.cnpjs or []):
+    if cnpj and aviso.orgao_cnpj and cnpj == aviso.orgao_cnpj:
         return True
     autarquia = ORGAO_SANEAMENTO.search(dobrar(str(candidato.get("orgao_nome") or "")))
-    return (autarquia is not None) == (aviso.orgao is not None)
+    return (autarquia is not None) == (aviso.orgao in ORGAOS_DE_SANEAMENTO)
 
 
-def casar(aviso: AvisoDiario, candidatos: list[dict[str, Any]]) -> tuple[str, str, str] | None:
+def casar(
+    aviso: AvisoDiario, candidatos: list[dict[str, Any]], objeto: str | None = None
+) -> tuple[str, str, str] | None:
     """(fonte, id_na_fonte, como) do edital do mesmo ato, ou None.
 
     Só candidatos do mesmo órgão (`orgao_compativel`), já ordenados por proximidade de data.
     Pela ordem: mesmo nº de processo (e modalidade da mesma família, quando as duas são
     conhecidas); mesmo nº/ano da compra do PNCP com a mesma modalidade; objeto parecido (60%
-    das palavras específicas do objeto do edital no objeto do aviso, com pelo menos
+    das palavras específicas do objeto do edital no `objeto` do diário (só em memória, da
+    rodada: nunca gravado), com pelo menos
     `MIN_PALAVRAS_OBJETO` delas), só se um candidato só passa.
     """
     mesmos = [c for c in candidatos if orgao_compativel(aviso, c)]
@@ -678,7 +682,7 @@ def casar(aviso: AvisoDiario, candidatos: list[dict[str, Any]]) -> tuple[str, st
         for c in mesmos:
             if _numero_pncp(c.get("bruto"))[1] == compra and familia_bate(c, exigir=True):
                 return c["fonte"], c["id_na_fonte"], "modalidade"
-    texto = _palavras(aviso.objeto)
+    texto = _palavras(objeto)
     acima = []
     for c in mesmos:
         alvo = _palavras(c.get("objeto"))
@@ -727,29 +731,47 @@ def _data_efetiva() -> Any:
     return func.greatest(AvisoDiario.data_diario, func.date(AvisoDiario.primeiro_visto_em))
 
 
-def casar_pendentes(sessao: Session, agora: datetime) -> int:
+def casar_pendentes(
+    sessao: Session, agora: datetime, objetos: dict[str, str | None] | None = None
+) -> int:
     """Refaz o casamento dos avisos recentes (o edital novo pode trocar ou desfazer um
-    casamento por objeto); devolve quantos ficaram casados."""
+    casamento); devolve quantos ficaram casados.
+
+    `objetos` é o objeto do diário por chave, em memória, dos avisos desta rodada (o objeto
+    não é gravado). Sem ele, um casamento antigo por objeto só é trocado por processo ou
+    modalidade, nunca desfeito.
+    """
+    objetos = objetos or {}
     recentes = sessao.scalars(
         select(AvisoDiario).where(_data_efetiva() >= agora.date() - CASAMENTO_RECUO)
     ).all()
     casados = 0
     for aviso in recentes:
-        achado = casar(aviso, _candidatos(sessao, aviso))
+        objeto = objetos.get(aviso.chave)
+        achado = casar(aviso, _candidatos(sessao, aviso), objeto)
+        if achado is None and objeto is None and aviso.casamento == "objeto":
+            casados += 1
+            continue
         fonte, id_na_fonte, como = achado if achado else (None, None, None)
-        if (aviso.edital_fonte, aviso.edital_id_na_fonte, aviso.casamento) != (
-            fonte,
-            id_na_fonte,
-            como,
-        ):
-            aviso.edital_fonte, aviso.edital_id_na_fonte, aviso.casamento = (
-                fonte,
-                id_na_fonte,
-                como,
-            )
+        aviso.edital_fonte, aviso.edital_id_na_fonte, aviso.casamento = (fonte, id_na_fonte, como)
         casados += int(achado is not None)
     sessao.flush()
     return casados
+
+
+def objetos_dos_editais(
+    sessao: Session, chaves: Iterable[tuple[str, str]]
+) -> dict[tuple[str, str], str]:
+    """O objeto do edital (do PNCP ou do portal da fonte, nunca do diário) por (fonte, id)."""
+    pedidas = list(dict.fromkeys(chaves))
+    if not pedidas:
+        return {}
+    linhas = sessao.execute(
+        select(_EDITAL.c.fonte, _EDITAL.c.id_na_fonte, _EDITAL.c.objeto).where(
+            tuple_(_EDITAL.c.fonte, _EDITAL.c.id_na_fonte).in_(pedidas)
+        )
+    ).all()
+    return {(e.fonte, e.id_na_fonte): e.objeto for e in linhas}
 
 
 # ---------- leitura (API) ----------

@@ -127,7 +127,8 @@ def test_aviso_de_licitacao_da_daev_valinhos() -> None:
     assert trecho.numero_modalidade == "08/2026"
     assert trecho.processo == "485/2026"
     assert trecho.data_sessao == date(2026, 12, 15)
-    assert trecho.objeto == "Execução de adutora de água tratada e rede de esgotos"
+    assert trecho.objeto_casamento is not None and "adutora" in trecho.objeto_casamento
+    assert trecho.orgao == "DAEV"
 
 
 def test_extrato_de_contrato_do_daae_rio_claro() -> None:
@@ -141,7 +142,8 @@ def test_extrato_de_contrato_do_daae_rio_claro() -> None:
     # A modalidade vem depois do termo, no mesmo parágrafo (não a do contrato anterior).
     assert (trecho.modalidade, trecho.numero_modalidade) == ("Pregão eletrônico", "022/2026")
     assert trecho.data_sessao is None
-    assert trecho.objeto is not None and trecho.objeto.endswith("liberação de ligação")
+    # A assinatura do DAAE vem depois do último contrato, fora do ato: sem órgão no cabeçalho.
+    assert trecho.orgao == "órgão não identificado"
 
 
 def test_extrato_de_ata_do_saae_salto_nao_e_a_ratificacao_anterior() -> None:
@@ -216,10 +218,9 @@ def _aviso(**campos: Any) -> AvisoDiario:
         "data_diario": date(2026, 11, 19),
         "processo": "485/2026",
         "numero_modalidade": "08/2026",
-        "objeto": "Execução de adutora de água tratada e rede de esgotos",
         "modalidade": "Concorrência eletrônica",
-        "orgao": "daev",
-        "cnpjs": [],
+        "orgao": "DAEV",
+        "orgao_cnpj": None,
     }
     return AvisoDiario(**(base | campos))
 
@@ -272,7 +273,7 @@ def test_nao_casa_com_edital_de_outro_orgao_do_municipio() -> None:
         orgao_nome="PREFEITURA MUNICIPAL DE VALINHOS",
         orgao_cnpj="46.247.808/0001-01",
     )
-    assert casar(_aviso(cnpjs=["46247808000101"]), [citado]) == ("pncp", "q", "processo")
+    assert casar(_aviso(orgao_cnpj="46247808000101"), [citado]) == ("pncp", "q", "processo")
 
 
 def test_casa_pelo_objeto_especifico_e_unico() -> None:
@@ -281,21 +282,18 @@ def test_casa_pelo_objeto_especifico_e_unico() -> None:
         _candidato("d", "Pavimentação asfáltica de vias urbanas do centro"),
         _candidato("e", "EXECUÇÃO DE ADUTORA DE ÁGUA TRATADA - RESIDENCIAL NOVA VALINHOS"),
     ]
-    aviso = _aviso(processo=None, numero_modalidade=None, objeto=objeto)
-    assert casar(aviso, candidatos) == ("pncp", "e", "objeto")
+    aviso = _aviso(processo=None, numero_modalidade=None)
+    assert casar(aviso, candidatos, objeto) == ("pncp", "e", "objeto")
     # Dois candidatos acima do limiar: ambíguo, não casa.
     gemeo = _candidato("f", "Adutora de água tratada no Residencial Nova Valinhos")
-    assert casar(aviso, [*candidatos, gemeo]) is None
+    assert casar(aviso, [*candidatos, gemeo], objeto) is None
 
 
 def test_objeto_generico_nao_casa() -> None:
     generico = _candidato("g", "Serviços de manutenção de rede de água e esgoto")
-    aviso = _aviso(
-        processo=None,
-        numero_modalidade=None,
-        objeto="Serviços de manutenção de rede de água e esgoto no bairro Jardim",
-    )
-    assert casar(aviso, [generico]) is None
+    aviso = _aviso(processo=None, numero_modalidade=None)
+    objeto = "Serviços de manutenção de rede de água e esgoto no bairro Jardim"
+    assert casar(aviso, [generico], objeto) is None
 
 
 def test_sem_casamento() -> None:

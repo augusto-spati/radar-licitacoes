@@ -12,7 +12,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
 )
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from radar.comum import Base
@@ -187,11 +187,11 @@ class AvisoDiario(Base):
     # Número do contrato ou da ata (extrato sem processo).
     numero_contrato: Mapped[str | None] = mapped_column(Text)
     data_sessao: Mapped[date | None] = mapped_column(Date)
-    objeto: Mapped[str | None] = mapped_column(Text)
-    # Órgão de saneamento citado no ato ("saae", "daev"...) e CNPJs do ato: o casamento só
-    # aceita edital do mesmo órgão.
-    orgao: Mapped[str | None] = mapped_column(Text)
-    cnpjs: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
+    # Órgão do cabeçalho por lista de permissão ("SAAE", "Prefeitura Municipal"... ou "órgão
+    # não identificado") e o CNPJ dele (formatado, dentro do ato, fora de rótulo de contratado).
+    # Nenhum texto livre do diário é gravado, nem o objeto (LGPD).
+    orgao: Mapped[str] = mapped_column(Text)
+    orgao_cnpj: Mapped[str | None] = mapped_column(Text)
     edital_fonte: Mapped[str | None] = mapped_column(Text)
     edital_id_na_fonte: Mapped[str | None] = mapped_column(Text)
     casamento: Mapped[str | None] = mapped_column(Text)
