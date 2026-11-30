@@ -1,5 +1,6 @@
 import type {
   Analise,
+  Contestaveis,
   Criterio,
   EditalDetalhe,
   EstadoTriagem,
@@ -44,6 +45,8 @@ export interface Fonte {
   historico(id: string): Promise<Historico | null>;
   /** Preços de referência das linhas do edital (lista vazia sem casos); null se o edital não existe. */
   precos(id: string): Promise<Precos | null>;
+  /** Pontos contestáveis e prazo-limite; null se o edital não existe ou o catálogo está fora. */
+  contestaveis(id: string): Promise<Contestaveis | null>;
   status(): Promise<Status>;
   /** Grava (ou troca) a triagem do edital; devolve o que ficou gravado. */
   triar(id: string, estado: EstadoTriagem, motivo?: string | null): Promise<Triagem>;

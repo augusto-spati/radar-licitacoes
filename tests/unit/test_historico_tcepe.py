@@ -179,3 +179,20 @@ def test_toda_fonte_do_historico_tem_rotulo() -> None:
     assert set(ROTULOS_FONTE) == fontes
     assert set(ROTULOS_FONTE.values()) == set(get_args(OrigemHistorico))
     assert ROTULOS_FONTE["tce_pe"] == "TCE-PE"
+
+
+def test_mei_sem_o_cpf_e_pj_com_cpf_no_nome_e_pessoa_fisica() -> None:
+    def vencedor(documento: str, nome: str, tipo: str = "PJ") -> VencedorExterno | None:
+        participante = {
+            "participanteNome": nome,
+            "participanteDocumento": documento,
+            "tipoParticipanteId": tipo,
+        }
+        return vencedor_tcepe([({"ValorGlobalAtualizado": "1"}, [participante])])
+
+    # MEI (CNPJ de 14 dígitos): a razão social sai sem o CPF do titular.
+    assert vencedor("33333333000133", "CICRANO DA SILVA 98765432100") == VencedorExterno(
+        "33333333000133", "CICRANO DA SILVA"
+    )
+    # Sem CNPJ e com CPF no nome: pessoa física, mesmo marcado como PJ.
+    assert vencedor("", "FULANO 123.456.789-09") == VencedorExterno(None, "Pessoa física")
