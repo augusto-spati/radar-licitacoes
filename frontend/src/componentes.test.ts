@@ -20,6 +20,7 @@ const COMPONENTES = [
   'AvisoColeta.tsx',
   'AvisoDesatualizado.tsx',
   'CartaoEdital.tsx',
+  'ConcorrentesProvaveis.tsx',
   'ContadorPainel.tsx',
   'EstadoCarga.tsx',
   'FiltrosEditais.tsx',
