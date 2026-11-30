@@ -1,0 +1,575 @@
+# Catálogo FECHADO dos "pontos contestáveis" (cláusulas restritivas de edital).
+#
+# Regras deste arquivo:
+# - Toda citação (artigo de lei, súmula, acórdão) que o Radar mostra ou põe numa minuta sai
+#   daqui. Nada é citado de memória, nem por IA: o validador de `radar.analise.contestaveis`
+#   reprova qualquer citação fora deste catálogo.
+# - `status = "verificado"`: o texto foi lido na fonte primária ou oficial (planalto.gov.br; CSV
+#   oficial de súmulas do TCU) na data de `verificado_em`.
+# - `status = "secundario"`: visto como enunciado no guia do TCU (número e enunciado na mesma
+#   linha da tabela), SEM abrir o inteiro teor. Aparece na tela e na minuta só como "a conferir
+#   no inteiro teor antes de citar", nas notas internas.
+# - `resumo` é paráfrase do dispositivo, sem inferência e sem outra citação dentro.
+# - Para incluir ou mudar uma citação: abra a fonte, confira número, colegiado e teor, e
+#   atualize `status` e `verificado_em`. Não acrescente número que você não conferiu.
+# - Revisão sugerida: a cada trimestre (súmula pode ser cancelada; acórdão, superado).
+#
+# Origem: pesquisa de 2026-11-29 e revisão adversária do mesmo dia
+# (docs/etapas/09-pontos-contestaveis.md).
+
+versao = "2026-11-29.4"
+
+# ---------------------------------------------------------------------------------------------
+# Regime jurídico. Sociedades de economia mista e empresas públicas seguem a Lei 13.303/2016 e
+# o regulamento interno de licitações; para elas os tetos da Lei 14.133/2021 só servem de
+# argumento por analogia. Lista explícita: a fonte do edital, depois o nome do órgão.
+# ---------------------------------------------------------------------------------------------
+[regimes]
+# A lista de estatais de saneamento (fontes e siglas) é a compartilhada, em
+# `src/radar/editais/estatais.toml`: acrescente a estatal nova LÁ. Aqui só o que ela não tem.
+# Nomes (sem acento, minúsculas), casados como palavra inteira no nome do órgão.
+orgaos_13303 = [
+    # A lista compartilhada traz "DAE S.A." com o ponto final; no PNCP o nome vem sem ele.
+    "dae s.a",
+    "dae sa",
+    "correios",
+    "ebct",
+    "empresa brasileira de correios e telegrafos",
+]
+# Expressões regulares sobre o nome sem acento. "Companhia" e "Empresa" só valem com o ramo de
+# saneamento: "Companhia de Engenharia de Combate" e "Cia de Comando" são órgãos militares.
+padroes_orgao_13303 = [
+    '\b(?:companhia|empresa) (?:[a-z]+ ){0,3}?(?:de |do |da |dos |das )?(?:saneamento|aguas?|esgotos?)\b',
+]
+# Administração direta, autarquias e fundações (Lei 14.133). O que não casar com nada fica
+# "nao_identificado": o prazo usa o mais restritivo e a tela mostra os dois.
+padroes_orgao_14133 = [
+    '\b(?:municipio|prefeitura|camara|secretaria|estado d[eoa]|governo|ministerio)\b',
+    '\b(?:servico autonomo|saae|sae|semae|autarquia|departamento|fundo|fundacao)\b',
+    # Autarquias e serviços municipais de saneamento, o público principal do Radar.
+    '\b(?:samae|dmae|dmaes|sanep|semasa|saaeb|daae|daep|saneamento municipal)\b',
+    '\bservico (?:[a-z]+ )?(?:autonomo|municipal|intermunicipal)\b',
+    '\bsuperintendencia\b',
+    '\b(?:conselho|assembleia|hospital|procuradoria|defensoria|controladoria)\b',
+    '\b(?:instituto|universidade|agencia|consorcio|tribunal|comando|policia)\b',
+    '\b(?:exercito|marinha|aeronautica|batalhao|regimento|brigada|regiao militar)\b',
+    '\bde combate\b',
+]
+
+[regimes.leis]
+"lei_14133" = "14.133/2021"
+"lei_13303" = "13.303/2016"
+
+# ---------------------------------------------------------------------------------------------
+# Prazo para impugnar: dias úteis ANTES da data do certame, por regime.
+# `margem_segura_dias_uteis`: a "data segura" fica esse tanto antes do limite estimado, para
+# cobrir feriado estadual ou municipal e a leitura mais restritiva da contagem regressiva.
+# `sessao_por_fonte`: qual data do cadastro é a da sessão. Fonte fora da lista usa a mais cedo
+# das duas (o lado seguro).
+# ---------------------------------------------------------------------------------------------
+[prazo]
+margem_segura_dias_uteis = 1
+
+[prazo.regimes."lei_14133"]
+dias_uteis_antes = 3
+fundamento = "l14133-art164"
+
+[prazo.regimes."lei_13303"]
+dias_uteis_antes = 5
+fundamento = "l13303-art87-p1"
+
+[prazo.sessao_por_fonte]
+pncp = "encerramento"
+caesb = "encerramento"
+sanepar = "abertura"
+compesa = "abertura"
+dae_jundiai = "abertura"
+
+# ---------------------------------------------------------------------------------------------
+# Citações. Chave -> dispositivo. Só estas podem aparecer.
+# ---------------------------------------------------------------------------------------------
+[citacoes.l14133-art15]
+tipo = "lei"
+lei = "14.133/2021"
+artigo = "15"
+status = "verificado"
+resumo = "Consórcio é admitido, salvo vedação devidamente justificada no processo licitatório."
+fonte = "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+verificado_em = "2026-11-29"
+
+[citacoes.l14133-art18-IX]
+tipo = "lei"
+lei = "14.133/2021"
+artigo = "18"
+dispositivo = "inciso IX"
+status = "secundario"
+resumo = "A fase preparatória traz a motivação das regras do edital, inclusive as de participação em consórcio."
+fonte = "https://licitacoesecontratos.tcu.gov.br/4-5-2-2-participacao-de-consorcios/"
+verificado_em = "2026-11-29"
+
+[citacoes.l14133-art63-p2]
+tipo = "lei"
+lei = "14.133/2021"
+artigo = "63"
+dispositivo = "§ 2º"
+status = "verificado"
+resumo = "A vistoria prévia só pode ser exigida quando a avaliação do local for imprescindível."
+fonte = "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+verificado_em = "2026-11-29"
+
+[citacoes.l14133-art63-p3]
+tipo = "lei"
+lei = "14.133/2021"
+artigo = "63"
+dispositivo = "§ 3º"
+status = "verificado"
+resumo = "O edital sempre deve prever a substituição da vistoria por declaração formal do responsável técnico."
+fonte = "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+verificado_em = "2026-11-29"
+
+[citacoes.l14133-art63-p4]
+tipo = "lei"
+lei = "14.133/2021"
+artigo = "63"
+dispositivo = "§ 4º"
+status = "verificado"
+resumo = "Quando houver vistoria, a Administração oferece datas e horários diferentes aos interessados."
+fonte = "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+verificado_em = "2026-11-29"
+
+[citacoes.l14133-art67-caput]
+tipo = "lei"
+lei = "14.133/2021"
+artigo = "67"
+dispositivo = "caput"
+status = "verificado"
+resumo = "A documentação de qualificação técnica é restrita ao rol do artigo."
+fonte = "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+verificado_em = "2026-11-29"
+
+[citacoes.l14133-art67-I]
+tipo = "lei"
+lei = "14.133/2021"
+artigo = "67"
+dispositivo = "inciso I"
+status = "verificado"
+resumo = "Indicação de profissional com atestado de responsabilidade técnica por serviço de características semelhantes."
+fonte = "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+verificado_em = "2026-11-29"
+
+[citacoes.l14133-art67-III]
+tipo = "lei"
+lei = "14.133/2021"
+artigo = "67"
+dispositivo = "inciso III"
+status = "verificado"
+resumo = "Indicação do pessoal técnico e da qualificação de cada membro da equipe."
+fonte = "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+verificado_em = "2026-11-29"
+
+[citacoes.l14133-art67-p2]
+tipo = "lei"
+lei = "14.133/2021"
+artigo = "67"
+dispositivo = "§ 2º"
+status = "verificado"
+resumo = "Atestados com quantidades mínimas de até 50% das parcelas de maior relevância; vedadas limitações de tempo e de locais específicos."
+fonte = "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+verificado_em = "2026-11-29"
+
+[citacoes.l14133-art69-caput]
+tipo = "lei"
+lei = "14.133/2021"
+artigo = "69"
+dispositivo = "caput"
+status = "verificado"
+resumo = "Os índices econômico-financeiros exigidos devem estar devidamente justificados no processo."
+fonte = "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+verificado_em = "2026-11-29"
+
+[citacoes.l14133-art69-p2]
+tipo = "lei"
+lei = "14.133/2021"
+artigo = "69"
+dispositivo = "§ 2º"
+status = "verificado"
+resumo = "É vedado exigir valores mínimos de faturamento anterior e índices de rentabilidade ou lucratividade."
+fonte = "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+verificado_em = "2026-11-29"
+
+[citacoes.l14133-art69-p4]
+tipo = "lei"
+lei = "14.133/2021"
+artigo = "69"
+dispositivo = "§ 4º"
+status = "verificado"
+resumo = "Capital mínimo ou patrimônio líquido mínimo de até 10% do valor estimado da contratação."
+fonte = "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+verificado_em = "2026-11-29"
+
+[citacoes.l14133-art69-p5]
+tipo = "lei"
+lei = "14.133/2021"
+artigo = "69"
+dispositivo = "§ 5º"
+status = "verificado"
+resumo = "É vedada a exigência de índices e valores não usualmente adotados."
+fonte = "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+verificado_em = "2026-11-29"
+
+[citacoes.l14133-art164]
+tipo = "lei"
+lei = "14.133/2021"
+artigo = "164"
+status = "verificado"
+resumo = "Qualquer pessoa pode impugnar o edital ou pedir esclarecimento até 3 dias úteis antes da data de abertura do certame."
+fonte = "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+verificado_em = "2026-11-29"
+
+# Lei 13.303/2016: arts. 58 e 87 lidos no texto do Planalto em 2026-11-29.
+[citacoes.l13303-art58-II]
+tipo = "lei"
+lei = "13.303/2016"
+artigo = "58"
+dispositivo = "inciso II"
+regimes = ["lei_13303"]
+status = "verificado"
+resumo = "Qualificação técnica restrita a parcelas do objeto técnica ou economicamente relevantes, conforme parâmetros expressos no instrumento convocatório."
+fonte = "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/lei/l13303.htm"
+verificado_em = "2026-11-29"
+
+[citacoes.l13303-art58-III]
+tipo = "lei"
+lei = "13.303/2016"
+artigo = "58"
+dispositivo = "inciso III"
+regimes = ["lei_13303"]
+status = "verificado"
+resumo = "A habilitação é apreciada, entre outros parâmetros, pela capacidade econômica e financeira."
+fonte = "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/lei/l13303.htm"
+verificado_em = "2026-11-29"
+
+[citacoes.l13303-art87-p1]
+tipo = "lei"
+lei = "13.303/2016"
+artigo = "87"
+dispositivo = "§ 1º"
+regimes = ["lei_13303"]
+status = "verificado"
+resumo = "Qualquer cidadão pode impugnar o edital até 5 dias úteis antes da data fixada para a ocorrência do certame; a entidade responde em até 3 dias úteis."
+fonte = "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/lei/l13303.htm"
+verificado_em = "2026-11-29"
+
+# Súmulas do TCU: texto conferido no CSV oficial de dados abertos (campo VIGENTE verdadeiro).
+[citacoes.sumula-tcu-263]
+tipo = "sumula"
+tribunal = "TCU"
+numero = "263"
+status = "verificado"
+resumo = "Quantitativos mínimos em atestados de capacidade técnico-operacional só nas parcelas de maior relevância e valor significativo, em proporção com a dimensão e a complexidade do objeto. Aprovada em 2011, na vigência da lei anterior; consta como vigente."
+fonte = "https://sites.tcu.gov.br/dados-abertos/jurisprudencia/arquivos/sumula/sumula.csv"
+verificado_em = "2026-11-29"
+
+[citacoes.sumula-tcu-289]
+tipo = "sumula"
+tribunal = "TCU"
+numero = "289"
+status = "verificado"
+resumo = "Índices contábeis devem estar justificados no processo, com parâmetros atualizados de mercado e adequados ao objeto; vedado índice de rentabilidade ou lucratividade."
+fonte = "https://sites.tcu.gov.br/dados-abertos/jurisprudencia/arquivos/sumula/sumula.csv"
+verificado_em = "2026-11-29"
+
+# Acórdãos do TCU: número e enunciado conferidos na mesma linha da tabela do guia do TCU, sem o
+# inteiro teor. Todos secundários. Ficaram de fora os que a revisão achou com teor trocado ou
+# ambíguo no próprio guia (1916/2013, 234/2015, 484/2007, 138/2024 e 849/2014).
+# O guia do TCU atribui este enunciado ao "849/2014-Plenário", mas o 849/2014 com esse teor é
+# da 2ª Câmara (e lá a representação foi improcedente). O mesmo enunciado está na
+# jurisprudência selecionada do TCU sob o 1095/2018-Plenário, conferido em 2026-11-29.
+[citacoes.ac-1095-2018-plenario]
+tipo = "acordao"
+tribunal = "TCU"
+numero = "1095"
+ano = "2018"
+colegiado = "Plenário"
+status = "secundario"
+resumo = "Vedado impor limite ou quantidade certa de atestados, salvo se a natureza e a complexidade do objeto o tornarem indispensável, com demonstração pela Administração."
+fonte = "https://pesquisa.apps.tcu.gov.br/pesquisa/jurisprudencia-selecionada"
+verificado_em = "2026-11-29"
+
+[citacoes.ac-825-2019-plenario]
+tipo = "acordao"
+tribunal = "TCU"
+numero = "825"
+ano = "2019"
+colegiado = "Plenário"
+status = "secundario"
+resumo = "Irregular exigir número mínimo de atestados, salvo se a especificidade do objeto o recomendar, com os motivos explicitados no processo."
+fonte = "https://licitacoesecontratos.tcu.gov.br/5-5-2-habilitacao-tecnica/"
+verificado_em = "2026-11-29"
+
+[citacoes.ac-2291-2021-plenario]
+tipo = "acordao"
+tribunal = "TCU"
+numero = "2291"
+ano = "2021"
+colegiado = "Plenário"
+status = "secundario"
+resumo = "Vedar, sem justificativa técnica, o somatório de atestados contraria a motivação e a competitividade."
+fonte = "https://licitacoesecontratos.tcu.gov.br/5-5-2-habilitacao-tecnica/"
+verificado_em = "2026-11-29"
+
+[citacoes.ac-2633-2019-plenario]
+tipo = "acordao"
+tribunal = "TCU"
+numero = "2633"
+ano = "2019"
+colegiado = "Plenário"
+status = "secundario"
+resumo = "A vedação a consórcio é discricionária, mas tem de ser motivada."
+fonte = "https://licitacoesecontratos.tcu.gov.br/4-5-2-2-participacao-de-consorcios/"
+verificado_em = "2026-11-29"
+
+[citacoes.ac-1170-2025-plenario]
+tipo = "acordao"
+tribunal = "TCU"
+numero = "1170"
+ano = "2025"
+colegiado = "Plenário"
+status = "secundario"
+resumo = "Motivação da vedação a consórcio (o guia só o cita em nota de rodapé)."
+fonte = "https://licitacoesecontratos.tcu.gov.br/4-5-2-2-participacao-de-consorcios/"
+verificado_em = "2026-11-29"
+
+[citacoes.ac-7982-2017-2c]
+tipo = "acordao"
+tribunal = "TCU"
+numero = "7982"
+ano = "2017"
+colegiado = "2ª Câmara"
+status = "secundario"
+resumo = "Índices de liquidez acima de 2 e de endividamento abaixo de 0,35 sem fundamento."
+fonte = "https://licitacoesecontratos.tcu.gov.br/5-5-4-habilitacao-economico-financeira/"
+verificado_em = "2026-11-29"
+
+[citacoes.ac-2923-2024-2c]
+tipo = "acordao"
+tribunal = "TCU"
+numero = "2923"
+ano = "2024"
+colegiado = "2ª Câmara"
+status = "secundario"
+resumo = "Exigência de capital circulante sem justificativa."
+fonte = "https://licitacoesecontratos.tcu.gov.br/5-5-4-habilitacao-economico-financeira/"
+verificado_em = "2026-11-29"
+
+[citacoes.ac-1321-2020-plenario]
+tipo = "acordao"
+tribunal = "TCU"
+numero = "1321"
+ano = "2020"
+colegiado = "Plenário"
+status = "secundario"
+resumo = "O percentual de patrimônio líquido exigido deve estar justificado nos autos (decisão sob a lei anterior)."
+fonte = "https://licitacoesecontratos.tcu.gov.br/5-5-4-habilitacao-economico-financeira/"
+verificado_em = "2026-11-29"
+
+[citacoes.ac-1450-2022-plenario]
+tipo = "acordao"
+tribunal = "TCU"
+numero = "1450"
+ano = "2022"
+colegiado = "Plenário"
+status = "secundario"
+resumo = "O vínculo do profissional pode ser comprovado por carteira de trabalho, contrato social, contrato de trabalho ou declaração de contratação futura."
+fonte = "https://licitacoesecontratos.tcu.gov.br/5-5-2-habilitacao-tecnica/"
+verificado_em = "2026-11-29"
+
+[citacoes.ac-2353-2024-2c]
+tipo = "acordao"
+tribunal = "TCU"
+numero = "2353"
+ano = "2024"
+colegiado = "2ª Câmara"
+status = "secundario"
+resumo = "Vínculo do profissional exigível só na assinatura do contrato."
+fonte = "https://licitacoesecontratos.tcu.gov.br/5-5-2-habilitacao-tecnica/"
+verificado_em = "2026-11-29"
+
+[citacoes.ac-12879-2018-1c]
+tipo = "acordao"
+tribunal = "TCU"
+numero = "12879"
+ano = "2018"
+colegiado = "1ª Câmara"
+status = "secundario"
+resumo = "Restringe a competição exigir vínculo societário ou empregatício do profissional na habilitação."
+fonte = "https://licitacoesecontratos.tcu.gov.br/5-5-2-habilitacao-tecnica/"
+verificado_em = "2026-11-29"
+
+# ---------------------------------------------------------------------------------------------
+# Entradas. `regra` é o nome da função de detecção em `radar.analise.contestaveis`; `condicao`
+# descreve a regra nos campos extraídos; `parametros` são os números que a regra usa.
+# `forca` é por regime. Os textos aceitam `{fato}` (preenchido pela regra, nunca com texto do
+# edital ou da IA) e `{cit[chave]}` (só chaves de `fundamentos` com status "verificado").
+# `texto_modelo_13303` e `texto_condicional_13303` valem no regime "lei_13303"; ali a
+# Lei 14.133/2021 só entra como argumento por analogia, nunca como norma aplicável.
+# ---------------------------------------------------------------------------------------------
+
+[[entradas]]
+id = "atestado-acima-50"
+titulo = "Atestado com quantidade mínima acima de 50% da parcela"
+regra = "atestado_acima_da_fracao"
+condicao = "atestados[].quantidade / atestados[].quantidade_total > fracao_maxima, na mesma unidade. A extração ainda não produz quantidade_total: hoje só sai o ponto condicional \"verificar quantidade total\"."
+tipo_pedido = "impugnacao"
+aplicabilidade = ["lei_14133", "lei_13303"]
+forca = { "lei_14133" = "forte", "lei_13303" = "media" }
+parametros = { fracao_maxima = 0.5 }
+fundamentos = ["l14133-art67-p2", "sumula-tcu-263", "l13303-art58-II"]
+texto_modelo = """
+O edital exige atestado com quantidade mínima de {exigido}, o que corresponde a {percentual} da quantidade total prevista para a parcela ({total}), conforme o trecho transcrito. O {cit[l14133-art67-p2]} admite quantidades mínimas de até 50% das parcelas de maior relevância, e a {cit[sumula-tcu-263]} exige que o quantitativo guarde proporção com a dimensão do objeto. Requer-se a redução da quantidade mínima ao limite legal."""
+texto_modelo_13303 = """
+O edital exige atestado com quantidade mínima de {exigido}, o que corresponde a {percentual} da quantidade total prevista para a parcela ({total}), conforme o trecho transcrito. A {cit[sumula-tcu-263]} exige que o quantitativo mínimo guarde proporção com a dimensão do objeto. O {cit[l14133-art67-p2]}, que não rege diretamente esta contratação, pode ser invocado como argumento por analogia: ele adota o limite de 50% das parcelas de maior relevância. Solicita-se a redução da quantidade mínima ou a apresentação da justificativa técnica do percentual."""
+texto_condicional = """
+O edital exige atestado com quantidade mínima de {exigido}, e o Radar não tem a quantidade total da parcela no objeto. Antes de qualquer pedido, localize o total na planilha ou no termo de referência: se a exigência passar de 50% desse total, o ponto se sustenta no {cit[l14133-art67-p2]} e na {cit[sumula-tcu-263]}; se não passar, não há o que contestar."""
+texto_condicional_13303 = """
+O edital exige atestado com quantidade mínima de {exigido}, e o Radar não tem a quantidade total da parcela no objeto. Antes de qualquer pedido, localize o total na planilha ou no termo de referência: se a exigência passar de 50% desse total, o ponto pode se apoiar na {cit[sumula-tcu-263]} e, como argumento por analogia, no {cit[l14133-art67-p2]}, que não rege diretamente esta contratação; se não passar, não há o que contestar."""
+
+[[entradas]]
+id = "atestado-limite-tempo-local"
+titulo = "Atestado limitado no tempo ou a local específico"
+regra = "atestado_com_limite_de_tempo_ou_local"
+condicao = "trecho literal de atestados[] em que a mesma frase fala do atestado e o limita no tempo (\"nos últimos N anos\") ou a um local (\"executado no estado/município\"), sem negação. Local de execução do objeto (\"será realizada no município\") não conta."
+tipo_pedido = "impugnacao"
+aplicabilidade = ["lei_14133", "lei_13303"]
+forca = { "lei_14133" = "media", "lei_13303" = "fraca" }
+fundamentos = ["l14133-art67-p2"]
+texto_modelo = """
+O trecho transcrito restringe os atestados aceitos por {limite}. O {cit[l14133-art67-p2]} veda limitações de tempo e de locais específicos na comprovação da qualificação técnica. Requer-se a exclusão da restrição."""
+texto_modelo_13303 = """
+O trecho transcrito restringe os atestados aceitos por {limite}. O {cit[l14133-art67-p2]}, que não rege diretamente esta contratação, pode ser invocado como argumento por analogia: ele veda limitações de tempo e de locais específicos na comprovação da qualificação técnica. Solicita-se a exclusão da restrição ou a apresentação da justificativa técnica."""
+
+[[entradas]]
+id = "atestado-numero-minimo"
+titulo = "Número mínimo de atestados ou vedação ao somatório"
+regra = "atestado_com_numero_minimo"
+condicao = "trecho literal de atestados[] com \"no mínimo N atestados\" (N >= 2), exigência de \"um único atestado\" sem alternativa, ou vedação expressa ao somatório. Frase que admite o somatório ou nega a exigência não dispara."
+tipo_pedido = "impugnacao"
+aplicabilidade = ["lei_14133", "lei_13303"]
+forca = { "lei_14133" = "media", "lei_13303" = "fraca" }
+fundamentos = [
+    "l14133-art67-caput",
+    "ac-1095-2018-plenario",
+    "ac-825-2019-plenario",
+    "ac-2291-2021-plenario",
+]
+texto_modelo = """
+O trecho transcrito impõe {restricao} na comprovação da capacidade técnica. O {cit[l14133-art67-caput]} restringe a documentação de qualificação técnica ao rol que enumera; sustenta-se que desse rol não decorre número mínimo de atestados nem proibição de somá-los. Requer-se a exclusão da restrição ou a apresentação da justificativa técnica que a torne indispensável."""
+texto_modelo_13303 = """
+O trecho transcrito impõe {restricao} na comprovação da capacidade técnica. O {cit[l14133-art67-caput]}, que não rege diretamente esta contratação, pode ser invocado como argumento por analogia: ele restringe a documentação de qualificação técnica ao rol que enumera. Solicita-se a apresentação da justificativa técnica da restrição."""
+
+[[entradas]]
+id = "visita-tecnica-obrigatoria"
+titulo = "Visita técnica obrigatória: verificar se o edital admite declaração"
+regra = "visita_obrigatoria_sem_declaracao"
+condicao = "visita_tecnica.valor = \"obrigatoria\" e o trecho extraído não menciona declaração. O Radar não leu o edital inteiro: o ponto é de verificação e o pedido é de esclarecimento."
+tipo_pedido = "esclarecimento"
+aplicabilidade = ["lei_14133", "lei_13303"]
+forca = { "lei_14133" = "media", "lei_13303" = "fraca" }
+fundamentos = ["l14133-art63-p2", "l14133-art63-p3", "l14133-art63-p4"]
+texto_modelo = """
+O trecho transcrito exige visita técnica. O {cit[l14133-art63-p2]} só admite a vistoria quando imprescindível, e o {cit[l14133-art63-p3]} manda que o edital sempre preveja a substituição da vistoria por declaração formal do responsável técnico. Solicita-se esclarecer se o edital admite essa declaração em substituição à visita e, se não admitir, a justificativa da obrigatoriedade."""
+texto_modelo_13303 = """
+O trecho transcrito exige visita técnica. Solicita-se esclarecer se o edital admite, em substituição à visita, declaração formal do responsável técnico e, se não admitir, a justificativa da obrigatoriedade. O {cit[l14133-art63-p2]} e o {cit[l14133-art63-p3]}, que não regem diretamente esta contratação, podem ser invocados como argumento por analogia."""
+
+[[entradas]]
+id = "consorcio-vedado"
+titulo = "Consórcio vedado sem justificativa no edital"
+regra = "consorcio_vedado"
+condicao = "consorcio.valor = \"vedado\". O Radar não vê o processo, só o edital: o pedido certo é de esclarecimento."
+tipo_pedido = "esclarecimento"
+aplicabilidade = ["lei_14133", "lei_13303"]
+forca = { "lei_14133" = "media", "lei_13303" = "fraca" }
+fundamentos = [
+    "l14133-art15",
+    "l14133-art18-IX",
+    "ac-2633-2019-plenario",
+    "ac-1170-2025-plenario",
+]
+texto_modelo = """
+O trecho transcrito veda a participação de empresas em consórcio. O {cit[l14133-art15]} admite o consórcio, salvo vedação devidamente justificada no processo licitatório. Solicita-se que seja indicada a justificativa da vedação constante do processo."""
+texto_modelo_13303 = """
+O trecho transcrito veda a participação de empresas em consórcio. Solicita-se que seja indicada a justificativa técnica da vedação constante do processo. O {cit[l14133-art15]}, que não rege diretamente esta contratação, pode ser invocado como argumento por analogia: ele admite o consórcio salvo vedação devidamente justificada."""
+
+[[entradas]]
+id = "indices-contabeis"
+titulo = "Índice contábil mais rigoroso que o usual"
+regra = "indices_contabeis_fora_do_usual"
+condicao = "indices_contabeis[] (indice lg/lc/sg/eg, operador, numero): LG, LC ou SG com mínimo acima de limites_minimos, ou EG com máximo abaixo de limites_maximos. Operador nulo ou contrário ao sentido do índice não dispara. Os limites são parâmetros de triagem do Radar, não são limites legais."
+tipo_pedido = "impugnacao"
+aplicabilidade = ["lei_14133", "lei_13303"]
+forca = { "lei_14133" = "media", "lei_13303" = "media" }
+fundamentos = [
+    "l14133-art69-caput",
+    "l14133-art69-p5",
+    "sumula-tcu-289",
+    "l13303-art58-III",
+    "ac-7982-2017-2c",
+    "ac-2923-2024-2c",
+]
+texto_modelo = """
+O edital exige {indices}, conforme o trecho transcrito. O {cit[l14133-art69-caput]} exige que os índices econômico-financeiros estejam devidamente justificados no processo, o {cit[l14133-art69-p5]} veda índices e valores não usualmente adotados, e a {cit[sumula-tcu-289]} exige justificativa com parâmetros atualizados de mercado e adequados ao objeto. Requer-se a apresentação da justificativa do índice ou a sua adequação ao patamar usual."""
+texto_modelo_13303 = """
+O edital exige {indices}, conforme o trecho transcrito. A {cit[sumula-tcu-289]} exige que os índices contábeis estejam justificados no processo, com parâmetros atualizados de mercado e adequados ao objeto. Solicita-se a apresentação da justificativa do índice ou a sua adequação ao patamar usual."""
+
+[entradas.parametros]
+limites_minimos = { lg = 1.0, lc = 1.0, sg = 1.0 }
+limites_maximos = { eg = 1.0 }
+
+[[entradas]]
+id = "faturamento-ou-rentabilidade"
+titulo = "Faturamento mínimo ou índice de rentabilidade"
+regra = "faturamento_ou_rentabilidade"
+condicao = "trecho literal de documentos[] (habilitação) em que a mesma frase exige (verbo de exigência) faturamento com piso (\"mínimo\", \"não inferior a\") ou índice de rentabilidade/lucratividade, sem negação. Faturamento como cobrança (\"após a medição\") ou como enquadramento de porte não dispara."
+tipo_pedido = "impugnacao"
+aplicabilidade = ["lei_14133", "lei_13303"]
+forca = { "lei_14133" = "media", "lei_13303" = "fraca" }
+fundamentos = ["l14133-art69-p2", "sumula-tcu-289"]
+texto_modelo = """
+O trecho transcrito exige {exigencia}. O {cit[l14133-art69-p2]} veda a exigência de valores mínimos de faturamento anterior e de índices de rentabilidade ou lucratividade, e a {cit[sumula-tcu-289]} veda índices de rentabilidade ou lucratividade. Requer-se a exclusão da exigência."""
+texto_modelo_13303 = """
+O trecho transcrito exige {exigencia}. A {cit[sumula-tcu-289]} veda índices de rentabilidade ou lucratividade. O {cit[l14133-art69-p2]}, que não rege diretamente esta contratação, pode ser invocado como argumento por analogia: ele veda valores mínimos de faturamento anterior. Solicita-se a exclusão da exigência ou a apresentação da sua justificativa."""
+
+[[entradas]]
+id = "capital-pl-acima-10"
+titulo = "Capital social ou patrimônio líquido mínimo acima de 10% do valor estimado"
+regra = "capital_ou_pl_acima_do_teto"
+condicao = "capital_social_minimo ou patrimonio_liquido_minimo: `percentual` (quando o edital fixa em % do valor estimado) > teto_percentual; sem ele, `numero` / valor estimado do cadastro > teto. Não dispara com conflito de valores nem com número sem lastro."
+tipo_pedido = "impugnacao"
+aplicabilidade = ["lei_14133", "lei_13303"]
+forca = { "lei_14133" = "forte", "lei_13303" = "fraca" }
+parametros = { teto_percentual = 10 }
+fundamentos = ["l14133-art69-p4", "ac-1321-2020-plenario"]
+texto_modelo = """
+O edital exige {exigido}, o que corresponde a {percentual} do {base}. O {cit[l14133-art69-p4]} limita a exigência de capital mínimo ou de patrimônio líquido mínimo a 10% do valor estimado da contratação. Requer-se a redução ao limite legal."""
+texto_modelo_13303 = """
+O edital exige {exigido}, o que corresponde a {percentual} do {base}. O {cit[l14133-art69-p4]}, que não rege diretamente esta contratação, pode ser invocado como argumento por analogia: ele adota o limite de 10% do valor estimado. Solicita-se a apresentação da justificativa do percentual adotado."""
+
+[[entradas]]
+id = "vinculo-empregaticio"
+titulo = "Vínculo empregatício exigido do responsável técnico"
+regra = "vinculo_empregaticio_exigido"
+condicao = "qualificacao_pessoal[] com valor = \"vinculo_profissional\" cujo trecho literal exige carteira de trabalho (CTPS), vínculo empregatício ou quadro permanente, sem negação e sem admitir outra forma (contrato de prestação de serviços, contrato social, declaração de contratação futura)."
+tipo_pedido = "impugnacao"
+aplicabilidade = ["lei_14133", "lei_13303"]
+forca = { "lei_14133" = "media", "lei_13303" = "fraca" }
+fundamentos = [
+    "l14133-art67-I",
+    "l14133-art67-III",
+    "ac-1450-2022-plenario",
+    "ac-2353-2024-2c",
+    "ac-12879-2018-1c",
+]
+texto_modelo = """
+O trecho transcrito exige a comprovação de vínculo empregatício do profissional indicado. O {cit[l14133-art67-I]} e o {cit[l14133-art67-III]} pedem a indicação do profissional e da equipe técnica; sustenta-se que deles não decorre a exigência de vínculo de emprego. Requer-se que o edital admita outras formas de vínculo, como contrato de prestação de serviços, participação societária ou declaração de contratação futura."""
+texto_modelo_13303 = """
+O trecho transcrito exige a comprovação de vínculo empregatício do profissional indicado. O {cit[l14133-art67-I]} e o {cit[l14133-art67-III]}, que não regem diretamente esta contratação, podem ser invocados como argumento por analogia: pedem a indicação do profissional e da equipe técnica. Solicita-se que o edital admita outras formas de vínculo, como contrato de prestação de serviços, participação societária ou declaração de contratação futura."""

@@ -310,6 +310,8 @@ export function criarFonteExemplo(
     historico: async () => null,
     // Nem preços de referência: o detalhe mostra "sem preços".
     precos: async () => null,
+    // Nem pontos contestáveis (dependem da análise).
+    contestaveis: async () => null,
     status: async () => ({atualizado_em: dados.atualizado_em}),
     // Triagem só em memória: some ao recarregar a página.
     triar: async (id, estado, motivo) => {
