@@ -556,3 +556,34 @@ def test_lambdas_que_nao_sao_a_api_leem_a_url_do_dono() -> None:
         "".join(p.read_text(encoding="utf-8") for p in (RAIZ / "infra").rglob("*.tf")),
     )
     assert len(usos_api) == 1
+
+
+def test_resumo_diario_dias_uteis_0940_desligado_por_padrao() -> None:
+    resumo = re.sub(r"\s+", " ", _tf("resumo.tf"))
+    trecho = resumo[resumo.index('resource "aws_scheduler_schedule" "resumo_diario"') :]
+    assert 'name = "radar-resumo-diario"' in trecho
+    # Depois do analisar das 09:00 (analise.tf): os novos chegam com veredito.
+    assert 'schedule_expression = "cron(40 9 ? * MON-FRI *)"' in trecho
+    assert 'schedule_expression_timezone = "America/Sao_Paulo"' in trecho
+    assert 'state = var.resumo_agendado ? "ENABLED" : "DISABLED"' in trecho
+    assert 'Command = ["resumo", "enviar"]' in trecho
+    assert "TaskRoleArn = aws_iam_role.resumo_task.arn" in trecho
+    assert "TaskDefinition = local.familia_coletor" in trecho
+    variaveis = re.sub(r"\s+", " ", _tf("variables.tf"))
+    bloco = variaveis[variaveis.index('variable "resumo_agendado"') :]
+    assert "default = false" in bloco[: bloco.index("}")]
+    # O scheduler pode passar a role nova.
+    assert "aws_iam_role.resumo_task.arn," in _tf("coletor.tf")
+
+
+def test_resumo_so_envia_pelas_identidades_ses_e_sem_email_no_repo() -> None:
+    resumo = _tf("resumo.tf")
+    compacto = re.sub(r"\s+", " ", resumo)
+    assert 'actions = ["ses:SendEmail", "ses:SendRawEmail"]' in compacto
+    assert "resources = [for i in aws_sesv2_email_identity.email : i.arn]" in compacto
+    assert '"*"' not in resumo
+    # Nenhum e-mail literal: remetente e destinatários vêm do tfvars (não versionado).
+    assert not re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", resumo)
+    assert "local.email_remetente" in resumo and "local.emails_resumo" in resumo
+    # O resumo não cria métrica nem alarme (catálogo do CloudWatch esgotado).
+    assert "aws_cloudwatch_metric_alarm" not in resumo and "cloudwatch" not in resumo.lower()

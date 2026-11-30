@@ -106,3 +106,20 @@ variable "perfil_no_s3" {
   type        = bool
   default     = false
 }
+
+variable "resumo_agendado" {
+  description = "Liga a agenda do resumo diario por e-mail (dias uteis 09:40). Desligado ate um `radar resumo enviar --dry-run` manual conferir o conteudo."
+  type        = bool
+  default     = false
+}
+
+variable "emails_resumo" {
+  description = "Destinatarios do resumo diario. Vazio = emails_com_acesso. Precisam ser identidades SES (sandbox)."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for e in var.emails_resumo : can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", e))])
+    error_message = "Todos os itens de emails_resumo devem ser e-mails validos."
+  }
+}
