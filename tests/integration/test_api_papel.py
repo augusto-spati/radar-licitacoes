@@ -19,12 +19,16 @@ from test_api import (
     _SessaoEmprestada,
     config_filtro,  # noqa: F401 (fixture)
 )
+from test_api_contratos import gravar_contrato
+from test_api_planilha import _gravar_planilha
 
 from radar.api.app import criar_app
 from radar.api.identidade import Identidade
-from radar.coleta.modelos import ColetaRetrato
-from radar.editais import registrar
+from radar.coleta.modelos import AvisoDiario, ColetaRetrato
+from radar.editais import TalvezInteresse, gravar_indicadores, ler_arquivo, registrar
+from radar.pca import PcaBusca, PcaItem
 
+FICTICIOS = Path(__file__).resolve().parents[1] / "dados" / "mercado" / "indicadores_ficticios.csv"
 ALVO = "00394460000141-1-000123/2026"
 ID_PUB = f"pncp~{ALVO}"
 ORDEM = {"ordem": ["local", "valor", "aderencia", "prazo"]}
@@ -37,11 +41,28 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
     ("lista", "GET", "/api/editais", "/api/editais", {"params": {"todos": "true"}}),
     ("lista_ordem", "GET", "/api/editais", "/api/editais", {"params": ORDEM}),
     ("painel", "GET", "/api/painel", "/api/painel", {}),
+    (
+        "avisos_diario",
+        "GET",
+        "/api/avisos-diario",
+        "/api/avisos-diario",
+        {"params": {"dias": "30", "uf": "SP"}},
+    ),
     ("painel_ordem", "GET", "/api/painel", "/api/painel", {"params": ORDEM}),
     ("detalhe", "GET", "/api/editais/{id_publico:path}", f"/api/editais/{ID_PUB}", {}),
     ("historico", "GET", "/api/historicos/{id_publico:path}", f"/api/historicos/{ID_PUB}", {}),
     ("precos", "GET", "/api/precos/{id_publico:path}", f"/api/precos/{ID_PUB}", {}),
+    ("planilha", "GET", "/api/planilhas/{id_publico:path}", f"/api/planilhas/{ID_PUB}", {}),
     ("analise", "GET", "/api/analises/{id_publico:path}", f"/api/analises/{ID_PUB}", {}),
+    ("saude_ia", "GET", "/api/saude-ia", "/api/saude-ia", {}),
+    ("mercado", "GET", "/api/mercado", "/api/mercado", {"params": {"uf": "SP"}}),
+    (
+        "mercado_edital",
+        "GET",
+        "/api/mercado/editais/{id_publico:path}",
+        f"/api/mercado/editais/{ID_PUB}",
+        {},
+    ),
     (
         "contestaveis",
         "GET",
@@ -49,6 +70,7 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
         f"/api/contestaveis/{ID_PUB}",
         {},
     ),
+    ("concorrentes", "GET", "/api/concorrentes", "/api/concorrentes", {"params": {"meses": 24}}),
     (
         "put",
         "PUT",
@@ -56,9 +78,26 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
         f"/api/triagem/{ID_PUB}",
         {"json": {"estado": "participar"}},
     ),
+    # Depois do PUT: o edital triado entra na agenda (lê edital, triagem e analise_edital).
+    ("agenda", "GET", "/api/agenda.ics", "/api/agenda.ics", {}),
     ("delete", "DELETE", "/api/triagem/{id_publico:path}", f"/api/triagem/{ID_PUB}", {}),
     ("preferencias", "GET", "/api/preferencias", "/api/preferencias", {}),
+    ("vai_sair", "GET", "/api/vai-sair", "/api/vai-sair", {}),
     ("preferencias_put", "PUT", "/api/preferencias", "/api/preferencias", {"json": PRIORIDADE}),
+    (
+        "talvez",
+        "GET",
+        "/api/talvez-interesse",
+        "/api/talvez-interesse",
+        {"params": {"todos": "true"}},
+    ),
+    (
+        "contratos",
+        "GET",
+        "/api/contratos-a-vencer",
+        "/api/contratos-a-vencer",
+        {"params": {"meses": 12, "uf": ["SP"]}},
+    ),
 ]
 EXERCITADAS = {(metodo, rota) for _, metodo, rota, _, _ in CHAMADAS}
 
@@ -74,9 +113,66 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     _gravar_analise(sessao, ALVO)
     _gravar_resultado(sessao, "velho/2026")
     _gravar_preco(sessao, "h0", "100")
+    _gravar_planilha(sessao, ALVO)
     _perfil_real(sessao)
+    gravar_contrato(sessao, "x-1/2026", "SP", AGORA.date() + timedelta(days=60))
+    gravar_indicadores(sessao, ler_arquivo(FICTICIOS))
     sessao.add(
         ColetaRetrato(fonte="sanepar", status="falha", iniciado_em=AGORA - timedelta(hours=1))
+    )
+    sessao.add(
+        PcaItem(
+            orgao_cnpj="00394460000141",
+            ano=2027,
+            sequencial=1,
+            numero_item=1,
+            orgao_nome="SAAE Teste",
+            uf="SP",
+            data_desejada=AGORA.date() + timedelta(days=60),
+            linhas=["perdas"],
+            motivo="termo",
+            visto_em=AGORA,
+        )
+    )
+    sessao.add(
+        PcaBusca(
+            orgao_cnpj="00394460000141",
+            ano=2027,
+            buscado_em=AGORA,
+            sequenciais=1,
+            itens_lidos=1,
+            itens_relevantes=1,
+        )
+    )
+    # Uma linha no talvez: a rota lê o cabeçalho e faz as junções (edital, triagem, análise).
+    sessao.add(
+        TalvezInteresse(
+            fonte="pncp",
+            id_na_fonte=ALVO,
+            score=0.5,
+            similaridade=0.5,
+            parecido_fonte="pncp",
+            parecido_id_na_fonte="velho/2026",
+            metodo="vizinho",
+            rotulos=1,
+            calculado_em=AGORA,
+        )
+    )
+    sessao.add(
+        AvisoDiario(
+            chave="k1",
+            territorio_ibge="3556206",
+            municipio="Valinhos",
+            uf="SP",
+            data_diario=AGORA.date(),
+            linha="redes",
+            termo="adutora",
+            tipo="aviso_licitacao",
+            orgao="SAAE",
+            url_diario="https://data.queridodiario.ok.org.br/3556206/x.pdf",
+            primeiro_visto_em=AGORA,
+            visto_em=AGORA,
+        )
     )
     sessao.flush()
     sessao.execute(text("SET LOCAL ROLE radar_api"))
@@ -102,9 +198,16 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     assert all(s in (200, 204) for s in status.values()), status
     assert sessao.scalar(text("SELECT current_user")) == "radar_api"
     assert respostas["historico"].json()["total"] >= 1
+    assert len(respostas["avisos_diario"].json()["avisos"]) == 1
     assert respostas["contestaveis"].json()["analisado"] is True
     assert respostas["precos"].json()["referencias"]
+    assert respostas["saude_ia"].json()["janelas"][1]["fontes"][0]["editais"] == 1
+    assert respostas["planilha"].json()["total_linhas"] == 2
+    assert len(respostas["vai_sair"].json()["itens"]) == 1
+    assert respostas["mercado"].json()["total"] == 2
     assert respostas["preferencias_put"].json()["prioridade"][0] == "local"
+    assert respostas["agenda"].text.count("BEGIN:VEVENT") == 1
+    assert [c["id_pncp"] for c in respostas["contratos"].json()["contratos"]] == ["x-1/2026"]
     assert respostas["preferencias"].json()["disponiveis"] == [
         "prazo",
         "aderencia",

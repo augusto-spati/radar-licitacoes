@@ -554,7 +554,10 @@ def ler_planilha(paginas: list[str]) -> list[LinhaPlanilha]:
                 secao=secao,
                 pagina=numero,
             )
+            # A seção entra na chave: lotes que repetem o mesmo item ("1.1 Mobilização VB 1"
+            # em cada lote) não somem; a cópia repetida do mesmo trecho continua contando uma.
             chave = (
+                nova.secao,
                 nova.item,
                 sem_acento(nova.descricao),
                 normalizar_unidade(nova.unidade),
@@ -566,6 +569,49 @@ def ler_planilha(paginas: list[str]) -> list[LinhaPlanilha]:
             vistas.add(chave)
             linhas.append(nova)
     return linhas
+
+
+# --- Rodapé da planilha: total geral e BDI declarados fora das linhas ---
+
+_TOTAL_DECLARADO = re.compile(
+    r"\b(?:total\s+geral|valor\s+global|preco\s+global|total\s+com\s+b\.?\s?d\.?\s?i|"
+    r"total\s+do\s+orcamento|valor\s+total\s+(?:da\s+obra|do\s+orcamento|global|estimado))\b"
+)
+_VALOR_MONETARIO = re.compile(r"\d{1,3}(?:\.\d{3})*,\d{2}\b|\d+,\d{2}\b")
+_BDI_RODAPE = re.compile(r"\bb\.?\s?d\.?\s?i\.?(?![a-z])[^%\n]{0,40}?(\d{1,2}(?:[.,]\d{1,4})?)\s*%")
+
+
+def total_declarado(paginas: list[str]) -> Decimal | None:
+    """O maior valor em linha de "TOTAL GERAL", "VALOR GLOBAL", "TOTAL COM BDI" e afins.
+
+    Com e sem BDI no rodapé, o maior é o com BDI. None quando o documento não declara.
+    """
+    maior: Decimal | None = None
+    for linha in "\n".join(paginas).splitlines():
+        if not _TOTAL_DECLARADO.search(sem_acento(linha)):
+            continue
+        for bruto in _VALOR_MONETARIO.findall(linha):
+            valor = numero_br(bruto)
+            if valor is not None and valor > 0 and (maior is None or valor > maior):
+                maior = valor
+    return maior
+
+
+def bdi_do_rodape(paginas: list[str]) -> Decimal | None:
+    """BDI (fração) citado no texto fora das linhas de preço ("BDI ADOTADO = 24,23%").
+
+    Só um valor plausível (5% a 45%); o primeiro que aparece. Páginas de composição do BDI
+    citam ISS, lucro e risco com "%", mas não na mesma linha do "BDI".
+    """
+    for pagina in paginas:
+        for linha in pagina.splitlines():
+            achado = _BDI_RODAPE.search(sem_acento(linha))
+            if achado is None:
+                continue
+            valor = numero_br(achado.group(1))
+            if valor is not None and bdi_plausivel(valor / 100):
+                return (valor / 100).quantize(Decimal("0.0001"))
+    return None
 
 
 # --- Linhas vindas da IA (texto picotado): a conta e o texto são a ancoragem ---
@@ -774,3 +820,8 @@ def linhas_da_ia(
     if abs(soma - declarado) > declarado * TOLERANCIA_TOTAL_PLANILHA:
         return []
     return validas
+
+
+def total_da_ia(valor: object) -> Decimal | None:
+    """O `total_planilha` que a IA devolveu, como número (texto em pt-BR ou número)."""
+    return _decimal_ia(valor)

@@ -32,6 +32,8 @@ import {
   ordemAplicavel,
   porEmPrimeiro,
   textoDoPrazo,
+  hojeEmBrasilia,
+  somarMeses,
 } from './formatos';
 
 // 26/11/2026 12:00 em Brasília.
@@ -362,6 +364,19 @@ describe('prioridade', () => {
     expect(
       ordemAplicavel(['local', 'aderencia', 'prazo', 'valor'], ['prazo', 'valor', 'local']),
     ).toEqual(['local', 'prazo', 'valor']));
+});
+
+describe('contratos a vencer: dias sem hora', () => {
+  it('formata o dia, acha hoje em Brasília e soma meses como o back', () => {
+    expect(formatarDia('2027-08-11')).toBe('11/08/2027');
+    expect(formatarDia(null)).toBe('—');
+    expect(hojeEmBrasilia(new Date('2026-11-27T01:00:00Z'))).toBe('2026-11-26');
+    expect(somarMeses('2026-11-29', 24)).toBe('2028-11-29');
+    expect(somarMeses('2026-01-31', 1)).toBe('2026-02-28');
+    expect(somarMeses('2026-12-15', 1)).toBe('2027-01-15');
+    expect(somarMeses('2026-11-26', -12)).toBe('2025-11-26');
+    expect(somarMeses('2026-03-31', -1)).toBe('2026-02-28');
+  });
 });
 
 describe('naturezaDoObjeto', () => {

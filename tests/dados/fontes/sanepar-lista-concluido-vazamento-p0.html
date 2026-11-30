@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="pt-br"><head><meta charset="utf-8"></head><body>
+<div class="edt-wrapper">
+    <div class="edt-section">
+    <h2 class="edt-section-title">Consulta Específica</h2>
+    <div class="edt-search-row">
+      <div class="edt-field edt-field--grow">
+        <label class="edt-label" for="edt-numero">
+          Número da Licitação, Edital ou Processo (Ex.: 127325)
+        </label>
+        <div class="edt-input-icon-wrap">
+          <input type="text"
+                 id="edt-numero"
+                 class="edt-input"
+                 name="numero"
+                 value=""
+                 placeholder="Digite o número completo com o ano, sem a barra &quot;/&quot;">
+        </div>
+      </div>
+      <div class="edt-ctas">
+        <button type="button" class="edt-btn edt-btn--outline edt-clear-especifica">Limpar</button>
+        <button type="button" class="edt-btn edt-btn--primary edt-search-especifica">Consultar</button>
+      </div>
+    </div>
+  </div>
+    <div class="edt-section">
+    <h2 class="edt-section-title">Consulta Geral</h2>
+    <form class="edt-form-geral" method="get" action="">
+            <div class="edt-classification-card">
+        <div class="edt-classification-col">
+          <p class="edt-required-label" id="edt-label-tipo">
+            Selecione o tipo de Edital
+            <span class="edt-required-note">* seleção obrigatória</span>
+          </p>
+          <div class="edt-radios" role="radiogroup" aria-required="true"
+               aria-labelledby="edt-label-tipo" aria-describedby="edt-erro-tipo"
+               data-edt-required="Tipo">
+                                                  <label class="edt-radio-label">
+                <input type="radio" name="Tipo" value="OE" required
+                       checked>
+                <span class="edt-radio-circle"></span>
+                Obras e Engenharia
+              </label>
+                          <label class="edt-radio-label">
+                <input type="radio" name="Tipo" value="BS" required
+                       >
+                <span class="edt-radio-circle"></span>
+                Bens e Serviços
+              </label>
+                          <label class="edt-radio-label">
+                <input type="radio" name="Tipo" value="PPP" required
+                       >
+                <span class="edt-radio-circle"></span>
+                PPP
+              </label>
+                      </div>
+                    <p class="edt-erro" id="edt-erro-tipo" role="alert" hidden></p>
+        </div>
+        <div class="edt-classification-col edt-classification-col--wide">
+          <p class="edt-required-label" id="edt-label-situacao">
+            Selecione a situação do Edital:
+            <span class="edt-required-note">* seleção obrigatória</span>
+          </p>
+          <div class="edt-radios edt-radios--wrap" role="radiogroup" aria-required="true"
+               aria-labelledby="edt-label-situacao" aria-describedby="edt-erro-situacao"
+               data-edt-required="Situacao">
+                          <label class="edt-radio-label">
+                <input type="radio" name="Situacao" value="Abertura" required
+                       >
+                <span class="edt-radio-circle"></span>
+                Próximas aberturas
+              </label>
+                          <label class="edt-radio-label">
+                <input type="radio" name="Situacao" value="Julgamento" required
+                       >
+                <span class="edt-radio-circle"></span>
+                Em julgamento
+              </label>
+                          <label class="edt-radio-label">
+                <input type="radio" name="Situacao" value="Homologacao" required
+                       >
+                <span class="edt-radio-circle"></span>
+                Aguardando homologação
+              </label>
+                          <label class="edt-radio-label">
+                <input type="radio" name="Situacao" value="Concluido" required
+                       checked>
+                <span class="edt-radio-circle"></span>
+                Concluídas
+              </label>
+                          <label class="edt-radio-label">
+                <input type="radio" name="Situacao" value="Suspenso" required
+                       >
+                <span class="edt-radio-circle"></span>
+                Suspensas
+              </label>
+                      </div>
+          <p class="edt-erro" id="edt-erro-situacao" role="alert" hidden></p>
+        </div>
+      </div>
+            <div class="edt-inputs-row">
+        <div class="edt-field edt-field--modalidade">
+          <label class="edt-label" for="edt-modalidade">Modalidade</label>
+          <div class="edt-select-wrap">
+            <select id="edt-modalidade" name="Modalidade" class="edt-select">
+                              <option value=""
+                        selected>
+                  Todos
+                </option>
+                              <option value="PE"
+                        >
+                  Pregão Eletrônico
+                </option>
+                              <option value="PD"
+                        >
+                  Pregão Eletrônico Digital
+                </option>
+                              <option value="PP"
+                        >
+                  Pregão Presencial
+                </option>
+                              <option value="CI"
+                        >
+                  Concorrência Internacional
+                </option>
+                              <option value="LL"
+                        >
+                  Leilão
+                </option>
+                              <option value="LE"
+                        >
+                  Licitação Eletrônica
+                </option>
+                              <option value="LC"
+                        >
+                  Licitação
+                </option>
+                          </select>
+          </div>
+        </div>
+        <div class="edt-field">
+          <label class="edt-label" for="edt-ano">Ano do Edital</label>
+          <input type="text" id="edt-ano" name="AnoEdital" class="edt-input"
+                 value="" placeholder="4 dígitos" maxlength="4">
+        </div>
+                <div class="edt-field edt-field--grow">
+          <label class="edt-label" for="edt-objeto">Objeto (mínimo de 2 caracteres)</label>
+          <input type="text" id="edt-objeto" name="Objeto" class="edt-input"
+                 value="VAZAMENTO" placeholder="Ex.: Tubos de PVC"
+                 minlength="2" aria-describedby="edt-erro-objeto">
+          <p class="edt-erro" id="edt-erro-objeto" role="alert" hidden></p>
+        </div>
+      </div>
+            <div class="edt-inputs-row edt-inputs-row--dates">
+        <div class="edt-field edt-date-group">
+          <label class="edt-label">Data de Publicação do Edital</label>
+          <div class="edt-date-range">
+            <span class="edt-date-sep">De</span>
+            <input type="date" name="DtPublicaInicial" class="edt-input edt-input--date"
+                   value="">
+            <span class="edt-date-sep">a</span>
+            <input type="date" name="DtPublicaFinal" class="edt-input edt-input--date"
+                   value="">
+          </div>
+        </div>
+        <div class="edt-field edt-date-group">
+          <label class="edt-label">Data de Abertura</label>
+          <div class="edt-date-range">
+            <span class="edt-date-sep">De</span>
+            <input type="date" name="DtAberturaInicial" class="edt-input edt-input--date"
+                   value="">
+            <span class="edt-date-sep">a</span>
+            <input type="date" name="DtAberturaFinal" class="edt-input edt-input--date"
+                   value="">
+          </div>
+        </div>
+        <div class="edt-ctas edt-ctas--form">
+                    <a href="/licitacoes" class="edt-btn edt-btn--outline edt-btn--link">Limpar</a>
+          <button type="submit" class="edt-btn edt-btn--primary">Pesquisar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+      <div class="edt-results">
+        <div class="edt-results-meta">
+          <span class="edt-results-count">24 editais encontrados</span>
+        </div>
+                <div class="edt-table-wrap">
+          <table class="edt-table">
+            <thead>
+              <tr>
+                <th>Número da Licitação</th>
+                <th>Objeto</th>
+                <th>Modalidade</th>
+                <th>Data de Publicação</th>
+                <th>Data de Abertura</th>
+                <th>Situação</th>
+                <th class="edt-col-center">Detalhes</th>
+              </tr>
+            </thead>
+            <tbody>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/229/26" class="edt-link">229/26</a>
+                  </td>
+                  <td class="edt-col-objeto">EXECUCAO DE SERVICOS DE PESQUISA E DETECCAO DE VAZAMENTOS NAO VISIVEIS, VERIFICACAO DE ESTANQUEIDADE E MEDICAO DE VAZAO E PRESSAO EM REDES DE DISTRIBUICAO DE AGUA, NA AREA DE ABRANGENCIA DA GRPG  GERENCIA OPERACIONAL REGIONAL DE PONTA GROSSA, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">13/08/2026</td>
+                  <td class="edt-col-date">10/09/2026 às 11h00</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/229/26" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/219/26" class="edt-link">219/26</a>
+                  </td>
+                  <td class="edt-col-objeto">EXECUCAO DE SERVICOS DE PESQUISA E DETECCAO ACUSTICA DE VAZAMENTOS NAO VISIVEIS E IDENTIFICACAO DE VAZAMENTOS VISIVEIS EM REDES DE DISTRIBUICAO DE AGUA, NA AREA DE ABRANGENCIA DA GRTB   GERENCIA REGIONAL DE TELEMACO BORBA, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">10/08/2026</td>
+                  <td class="edt-col-date">02/09/2026 às 10h30</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/219/26" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/115/26" class="edt-link">115/26</a>
+                  </td>
+                  <td class="edt-col-objeto">EXECUCAO DE SERVICOS ESPECIALIZADOS EM DETECCAO DE VAZAMENTOS, VERIFICACAO DE ESTANQUEIDADE, MEDICAO DE VAZAO E PRESSAO EM REDES DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL CURITIBA LESTE   GRCT-L, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">16/04/2026</td>
+                  <td class="edt-col-date">15/05/2026 às 10h00</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/115/26" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/372/25" class="edt-link">372/25</a>
+                  </td>
+                  <td class="edt-col-objeto">EXECUCAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA, NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE APUCARANA - GRAP, COM FORNECIMENTO DE MATERIAIS, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">28/10/2025</td>
+                  <td class="edt-col-date">24/11/2025 às 11h00</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/372/25" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/255/25" class="edt-link">255/25</a>
+                  </td>
+                  <td class="edt-col-objeto">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE CAMPO MOURAO   GRCM, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">17/07/2025</td>
+                  <td class="edt-col-date">02/09/2025 às 10h01</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/255/25" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/91/25" class="edt-link">91/25</a>
+                  </td>
+                  <td class="edt-col-objeto">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE UNIAO DA VITORIA   GRUV, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">17/03/2025</td>
+                  <td class="edt-col-date">11/04/2025 às 10h30</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/91/25" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/18/25" class="edt-link">18/25</a>
+                  </td>
+                  <td class="edt-col-objeto">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE LONDRINA CAMBE   GRLC, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">20/01/2025</td>
+                  <td class="edt-col-date">13/02/2025 às 11h00</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/18/25" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/419/24" class="edt-link">419/24</a>
+                  </td>
+                  <td class="edt-col-objeto">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE CORNELIO PROCOPIO   GRCP, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">07/11/2024</td>
+                  <td class="edt-col-date">05/12/2024 às 10h30</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/419/24" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/367/24" class="edt-link">367/24</a>
+                  </td>
+                  <td class="edt-col-objeto">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE SANTO ANTONIO DA PLATINA   GRSP, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">24/09/2024</td>
+                  <td class="edt-col-date">18/10/2024 às 11h00</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/367/24" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/319/24" class="edt-link">319/24</a>
+                  </td>
+                  <td class="edt-col-objeto">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE CORNELIO PROCOPIO   GRCP, CONFORME DETALHADO NOS ANEXOS DO EDITAL</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">15/08/2024</td>
+                  <td class="edt-col-date">10/09/2024 às 10h00</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/319/24" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/315/24" class="edt-link">315/24</a>
+                  </td>
+                  <td class="edt-col-objeto">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE CURITIBA SUL   GRCTS, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">12/08/2024</td>
+                  <td class="edt-col-date">06/09/2024 às 10h00</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/315/24" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/307/24" class="edt-link">307/24</a>
+                  </td>
+                  <td class="edt-col-objeto">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE GUARAPUAVA   GRGA, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">09/08/2024</td>
+                  <td class="edt-col-date">04/09/2024 às 11h00</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/307/24" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/308/24" class="edt-link">308/24</a>
+                  </td>
+                  <td class="edt-col-objeto">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DO LITORAL   GRLI, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">08/08/2024</td>
+                  <td class="edt-col-date">03/09/2024 às 11h00</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/308/24" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/310/24" class="edt-link">310/24</a>
+                  </td>
+                  <td class="edt-col-objeto">CONTRATACAO DE PRESTACAO DE SERVICOS DE INSPECAO NAO DESTRUTIVA COM DETECCAO E LOCALIZACAO DE VAZAMENTOS E BOLSOES DE AR EM LINHAS ADUTORAS CONTEMPLANDO EMISSAO DE RELATORIO TECNICO SOBRE AS CONDICOES DAS ADUTORAS DE ABASTECIMENTO DE AGUA NA AREA DE ABRANGENCIA DO SISTEMA DE ABASTECIMENTO INTEGRADO DE CURITIBA   SAIC, COM FORNECIMENTO DE MATERIAIS, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">05/08/2024</td>
+                  <td class="edt-col-date">17/09/2024 às 15h00</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/310/24" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/301/24" class="edt-link">301/24</a>
+                  </td>
+                  <td class="edt-col-objeto">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE CURITIBA LESTE   GRCTL, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">30/07/2024</td>
+                  <td class="edt-col-date">23/08/2024 às 10h30</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/301/24" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/299/24" class="edt-link">299/24</a>
+                  </td>
+                  <td class="edt-col-objeto">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE FRANCISCO BELTRAO   GRFB, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">30/07/2024</td>
+                  <td class="edt-col-date">23/08/2024 às 11h00</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/299/24" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/282/24" class="edt-link">282/24</a>
+                  </td>
+                  <td class="edt-col-objeto">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE SANTO ANTONIO DA PLATINA   GRSP, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">23/07/2024</td>
+                  <td class="edt-col-date">16/08/2024 às 10h30</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/282/24" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/247/24" class="edt-link">247/24</a>
+                  </td>
+                  <td class="edt-col-objeto">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL TELEMACO BORBA   GRTB, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">26/06/2024</td>
+                  <td class="edt-col-date">22/07/2024 às 11h00</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/247/24" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/230/24" class="edt-link">230/24</a>
+                  </td>
+                  <td class="edt-col-objeto">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE CURITIBA LESTE   GRTL, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">11/06/2024</td>
+                  <td class="edt-col-date">09/07/2024 às 10h00</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/230/24" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                              <tr>
+                  <td>
+                    <a href="/licitacao/detalhe/190/24" class="edt-link">190/24</a>
+                  </td>
+                  <td class="edt-col-objeto">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE FRANCISCO BELTRAO   GRFB, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</td>
+                  <td class="edt-col-modalidade">Licitação Eletrônica</td>
+                  <td class="edt-col-date">16/05/2024</td>
+                  <td class="edt-col-date">14/06/2024 às 10h01</td>
+                  <td>
+                    <span class="edt-badge edt-badge--concluido">
+                      Concluído
+                    </span>
+                  </td>
+                  <td class="edt-col-center">
+                    <a href="/licitacao/detalhe/190/24" class="edt-btn-detail">Visualizar</a>
+                  </td>
+                </tr>
+                          </tbody>
+          </table>
+        </div>
+                <div class="edt-mobile-cards">
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/229/26" class="edt-link edt-link--bold">229/26</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">EXECUCAO DE SERVICOS DE PESQUISA E DETECCAO DE VAZAMENTOS NAO VISIVEIS, VERIFICACAO DE ESTANQUEIDADE E MEDICAO DE VAZAO E PRESSAO EM REDES DE DISTRIBUICAO DE AGUA, NA AREA DE ABRANGENCIA DA GRPG  GERENCIA OPERACIONAL REGIONAL DE PONTA GROSSA, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">13/08/2026</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">10/09/2026 às 11h00</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/229/26" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/219/26" class="edt-link edt-link--bold">219/26</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">EXECUCAO DE SERVICOS DE PESQUISA E DETECCAO ACUSTICA DE VAZAMENTOS NAO VISIVEIS E IDENTIFICACAO DE VAZAMENTOS VISIVEIS EM REDES DE DISTRIBUICAO DE AGUA, NA AREA DE ABRANGENCIA DA GRTB   GERENCIA REGIONAL DE TELEMACO BORBA, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">10/08/2026</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">02/09/2026 às 10h30</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/219/26" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/115/26" class="edt-link edt-link--bold">115/26</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">EXECUCAO DE SERVICOS ESPECIALIZADOS EM DETECCAO DE VAZAMENTOS, VERIFICACAO DE ESTANQUEIDADE, MEDICAO DE VAZAO E PRESSAO EM REDES DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL CURITIBA LESTE   GRCT-L, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">16/04/2026</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">15/05/2026 às 10h00</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/115/26" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/372/25" class="edt-link edt-link--bold">372/25</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">EXECUCAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA, NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE APUCARANA - GRAP, COM FORNECIMENTO DE MATERIAIS, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">28/10/2025</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">24/11/2025 às 11h00</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/372/25" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/255/25" class="edt-link edt-link--bold">255/25</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE CAMPO MOURAO   GRCM, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">17/07/2025</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">02/09/2025 às 10h01</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/255/25" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/91/25" class="edt-link edt-link--bold">91/25</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE UNIAO DA VITORIA   GRUV, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">17/03/2025</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">11/04/2025 às 10h30</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/91/25" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/18/25" class="edt-link edt-link--bold">18/25</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE LONDRINA CAMBE   GRLC, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">20/01/2025</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">13/02/2025 às 11h00</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/18/25" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/419/24" class="edt-link edt-link--bold">419/24</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE CORNELIO PROCOPIO   GRCP, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">07/11/2024</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">05/12/2024 às 10h30</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/419/24" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/367/24" class="edt-link edt-link--bold">367/24</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE SANTO ANTONIO DA PLATINA   GRSP, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">24/09/2024</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">18/10/2024 às 11h00</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/367/24" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/319/24" class="edt-link edt-link--bold">319/24</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE CORNELIO PROCOPIO   GRCP, CONFORME DETALHADO NOS ANEXOS DO EDITAL</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">15/08/2024</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">10/09/2024 às 10h00</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/319/24" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/315/24" class="edt-link edt-link--bold">315/24</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE CURITIBA SUL   GRCTS, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">12/08/2024</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">06/09/2024 às 10h00</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/315/24" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/307/24" class="edt-link edt-link--bold">307/24</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE GUARAPUAVA   GRGA, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">09/08/2024</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">04/09/2024 às 11h00</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/307/24" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/308/24" class="edt-link edt-link--bold">308/24</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DO LITORAL   GRLI, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">08/08/2024</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">03/09/2024 às 11h00</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/308/24" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/310/24" class="edt-link edt-link--bold">310/24</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">CONTRATACAO DE PRESTACAO DE SERVICOS DE INSPECAO NAO DESTRUTIVA COM DETECCAO E LOCALIZACAO DE VAZAMENTOS E BOLSOES DE AR EM LINHAS ADUTORAS CONTEMPLANDO EMISSAO DE RELATORIO TECNICO SOBRE AS CONDICOES DAS ADUTORAS DE ABASTECIMENTO DE AGUA NA AREA DE ABRANGENCIA DO SISTEMA DE ABASTECIMENTO INTEGRADO DE CURITIBA   SAIC, COM FORNECIMENTO DE MATERIAIS, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">05/08/2024</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">17/09/2024 às 15h00</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/310/24" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/301/24" class="edt-link edt-link--bold">301/24</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE CURITIBA LESTE   GRCTL, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">30/07/2024</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">23/08/2024 às 10h30</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/301/24" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/299/24" class="edt-link edt-link--bold">299/24</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE FRANCISCO BELTRAO   GRFB, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">30/07/2024</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">23/08/2024 às 11h00</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/299/24" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/282/24" class="edt-link edt-link--bold">282/24</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE SANTO ANTONIO DA PLATINA   GRSP, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">23/07/2024</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">16/08/2024 às 10h30</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/282/24" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/247/24" class="edt-link edt-link--bold">247/24</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL TELEMACO BORBA   GRTB, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">26/06/2024</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">22/07/2024 às 11h00</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/247/24" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/230/24" class="edt-link edt-link--bold">230/24</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE CURITIBA LESTE   GRTL, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">11/06/2024</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">09/07/2024 às 10h00</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/230/24" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                      <div class="edt-mobile-card">
+              <div class="edt-mobile-card-header">
+                <a href="/licitacao/detalhe/190/24" class="edt-link edt-link--bold">190/24</a>
+                <span class="edt-badge">Concluído</span>
+              </div>
+              <div class="edt-mobile-card-body">
+                <div class="edt-mobile-field">
+                  <span class="edt-mobile-label">Objeto</span>
+                  <span class="edt-mobile-value">CONTRATACAO DE SERVICOS DE DETECCAO DE VAZAMENTOS EM REDES, RAMAIS, CAVALETES E OUTROS COMPONENTES DO SISTEMA DE DISTRIBUICAO DE AGUA NA AREA DE ABRANGENCIA DA GERENCIA REGIONAL DE FRANCISCO BELTRAO   GRFB, CONFORME DETALHADO NOS ANEXOS DO EDITAL.</span>
+                </div>
+                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Modalidade</span>
+                    <span class="edt-mobile-value">Licitação Eletrônica</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Publicação</span>
+                    <span class="edt-mobile-value">16/05/2024</span>
+                  </div>
+                                                  <div class="edt-mobile-field">
+                    <span class="edt-mobile-label">Abertura</span>
+                    <span class="edt-mobile-value">14/06/2024 às 10h01</span>
+                  </div>
+                              </div>
+              <div class="edt-mobile-card-footer">
+                <a href="/licitacao/detalhe/190/24" class="edt-btn edt-btn--outline edt-btn--sm">Visualizar Detalhes</a>
+              </div>
+            </div>
+                  </div>
+                          <nav class="edt-pager" aria-label="Navegação de páginas">
+                                          <span class="edt-pager-item edt-pager-item--disabled">‹</span>
+                                                        <span class="edt-pager-item edt-pager-item--active" aria-current="page">1</span>
+                                                        <a href="?Tipo=OE&amp;Situacao=Concluido&amp;Objeto=VAZAMENTO&amp;page=1" class="edt-pager-item">2</a>
+                                                        <a href="?Tipo=OE&amp;Situacao=Concluido&amp;Objeto=VAZAMENTO&amp;page=1" class="edt-pager-item">›</a>
+                                    </nav>
+      </div>
+</body></html>

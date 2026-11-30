@@ -1,5 +1,5 @@
 # Coleta agendada: EventBridge Scheduler -> ECS RunTask (Fargate, sem service, sem NAT).
-# A task sobe, roda `radar atualizar --fontes sanepar` (so retratos) e para; so cobra
+# A task sobe, roda `radar atualizar --fontes sanepar,...` (so retratos) e para; so cobra
 # enquanto roda. O PNCP e coletado por janela nas Lambdas (janelas.tf); a Compesa fica
 # fora da nuvem (ver o schedule abaixo).
 
@@ -232,11 +232,12 @@ data "aws_iam_policy_document" "scheduler_coletor" {
   statement {
     actions = ["iam:PassRole"]
     # analisador_task: override de TaskRoleArn das agendas radar-analisar-diario e
-    # radar-planilhas-diario (analise.tf).
+    # radar-planilhas-diario (analise.tf). resumo_task: radar-resumo-diario (resumo.tf).
     resources = [
       aws_iam_role.coletor_execucao.arn,
       aws_iam_role.coletor_task.arn,
       aws_iam_role.analisador_task.arn,
+      aws_iam_role.resumo_task.arn,
     ]
 
     condition {
@@ -276,6 +277,54 @@ resource "aws_scheduler_schedule" "atualizar_diario" {
       containerOverrides = [{
         name    = "coletor"
         command = ["atualizar", "--fontes", "sanepar,compesa,dae_jundiai,caesb"]
+      }]
+    })
+
+    ecs_parameters {
+      task_definition_arn = local.arn_familia_coletor
+      launch_type         = "FARGATE"
+      task_count          = 1
+      platform_version    = "LATEST"
+
+      network_configuration {
+        subnets          = data.aws_subnets.padrao.ids
+        security_groups  = [aws_security_group.coletor.id]
+        assign_public_ip = true
+      }
+    }
+
+    retry_policy {
+      maximum_retry_attempts       = 1
+      maximum_event_age_in_seconds = 3600
+    }
+  }
+}
+
+# Agenda dos contratos a vencer: 02:30, longe da coleta do PNCP (resultados 05:00, planejador e
+# coletoras da 4b das 06:00 a ~09:00, analise 09:00). `radar contratos atualizar`: dias de
+# publicacao pendentes do PNCP (/contratos) e termos (/termos), ate 300 requisicoes por rodada (60 para os termos),
+# >= 1,5 s entre elas. Nao imprime `resultado:` (nao conta no alarme do coletor). Mesmo alvo e
+# role do atualizar_diario.
+resource "aws_scheduler_schedule" "contratos_diario" {
+  name                         = "radar-contratos-diario"
+  schedule_expression          = "cron(30 2 * * ? *)"
+  schedule_expression_timezone = "America/Sao_Paulo"
+  # Nasce desligada: o controlador liga (contratos_agendado = true) depois de conferir a
+  # primeira carga feita a mao.
+  state = var.contratos_agendado ? "ENABLED" : "DISABLED"
+
+  flexible_time_window {
+    mode = "OFF"
+  }
+
+  target {
+    arn      = aws_ecs_cluster.radar.arn
+    role_arn = aws_iam_role.scheduler_coletor.arn
+
+    input = jsonencode({
+      containerOverrides = [{
+        name    = "coletor"
+        command = ["contratos", "atualizar"]
       }]
     })
 
@@ -361,6 +410,50 @@ resource "aws_scheduler_schedule" "tcepe_semanal" {
       containerOverrides = [{
         name    = "coletor"
         command = ["tcepe", "atualizar"]
+      }]
+    })
+
+    ecs_parameters {
+      task_definition_arn = local.arn_familia_coletor
+      launch_type         = "FARGATE"
+      task_count          = 1
+      platform_version    = "LATEST"
+
+      network_configuration {
+        subnets          = data.aws_subnets.padrao.ids
+        security_groups  = [aws_security_group.coletor.id]
+        assign_public_ip = true
+      }
+    }
+
+    retry_policy {
+      maximum_retry_attempts       = 1
+      maximum_event_age_in_seconds = 3600
+    }
+  }
+}
+
+# Agenda semanal do PCA ("Vai sair"): sabado 04:00, fora das janelas do PNCP. Le o Plano de
+# Contratacoes Anual dos orgaos-alvo (ano corrente e, a partir de julho, o seguinte) e marca os
+# itens que ja viraram edital. Desligada por padrao: liga com `agendar_pca = true`.
+resource "aws_scheduler_schedule" "pca_semanal" {
+  count                        = var.agendar_pca ? 1 : 0
+  name                         = "radar-pca-semanal"
+  schedule_expression          = "cron(0 4 ? * SAT *)"
+  schedule_expression_timezone = "America/Sao_Paulo"
+
+  flexible_time_window {
+    mode = "OFF"
+  }
+
+  target {
+    arn      = aws_ecs_cluster.radar.arn
+    role_arn = aws_iam_role.scheduler_coletor.arn
+
+    input = jsonencode({
+      containerOverrides = [{
+        name    = "coletor"
+        command = ["coletar", "pca"]
       }]
     })
 
@@ -567,4 +660,51 @@ resource "aws_cloudwatch_metric_alarm" "coletor_nao_rodou" {
   comparison_operator = "LessThanThreshold"
   treat_missing_data  = "breaching"
   alarm_actions       = [aws_sns_topic.alertas.arn]
+}
+
+# Agenda do Querido Diario: todo dia 07:00, depois do atualizar das 06:00 (a API e outra, mas o
+# coletor nao disputa a task com ele). Busca os avisos dos diarios oficiais raspados nos
+# ultimos 3 dias (sobreposicao de proposito: raspador atrasado e retentativa; a gravacao
+# deduplica). A API leva de 15 a 80 s por busca: uma rodada leva uns 5 a 10 min. Falha so
+# quando todas as buscas falham (exitCode 1, regra radar-coletor-falhou). Desligada por
+# padrao (var.querido_diario_agendado). Mesmo alvo e role do atualizar_diario.
+resource "aws_scheduler_schedule" "querido_diario_diario" {
+  name                         = "radar-querido-diario-diario"
+  state                        = var.querido_diario_agendado ? "ENABLED" : "DISABLED"
+  schedule_expression          = "cron(0 7 * * ? *)"
+  schedule_expression_timezone = "America/Sao_Paulo"
+
+  flexible_time_window {
+    mode = "OFF"
+  }
+
+  target {
+    arn      = aws_ecs_cluster.radar.arn
+    role_arn = aws_iam_role.scheduler_coletor.arn
+
+    input = jsonencode({
+      containerOverrides = [{
+        name    = "coletor"
+        command = ["coletar", "querido-diario", "--dias", "3"]
+      }]
+    })
+
+    ecs_parameters {
+      task_definition_arn = local.arn_familia_coletor
+      launch_type         = "FARGATE"
+      task_count          = 1
+      platform_version    = "LATEST"
+
+      network_configuration {
+        subnets          = data.aws_subnets.padrao.ids
+        security_groups  = [aws_security_group.coletor.id]
+        assign_public_ip = true
+      }
+    }
+
+    retry_policy {
+      maximum_retry_attempts       = 1
+      maximum_event_age_in_seconds = 3600
+    }
+  }
 }

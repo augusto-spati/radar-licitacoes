@@ -364,5 +364,7 @@ class FonteSanepar:
             "data_encerramento_proposta": encerramento,
             "link_origem": url,
             "anexos": detalhe.anexos if detalhe else [],
+            # Sem o detalhe, prazo e modalidade são os da lista: o registro não compara.
+            "detalhe_ok": detalhe is not None,
             "bruto": bruto,
         }

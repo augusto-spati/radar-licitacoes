@@ -22,24 +22,42 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from radar import __version__
 from radar.coleta import (
+    FONTE_CONTRATOS,
+    FONTE_CONTRATOS_TCEPE,
     LOTE_PADRAO,
+    PAUSA_TCEPE_CONTRATOS,
     RETENCAO_PADRAO_DIAS,
+    ClienteContratosPNCP,
     ClienteEducado,
+    ClientePCA,
     ClientePNCP,
+    ClienteQueridoDiario,
     ClienteResultadosPNCP,
     ClienteTcepe,
+    CriteriosContrato,
+    ErroFonte,
+    ErroPCA,
+    ErroQueridoDiario,
     ErroResultados,
     ErroTcepe,
     FonteDaeJundiai,
     FonteRetrato,
     NumeroSemBusca,
     carregar_historico,
+    coletar_compesa,
+    coletar_dias,
     coletar_pendentes,
+    coletar_querido_diario,
+    consultar_termos,
     criar_http,
+    criar_http_contratos,
     criar_http_educado,
+    criar_http_pca,
+    criar_http_querido_diario,
     criar_http_resultados,
     criar_http_tcepe,
     executar_retrato,
+    falhas_de_coleta,
     frescor_por_fonte,
     janelas_com_lease_vivo,
     janelas_paradas,
@@ -49,8 +67,10 @@ from radar.coleta import (
     meses_ate,
     obter_trava,
     paginas_publicadas_sem_processar,
+    planejar_dias,
     planejar_janelas,
     retratos_sem_processar,
+    trava_fonte,
     ultimo_retrato,
 )
 from radar.coleta import (
@@ -58,9 +78,14 @@ from radar.coleta import (
 )
 from radar.comum import (
     RAIZ_REPOSITORIO,
+    Anexo,
+    Correio,
+    CorreioSES,
+    ErroCorreio,
     Fila,
     FilaSQS,
     Mensagem,
+    MensagemEmail,
     configurar_logs,
     criar_engine,
     fabrica_sessao,
@@ -78,47 +103,75 @@ from radar.editais import (
     AlvoPlanilha,
     Criterios,
     EditalResumo,
+    ErroCsv,
+    Fonte,
+    ParametrosTalvez,
+    Recorte,
     VencedorExterno,
+    acompanhados_fora_dos_abertos,
     alvo_historico_tcepe,
     alvo_planilha,
+    alvos_embedding,
     alvos_planilha,
     alvos_resultado,
     apagar_casos_externos,
     bruto_do_edital,
+    calcular_talvez,
     carregar_criterios,
     caso_tcepe,
     casos_externos_gravados,
     contratos_do_processo,
     datas_sessao_dae_jundiai,
+    editais_das_mudancas,
+    eventos_da_agenda,
+    gerar_ics,
     gravar_casos_externos,
+    gravar_indicadores,
     gravar_resultados,
+    inicio_padrao,
     interpretar_itens,
+    ler_arquivo,
+    marcar_id_mensagem,
+    montar_resumo,
+    mudancas_desde,
     obter_edital,
     registrar,
+    reservar_envio,
     separar_id_publico,
     situacao_tcepe,
+    ultimo_envio,
     vencedor_gravado,
     vencedor_tcepe,
 )
 from radar.editais import filtrar as filtrar_editais
+from radar.pca import alvos_pca, gravar_pca, marcar_publicados
 from radar.precos import (
     EditalPlanilha,
     LinhaPlanilha,
+    PlanilhaEdital,
     apagar_processos,
+    bdi_do_rodape,
     contratados_gravados,
     gasto_planilhas_do_mes,
+    gravar_linhas,
     gravar_planilha,
     gravar_precos,
     itens_da_planilha,
     itens_de_processo,
     ler_planilha,
+    linhas_completas,
     linhas_da_ia,
+    linhas_gravadas,
+    marcar_tentativa,
     planilhas_a_ignorar,
+    planilhas_para_regravar,
     processo_de_saneamento,
     processo_homologado,
     processos_gravados,
     registrar_gasto_planilha,
     registrar_planilha,
+    total_da_ia,
+    total_declarado,
 )
 from radar.processador import (
     FilaLocal,
@@ -134,6 +187,7 @@ if TYPE_CHECKING:
     from radar.analise import (
         AlvoAnalise,
         ClienteArquivosPNCP,
+        ConfigEmbeddings,
         ConfigIA,
         ConfigPlanilhas,
         ConfigVerificacao,
@@ -142,6 +196,7 @@ if TYPE_CHECKING:
         DocumentosCompesa,
         Provedor,
         ProvedorComCache,
+        ProvedorEmbedding,
     )
 
 logger = logging.getLogger(__name__)
@@ -151,6 +206,12 @@ app_avaliar = typer.Typer(
     help="Evals da extração com IA (gabarito em evals/).", no_args_is_help=True
 )
 app.add_typer(app_avaliar, name="avaliar")
+app_ia = typer.Typer(help="Operação da IA (saúde tirada do Postgres).", no_args_is_help=True)
+app.add_typer(app_ia, name="ia")
+app_evals = typer.Typer(
+    help="Evals sobre as análises gravadas (sem chamar o modelo).", no_args_is_help=True
+)
+app.add_typer(app_evals, name="evals")
 app_historico = typer.Typer(help="Carga histórica do PNCP.", no_args_is_help=True)
 app.add_typer(app_historico, name="historico")
 app_resultados = typer.Typer(help="Resultados das contratações (PNCP).", no_args_is_help=True)
@@ -161,10 +222,29 @@ app_planilhas = typer.Typer(
     help="Planilhas orçamentárias dos editais do PNCP (etapa 7b.2).", no_args_is_help=True
 )
 app.add_typer(app_planilhas, name="planilhas")
+app_coletar = typer.Typer(
+    help=(
+        "Coletas avulsas (fora das janelas do PNCP): fontes por retrato, PCA e diários oficiais"
+        " (avisos, não editais)."
+    ),
+    no_args_is_help=True,
+)
+app.add_typer(app_coletar, name="coletar")
+app_talvez = typer.Typer(
+    help="Talvez interesse: editais fora do filtro parecidos com os triados.",
+    no_args_is_help=True,
+)
+app.add_typer(app_talvez, name="talvez")
+app_contratos = typer.Typer(help="Contratos do PNCP (contratos a vencer).", no_args_is_help=True)
+app.add_typer(app_contratos, name="contratos")
 app_manutencao = typer.Typer(
     help="Manutenção do banco (retenção de páginas brutas, tamanho).", no_args_is_help=True
 )
 app.add_typer(app_manutencao, name="manutencao")
+app_mercado = typer.Typer(
+    help="Mapa de prospecção: indicadores de água por município (SINISA).", no_args_is_help=True
+)
+app.add_typer(app_mercado, name="mercado")
 
 UA_TCEPE = "radar-licitacoes-estudo (github.com/augusto-spati/radar-licitacoes)"
 URL_SONDA_TCEPE = (
@@ -253,6 +333,10 @@ def _criar_cliente_retrato(fonte: FonteRetrato) -> ClienteEducado:
     return ClienteEducado(
         criar_http_educado(), marcador_bloqueio=fonte.marcador_bloqueio, fonte=fonte.nome
     )
+
+
+def _criar_cliente_querido_diario() -> ClienteQueridoDiario:
+    return ClienteQueridoDiario(criar_http_querido_diario())
 
 
 def _criar_cliente_sqs(url: str) -> Any:
@@ -386,7 +470,11 @@ def _rodar_pncp(sessao: Session, criterios: Criterios, hoje: date, lookback: int
     """Janelas do PNCP; devolve as falhas. Um erro inesperado não impede os retratos."""
     try:
         novas = planejar_janelas(
-            sessao, "atualizacao", hoje - timedelta(days=lookback), hoje, criterios.modalidades
+            sessao,
+            "atualizacao",
+            hoje - timedelta(days=lookback),
+            hoje,
+            criterios.modalidades_coleta,
         )
         typer.echo(f"janelas novas: {novas}")
         return _coletar(sessao, _criar_cliente())
@@ -395,6 +483,113 @@ def _rodar_pncp(sessao: Session, criterios: Criterios, hoje: date, lookback: int
         logger.exception("pncp_erro_inesperado")
         typer.echo("pncp: erro inesperado (veja o log)")
         return 1
+
+
+# Contratos a vencer: dias de recuo, requisições por rodada (retentativas incluídas), quantas
+# delas ficam reservadas para os termos e até quantos meses à frente os termos são lidos.
+CONTRATOS_DIAS = 7
+CONTRATOS_LIMITE = 300
+CONTRATOS_TERMOS = 60
+# Carga inicial: 5 anos de publicação (serviço contínuo é prorrogado ano a ano, até 10 anos).
+CONTRATOS_DIAS_CARGA = 5 * 365
+CONTRATOS_MESES = 24
+# A rodada leva ~5 s por requisição: 2 h cobrem com folga até a carga inicial de 1.000.
+TRAVA_CONTRATOS = timedelta(hours=2)
+
+
+def _criar_cliente_contratos(limite: int) -> ClienteContratosPNCP:
+    return ClienteContratosPNCP(criar_http_contratos(), limite_requisicoes=limite)
+
+
+def _criterios_contrato(criterios: Criterios) -> CriteriosContrato:
+    """Linhas do filtro mais os termos de `[contratos.linhas]`; extras e exclusões."""
+    linhas = {
+        nome: [*termos, *criterios.contratos_linhas.get(nome, [])]
+        for nome, termos in criterios.linhas.items()
+    }
+    return CriteriosContrato(
+        linhas=linhas,
+        ufs=criterios.ufs,
+        extras=criterios.contratos_extras,
+        exclusoes=criterios.contratos_exclusoes,
+        exclusoes_fracas=criterios.contratos_exclusoes_fracas,
+    )
+
+
+CONTRATOS_TCEPE_LIMITE = 40  # requisições de contratada por rodada (uma por contrato)
+TRAVA_CONTRATOS_TCEPE = timedelta(hours=1)
+
+
+def _criar_cliente_tcepe_contratos() -> ClienteTcepe:
+    return ClienteTcepe(criar_http_tcepe(), pausa_s=PAUSA_TCEPE_CONTRATOS)
+
+
+def _rodar_contratos_tcepe(sessao: Session, criterios: Criterios, hoje: date, limite: int) -> int:
+    """Contratos da Compesa pelo TCE-PE (uma chamada) e a contratada de até `limite` deles."""
+    filtro = _criterios_contrato(criterios)
+    try:
+        with trava_fonte(sessao, FONTE_CONTRATOS_TCEPE, TRAVA_CONTRATOS_TCEPE) as obtida:
+            if not obtida:
+                typer.echo("contratos tcepe-compesa: já em andamento noutro processo")
+                return 0
+            cliente = _criar_cliente_tcepe_contratos()
+            try:
+                resumo = coletar_compesa(sessao, cliente, filtro, _agora, limite, hoje)
+            finally:
+                cliente.fechar()
+    except Exception:  # Ctrl+C (BaseException) continua parando o processo
+        sessao.rollback()
+        logger.exception("contratos_tcepe_erro_inesperado")
+        typer.echo("contratos tcepe-compesa: erro inesperado (veja o log)")
+        return 1
+    typer.echo(
+        f"contratos tcepe-compesa: {resumo.lidos} instrumentos lidos, {resumo.gravados} "
+        f"gravados, {resumo.apagados} apagados, {resumo.contratadas} contratadas lidas, "
+        f"{resumo.falhas} falhas"
+    )
+    return resumo.falhas
+
+
+def _rodar_contratos(
+    sessao: Session, criterios: Criterios, hoje: date, dias: int, limite: int, termos: int
+) -> int:
+    """Contratos do PNCP: dias de publicação pendentes, depois os termos; devolve as falhas.
+
+    Os dias novos (de ontem até `dias` atrás) entram no checkpoint; a varredura segue também os
+    pendentes mais antigos (a carga inicial em fatias). `termos` requisições do `limite` ficam
+    reservadas para os termos dos contratos que vencem perto.
+    """
+    filtro = _criterios_contrato(criterios)
+    try:
+        with trava_fonte(sessao, FONTE_CONTRATOS, TRAVA_CONTRATOS) as obtida:
+            if not obtida:
+                typer.echo("contratos: já em andamento noutro processo")
+                return 0
+            novos = planejar_dias(
+                sessao, [hoje - timedelta(days=n) for n in range(1, dias + 1)], _agora()
+            )
+            cliente = _criar_cliente_contratos(max(0, limite - termos))
+            try:
+                resumo = coletar_dias(sessao, cliente, filtro, _agora)
+                # PNCP recusando /contratos (429, 5xx): a rodada não insiste nos /termos.
+                if not resumo.falhas:
+                    cliente.limite = limite
+                    consultar_termos(sessao, cliente, hoje, CONTRATOS_MESES, termos, _agora, resumo)
+            finally:
+                cliente.fechar()
+    except Exception:  # Ctrl+C (BaseException) continua parando o processo
+        sessao.rollback()
+        logger.exception("contratos_erro_inesperado")
+        typer.echo("contratos: erro inesperado (veja o log)")
+        return 1
+    typer.echo(
+        f"contratos: {novos} dias novos, {resumo.dias_concluidos} dias concluídos, "
+        f"{resumo.paginas} páginas, {resumo.lidos} lidos, {resumo.gravados} gravados, "
+        f"{resumo.termos_consultados} termos, {resumo.dias_pendentes} dias pendentes, "
+        f"{cliente.requisicoes} requisições"
+        + (" (orçamento da rodada esgotado)" if resumo.orcamento_esgotado else "")
+    )
+    return resumo.falhas
 
 
 def _coletar(sessao: Session, cliente: ClientePNCP) -> int:
@@ -525,7 +720,7 @@ def carga_inicial(
         def coletar() -> int:
             novas = planejar_janelas(
                 sessao, "publicacao", hoje - timedelta(days=dias), hoje - timedelta(days=1),
-                criterios.modalidades,
+                criterios.modalidades_coleta,
             )  # fmt: skip
             typer.echo(f"janelas novas: {novas}")
             return _coletar(sessao, _criar_cliente())
@@ -542,9 +737,20 @@ def atualizar(
         str | None,
         typer.Option(
             "--fontes",
-            help="Fontes separadas por vírgula, ex.: pncp,sanepar,dae_jundiai (padrão: todas).",
+            help="Fontes separadas por vírgula, ex.: pncp,sanepar,dae_jundiai,pncp_contratos"
+            " (padrão: todas menos pncp_contratos e tcepe_compesa, que só rodam quando"
+            " pedidas).",
         ),
     ] = None,
+    contratos_dias: Annotated[
+        int, typer.Option(min=1, help="pncp_contratos: dias de publicação de recuo.")
+    ] = CONTRATOS_DIAS,
+    contratos_limite: Annotated[
+        int, typer.Option(min=1, help="pncp_contratos: requisições por rodada.")
+    ] = CONTRATOS_LIMITE,
+    contratos_termos: Annotated[
+        int, typer.Option(min=0, help="pncp_contratos: requisições reservadas aos termos.")
+    ] = CONTRATOS_TERMOS,
     limpar: Annotated[
         bool,
         typer.Option(
@@ -574,7 +780,12 @@ def atualizar(
     limpar-paginas`.
     """
     retratos = fontes_retrato()
-    escolhidas = _escolher_fontes(fontes, ["pncp", *retratos])
+    escolhidas = _escolher_fontes(
+        fontes, ["pncp", *retratos, FONTE_CONTRATOS, FONTE_CONTRATOS_TCEPE]
+    )
+    if fontes is None:  # os contratos só rodam quando pedidos (varredura cara do PNCP)
+        escolhidas.remove(FONTE_CONTRATOS)
+        escolhidas.remove(FONTE_CONTRATOS_TCEPE)
     configurar_logs()
     criterios = carregar_criterios(config)
     if "pncp" in escolhidas:
@@ -584,7 +795,9 @@ def atualizar(
     # Frescor do PNCP sempre (quem coleta é a Lambda; medir daqui não depende dela) e das
     # fontes de retrato escolhidas: uma fonte fora da nuvem (a Compesa) mediria 9999 h todo
     # dia e o alarme de frescor dispararia sem nada errado.
-    medidas = ["pncp", *(nome for nome in escolhidas if nome != "pncp")]
+    # Os contratos não viram edital: ficam fora do frescor (e do alarme dele).
+    sem_frescor = ("pncp", FONTE_CONTRATOS, FONTE_CONTRATOS_TCEPE)
+    medidas = ["pncp", *(n for n in escolhidas if n not in sem_frescor)]
     with telemetria_do_processo("radar-coletor"):
         ok = False
         try:
@@ -595,8 +808,17 @@ def atualizar(
                     if "pncp" in escolhidas:
                         falhas += _rodar_pncp(sessao, criterios, hoje, lookback)
                     for nome in escolhidas:
-                        if nome != "pncp":
+                        if nome in retratos:
                             falhas += _rodar_retrato(sessao, retratos[nome])
+                    if FONTE_CONTRATOS in escolhidas:
+                        falhas += _rodar_contratos(
+                            sessao, criterios, hoje, contratos_dias, contratos_limite,
+                            contratos_termos,
+                        )  # fmt: skip
+                    if FONTE_CONTRATOS_TCEPE in escolhidas:
+                        falhas += _rodar_contratos_tcepe(
+                            sessao, criterios, hoje, CONTRATOS_TCEPE_LIMITE
+                        )
                     return falhas
 
                 _medir_frescor(sessao, medidas)
@@ -609,6 +831,88 @@ def atualizar(
         finally:
             metricas.registrar("ExecucaoOk", 1 if ok else 0)
     _encerrar(*falhas)
+
+
+@app_contratos.command("atualizar")
+def contratos_atualizar(
+    dias: Annotated[
+        int, typer.Option(min=1, help="Dias de publicação de recuo (ontem para trás).")
+    ] = CONTRATOS_DIAS,
+    limite: Annotated[int, typer.Option(min=1, help="Requisições da rodada.")] = CONTRATOS_LIMITE,
+    termos: Annotated[
+        int, typer.Option(min=0, help="Requisições reservadas aos termos.")
+    ] = CONTRATOS_TERMOS,
+    tcepe_compesa: Annotated[
+        bool,
+        typer.Option(
+            "--tcepe-compesa/--sem-tcepe-compesa",
+            help="Também lê os contratos da Compesa no TCE-PE (desligado por padrão).",
+        ),
+    ] = False,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Rodada diária dos contratos (agenda própria às 02:30, longe da coleta do PNCP).
+
+    Põe os dias novos no checkpoint e lê, com paciência, os pendentes (os novos e os da carga
+    inicial, do mais novo ao mais antigo) até o limite; depois os termos. Não imprime a linha
+    `resultado:` (não conta no alarme do coletor).
+    """
+    configurar_logs()
+    criterios = carregar_criterios(config)
+    with telemetria_do_processo("radar-contratos"), _criar_sessao() as sessao:
+        hoje = _agora().date()
+        falhas = _rodar_contratos(sessao, criterios, hoje, dias, limite, termos)
+        if tcepe_compesa:
+            falhas += _rodar_contratos_tcepe(sessao, criterios, hoje, CONTRATOS_TCEPE_LIMITE)
+    _sair_sem_resultado(falhas)
+
+
+@app_contratos.command("tcepe-compesa")
+def contratos_tcepe_compesa(
+    limite: Annotated[
+        int,
+        typer.Option(min=0, help="Requisições de contratada (uma por contrato) nesta rodada."),
+    ] = CONTRATOS_TCEPE_LIMITE,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Contratos da Compesa (que não publica no PNCP) pelos dados abertos do TCE-PE.
+
+    Uma chamada traz todos os instrumentos da Compesa; ficam os contratos em execução que
+    casam com as linhas do filtro de contratos, na mesma tabela e página dos do PNCP (fonte
+    "TCE-PE"). Depois lê a contratada dos que vencem antes, até `--limite` requisições (2 s
+    entre elas). Com `--limite 0` só os contratos. Não imprime a linha `resultado:`.
+    """
+    configurar_logs()
+    criterios = carregar_criterios(config)
+    with telemetria_do_processo("radar-contratos"), _criar_sessao() as sessao:
+        falhas = _rodar_contratos_tcepe(sessao, criterios, _agora().date(), limite)
+    _sair_sem_resultado(falhas)
+
+
+@app_contratos.command("carregar")
+def contratos_carregar(
+    dias: Annotated[
+        int,
+        typer.Option(
+            min=1, max=3650, help="Dias de publicação anteriores a hoje (padrão: 5 anos)."
+        ),
+    ] = CONTRATOS_DIAS_CARGA,
+    limite: Annotated[int, typer.Option(min=0, help="Requisições desta rodada.")] = 400,
+    termos: Annotated[int, typer.Option(min=0, help="Requisições reservadas aos termos.")] = 50,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Carga inicial em fatias: põe os dias no checkpoint e lê até o limite da rodada.
+
+    Padrão de 5 anos: contrato de serviço contínuo publicado há anos e prorrogado ainda vence
+    na janela. Um dia útil tem ~19 páginas de 500; 5 anos são dezenas de milhares de
+    requisições, então o que não couber fica pendente e a rodada diária (`contratos atualizar`,
+    02:30) continua, do dia mais novo ao mais antigo. Com `--limite 0` só planeja os dias.
+    """
+    configurar_logs()
+    criterios = carregar_criterios(config)
+    with telemetria_do_processo("radar-contratos"), _criar_sessao() as sessao:
+        falhas = _rodar_contratos(sessao, criterios, _agora().date(), dias, limite, termos)
+    _sair_sem_resultado(falhas)
 
 
 @app_manutencao.command("limpar-paginas")
@@ -759,7 +1063,7 @@ def auditar(
         # Manual: só imprime. A métrica (e o alarme) é do `atualizar` agendado; um auditar
         # avulso não deve disparar nem calar o alarme de frescor.
         frescor = _frescor(sessao, ["pncp", *fontes_retrato()])
-        auditoria = auditar_cobertura(sessao, endpoint, inicio, fim, criterios.modalidades)
+        auditoria = auditar_cobertura(sessao, endpoint, inicio, fim, criterios.modalidades_coleta)
         retratos = [(f.nome, ultimo_retrato(sessao, f.nome)) for f in fontes_retrato().values()]
         pendentes, mais_velha = pendencias_outbox(sessao)
         paradas = paginas_publicadas_sem_processar(sessao, agora - ATRASO_MAXIMO_FILA)
@@ -1242,7 +1546,7 @@ def historico_carregar(
     """Carrega o histórico de editais do PNCP, só o que casa com o filtro. Retomável."""
     configurar_logs()
     criterios = carregar_criterios(config)
-    termos = sorted({t for lista in criterios.linhas.values() for t in lista})
+    termos = criterios.todos_os_termos()
     refazer = _meses_a_refazer(refazer_mes or [])
     with telemetria_do_processo("radar-historico"), _criar_sessao() as sessao:
         try:
@@ -1269,6 +1573,56 @@ def historico_carregar(
 
 
 FALHAS_SEGUIDAS_PNCP = 5
+
+
+@app_coletar.command("querido-diario")
+def coletar_querido_diario_cmd(
+    dias: Annotated[
+        int,
+        typer.Option(min=1, max=31, help="Diários raspados nos últimos N dias (padrão: 3)."),
+    ] = 3,
+    max_textos: Annotated[
+        int, typer.Option(min=0, help="Máximo de textos integrais baixados na rodada.")
+    ] = 40,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Avisos de contratação nos diários oficiais municipais (Querido Diário, CC-BY 4.0).
+
+    Uma busca por linha de serviço do filtro nos municípios cobertos das UFs do filtro, com
+    prazo total de 20 min e disjuntor depois de 2 buscas seguidas com falha. Sai com 1 só se
+    todas as buscas feitas falharem (a API às vezes responde 520); falha parcial sai com 0,
+    aparece na contagem e cada busca que falha fica no log (`querido_diario_busca_falhou`).
+    """
+    configurar_logs()
+    criterios = carregar_criterios(config)
+    cliente = _criar_cliente_querido_diario()
+    with telemetria_do_processo("radar-querido-diario"), _criar_sessao() as sessao:
+        try:
+            resumo = coletar_querido_diario(
+                sessao,
+                cliente,
+                criterios.termos_sem_contexto(),
+                criterios.ufs,
+                _agora(),
+                dias,
+                max_textos,
+            )
+        except ErroQueridoDiario as erro:  # sem a lista de municípios não há rodada
+            typer.echo(f"querido-diario: falha: {erro}")
+            raise typer.Exit(code=1) from erro
+        finally:
+            cliente.fechar()
+    typer.echo(
+        f"querido-diario: {resumo.municipios} municípios, {resumo.consultas} buscas "
+        f"({resumo.falhas} com falha), {resumo.diarios} diários, {resumo.textos} textos, "
+        f"{resumo.avisos} avisos ({resumo.novos} novos), {resumo.casados} casados com edital, "
+        f"{cliente.requisicoes} requisições"
+        + (f", interrompida ({resumo.interrompida})" if resumo.interrompida else "")
+    )
+    for mensagem in resumo.erros:
+        typer.echo(f"  falha: {mensagem}")
+    if resumo.consultas and resumo.falhas == resumo.consultas:
+        raise typer.Exit(code=1)
 
 
 @app_resultados.command("atualizar")
@@ -1334,6 +1688,80 @@ def resultados_atualizar(
         )
     )
     _sair_sem_resultado(falhas)
+
+
+def _criar_cliente_pca() -> ClientePCA:
+    return ClientePCA(criar_http_pca())
+
+
+def _anos_pca(ano: int | None, hoje: date) -> list[int]:
+    """Sem `--ano`: o ano corrente e, a partir de julho, também o seguinte (o PCA do ano que
+    vem começa a sair no segundo semestre)."""
+    if ano is not None:
+        return [ano]
+    return [hoje.year, hoje.year + 1] if hoje.month >= 7 else [hoje.year]
+
+
+@app_coletar.command("pca")
+def coletar_pca(
+    ano: Annotated[
+        int | None,
+        typer.Option(min=2023, max=2100, help="Ano do PCA (padrão: corrente e seguinte)."),
+    ] = None,
+    limite: Annotated[int, typer.Option(min=1, help="Máximo de órgãos por ano na rodada.")] = 200,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Lê no PNCP o PCA dos órgãos que publicam editais das linhas (ou são de água e esgoto),
+    grava os itens relevantes e refaz o casamento com os editais ("Vai sair").
+
+    Um órgão que falha fica de fora e a rodada segue; a saída é 1 só se ela foi interrompida
+    (5 falhas seguidas de qualquer tipo: PNCP ou banco fora)."""
+    configurar_logs()
+    criterios = carregar_criterios(config)
+    orgaos = gravados = falhas = seguidas = 0
+    interrompida = False
+    with telemetria_do_processo("radar-pca"), _criar_sessao() as sessao:
+        cliente = _criar_cliente_pca()
+        try:
+            for ano_pca in _anos_pca(ano, _agora().date()):
+                alvos = alvos_pca(sessao, criterios, ano_pca, limite)
+                sessao.rollback()  # só leitura: nada aberto durante a rede
+                for orgao in alvos:
+                    try:
+                        planos = cliente.planos(orgao.cnpj, ano_pca, orgao.sequenciais)
+                        resumo = gravar_pca(sessao, orgao, ano_pca, planos, criterios, _agora())
+                        sessao.commit()
+                    except Exception as erro:  # um órgão ruim não para a rodada
+                        sessao.rollback()
+                        logger.exception(
+                            "pca_falhou", extra={"orgao_cnpj": orgao.cnpj, "ano": ano_pca}
+                        )
+                        falhas += 1
+                        seguidas += 1
+                        logger.warning(
+                            "pca_orgao_falhou",
+                            extra={"tipo": type(erro).__name__, "pncp": isinstance(erro, ErroPCA)},
+                        )
+                        if seguidas >= FALHAS_SEGUIDAS_PNCP:
+                            interrompida = True
+                            break
+                        continue
+                    seguidas = 0
+                    orgaos += 1
+                    gravados += resumo.gravados
+                if interrompida:
+                    break
+            casamento = marcar_publicados(sessao, criterios, _agora())
+            sessao.commit()
+        finally:
+            cliente.fechar()
+    typer.echo(
+        f"pca: {orgaos} órgãos lidos, {gravados} itens relevantes, "
+        f"{casamento.publicados} publicados, {casamento.possiveis} possíveis, "
+        f"{casamento.desfeitos} desfeitos, {cliente.requisicoes} requisições, {falhas} falhas"
+        + (f" (interrompida após {FALHAS_SEGUIDAS_PNCP} falhas seguidas)" if interrompida else "")
+    )
+    _sair_sem_resultado(int(interrompida))
 
 
 FALHAS_SEGUIDAS_TCEPE = 5
@@ -1429,11 +1857,13 @@ def _limpar_fora_do_alvo(sessao: Session, brutos: list[dict[str, Any]], alvos: s
 
 
 def _linhas_tcepe(processo: dict[str, Any], criterios: Criterios) -> list[str]:
-    """Linhas do `filtro.toml` cujo termo está no objeto (sem acento, U+FFFD vale uma letra)."""
+    """Linhas do `filtro.toml` cujo termo (solto ou de regra) está no objeto (sem acento, U+FFFD
+    vale uma letra). Só processos da Compesa: a empresa de água, sem o ruído que as regras
+    filtram."""
     return [
         nome
-        for nome, termos in criterios.linhas.items()
-        if processo_de_saneamento(processo, termos)
+        for nome in criterios.linhas
+        if processo_de_saneamento(processo, criterios.termos_da_linha(nome))
     ]
 
 
@@ -1612,6 +2042,97 @@ def tcepe_atualizar(
     _sair_sem_resultado(falhas)
 
 
+# --- Resultados da Sanepar: propostas de todas as proponentes e contratos do processo ---
+
+# A mesma trava do retrato da Sanepar: uma coisa por vez no site (cortesia), e a rodada longa
+# da carga histórica não corre junto com o retrato.
+TRAVA_SANEPAR = "sanepar"
+# Lease curto, renovado no máximo a cada 5 min (antes de um GET): processo que morre não
+# segura o retrato por horas, e rodada lenta não perde a trava sem perceber.
+DURACAO_TRAVA_SANEPAR_RESULTADOS = timedelta(minutes=30)
+RENOVAR_TRAVA_SANEPAR_A_CADA = timedelta(minutes=5)
+DIAS_PADRAO_RESULTADOS_SANEPAR = 180
+MAX_REQUISICOES_SANEPAR = 120  # ~6 min a 3 s cada
+
+
+@app_coletar.command("sanepar-resultados")
+def coletar_sanepar_resultados(
+    desde: Annotated[
+        str | None,
+        typer.Option(
+            help="Publicadas a partir de (AAAA-MM-DD). Padrão: 180 dias atrás. A carga histórica"
+            " usa 2023-01-01."
+        ),
+    ] = None,
+    limite: Annotated[int, typer.Option(min=1, help="Máximo de detalhes lidos na rodada.")] = 40,
+    max_requisicoes: Annotated[
+        int,
+        typer.Option(min=1, help="Teto de GETs da rodada (listas e detalhes)."),
+    ] = MAX_REQUISICOES_SANEPAR,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Propostas e contratos das licitações encerradas da Sanepar (semanal e carga histórica).
+
+    Relê os editais do radar que encerraram e busca as encerradas da lista pelo objeto
+    (vazamento, perdas, hidrometria, rede, ligações), só as que casam com uma linha de serviço.
+    """
+    from radar.processador.resultados_sanepar import TravaPerdida, rodar_resultados_sanepar
+
+    configurar_logs()
+    try:
+        inicio = (
+            date.fromisoformat(desde)
+            if desde
+            else _agora().date() - timedelta(days=DIAS_PADRAO_RESULTADOS_SANEPAR)
+        )
+    except ValueError as erro:
+        raise typer.BadParameter("use AAAA-MM-DD, ex.: 2023-01-01") from erro
+    criterios = carregar_criterios(config)
+    dono = uuid4()
+    with telemetria_do_processo("radar-sanepar-resultados"), _criar_sessao() as sessao:
+        if not obter_trava(sessao, TRAVA_SANEPAR, dono, DURACAO_TRAVA_SANEPAR_RESULTADOS):
+            typer.echo("sanepar-resultados: a Sanepar já está sendo coletada; nada feito")
+            return
+        renovada = [time.monotonic()]
+
+        def renovar() -> bool:
+            agora_s = time.monotonic()
+            if agora_s - renovada[0] < RENOVAR_TRAVA_SANEPAR_A_CADA.total_seconds():
+                return True
+            renovada[0] = agora_s
+            return obter_trava(sessao, TRAVA_SANEPAR, dono, DURACAO_TRAVA_SANEPAR_RESULTADOS)
+
+        try:
+            with ClienteEducado(criar_http_educado(), fonte="sanepar") as cliente:
+                resumo = rodar_resultados_sanepar(
+                    sessao,
+                    cliente,
+                    criterios,
+                    desde=inicio,
+                    limite=limite,
+                    agora=_agora(),
+                    max_requisicoes=max_requisicoes,
+                    renovar=renovar,
+                    relogio=_agora,
+                )
+        except (ErroFonte, TravaPerdida) as erro:
+            sessao.rollback()
+            typer.echo(f"sanepar-resultados: interrompida: {erro}")
+            raise typer.Exit(code=1) from erro
+        finally:
+            liberar_trava(sessao, TRAVA_SANEPAR, dono)
+    typer.echo(
+        f"sanepar-resultados: {resumo.lidas} licitações lidas ({resumo.com_propostas} com"
+        f" propostas), {resumo.propostas} propostas, {resumo.contratos} contratos,"
+        f" {resumo.falhas} falhas, {resumo.falhas_lista} páginas de lista com erro,"
+        f" {resumo.requisicoes} requisições"
+        + (" (teto atingido)" if resumo.teto_atingido else "")
+        + "; alvos: "
+        + ", ".join(f"{k} {v}" for k, v in resumo.alvos.items())
+    )
+    _sair_sem_resultado(resumo.falhas + resumo.falhas_lista)
+
+
 # --- 7b.2: planilhas orçamentárias do PNCP ---
 
 TRAVA_PLANILHAS = "planilhas"
@@ -1686,30 +2207,24 @@ def _texto_ia(
     return documento, texto_para_ia(documento.paginas, config)
 
 
-def _planilha_de_um_edital(
-    sessao: Session,
-    cliente: "ClienteArquivosPNCP",
-    provedor: "ProvedorComCache | None",
-    config_ia: "ConfigIA",
-    config: "ConfigPlanilhas",
-    alvo: AlvoPlanilha,
-    gasto_mes: Decimal,
-    rodada: _Rodada,
-) -> str:
-    """Acha, lê e grava a planilha de um edital; commita e devolve o desfecho."""
-    from radar.analise import (
-        PlanilhaIAInvalida,
-        PuladoTeto,
-        documentos_do_edital,
-        extrair_planilha_ia,
-    )
+type _Lida = tuple[
+    list["DocumentoPlanilha"],
+    list["DocumentoPlanilha"],
+    "DocumentoPlanilha | None",
+    list[LinhaPlanilha],
+]
+
+
+def _ler_documentos(
+    cliente: "ClienteArquivosPNCP", config: "ConfigPlanilhas", alvo: AlvoPlanilha
+) -> _Lida:
+    """Baixa e lê sem IA: as planilhas pelo nome e, se não bastarem, o edital e o TR.
+
+    Devolve (planilhas pelo nome, documentos do edital, melhor documento, linhas dele).
+    """
+    from radar.analise import documentos_do_edital
     from radar.analise import procurar_planilhas as procurar
 
-    edital = _edital_planilha(alvo)
-    if edital is None:
-        registrar_planilha(sessao, alvo.id_na_fonte, "falhou", motivo="edital sem UF")
-        sessao.commit()
-        return "falhou"
     arquivos = cliente.listar(alvo.cnpj, alvo.ano, alvo.sequencial)
 
     def baixar(url: str, limite: int) -> bytes:
@@ -1723,10 +2238,59 @@ def _planilha_de_um_edital(
         doc_edital, linhas_edital = _melhor(editais, True, config.minimo_rs_por_pagina)
         if len(linhas_edital) > len(linhas):
             documento, linhas = doc_edital, linhas_edital
+    return busca.planilhas, editais, documento, linhas
+
+
+def _gravar_planilha_inteira(
+    sessao: Session,
+    id_pncp: str,
+    objeto: str,
+    documento: "DocumentoPlanilha",
+    metodo: Literal["deterministico", "ia"],
+    linhas: list[LinhaPlanilha],
+    total_ia: Decimal | None,
+) -> int:
+    """`planilha_linha` e o rodapé (total declarado e BDI fora das linhas), sem commit.
+
+    No da IA, o total é o que ela leu (a soma já foi conferida contra ele); senão, o
+    "TOTAL GERAL" do texto do documento.
+    """
+    return gravar_linhas(
+        sessao,
+        id_pncp,
+        documento=documento.nome,
+        sha256=documento.sha256,
+        metodo=metodo,
+        linhas=linhas_completas(objeto, linhas),
+        total_declarado=total_ia if metodo == "ia" else total_declarado(documento.paginas),
+        bdi_rodape=bdi_do_rodape(documento.paginas),
+    )
+
+
+def _planilha_de_um_edital(
+    sessao: Session,
+    cliente: "ClienteArquivosPNCP",
+    provedor: "ProvedorComCache | None",
+    config_ia: "ConfigIA",
+    config: "ConfigPlanilhas",
+    alvo: AlvoPlanilha,
+    gasto_mes: Decimal,
+    rodada: _Rodada,
+) -> str:
+    """Acha, lê e grava a planilha de um edital; commita e devolve o desfecho."""
+    from radar.analise import PlanilhaIAInvalida, PuladoTeto, extrair_planilha_ia
+
+    edital = _edital_planilha(alvo)
+    if edital is None:
+        registrar_planilha(sessao, alvo.id_na_fonte, "falhou", motivo="edital sem UF")
+        sessao.commit()
+        return "falhou"
+    busca_planilhas, editais, documento, linhas = _ler_documentos(cliente, config, alvo)
     metodo: Literal["deterministico", "ia"] = "deterministico"
     custo = Decimal(0)
+    total_ia: Decimal | None = None
     if len(linhas) < config.minimo_linhas:
-        alvo_ia, texto = _texto_ia(busca.planilhas, editais, config)
+        alvo_ia, texto = _texto_ia(busca_planilhas, editais, config)
         if alvo_ia is not None and texto.strip() and provedor is not None:
             try:
                 resposta = extrair_planilha_ia(
@@ -1763,6 +2327,7 @@ def _planilha_de_um_edital(
             linhas_ia = linhas_da_ia(resposta.linhas, texto, resposta.total_planilha)
             if len(linhas_ia) > len(linhas):
                 documento, linhas, metodo = alvo_ia, linhas_ia, "ia"
+                total_ia = total_da_ia(resposta.total_planilha)
             elif not linhas:
                 registrar_planilha(
                     sessao,
@@ -1796,6 +2361,10 @@ def _planilha_de_um_edital(
         documento=documento.nome,
         linhas_lidas=len(linhas),
         custo_usd=custo,
+    )
+    # A planilha inteira (todas as linhas lidas) e o rodapé dela, na mesma transação.
+    _gravar_planilha_inteira(
+        sessao, edital.id_pncp, edital.objeto, documento, metodo, linhas, total_ia
     )
     sessao.commit()
     rodada.linhas_gravadas += gravacao.gravadas
@@ -1985,6 +2554,202 @@ def planilhas_atualizar(
     _sair_sem_resultado(falhas + int(teto))
 
 
+LIMITE_REGRAVAR = 20
+
+
+def _alvos_regravar(sessao: Session, edital: str | None, todas: bool, limite: int) -> list[str]:
+    id_pncp = None
+    if edital is not None:
+        chave = separar_id_publico(edital)
+        if chave is None or chave[0] != "pncp":
+            typer.echo(f"só editais do PNCP: {edital}", err=True)
+            raise typer.Exit(code=2)
+        id_pncp = chave[1]
+    return planilhas_para_regravar(sessao, id_pncp, todas, limite)
+
+
+# Nova leitura com menos que isso das linhas da atual não troca a planilha gravada.
+PROPORCAO_MINIMA_REGRAVAR = Decimal("0.8")
+LIMITE_MAXIMO_REGRAVAR = 50
+
+
+def _regravar_um(
+    sessao: Session,
+    cliente: "ClienteArquivosPNCP",
+    replay: "ProvedorComCache | None",
+    config_ia: "ConfigIA",
+    config: "ConfigPlanilhas",
+    id_pncp: str,
+) -> tuple[str, int]:
+    """Lê de novo a planilha de um edital e troca as linhas dele em `planilha_linha`.
+
+    A IA só pelo cache (`replay`): nunca uma chamada paga. Não troca nada quando:
+    - a 7b.2 leu pela IA e o replay falhou (`sem_cache`): o determinístico parcial não serve;
+    - o documento baixado não é o da 7b.2 (`documento_mudou`: outro sha256, reanalisar);
+    - a nova leitura tem menos de 80% das linhas da atual (`menor`): as gravadas em
+      `planilha_linha` ou, sem elas, as `linhas_lidas` da 7b.2.
+    Devolve (desfecho, linhas gravadas).
+    """
+    from radar.analise import PlanilhaIAInvalida, PuladoTeto, RespostaAusente, extrair_planilha_ia
+
+    alvo = alvo_planilha(sessao, f"pncp~{id_pncp}")
+    estado = sessao.get(PlanilhaEdital, id_pncp)
+    atual = linhas_gravadas(sessao, id_pncp) or (0 if estado is None else estado.linhas_lidas)
+    sha_7b2 = None if estado is None else estado.sha256
+    pela_ia = estado is not None and estado.metodo == "ia"
+    sessao.rollback()  # nada aberto durante a rede
+    if alvo is None:
+        return "sem_edital", 0
+    busca_planilhas, editais, documento, linhas = _ler_documentos(cliente, config, alvo)
+    metodo: Literal["deterministico", "ia"] = "deterministico"
+    total_ia: Decimal | None = None
+    if (len(linhas) < config.minimo_linhas or pela_ia) and replay is not None:
+        alvo_ia, texto = _texto_ia(busca_planilhas, editais, config)
+        if alvo_ia is not None and texto.strip():
+            try:
+                resposta = extrair_planilha_ia(
+                    texto, replay, config_ia.modelo_padrao, config_ia, config, Decimal(0)
+                )
+            except (RespostaAusente, PuladoTeto, PlanilhaIAInvalida):
+                if not linhas or pela_ia:
+                    return "sem_cache", 0
+            else:
+                linhas_ia = linhas_da_ia(resposta.linhas, texto, resposta.total_planilha)
+                if len(linhas_ia) > len(linhas):
+                    documento, linhas, metodo = alvo_ia, linhas_ia, "ia"
+                    total_ia = total_da_ia(resposta.total_planilha)
+        elif pela_ia:
+            return "sem_cache", 0
+    if documento is None or not linhas:
+        return "sem_linhas", 0
+    if sha_7b2 is not None and documento.sha256 != sha_7b2:
+        logger.warning(
+            "planilha_regravar_documento_mudou",
+            extra={"id_pncp": id_pncp, "documento": documento.nome},
+        )
+        return "documento_mudou", 0
+    if Decimal(len(linhas)) < PROPORCAO_MINIMA_REGRAVAR * atual:
+        logger.warning(
+            "planilha_regravar_menor",
+            extra={"id_pncp": id_pncp, "linhas_atuais": atual, "linhas_novas": len(linhas)},
+        )
+        return "menor", 0
+    gravadas = _gravar_planilha_inteira(
+        sessao, id_pncp, alvo.objeto, documento, metodo, linhas, total_ia
+    )
+    sessao.commit()
+    return "regravada", gravadas
+
+
+def _anotar_tentativa(sessao: Session, id_pncp: str, desfecho: str) -> None:
+    """Marca a tentativa (transação própria): a rodada padrão não tenta de novo."""
+    try:
+        marcar_tentativa(sessao, id_pncp, desfecho, _agora())
+        sessao.commit()
+    except Exception:
+        sessao.rollback()
+        logger.exception("planilha_regravar_tentativa_nao_anotada", extra={"id_pncp": id_pncp})
+
+
+@app_planilhas.command("regravar")
+def planilhas_regravar(
+    limite: Annotated[
+        int,
+        typer.Option(
+            min=1,
+            max=LIMITE_MAXIMO_REGRAVAR,
+            help="Máximo de editais (cada um baixa de novo do PNCP; até 50).",
+        ),
+    ] = LIMITE_REGRAVAR,
+    edital: Annotated[
+        str | None, typer.Option(help="Só este id_publico (pncp~...), mesmo já regravado.")
+    ] = None,
+    todas: Annotated[
+        bool,
+        typer.Option("--todas", help="Inclui os que já têm a planilha inteira e os já tentados."),
+    ] = False,
+) -> None:
+    """Grava a planilha inteira (`planilha_linha`) dos editais que a 7b.2 já leu.
+
+    Os PDFs não ficam guardados: baixa de novo do PNCP e lê sem IA. Planilha que só a IA leu
+    vem do cache das respostas (modo replay, custo zero); sem a resposta no cache, o edital é
+    pulado (`sem cache`), nunca há chamada paga. Documento diferente do da 7b.2 (sha256) ou
+    leitura com menos de 80% das linhas atuais não troca nada. Cada tentativa fica anotada e a
+    rodada padrão não tenta o mesmo edital de novo. Não mexe em `preco_item` nem no estado da
+    7b.2.
+    """
+    from radar.analise import (
+        CacheBanco,
+        ErroArquivos,
+        ProvedorComCache,
+        carregar_config_ia,
+        carregar_config_planilhas,
+    )
+
+    configurar_logs()
+    ambiente = obter_config()
+    config_ia = carregar_config_ia(ambiente.config_ia)
+    config_planilhas = carregar_config_planilhas(ambiente.config_ia)
+    contagem: dict[str, int] = {}
+    alvos: list[str] = []
+    linhas_total = falhas = seguidas = 0
+    interrompida = False
+    dono = uuid4()
+    with _criar_sessao() as sessao:
+        if not obter_trava(sessao, TRAVA_PLANILHAS, dono, DURACAO_TRAVA_PLANILHAS):
+            typer.echo("planilhas regravar: outra rodada em andamento; nada feito")
+            return
+        try:
+            alvos = _alvos_regravar(sessao, edital, todas, limite)
+            sessao.rollback()
+            replay = ProvedorComCache(None, CacheBanco(sessao), "replay", config_ia)
+            cliente = _criar_cliente_arquivos()
+            try:
+                for id_pncp in alvos:
+                    if not obter_trava(sessao, TRAVA_PLANILHAS, dono, DURACAO_TRAVA_PLANILHAS):
+                        typer.echo("trava das planilhas perdida: rodada interrompida", err=True)
+                        falhas += 1
+                        break
+                    try:
+                        desfecho, gravadas = _regravar_um(
+                            sessao, cliente, replay, config_ia, config_planilhas, id_pncp
+                        )
+                    except Exception as erro:  # um edital ruim não para a rodada
+                        sessao.rollback()
+                        logger.exception("planilha_regravar_falhou", extra={"id_pncp": id_pncp})
+                        _anotar_tentativa(sessao, id_pncp, f"falhou: {type(erro).__name__}")
+                        falhas += 1
+                        seguidas = seguidas + 1 if isinstance(erro, ErroArquivos) else 0
+                        if seguidas >= FALHAS_SEGUIDAS_PLANILHAS:
+                            interrompida = True
+                            break
+                        continue
+                    _anotar_tentativa(sessao, id_pncp, desfecho)
+                    if desfecho == "documento_mudou":
+                        typer.echo(f"pncp~{id_pncp}: documento mudou, reanalisar")
+                    seguidas = 0
+                    contagem[desfecho] = contagem.get(desfecho, 0) + 1
+                    linhas_total += gravadas
+            finally:
+                cliente.fechar()
+        finally:
+            liberar_trava(sessao, TRAVA_PLANILHAS, dono)
+    typer.echo(
+        f"planilhas regravar: {len(alvos)} editais, {contagem.get('regravada', 0)} regravados, "
+        f"{contagem.get('sem_cache', 0)} sem cache da IA, "
+        f"{contagem.get('sem_linhas', 0) + contagem.get('sem_edital', 0)} sem linhas, "
+        f"{contagem.get('documento_mudou', 0)} com documento mudado (reanalisar), "
+        f"{contagem.get('menor', 0)} mantidos (leitura menor), "
+        f"{falhas} falhas, {linhas_total} linhas gravadas"
+        + (
+            f" (interrompida após {FALHAS_SEGUIDAS_PLANILHAS} falhas seguidas do PNCP)"
+            if interrompida
+            else ""
+        )
+    )
+    _sair_sem_resultado(falhas)
+
+
 OpcaoRaizEvals = Annotated[Path, typer.Option("--raiz", help="Pasta do corpus de evals.")]
 RAIZ_EVALS = RAIZ_REPOSITORIO / "evals"
 
@@ -2028,6 +2793,8 @@ def avaliar_preparar(
                 "titulo": titulo,
                 "url": arquivo.url,
                 "sha256": hashlib.sha256(baixado).hexdigest(),
+                # O do conteúdo depois de abrir o ZIP: é o que entra no `hash_documentos`.
+                "sha256_aberto": hashlib.sha256(dados).hexdigest(),
             }
             if extrator is None:
                 item["status"] = "nao_pdf"
@@ -2150,6 +2917,163 @@ def recomparar() -> None:
     typer.echo(f"recomparar: {total} análises, {mudaram} mudaram de veredito")
 
 
+# ---------- Resumo diário por e-mail ----------
+
+app_resumo = typer.Typer(help="Resumo diário por e-mail (dias úteis).", no_args_is_help=True)
+app.add_typer(app_resumo, name="resumo")
+
+
+def _criar_correio() -> Correio:
+    from radar.comum.config import regiao_aws
+
+    return CorreioSES(regiao_aws())
+
+
+def _modelo_e_perfil(sessao: Session) -> tuple[str | None, bool]:
+    """O modelo padrão de config/ia.toml (None sem o arquivo) e se o perfil é real."""
+    from radar.analise import carregar_config_ia, ler_perfil_resumo
+
+    try:
+        modelo: str | None = carregar_config_ia(obter_config().config_ia).modelo_padrao
+    except FileNotFoundError:
+        modelo = None
+    perfil = ler_perfil_resumo(sessao)
+    return modelo, perfil is not None and not perfil.exemplo
+
+
+def _base_do_resumo(
+    sessao: Session, criterios: Criterios, agora: datetime, modelo: str | None
+) -> list[EditalResumo]:
+    """A base do `GET /api/painel`: todos os abertos, com os "Não vamos", sem corte."""
+    return filtrar_editais(
+        sessao,
+        criterios,
+        agora,
+        limite=None,
+        modelo_analise=modelo,
+        recorte=Recorte(incluir_nao_vamos=True),
+    )
+
+
+@app_resumo.command("enviar")
+def resumo_enviar(
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="Imprime o e-mail; não envia nem grava.")
+    ] = False,
+    para: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--para",
+            help="Destinatário (repetível); padrão: RADAR_RESUMO_DESTINATARIOS.",
+        ),
+    ] = None,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Envia o resumo do dia (prazos críticos, novos, alterados) com a agenda .ics anexa.
+
+    Um envio por destinatário e dia (tabela `resumo_enviado`): a segunda execução do dia não
+    envia e sai com 0. Falha do SES não grava a linha (a próxima execução reenvia) e sai com 1.
+    """
+    configurar_logs()
+    ambiente = obter_config()
+    destinatarios = [p.strip().lower() for p in para or [] if p.strip()] or (
+        ambiente.destinatarios_do_resumo()
+    )
+    if not dry_run and (not destinatarios or not ambiente.resumo_remetente):
+        typer.echo("resumo: falta RADAR_RESUMO_DESTINATARIOS ou RADAR_RESUMO_REMETENTE", err=True)
+        raise typer.Exit(code=2)
+    if dry_run and not destinatarios:
+        typer.echo("aviso: nenhum destinatário configurado; o envio sairia com 2", err=True)
+    criterios = carregar_criterios(config)
+    agora = _agora()
+    dia = agora.astimezone(FUSO).date()
+    falhas_envio = 0
+    with _criar_sessao() as sessao:
+        modelo, considerar = _modelo_e_perfil(sessao)
+        editais = _base_do_resumo(sessao, criterios, agora, modelo)
+        falhas = [
+            (falha.fonte, falha.motivo)
+            for falha in falhas_de_coleta(sessao, agora, [fonte.value for fonte in Fonte])
+        ]
+        # Triado que saiu dos abertos por situação anormal: entra em "Alterados" e na
+        # agenda como evento cancelado.
+        fora = acompanhados_fora_dos_abertos(sessao, criterios, agora, modelo)
+        conhecidos = [(e.fonte, e.id_na_fonte) for e in [*editais, *fora]]
+        alvos: list[str | None] = list(destinatarios) if destinatarios else [None]
+        # Desde quando e as mudanças de cada destinatário; os editais das mudanças saem numa
+        # consulta só (a união), fora do laço.
+        desdes = {d: ultimo_envio(sessao, d) for d in alvos}
+        mudancas_de = {d: mudancas_desde(sessao, desdes[d] or inicio_padrao(agora)) for d in alvos}
+        todas = [m for lista in mudancas_de.values() for m in lista or []]
+        extras = editais_das_mudancas(sessao, criterios, todas, conhecidos, modelo, agora)
+        sessao.rollback()
+        correio = None if dry_run else _criar_correio()
+        for destinatario in alvos:
+            desde = desdes[destinatario]
+            resumo = montar_resumo(
+                editais,
+                agora,
+                desde=desde,
+                considerar_veredito=considerar,
+                url_painel=ambiente.url_painel,
+                falhas=falhas,
+                mudancas=mudancas_de[destinatario],
+                editais_fora=[*fora, *extras],
+            )
+            eventos = eventos_da_agenda(
+                sessao, [*resumo.acompanhados, *fora], modelo, ambiente.url_painel
+            )
+            ics = gerar_ics(eventos, agora)
+            if dry_run or correio is None or destinatario is None:
+                sessao.rollback()
+                typer.echo(f"Assunto: {resumo.assunto}\n")
+                typer.echo(resumo.texto)
+                typer.echo(f"(anexo radar.ics: {len(eventos)} eventos; dry-run, nada enviado)")
+                continue
+            if not reservar_envio(sessao, dia, destinatario, agora):
+                sessao.rollback()
+                typer.echo(f"resumo: já enviado hoje ({dia.isoformat()}); nada a fazer")
+                continue
+            mensagem = MensagemEmail(
+                remetente=ambiente.resumo_remetente or "",
+                destinatario=destinatario,
+                assunto=resumo.assunto,
+                texto=resumo.texto,
+                html=resumo.html,
+                anexos=(
+                    Anexo(
+                        "radar.ics",
+                        "text/calendar",
+                        ics.encode("utf-8"),
+                        (("method", "PUBLISH"),),
+                    ),
+                ),
+            )
+            try:
+                id_mensagem = correio.enviar(mensagem)
+            except ErroCorreio as erro:
+                sessao.rollback()
+                falhas_envio += 1
+                # Sem o destinatário no log: só a contagem e o tipo do erro.
+                logger.error("resumo_falhou", extra={"erro": str(erro)})
+                continue
+            marcar_id_mensagem(sessao, dia, destinatario, id_mensagem)
+            sessao.commit()
+            logger.info(
+                "resumo_enviado",
+                extra={
+                    "prazos": resumo.prazos,
+                    "novos": resumo.novos,
+                    "alterados": resumo.alterados,
+                    "eventos": len(eventos),
+                },
+            )
+            typer.echo(f"resumo: enviado ({resumo.assunto})")
+    if falhas_envio:
+        typer.echo(f"resumo: {falhas_envio} envio(s) falharam", err=True)
+        raise typer.Exit(code=1)
+
+
 @app.command()
 def api(
     porta: Annotated[int, typer.Option(min=1, max=65535, help="Porta local da API.")] = 8000,
@@ -2162,3 +3086,224 @@ def api(
     configurar_logs()
     app_local = criar_app(config_filtro=config, identidade_fixa=IDENTIDADE_LOCAL)
     uvicorn.run(app_local, host="127.0.0.1", port=porta)
+
+
+@app_ia.command("saude")
+def ia_saude(
+    modelo: Annotated[str | None, typer.Option(help="Padrão: modelo_padrao.")] = None,
+    como_json: Annotated[bool, typer.Option("--json", help="Saída em JSON (a da API).")] = False,
+) -> None:
+    """Saúde da IA nos últimos 7 e 30 dias, por fonte, tirada das análises gravadas."""
+    from radar.analise import (
+        carregar_config_ia,
+        saude_da_ia,
+        saude_para_texto,
+        versao_prompt_atual,
+    )
+    from radar.api.modelos import saude_ia_out
+
+    configurar_logs("WARNING")
+    modelo = modelo or carregar_config_ia(obter_config().config_ia).modelo_padrao
+    sessao = _criar_sessao()
+    try:
+        saude = saude_da_ia(sessao, _agora(), modelo, versao_prompt_atual())
+    finally:
+        sessao.close()
+    if como_json:
+        typer.echo(saude_ia_out(saude).model_dump_json(indent=2))
+    else:
+        typer.echo(saude_para_texto(saude), nl=False)
+
+
+@app_evals.command("relatorio")
+def evals_relatorio(
+    modelo: Annotated[str | None, typer.Option(help="Padrão: modelo_padrao.")] = None,
+    conjunto: Annotated[
+        str, typer.Option(help="ajuste (padrão) ou teste: o teste só no fim, uma vez.")
+    ] = "ajuste",
+    raiz: OpcaoRaizEvals = RAIZ_EVALS,
+) -> None:
+    """Recall por campo, precisão do lastro e falso apto das análises gravadas (sem IA).
+
+    Usa só os gabaritos conferidos do conjunto; sem nenhum, diz isso e sai sem abrir o banco.
+    Análise em outra versão do prompt ou sobre outros documentos sai como incomparável.
+    """
+    from radar.analise import (
+        AnaliseParaEval,
+        Exigencias,
+        RelatorioGravadas,
+        carregar_config_ia,
+        carregar_perfil_de,
+        gabaritos_conferidos,
+        gravadas_para_texto,
+        obter_analise,
+        relatorio_gravadas,
+        versao_prompt_atual,
+    )
+
+    if conjunto not in ("ajuste", "teste"):
+        typer.echo("use --conjunto ajuste|teste", err=True)
+        raise typer.Exit(code=2)
+    configurar_logs("WARNING")
+    ambiente = obter_config()
+    modelo = modelo or carregar_config_ia(ambiente.config_ia).modelo_padrao
+    gabaritos = [g for g in gabaritos_conferidos(raiz) if g.conjunto == conjunto]
+    if not gabaritos:
+        typer.echo(gravadas_para_texto(RelatorioGravadas(conjunto=conjunto), modelo), nl=False)
+        return
+    perfil = carregar_perfil_de(ambiente.config_perfil)
+    analises: dict[str, AnaliseParaEval] = {}
+    sessao = _criar_sessao()
+    try:
+        for gabarito in gabaritos:
+            chave = separar_id_publico(gabarito.edital)
+            lida = None if chave is None else obter_analise(sessao, *chave, modelo)
+            if lida is not None:
+                a = lida.analise
+                analises[gabarito.edital] = AnaliseParaEval(
+                    exigencias=Exigencias.model_validate(a.exigencias),
+                    incompleta=a.incompleta,
+                    versao_prompt=a.versao_prompt,
+                    hash_documentos=a.hash_documentos,
+                    veredito=a.veredito,
+                )
+    finally:
+        sessao.close()
+    relatorio = relatorio_gravadas(
+        raiz,
+        gabaritos,
+        analises,
+        perfil,
+        versao_prompt_atual(),
+        conjunto,  # type: ignore[arg-type]  # validado acima
+    )
+    typer.echo(gravadas_para_texto(relatorio, modelo))
+
+
+def _criar_provedor_embedding(config: "ConfigEmbeddings") -> "ProvedorEmbedding":
+    from radar.analise import ProvedorTitan
+
+    return ProvedorTitan(config)
+
+
+@app_talvez.command("calcular")
+def talvez_calcular(
+    dias: Annotated[
+        int | None, typer.Option(min=1, max=365, help="Janela em dias (padrão: config/ia.toml).")
+    ] = None,
+    limite: Annotated[
+        int | None,
+        typer.Option(min=0, help="Máximo de embeddings novos (padrão: config/ia.toml)."),
+    ] = None,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Embeda os objetos que faltam (triados, sementes e fora do filtro) e refaz a lista.
+
+    Com `RADAR_IA_PROVEDOR=desligado` (ou `--limite 0`) não chama o Bedrock: só recalcula com
+    os vetores já gravados. O gasto entra no teto mensal da IA e no teto próprio.
+    """
+    from radar.analise import ObjetoParaEmbedar, carregar_config_embeddings, embedar_objetos
+
+    configurar_logs()
+    ambiente = obter_config()
+    config_emb = carregar_config_embeddings(ambiente.config_ia)
+    criterios = carregar_criterios(config)
+    janela = dias or config_emb.janela_dias
+    maximo = config_emb.max_por_rodada if limite is None else min(limite, config_emb.max_por_rodada)
+    agora = _agora()
+    with telemetria_do_processo("radar-talvez"), _criar_sessao() as sessao:
+        if ambiente.ia_provedor == "desligado" or maximo == 0:
+            typer.echo("talvez: embeddings desligados; só recalcula com os vetores gravados")
+        else:
+            alvos = alvos_embedding(
+                sessao,
+                criterios,
+                agora,
+                janela,
+                config_emb.modelo,
+                maximo,
+                config_emb.max_caracteres,
+            )
+            sessao.commit()
+            resultado = embedar_objetos(
+                sessao,
+                [ObjetoParaEmbedar(a.fonte, a.id_na_fonte, a.objeto) for a in alvos],
+                _criar_provedor_embedding(config_emb),
+                config_emb,
+                _agora,
+                limite=maximo,
+            )
+            typer.echo(
+                f"embeddings: {resultado.novos} novos, {resultado.reaproveitados} reaproveitados, "
+                f"{resultado.ja_atuais} já atuais, {resultado.falhas} falhas, "
+                f"{resultado.pendentes} pendentes, {resultado.tokens} tokens, "
+                f"US$ {resultado.custo_usd:.6f}"
+            )
+            if resultado.motivo_parada:
+                typer.echo(f"embeddings: parou por {resultado.motivo_parada}")
+        resumo = calcular_talvez(
+            sessao,
+            criterios,
+            agora,
+            janela,
+            config_emb.modelo,
+            ParametrosTalvez(
+                k_vizinhos=config_emb.k_vizinhos,
+                peso_sementes=config_emb.peso_sementes,
+                minimo_por_classe=config_emb.minimo_por_classe,
+            ),
+        )
+        sessao.commit()
+    if resumo.metodo is None:
+        typer.echo("talvez: nenhum edital triado nem semente com vetor; lista vazia")
+        return
+    typer.echo(
+        f"talvez: {resumo.candidatos} candidatos ({resumo.metodo}; "
+        f"{resumo.positivos} positivos, {resumo.negativos} não vamos, {resumo.sementes} sementes)"
+    )
+
+
+@app_mercado.command("carregar")
+def mercado_carregar(
+    arquivo: Annotated[
+        Path,
+        typer.Option(
+            exists=True,
+            dir_okay=False,
+            help="CSV de indicadores (scripts/sinisa_para_csv.py gera a partir do SINISA).",
+        ),
+    ],
+    fonte: Annotated[
+        str | None, typer.Option(help='Rótulo da origem quando o CSV não traz ("SINISA 2023").')
+    ] = None,
+    ano: Annotated[
+        int | None, typer.Option(min=1990, max=2100, help="Ano quando o CSV não traz.")
+    ] = None,
+    todas_ufs: Annotated[
+        bool, typer.Option("--todas-ufs", help="Grava todas as UFs, não só as do filtro.")
+    ] = False,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Carrega indicadores de água por município e ano em `indicador_municipio` (upsert)."""
+    configurar_logs()
+    try:
+        linhas = ler_arquivo(arquivo, fonte_padrao=fonte, ano_padrao=ano)
+    except ErroCsv as erro:
+        typer.echo(f"mercado: {erro}", err=True)
+        raise typer.Exit(code=2) from None
+    lidas = len(linhas)
+    if lidas == 0:
+        # Código IBGE fora de 7 dígitos (o SNIS antigo usa 6), ano, UF ou nome faltando.
+        typer.echo(
+            "mercado: nenhuma linha válida (código IBGE de 7 dígitos, ano, UF e município são "
+            "obrigatórios em cada linha)",
+            err=True,
+        )
+        raise typer.Exit(code=2)
+    if not todas_ufs:
+        ufs = set(carregar_criterios(config).ufs)
+        linhas = [linha for linha in linhas if linha.uf in ufs]
+    with _criar_sessao() as sessao:
+        gravadas = gravar_indicadores(sessao, linhas)
+        sessao.commit()
+    typer.echo(f"mercado: {lidas} linhas válidas, {gravadas} gravadas")

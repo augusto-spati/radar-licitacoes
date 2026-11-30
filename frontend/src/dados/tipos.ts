@@ -40,3 +40,30 @@ export type PrazoContestavel = components['schemas']['PrazoOut'];
 // Prioridade da ordenação (etapa 8c): critérios fechados e a preferência de quem usa.
 export type Criterio = components['schemas']['Criterio'];
 export type Preferencias = components['schemas']['PreferenciasOut'];
+// Planilha orçamentária inteira do edital (tabela de custos): linhas na ordem da curva ABC.
+export type Planilha = components['schemas']['PlanilhaOut'];
+export type LinhaPlanilha = components['schemas']['LinhaPlanilhaOut'];
+// Propostas de todas as proponentes da licitação (Sanepar), no detalhe do edital.
+export type Proposta = components['schemas']['PropostaOut'];
+// "Vai sair": itens do Plano de Contratações Anual (PCA) dos órgãos, antes do edital.
+export type VaiSair = components['schemas']['VaiSairOut'];
+export type ItemVaiSair = components['schemas']['ItemVaiSairOut'];
+export type MotivoPca = components['schemas']['MotivoPca'];
+// Encaixe com a empresa (0-100, sem IA; `aderencia` na API): quebra por critério, portas e
+// critérios estimados por falta de dado.
+export type AderenciaEmpresa = components['schemas']['AderenciaOut'];
+// Talvez interesse: fora do filtro de palavras, parecidos com os triados (embeddings).
+export type TalvezInteresse = components['schemas']['TalvezOut'];
+export type ItemTalvez = components['schemas']['ItemTalvezOut'];
+// Contratos do PNCP que vencem na janela (contratos a vencer): vigência efetiva, aditivos e link.
+export type ContratosAVencer = components['schemas']['ContratosAVencerOut'];
+export type ContratoAVencer = components['schemas']['ContratoAVencerOut'];
+// Mapa de prospecção: indicadores de água (SINISA) por município e os do município do edital.
+export type Mercado = components['schemas']['MercadoOut'];
+export type MunicipioMercado = components['schemas']['MunicipioMercadoOut'];
+export type MercadoEdital = components['schemas']['MercadoEditalOut'];
+export type OrdenacaoMercado = components['schemas']['OrdenacaoMercado'];
+// Avisos dos diários oficiais (Querido Diário, CC-BY 4.0): não são editais.
+export type AvisosDiario = components['schemas']['AvisosDiarioOut'];
+export type AvisoDiario = components['schemas']['AvisoDiarioOut'];
+export type TipoAvisoDiario = components['schemas']['TipoAvisoDiario'];

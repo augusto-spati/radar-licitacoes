@@ -99,6 +99,8 @@ resource "aws_lambda_function" "api" {
       RADAR_CONFIG_IA           = "/var/task/config/ia.toml"
       RADAR_PARAMETRO_URL_BANCO = local.parametro_db_api_escolhido.name
       RADAR_EXIGIR_IDENTIDADE   = "true"
+      # Links do `GET /api/agenda.ics` para o painel (os mesmos do anexo do resumo diario).
+      RADAR_URL_PAINEL = "https://${aws_cloudfront_distribution.site.domain_name}"
     }
   }
 

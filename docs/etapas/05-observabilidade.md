@@ -13,6 +13,7 @@ Até a etapa 4b o radar já coletava, enfileirava e processava, mas responder "e
 - **Telemetria que não atrapalha.** Exportador ou `PutMetricData` que falham não mudam o código de saída nem os editais gravados (teste com ambos levantando exceção).
 
 - **Auditoria diária com alarme (depois, em 2026-11-27).** `radar auditar --endpoint atualizacao` roda às 11:00 (EventBridge Scheduler, mesma task do coletor) e confere janelas do PNCP, retratos e fila. Com problema, loga `auditoria_falhou` com as contagens; o filtro de log `radar-auditoria-falhou` vira a métrica `RadarAuditoriaFalhou` e o alarme do mesmo nome avisa no primeiro caso. Sem dado não dispara (quem cobre "não rodou" é `radar-coletor-nao-rodou`). Com ele, o radar usa 10 de 10 alarmes e 10 de 10 métricas customizadas do plano grátis.
+- **Saúde da IA fora do CloudWatch (2026-11-29).** Com o catálogo cheio, as métricas de qualidade e custo da IA saem do Postgres: `radar ia saude` e `GET /api/saude-ia`. Definições em `06-ia-editais.md`, seção "Saúde da IA".
 
 ## SLIs e SLOs
 

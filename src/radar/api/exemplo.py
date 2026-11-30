@@ -26,7 +26,12 @@ def exportar_exemplo(
     escolhidos = [
         edital
         for resumo in filtrar(
-            sessao, criterios, agora, limite=maximo, recorte=Recorte(incluir_nao_vamos=True)
+            sessao,
+            criterios,
+            agora,
+            limite=maximo,
+            recorte=Recorte(incluir_nao_vamos=True),
+            incluir_triados=False,
         )
         if (edital := obter_edital(sessao, resumo.fonte, resumo.id_na_fonte, criterios))
     ]
