@@ -1,3 +1,4 @@
+import hashlib
 import io
 import json
 import zipfile
@@ -33,6 +34,7 @@ from radar.analise import (
     carregar_perfil,
     gasto_do_mes,
     obter_analise,
+    pagina_no_documento,
     versao_prompt_atual,
 )
 from radar.analise.arquivos_caesb import cliente_caesb
@@ -168,7 +170,8 @@ def test_zip_e_escaneado_nao_chamam_provedor(sessao: Session, tmp_path: Path) ->
     assert analise.veredito == "verificar"
     assert analise.incompleta
     status = sorted(d.status for d in sessao.scalars(select(DocumentoEdital)))
-    assert status == ["nao_pdf", "sem_texto"]
+    # Assinatura de ZIP que não abre é arquivo corrompido (M8), não "ZIP sem edital".
+    assert status == ["falha", "sem_texto"]
 
 
 def test_documento_que_falha_marca_incompleta(sessao: Session, tmp_path: Path) -> None:
@@ -311,6 +314,99 @@ def test_zip_sem_edital_fica_nao_pdf_com_motivo(sessao: Session, tmp_path: Path)
         "ZIP sem edital, termo de referência ou habilitação em PDF ou Word",
     )
     assert status[2] == ("extraido", None)
+
+
+def _zip_com_crc_errado() -> bytes:
+    """ZIP sem compressão com um byte do PDF trocado: abre, mas a leitura da entrada falha."""
+    pacote = bytearray(_zip({"EDITAL.pdf": PDF_TEXTO}))
+    meio = bytes(pacote).index(PDF_TEXTO) + len(PDF_TEXTO) // 2
+    pacote[meio] ^= 0xFF
+    return bytes(pacote)
+
+
+@pytest.mark.parametrize(
+    "conteudo",
+    [b"PK cortado no meio do download", _zip_com_crc_errado()],
+    ids=["nao_abre", "crc_errado"],
+)
+def test_zip_corrompido_e_falha_de_arquivo_baixado(
+    sessao: Session, tmp_path: Path, conteudo: bytes
+) -> None:
+    """M8 da revisão da extração: o ZIP foi baixado, mas não abre. Fica `falha` com o hash do
+    arquivo baixado (a API diz `baixado`, e a tela não mostra "falhou ao baixar"); a análise
+    fica incompleta e o edital não para por causa da exceção do zipfile."""
+    import hashlib
+
+    from radar.analise.pipeline import ZIP_CORROMPIDO
+
+    rede = Rede({1: conteudo, 2: PDF_TEXTO})
+    analise = analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+
+    assert analise.incompleta and analise.veredito == "verificar"
+    documento = sessao.scalars(select(DocumentoEdital).where(DocumentoEdital.sequencial == 1)).one()
+    assert documento.status == "falha"
+    assert documento.erro is not None and documento.erro.startswith(ZIP_CORROMPIDO)
+    assert documento.sha256 == hashlib.sha256(conteudo).hexdigest()
+    assert documento.tamanho == len(conteudo)
+
+
+@pytest.mark.parametrize(
+    "erro",
+    [
+        ValueError("negative seek value"),
+        NotImplementedError("zip file version 9.9"),
+        UnicodeDecodeError("cp437", b"\xff", 0, 1, "nome da entrada"),
+    ],
+    ids=["seek", "versao", "nome"],
+)
+def test_erro_do_zipfile_ao_abrir_e_falha_do_documento(
+    sessao: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, erro: Exception
+) -> None:
+    """Revisão adversária (M-a): o construtor do zipfile também levanta fora do `BadZipFile`.
+    Fica `falha` daquele documento; o edital segue com os outros."""
+    import radar.analise.pipeline as pipeline
+
+    def quebra(dados: bytes) -> None:
+        raise erro
+
+    monkeypatch.setattr(pipeline, "ler_pacote", quebra)
+    rede = Rede({1: _zip({"EDITAL.pdf": PDF_TEXTO}), 2: PDF_TEXTO})
+    analise = analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+
+    assert analise.incompleta
+    documento = sessao.scalars(select(DocumentoEdital).where(DocumentoEdital.sequencial == 1)).one()
+    assert documento.status == "falha"
+    assert documento.erro is not None
+    assert documento.erro.startswith(f"{pipeline.ZIP_CORROMPIDO}: {type(erro).__name__}")
+    assert documento.sha256 == hashlib.sha256(rede.documentos[1]).hexdigest()
+
+
+def test_zip_com_entradas_demais_e_falha_de_arquivo_baixado(
+    sessao: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import radar.analise.pacotes as pacotes
+
+    monkeypatch.setattr(pacotes, "MAX_ENTRADAS", 1)
+    rede = Rede({1: _zip({"EDITAL.pdf": PDF_TEXTO, "TR.pdf": PDF_TEXTO}), 2: PDF_TEXTO})
+    analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+
+    documento = sessao.scalars(select(DocumentoEdital).where(DocumentoEdital.sequencial == 1)).one()
+    assert (documento.status, documento.erro) == ("falha", "pacote com mais de 1 arquivos")
+    assert documento.sha256 == hashlib.sha256(rede.documentos[1]).hexdigest()
+
+
+def test_falha_no_download_continua_sem_hash(sessao: Session, tmp_path: Path) -> None:
+    class RedeQueFalha(Rede):
+        def tratar(self, requisicao: httpx.Request) -> httpx.Response:
+            if requisicao.url.path.endswith("/arquivos/1"):
+                return httpx.Response(404)
+            return super().tratar(requisicao)
+
+    rede = RedeQueFalha({1: PDF_TEXTO, 2: PDF_TEXTO})
+    analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+
+    documento = sessao.scalars(select(DocumentoEdital).where(DocumentoEdital.sequencial == 1)).one()
+    assert (documento.status, documento.sha256) == ("falha", None)
 
 
 def test_so_zips_de_anexos_e_sem_documento(sessao: Session, tmp_path: Path) -> None:
@@ -706,6 +802,103 @@ def test_documento_parcial_e_extraido_de_novo_na_reanalise(
     rede.caminhos.clear()
     analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
     assert len(rede.caminhos) == 2  # lista e baixa: parcial não vale como texto guardado
+
+
+def test_reanalise_que_falha_nao_desloca_as_paginas_da_analise_antiga(
+    sessao: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """M4 da revisão da extração: o parcial (seq. 1) é lido com 2 páginas e depois com 1. Se a
+    reanálise falha depois de gravar os documentos, a análise antiga continua achando a página
+    certa do seq. 2 (página 3 do texto juntado = página 1 do seq. 2)."""
+    import radar.analise.pipeline as pipeline
+    from radar.analise.extracao import TextoExtraido, extrair_paginas
+
+    lidas = [2]
+
+    def falso(dados: bytes, teto_s: float = 600.0) -> TextoExtraido:
+        texto = extrair_paginas(dados)
+        if dados != PDF_TEXTO:
+            return texto
+        paginas = texto.paginas[: lidas[0]]
+        return TextoExtraido(paginas, texto.paginas_sem_texto, paginas_total=835)
+
+    monkeypatch.setattr(pipeline, "extrair_paginas", falso)
+    rede = Rede({1: PDF_TEXTO, 2: PDF_SEM_VALOR_NA_FONTE})
+    analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+
+    def mapa() -> dict[int, tuple[int | None, int | None]]:
+        sessao.expire_all()
+        documentos = sessao.scalars(select(DocumentoEdital)).all()
+        return {d.sequencial: (d.pagina_inicial, d.paginas) for d in documentos}
+
+    assert mapa() == {1: (1, 2), 2: (3, 1)}
+
+    class ProvedorQueFalha:
+        def gerar(self, pedido: Pedido) -> Resposta:
+            raise TetoAtingido("teto")
+
+    lidas[0] = 1
+    with pytest.raises(TetoAtingido):
+        analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorQueFalha()), AGORA)
+
+    # Os documentos foram relidos e gravados, mas a numeração continua a da análise gravada.
+    assert mapa() == {1: (1, 2), 2: (3, 1)}
+    lida = obter_analise(sessao, "pncp", ID, MODELO)
+    assert lida is not None
+    local = pagina_no_documento(lida.documentos, 3)
+    assert local is not None and (local[0].sequencial, local[1]) == (2, 1)
+
+    # A reanálise que dá certo grava a numeração nova junto com a análise.
+    analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+    assert mapa() == {1: (1, 1), 2: (2, 1)}
+
+
+def _numeracao(sessao: Session) -> dict[int, tuple[int | None, int | None]]:
+    sessao.expire_all()
+    documentos = sessao.scalars(select(DocumentoEdital)).all()
+    return {d.sequencial: (d.pagina_inicial, d.paginas) for d in documentos}
+
+
+def test_documento_fora_da_rodada_perde_a_numeracao_antiga(sessao: Session, tmp_path: Path) -> None:
+    """Revisão adversária (I2): o seq. 1 sai da listagem; a análise nova numera o seq. 2 desde
+    a página 1, e a numeração antiga do seq. 1 (páginas 1 e 2) não pode capturar a página 1."""
+    analisar_edital(
+        sessao,
+        ALVO,
+        _dep(Rede({1: PDF_TEXTO, 2: PDF_SEM_VALOR_NA_FONTE}), tmp_path, ProvedorFalso()),
+        AGORA,
+    )
+    assert _numeracao(sessao) == {1: (1, 2), 2: (3, 1)}
+
+    rede = Rede({2: PDF_SEM_VALOR_NA_FONTE})
+    analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+
+    assert _numeracao(sessao) == {1: (None, 2), 2: (1, 1)}
+    lida = obter_analise(sessao, "pncp", ID, MODELO)
+    assert lida is not None
+    local = pagina_no_documento(lida.documentos, 1)
+    assert local is not None and (local[0].sequencial, local[1]) == (2, 1)
+
+
+def test_texto_guardado_ganha_numeracao_na_analise_que_da_certo(
+    sessao: Session, tmp_path: Path
+) -> None:
+    """Revisão adversária (M-h): a 1ª análise falha depois de gravar o documento; na 2ª o texto
+    vem do armazém (sem download) e a numeração é gravada com a análise."""
+
+    class ProvedorQueFalha:
+        def gerar(self, pedido: Pedido) -> Resposta:
+            raise TetoAtingido("teto")
+
+    rede = Rede({1: PDF_TEXTO})
+    with pytest.raises(TetoAtingido):
+        analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorQueFalha()), AGORA)
+    assert _numeracao(sessao) == {1: (None, 2)}
+
+    rede.caminhos.clear()
+    analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+    assert not any(c.endswith("/arquivos/1") for c in rede.caminhos)  # do armazém
+    assert _numeracao(sessao) == {1: (1, 2)}
 
 
 def test_prazo_de_cada_pdf_respeita_o_teto_e_o_orcamento_do_edital(

@@ -154,7 +154,9 @@ Valem depois da reanálise (`VERSAO_DO_POS_PROCESSAMENTO = 2026-11-30.4`):
 - **Trecho da vedação de consórcio**: quando a justificativa está na mesma frase, depois ("..., pelas seguintes razões: I – ...", Pains) ou antes ("Considerando que ..., entende-se ...", CESAMA) do pedaço citado, o trecho gravado passa a ir até ela. Enquanto a análise antiga de Pains estiver gravada, o ponto continua aparecendo.
 - **Índices e patrimônio líquido da Sanepar** (item 22.3: LC ≥ 1,50, EG ≤ 0,50, LG ≥ 1,50 e PL de 20% da proposta): as regras leem `indices_contabeis[]` (`indice`, `operador`, `numero`) e o `percentual` com `base_percentual` do patrimônio como a extração os grava, mas as análises de produção são anteriores a esses campos. O teste com o item 22.3 do OE-306/26 mostra o pedido de justificativa dos índices e a hipótese do PL; em produção, só depois da reanálise.
 
-O que continua como estava: "salvo se autorizado no quadro do preâmbulo" (São Simão) ainda sai como vedação; a frase vizinha que diz "corresponde a 50%" não é vista quando fica fora do trecho; a dimensão de uma estrutura ("2,90 m de altura") entra na hipótese. `radar.editais.regime_do_orgao` (limite de inexequibilidade) recebeu os mesmos nomes novos de regime.
+Vedação com ressalva ("salvo se autorizado no quadro do preâmbulo", São Simão; "exceto quando previsto", "salvo autorização", "a menos que") vale na leitura, sem reanálise: vira hipótese (`condicional`), com o título "Consórcio com ressalva no edital: conferir se é admitido" e fora da minuta (catálogo 2026-11-30.4).
+
+O que continua como estava: a frase vizinha que diz "corresponde a 50%" não é vista quando fica fora do trecho; a dimensão de uma estrutura ("2,90 m de altura") entra na hipótese. `radar.editais.regime_do_orgao` (limite de inexequibilidade) recebeu os mesmos nomes novos de regime.
 
 ### Próximo passo: o prompt da extração
 

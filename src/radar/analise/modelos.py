@@ -55,6 +55,9 @@ class DocumentoEdital(Base):
     titulo: Mapped[str] = mapped_column(Text)
     tipo_nome: Mapped[str] = mapped_column(Text)
     url: Mapped[str] = mapped_column(Text)
+    # Documento lido: sha do conteúdo aberto (a entrada do ZIP), chave do armazém. `falha` ou
+    # `grande_demais` depois do download: sha do arquivo baixado, só para dizer que baixou
+    # (nada lê o armazém por ele). Nulo: não baixou.
     sha256: Mapped[str | None] = mapped_column(Text)
     tamanho: Mapped[int | None] = mapped_column(BigInteger)
     paginas: Mapped[int | None] = mapped_column(Integer)

@@ -4,7 +4,10 @@ import hashlib
 import json
 import logging
 import re
+import struct
 import time
+import zipfile
+import zlib
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import datetime
@@ -70,6 +73,20 @@ class Baixador(Protocol):
 
 
 ZIP_SEM_DOCUMENTO_UTIL = "ZIP sem edital, termo de referência ou habilitação em PDF ou Word"
+ZIP_CORROMPIDO = "ZIP baixado, mas corrompido ou ilegível"
+# O que o zipfile levanta com ZIP corrompido, ao abrir ou ao ler uma entrada (`ValueError`
+# cobre `UnicodeDecodeError` do nome e "negative seek value"). `GrandeDemais` e `ErroArquivos`
+# não herdam destes.
+_ENTRADA_ILEGIVEL = (
+    zipfile.BadZipFile,
+    zlib.error,
+    EOFError,
+    NotImplementedError,
+    RuntimeError,
+    ValueError,
+    OSError,
+    struct.error,
+)
 # Status com texto que entra na análise. `parcial`: o PDF foi lido só até o prazo; o texto lido
 # entra, mas a análise fica incompleta (nunca "apto" por omissão).
 COM_TEXTO = ("extraido", "parcial")
@@ -151,6 +168,9 @@ class _Documento:
     informativo: bool = False
     # Comunicado ou errata: sozinho, sem edital nem termo de referência, não é analisado.
     comunicado: bool = False
+    # Onde o documento entra no texto juntado desta rodada: (`pagina_inicial`, `paginas`).
+    # Só é gravado junto com a análise (`_gravar_numeracao`); None = linha não lida agora.
+    numeracao: tuple[int | None, int | None] | None = None
 
 
 @dataclass
@@ -343,9 +363,22 @@ def _chave_texto(sha: str) -> str:
     return f"textos/{sha}.json"
 
 
+# A numeração do documento no texto juntado (`pagina_inicial` e `paginas`, que
+# `pagina_no_documento` usa para achar a página de uma evidência) é da análise gravada, não da
+# leitura: a análise antiga aponta para páginas do texto juntado com que ela foi feita. Se a
+# releitura muda a quantidade de páginas lidas (PDF `parcial` lido com outro prazo) e a análise
+# nova falha depois (Bedrock, `TetoAtingido`), gravar a numeração nova na hora deixaria a análise
+# antiga apontando para páginas deslocadas. Por isso ela só muda na transação da análise.
+_NUMERACAO = ("pagina_inicial", "paginas")
+
+
 def _upsert_documento(sessao: Session, valores: dict[str, Any]) -> None:
-    """Transação curta própria: grava e commita antes de qualquer rede ou chamada paga."""
-    atualizar = {k: v for k, v in valores.items() if k not in ("fonte", "id_na_fonte")}
+    """Transação curta própria: grava e commita antes de qualquer rede ou chamada paga.
+
+    A numeração (`_NUMERACAO`) não entra: linha nova fica sem `pagina_inicial` e linha que já
+    existia mantém a da análise gravada até `_gravar_numeracao`."""
+    valores = {**valores, "pagina_inicial": None}
+    atualizar = {k: v for k, v in valores.items() if k not in ("fonte", "id_na_fonte", *_NUMERACAO)}
     sessao.execute(
         insert(DocumentoEdital)
         .values(**valores)
@@ -363,8 +396,7 @@ def _texto_guardado(
     isso o texto lido sumiria da reanálise. Nas outras fontes o parcial é baixado e lido de
     novo (com o PDFium, em geral inteiro)."""
     anterior = sessao.execute(
-        select(DocumentoEdital.id, DocumentoEdital.status, DocumentoEdital.sha256,
-               DocumentoEdital.url, DocumentoEdital.pagina_inicial)
+        select(DocumentoEdital.status, DocumentoEdital.sha256, DocumentoEdital.url)
         .where(
             DocumentoEdital.fonte == alvo.fonte,
             DocumentoEdital.id_na_fonte == alvo.id_na_fonte,
@@ -381,14 +413,9 @@ def _texto_guardado(
     if bruto is None:
         return None
     paginas: list[str] = json.loads(bruto)
-    if anterior.pagina_inicial != pagina:
-        sessao.execute(
-            update(DocumentoEdital)
-            .where(DocumentoEdital.id == anterior.id)
-            .values(pagina_inicial=pagina)
-        )
-        sessao.commit()
-    return _Documento(arquivo.sequencial, anterior.sha256, anterior.status), paginas
+    # A numeração (`pagina` nesta rodada) só é gravada com a análise: ver `_NUMERACAO`.
+    documento = _Documento(arquivo.sequencial, anterior.sha256, anterior.status)
+    return replace(documento, numeracao=(pagina, len(paginas))), paginas
 
 
 def _processar_documento(
@@ -425,14 +452,20 @@ def _processar_documento(
     }
     paginas: list[str] = []
     status: StatusDocumento
+    baixado: bytes | None = None
     try:
         if teto_extracao_s is None:
             raise ErroArquivos(SEM_ORCAMENTO)
-        dados = _abrir_se_pacote(cliente.baixar(arquivo.url), valores, eh_minuta(arquivo))
-    except GrandeDemais as erro:
-        status, valores["erro"] = "grande_demais", str(erro)
-    except ErroArquivos as erro:
-        status, valores["erro"] = "falha", str(erro)
+        baixado = cliente.baixar(arquivo.url)
+        dados = _abrir_se_pacote(baixado, valores, eh_minuta(arquivo))
+    except (GrandeDemais, ErroArquivos) as erro:
+        grande = isinstance(erro, GrandeDemais)
+        status, valores["erro"] = "grande_demais" if grande else "falha", str(erro)
+        if baixado is not None:
+            # Baixou e não abriu (ZIP corrompido, entrada grande demais): o hash do arquivo
+            # baixado diz que o download funcionou, e a tela não mostra "falhou ao baixar".
+            sha_baixado = hashlib.sha256(baixado).hexdigest()
+            valores.update(sha256=sha_baixado, tamanho=len(baixado))
     else:
         sha = hashlib.sha256(dados).hexdigest()
         valores.update(sha256=sha, tamanho=len(dados))
@@ -472,7 +505,9 @@ def _processar_documento(
         )
     _upsert_documento(sessao, valores)
     sem_util = status == "nao_pdf" and valores["erro"] == ZIP_SEM_DOCUMENTO_UTIL
-    return _Documento(arquivo.sequencial, valores["sha256"], status, sem_util), paginas
+    numeracao = (valores["pagina_inicial"], valores["paginas"])
+    documento = _Documento(arquivo.sequencial, valores["sha256"], status, sem_util)
+    return replace(documento, numeracao=numeracao), paginas
 
 
 def _abrir_se_pacote(dados: bytes, valores: dict[str, Any], minuta: bool = False) -> bytes:
@@ -486,18 +521,27 @@ def _abrir_se_pacote(dados: bytes, valores: dict[str, Any], minuta: bool = False
     """
     if dados[:4] != b"PK" or eh_docx(dados):
         return dados
-    pacote = ler_pacote(dados)
-    escolhidos = (
-        []
-        if pacote is None
-        else escolher_no_pacote(pacote.namelist(), limite=1, minuta_sozinha=minuta)
-    )
-    if pacote is None or not escolhidos:
+    try:
+        pacote = ler_pacote(dados)
+    except _ENTRADA_ILEGIVEL as erro:
+        # O construtor do zipfile também quebra fora do `BadZipFile` (seek negativo, versão
+        # de ZIP não suportada, nome de entrada que não decodifica): falha deste documento.
+        raise ErroArquivos(f"{ZIP_CORROMPIDO}: {type(erro).__name__}: {erro}") from erro
+    if pacote is None:
+        # Assinatura de ZIP que não abre: arquivo corrompido ou cortado, não "ZIP sem edital"
+        # (que não deixaria a análise incompleta).
+        raise ErroArquivos(ZIP_CORROMPIDO)
+    escolhidos = escolher_no_pacote(pacote.namelist(), limite=1, minuta_sozinha=minuta)
+    if not escolhidos:
         valores["erro"] = ZIP_SEM_DOCUMENTO_UTIL
         return dados
     nome = escolhidos[0].nome
     valores["titulo"] = f"{valores['titulo']} › {base_do_nome(legivel(nome))}"
-    return ler_entrada(pacote, nome)
+    try:
+        return ler_entrada(pacote, nome)
+    except _ENTRADA_ILEGIVEL as erro:
+        # CRC errado, deflate quebrado, entrada cifrada ou compressão desconhecida.
+        raise ErroArquivos(f"{ZIP_CORROMPIDO}: {type(erro).__name__}: {erro}") from erro
 
 
 def _extrator(
@@ -689,6 +733,39 @@ def _caesb_nao_lidos(sessao: Session, alvo: AlvoAnalise, vistos: set[int]) -> li
     ]
 
 
+def _gravar_numeracao(sessao: Session, alvo: AlvoAnalise, linhas: list[_Documento]) -> None:
+    """A numeração desta rodada, na mesma transação da análise (ver `_NUMERACAO`). Não commita.
+
+    Documento do edital que ficou fora da rodada (reanálise com `depois_de`, errata antiga que
+    deixou de ser escolhida) perde a `pagina_inicial`: a análise nova numera o texto desde 1, e
+    a numeração antiga dele capturaria páginas dela em `pagina_no_documento`. As linhas não
+    lidas da Caesb (`_caesb_nao_lidos`) estão em `linhas`, sem numeração: ficam como estão."""
+    da_rodada = [linha.sequencial for linha in linhas]
+    sessao.execute(
+        update(DocumentoEdital)
+        .where(
+            DocumentoEdital.fonte == alvo.fonte,
+            DocumentoEdital.id_na_fonte == alvo.id_na_fonte,
+            DocumentoEdital.sequencial.not_in(da_rodada),
+            DocumentoEdital.pagina_inicial.is_not(None),
+        )
+        .values(pagina_inicial=None)
+    )
+    for linha in linhas:
+        if linha.numeracao is None:
+            continue
+        pagina_inicial, paginas = linha.numeracao
+        sessao.execute(
+            update(DocumentoEdital)
+            .where(
+                DocumentoEdital.fonte == alvo.fonte,
+                DocumentoEdital.id_na_fonte == alvo.id_na_fonte,
+                DocumentoEdital.sequencial == linha.sequencial,
+            )
+            .values(pagina_inicial=pagina_inicial, paginas=paginas)
+        )
+
+
 def _colunas_dados_do_edital(exigencias: Exigencias) -> dict[str, Any]:
     """Valor e município tirados do edital, para as colunas que a leitura usa. Em conflito
     (valores ou municípios diferentes) ficam nulos: o card mostra "—" em vez de um palpite;
@@ -833,6 +910,7 @@ def analisar_edital(
         }
         # Reanálise na mesma versão sobrescreve a linha: o contador é o rastro dela.
         atualizar["execucoes"] = AnaliseEdital.execucoes + 1
+        _gravar_numeracao(sessao, alvo, documentos.linhas)
         analise: AnaliseEdital = sessao.scalars(
             insert(AnaliseEdital)
             .values(**valores)

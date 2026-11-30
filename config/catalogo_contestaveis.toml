@@ -21,7 +21,7 @@
 # Origem: pesquisa de 2026-11-29, revisão adversária do mesmo dia e auditorias jurídica e
 # técnica de 2026-11-30 (docs/etapas/09-pontos-contestaveis.md).
 
-versao = "2026-11-30.3"
+versao = "2026-11-30.4"
 
 # ---------------------------------------------------------------------------------------------
 # Regime jurídico. Sociedades de economia mista e empresas públicas seguem a Lei 13.303/2016 e
@@ -661,8 +661,9 @@ O trecho transcrito exige visita técnica. Solicita-se esclarecer se o edital ad
 [[entradas]]
 id = "consorcio-vedado"
 titulo = "Consórcio vedado: pedir a justificativa"
+titulo_condicional = "Consórcio com ressalva no edital: conferir se é admitido"
 regra = "consorcio_vedado"
-condicao = "consorcio.valor = \"vedado\", sem `duvida`, sem divergência de comunicado e sem a justificativa no próprio trecho (\"tendo em vista\", \"em razão\", \"justificativa\", \"complexidade\"). O Radar não vê o processo, só o edital: o pedido certo é de esclarecimento."
+condicao = "consorcio.valor = \"vedado\", sem `duvida`, sem divergência de comunicado e sem a justificativa no próprio trecho (\"tendo em vista\", \"em razão\", \"justificativa\", \"complexidade\"). Vedação com ressalva (\"salvo se autorizado\", \"exceto quando previsto\", \"a menos que\") vira hipótese: a exceção está em outra parte do edital. O Radar não vê o processo, só o edital: o pedido certo é de esclarecimento."
 tipo_pedido = "esclarecimento"
 aplicabilidade = ["lei_14133", "lei_13303"]
 forca = { "lei_14133" = "fraca", "lei_13303" = "fraca" }
@@ -679,6 +680,10 @@ texto_modelo = """
 O trecho transcrito veda a participação de empresas em consórcio. O {cit[l14133-art15]} admite o consórcio, salvo vedação devidamente justificada no processo licitatório, e o {cit[l14133-art18-IX]} inclui na fase preparatória a justificativa das regras de participação em consórcio. Solicita-se que seja indicada a justificativa da vedação constante do processo."""
 texto_modelo_13303 = """
 O trecho transcrito veda a participação de empresas em consórcio. Solicita-se que seja indicada a justificativa técnica e econômica da vedação constante do processo. O {cit[l14133-art15]}, que não rege diretamente esta contratação, pode ser invocado como argumento por analogia: ele admite o consórcio salvo vedação devidamente justificada."""
+texto_condicional = """
+O trecho transcrito restringe a participação em consórcio, mas ressalva a hipótese em que o próprio edital a autorize, e o Radar não apurou se essa autorização existe nesta licitação. Antes de qualquer pedido, confira a parte do edital a que a ressalva remete: se o consórcio for admitido, não há o que perguntar; se for vedado, cabe pedir a justificativa da vedação, que o {cit[l14133-art15]} exige no processo licitatório."""
+texto_condicional_13303 = """
+O trecho transcrito restringe a participação em consórcio, mas ressalva a hipótese em que o próprio edital a autorize, e o Radar não apurou se essa autorização existe nesta licitação. Antes de qualquer pedido, confira a parte do edital a que a ressalva remete: se o consórcio for admitido, não há o que perguntar; se for vedado, cabe pedir a justificativa técnica e econômica da vedação, com apoio, como argumento por analogia, no {cit[l14133-art15]}, que não rege diretamente esta contratação."""
 
 [[entradas]]
 id = "indices-contabeis"
