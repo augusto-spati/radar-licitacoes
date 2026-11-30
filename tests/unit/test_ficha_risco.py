@@ -15,6 +15,7 @@ from radar.analise.normalizacao import (
     PERTINENCIA,
     ancorar,
     juntar,
+    resumo_sustentado,
     sem_acento,
 )
 from radar.analise.perfil import Perfil
@@ -442,3 +443,46 @@ def test_suspensao_da_operacao_nao_e_penalidade() -> None:
     )
     assert descartados == 1
     assert [r.trecho for r in exigencias.riscos] == [sancao]
+
+
+def test_resumo_do_modelo_so_com_palavras_do_trecho() -> None:
+    """ "meção mensal" (palavra corrompida pelo modelo) e "medição mensal" num trecho que não
+    fala de medição (o exemplo do prompt copiado) não aparecem; o resumo sustentado fica."""
+    exigencias, _ = _extrair(
+        "\n".join([MEDICAO_MENSAL, PRAZO_DE_PAGAMENTO]),
+        [
+            _achado("pagamento", "meção mensal", None, "", MEDICAO_MENSAL),
+            _achado("pagamento", "medição mensal", 30, "dias", PRAZO_DE_PAGAMENTO),
+        ],
+    )
+    assert [r.descricao for r in exigencias.riscos] == ["", ""]
+    exigencias, _ = _extrair(
+        "\n".join([MEDICAO_MENSAL, PRAZO_DE_PAGAMENTO]),
+        [
+            _achado("pagamento", "medição mensal", None, "", MEDICAO_MENSAL),
+            _achado("pagamento", "Mensalmente; prazo de 30 dias", 30, "dias", PRAZO_DE_PAGAMENTO),
+        ],
+    )
+    assert [r.descricao for r in exigencias.riscos] == [
+        "medição mensal",
+        "Mensalmente; prazo de 30 dias",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("valor", "sustentado"),
+    [
+        ("multa por dia de atraso", True),
+        ("rejeição do objeto", True),
+        ("multa de mora", True),
+        ("meção mensal", False),
+        ("boleto ou depósito em conta", False),
+        ("multa de 10% do contrato", False),
+    ],
+)
+def test_resumo_sustentado(valor: str, sustentado: bool) -> None:
+    trecho = (
+        "Multa moratória de 0,5% por dia de atraso; os objetos poderão ser rejeitados, no todo"
+        " ou em parte, e a medição será mensal."
+    )
+    assert resumo_sustentado(valor, trecho) is sustentado

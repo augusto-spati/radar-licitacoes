@@ -6,7 +6,7 @@ import logging
 import pytest
 
 from radar.analise.exigencias import CAMPOS, Achado
-from radar.analise.normalizacao import PERTINENCIA, ancorar
+from radar.analise.normalizacao import PERTINENCIA, ancorar, juntar
 
 
 def _ancorar(
@@ -103,3 +103,36 @@ def test_vocabulario_de_pagamento_sem_janela(caplog: pytest.LogCaptureFixture) -
     trecho = "a equipe deverá efetuar a medição das pressões através de manômetros portáteis"
     ancorados, motivos = _ancorar("pagamento", trecho, texto, caplog)
     assert ancorados == [] and motivos == [("fora_do_campo", "pagamento")]
+
+
+def test_descricao_do_atestado_sem_lastro_vira_o_texto_do_edital() -> None:
+    """O modelo devolve "atestado_tecnico" como descrição: vale o trecho; a quantidade fica."""
+    texto = (
+        "8.2 Qualificação técnica: atestado de capacidade técnica de execução de rede de"
+        " distribuição de água com no mínimo 500 m de extensão."
+    )
+    trecho = (
+        "atestado de capacidade técnica de execução de rede de distribuição de água com no"
+        " mínimo 500 m de extensão."
+    )
+    achados = [
+        Achado(
+            campo="atestado_tecnico",
+            valor="atestado_tecnico",
+            numero=500,
+            unidade="m",
+            trecho=trecho,
+        ),
+        Achado(
+            campo="atestado_tecnico",
+            valor="rede de distribuição de água",
+            numero=500,
+            unidade="m",
+            trecho=trecho,
+        ),
+    ]
+    ancorados, _ = ancorar(achados, f"[[pagina 5]]\n{texto}", 5)
+    exigencias, _ = juntar(ancorados, None)
+    descricoes = sorted(a.descricao for a in exigencias.atestados)
+    assert descricoes == [trecho, "rede de distribuição de água"]
+    assert all(a.quantidade is not None for a in exigencias.atestados)

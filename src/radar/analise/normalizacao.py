@@ -1755,11 +1755,65 @@ _TIPOS_DO_CAMPO: dict[str, tuple[str, ...]] = {
 _PRAZO_ANTES = re.compile(r"\bantes\b|anterior|antece")
 
 
-def _resumo(valor: str, trecho: str) -> str:
-    """O texto livre do modelo, se curto e sem número que não esteja no trecho; senão vazio
-    (quem lê fica só com o trecho literal)."""
+# Resumo sustentado: o texto livre do modelo só aparece se cada palavra de conteúdo dele está
+# no trecho. O Nova Lite corrompe palavras ("meção mensal" por "medição mensal", "Dotção" por
+# "Dotação") e copia o exemplo do prompt ("medição mensal" num trecho que só fala de pagamento
+# em 30 dias após a entrega, São Manuel); o número já era conferido (`_numeros_do_valor_no_
+# trecho`). A palavra confere com uma do trecho que comece igual (5 letras, ou a palavra
+# inteira se menor: "mensal" e "mensalmente", "rejeição" e "rejeitados"); palavras curtas
+# (até 3 letras) e as genéricas do campo não contam.
+_PALAVRAS_GENERICAS_DO_RESUMO = frozenset(
+    {"prazo", "dias", "uteis", "corridos", "pagamento", "multa", "penalidade", "valor"}
+)
+_PREFIXO_DO_RESUMO = 5
+
+
+def _palavra_no_trecho(palavra: str, do_trecho: set[str]) -> bool:
+    if palavra in do_trecho:
+        return True
+    for outra in do_trecho:
+        prefixo = min(_PREFIXO_DO_RESUMO, len(palavra), len(outra))
+        if prefixo >= 4 and palavra[:prefixo] == outra[:prefixo]:
+            return True
+    return False
+
+
+def resumo_sustentado(valor: str, trecho: str) -> bool:
+    """Toda palavra de conteúdo e todo número do `valor` (texto livre do modelo) estão no
+    trecho do edital (sem acento, sem caixa, sem a hifenização de fim de linha)."""
+    if "_" in valor or not _numeros_do_valor_no_trecho(valor, trecho):
+        return False  # "atestado_tecnico": nome de campo do esquema, não texto
+    do_trecho = {p for bruta in _palavras(_dobrar(trecho)[0]) for p in re.split(r"[\W_]+", bruta)}
+    for bruta in _palavras(_dobrar(valor)[0]):
+        for palavra in re.split(r"[\W_]+", bruta):
+            if len(palavra) < 4 or _tem_digito(palavra):
+                continue
+            if palavra in _PALAVRAS_GENERICAS_DO_RESUMO:
+                continue
+            if not _palavra_no_trecho(palavra, do_trecho):
+                return False
+    return True
+
+
+_MAX_DESCRICAO_DO_TRECHO = 240
+
+
+def descricao_do_trecho(trecho: str) -> str:
+    """O trecho do edital como descrição: espaços colapsados, cortado na palavra."""
+    texto = _ESPACOS.sub(" ", trecho).strip()
+    if len(texto) <= _MAX_DESCRICAO_DO_TRECHO:
+        return texto
+    return texto[:_MAX_DESCRICAO_DO_TRECHO].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
+def _resumo(valor: str, trecho: str, campo: str) -> str:
+    """O texto livre do modelo, se curto e sustentado pelo trecho (`resumo_sustentado`); senão
+    vazio: a ficha mostra o tipo e o número (que vêm conferidos) e o trecho literal, nunca
+    texto do modelo que não está no edital."""
     texto = _ESPACOS.sub(" ", valor).strip()
-    if len(texto) > _MAX_RESUMO or not _numeros_do_valor_no_trecho(texto, trecho):
+    if len(texto) > _MAX_RESUMO or not resumo_sustentado(texto, trecho):
+        if texto:
+            logger.info("resumo_sem_lastro", extra={"campo": campo})
         return ""
     return texto
 
@@ -1791,10 +1845,10 @@ def _item_de_risco(item: AchadoAncorado) -> ItemRisco | None:
     numero = _decimal(a.numero)
     tipo = descricao = unidade = ""
     if a.campo == "pagamento":
-        descricao = _resumo(a.valor, a.trecho)
+        descricao = _resumo(a.valor, a.trecho, a.campo)
         unidade = "" if numero is None else _unidade_de_tempo(a.unidade, a.trecho)
     elif a.campo == "penalidade":
-        descricao = _resumo(a.valor, a.trecho)
+        descricao = _resumo(a.valor, a.trecho, a.campo)
         tipo = "rescisao" if "rescis" in plano else "multa" if "multa" in plano else "outra"
         if numero is not None:
             percentual = "%" in a.unidade or sem_acento(a.unidade).startswith("percent")
@@ -2269,6 +2323,12 @@ def juntar(
         if sem_acento(_colapsar(a.trecho)) in fora_da_habilitacao and not item.numero_sem_lastro:
             item = replace(item, numero_sem_lastro=True)
             a = a.model_copy(update={"numero": None})
+        if not resumo_sustentado(a.valor, a.trecho):
+            # Descrição com palavra que o trecho não tem ("atestado_tecnico", "equipamentos"
+            # para um trecho de substituição de peças): vale o texto do edital, também para o
+            # casamento por termo da comparação. A quantidade tem lastro próprio.
+            logger.info("resumo_sem_lastro", extra={"campo": a.campo})
+            a = a.model_copy(update={"valor": descricao_do_trecho(a.trecho)})
         numero = _decimal(a.numero)
         unidade: str | None = None
         if a.unidade.strip():
