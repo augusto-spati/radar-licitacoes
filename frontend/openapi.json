@@ -3889,6 +3889,17 @@
             ],
             "title": "Data Sessao"
           },
+          "dias_lidos_a_conferir": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dias Lidos A Conferir"
+          },
           "dias_uteis_antes": {
             "anyOf": [
               {
@@ -3934,6 +3945,17 @@
                 "type": "null"
               }
             ]
+          },
+          "limite_lido_a_conferir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limite Lido A Conferir"
           },
           "opcoes": {
             "items": {

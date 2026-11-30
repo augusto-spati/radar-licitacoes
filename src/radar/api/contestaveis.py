@@ -83,6 +83,9 @@ class PrazoOut(BaseModel):
     opcoes: list[OpcaoDePrazo]
     edital_mais_curto: bool
     aviso: str
+    # Prazo lido pela IA no edital, ainda sem acerto medido: não é o limite, é a conferir.
+    limite_lido_a_conferir: str | None = None
+    dias_lidos_a_conferir: int | None = None
 
 
 class PontoContestavelOut(BaseModel):
@@ -154,6 +157,12 @@ def _prazo_out(prazo: Prazo) -> PrazoOut:
         opcoes=prazo.opcoes,
         edital_mais_curto=prazo.edital_mais_curto,
         aviso=prazo.aviso,
+        limite_lido_a_conferir=(
+            None
+            if prazo.limite_lido_a_conferir is None
+            else prazo.limite_lido_a_conferir.isoformat()
+        ),
+        dias_lidos_a_conferir=prazo.dias_lidos_a_conferir,
     )
 
 

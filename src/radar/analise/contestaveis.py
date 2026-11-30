@@ -67,6 +67,10 @@ AVISO_PRAZO_SEM_REGIME = (
     " fundação, de {dias_direta} dias úteis ({fundamento_direta}). O limite e a data segura"
     " usam o mais restritivo. Confirme o regime no edital."
 )
+AVISO_PRAZO_LIDO_A_CONFERIR = (
+    " A IA leu no edital um prazo de impugnação que ainda não tem acerto medido: o limite acima"
+    " é o legal; confira o do edital no trecho."
+)
 AVISO_PRAZO_EDITAL_MAIS_CURTO = (
     " O trecho do edital indica menos antecedência que o prazo legal considerado; o Radar"
     " manteve o legal, mais restritivo. Confira no edital."
@@ -594,6 +598,10 @@ class Prazo(BaseModel):
     # O edital indicava prazo mais curto que o legal e o Radar ficou com o legal.
     edital_mais_curto: bool
     aviso: str
+    # Prazo lido pela IA no edital sem acerto medido (`prazo_processo` fora do registro): nunca
+    # vira o limite nem o "já passou"; vai à parte, a conferir, com a `evidencia`.
+    limite_lido_a_conferir: date | None = None
+    dias_lidos_a_conferir: int | None = None
 
 
 class PontoContestavel(BaseModel):
@@ -2007,7 +2015,10 @@ def calcular_prazo(
     regime: RegimeDoEdital,
     catalogo: Catalogo,
     hoje: date,
+    prazo_medido: bool = True,
 ) -> Prazo:
+    """O limite para impugnar. Com `prazo_medido` falso, o prazo lido no edital (pela IA) não
+    entra na conta: o limite é o legal e o lido vai à parte, a conferir."""
     sessao, origem_sessao = data_do_certame(
         edital.fonte, edital.data_abertura, edital.data_encerramento, catalogo
     )
@@ -2035,10 +2046,13 @@ def calcular_prazo(
     mais_curto = False
 
     do_edital = _prazo_do_edital(exigencias)
+    lido: tuple[date | None, int | None] | None = None
     if do_edital is not None:
         limite_edital, dias_edital, aproveitavel = _limite_do_edital(do_edital, sessao, hoje)
         if not aproveitavel:
             do_edital = None
+        elif not prazo_medido:
+            lido = (limite_edital, dias_edital)
         elif (limite_edital is not None and limite is not None and limite_edital > limite) or (
             limite_edital is None
             and dias_edital is not None
@@ -2064,6 +2078,8 @@ def calcular_prazo(
         )
     if mais_curto:
         aviso += AVISO_PRAZO_EDITAL_MAIS_CURTO
+    if lido is not None:
+        aviso += AVISO_PRAZO_LIDO_A_CONFERIR
     return Prazo(
         data_sessao=sessao,
         origem_sessao=origem_sessao,
@@ -2082,6 +2098,8 @@ def calcular_prazo(
         opcoes=opcoes,
         edital_mais_curto=mais_curto,
         aviso=aviso,
+        limite_lido_a_conferir=None if lido is None else lido[0],
+        dias_lidos_a_conferir=None if lido is None else lido[1],
     )
 
 
@@ -2148,6 +2166,8 @@ def avaliar(
         versao_catalogo=catalogo.versao,
         regime=do_edital,
         regime_origem=origem,
-        prazo=calcular_prazo(dados, edital, do_edital, catalogo, hoje),
+        prazo=calcular_prazo(
+            dados, edital, do_edital, catalogo, hoje, medido("prazo_processo", medidos)
+        ),
         pontos=pontos,
     )

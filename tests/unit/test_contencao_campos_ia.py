@@ -344,3 +344,29 @@ def test_api_tira_o_apto_gravado_por_campo_sem_acerto_medido() -> None:
     saida = analise_out(_lida(exigencias, {"itens": [item]}, "apto"), MEDIDOS)
     assert saida.veredito == "verificar" and saida.itens[0].situacao == "atende"
     assert analise_out(_lida(exigencias, {"itens": [item]}, "apto"), TODOS).veredito == "apto"
+
+
+def test_prazo_de_impugnacao_lido_pela_ia_nao_vira_limite_nem_ja_passou(
+    catalogo: Catalogo,
+) -> None:
+    """A IA leu um limite já vencido (pode ser a data de publicação): sem acerto medido, o
+    limite é o legal e a data lida vai à parte, a conferir."""
+    exigencias = {
+        "prazos_processo": [
+            {"tipo": "impugnacao", "data": "2026-11-25", "trecho": "até 25/11/2026", "pagina": 2}
+        ]
+    }
+    medido_ = avaliar(exigencias, EDITAL, catalogo, HOJE, TODOS).prazo
+    assert (medido_.origem, medido_.vencido, medido_.data_limite) == (
+        "edital",
+        True,
+        date(2026, 11, 25),
+    )
+    assert medido_.limite_lido_a_conferir is None
+
+    contido = avaliar(exigencias, EDITAL, catalogo, HOJE, MEDIDOS).prazo
+    assert contido.origem == "lei" and contido.vencido is False
+    assert contido.data_limite is not None and contido.data_limite > HOJE
+    assert contido.limite_lido_a_conferir == date(2026, 11, 25)
+    assert contido.evidencia is not None and contido.evidencia.trecho == "até 25/11/2026"
+    assert "ainda não tem acerto medido" in contido.aviso
