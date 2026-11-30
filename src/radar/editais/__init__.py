@@ -57,6 +57,7 @@ from radar.editais.mercado import (
     ErroCsv,
     LinhaIndicador,
     Mercado,
+    MercadoDoEdital,
     MunicipioMercado,
     Ordenacao,
     chave_municipio,
@@ -64,6 +65,8 @@ from radar.editais.mercado import (
     indicador_do_municipio,
     ler_arquivo,
     listar_mercado,
+    mercado_do_edital,
+    percentil,
     potencial_perdas,
 )
 from radar.editais.modelos import (
@@ -118,6 +121,7 @@ __all__ = [
     "ErroCsv",
     "LinhaIndicador",
     "Mercado",
+    "MercadoDoEdital",
     "MunicipioMercado",
     "Ordenacao",
     "chave_municipio",
@@ -125,6 +129,8 @@ __all__ = [
     "indicador_do_municipio",
     "ler_arquivo",
     "listar_mercado",
+    "mercado_do_edital",
+    "percentil",
     "potencial_perdas",
     "CRITERIOS",
     "PreferenciaUsuario",

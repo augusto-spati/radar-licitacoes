@@ -984,6 +984,7 @@ describe('Detalhe: mercado do município', () => {
   it('mostra os indicadores do município numa linha dos dados do edital', async () => {
     const mercadoDoEdital = vi.fn<Fonte['mercadoDoEdital']>(async () => ({
       municipio: municipioMercado(),
+      origem: 'edital',
     }));
     abrirComMercado(mercadoDoEdital);
 
@@ -992,15 +993,32 @@ describe('Detalhe: mercado do município', () => {
         'Perdas 49% (SINISA 2023) · 520 l/lig/dia · hidrometração 72% · delegação até 06/2028',
       ),
     ).toBeTruthy();
-    expect(screen.getByText('potencial 82')).toBeTruthy();
+    expect(screen.getByText('potencial (Radar): 82')).toBeTruthy();
+    expect(screen.getByText('Mercado de Holambra (município do edital)')).toBeTruthy();
     expect(mercadoDoEdital).toHaveBeenCalledWith(ID);
   });
 
+  it('data genérica do prestador e município do órgão aparecem como tal', async () => {
+    abrirComMercado(async () => ({
+      municipio: municipioMercado({termino_generico: true, potencial: null, hidrometracao: null}),
+      origem: 'orgao',
+    }));
+
+    expect(
+      await screen.findByText(
+        'Perdas 49% (SINISA 2023) · 520 l/lig/dia · ' +
+          'delegação: data do contrato do prestador (genérica)',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText('potencial (Radar): dados insuficientes')).toBeTruthy();
+    expect(screen.getByText('Mercado de Holambra (município do órgão)')).toBeTruthy();
+  });
+
   it('sem indicador para o município, a linha não aparece', async () => {
-    abrirComMercado(async () => ({municipio: null}));
+    abrirComMercado(async () => ({municipio: null, origem: null}));
 
     await screen.findByText('Execução de rede de esgoto no bairro Centro');
-    expect(screen.queryByText('Mercado do município')).toBeNull();
+    expect(screen.queryByText(/^Mercado de /)).toBeNull();
   });
 });
 

@@ -142,10 +142,16 @@ function ContestaveisDoEdital({id}: {id: string}) {
 function MercadoDoEdital({id}: {id: string}) {
   const fonte = useFonte();
   const {carga} = useCarga(() => fonte.mercadoDoEdital(id), id);
-  const municipio = carga.estado === 'pronto' ? (carga.dados?.municipio ?? null) : null;
+  const dados = carga.estado === 'pronto' ? carga.dados : null;
+  const municipio = dados?.municipio ?? null;
   if (municipio === null) return null;
+  // O do órgão pode ser só a sede (companhia estadual): o rótulo diz de onde veio.
+  const rotulo =
+    dados?.origem === 'edital'
+      ? `Mercado de ${municipio.municipio} (município do edital)`
+      : `Mercado de ${municipio.municipio} (município do órgão)`;
   return (
-    <MetadataListItem label="Mercado do município">
+    <MetadataListItem label={rotulo}>
       <SeloMercado municipio={municipio} />
     </MetadataListItem>
   );

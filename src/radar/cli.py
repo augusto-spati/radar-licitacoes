@@ -2080,6 +2080,14 @@ def mercado_carregar(
         typer.echo(f"mercado: {erro}", err=True)
         raise typer.Exit(code=2) from None
     lidas = len(linhas)
+    if lidas == 0:
+        # Código IBGE fora de 7 dígitos (o SNIS antigo usa 6), ano, UF ou nome faltando.
+        typer.echo(
+            "mercado: nenhuma linha válida (código IBGE de 7 dígitos, ano, UF e município são "
+            "obrigatórios em cada linha)",
+            err=True,
+        )
+        raise typer.Exit(code=2)
     if not todas_ufs:
         ufs = set(carregar_criterios(config).ufs)
         linhas = [linha for linha in linhas if linha.uf in ufs]

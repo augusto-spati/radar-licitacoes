@@ -1477,10 +1477,21 @@
                 "type": "null"
               }
             ]
+          },
+          "origem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrigemMunicipio"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
-          "municipio"
+          "municipio",
+          "origem"
         ],
         "title": "MercadoEditalOut",
         "type": "object"
@@ -1526,6 +1537,10 @@
           "codigo_ibge": {
             "title": "Codigo Ibge",
             "type": "integer"
+          },
+          "delegacao_vencida": {
+            "title": "Delegacao Vencida",
+            "type": "boolean"
           },
           "editais_abertos": {
             "title": "Editais Abertos",
@@ -1586,6 +1601,10 @@
               }
             ],
             "title": "Perdas Distribuicao"
+          },
+          "perdas_estimadas": {
+            "title": "Perdas Estimadas",
+            "type": "boolean"
           },
           "perdas_faturamento": {
             "anyOf": [
@@ -1675,6 +1694,10 @@
             ],
             "title": "Termino Delegacao"
           },
+          "termino_generico": {
+            "title": "Termino Generico",
+            "type": "boolean"
+          },
           "uf": {
             "title": "Uf",
             "type": "string"
@@ -1697,8 +1720,11 @@
           "perdas_faturamento",
           "instrumento_delegacao",
           "termino_delegacao",
+          "termino_generico",
+          "delegacao_vencida",
           "anos_ate_termino",
           "potencial",
+          "perdas_estimadas",
           "editais_abertos",
           "editais_total"
         ],
@@ -1756,6 +1782,15 @@
           "vencimento"
         ],
         "title": "OrdenacaoMercado",
+        "type": "string"
+      },
+      "OrigemMunicipio": {
+        "description": "`edital`: município de execução tirado do edital pela análise; `orgao`: o da unidade\ncompradora (pode ser só a sede de uma companhia estadual).",
+        "enum": [
+          "edital",
+          "orgao"
+        ],
+        "title": "OrigemMunicipio",
         "type": "string"
       },
       "PainelOut": {
@@ -2983,7 +3018,7 @@
     },
     "/api/mercado": {
       "get": {
-        "description": "Mapa de prospecção: indicadores de água (SINISA) dos municípios das UFs do filtro.\n\nSem `uf`, todas as do filtro. `vence_em_anos`: só delegação que termina até N anos à\nfrente (as vencidas entram). `total` conta antes do `limite`.",
+        "description": "Mapa de prospecção: indicadores de água (SINISA) dos municípios das UFs do filtro.\n\nSem `uf`, todas as do filtro. `vence_em_anos`: só delegação com data própria do\nmunicípio (a genérica do prestador fica de fora) que termina até N anos à frente; as\nvencidas entram. `total` conta antes do `limite`.",
         "operationId": "mercado_api_mercado_get",
         "parameters": [
           {
@@ -3072,8 +3107,8 @@
     },
     "/api/mercado/editais/{id_publico}": {
       "get": {
-        "description": "Indicadores do município do edital; `municipio` nulo (não 404) sem dados.",
-        "operationId": "mercado_do_edital_api_mercado_editais__id_publico__get",
+        "description": "Indicadores do município do edital; `municipio` nulo (não 404) sem dados.\n\nPrefere o município de execução que a análise do modelo padrão tirou do edital\n(`origem` = `edital`); senão o da unidade compradora (`orgao`).",
+        "operationId": "mercado_edital_api_mercado_editais__id_publico__get",
         "parameters": [
           {
             "in": "path",
@@ -3107,7 +3142,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Mercado Do Edital"
+        "summary": "Mercado Edital"
       }
     },
     "/api/painel": {

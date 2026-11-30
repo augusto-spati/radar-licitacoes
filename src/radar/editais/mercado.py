@@ -6,24 +6,29 @@ O CSV usa os nomes das colunas de `indicador_municipio`; os códigos dos indicad
 (IAG2013...) e do SNIS antigo (IN049...) também são aceitos como cabeçalho.
 
 Dois sinais para a venda ativa:
-- **potencial de perdas** (0 a 100): perdas na distribuição, perdas por ligação, hidrometração
-  baixa e população atendida, com os pesos de `PESOS`. Componente sem dado sai da média e os
-  pesos dos outros são renormalizados; sem nenhum dos três de perdas/hidrometração, sem nota;
-- **delegação vencendo**: anos até o fim do contrato de programa ou de concessão.
+- **potencial de perdas** (0 a 100, calculado pelo Radar, não é indicador oficial): perdas,
+  hidrometração baixa e tamanho do mercado (ver `potencial_perdas`);
+- **delegação vencendo**: anos até o fim do contrato de programa ou de concessão. Data repetida
+  em bloco pelo mesmo prestador é marcada como genérica e não entra no filtro de vencimento.
+
+Os códigos do SINISA correspondem aos do SNIS de forma aproximada (IAG2013 ~ IN049: o IAG2013
+não desconta o volume exportado); a coluna `fonte` ("SINISA 2023", "SNIS 2022") diz a série.
 """
 
 import csv
 import math
 import re
+import statistics
 import unicodedata
-from collections.abc import Iterable, Iterator
+from bisect import bisect_right
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, fields
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Literal, get_args
 
-from sqlalchemy import func, select
+from sqlalchemy import ColumnElement, column, func, select, table
 from sqlalchemy.dialects.postgresql import distinct_on, insert
 from sqlalchemy.orm import Session
 
@@ -35,23 +40,36 @@ Ordenacao = Literal[
 ORDENACOES: tuple[str, ...] = get_args(Ordenacao)
 
 # Faixas de cada componente da nota: no mínimo vale 0, no máximo (ou além) vale 1.
-# Perdas: ~20% é bom padrão brasileiro e 50% é crítico (a média nacional fica perto de 40%).
-# Por ligação: 150 a 450 l/lig/dia. Hidrometração: 100% vale 0, 70% ou menos vale 1.
-# População atendida em escala log: 10 mil vale 0, 1 milhão vale 1.
-FAIXA_PERDAS = (Decimal(20), Decimal(50))
-FAIXA_PERDAS_LIGACAO = (Decimal(150), Decimal(450))
-FAIXA_HIDROMETRACAO = (Decimal(70), Decimal(100))
-FAIXA_POPULACAO_LOG10 = (4.0, 6.0)
-PESOS = {"perdas": 0.40, "perdas_ligacao": 0.25, "hidrometracao": 0.20, "populacao": 0.15}
+# Perdas: ~20% é bom padrão brasileiro e 50% é crítico (a média nacional fica perto de 40%);
+# abaixo de 5% é implausível e não conta. As perdas por ligação entram pelo percentil na base.
+# Hidrometração: 100% vale 0, 70% ou menos vale 1; abaixo de 10% não há medição e as perdas
+# são estimadas (pesam a metade). Mercado: população atendida em log, 3 mil → 0, 1 milhão → 1.
+FAIXA_PERDAS = (20.0, 50.0)
+PERDAS_MINIMAS = Decimal(5)
+FAIXA_HIDROMETRACAO = (70.0, 100.0)
+HIDROMETRACAO_SEM_MEDICAO = Decimal(10)
+FAIXA_MERCADO_LOG10 = (math.log10(3_000), 6.0)
+PESOS = {"perdas": 0.40, "hidrometracao": 0.25, "mercado": 0.35}
+PESO_PERDAS_ESTIMADAS = 0.5
+# Mesma data de término em tantos municípios do mesmo prestador: data genérica do prestador.
+LIMITE_BLOCO = 20
+# Término depois disto é erro de digitação (há 2104 na base); antes de 1950, também.
+ANO_TERMINO_MAXIMO = 2080
+ANO_TERMINO_MINIMO = 1950
 
 _NAO_ALFANUM = re.compile(r"[^a-z0-9]+")
 
 
 def chave_municipio(nome: str) -> str:
-    """Nome sem acento, minúsculo, só letras e números ("Pau D'Alho" → "pau dalho")."""
-    sem_acento = unicodedata.normalize("NFKD", nome).encode("ascii", "ignore").decode("ascii")
-    sem_apostrofo = re.sub(r"['’`´]", "", sem_acento.lower())
-    return _NAO_ALFANUM.sub(" ", sem_apostrofo).strip()
+    """Nome sem acento, minúsculo, só letras e números, apóstrofo e hífen viram espaço.
+
+    O SINISA grafa "Santa Bárbara D Oeste" e o PNCP/IBGE "Santa Bárbara d'Oeste": as duas
+    viram "santa barbara d oeste".
+    """
+    # O apóstrofo tipográfico (’) sumiria na conversão para ASCII: vira espaço antes.
+    com_espaco = re.sub(r"['’‘`´]", " ", nome)
+    sem_acento = unicodedata.normalize("NFKD", com_espaco).encode("ascii", "ignore").decode()
+    return _NAO_ALFANUM.sub(" ", sem_acento.lower()).strip()
 
 
 @dataclass(frozen=True)
@@ -135,9 +153,10 @@ def _data(valor: str | None) -> date | None:
         return None
     for formato in ("%Y-%m-%d", "%d/%m/%Y", "%Y-%m-%d %H:%M:%S"):
         try:
-            return datetime.strptime(limpo, formato).date()
+            lida = datetime.strptime(limpo, formato).date()
         except ValueError:
             continue
+        return lida if ANO_TERMINO_MINIMO <= lida.year <= ANO_TERMINO_MAXIMO else None
     return None
 
 
@@ -221,15 +240,30 @@ def ler_arquivo(
         texto = caminho.read_text(encoding="utf-8-sig")
     except UnicodeDecodeError:
         texto = caminho.read_text(encoding="latin-1")
-    return list(ler_csv(texto.splitlines(), fonte_padrao, ano_padrao))
+    linhas = list(ler_csv(texto.splitlines(), fonte_padrao, ano_padrao))
+    conferir_escala(linhas)
+    return linhas
+
+
+def conferir_escala(linhas: list[LinhaIndicador]) -> None:
+    """Percentual em fração (0,48 no lugar de 48) passaria calado: mediana das perdas abaixo
+    de 1 com 10 ou mais valores aborta a carga."""
+    perdas = [linha.perdas_distribuicao for linha in linhas if linha.perdas_distribuicao]
+    if len(perdas) >= 10 and statistics.median(perdas) < 1:
+        raise ErroCsv("percentuais parecem estar em fração (mediana das perdas abaixo de 1%)")
 
 
 def gravar_indicadores(sessao: Session, linhas: Iterable[LinhaIndicador]) -> int:
-    """Upsert por (código IBGE, ano), sem commit. Devolve quantas linhas foram gravadas."""
+    """Upsert por (código IBGE, ano), sem commit. Devolve quantas linhas foram gravadas.
+
+    Chave repetida no arquivo (base prestador-município, por exemplo): fica a última, porque o
+    Postgres não aceita a mesma chave duas vezes no mesmo ON CONFLICT DO UPDATE.
+    """
+    unicas = {(linha.codigo_ibge, linha.ano): linha for linha in linhas}
     valores = [
         {c: getattr(linha, c) for c in CAMPOS}
         | {"municipio_chave": chave_municipio(linha.municipio)}
-        for linha in linhas
+        for linha in unicas.values()
     ]
     if not valores:
         return 0
@@ -248,33 +282,61 @@ def gravar_indicadores(sessao: Session, linhas: Iterable[LinhaIndicador]) -> int
     return len(valores)
 
 
-def _escala(valor: Decimal, faixa: tuple[Decimal, Decimal]) -> float:
-    minimo, maximo = faixa
-    return float(min(max((valor - minimo) / (maximo - minimo), Decimal(0)), Decimal(1)))
+def _escala(valor: float, minimo: float, maximo: float) -> float:
+    return min(max((valor - minimo) / (maximo - minimo), 0.0), 1.0)
+
+
+def percentil(valor: Decimal | None, referencia: Sequence[Decimal]) -> float | None:
+    """Fração de `referencia` (ordenada) abaixo ou igual a `valor`; None sem valor ou base."""
+    if valor is None or not referencia:
+        return None
+    return bisect_right(referencia, valor) / len(referencia)
+
+
+@dataclass(frozen=True)
+class Potencial:
+    """Nota de 0 a 100, ou None com dados insuficientes; `perdas_estimadas` quando a perda
+    vem de um sistema praticamente sem hidrômetro (o componente de perdas pesa a metade)."""
+
+    nota: int | None
+    perdas_estimadas: bool
 
 
 def potencial_perdas(
     perdas: Decimal | None,
-    perdas_ligacao: Decimal | None,
+    percentil_ligacao: float | None,
     hidrometracao: Decimal | None,
     populacao: int | None,
-) -> int | None:
-    """Nota de 0 a 100; None sem nenhum dos indicadores de perdas e hidrometração."""
-    partes: dict[str, float] = {}
-    if perdas is not None:
-        partes["perdas"] = _escala(perdas, FAIXA_PERDAS)
-    if perdas_ligacao is not None:
-        partes["perdas_ligacao"] = _escala(perdas_ligacao, FAIXA_PERDAS_LIGACAO)
-    if hidrometracao is not None:
-        minimo, maximo = FAIXA_HIDROMETRACAO
-        partes["hidrometracao"] = 1 - _escala(hidrometracao, (minimo, maximo))
-    if not partes:
-        return None
-    if populacao is not None and populacao > 0:
-        baixo, alto = FAIXA_POPULACAO_LOG10
-        partes["populacao"] = min(max((math.log10(populacao) - baixo) / (alto - baixo), 0.0), 1.0)
-    peso_total = sum(PESOS[c] for c in partes)
-    return round(100 * sum(PESOS[c] * v for c, v in partes.items()) / peso_total)
+) -> Potencial:
+    """Três componentes, todos obrigatórios (com menos, "dados insuficientes"):
+
+    - **perdas**: média das que existirem entre perdas na distribuição (20% → 0, 50% → 1;
+      abaixo de 5% não conta, é dado implausível) e o percentil das perdas por ligação na base
+      carregada. As duas saem do mesmo volume perdido: contam como um sinal só;
+    - **hidrometração baixa**: 100% → 0, 70% ou menos → 1;
+    - **mercado**: população atendida em log (3 mil → 0, 1 milhão → 1).
+
+    Hidrometração abaixo de 10% (sem medição, as perdas são estimadas): perdas pesam a metade.
+    """
+    sinais = [
+        _escala(float(perdas), *FAIXA_PERDAS) if perdas is not None and perdas >= PERDAS_MINIMAS
+        else None,
+        percentil_ligacao,
+    ]
+    presentes = [s for s in sinais if s is not None]
+    estimadas = hidrometracao is not None and hidrometracao < HIDROMETRACAO_SEM_MEDICAO
+    if not presentes or hidrometracao is None or not populacao or populacao <= 0:
+        return Potencial(None, estimadas)
+    componentes = {
+        "perdas": sum(presentes) / len(presentes),
+        "hidrometracao": 1 - _escala(float(hidrometracao), *FAIXA_HIDROMETRACAO),
+        "mercado": _escala(math.log10(populacao), *FAIXA_MERCADO_LOG10),
+    }
+    pesos = dict(PESOS)
+    if estimadas:
+        pesos["perdas"] *= PESO_PERDAS_ESTIMADAS
+    nota = sum(pesos[c] * v for c, v in componentes.items()) / sum(pesos.values())
+    return Potencial(round(100 * nota), estimadas)
 
 
 def anos_ate(termino: date | None, hoje: date) -> Decimal | None:
@@ -302,15 +364,72 @@ class MunicipioMercado:
     perdas_faturamento: Decimal | None
     instrumento_delegacao: str | None
     termino_delegacao: date | None
+    # A mesma data em LIMITE_BLOCO ou mais municípios do mesmo prestador: é a do contrato do
+    # prestador (ou um padrão de preenchimento), não do município.
+    termino_generico: bool
+    # Fim (não genérico) antes de hoje: pode ter sido renovado depois do ano-base.
+    delegacao_vencida: bool
     anos_ate_termino: Decimal | None
     potencial: int | None
+    perdas_estimadas: bool
     editais_abertos: int
     editais_total: int
 
+    @property
+    def populacao(self) -> int | None:
+        return self.populacao_atendida or self.populacao_total
+
+
+@dataclass(frozen=True)
+class _Contexto:
+    """O que a nota e a delegação precisam da base inteira (não só da linha)."""
+
+    hoje: date
+    ligacoes: list[Decimal]
+    blocos: set[tuple[int, str, date]]
+
+
+def _prestador(linha: IndicadorMunicipio) -> str:
+    return (linha.sigla_prestador or linha.prestador or "").strip().upper()
+
+
+def _contexto(sessao: Session, hoje: date) -> _Contexto:
+    ligacoes = sorted(
+        v
+        for v in sessao.scalars(
+            select(IndicadorMunicipio.perdas_por_ligacao).where(
+                IndicadorMunicipio.perdas_por_ligacao.is_not(None)
+            )
+        )
+        if v is not None
+    )
+    prestador = func.upper(
+        func.coalesce(IndicadorMunicipio.sigla_prestador, IndicadorMunicipio.prestador, "")
+    )
+    blocos = sessao.execute(
+        select(IndicadorMunicipio.ano, prestador, IndicadorMunicipio.termino_delegacao)
+        .where(IndicadorMunicipio.termino_delegacao.is_not(None))
+        .group_by(IndicadorMunicipio.ano, prestador, IndicadorMunicipio.termino_delegacao)
+        .having(func.count() >= LIMITE_BLOCO)
+    )
+    return _Contexto(
+        hoje, ligacoes, {(ano, nome.strip(), termino) for ano, nome, termino in blocos}
+    )
+
 
 def _municipio(
-    linha: IndicadorMunicipio, hoje: date, contagem: tuple[int, int] = (0, 0)
+    linha: IndicadorMunicipio, contexto: _Contexto, contagem: tuple[int, int] = (0, 0)
 ) -> MunicipioMercado:
+    termino = linha.termino_delegacao
+    generico = (
+        termino is not None and (linha.ano, _prestador(linha), termino) in contexto.blocos
+    )
+    potencial = potencial_perdas(
+        linha.perdas_distribuicao,
+        percentil(linha.perdas_por_ligacao, contexto.ligacoes),
+        linha.hidrometracao,
+        linha.populacao_atendida or linha.populacao_total,
+    )
     return MunicipioMercado(
         codigo_ibge=linha.codigo_ibge,
         ano=linha.ano,
@@ -327,39 +446,54 @@ def _municipio(
         hidrometracao=linha.hidrometracao,
         perdas_faturamento=linha.perdas_faturamento,
         instrumento_delegacao=linha.instrumento_delegacao,
-        termino_delegacao=linha.termino_delegacao,
-        anos_ate_termino=anos_ate(linha.termino_delegacao, hoje),
-        potencial=potencial_perdas(
-            linha.perdas_distribuicao,
-            linha.perdas_por_ligacao,
-            linha.hidrometracao,
-            linha.populacao_atendida or linha.populacao_total,
-        ),
+        termino_delegacao=termino,
+        termino_generico=generico,
+        delegacao_vencida=termino is not None and not generico and termino < contexto.hoje,
+        anos_ate_termino=None if generico else anos_ate(termino, contexto.hoje),
+        potencial=potencial.nota,
+        perdas_estimadas=potencial.perdas_estimadas,
         editais_abertos=contagem[0],
         editais_total=contagem[1],
     )
 
 
-def _contagem_editais(sessao: Session, ufs: list[str]) -> dict[tuple[str, str], tuple[int, int]]:
-    """(UF, chave do município) → (abertos, total) dos editais do radar."""
+def _codigo_ibge(valor: str | None) -> int | None:
+    limpo = (valor or "").strip()
+    return int(limpo) if limpo.isdigit() and len(limpo) == 7 else None
+
+
+# `unidadeOrgao.codigoIbge` do bruto do PNCP (as outras fontes não têm).
+_IBGE_DO_BRUTO = Edital.bruto["unidadeOrgao"]["codigoIbge"].astext
+
+
+def _contagem_editais(
+    sessao: Session, ufs: list[str]
+) -> tuple[dict[int, tuple[int, int]], dict[tuple[str, str], tuple[int, int]]]:
+    """(abertos, total) dos editais do radar: por código IBGE quando o PNCP traz, senão por
+    (UF, chave do nome). O município é o da unidade compradora (o da obra só a análise sabe)."""
     consulta = (
         select(
             Edital.uf,
             Edital.municipio,
+            _IBGE_DO_BRUTO,
             func.count().filter(Edital.situacao_normalizada == "aberta"),
             func.count(),
         )
-        .where(Edital.uf.in_(ufs), Edital.municipio.is_not(None))
-        .group_by(Edital.uf, Edital.municipio)
+        .where(Edital.uf.in_(ufs))
+        .group_by(Edital.uf, Edital.municipio, _IBGE_DO_BRUTO)
     )
-    contagem: dict[tuple[str, str], tuple[int, int]] = {}
-    for uf, municipio, abertos, total in sessao.execute(consulta):
-        if uf is None or municipio is None:
-            continue
-        chave = (uf, chave_municipio(municipio))
-        antes = contagem.get(chave, (0, 0))
-        contagem[chave] = (antes[0] + abertos, antes[1] + total)
-    return contagem
+    por_codigo: dict[int, tuple[int, int]] = {}
+    por_nome: dict[tuple[str, str], tuple[int, int]] = {}
+    for uf, municipio, ibge, abertos, total in sessao.execute(consulta):
+        codigo = _codigo_ibge(ibge)
+        if codigo is not None:
+            antes = por_codigo.get(codigo, (0, 0))
+            por_codigo[codigo] = (antes[0] + abertos, antes[1] + total)
+        elif uf is not None and municipio is not None:
+            chave = (uf, chave_municipio(municipio))
+            antes = por_nome.get(chave, (0, 0))
+            por_nome[chave] = (antes[0] + abertos, antes[1] + total)
+    return por_codigo, por_nome
 
 
 def _mais_recentes(sessao: Session, ufs: list[str]) -> list[IndicadorMunicipio]:
@@ -379,14 +513,14 @@ def _chave_ordem(ordenar: str) -> tuple[bool, str]:
         "potencial": (True, "potencial"),
         "perdas": (True, "perdas_distribuicao"),
         "perdas_ligacao": (True, "perdas_por_ligacao"),
-        "populacao": (True, "populacao_atendida"),
+        "populacao": (True, "populacao"),
         "hidrometracao": (False, "hidrometracao"),
         "vencimento": (False, "anos_ate_termino"),
     }[ordenar]
 
 
 def ordenar_mercado(municipios: list[MunicipioMercado], ordenar: str) -> list[MunicipioMercado]:
-    """Nulos por último; desempate pelo potencial (maior), depois UF e nome."""
+    """Nulos por último (data genérica conta como nula); desempate pelo potencial, UF e nome."""
     if ordenar not in ORDENACOES:
         raise ValueError(f"ordenação inválida: {ordenar!r}")
     decrescente, atributo = _chave_ordem(ordenar)
@@ -417,14 +551,17 @@ def listar_mercado(
 ) -> Mercado:
     """Municípios das UFs (ano mais recente), com a nota e os editais que o radar viu lá.
 
-    `vence_em_anos`: só delegação com fim conhecido até N anos à frente (vencidas entram).
-    `total` conta antes do `limite`.
+    `vence_em_anos`: só delegação com fim próprio do município (genérica fica de fora) até N
+    anos à frente; as vencidas entram. `total` conta antes do `limite`.
     """
-    contagem = _contagem_editais(sessao, ufs)
-    municipios = [
-        _municipio(linha, hoje, contagem.get((linha.uf, linha.municipio_chave), (0, 0)))
-        for linha in _mais_recentes(sessao, ufs)
-    ]
+    contexto = _contexto(sessao, hoje)
+    por_codigo, por_nome = _contagem_editais(sessao, ufs)
+    municipios = []
+    for linha in _mais_recentes(sessao, ufs):
+        por_nome_aqui = por_nome.get((linha.uf, linha.municipio_chave), (0, 0))
+        do_codigo = por_codigo.get(linha.codigo_ibge, (0, 0))
+        contagem = (do_codigo[0] + por_nome_aqui[0], do_codigo[1] + por_nome_aqui[1])
+        municipios.append(_municipio(linha, contexto, contagem))
     if vence_em_anos is not None:
         municipios = [
             m
@@ -437,19 +574,86 @@ def listar_mercado(
     )
 
 
-def indicador_do_municipio(
-    sessao: Session, uf: str | None, municipio: str | None, hoje: date
-) -> MunicipioMercado | None:
-    """Indicadores mais recentes do município do edital (por UF e nome); None sem dado."""
-    if not uf or not municipio:
-        return None
-    linha = sessao.scalars(
+def _mais_recente(sessao: Session, *condicoes: ColumnElement[bool]) -> IndicadorMunicipio | None:
+    return sessao.scalars(
         select(IndicadorMunicipio)
-        .where(
-            IndicadorMunicipio.uf == uf.upper(),
-            IndicadorMunicipio.municipio_chave == chave_municipio(municipio),
-        )
+        .where(*condicoes)
         .order_by(IndicadorMunicipio.ano.desc())
         .limit(1)
     ).first()
-    return None if linha is None else _municipio(linha, hoje)
+
+
+def indicador_do_municipio(
+    sessao: Session, uf: str | None, municipio: str | None, hoje: date
+) -> MunicipioMercado | None:
+    """Indicadores mais recentes do município (por UF e nome); None sem dado."""
+    if not uf or not municipio:
+        return None
+    linha = _mais_recente(
+        sessao,
+        IndicadorMunicipio.uf == uf.upper(),
+        IndicadorMunicipio.municipio_chave == chave_municipio(municipio),
+    )
+    return None if linha is None else _municipio(linha, _contexto(sessao, hoje))
+
+
+# `editais` não importa `analise`: lê a tabela só pelo nome e pelas colunas usadas.
+_ANALISE = table(
+    "analise_edital",
+    column("id"),
+    column("fonte"),
+    column("id_na_fonte"),
+    column("modelo"),
+    column("criada_em"),
+    column("municipio_edital"),
+)
+
+OrigemMunicipio = Literal["edital", "orgao"]
+
+
+@dataclass(frozen=True)
+class MercadoDoEdital:
+    municipio: MunicipioMercado | None
+    # `edital`: município de execução que a análise tirou do edital; `orgao`: o da unidade
+    # compradora (código IBGE do PNCP ou o nome da fonte), que pode ser só a sede.
+    origem: OrigemMunicipio | None
+
+
+def mercado_do_edital(
+    sessao: Session, fonte: str, id_na_fonte: str, modelo: str | None, hoje: date
+) -> MercadoDoEdital | None:
+    """Indicadores do município do edital; None se o edital não existe.
+
+    Ordem: o município de execução da última análise do `modelo` (Sanepar e outras fontes sem
+    município caem aqui); senão o código IBGE da unidade compradora no bruto do PNCP; senão o
+    nome do município da fonte.
+    """
+    edital = sessao.execute(
+        select(Edital.uf, Edital.municipio, _IBGE_DO_BRUTO).where(
+            Edital.fonte == fonte, Edital.id_na_fonte == id_na_fonte
+        )
+    ).first()
+    if edital is None:
+        return None
+    uf, municipio_fonte, ibge = edital
+    if modelo is not None and uf:
+        do_edital = sessao.scalar(
+            select(_ANALISE.c.municipio_edital)
+            .where(
+                _ANALISE.c.fonte == fonte,
+                _ANALISE.c.id_na_fonte == id_na_fonte,
+                _ANALISE.c.modelo == modelo,
+            )
+            .order_by(_ANALISE.c.criada_em.desc(), _ANALISE.c.id.desc())
+            .limit(1)
+        )
+        achado = indicador_do_municipio(sessao, uf, do_edital, hoje)
+        if achado is not None:
+            return MercadoDoEdital(achado, "edital")
+    codigo = _codigo_ibge(ibge)
+    if codigo is not None:
+        linha = _mais_recente(sessao, IndicadorMunicipio.codigo_ibge == codigo)
+        if linha is not None:
+            return MercadoDoEdital(_municipio(linha, _contexto(sessao, hoje)), "orgao")
+    achado = indicador_do_municipio(sessao, uf, municipio_fonte, hoje)
+    return MercadoDoEdital(achado, None if achado is None else "orgao")

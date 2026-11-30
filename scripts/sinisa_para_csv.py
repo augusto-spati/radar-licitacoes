@@ -13,7 +13,7 @@ Uso (o openpyxl não é dependência do projeto; entra só nesta execução):
 
 Lê de "Água - Base Municipal" (um registro por município, prestadores consolidados):
 - `SINISA_AGUA_Indicadores_Base Municipal_<ano>.xlsx`, aba "Estruturais e Operacionais":
-  IAG1003 (incidência da hidrometração, equivale ao IN009 do SNIS), IAG2012 (perdas de
+  IAG1003 (incidência da hidrometração, ~IN009 do SNIS), IAG2012 (perdas de
   faturamento, ~IN013), IAG2013 (perdas totais na distribuição, ~IN049) e IAG2015 (perdas
   totais por ligação, l/lig/dia, ~IN051);
 - `SINISA_AGUA_Informacoes_Gestao Tecnica Agua_Base Municipal_<ano>.xlsx`: DFE0001
@@ -101,6 +101,10 @@ def _texto(valor: Any) -> str:
 
 
 def _soma(*valores: Any) -> str:
+    """Soma só se nenhuma parcela vier como texto ("Consultar dado..."): senão, sem dado,
+    para não gravar só a população urbana como se fosse a atendida."""
+    if any(v is not None and not isinstance(v, int | float) for v in valores):
+        return ""
     numeros = [v for v in valores if isinstance(v, int | float)]
     return str(int(sum(numeros))) if numeros else ""
 

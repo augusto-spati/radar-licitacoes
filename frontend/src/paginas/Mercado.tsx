@@ -1,6 +1,7 @@
 import {useSearchParams} from 'react-router';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
+import {Link} from '@astryxdesign/core/Link';
 import {MultiSelector} from '@astryxdesign/core/MultiSelector';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Table, type TableColumn, useTableSortable} from '@astryxdesign/core/Table';
@@ -10,12 +11,15 @@ import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import type {FiltrosMercado} from '../dados/fonte';
 import {useFonte} from '../dados/FonteContext';
 import {
+  LINK_SINISA,
   UFS,
   ehUF,
-  formatarMesAno,
   formatarPercentual100,
   formatarPerdasLigacao,
   formatarPopulacao,
+  nomePrestador,
+  textoDelegacao,
+  textoPotencial,
 } from '../dados/formatos';
 import type {MunicipioMercado, OrdenacaoMercado} from '../dados/tipos';
 import {useCarga} from '../dados/useCarga';
@@ -53,9 +57,15 @@ const COLUNAS: TableColumn<MunicipioMercado>[] = [
   {
     key: 'prestador',
     header: 'Prestador',
-    renderCell: m => m.sigla_prestador ?? m.prestador ?? '—',
+    renderCell: m => nomePrestador(m),
   },
-  {key: 'potencial', header: 'Potencial', align: 'end', sortable: true},
+  {
+    key: 'potencial',
+    header: 'Potencial (Radar)',
+    align: 'end',
+    sortable: true,
+    renderCell: m => textoPotencial(m),
+  },
   {
     key: 'perdas_distribuicao',
     header: 'Perdas',
@@ -88,7 +98,7 @@ const COLUNAS: TableColumn<MunicipioMercado>[] = [
     key: 'termino_delegacao',
     header: 'Fim da delegação',
     sortable: true,
-    renderCell: m => (m.termino_delegacao === null ? '—' : formatarMesAno(m.termino_delegacao)),
+    renderCell: m => textoDelegacao(m) ?? '—',
   },
   {
     key: 'editais_total',
@@ -97,6 +107,26 @@ const COLUNAS: TableColumn<MunicipioMercado>[] = [
     renderCell: m => `${m.editais_total} (${m.editais_abertos} abertos)`,
   },
 ];
+
+/** "SINISA 2023" das linhas carregadas (uma ou mais séries); sem dados, só "SINISA". */
+function fontesDe(municipios: MunicipioMercado[]): string {
+  const fontes = [...new Set(municipios.map(m => m.fonte))].sort();
+  return fontes.length === 0 ? 'SINISA' : fontes.join(', ');
+}
+
+/** Atribuição: a fonte oficial com link, e a nota separada como cálculo do Radar. */
+function Atribuicao({fonte}: {fonte: string}) {
+  return (
+    <Text type="supporting" color="secondary">
+      {`Fonte: ${fonte} — Ministério das Cidades (`}
+      <Link href={LINK_SINISA} target="_blank" rel="noopener noreferrer">
+        resultados do SINISA
+      </Link>
+      {'), dados reproduzidos citando a fonte; nota de potencial calculada pelo Radar ' +
+        '(perdas, hidrometração baixa e tamanho do mercado), não é indicador oficial.'}
+    </Text>
+  );
+}
 
 // Mapa de prospecção (template `table-page` adaptado): onde estão as perdas altas, a
 // hidrometração baixa e as delegações perto do fim. Filtros e ordem vivem na URL
@@ -134,10 +164,12 @@ export function Mercado() {
           <VStack gap={1}>
             <Heading level={1}>Mercado</Heading>
             <Text type="supporting" color="secondary">
-              Indicadores de água por município (SINISA, Ministério das Cidades): perdas na
-              distribuição, perdas por ligação, hidrometração e fim da delegação, com os editais
-              que o radar já viu em cada um.
+              Indicadores de água por município: perdas na distribuição, perdas por ligação,
+              hidrometração e fim da delegação, com os editais que o radar já viu em cada um.
             </Text>
+            <Atribuicao
+              fonte={carga.estado === 'pronto' ? fontesDe(carga.dados.municipios) : 'SINISA'}
+            />
           </VStack>
         </LayoutHeader>
       }
@@ -159,6 +191,12 @@ export function Mercado() {
                 isPressed={vencendo}
                 onPressedChange={marcado => mudar('vence', marcado ? [String(ANOS_VENCIMENTO)] : [])}
               />
+              {vencendo && (
+                <Text type="supporting" color="secondary">
+                  {'Contado a partir de hoje sobre as datas do ano-base do SINISA; datas ' +
+                    'genéricas do prestador ficam de fora.'}
+                </Text>
+              )}
             </HStack>
             {carga.estado === 'carregando' && (
               <Carregando rotulo="Carregando mercado" alturas={[40, 320]} />
@@ -186,7 +224,7 @@ export function Mercado() {
                   emptyState={
                     <EmptyState
                       title="Sem indicadores para esse recorte"
-                      description="Carregue o CSV do SINISA (radar mercado carregar) ou troque as UFs."
+                      description="Troque as UFs ou tire o filtro de vencimento."
                       isCompact
                     />
                   }

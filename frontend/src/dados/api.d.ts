@@ -119,8 +119,9 @@ export interface paths {
          * Mercado
          * @description Mapa de prospecção: indicadores de água (SINISA) dos municípios das UFs do filtro.
          *
-         *     Sem `uf`, todas as do filtro. `vence_em_anos`: só delegação que termina até N anos à
-         *     frente (as vencidas entram). `total` conta antes do `limite`.
+         *     Sem `uf`, todas as do filtro. `vence_em_anos`: só delegação com data própria do
+         *     município (a genérica do prestador fica de fora) que termina até N anos à frente; as
+         *     vencidas entram. `total` conta antes do `limite`.
          */
         get: operations["mercado_api_mercado_get"];
         put?: never;
@@ -139,10 +140,13 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Mercado Do Edital
+         * Mercado Edital
          * @description Indicadores do município do edital; `municipio` nulo (não 404) sem dados.
+         *
+         *     Prefere o município de execução que a análise do modelo padrão tirou do edital
+         *     (`origem` = `edital`); senão o da unidade compradora (`orgao`).
          */
-        get: operations["mercado_do_edital_api_mercado_editais__id_publico__get"];
+        get: operations["mercado_edital_api_mercado_editais__id_publico__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -721,6 +725,7 @@ export interface components {
         /** MercadoEditalOut */
         MercadoEditalOut: {
             municipio: components["schemas"]["MunicipioMercadoOut"] | null;
+            origem: components["schemas"]["OrigemMunicipio"] | null;
         };
         /** MercadoOut */
         MercadoOut: {
@@ -737,6 +742,8 @@ export interface components {
             anos_ate_termino: string | null;
             /** Codigo Ibge */
             codigo_ibge: number;
+            /** Delegacao Vencida */
+            delegacao_vencida: boolean;
             /** Editais Abertos */
             editais_abertos: number;
             /** Editais Total */
@@ -753,6 +760,8 @@ export interface components {
             natureza_juridica: string | null;
             /** Perdas Distribuicao */
             perdas_distribuicao: string | null;
+            /** Perdas Estimadas */
+            perdas_estimadas: boolean;
             /** Perdas Faturamento */
             perdas_faturamento: string | null;
             /** Perdas Por Ligacao */
@@ -769,6 +778,8 @@ export interface components {
             sigla_prestador: string | null;
             /** Termino Delegacao */
             termino_delegacao: string | null;
+            /** Termino Generico */
+            termino_generico: boolean;
             /** Uf */
             uf: string;
         };
@@ -795,6 +806,13 @@ export interface components {
          * @enum {string}
          */
         OrdenacaoMercado: "potencial" | "perdas" | "perdas_ligacao" | "hidrometracao" | "populacao" | "vencimento";
+        /**
+         * OrigemMunicipio
+         * @description `edital`: município de execução tirado do edital pela análise; `orgao`: o da unidade
+         *     compradora (pode ser só a sede de uma companhia estadual).
+         * @enum {string}
+         */
+        OrigemMunicipio: "edital" | "orgao";
         /** PainelOut */
         PainelOut: {
             /** Atualizado Em */
@@ -1228,7 +1246,7 @@ export interface operations {
             };
         };
     };
-    mercado_do_edital_api_mercado_editais__id_publico__get: {
+    mercado_edital_api_mercado_editais__id_publico__get: {
         parameters: {
             query?: never;
             header?: never;

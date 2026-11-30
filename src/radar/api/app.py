@@ -46,8 +46,8 @@ from radar.api.modelos import (
     detalhe_out,
     historico_out,
     iso_com_fuso,
+    mercado_edital_out,
     mercado_out,
-    municipio_mercado_out,
     painel_out,
     precos_out,
     resumo_out,
@@ -66,9 +66,9 @@ from radar.editais import (
     gravar_prioridade,
     gravar_triagem,
     historico_do_edital,
-    indicador_do_municipio,
     ler_prioridade,
     listar_mercado,
+    mercado_do_edital,
     obter_edital,
     resolver_prioridade,
     separar_id_publico,
@@ -326,8 +326,9 @@ def criar_app(
     ) -> MercadoOut:
         """Mapa de prospecção: indicadores de água (SINISA) dos municípios das UFs do filtro.
 
-        Sem `uf`, todas as do filtro. `vence_em_anos`: só delegação que termina até N anos à
-        frente (as vencidas entram). `total` conta antes do `limite`.
+        Sem `uf`, todas as do filtro. `vence_em_anos`: só delegação com data própria do
+        município (a genérica do prestador fica de fora) que termina até N anos à frente; as
+        vencidas entram. `total` conta antes do `limite`.
         """
         pedidas = {str(u) for u in uf or []}
         ufs = [u for u in criterios.ufs if not pedidas or u in pedidas]
@@ -343,16 +344,21 @@ def criar_app(
         )
 
     @app.get("/api/mercado/editais/{id_publico:path}")
-    def mercado_do_edital(id_publico: str, sessao: SessaoDep) -> MercadoEditalOut:
-        """Indicadores do município do edital; `municipio` nulo (não 404) sem dados."""
+    def mercado_edital(id_publico: str, sessao: SessaoDep) -> MercadoEditalOut:
+        """Indicadores do município do edital; `municipio` nulo (não 404) sem dados.
+
+        Prefere o município de execução que a análise do modelo padrão tirou do edital
+        (`origem` = `edital`); senão o da unidade compradora (`orgao`).
+        """
         chave = separar_id_publico(id_publico)
-        edital = None if chave is None else obter_edital(sessao, *chave, criterios)
-        if edital is None:
-            raise HTTPException(status_code=404, detail="edital não encontrado")
-        achado = indicador_do_municipio(sessao, edital.uf, edital.municipio, relogio().date())
-        return MercadoEditalOut(
-            municipio=None if achado is None else municipio_mercado_out(achado)
+        achado = (
+            None
+            if chave is None
+            else mercado_do_edital(sessao, *chave, modelo_padrao, relogio().date())
         )
+        if achado is None:
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        return mercado_edital_out(achado)
 
 
     @app.get("/api/contestaveis/{id_publico:path}")

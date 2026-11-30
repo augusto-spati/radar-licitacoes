@@ -26,6 +26,7 @@ from radar.editais import (
     Fonte,
     HistoricoOrgao,
     Mercado,
+    MercadoDoEdital,
     MunicipioMercado,
     OrigemHistorico,
     Painel,
@@ -702,10 +703,18 @@ class MunicipioMercadoOut(BaseModel):
     perdas_faturamento: str | None
     instrumento_delegacao: str | None
     termino_delegacao: str | None
-    # Anos até o fim da delegação (uma casa); negativo se já venceu.
+    # A mesma data em bloco no prestador (Sanepar, Compesa...): data do contrato do prestador,
+    # não do município; fica fora do filtro de vencimento e sem `anos_ate_termino`.
+    termino_generico: bool
+    # Fim próprio do município antes de hoje: pode ter sido renovado depois do ano-base.
+    delegacao_vencida: bool
+    # Anos até o fim da delegação (uma casa); negativo se já venceu; nulo se genérica.
     anos_ate_termino: str | None
-    # Potencial de perdas, 0 a 100 (radar.editais.mercado.potencial_perdas).
+    # Potencial de perdas, 0 a 100, calculado pelo Radar (radar.editais.mercado.potencial_perdas);
+    # nulo com dados insuficientes (faltam perdas, hidrometração ou população).
     potencial: int | None
+    # Hidrometração abaixo de 10%: as perdas são estimadas e pesam a metade na nota.
+    perdas_estimadas: bool
     # Editais que o radar viu no município (situação aberta e total).
     editais_abertos: int
     editais_total: int
@@ -717,9 +726,18 @@ class MercadoOut(BaseModel):
     municipios: list[MunicipioMercadoOut]
 
 
+class OrigemMunicipio(StrEnum):
+    """`edital`: município de execução tirado do edital pela análise; `orgao`: o da unidade
+    compradora (pode ser só a sede de uma companhia estadual)."""
+
+    edital = "edital"
+    orgao = "orgao"
+
+
 class MercadoEditalOut(BaseModel):
     # Nulo quando não há indicador para o município do edital.
     municipio: MunicipioMercadoOut | None
+    origem: OrigemMunicipio | None
 
 
 def municipio_mercado_out(m: MunicipioMercado) -> MunicipioMercadoOut:
@@ -740,10 +758,20 @@ def municipio_mercado_out(m: MunicipioMercado) -> MunicipioMercadoOut:
         perdas_faturamento=_decimal(m.perdas_faturamento),
         instrumento_delegacao=m.instrumento_delegacao,
         termino_delegacao=None if m.termino_delegacao is None else m.termino_delegacao.isoformat(),
+        termino_generico=m.termino_generico,
+        delegacao_vencida=m.delegacao_vencida,
         anos_ate_termino=_decimal(m.anos_ate_termino),
         potencial=m.potencial,
+        perdas_estimadas=m.perdas_estimadas,
         editais_abertos=m.editais_abertos,
         editais_total=m.editais_total,
+    )
+
+
+def mercado_edital_out(achado: MercadoDoEdital) -> MercadoEditalOut:
+    return MercadoEditalOut(
+        municipio=None if achado.municipio is None else municipio_mercado_out(achado.municipio),
+        origem=None if achado.origem is None else OrigemMunicipio(achado.origem),
     )
 
 

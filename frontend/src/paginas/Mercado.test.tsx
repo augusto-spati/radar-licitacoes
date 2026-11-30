@@ -11,7 +11,7 @@ const abrir = (mercado: Fonte['mercado'], endereco = '/mercado') =>
   renderizar(<Mercado />, {fonte: fonteFalsa({mercado}), endereco, padrao: '/mercado'});
 
 const resposta = () => ({
-  total: 2,
+  total: 4,
   municipios: [
     municipioMercado(),
     municipioMercado({
@@ -26,6 +26,23 @@ const resposta = () => ({
       termino_delegacao: null,
       potencial: null,
     }),
+    municipioMercado({
+      codigo_ibge: 4199904,
+      uf: 'PR',
+      municipio: 'Bloco Fictício',
+      sigla_prestador: 'PR',
+      prestador: 'Companhia Fictícia',
+      termino_generico: true,
+      perdas_estimadas: true,
+      potencial: 40,
+    }),
+    municipioMercado({
+      codigo_ibge: 3599905,
+      municipio: 'Vencida Fictícia',
+      sigla_prestador: 'A; B',
+      termino_delegacao: '2023-05-01',
+      delegacao_vencida: true,
+    }),
   ],
 });
 
@@ -34,7 +51,7 @@ describe('Mercado', () => {
     const mercado = vi.fn<Fonte['mercado']>(async () => resposta());
     abrir(mercado);
 
-    const linha = (await screen.findByText('Holambra/SP')).closest('tr');
+    const linha = (await screen.findAllByText('Holambra/SP'))[0].closest('tr');
     expect(linha).not.toBeNull();
     const celulas = within(linha as HTMLElement);
     expect(celulas.getByText('SAAE-EX')).toBeTruthy();
@@ -46,7 +63,16 @@ describe('Mercado', () => {
     expect(celulas.getByText('3 (1 abertos)')).toBeTruthy();
     expect(screen.getByText('Porto Imaginário/PR')).toBeTruthy();
     expect(screen.getByText('880 mil')).toBeTruthy();
-    expect(screen.getByText('2 municípios')).toBeTruthy();
+    expect(screen.getByText('4 municípios')).toBeTruthy();
+    expect(screen.getByText('dados insuficientes')).toBeTruthy();
+    expect(screen.getByText('Companhia Fictícia')).toBeTruthy();
+    expect(screen.getByText('data do contrato do prestador (genérica)')).toBeTruthy();
+    expect(screen.getByText('40 (perdas estimadas)')).toBeTruthy();
+    expect(screen.getByText('vários prestadores')).toBeTruthy();
+    expect(screen.getByText('vencida em 2023? confirmar renovação')).toBeTruthy();
+    expect(screen.getByText(/Fonte: SINISA 2023 — Ministério das Cidades/)).toBeTruthy();
+    expect(screen.getByRole('link', {name: 'resultados do SINISA'})).toBeTruthy();
+    expect(screen.getByText(/nota de potencial calculada pelo Radar/)).toBeTruthy();
     expect(mercado).toHaveBeenCalledWith({ufs: [], ordenar: 'potencial'});
   });
 
@@ -62,7 +88,7 @@ describe('Mercado', () => {
     abrir(async () => resposta());
 
     await screen.findByText('Holambra/SP');
-    fireEvent.click(screen.getByRole('button', {name: /Perdas/}));
+    fireEvent.click(screen.getByRole('button', {name: /^Perdas/}));
 
     expect(screen.getByLabelText('endereço').textContent).toBe('/mercado?ordenar=perdas');
   });
