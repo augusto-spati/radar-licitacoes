@@ -1,0 +1,9 @@
+{
+  "chave": "027d0c2ee4d96780b58cea1fe523def5ef7f4f7923a326ca54117ae1cb30c10e",
+  "custo_usd": "0.00085992",
+  "latencia_ms": 2803,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O valor global da contratação é de R$ _______________ (_____________).\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"nas comunidades rurais do Município de Trindade/PE, para atender às necessidades das Secretarias Municipais de Obras, Urbanismo e Serviços e de Agricultura.\"}, {\"campo\": \"pagamento\", \"valor\": \"ordem bancária, cheque\", \"numero\": 5, \"unidade\": \"dias\", \"trecho\": \"O pagamento será realizado por meio de ordem bancária, para crédito no Banco ________________, Agência __________, Conta Corrente ___________ ou em cheque nominal à empresa.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"A contratação se estenderá pelo prazo de 12 (doze) meses, podendo ter a sua duração prorrogada por sucessivos períodos, respeitada a vigência máxima decenal, conforme o art. 107 da Lei Federal n.º 14.133, de 2021, e sua extinção ocorrerá ao fim dos 12 (doze) meses, ou a qualquer tempo, por iniciativa das partes, conjunta ou separadamente.\"}]}",
+  "tokens_entrada": 12904,
+  "tokens_saida": 357
+}

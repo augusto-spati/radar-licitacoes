@@ -1,0 +1,9 @@
+{
+  "chave": "7235bb19ad9255981d31257c135e2e2a691edb3b0890d80db3bc3637ad6eceb4",
+  "custo_usd": "0.00092316",
+  "latencia_ms": 4218,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"Qualquer pessoa é parte legítima para impugnar este Edital por irregularidade na aplicação da Lei nº 14.133, de 2021, devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"A resposta à impugnação ou ao pedido de esclarecimento será divulgado em sítio eletrônico oficial no prazo de até 3 (três) dias úteis, limitado ao último dia útil anterior à data da abertura do certame.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"O prazo de vigência da contratação é de 12 meses tendo sua eficâcia condicionada a sua publicação no PNCP, admitindo-se a prorrogação em caso de viabilidade nos termos do artigo 84 da Lei nº 14.133, de 2021.\"}]}",
+  "tokens_entrada": 13442,
+  "tokens_saida": 486
+}

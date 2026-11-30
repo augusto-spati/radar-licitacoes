@@ -1,0 +1,9 @@
+{
+  "chave": "f435460a2edd4002b0d8c3b8e040b8fca55abdc2917eb5e9ebc471a20ffade10",
+  "custo_usd": "0.001215",
+  "latencia_ms": 2715,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"o orçamento estimado é sigiloso\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"IMPLANTAÇÃO DE MACRO MEDIDORES NO MUNICÍPIO DE SÃO CARLOS - SP\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 3, \"unidade\": \"dias\", \"trecho\": \"até 3 (três) dias úteis antes da data de abertura\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"reajuste anual pelo IPCA\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"25,00\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"O VALOR DO BDI ADOTADO É DE : 25,00\"}]}",
+  "tokens_entrada": 18830,
+  "tokens_saida": 355
+}

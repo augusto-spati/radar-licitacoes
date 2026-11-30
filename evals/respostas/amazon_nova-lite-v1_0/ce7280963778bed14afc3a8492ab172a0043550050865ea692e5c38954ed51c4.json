@@ -1,0 +1,9 @@
+{
+  "chave": "ce7280963778bed14afc3a8492ab172a0043550050865ea692e5c38954ed51c4",
+  "custo_usd": "0.00048978",
+  "latencia_ms": 3549,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_negativa_debitos_fiscais\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CERTIDÃO NEGATIVA DE DÉBITOS FISCAIS expedida pela Secretaria da Fazenda Municipal sede da empresa licitante (Certida o Negativa e/ou positiva com efeito de negativa).\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certificado_regularidade_situacao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CERTIFICADO DE REGULARIDADE DE SITUAÇÃO (CRS) OU EQUIVALENTE, perante o Gestor do Fundo de Garantia por Tempo de Serviço (FGTS), da jurisdição da sede ou filial da empresa licitante,\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"cndt_certidao_negativa_debitos_trabalhistas\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CNDT- Certidão Negativa de Débitos Trabalhistas, fornecida pelo TST - Tribunal Superior do Trabalho,\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"inscricao_cadastro_contribuintes\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão de inscrição no Cadastro de Contribuintes do Estado ou Município,\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"atestado_tecnico\", \"numero\": 1, \"unidade\": \"%\", \"trecho\": \"Apresentação de um ou mais atestado (s) fornecido (s) por pessoas jurídicas de direito público ou privado, que comprove que a empresa licitante forneceu ou está fornecendo, de maneira satisfatória e a contento, produtos da natureza e similares com o objeto da presente licitação. A quantidade fornecida deverá ser de pelo menos 1% da quantidade ora citada no total do(s) item(ns) ofertado(s).\"}]}",
+  "tokens_entrada": 6259,
+  "tokens_saida": 476
+}

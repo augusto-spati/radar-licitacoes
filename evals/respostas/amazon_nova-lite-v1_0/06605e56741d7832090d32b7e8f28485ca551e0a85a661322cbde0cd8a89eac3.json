@@ -1,0 +1,9 @@
+{
+  "chave": "06605e56741d7832090d32b7e8f28485ca551e0a85a661322cbde0cd8a89eac3",
+  "custo_usd": "0.00041136",
+  "latencia_ms": 1102,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"ato constitutivo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"b) Ato constitutivo, estatuto ou contrato social em vigor, devidamente registrado na Junta Comercial, tratando-se de sociedade empresária;\"}]}",
+  "tokens_entrada": 6488,
+  "tokens_saida": 92
+}

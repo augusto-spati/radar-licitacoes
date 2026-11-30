@@ -1,0 +1,9 @@
+{
+  "chave": "1f1baf7a6d093028b1643c2f085da7284b16f16d5fd4eddc8698a4b9bc5d1704",
+  "custo_usd": "0.00094662",
+  "latencia_ms": 3688,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 1.984.522,15\", \"numero\": 1984522.15, \"unidade\": \"reais\", \"trecho\": \"O valor estimado para o presente procedimento é de R$ 1.984.522,15 (um milho, novecentos e oitenta e quatro mil, quinhentos e vinte e dois reais e quinze centavos).\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"nas comunidades rurais do Município de Trindade/PE, para atender às necessidades das Secretarias Municipais de Obras, Urbanismo e Serviço de Agricultura, conforme condições, quantidades e exigências estabelecidas neste edital e seus anexos.\"}, {\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"SOMENTE PODERÃO OFERTAR PROPOSTA DE PREÇOS PARA A COTA RESERVA – ITEM 2, 4 e 7 – MICROEMPRESA - ME, EMPRESA DE PEQUENO PORTE – EPP, MICROEMPREENDEDOR INDIVIDUAL – MEI E/OU COOPERATIVAS - COOP que se enquadrem nos termos do art. 34, da Lei Federal nº 11.488/2007, tudo em conformidade com o art. 48 da Lei Complementar nº Lei Complementar 123/06, alterada pelas Leis Complementares 128/2008, 147/2014 e 155/2016 e Decretos 8.538/2015, 10.273/2020.\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Na licitação será admitida a possibilidade de Consórcio, nos termos do artigo 15 da Lei nº 14.133 de 1º de abril de 2021, para possibilitar o reforço da capacidade técnica e financeira do licitante, proporcionando maior disponibilidade de equipamento e pessoal especializado.\"}]}",
+  "tokens_entrada": 13553,
+  "tokens_saida": 556
+}

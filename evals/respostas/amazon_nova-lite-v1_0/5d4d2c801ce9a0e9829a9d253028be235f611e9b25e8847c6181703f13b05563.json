@@ -1,0 +1,9 @@
+{
+  "chave": "5d4d2c801ce9a0e9829a9d253028be235f611e9b25e8847c6181703f13b05563",
+  "custo_usd": "0.00091476",
+  "latencia_ms": 3474,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 336.622,80\", \"numero\": 336622.8, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL DA CONTRATAÇÃO R$336.622,80 (trezentos e trinta e seis mil seiscentos e vinte e dois reais e oitenta centavos)\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Santa Fé do Sul-SP\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Estância Turística de Santa Fé do Sul-SP\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"As impugnações poderão ser interpostas por qualquer cidadão devendo ser protocolada em até 03 (três) dias úteis antes da data designada para o recebimento das propostas\"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"Os licitantes poderão solicitar esclarecimentos aos termos deste edital junto ao Departamento de Licitáções e Contratos do SAAE AMBIENTAL de Santa Fé do Sul, até 03 (três) dias úteis antes da data designada para o recebimento das propostas\"}]}",
+  "tokens_entrada": 13338,
+  "tokens_saida": 477
+}

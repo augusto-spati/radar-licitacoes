@@ -1,0 +1,9 @@
+{
+  "chave": "9ee6b75533882c6a3078dda396e66f295acdc8ab06264a258458f90d3e0901c9",
+  "custo_usd": "0.00092046",
+  "latencia_ms": 4462,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"Fornecimento e instalação de hidrômetros (DN ¾\\\") residenciais em sistemas de abastecimento de água (incluindo os acessórios, tais como tubetes, porcas e lacres de vedação), bem como o cadastramento destes junto ao sistema comercial da SEMARH, responsável pela micromedicação do Município.\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"As empresas proponentes a executarem os serviços aqui expostos, deverãó ser de engenharia, ter especialidade nos itens aqui especificados e seus profissionais também, terem atestados com CAT (Certificado de Acervo Técnico), nas ações  especificadas: - Fornecimento e instalação de hidrômetros (DN ¾\\\") residenciais em sistemas de abastecimento de água (incluindo os acessórios, tais como tubetes, porcas e lacres de vedação), bem como o cadastramento destes junto ao sistema comercial da SEMARH, responsável pela micromedicação do Município. Tais atestados com respectivos acervos técnicos deverãó ser apresentados em nome da Empresa, sendo que esta também deverá apresentar no mínimo um profissional (sendo um Engenheiro Civil, Engenheiro Sanitarista ou Engenheiro Ambiental), o qual também deverá  apresentar o respectivo acervo técnico conforme as suas atribuições.\"}]}",
+  "tokens_entrada": 12953,
+  "tokens_saida": 597
+}

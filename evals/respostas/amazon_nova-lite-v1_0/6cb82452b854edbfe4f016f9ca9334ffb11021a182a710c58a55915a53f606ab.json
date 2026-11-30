@@ -1,0 +1,9 @@
+{
+  "chave": "6cb82452b854edbfe4f016f9ca9334ffb11021a182a710c58a55915a53f606ab",
+  "custo_usd": "0.00085452",
+  "latencia_ms": 2855,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRÍTERO DE JULGAMENTO: Menor Preço por Item\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O presente certame será processado sob o regime de AMPLA CONCORRÊNCIA para todos os itens.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"9000\", \"numero\": 9000, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL DA CONTRATAÇÃO R$ 9.000,00 (nove mil reais)\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"AGUANIL\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Aquisição de 01 (um) Geofone Eletrônico Digital Profissional (detector acústico de vazamentos de água) para atendimento às demandas do Departamento Municipal de Água e Esgoto – DMAE (vinculado à Secretaria Municipal de Desenvolvimento Urbano e Meio Ambiente – SEDUMA), em cumprimento à Emenda Parlamentar Impositiva Individual nº 01/2025 para o Exercício de 2026.\"}]}",
+  "tokens_entrada": 12754,
+  "tokens_saida": 372
+}
