@@ -394,6 +394,30 @@
         "title": "BdiDeclaradoOut",
         "type": "object"
       },
+      "CampoVerificacaoOut": {
+        "description": "Verificação cruzada (2º modelo) de um campo: itens com selo e quantos divergiram.",
+        "properties": {
+          "campo": {
+            "title": "Campo",
+            "type": "string"
+          },
+          "divergentes": {
+            "title": "Divergentes",
+            "type": "integer"
+          },
+          "verificados": {
+            "title": "Verificados",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "campo",
+          "verificados",
+          "divergentes"
+        ],
+        "title": "CampoVerificacaoOut",
+        "type": "object"
+      },
       "CampoVerificarOut": {
         "properties": {
           "campo": {
@@ -2254,6 +2278,16 @@
               }
             ],
             "title": "Trecho"
+          },
+          "verificacao": {
+            "default": "",
+            "enum": [
+              "",
+              "confirmada",
+              "divergente"
+            ],
+            "title": "Verificacao",
+            "type": "string"
           }
         },
         "required": [
@@ -2918,6 +2952,14 @@
             },
             "title": "Vereditos",
             "type": "object"
+          },
+          "verificacao_por_campo": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/CampoVerificacaoOut"
+            },
+            "title": "Verificacao Por Campo",
+            "type": "array"
           },
           "verificar_por_campo": {
             "items": {

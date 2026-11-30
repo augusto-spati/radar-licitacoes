@@ -571,6 +571,18 @@ export interface components {
             /** Linhas */
             linhas: number;
         };
+        /**
+         * CampoVerificacaoOut
+         * @description Verificação cruzada (2º modelo) de um campo: itens com selo e quantos divergiram.
+         */
+        CampoVerificacaoOut: {
+            /** Campo */
+            campo: string;
+            /** Divergentes */
+            divergentes: number;
+            /** Verificados */
+            verificados: number;
+        };
         /** CampoVerificarOut */
         CampoVerificarOut: {
             /** Campo */
@@ -1151,6 +1163,12 @@ export interface components {
             situacao: "atende" | "nao_atende" | "verificar" | "informativo";
             /** Trecho */
             trecho: string | null;
+            /**
+             * Verificacao
+             * @default
+             * @enum {string}
+             */
+            verificacao: "" | "confirmada" | "divergente";
         };
         /** ItemTalvezOut */
         ItemTalvezOut: {
@@ -1337,6 +1355,11 @@ export interface components {
             vereditos: {
                 [key: string]: number;
             };
+            /**
+             * Verificacao Por Campo
+             * @default []
+             */
+            verificacao_por_campo: components["schemas"]["CampoVerificacaoOut"][];
             /** Verificar Por Campo */
             verificar_por_campo: components["schemas"]["CampoVerificarOut"][];
             /** Versao Antiga */

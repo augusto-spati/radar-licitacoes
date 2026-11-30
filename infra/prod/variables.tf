@@ -89,6 +89,8 @@ variable "modelos_ia" {
     "mistral.ministral-3-14b-instruct",
     # Talvez interesse (radar talvez calcular): embeddings do objeto, InvokeModel in-region.
     "amazon.titan-embed-text-v2:0",
+    # Verificacao cruzada ([verificacao] de config/ia.toml).
+    "qwen.qwen3-235b-a22b-2507-v1:0",
   ]
 
   validation {

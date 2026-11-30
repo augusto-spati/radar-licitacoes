@@ -156,3 +156,31 @@ def test_sem_analise_nada_quebra() -> None:
     assert m.editais == 0 and m.custo_registrado_por_edital_usd is None
     assert m.cobertura_leitura is None
     assert "editais analisados" in para_texto(saude)
+
+
+def test_verificacao_cruzada_por_campo_no_texto_e_na_api() -> None:
+    """Integração saude-ia × verificacao-cruzada: a marca gravada na evidência vira linha."""
+    evidencia = {"trecho": "capital social mínimo de R$ 250.000,00", "pagina": 2}
+    divergiu = {
+        "capital_social_minimo": {**evidencia, "numero": "250000", "verificacao": "divergente"}
+    }
+    confirmou = {
+        "capital_social_minimo": {**evidencia, "numero": "250000", "verificacao": "confirmada"}
+    }
+    saude = calcular(
+        [
+            _analise("pncp", "a", 1, exigencias=divergiu),
+            _analise("pncp", "b", 2, exigencias=confirmou),
+            _analise("pncp", "c", 3, exigencias={"capital_social_minimo": "não valida"}),
+        ],
+        [],
+        {},
+        AGORA,
+        "v2",
+        "m",
+    )
+    cruzada = saude.janelas[7][TODAS].verificacao_por_campo["capital_social_minimo"]
+    assert (cruzada.verificados, cruzada.divergentes) == (2, 1)
+    assert "verificação cruzada diverge: capital_social_minimo" in para_texto(saude)
+    [campo] = saude_ia_out(saude).janelas[0].fontes[0].verificacao_por_campo
+    assert (campo.campo, campo.verificados, campo.divergentes) == ("capital_social_minimo", 2, 1)

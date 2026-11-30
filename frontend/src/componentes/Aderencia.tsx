@@ -77,6 +77,12 @@ function Trecho({trecho, local}: {trecho: string; local: Local}) {
   );
 }
 
+// Verificação cruzada: um segundo modelo, de outra família, releu as páginas sem ver a 1ª leitura.
+const VERIFICACOES: Record<Exclude<ItemAnalise['verificacao'], ''>, string> = {
+  confirmada: 'Conferido por um 2º modelo',
+  divergente: 'Divergência entre modelos — verificar',
+};
+
 function Exigencia({item}: {item: ItemAnalise}) {
   const {rotulo, cor} = SITUACOES[item.situacao];
   return (
@@ -90,6 +96,11 @@ function Exigencia({item}: {item: ItemAnalise}) {
           <Text type="supporting">Perfil da FR: {item.perfil}</Text>
           <Text type="supporting">Por quê: {item.motivo}</Text>
           {item.trecho !== null && <Trecho trecho={item.trecho} local={item} />}
+          {item.verificacao ? (
+            <Text type="supporting" color="secondary">
+              {VERIFICACOES[item.verificacao]}
+            </Text>
+          ) : null}
         </VStack>
       }
     />

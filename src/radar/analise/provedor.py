@@ -38,6 +38,10 @@ class Pedido:
     # Saída cortada em `max_tokens` vira `ErroProvedor` (paga, nunca cache). A planilha (7b.2)
     # pede: uma lista de linhas cortada no meio parece válida. Fora da chave do cache.
     recusar_truncada: bool = False
+    # Nome e descrição da ferramenta (modo ferramenta) ou do esquema (json_schema). Fora da
+    # chave do cache: o esquema e o prompt já distinguem os pedidos.
+    ferramenta: str = NOME_FERRAMENTA
+    descricao: str = "Registra os achados do trecho do edital"
 
 
 @dataclass(frozen=True)
@@ -167,8 +171,7 @@ class ProvedorBedrock:
                     "structure": {
                         "jsonSchema": {
                             "schema": json.dumps(pedido.esquema),
-                            "name": "extracao",
-                            "description": "Achados do trecho do edital",
+                            **_nome_do_esquema(pedido),
                         }
                     },
                 }
@@ -178,13 +181,13 @@ class ProvedorBedrock:
                 "tools": [
                     {
                         "toolSpec": {
-                            "name": NOME_FERRAMENTA,
-                            "description": "Registra os achados do trecho do edital",
+                            "name": pedido.ferramenta,
+                            "description": pedido.descricao,
                             "inputSchema": {"json": pedido.esquema},
                         }
                     }
                 ],
-                "toolChoice": {"tool": {"name": NOME_FERRAMENTA}},
+                "toolChoice": {"tool": {"name": pedido.ferramenta}},
             }
         inicio = time.monotonic()
         bruto = self._converse(self._cliente, argumentos, pedido.modelo)
@@ -223,6 +226,13 @@ class ProvedorBedrock:
             )
             config = {**argumentos["inferenceConfig"], "temperature": TEMPERATURA_NOVA_TENTATIVA}
             argumentos = {**argumentos, "inferenceConfig": config}
+
+
+def _nome_do_esquema(pedido: Pedido) -> dict[str, str]:
+    """Nome e descrição do esquema no modo json_schema (os da extração ficam como sempre)."""
+    if pedido.ferramenta == NOME_FERRAMENTA:
+        return {"name": "extracao", "description": "Achados do trecho do edital"}
+    return {"name": pedido.ferramenta, "description": pedido.descricao}
 
 
 def _codigo_do_erro(erro: Exception) -> str | None:

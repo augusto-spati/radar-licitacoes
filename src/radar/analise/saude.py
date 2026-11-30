@@ -12,11 +12,13 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
+from pydantic import ValidationError
 from sqlalchemy import Boolean, DateTime, Numeric, column, func, select, table
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from radar.analise.modelos import VEREDITOS, AnaliseEdital
+from radar.analise.verificacao import divergencia_por_campo
 
 JANELAS = (7, 30)
 TODAS = "todas"
@@ -49,6 +51,18 @@ class CampoVerificar:
 
 
 @dataclass
+class CampoVerificacao:
+    """Verificação cruzada (2º modelo) de um campo: itens com selo e quantos divergiram."""
+
+    verificados: int = 0
+    divergentes: int = 0
+
+    @property
+    def taxa(self) -> float | None:
+        return None if self.verificados == 0 else self.divergentes / self.verificados
+
+
+@dataclass
 class Metricas:
     """Uma janela × uma fonte (ou `todas`)."""
 
@@ -67,6 +81,8 @@ class Metricas:
     evidencias_numericas: int = 0
     sem_lastro: int = 0
     por_campo: dict[str, CampoVerificar] = field(default_factory=dict)
+    # Verificação cruzada gravada na evidência (`verificacao`); vazio com ela desligada.
+    verificacao_por_campo: dict[str, CampoVerificacao] = field(default_factory=dict)
     # Cobertura gravada na própria análise (0022); análise anterior fica "sem registro".
     documentos_disponiveis: int = 0
     documentos_lidos: int = 0
@@ -169,6 +185,15 @@ def _sem_lastro(exigencias: dict[str, Any]) -> tuple[int, int]:
     return total, sem
 
 
+def _divergencias(exigencias: dict[str, Any]) -> dict[str, tuple[int, int]]:
+    """Verificação cruzada da análise; JSON de versão antiga que não valida conta como nada
+    (a saúde não pode cair por uma análise velha)."""
+    try:
+        return divergencia_por_campo([exigencias])
+    except ValidationError:
+        return {}
+
+
 def _somar(m: Metricas, a: AnaliseGravada, linhas_na_janela: int, versao_atual: str) -> None:
     m.editais += 1
     m.custo_registrado_usd += a.custo_usd
@@ -187,6 +212,10 @@ def _somar(m: Metricas, a: AnaliseGravada, linhas_na_janela: int, versao_atual: 
         campo = m.por_campo.setdefault(str(item["campo"]), CampoVerificar())
         campo.itens += 1
         campo.verificar += item.get("situacao") == "verificar"
+    for nome, (verificados, divergentes) in _divergencias(a.exigencias).items():
+        cruzada = m.verificacao_por_campo.setdefault(nome, CampoVerificacao())
+        cruzada.verificados += verificados
+        cruzada.divergentes += divergentes
     if a.documentos_lidos is None or a.documentos_disponiveis is None:
         m.editais_sem_registro_leitura += 1
     else:
@@ -348,6 +377,14 @@ def para_texto(saude: SaudeIA) -> str:
                 c = m.por_campo.get(campo)
                 valores.append("-" if c is None else f"{_pct(c.taxa)} de {c.itens}")
             tabela.append((f"verificar: {campo}", valores))
+        for campo in sorted({c for m in cols for c in m.verificacao_por_campo}):
+            valores = []
+            for m in cols:
+                cruzada = m.verificacao_por_campo.get(campo)
+                valores.append(
+                    "-" if cruzada is None else f"{_pct(cruzada.taxa)} de {cruzada.verificados}"
+                )
+            tabela.append((f"verificação cruzada diverge: {campo}", valores))
         largura = max(len(r) for r, _ in tabela)
         larguras = [max(len(f), *(len(v[i]) for _, v in tabela)) for i, f in enumerate(fontes)]
         linhas += ["", f"## Últimos {dias} dias (até agora, não dias de calendário)", ""]

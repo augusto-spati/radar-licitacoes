@@ -62,6 +62,10 @@ INDICES: tuple[str, ...] = ("lg", "lc", "sg", "eg")
 Operador = Literal[">=", ">", "<=", "<"]
 TipoPrazo = Literal["impugnacao", "esclarecimento", "sessao", "visita_tecnica"]
 TIPOS_PRAZO: tuple[str, ...] = get_args(TipoPrazo)
+# Verificação cruzada (`verificacao.py`): um segundo modelo, de outra família, releu às cegas
+# as páginas. "confirmada": o trecho dele existe no texto e o valor bate; "divergente": trecho
+# válido com outro valor (a comparação dá `verificar`, o número fica); vazio: sem selo.
+Verificacao = Literal["", "confirmada", "divergente"]
 
 DOCUMENTOS: tuple[str, ...] = (
     "certidao_federal",
@@ -168,6 +172,8 @@ class ValorEvidencia(BaseModel):
     # O comunicado diz uma coisa e o edital, outra ("comunicado (p. 3) diz 1; edital diz 1,5"):
     # o comunicado nunca substitui o edital sozinho, a comparação dá `verificar` com este texto.
     divergencia: str = ""
+    # Verificação cruzada por um segundo modelo (`Verificacao`). Vazio: não verificado.
+    verificacao: Verificacao = ""
 
 
 class CategoriaEvidencia(BaseModel):
@@ -184,6 +190,8 @@ class CategoriaEvidencia(BaseModel):
     # O comunicado diz uma coisa e o edital, outra ("comunicado (p. 3) diz 1; edital diz 1,5"):
     # o comunicado nunca substitui o edital sozinho, a comparação dá `verificar` com este texto.
     divergencia: str = ""
+    # Verificação cruzada por um segundo modelo (`Verificacao`). Vazio: não verificado.
+    verificacao: Verificacao = ""
 
 
 class Atestado(BaseModel):
@@ -194,6 +202,8 @@ class Atestado(BaseModel):
     pagina: int
     # A quantidade citada não confere com o edital e foi zerada: conferir, não "sem quantidade".
     quantidade_sem_lastro: bool = False
+    # Verificação cruzada por um segundo modelo (`Verificacao`). Vazio: não verificado.
+    verificacao: Verificacao = ""
 
 
 class Subcontratacao(CategoriaEvidencia):
@@ -222,6 +232,8 @@ class IndiceContabil(BaseModel):
     # O comunicado diz uma coisa e o edital, outra ("comunicado (p. 3) diz 1; edital diz 1,5"):
     # o comunicado nunca substitui o edital sozinho, a comparação dá `verificar` com este texto.
     divergencia: str = ""
+    # Verificação cruzada por um segundo modelo (`Verificacao`). Vazio: não verificado.
+    verificacao: Verificacao = ""
 
 
 class ItemRisco(BaseModel):

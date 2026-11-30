@@ -391,6 +391,9 @@ class ItemAnaliseOut(BaseModel):
     # Título do documento (PDF) onde está o trecho e a página dentro dele.
     documento: str | None
     pagina: int | None
+    # Verificação cruzada: "confirmada" (um 2º modelo releu às cegas e achou o mesmo valor),
+    # "divergente" (o segundo modelo não confirma: o item já vem `verificar`) ou vazio.
+    verificacao: Literal["", "confirmada", "divergente"] = ""
 
 
 class DocumentoAnaliseOut(BaseModel):
@@ -1059,6 +1062,14 @@ class CampoVerificarOut(BaseModel):
     verificar: int
 
 
+class CampoVerificacaoOut(BaseModel):
+    """Verificação cruzada (2º modelo) de um campo: itens com selo e quantos divergiram."""
+
+    campo: str
+    verificados: int
+    divergentes: int
+
+
 class MetricasIAOut(BaseModel):
     """Uma janela × uma fonte (`todas` = soma). Taxas de 0 a 1; nulas sem denominador.
 
@@ -1080,6 +1091,8 @@ class MetricasIAOut(BaseModel):
     sem_lastro: int
     taxa_sem_lastro: float | None
     verificar_por_campo: list[CampoVerificarOut]
+    # Vazio com a verificação cruzada desligada ([verificacao] do config/ia.toml).
+    verificacao_por_campo: list[CampoVerificacaoOut] = []
     documentos_disponiveis: int
     documentos_lidos: int
     cobertura_leitura: float | None
@@ -1146,6 +1159,12 @@ def saude_ia_out(saude: SaudeIA) -> SaudeIAOut:
                     verificar_por_campo=[
                         CampoVerificarOut(campo=c, itens=v.itens, verificar=v.verificar)
                         for c, v in sorted(m.por_campo.items())
+                    ],
+                    verificacao_por_campo=[
+                        CampoVerificacaoOut(
+                            campo=c, verificados=v.verificados, divergentes=v.divergentes
+                        )
+                        for c, v in sorted(m.verificacao_por_campo.items())
                     ],
                     documentos_disponiveis=m.documentos_disponiveis,
                     documentos_lidos=m.documentos_lidos,

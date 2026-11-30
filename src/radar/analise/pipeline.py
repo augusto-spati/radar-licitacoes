@@ -28,7 +28,7 @@ from radar.analise.arquivos_pncp import (
 from radar.analise.arquivos_sanepar import TIPO_COMUNICADO, DocumentosSanepar
 from radar.analise.cache import versao_prompt
 from radar.analise.comparacao import comparar
-from radar.analise.custos import custo
+from radar.analise.custos import custo, engine_da_sessao, gasto_do_mes
 from radar.analise.exigencias import Exigencias, esquema_resposta
 from radar.analise.extracao import (
     ErroExtracao,
@@ -52,6 +52,12 @@ from radar.analise.pacotes import (
 from radar.analise.perfil import Perfil
 from radar.analise.provedor import ConfigIA, Provedor, Resposta
 from radar.analise.trechos import sem_cabecalho_e_rodape
+from radar.analise.verificacao import (
+    VERSAO_VERIFICACAO,
+    ConfigVerificacao,
+    familia,
+    verificar_exigencias,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -93,6 +99,8 @@ class Dependencias:
     documentos_compesa: DocumentosCompesa | None = None
     # Caesb: o ZIP do edital no Portal de Compras Públicas.
     documentos_caesb: DocumentosCaesb | None = None
+    # Verificação cruzada (`[verificacao]` de config/ia.toml). None ou desligada: não roda.
+    verificacao: ConfigVerificacao | None = None
 
 
 # dae_jundiai ainda não entra de propósito: os anexos dela se baixam por postback
@@ -212,11 +220,18 @@ def leitura_parcial_de_comunicados(documentos: DocumentosSanepar | None) -> bool
     return documentos is not None and documentos.comunicados_nao_lidos > 0
 
 
-def versao_prompt_atual() -> str:
+def versao_prompt_atual(verificacao: ConfigVerificacao | None = None) -> str:
     """A versão da análise: o prompt, o esquema e o pós-processamento (guardas e limpeza em
     código). Mudou qualquer um, os editais abertos são analisados de novo; as respostas pagas
-    têm chave própria (`chave_cache`) e continuam valendo quando o prompt não mudou."""
-    return versao_prompt(f"{SISTEMA}\n{VERSAO_DO_POS_PROCESSAMENTO}", esquema_resposta())
+    têm chave própria (`chave_cache`) e continuam valendo quando o prompt não mudou.
+
+    Com a verificação cruzada ligada, o modelo e a versão dela entram também: ligar (ou mudar
+    o prompt dela) reanalisa os abertos, com a extração vinda do cache. Desligada, a versão é a
+    de sempre."""
+    base = f"{SISTEMA}\n{VERSAO_DO_POS_PROCESSAMENTO}"
+    if verificacao is not None and verificacao.ativa:
+        base += f"\nverificacao:{verificacao.modelo}:{VERSAO_VERIFICACAO}"
+    return versao_prompt(base, esquema_resposta())
 
 
 def ja_analisado(sessao: Session, alvo: AlvoAnalise, modelo: str, versao: str) -> bool:
@@ -614,7 +629,7 @@ def analisar_edital(
     Quem chama não deve ter mudanças pendentes na sessão (elas seriam commitadas). O objeto
     devolvido já foi commitado (com `expire_on_commit`, ler um atributo abre transação nova).
     """
-    versao = versao_prompt_atual()
+    versao = versao_prompt_atual(dep.verificacao)
     custo_antes = _custo_da_rodada(dep.provedor)
     try:
         documentos = _documentos(sessao, alvo, dep, agora)
@@ -669,6 +684,31 @@ def analisar_edital(
             # Mais comunicados do que vagas: o que ficou de fora pode alterar a habilitação.
             incompleta = True
         comparacao = comparar(exigencias, dep.perfil, incompleta)
+        if (
+            dep.verificacao is not None
+            and dep.verificacao.ativa
+            and extraidos
+            # Mesma família do modelo que extraiu não é segunda leitura (a CLI já recusa).
+            and familia(dep.verificacao.modelo) != familia(dep.modelo)
+        ):
+            # Depois da normalização, antes da comparação final: marca as evidências que
+            # decidem o veredito e compara de novo. Nunca levanta por causa do modelo.
+            config_verificacao = dep.verificacao
+
+            def gasto_verificacao() -> Decimal:
+                with engine_da_sessao(sessao).connect() as conexao:
+                    return gasto_do_mes(conexao, agora, config_verificacao.modelo)
+
+            verificar_exigencias(
+                exigencias,
+                comparacao,
+                documentos.paginas,
+                dep.provedor,
+                dep.config,
+                config_verificacao,
+                gasto_verificacao,
+            )
+            comparacao = comparar(exigencias, dep.perfil, incompleta)
         custo_depois = _custo_da_rodada(dep.provedor)
         if custo_antes is not None and custo_depois is not None:
             custo_usd = custo_depois - custo_antes

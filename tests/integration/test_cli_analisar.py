@@ -275,6 +275,35 @@ def test_provedor_desligado_sai_2(
     assert "RADAR_IA_PROVEDOR=bedrock" in resultado.output
 
 
+@pytest.mark.parametrize(
+    ("troca", "argumentos", "mensagem"),
+    [
+        # `ativa` em string falha alto, em vez de virar True.
+        (("ativa = false", 'ativa = "false"'), (), "ativa precisa ser true ou false"),
+        # Ligada, a família é comparada com o modelo que de fato extrai (`--modelo`).
+        (("ativa = false", "ativa = true"), ("--modelo", "qwen.qwen3-32b-v1:0"), "outra família"),
+    ],
+)
+def test_config_da_verificacao_invalida_sai_2(
+    rede: tuple[sessionmaker[Session], Rede],
+    config_filtro: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    troca: tuple[str, str],
+    argumentos: tuple[str, ...],
+    mensagem: str,
+) -> None:
+    ia = (RAIZ / "config" / "ia.toml").read_text(encoding="utf-8")
+    arquivo = tmp_path / "ia.toml"
+    arquivo.write_text(ia.replace(*troca), "utf-8")
+    monkeypatch.setenv("RADAR_CONFIG_IA", str(arquivo))
+
+    resultado = _analisar(config_filtro, *argumentos)
+    assert resultado.exit_code == 2
+    assert mensagem in resultado.output
+    assert ProvedorFalso.chamadas == 0
+
+
 def test_teto_sai_1(
     rede: tuple[sessionmaker[Session], Rede],
     config_filtro: Path,

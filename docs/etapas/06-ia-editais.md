@@ -216,6 +216,23 @@ Nos modos de ferramenta, gpt-oss, qwen e ministral omitiram o campo `numero` qua
 
 O modelo nunca decide se a empresa está apta. Ele devolve achados com o trecho literal; o código ancora, normaliza, junta e compara. Isso tem três consequências práticas: a regra de aptidão é testável com uma tabela de casos, o resultado não muda de um dia para o outro por causa do modelo, e quando o veredito está errado dá para saber se o erro foi de extração (medido nos evals) ou de regra (corrigido com um teste). O ponto fraco declarado: exigência que a extração perdeu vira "não se aplica" e pode gerar `apto` falso. O recall por campo mede exatamente isso, e o texto da API avisa "segundo o que foi extraído".
 
+## Verificação cruzada (desligada até medir)
+
+Um segundo modelo, de outra família e in-region (Qwen3 235B A22B 2507, `qwen.qwen3-235b-a22b-2507-v1:0`), relê às cegas só os campos que decidem o veredito: capital, patrimônio, índices, atestado com quantidade, consórcio, visita técnica, ME/EPP, garantias e subcontratação (`src/radar/analise/verificacao.py`, prompt em `prompts/verificacao.md`).
+
+- **Às cegas.** O segundo modelo não recebe o valor nem o trecho do primeiro. Recebe a pergunta do campo ("qual é o capital social mínimo exigido?"), a página citada ±1 e até 2 páginas que o filtro de habilitação do campo indica (as que mais citam o assunto). Ele devolve valor e trecho por ferramenta.
+- **Comparação em código.**
+  - O selo "Conferido por um 2º modelo" (`confirmada`) só sai quando o trecho devolvido existe literalmente no texto enviado (espaços e caixa à parte), o número está escrito nesse trecho e o valor bate: igual nas categorias, a menos de 0,5% nos números.
+  - Trecho válido com outro valor dá `divergente`, e o item vira `verificar`. O número do primeiro modelo nunca é trocado, e nada é promovido a `atende`.
+  - Trecho inválido, `encontrado` falso ou sem resposta: sem selo. Modelo fora do ar, teto e falta de cache no replay também ficam sem selo, com o motivo no log.
+- **Só onde muda o veredito.** Edital que daria `apto`: todos os itens que atendem. `inapto`: só os que eliminam. `verificar`: nada.
+- **Custo.** Mesmo `ProvedorComCache` da extração: cache por hash do pedido, cada resposta paga em `resposta_llm`, dentro do teto mensal da IA. O cache é consultado antes dos tetos, então a reanálise refaz a marca de graça. A seção `[verificacao]` de `config/ia.toml` tem teto mensal (US$ 2) e por edital (US$ 0,05) próprios, que somam só o modelo da verificação. Por isso ele não pode ser da família do modelo que extrai: a CLI compara com o `--modelo` da rodada. Estimativa, não medida: ~US$ 0,013 por edital, ~US$ 0,80 por mês com 60 editais.
+- **Ligar.** `ativa = true` (booleano; string falha) muda a versão da análise, e os abertos são analisados de novo com a extração vinda do cache. Antes de ligar:
+  1. `scripts/sonda_verificacao.py`: uma chamada (~US$ 0,001) que confirma o modo ferramenta do Qwen.
+  2. `scripts/medir_verificacao.py`: roda nos gabaritos, com teto de US$ 0,20 e `--dry-run`. Ele mede, por campo, acerto, falso alarme, sem selo, erro pego e falso confirmado (com um valor errado plantado).
+
+  O ARN do modelo já está na role do analisador (`infra/prod/variables.tf`, sem `apply`).
+
 ## Evals
 
 - **Gabarito por edital.** `evals/gabarito/<slug>.json`, no mesmo modelo Pydantic que o pipeline produz, com trecho e página de cada valor. O texto extraído de cada edital está em `evals/textos/` (dado público); o PDF não vai para o git.
