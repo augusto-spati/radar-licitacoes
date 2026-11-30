@@ -323,7 +323,7 @@ def test_teto_sai_1(
     _popular(fabrica)
     ia = (RAIZ / "config" / "ia.toml").read_text(encoding="utf-8")
     arquivo = tmp_path / "ia.toml"
-    arquivo.write_text(ia.replace("teto_mensal_usd = 10.0", "teto_mensal_usd = 0.0001"), "utf-8")
+    arquivo.write_text(ia.replace("teto_mensal_usd = 40.0", "teto_mensal_usd = 0.0001"), "utf-8")
     monkeypatch.setenv("RADAR_CONFIG_IA", str(arquivo))
 
     resultado = _analisar(config_filtro)
