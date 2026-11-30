@@ -13,7 +13,7 @@ from radar.analise.normalizacao import (
     Sinal,
     ancorar,
     juntar,
-    pagina_fora_de,
+    sem_paginas,
     sinais_do_texto,
 )
 from radar.analise.provedor import ConfigIA, ErroProvedor, Pedido, Provedor
@@ -76,19 +76,34 @@ def _so_informativo(
     return all(pagina in informativas for pagina in range(primeira, trecho.pagina_final + 1))
 
 
+def _plano(texto: str) -> str:
+    return " ".join(texto.split()).casefold()
+
+
 def _marcar_comunicado(
     ancorado: AchadoAncorado, trecho: Trecho, de_comunicado: frozenset[int]
 ) -> AchadoAncorado:
     """Achado ancorado em página de comunicado fica marcado (achado comum, que nunca substitui
-    o edital). Se o mesmo texto também está numa página do edital dentro do trecho (a resposta
-    que repete a cláusula), o achado é do edital: a âncora só parou na primeira ocorrência."""
+    nem decide sozinho). Se o mesmo texto também está no edital dentro do trecho (a resposta
+    que repete a cláusula), a âncora só parou na primeira ocorrência: o achado é ancorado de
+    novo só nas páginas do edital, com todas as guardas de `ancorar` (o "não" antes do trecho,
+    regra de consorciada, lastro do número). Se não sobrevive lá, continua de comunicado: "será
+    permitida a participação em consórcio" da pergunta não vira achado do edital que diz "Não
+    será permitida..."."""
     if ancorado.pagina not in de_comunicado:
         return ancorado
-    no_edital = pagina_fora_de(
-        trecho.texto, ancorado.achado.trecho, trecho.pagina_inicial, de_comunicado
-    )
-    if no_edital is not None:
-        return replace(ancorado, pagina=no_edital)
+    so_edital = sem_paginas(trecho.texto, trecho.pagina_inicial, de_comunicado)
+    no_edital, _ = ancorar([ancorado.achado], so_edital, trecho.pagina_inicial)
+    if no_edital and no_edital[0].pagina not in de_comunicado:
+        novo = no_edital[0]
+        # Só vale o encaixe literal: o quase literal casaria "igual ou superior a 1,00" do
+        # comunicado com "igual ou superior a 1,50" do edital e o achado mudaria de dono.
+        if (
+            _plano(ancorado.achado.trecho) in _plano(novo.achado.trecho)
+            and novo.achado.numero == ancorado.achado.numero
+            and novo.numero_sem_lastro == ancorado.numero_sem_lastro
+        ):
+            return novo
     return replace(ancorado, comunicado=True)
 
 

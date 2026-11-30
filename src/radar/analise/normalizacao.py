@@ -64,7 +64,7 @@ class Sinal:
 # Muda quando muda o código que transforma a resposta do modelo em exigências (guardas,
 # limpeza, leitura de comunicados): entra na versão da análise (`versao_prompt_atual`), para os
 # editais abertos serem analisados de novo. As respostas pagas continuam no cache.
-VERSAO_DO_POS_PROCESSAMENTO = "2026-11-29.3"
+VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.1"
 
 
 def sem_acento(texto: str) -> str:
@@ -753,23 +753,20 @@ def _pagina_em(texto: str, posicao: int, pagina_inicial: int) -> int:
     return pagina
 
 
-def pagina_fora_de(
-    texto_trecho: str, literal: str, pagina_inicial: int, excluidas: frozenset[int]
-) -> int | None:
-    """A primeira página do trecho, fora das `excluidas`, em que o `literal` (trecho já
-    ancorado) também está escrito; None se só está nas excluídas."""
-    alvo = _dobrar(literal)[0]
+def sem_paginas(texto_trecho: str, pagina_inicial: int, excluidas: frozenset[int]) -> str:
+    """O texto do trecho com as páginas `excluidas` vazias; os marcadores ficam, então a
+    numeração das outras páginas não muda."""
+    partes: list[str] = []
     pagina = pagina_inicial
     inicio = 0
-    partes: list[tuple[int, str]] = []
     for marcador in _MARCADOR.finditer(texto_trecho):
-        partes.append((pagina, texto_trecho[inicio : marcador.start()]))
+        if pagina not in excluidas:
+            partes.append(texto_trecho[inicio : marcador.start()])
+        partes.append(marcador.group())
         pagina, inicio = int(marcador.group(1)), marcador.end()
-    partes.append((pagina, texto_trecho[inicio:]))
-    for numero, texto in partes:
-        if numero not in excluidas and alvo and alvo in _dobrar(texto)[0]:
-            return numero
-    return None
+    if pagina not in excluidas:
+        partes.append(texto_trecho[inicio:])
+    return "\n".join(partes)
 
 
 def _descartar(motivo: str, campo: str) -> None:
@@ -1127,7 +1124,15 @@ def _dados_do_edital(achados: list[AchadoAncorado]) -> DadosDoEdital:
     descartados = 0
     for item in achados:
         a = item.achado
-        if a.campo == "valor_estimado":
+        if a.campo == "valor_estimado" and item.comunicado:
+            # Valor citado em comunicado ("considerando o valor estimado de R$ 5 milhões para o
+            # lote 1...") nunca é a base do percentual de capital ou patrimônio nem o valor do
+            # edital: um valor menor que o real daria `atende` sem lastro.
+            descartados += 1
+            logger.info(
+                "achado_descartado", extra={"motivo": "valor_de_comunicado", "campo": a.campo}
+            )
+        elif a.campo == "valor_estimado":
             numero = _decimal(a.numero)
             if _categoria(a.valor) == SIGILOSO and numero is None:
                 sigilosos.append(

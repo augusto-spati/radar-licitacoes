@@ -82,9 +82,9 @@ def _item(
     ):
         situacao = "verificar"
         motivo = f"{motivo} ({_motivo_conflito(evidencia)})"
-    if getattr(evidencia, "origem", "") == "comunicado" and situacao == "atende":
-        # Nada que venha só de comunicado promove a `atende`: pode ser a pergunta de um
-        # licitante ou uma norma citada, não o que o edital exige.
+    if getattr(evidencia, "origem", "") == "comunicado" and situacao in ("atende", "nao_atende"):
+        # O comunicado sozinho nunca decide, nem para `atende` nem para `nao_atende`: pode ser
+        # a pergunta de um licitante ou uma norma citada, não o que o edital exige.
         situacao = "verificar"
         motivo = f"{motivo} (só consta de comunicado, o edital não traz: confira)"
     return ItemComparacao(

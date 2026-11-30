@@ -684,3 +684,135 @@ def test_resposta_ao_pedido_e_da_sanepar(nome: str, entra: bool) -> None:
 
     bruto = {"detalhe": {"anexos": [{"nome": nome, "id": "500"}]}}
     assert bool(comunicados_sanepar(bruto)) is entra
+
+
+# --- 3ª re-revisão: R1 (valor estimado de comunicado), R2 (âncora com as guardas), R3 -----------
+CAPITAL_10 = "Capital social mínimo de 10% (dez por cento) do valor estimado da contratação"
+EDITAL_B = f"EDITAL\n22.3 {CAPITAL_10}.\n" + "texto. " * 30
+VALOR_20 = "valor estimado da contratação é de R$ 20.000.000,00"
+COMUNICADO_B = (
+    "RESPOSTA 01\nPergunta: considerando o valor estimado de R$ 5.000.000,00 para o lote 1, o"
+    " capital exigido seria proporcional?\nResposta: Não. Vale o valor total.\n"
+)
+DO_CAPITAL = _achado("capital_social_minimo", "percentual", 10, "%", CAPITAL_10)
+VALOR_DO_COMUNICADO = _achado(
+    "valor_estimado", "", 5000000, "R$", "valor estimado de R$ 5.000.000,00"
+)
+
+
+def _sem_valor_da_fonte(paginas: list[str], achados: list[Achado]) -> tuple[Exigencias, Comparacao]:
+    extracao = extrair_exigencias(
+        paginas,
+        _Provedor(achados),
+        MODELO,
+        CONFIG,
+        None,  # a Sanepar não publica o valor: a base do percentual sai do texto
+        paginas_de_retificacao=frozenset({1}) if len(paginas) > 1 else frozenset(),
+    )
+    return extracao.exigencias, comparar(extracao.exigencias, _perfil(), False)
+
+
+@pytest.mark.parametrize(
+    "edital",
+    [EDITAL_B, f"{EDITAL_B}\n1.1 O {VALOR_20}.\n"],  # B1 e B4 da sonda r1.py
+)
+def test_valor_estimado_so_de_comunicado_nao_e_base_do_percentual(edital: str) -> None:
+    exigencias, comparacao = _sem_valor_da_fonte(
+        [COMUNICADO_B, edital], [DO_CAPITAL, VALOR_DO_COMUNICADO]
+    )
+    assert exigencias.valor_estimado is None
+    capital = exigencias.capital_social_minimo
+    assert capital is not None and capital.numero is None
+    assert _item(comparacao, "capital_social_minimo").situacao == "verificar"
+    assert comparacao.veredito == "verificar"
+
+
+def test_valor_estimado_do_edital_continua_sendo_a_base() -> None:
+    valor = _achado("valor_estimado", "", 20000000, "R$", VALOR_20)
+    exigencias, comparacao = _sem_valor_da_fonte(
+        [COMUNICADO_B, f"{EDITAL_B}\n1.1 O {VALOR_20}.\n"],
+        [DO_CAPITAL, VALOR_DO_COMUNICADO, valor],
+    )
+    assert exigencias.valor_estimado is not None
+    assert (exigencias.valor_estimado.numero, exigencias.valor_estimado.conflito) == (
+        Decimal("20000000"),
+        False,
+    )
+    assert _item(comparacao, "capital_social_minimo").situacao == "nao_atende"
+
+
+def test_frase_da_pergunta_contida_em_frase_negada_do_edital_nao_vira_achado_do_edital() -> None:
+    # A1 da r1.py: a reancoragem no edital refaz a guarda de negação.
+    edital = (
+        "EDITAL\n12.1 Não será permitida a participação de empresas em consórcio nesta"
+        " licitação.\n" + "texto. " * 30
+    )
+    comunicado = (
+        "RESPOSTA A ESCLARECIMENTO 01\nPergunta 1: Entendemos que será permitida a participação"
+        " de empresas em consórcio. Está correto?\nResposta 1: Não está correto.\n"
+    )
+    curto = _achado(
+        "consorcio", "permitido", trecho="será permitida a participação de empresas em consórcio"
+    )
+    extracao = extrair_exigencias(
+        [comunicado, edital],
+        _Provedor([curto]),
+        MODELO,
+        CONFIG,
+        VALOR,
+        paginas_de_retificacao=frozenset({1}),
+    )
+    consorcio = extracao.exigencias.consorcio
+    assert consorcio is not None and (consorcio.pagina, consorcio.origem) == (1, "comunicado")
+    comparacao = comparar(extracao.exigencias, _perfil(depende_de_consorcio=True), False)
+    assert _item(comparacao, "consorcio").situacao == "verificar"
+    assert comparacao.veredito == "verificar"
+
+
+def test_visita_facultativa_da_pergunta_contra_nao_e_facultativa_do_edital() -> None:
+    # A2.1 da r1.py.
+    edital = (
+        "EDITAL\n9.1 Não é facultativa a visita técnica ao local das obras, devendo ser"
+        " agendada.\n" + "texto. " * 30
+    )
+    comunicado = (
+        "RESPOSTA 01\nPergunta: Entendemos que é facultativa a visita técnica ao local das"
+        " obras. Correto?\nResposta: Não.\n"
+    )
+    facultativa = _achado(
+        "visita_tecnica", "facultativa", trecho="é facultativa a visita técnica ao local das obras"
+    )
+    extracao = extrair_exigencias(
+        [comunicado, edital],
+        _Provedor([facultativa]),
+        MODELO,
+        CONFIG,
+        VALOR,
+        paginas_de_retificacao=frozenset({1}),
+    )
+    visita = extracao.exigencias.visita_tecnica
+    assert visita is not None and visita.origem == "comunicado"
+    comparacao = comparar(extracao.exigencias, _perfil(), False)
+    assert _item(comparacao, "visita_tecnica").situacao == "verificar"
+
+
+def test_achado_so_de_comunicado_tambem_nao_decide_nao_atende() -> None:
+    # R3 (r2.py, bloco C): "o edital exigirá LC ≥ 2,0?" num campo que o edital não trouxe.
+    comunicado = (
+        "RESPOSTA 01\nPergunta: o edital exigirá Liquidez Corrente (LC) ≥ 2,00?\nResposta: Não.\n"
+    )
+    lc = _achado("indice_contabil", "lc", 2.0, ">=", "Liquidez Corrente (LC) ≥ 2,00")
+    extracao = extrair_exigencias(
+        [comunicado, EDITAL],
+        _Provedor([lc]),
+        MODELO,
+        CONFIG,
+        VALOR,
+        paginas_de_retificacao=frozenset({1}),
+    )
+    perfil = _perfil(indices_contabeis={"lc": Decimal("0.9")})
+    comparacao = comparar(extracao.exigencias, perfil, False)
+    item = _item(comparacao, "indice_lc")
+    assert item.situacao == "verificar"
+    assert "só consta de comunicado" in item.motivo
+    assert comparacao.veredito == "verificar"
