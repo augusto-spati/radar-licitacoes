@@ -74,8 +74,9 @@ const FOLGA_ARREDONDAMENTO = 1e-9;
  * Fração da API ("0.2415") em percentual inteiro ("24%"), meio para cima
  * ("0.285" → "29%"); nulo ou inválido vira travessão.
  */
-export function formatarPercentual(fracao: string | null): string {
-  const n = fracao === null || fracao.trim() === '' ? NaN : Number(fracao);
+export function formatarPercentual(fracao: string | null | undefined): string {
+  // `== null` cobre também o campo ausente (front novo com API antiga).
+  const n = fracao == null || fracao.trim() === '' ? NaN : Number(fracao);
   return Number.isFinite(n) ? `${Math.round(n * 100 + FOLGA_ARREDONDAMENTO)}%` : '—';
 }
 
@@ -199,8 +200,14 @@ export const nomeUnidade = (unidade: string): string => UNIDADES[unidade] ?? uni
  * nulo ou inválido vira travessão.
  */
 export function formatarPrecoUnitario(v: string | null, unidade: string): string {
-  const n = v === null || v.trim() === '' ? NaN : Number(v);
-  return Number.isFinite(n) ? `${reais(n)}/${nomeUnidade(unidade)}` : '—';
+  const valor = formatarReais(v);
+  return valor === '—' ? valor : `${valor}/${nomeUnidade(unidade)}`;
+}
+
+/** Reais por extenso, com centavos e sem "mil"/"mi": "R$ 1.234,50"; nulo ou inválido, travessão. */
+export function formatarReais(v: string | number | null | undefined): string {
+  const n = v == null || (typeof v === 'string' && v.trim() === '') ? NaN : Number(v);
+  return Number.isFinite(n) ? reais(n) : '—';
 }
 
 /** "05/2025" de uma data ISO ("2025-05-01"): só mês e ano, sem fuso. */
@@ -298,6 +305,16 @@ const CAMPOS: Record<string, string> = {
 
 export const nomeCampo = (campo: string): string => CAMPOS[campo] ?? campo;
 
+/** O selo de aderência em texto: "apto", "verificar: Visita técnica", "sem análise · conferir edital". */
+export function rotuloAderencia(
+  veredito: EditalResumo['veredito'],
+  motivo: string | null,
+): string {
+  if (veredito === null) return 'sem análise · conferir edital';
+  if (veredito === 'verificar' && motivo !== null) return `verificar: ${nomeCampo(motivo)}`;
+  return veredito;
+}
+
 /** Ordem padrão dos critérios de prioridade (a mesma do back). */
 export const ORDEM_PADRAO: readonly Criterio[] = ['prazo', 'aderencia', 'valor', 'local'];
 
@@ -319,3 +336,46 @@ export const ordemAplicavel = (
   prioridade: readonly Criterio[],
   disponiveis: readonly Criterio[],
 ): Criterio[] => prioridade.filter(c => disponiveis.includes(c));
+
+// "mão de obra" não é obra: sai do texto antes de classificar.
+const MAO_DE_OBRA = /m[ãa]o[- ]de[- ]obra/gi;
+// Software ou sistema que não é de abastecimento/esgoto: não dá para saber.
+const SISTEMA =
+  /\bsoftware\b|\bimplanta[çc][ãa]o d[eo] sistema\b(?! (?:de )?(?:abastecimento|esgot|[áa]gua|adu[çc][ãa]o))/i;
+// Verbos de serviço de engenharia: com eles, "com fornecimento de materiais" não é compra.
+const SERVICO =
+  /\b(?:execu[çc][ãa]o|instala[çc][ãa]o|implanta[çc][ãa]o de (?:redes?|adutoras?|ramais?)|perfura[çc][ãa]o|manuten[çc][ãa]o|assentamento|constru[çc][ãa]o)\b/i;
+// Outros termos de obra ou engenharia (sem verbo de serviço).
+const ENGENHARIA =
+  /\b(?:obras?|engenharia|amplia[çc][ãa]o|reforma|pavimenta[çc][ãa]o|recupera[çc][ãa]o|implanta[çc][ãa]o)\b/i;
+// Compra: só quando o objeto começa por ela.
+const COMPRA = /^\s*(?:aquisi[çc][ãa]o|compra|fornecimento|loca[çc][ãa]o)\b/i;
+
+/** `engenharia`, `comum` ou `indefinida` (não dá para saber pelo objeto e pelas linhas). */
+export type Natureza = 'engenharia' | 'comum' | 'indefinida';
+
+/**
+ * Natureza do objeto para o piso de inexequibilidade (que só vale para obra e engenharia):
+ * - `comum`: começa por aquisição, compra, fornecimento ou locação, sem verbo de serviço;
+ * - `indefinida`: compra com serviço junto ("fornecimento e instalação"), sistema/software,
+ *   ou nenhum sinal; a tela mostra o piso com a ressalva "se for obra/serviço de engenharia";
+ * - `engenharia`: verbo de serviço, termo de obra ou linha "redes", sem sinal de compra.
+ */
+export function naturezaDoObjeto(e: Pick<EditalResumo, 'objeto' | 'linhas'>): Natureza {
+  const texto = e.objeto.replace(MAO_DE_OBRA, ' ');
+  if (SISTEMA.test(texto)) return 'indefinida';
+  const servico = SERVICO.test(texto);
+  if (COMPRA.test(texto)) return servico ? 'indefinida' : 'comum';
+  if (servico || ENGENHARIA.test(texto) || e.linhas.includes('redes')) return 'engenharia';
+  return 'indefinida';
+}
+
+/** As duas regras de piso de inexequibilidade, em texto (a régua e os preços usam o mesmo). */
+export const LEI_DO_PISO = {
+  lei_14133:
+    'Lei 14.133 art. 59 §4º: em obras e serviços de engenharia, propostas abaixo de 75% do ' +
+    'estimado serão consideradas inexequíveis (presunção relativa, segundo o TCU)',
+  lei_13303:
+    'Lei 13.303 art. 56 §3º: em obras e serviços de engenharia, 70% do menor valor entre o ' +
+    'orçamento e a média das propostas acima de 50% do orçamento — depende das propostas',
+} as const;

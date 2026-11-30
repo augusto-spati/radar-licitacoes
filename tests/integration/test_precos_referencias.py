@@ -91,6 +91,35 @@ def test_mediana_com_numeros_conhecidos_e_suspeito_fora(sessao: Session) -> None
     assert (ref.data_base_inicio, ref.data_base_fim) == (date(2025, 3, 1), date(2025, 3, 1))
 
 
+def test_dispersao_e_desconto_mediano_por_processo(sessao: Session) -> None:
+    # Processo "a" tem dois itens (100 e 140: mediana 120); os outros, um item cada.
+    _item(sessao, "ligacao_agua", "100", contratado="80", processo="a")
+    _item(sessao, "ligacao_agua", "140", contratado="112", processo="a")
+    _item(sessao, "ligacao_agua", "200", contratado="150", processo="b")
+    _item(sessao, "ligacao_agua", "300", processo="c")
+    _item(sessao, "ligacao_agua", "400", contratado="400", processo="d")
+
+    ref = _so(referencias(sessao, ["redes"], "PE"), "ligacao_agua")
+
+    # Medianas por processo: 120, 200, 300, 400.
+    assert ref.mediana_estimado == Decimal("250.00")
+    assert (ref.minimo_estimado, ref.maximo_estimado) == (Decimal("120.00"), Decimal("400.00"))
+    assert (ref.p25_estimado, ref.p75_estimado) == (Decimal("180.00"), Decimal("325.00"))
+    # Descontos por processo: a 20%, b 25%, d 0%; mediana 20%.
+    assert ref.desconto_mediano == Decimal("0.2000")
+
+
+def test_dispersao_com_um_processo_e_sem_contratado(sessao: Session) -> None:
+    _item(sessao, "hidrometro", "50", origem="pncp_planilha")
+
+    ref = _so(referencias(sessao, ["perdas"], "PE"), "hidrometro")
+
+    assert ref.poucos_casos is True
+    assert ref.minimo_estimado == ref.p25_estimado == ref.p75_estimado == Decimal("50.00")
+    assert ref.maximo_estimado == Decimal("50.00")
+    assert ref.desconto_mediano is None
+
+
 def test_preco_vai_para_a_unidade_canonica(sessao: Session) -> None:
     # Pesquisa de vazamento é por km; item em m com fator 0,001: R$ 2/m = R$ 2.000/km.
     _item(
@@ -257,3 +286,15 @@ def test_sem_linha_com_servico_ou_sem_dados_devolve_vazio(sessao: Session) -> No
     # Só suspeitos: nada.
     _item(sessao, "ligacao_agua", "10", suspeito=True)
     assert referencias(sessao, ["redes"], "PE") == []
+
+
+def test_desconto_fora_da_faixa_plausivel_fica_de_fora(sessao: Session) -> None:
+    _item(sessao, "hidrometro", "100", contratado="80", processo="a")
+    # Contratado zero (100%) e fator trocado (−900%): fora de [−50%, 70%], erro de carga.
+    _item(sessao, "hidrometro", "250", contratado="0", processo="b")
+    _item(sessao, "hidrometro", "10", contratado="100", processo="c")
+
+    ref = _so(referencias(sessao, ["perdas"], "PE"), "hidrometro")
+
+    assert ref.processos_contratado == 3
+    assert ref.desconto_mediano == Decimal("0.2000")

@@ -36,8 +36,9 @@ from sqlalchemy import and_, case, delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from radar.comum.desconto import RAZAO_PLAUSIVEL_MAX, RAZAO_PLAUSIVEL_MIN
+from radar.editais.fornecedor import PESSOA_FISICA, eh_pessoa_fisica, sem_cpf
 from radar.editais.modelos import FONTES_EXTERNAS, Fonte, ResultadoExterno
-from radar.editais.resultados import PESSOA_FISICA
 
 FUSO = ZoneInfo("America/Sao_Paulo")
 FONTE_TCEPE = "tce_pe"
@@ -55,8 +56,7 @@ if set(ROTULOS_FONTE) != {Fonte.pncp.value, *FONTES_EXTERNAS} or set(ROTULOS_FON
 ORGAOS_TCEPE: dict[str, tuple[str, str]] = {"802": ("09769035000164", "COMPESA")}
 UF_TCEPE = "PE"
 TOLERANCIA_VALOR = Decimal("0.02")
-RAZAO_PLAUSIVEL_MIN = Decimal("0.3")  # homologado ÷ estimado aceito para calcular o desconto
-RAZAO_PLAUSIVEL_MAX = Decimal("1.5")
+
 _QUATRO_CASAS = Decimal("0.0001")
 _NUMERO_LICITACAO = re.compile(r"(\d+)\s*/\s*(\d{4})")
 
@@ -178,9 +178,14 @@ def _participante(registros: Sequence[Registro]) -> VencedorExterno | None:
             c for c in str(registro.get("participanteDocumento") or "") if c.isdigit()
         )
         tipo = _texto(registro.get("tipoParticipanteId")).upper()
-        if tipo == "PF" or (tipo != "PJ" and len(documento) != 14):
+        if (
+            tipo == "PF"
+            or (tipo != "PJ" and len(documento) != 14)
+            or eh_pessoa_fisica(documento, nome, tipo)
+        ):
             return VencedorExterno(None, PESSOA_FISICA)
-        return VencedorExterno(documento if len(documento) == 14 else None, nome)
+        # MEI: a razão social traz o CPF do titular, que não se grava.
+        return VencedorExterno(documento if len(documento) == 14 else None, sem_cpf(nome))
     return None
 
 
