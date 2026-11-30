@@ -52,9 +52,11 @@ function QuemVence({vencedor}: {vencedor: Vencedor}) {
   const detalhes = [
     vencedor.porte,
     plural(vencedor.vitorias, 'vitória', 'vitórias'),
+    // A API só manda a mediana com 3 descontos ou mais; o n vai junto.
     vencedor.desconto_mediano === null
       ? null
-      : `desconto mediano ${formatarPercentual(vencedor.desconto_mediano)}`,
+      : `desconto mediano ${formatarPercentual(vencedor.desconto_mediano)} ` +
+        `(${plural(vencedor.descontos, 'caso', 'casos')})`,
   ].filter(d => d !== null);
   return <ListItem label={vencedor.nome} description={detalhes.join(' · ')} />;
 }
