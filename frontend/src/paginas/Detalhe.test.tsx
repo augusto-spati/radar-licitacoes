@@ -747,3 +747,20 @@ describe('Detalhe: preços de referência', () => {
     expect(pedir).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('Detalhe: pontos contestáveis', () => {
+  it('pede os pontos do edital e mostra o bloco sem derrubar a página se falhar', async () => {
+    const pedir = vi.fn<Fonte['contestaveis']>().mockRejectedValue(new Error('500'));
+    renderizar(<Detalhe />, {
+      fonte: fonteFalsa({obter: async () => edital(), contestaveis: pedir}),
+      endereco: `/edital/${encodeURIComponent(ID)}`,
+      padrao: '/edital/:id',
+    });
+    expect(
+      await screen.findByText('Não foi possível carregar os pontos contestáveis'),
+    ).toBeTruthy();
+    expect(pedir).toHaveBeenCalledWith(ID);
+    expect(screen.getByRole('heading', {level: 2, name: 'Pontos contestáveis'})).toBeTruthy();
+    expect(screen.getByText('Execução de rede de esgoto no bairro Centro')).toBeTruthy();
+  });
+});

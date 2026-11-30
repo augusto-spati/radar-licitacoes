@@ -15,6 +15,7 @@ import {rtlStyles} from '@astryxdesign/core/utils';
 import {Aderencia} from '../componentes/Aderencia';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {HistoricoOrgao} from '../componentes/HistoricoOrgao';
+import {PontosContestaveis} from '../componentes/PontosContestaveis';
 import {PrecosReferencia} from '../componentes/PrecosReferencia';
 import {TokensLinhas} from '../componentes/TokensLinhas';
 import {TriagemEdital} from '../componentes/TriagemEdital';
@@ -116,6 +117,13 @@ function PrecosDoEdital({id}: {id: string}) {
   const fonte = useFonte();
   const {carga, tentarDeNovo} = useCarga(() => fonte.precos(id), id);
   return <PrecosReferencia carga={carga} onTentarDeNovo={tentarDeNovo} />;
+}
+
+// E os pontos contestáveis (prazo de impugnação, teses do catálogo e minuta), idem.
+function ContestaveisDoEdital({id}: {id: string}) {
+  const fonte = useFonte();
+  const {carga, tentarDeNovo} = useCarga(() => fonte.contestaveis(id), id);
+  return <PontosContestaveis carga={carga} onTentarDeNovo={tentarDeNovo} />;
 }
 
 // O mesmo limite do back (o `htmlMaxLength` conta em UTF-16, então nunca passa dele).
@@ -228,6 +236,9 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
       </Section>
       <Section>
         <AderenciaDoEdital id={edital.id_publico} />
+      </Section>
+      <Section>
+        <ContestaveisDoEdital id={edital.id_publico} />
       </Section>
       <Section>
         <HistoricoDoEdital id={edital.id_publico} />
