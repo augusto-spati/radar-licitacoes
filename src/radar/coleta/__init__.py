@@ -41,6 +41,7 @@ from radar.coleta.janelas import (
     ultima_atualizacao,
 )
 from radar.coleta.modelos import HistoricoCarga
+from radar.coleta.pca import ClientePCA, ErroPCA, criar_http_pca
 from radar.coleta.pncp import ClientePNCP, ErroPNCP, criar_http
 from radar.coleta.resultados_pncp import (
     ClienteResultadosPNCP,
@@ -77,11 +78,13 @@ __all__ = [
     "SEM_DADO_H",
     "Auditoria",
     "ClienteEducado",
+    "ClientePCA",
     "ClientePNCP",
     "ClienteResultadosPNCP",
     "ClienteTcepe",
     "DesfechoFatia",
     "ErroFonte",
+    "ErroPCA",
     "ErroPNCP",
     "ErroResultados",
     "ErroTcepe",
@@ -108,6 +111,7 @@ __all__ = [
     "coletar_pendentes",
     "criar_http",
     "criar_http_educado",
+    "criar_http_pca",
     "criar_http_resultados",
     "criar_http_tcepe",
     "enfileirar_elegiveis",

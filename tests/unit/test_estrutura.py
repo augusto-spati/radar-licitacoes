@@ -7,6 +7,7 @@ MODULOS = [
     "radar.editais",
     "radar.analise",
     "radar.precos",
+    "radar.pca",
     "radar.comum",
     "radar.cli",
     "radar.processador",

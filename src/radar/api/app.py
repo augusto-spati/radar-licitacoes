@@ -30,10 +30,12 @@ from radar.api.modelos import (
     StatusOut,
     TriagemIn,
     TriagemOut,
+    VaiSairOut,
     analise_out,
     detalhe_out,
     historico_out,
     iso_com_fuso,
+    item_vai_sair_out,
     painel_out,
     precos_out,
     resumo_out,
@@ -58,6 +60,7 @@ from radar.editais import (
     separar_id_publico,
     separar_painel,
 )
+from radar.pca import ultima_leitura_pca, vai_sair
 from radar.precos import referencias
 
 FUSO = ZoneInfo("America/Sao_Paulo")
@@ -236,6 +239,21 @@ def criar_app(
         separado = separar_painel(editais, agora, considerar_veredito=not perfil_exemplo)
         falhas = falhas_de_coleta(sessao, agora, [f.value for f in Fonte])
         return painel_out(separado, ultima_atualizacao(sessao), perfil_exemplo, falhas)
+
+    @app.get("/api/vai-sair")
+    def vai_sair_lista(
+        sessao: SessaoDep,
+        meses: Annotated[int, Query(ge=1, le=24)] = 12,
+        uf: Annotated[list[UF] | None, Query()] = None,
+    ) -> VaiSairOut:
+        """Itens do PCA (o que os órgãos planejam contratar) com data desejada até `meses` à
+        frente, mais os atrasados de até 90 dias; ordem: data desejada, depois maior valor."""
+        itens = vai_sair(sessao, relogio().date(), meses, [str(u) for u in uf or []])
+        return VaiSairOut(
+            lido_em=iso_com_fuso(ultima_leitura_pca(sessao)),
+            meses=meses,
+            itens=[item_vai_sair_out(i) for i in itens],
+        )
 
     @app.get("/api/editais/{id_publico:path}")
     def detalhe(id_publico: str, sessao: SessaoDep) -> EditalDetalheOut:

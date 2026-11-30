@@ -24,6 +24,7 @@ from radar.api.app import criar_app
 from radar.api.identidade import Identidade
 from radar.coleta.modelos import ColetaRetrato
 from radar.editais import registrar
+from radar.pca import PcaBusca, PcaItem
 
 ALVO = "00394460000141-1-000123/2026"
 ID_PUB = f"pncp~{ALVO}"
@@ -51,6 +52,7 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
     ),
     ("delete", "DELETE", "/api/triagem/{id_publico:path}", f"/api/triagem/{ID_PUB}", {}),
     ("preferencias", "GET", "/api/preferencias", "/api/preferencias", {}),
+    ("vai_sair", "GET", "/api/vai-sair", "/api/vai-sair", {}),
     ("preferencias_put", "PUT", "/api/preferencias", "/api/preferencias", {"json": PRIORIDADE}),
 ]
 EXERCITADAS = {(metodo, rota) for _, metodo, rota, _, _ in CHAMADAS}
@@ -70,6 +72,30 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     _perfil_real(sessao)
     sessao.add(
         ColetaRetrato(fonte="sanepar", status="falha", iniciado_em=AGORA - timedelta(hours=1))
+    )
+    sessao.add(
+        PcaItem(
+            orgao_cnpj="00394460000141",
+            ano=2027,
+            sequencial=1,
+            numero_item=1,
+            orgao_nome="SAAE Teste",
+            uf="SP",
+            data_desejada=AGORA.date() + timedelta(days=60),
+            linhas=["perdas"],
+            motivo="termo",
+            visto_em=AGORA,
+        )
+    )
+    sessao.add(
+        PcaBusca(
+            orgao_cnpj="00394460000141",
+            ano=2027,
+            buscado_em=AGORA,
+            sequenciais=1,
+            itens_lidos=1,
+            itens_relevantes=1,
+        )
     )
     sessao.flush()
     sessao.execute(text("SET LOCAL ROLE radar_api"))
@@ -96,6 +122,7 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     assert sessao.scalar(text("SELECT current_user")) == "radar_api"
     assert respostas["historico"].json()["total"] >= 1
     assert respostas["precos"].json()["referencias"]
+    assert len(respostas["vai_sair"].json()["itens"]) == 1
     assert respostas["preferencias_put"].json()["prioridade"][0] == "local"
     assert respostas["preferencias"].json()["disponiveis"] == [
         "prazo",
