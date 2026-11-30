@@ -3,6 +3,7 @@ limpeza do cabeçalho e do rodapé repetidos de cada documento."""
 
 import math
 import re
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 
@@ -71,51 +72,86 @@ def dividir(paginas: list[str], caracteres: int = CARACTERES_POR_TRECHO) -> list
 # Os PDFs da Sanepar trazem, em toda página, o título do edital no alto e três linhas de
 # assinatura digital embaixo ("Assinatura Qualificada realizada por: ... código: 6121ad...").
 # Eles caem no meio de qualquer frase que atravessa a quebra de página, e a exigência citada
-# pelo modelo (sem o rodapé) não ancorava. Sai o que se repete nas bordas das páginas de um
-# mesmo documento; o miolo nunca é tocado.
+# pelo modelo (sem o rodapé) não ancorava. A limpeza é conservadora: tirar conteúdo esconde a
+# exigência do modelo sem deixar rastro ("apto" por omissão), e deixar um cabeçalho só custa
+# uma âncora que não atravessa a página.
 LINHAS_DE_BORDA = 6
 MINIMO_DE_PAGINAS = 3
-FRACAO_DAS_PAGINAS = 0.3
+FRACAO_DAS_PAGINAS = 0.6
+MAXIMO_DA_LINHA = 120
 _DIGITO = re.compile(r"\d")
 # Linha que é só numeração: "54", "12", "Página 3 de 67", "fls. 108".
 _SO_NUMERACAO = re.compile(
     r"^(p[aá]gina|p[aá]g\.?|folha|fls?\.?)?\s*\d+[a-z]?(\s*(de|/)\s*\d+)?$", re.IGNORECASE
 )
+# Rodapé de assinatura digital: sai com qualquer tamanho (as linhas da Sanepar têm ~170).
+_ASSINATURA = re.compile(
+    r"assinatura (qualificada|avancada|digital|eletronica|simples)"
+    r"|assinado (digitalmente|eletronicamente)|autenticidade deste documento|validardocumento"
+    r"|inserido ao (protocolo|documento)|demais assinaturas|^codigo: [0-9a-f]{16,}$"
+)
+# Cara de conteúdo: percentual, valor, quantidade com unidade ou palavra de exigência. Linha
+# assim nunca sai, por mais que se repita (ficha por lote, quadro de atestados no alto do TR).
+_CONTEUDO = re.compile(
+    r"%|r\$|\d\s*(m|km|m2|m3|m²|m³|un|und|cv|kva|kw|l/s|dias?|mes|meses|anos?|horas?)\b"
+    r"|minim|maxim|exig|obrigat|atestad|patrimoni|capital|garantia|visita|vistoria|consorci"
+    r"|subcontrat|vedad|proibid|prazo|valor|\blotes?\b|indice|liquidez|multa|penalidade"
+)
 
 
-def _chave_da_linha(linha: str) -> str:
-    """A linha sem diferença de espaço nem de caixa. Só a linha de numeração (página, folha)
-    perde os números: linha de conteúdo que muda só no número ("Item 12 ... R$ 1.234,00") é
-    outra linha e fica."""
-    plana = " ".join(linha.split()).casefold()
-    return _DIGITO.sub("#", plana) if _SO_NUMERACAO.match(plana) else plana
+def _plana(linha: str) -> str:
+    sem = "".join(c for c in unicodedata.normalize("NFKD", linha) if not unicodedata.combining(c))
+    return " ".join(sem.split()).casefold()
 
 
-def _bordas(linhas: list[str]) -> set[int]:
+def _chave_da_linha(linha: str) -> str | None:
+    """A chave de repetição da linha, ou None se ela nunca pode sair. Só a linha de numeração
+    (página, folha) é comparada sem os números; a assinatura digital sai com qualquer tamanho;
+    as outras, só curtas (até `MAXIMO_DA_LINHA`) e sem cara de conteúdo."""
+    plana = _plana(linha)
+    if _SO_NUMERACAO.match(plana):
+        return _DIGITO.sub("#", plana)
+    if _ASSINATURA.search(plana):
+        return plana
+    if len(plana) > MAXIMO_DA_LINHA or _CONTEUDO.search(plana):
+        return None
+    return plana
+
+
+def _bordas(linhas: list[str]) -> list[tuple[str, int]]:
+    """(zona, índice) das linhas de borda: `alto` (as primeiras não vazias) e `pe` (as últimas)."""
     cheias = [i for i, linha in enumerate(linhas) if linha.strip()]
-    return set(cheias[:LINHAS_DE_BORDA]) | set(cheias[-LINHAS_DE_BORDA:])
+    return [("alto", i) for i in cheias[:LINHAS_DE_BORDA]] + [
+        ("pe", i) for i in cheias[-LINHAS_DE_BORDA:]
+    ]
 
 
 def sem_cabecalho_e_rodape(paginas: list[str]) -> list[str]:
-    """As páginas de UM documento sem as linhas de borda que se repetem.
+    """As páginas de UM documento sem o cabeçalho e o rodapé repetidos.
 
-    Linha de borda: uma das `LINHAS_DE_BORDA` primeiras ou últimas linhas não vazias da página.
-    Sai a que aparece (igual, a menos dos números) na borda de pelo menos `MINIMO_DE_PAGINAS`
-    páginas e de `FRACAO_DAS_PAGINAS` do documento. A quantidade de páginas não muda (a
-    numeração é a do PDF); documento com menos de `MINIMO_DE_PAGINAS` páginas volta como veio.
+    Sai a linha de borda (uma das `LINHAS_DE_BORDA` primeiras ou últimas não vazias) que se
+    repete na MESMA borda de pelo menos `FRACAO_DAS_PAGINAS` das páginas (e de
+    `MINIMO_DE_PAGINAS`), e que pode sair (`_chave_da_linha`): numeração, assinatura digital ou
+    linha curta sem cara de conteúdo. A quantidade de páginas não muda (a numeração é a do
+    PDF); documento com menos de `MINIMO_DE_PAGINAS` páginas volta como veio.
     """
     if len(paginas) < MINIMO_DE_PAGINAS:
         return paginas
     por_pagina = [pagina.split("\n") for pagina in paginas]
-    contagem: Counter[str] = Counter()
+    contagem: Counter[tuple[str, str]] = Counter()
     for linhas in por_pagina:
-        contagem.update({_chave_da_linha(linhas[i]) for i in _bordas(linhas)})
+        da_pagina = {
+            (zona, chave)
+            for zona, i in _bordas(linhas)
+            if (chave := _chave_da_linha(linhas[i])) is not None
+        }
+        contagem.update(da_pagina)
     minimo = max(MINIMO_DE_PAGINAS, math.ceil(len(paginas) * FRACAO_DAS_PAGINAS))
-    repetidas = {chave for chave, vezes in contagem.items() if vezes >= minimo}
+    repetidas = {par for par, vezes in contagem.items() if vezes >= minimo}
     if not repetidas:
         return paginas
     limpas: list[str] = []
     for linhas in por_pagina:
-        fora = {i for i in _bordas(linhas) if _chave_da_linha(linhas[i]) in repetidas}
+        fora = {i for zona, i in _bordas(linhas) if (zona, _chave_da_linha(linhas[i])) in repetidas}
         limpas.append("\n".join(linha for i, linha in enumerate(linhas) if i not in fora))
     return limpas
