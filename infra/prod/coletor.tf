@@ -1,5 +1,5 @@
 # Coleta agendada: EventBridge Scheduler -> ECS RunTask (Fargate, sem service, sem NAT).
-# A task sobe, roda `radar atualizar --fontes sanepar` (so retratos) e para; so cobra
+# A task sobe, roda `radar atualizar --fontes sanepar,...` (retratos e contratos) e para; so cobra
 # enquanto roda. O PNCP e coletado por janela nas Lambdas (janelas.tf); a Compesa fica
 # fora da nuvem (ver o schedule abaixo).
 
@@ -161,7 +161,7 @@ resource "aws_ecs_task_definition" "coletor" {
     # ENTRYPOINT ["radar"] vem da imagem; o deploy registra revisoes a partir da ultima,
     # entao este command (so os retratos) e preservado. O schedule repete o mesmo command
     # no override.
-    command     = ["atualizar", "--fontes", "sanepar,compesa,dae_jundiai,caesb"]
+    command     = ["atualizar", "--fontes", "sanepar,compesa,dae_jundiai,caesb,pncp_contratos"]
     stopTimeout = 30
 
     environment = [
@@ -271,11 +271,12 @@ resource "aws_scheduler_schedule" "atualizar_diario" {
 
     # So retratos: o PNCP vai pelo planejador e pelas Lambdas coletoras (janelas.tf). A Compesa
     # voltou com a regra de saida da porta 8743 (coletor_compesa). A DAE Jundiai e a Caesb
-    # (Portal de Compras Publicas) usam HTTPS 443.
+    # (Portal de Compras Publicas) usam HTTPS 443. pncp_contratos: contratos do PNCP (HTTPS 443,
+    # ate 150 requisicoes por rodada; contratos a vencer).
     input = jsonencode({
       containerOverrides = [{
         name    = "coletor"
-        command = ["atualizar", "--fontes", "sanepar,compesa,dae_jundiai,caesb"]
+        command = ["atualizar", "--fontes", "sanepar,compesa,dae_jundiai,caesb,pncp_contratos"]
       }]
     })
 
