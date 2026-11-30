@@ -441,7 +441,7 @@ def gravar_avisos(sessao: Session, avisos: list[AvisoNovo], agora: datetime) -> 
             "primeiro_visto_em": agora,
             "visto_em": agora,
         }
-        comando = (
+        comando: Any = (
             pg_insert(AvisoDiario)
             .values(**valores)
             .on_conflict_do_update(constraint="uq_aviso_diario_chave", set_={"visto_em": agora})
