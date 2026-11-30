@@ -95,6 +95,22 @@ A migração `0002` cria `radar_unaccent(text)`, que fixa o dicionário (`public
 
 Guardar o bruto custa espaço, mas permite: reprocessar sem chamar o PNCP de novo (o que leva horas) quando o tratamento muda ou tem bug; ver o que a fonte realmente mandou; e separar "o que a fonte disse" de "o que eu entendi". Na carga de 30 dias o banco chegou a 139 MB com os brutos. Registros que não passam na validação são contados como inválidos e vão para o log com o motivo; nunca são descartados em silêncio (na carga: zero).
 
+### Retenção do bruto (2026-11-29)
+
+As páginas de retrato já eram limpas no processamento (`limpar_brutos`); as do PNCP só cresciam (~100 MB por mês contra os 512 MB do Neon grátis). `radar manutencao limpar-paginas [--dias 30] [--dry-run] [--lote 5000]` (`src/radar/coleta/retencao.py`) apaga, em lotes com commit próprio, a página do PNCP que ninguém mais lê: **processada, coletada antes do corte e de janela `concluida` sem lease vivo**. Fica sempre:
+
+- página não processada (o consumidor vai lê-la; o frescor e o alarme de páginas paradas contam com ela);
+- toda página de janela pendente, em andamento ou em falha (a checagem de completude conta no banco as páginas de todas as fatias; `janelas_paradas` usa a mais nova);
+- página de retrato (limpeza própria).
+
+A idempotência não depende da página: mensagem repetida de página apagada sai `pagina_inexistente` e é confirmada; o edital é upsert pela chave com `hash_conteudo`, e o registro bruto de cada edital continua em `edital.bruto`, então o tratado ainda pode ser refeito sem rede. Janela concluída que o planejador reabre recomeça da página 1 e regrava tudo. O `DELETE` repete as condições da página (não só na subconsulta): se a página for regravada no meio, o Postgres a pula na rechecagem.
+
+**Na rodada diária:** `radar atualizar --limpar-paginas` (ou `RADAR_LIMPAR_PAGINAS=true`, retenção em `RADAR_RETENCAO_PAGINAS_DIAS`) limpa depois da coleta; erro na limpeza vira log `limpeza_paginas_erro` e não muda o `resultado:`. Ligar em produção é acrescentar a variável no `environment` da task do coletor (`infra/prod/coletor.tf`), sem recurso novo. Toda rodada de `atualizar`, com ou sem a opção, loga `banco_tamanho` (`pg_database_size` e as 5 maiores tabelas) e `banco_perto_do_limite` (warning) acima de 400 MB. Não há métrica nova: o catálogo do CloudWatch está em 10/10; um filtro de log pode virar alarme depois, se valer.
+
+**O que o `DELETE` não faz:** encolher o arquivo. O espaço volta ao Postgres (autovacuum) e é reusado pelas páginas novas, então o banco para de crescer em vez de cair. Para devolver de vez, `VACUUM FULL pagina_bruta` à mão, fora da coleta (trava a tabela enquanto reescreve).
+
+**Compressão, avaliada e não feita.** O JSONB acima de ~2 KB já vai comprimido pelo TOAST (pglz). Numa página sintética de 50 registros (106 KB de JSON) o pglz guardou 11 KB, o lz4 13 KB e o gzip em `bytea` 7,5 KB: o gzip ganharia ~30% sobre o que já existe, mas a completude (`_CONTAGEM`, com `jsonb_array_elements`) e o consumidor leem o JSONB no banco, e tudo isso teria de ir para o Python. Não compensa perto da retenção, que corta tudo o que passa do corte. Se 30 dias ainda pesar, a alavanca seguinte é baixar `--dias` (a página só é lida até ser processada, minutos depois da coleta) ou, depois de processar, trocar o `conteudo` por só os `numeroControlePNCP` (a completude continua funcionando e o registro inteiro já está em `edital.bruto`).
+
 ### Auditoria de cobertura
 
 `radar auditar` é separado da coleta de propósito: quem coleta não deve ser o único a dizer que coletou bem. Ele gera a lista de pares (dia, modalidade) esperados e confere quais têm janela `concluida`. Os que têm janela `falha` aparecem com o erro; os que não têm janela nenhuma aparecem como faltando. Sai com código 1 se algum par não estiver coberto, então serve no agendador e no CI.
@@ -104,7 +120,7 @@ Guardar o bruto custa espaço, mas permite: reprocessar sem chamar o PNCP de nov
 | Decisão | O que se ganhou | O que se pagou |
 |---|---|---|
 | Janela de um dia por modalidade | Retomada barata, falha localizada | Muitas chamadas (120 janelas em 30 dias) |
-| Guardar o bruto | Reprocessar sem rede, rastrear a fonte | Espaço em disco (e no Neon, tratado na etapa 2) |
+| Guardar o bruto | Reprocessar sem rede, rastrear a fonte | Espaço em disco (no Neon, retenção de 30 dias das páginas do PNCP) |
 | Postgres e não SQLite (D2) | Upsert condicional, advisory lock, tsvector, JSONB | Precisa de Docker local |
 | Sem orquestrador como Prefect ou Dagster (D4) | A lógica incremental fica visível no código, que é o conteúdo do tema | Agendamento e alerta ficam por nossa conta |
 | Dispensa fora das modalidades | A fonte deu 500 no teste e a modalidade raramente cobre este serviço | Pode perder um edital raro |

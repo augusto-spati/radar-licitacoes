@@ -52,6 +52,12 @@ from radar.coleta import (
 from radar.coleta import (
     auditar as auditar_cobertura,
 )
+from radar.coleta.retencao import (
+    LOTE_PADRAO,
+    RETENCAO_PADRAO_DIAS,
+    limpar_paginas,
+    medir_banco,
+)
 from radar.comum import (
     RAIZ_REPOSITORIO,
     Fila,
@@ -156,6 +162,10 @@ app_planilhas = typer.Typer(
     help="Planilhas orçamentárias dos editais do PNCP (etapa 7b.2).", no_args_is_help=True
 )
 app.add_typer(app_planilhas, name="planilhas")
+app_manutencao = typer.Typer(
+    help="Manutenção do banco (retenção de páginas brutas, tamanho).", no_args_is_help=True
+)
+app.add_typer(app_manutencao, name="manutencao")
 
 UA_TCEPE = "radar-licitacoes-estudo (github.com/augusto-spati/radar-licitacoes)"
 URL_SONDA_TCEPE = (
@@ -421,6 +431,30 @@ def _frescor(sessao: Session, fontes: list[str]) -> dict[str, float]:
     return dict(horas)
 
 
+def _limpar_paginas_na_rodada(sessao: Session, dias: int) -> None:
+    """Retenção das páginas brutas no fim da rodada; um erro vira log e não falha a coleta."""
+    try:
+        resumo = limpar_paginas(sessao, _agora(), dias=dias)
+    except Exception:
+        sessao.rollback()
+        logger.exception("limpeza_paginas_erro")
+        return
+    typer.echo(f"paginas brutas: {resumo.linhas} apagadas (~{_mb(resumo.bytes_estimados)} MB)")
+
+
+def _medir_banco(sessao: Session) -> None:
+    """Tamanho do banco e das maiores tabelas no log; medir nunca derruba a execução."""
+    try:
+        medir_banco(sessao)
+    except Exception:
+        sessao.rollback()
+        logger.exception("banco_tamanho_erro")
+
+
+def _mb(bytes_: int) -> str:
+    return f"{bytes_ / 1024 / 1024:.1f}"
+
+
 def _encerrar(coleta: int = 0, relay: int = 0, fila: int = 0) -> None:
     """Imprime a única linha `resultado:` da execução, por último, e sai com 1 se houve falha.
 
@@ -493,12 +527,32 @@ def atualizar(
             help="Fontes separadas por vírgula, ex.: pncp,sanepar,dae_jundiai (padrão: todas).",
         ),
     ] = None,
+    limpar: Annotated[
+        bool,
+        typer.Option(
+            "--limpar-paginas/--sem-limpar-paginas",
+            envvar="RADAR_LIMPAR_PAGINAS",
+            help="Depois da coleta, apaga as páginas brutas do PNCP fora da retenção.",
+        ),
+    ] = False,
+    retencao_dias: Annotated[
+        int,
+        typer.Option(
+            "--retencao-dias",
+            min=1,
+            envvar="RADAR_RETENCAO_PAGINAS_DIAS",
+            help="Dias de páginas brutas mantidos pela limpeza.",
+        ),
+    ] = RETENCAO_PADRAO_DIAS,
 ) -> None:
     """Atualiza o PNCP (janelas do recuo até hoje) e lê o retrato das outras fontes.
 
     O PNCP é coletado aqui mesmo (laço local): não o inclua contra o banco de produção, onde
     quem coleta é a Lambda (`radar planejar`). Com o PNCP incluído e alguma janela com lease
-    vivo, sai com 2 sem coletar nada.
+    vivo, sai com 2 sem coletar nada. No fim mede o tamanho do banco (log `banco_tamanho`,
+    aviso `banco_perto_do_limite` acima de 400 MB); com `--limpar-paginas` (ou
+    `RADAR_LIMPAR_PAGINAS=true`), antes disso aplica a retenção de `radar manutencao
+    limpar-paginas`.
     """
     retratos = fontes_retrato()
     escolhidas = _escolher_fontes(fontes, ["pncp", *retratos])
@@ -529,10 +583,47 @@ def atualizar(
                 _medir_frescor(sessao, medidas)
                 falhas = _com_fila(sessao, fila, coletar)
                 _medir_frescor(sessao, medidas)
+                if limpar:
+                    _limpar_paginas_na_rodada(sessao, retencao_dias)
+                _medir_banco(sessao)
             ok = not sum(falhas)
         finally:
             metricas.registrar("ExecucaoOk", 1 if ok else 0)
     _encerrar(*falhas)
+
+
+@app_manutencao.command("limpar-paginas")
+def manutencao_limpar_paginas(
+    dias: Annotated[
+        int, typer.Option("--dias", min=1, help="Dias de páginas brutas mantidos.")
+    ] = RETENCAO_PADRAO_DIAS,
+    simular: Annotated[
+        bool, typer.Option("--dry-run", help="Só conta o que seria apagado.")
+    ] = False,
+    lote: Annotated[
+        int, typer.Option("--lote", min=1, help="Linhas por DELETE (um commit por lote).")
+    ] = LOTE_PADRAO,
+) -> None:
+    """Apaga as páginas brutas do PNCP que ninguém mais lê e mostra o tamanho do banco.
+
+    Fica: o que foi coletado nos últimos `--dias`, toda página ainda não processada e toda
+    página de janela que não está concluída ou tem lease vivo. As de retrato têm limpeza
+    própria (no processamento). O `DELETE` não encolhe o arquivo: o espaço é reusado.
+    """
+    configurar_logs()
+    with _criar_sessao() as sessao:
+        resumo = limpar_paginas(sessao, _agora(), dias=dias, lote=lote, simular=simular)
+        verbo = "seriam apagadas" if simular else f"apagadas em {resumo.lotes} lotes"
+        typer.echo(
+            f"paginas brutas: {resumo.linhas} {verbo} "
+            f"(~{_mb(resumo.bytes_estimados)} MB de conteúdo)"
+        )
+        tamanho = medir_banco(sessao)
+    typer.echo(f"banco: {_mb(tamanho.total_bytes)} MB")
+    for nome, bytes_ in tamanho.tabelas:
+        typer.echo(f"  {nome}: {_mb(bytes_)} MB")
+    if tamanho.perto_do_limite:
+        typer.echo("aviso: banco acima de 400 MB (o plano grátis do Neon tem 512 MB)")
 
 
 @app.command()
