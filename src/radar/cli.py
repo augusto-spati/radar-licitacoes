@@ -26,6 +26,7 @@ from radar.coleta import (
     ClientePNCP,
     ClienteResultadosPNCP,
     ClienteTcepe,
+    ErroFonte,
     ErroResultados,
     ErroTcepe,
     FonteDaeJundiai,
@@ -156,6 +157,8 @@ app_planilhas = typer.Typer(
     help="Planilhas orçamentárias dos editais do PNCP (etapa 7b.2).", no_args_is_help=True
 )
 app.add_typer(app_planilhas, name="planilhas")
+app_coletar = typer.Typer(help="Coletas avulsas de fontes por retrato.", no_args_is_help=True)
+app.add_typer(app_coletar, name="coletar")
 
 UA_TCEPE = "radar-licitacoes-estudo (github.com/augusto-spati/radar-licitacoes)"
 URL_SONDA_TCEPE = (
@@ -1490,6 +1493,80 @@ def tcepe_atualizar(
         )
     )
     _sair_sem_resultado(falhas)
+
+
+# --- Resultados da Sanepar: propostas de todas as proponentes e contratos do processo ---
+
+# A mesma trava do retrato da Sanepar: uma coisa por vez no site (cortesia), e a rodada longa
+# da carga histórica não corre junto com o retrato.
+TRAVA_SANEPAR = "sanepar"
+DURACAO_TRAVA_SANEPAR_RESULTADOS = timedelta(hours=2)
+DIAS_PADRAO_RESULTADOS_SANEPAR = 180
+
+
+@app_coletar.command("sanepar-resultados")
+def coletar_sanepar_resultados(
+    desde: Annotated[
+        str | None,
+        typer.Option(
+            help="Publicadas a partir de (AAAA-MM-DD). Padrão: 180 dias atrás. A carga histórica"
+            " usa 2023-01-01."
+        ),
+    ] = None,
+    limite: Annotated[int, typer.Option(min=1, help="Máximo de detalhes lidos na rodada.")] = 40,
+    max_requisicoes: Annotated[
+        int | None,
+        typer.Option(min=1, help="Teto de GETs da rodada (listas e detalhes)."),
+    ] = None,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Propostas e contratos das licitações encerradas da Sanepar (semanal e carga histórica).
+
+    Relê os editais do radar que encerraram e busca as encerradas da lista pelo objeto
+    (vazamento, perdas, hidrometria, rede, ligações), só as que casam com uma linha de serviço.
+    """
+    from radar.processador.resultados_sanepar import rodar_resultados_sanepar
+
+    configurar_logs()
+    try:
+        inicio = (
+            date.fromisoformat(desde)
+            if desde
+            else _agora().date() - timedelta(days=DIAS_PADRAO_RESULTADOS_SANEPAR)
+        )
+    except ValueError as erro:
+        raise typer.BadParameter("use AAAA-MM-DD, ex.: 2023-01-01") from erro
+    criterios = carregar_criterios(config)
+    dono = uuid4()
+    with telemetria_do_processo("radar-sanepar-resultados"), _criar_sessao() as sessao:
+        if not obter_trava(sessao, TRAVA_SANEPAR, dono, DURACAO_TRAVA_SANEPAR_RESULTADOS):
+            typer.echo("sanepar-resultados: a Sanepar já está sendo coletada; nada feito")
+            return
+        try:
+            with ClienteEducado(criar_http_educado(), fonte="sanepar") as cliente:
+                resumo = rodar_resultados_sanepar(
+                    sessao,
+                    cliente,
+                    criterios,
+                    desde=inicio,
+                    limite=limite,
+                    agora=_agora(),
+                    max_requisicoes=max_requisicoes,
+                    relogio=_agora,
+                )
+        except ErroFonte as erro:
+            sessao.rollback()
+            typer.echo(f"sanepar-resultados: interrompida: {erro}")
+            raise typer.Exit(code=1) from erro
+        finally:
+            liberar_trava(sessao, TRAVA_SANEPAR, dono)
+    typer.echo(
+        f"sanepar-resultados: {resumo.lidas} licitações lidas ({resumo.com_propostas} com"
+        f" propostas), {resumo.propostas} propostas, {resumo.contratos} contratos,"
+        f" {resumo.falhas} falhas, {resumo.requisicoes} requisições; alvos: "
+        + ", ".join(f"{k} {v}" for k, v in resumo.alvos.items())
+    )
+    _sair_sem_resultado(resumo.falhas)
 
 
 # --- 7b.2: planilhas orçamentárias do PNCP ---
