@@ -103,6 +103,12 @@ variable "analise_agendada" {
   default     = true
 }
 
+variable "talvez_agendado" {
+  description = "Liga a agenda diaria do `radar talvez calcular` (10:30, role do analisador). Fica false ate o controlador provar a execucao manual com a mesma task definition e os mesmos overrides."
+  type        = bool
+  default     = false
+}
+
 variable "perfil_no_s3" {
   description = "Le o perfil real da empresa de s3://<bucket de documentos>/perfil/perfil.toml (privado). false = o perfil de exemplo da imagem."
   type        = bool

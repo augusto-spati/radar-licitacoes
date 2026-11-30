@@ -240,3 +240,58 @@ resource "aws_scheduler_schedule" "planilhas_diario" {
     }
   }
 }
+
+# ---------- Agenda do talvez interesse: todo dia 10:30 ----------
+
+# Depois do analisar das 09:00 e das planilhas das 10:00: `radar talvez calcular` embeda os
+# objetos novos (Titan V2, ate `max_por_rodada` de config/ia.toml, teto proprio de embeddings
+# mais o teto da IA) e refaz a lista. Precisa da role do analisador: so ela tem
+# bedrock:InvokeModel no ARN do Titan (var.modelos_ia); com a do coletor, AccessDenied vira
+# "falhas seguidas" e a rodada para. Desligada por padrao (var.talvez_agendado): o controlador
+# liga depois de uma execucao manual com esta mesma task definition e estes overrides.
+resource "aws_scheduler_schedule" "talvez_diario" {
+  name                         = "radar-talvez-diario"
+  state                        = var.talvez_agendado ? "ENABLED" : "DISABLED"
+  schedule_expression          = "cron(30 10 * * ? *)"
+  schedule_expression_timezone = "America/Sao_Paulo"
+
+  flexible_time_window {
+    mode = "OFF"
+  }
+
+  target {
+    arn      = "arn:aws:scheduler:::aws-sdk:ecs:runTask"
+    role_arn = aws_iam_role.scheduler_coletor.arn
+
+    input = jsonencode({
+      Cluster         = aws_ecs_cluster.radar.arn
+      TaskDefinition  = local.familia_coletor
+      LaunchType      = "FARGATE"
+      PlatformVersion = "LATEST"
+      Count           = 1
+      NetworkConfiguration = {
+        AwsvpcConfiguration = {
+          Subnets        = data.aws_subnets.padrao.ids
+          SecurityGroups = [aws_security_group.coletor.id]
+          AssignPublicIp = "ENABLED"
+        }
+      }
+      Overrides = {
+        TaskRoleArn = aws_iam_role.analisador_task.arn
+        ContainerOverrides = [{
+          Name    = "coletor"
+          Command = ["talvez", "calcular"]
+          Environment = [
+            { Name = "RADAR_IA_PROVEDOR", Value = "bedrock" },
+            { Name = "RADAR_CONFIG_IA", Value = "/app/config/ia.toml" },
+          ]
+        }]
+      }
+    })
+
+    retry_policy {
+      maximum_retry_attempts       = 1
+      maximum_event_age_in_seconds = 3600
+    }
+  }
+}

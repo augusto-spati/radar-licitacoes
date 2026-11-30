@@ -510,6 +510,23 @@ def test_planilhas_tem_agenda_diaria_1000_depois_do_analisar() -> None:
     assert 'Name = "RADAR_IA_PROVEDOR", Value = "bedrock"' in trecho
 
 
+def test_talvez_tem_agenda_1030_com_a_role_do_analisador_e_desligada() -> None:
+    bloco = re.sub(r"\s+", " ", _tf("analise.tf"))
+    trecho = bloco[bloco.index('resource "aws_scheduler_schedule" "talvez_diario"') :]
+    assert 'name = "radar-talvez-diario"' in trecho
+    assert 'state = var.talvez_agendado ? "ENABLED" : "DISABLED"' in trecho
+    assert 'schedule_expression = "cron(30 10 * * ? *)"' in trecho
+    assert 'schedule_expression_timezone = "America/Sao_Paulo"' in trecho
+    assert 'Command = ["talvez", "calcular"]' in trecho
+    # Só a role do analisador chama o Titan (InvokeModel no ARN de var.modelos_ia).
+    assert "TaskRoleArn = aws_iam_role.analisador_task.arn" in trecho
+    assert 'Name = "RADAR_IA_PROVEDOR", Value = "bedrock"' in trecho
+    assert re.search(
+        r'variable "talvez_agendado"[^}]*default\s*=\s*false', _tf("variables.tf"), re.S
+    )
+    assert '"amazon.titan-embed-text-v2:0"' in _tf("variables.tf")
+
+
 def _bloco(texto: str, cabecalho: str) -> str:
     inicio = texto.index(cabecalho)
     fim = texto.index("\n}", inicio)
