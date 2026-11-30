@@ -55,8 +55,8 @@ export interface Fonte {
   preferencias(): Promise<Preferencias>;
   /** Grava a ordem dos quatro critérios; devolve o que ficou gravado. */
   salvarPrioridade(prioridade: Criterio[]): Promise<Preferencias>;
-  /** Editais fora do filtro de palavras parecidos com os triados, publicados nos últimos `dias`. */
-  talvezInteresse(dias: number): Promise<TalvezInteresse>;
+  /** Editais fora do filtro de palavras parecidos com os triados (janela do config/ia.toml). */
+  talvezInteresse(): Promise<TalvezInteresse>;
 }
 
 // VITE_FONTE='api' usa a API; qualquer outro valor (ou nenhum) usa o exemplo.

@@ -1,3 +1,4 @@
+import {useState} from 'react';
 import {Navigate, useSearchParams} from 'react-router';
 import {Collapsible} from '@astryxdesign/core/Collapsible';
 import {Grid} from '@astryxdesign/core/Grid';
@@ -155,8 +156,10 @@ function Conteudo({
   );
 }
 
-// Janela do "Talvez interesse": a mesma do `radar talvez calcular` (config/ia.toml).
-const DIAS_TALVEZ = 30;
+// Nível da semelhança com o "parecido com" (faixas do back, sem calibração): nunca "%".
+const NIVEIS: Record<ItemTalvez['nivel'], string> = {alta: 'alta', media: 'média', baixa: 'baixa'};
+const semelhanca = ({nivel, similaridade}: ItemTalvez) =>
+  `${NIVEIS[nivel]} (${similaridade.toFixed(2).replace('.', ',')})`;
 const hrefEdital = (id: string) => `/edital/${encodeURIComponent(id)}`;
 
 const colunasTalvez = (agora: Date): TableColumn<ItemTalvez>[] => [
@@ -189,8 +192,7 @@ const colunasTalvez = (agora: Date): TableColumn<ItemTalvez>[] => [
   {
     key: 'similaridade',
     header: 'Semelhança',
-    align: 'end',
-    renderCell: ({similaridade}) => `${Math.round(Math.max(0, similaridade) * 100)}%`,
+    renderCell: semelhanca,
   },
   {
     key: 'prazo',
@@ -200,13 +202,14 @@ const colunasTalvez = (agora: Date): TableColumn<ItemTalvez>[] => [
   },
 ];
 
-/** De onde vem a comparação: sementes do filtro (sem triagem ainda) ou os editais triados. */
+/** Janela e de onde vem a comparação: triados e, com poucos deles, os que o filtro pega. */
 function origemTalvez(dados: TalvezInteresse): string {
-  const quando = `calculado em ${formatarDataHora(dados.calculado_em)}`;
-  if (dados.metodo === 'sementes') {
+  const quando = `publicados nos últimos ${dados.dias} dias, calculado em ${formatarDataHora(dados.calculado_em)}`;
+  if (dados.metodo !== 'sementes') return `Comparados com ${dados.rotulos} editais triados (${quando}).`;
+  if (dados.rotulos === 0) {
     return `Ainda sem triagem: comparados com os editais que o filtro pega (${quando}).`;
   }
-  return `Comparados com ${dados.rotulos} editais triados (${quando}).`;
+  return `Comparados com ${dados.rotulos} editais triados e, com peso menor, com os que o filtro pega (${quando}).`;
 }
 
 function ConteudoTalvez({dados, agora}: {dados: TalvezInteresse; agora: Date}) {
@@ -242,20 +245,24 @@ function ConteudoTalvez({dados, agora}: {dados: TalvezInteresse; agora: Date}) {
 // nada some da Lista por causa dela. A triagem fica no detalhe do edital (link da linha).
 function SecaoTalvez({agora}: {agora: Date}) {
   const fonte = useFonte();
-  const {carga, tentarDeNovo} = useCarga(
-    () => fonte.talvezInteresse(DIAS_TALVEZ),
-    `talvez-${DIAS_TALVEZ}`,
-  );
+  // Só busca quando aberta (e não busca de novo ao fechar e abrir).
+  const [aberta, setAberta] = useState(false);
+  const {carga, tentarDeNovo} = useCarga(() => fonte.talvezInteresse(), 'talvez', aberta);
   return (
     <VStack gap={3}>
       <VStack gap={1}>
         <Heading level={2}>Talvez interesse</Heading>
         <Text type="supporting" color="secondary">
-          {`Fora das palavras do filtro, publicados nos últimos ${DIAS_TALVEZ} dias, parecidos com o que já foi triado`}
+          Fora das palavras do filtro, parecidos com o que já foi triado
         </Text>
       </VStack>
-      <Collapsible trigger="Mostrar talvez interesse" defaultIsOpen={false}>
-        {carga.estado === 'carregando' && <Carregando rotulo="Carregando" alturas={[96]} />}
+      <Collapsible
+        trigger="Mostrar talvez interesse"
+        isOpen={aberta}
+        onOpenChange={abrir => abrir && setAberta(true)}>
+        {aberta && carga.estado === 'carregando' && (
+          <Carregando rotulo="Carregando" alturas={[96]} />
+        )}
         {carga.estado === 'erro' && (
           <ErroAoCarregar
             titulo="Não foi possível carregar o talvez interesse"

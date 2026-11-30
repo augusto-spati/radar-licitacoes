@@ -491,6 +491,7 @@ describe('Painel', () => {
 
   describe('talvez interesse', () => {
     const talvez = (parcial: Partial<TalvezInteresse> = {}): TalvezInteresse => ({
+      dias: 30,
       calculado_em: '2026-11-26T06:00:00-03:00',
       metodo: 'vizinho',
       rotulos: 4,
@@ -503,6 +504,7 @@ describe('Painel', () => {
           }),
           score: 0.81,
           similaridade: 0.812,
+          nivel: 'alta',
           parecido: {
             id_publico: 'pncp~1/2026',
             objeto: 'Rede coletora de esgoto',
@@ -516,11 +518,14 @@ describe('Painel', () => {
       renderizar(<Painel />, {
         fonte: fonteFalsa({painel: async () => painel(), talvezInteresse: async () => dados}),
       });
+    const abrir = async () =>
+      fireEvent.click(await screen.findByRole('button', {name: 'Mostrar talvez interesse'}));
 
     it('painel_talvez_mostra_o_edital_e_o_parecido_com_links', async () => {
       mostrarTalvez(talvez());
       const botao = await screen.findByRole('button', {name: 'Mostrar talvez interesse'});
       expect(botao.getAttribute('aria-expanded')).toBe('false');
+      await abrir();
       const objeto = await screen.findByRole('link', {
         name: 'Sistema de esgotamento sanitário em Olinda',
       });
@@ -528,17 +533,27 @@ describe('Painel', () => {
       const parecido = screen.getByRole('link', {name: 'Rede coletora de esgoto'});
       expect(parecido.getAttribute('href')).toBe(`/edital/${encodeURIComponent('pncp~1/2026')}`);
       expect(screen.getByText('Vamos participar')).toBeTruthy();
-      expect(screen.getByText('81%')).toBeTruthy();
-      expect(screen.getByText(/^Comparados com 4 editais triados/)).toBeTruthy();
+      expect(screen.getByText('alta (0,81)')).toBeTruthy();
+      expect(screen.queryByText(/%/)).toBeNull();
+      expect(screen.getByText(/^Comparados com 4 editais triados \(publicados nos últimos 30 dias/)).toBeTruthy();
     });
 
     it('painel_talvez_com_sementes_e_sem_calculo', async () => {
       mostrarTalvez(talvez({metodo: 'sementes', rotulos: 0, itens: []}));
+      await abrir();
       expect(await screen.findByText(/^Ainda sem triagem: comparados com os editais/)).toBeTruthy();
       expect(screen.getByText('Nada parecido fora do filtro agora.')).toBeTruthy();
       cleanup();
 
+      mostrarTalvez(talvez({metodo: 'sementes', rotulos: 2, itens: []}));
+      await abrir();
+      expect(
+        await screen.findByText(/^Comparados com 2 editais triados e, com peso menor, com os que o filtro pega/),
+      ).toBeTruthy();
+      cleanup();
+
       mostrarTalvez(talvez({calculado_em: null, metodo: null, itens: []}));
+      await abrir();
       expect(await screen.findByText('A lista ainda não foi calculada.')).toBeTruthy();
     });
 
@@ -550,6 +565,10 @@ describe('Painel', () => {
       renderizar(<Painel />, {
         fonte: fonteFalsa({painel: async () => painel(), talvezInteresse: chamada}),
       });
+      // Recolhida, não busca nada.
+      await screen.findByRole('link', {name: '3 para decidir'});
+      expect(chamada).not.toHaveBeenCalled();
+      await abrir();
       expect(
         await screen.findByText('Não foi possível carregar o talvez interesse'),
       ).toBeTruthy();
@@ -558,7 +577,7 @@ describe('Painel', () => {
       expect(
         await screen.findByRole('link', {name: 'Sistema de esgotamento sanitário em Olinda'}),
       ).toBeTruthy();
-      expect(chamada).toHaveBeenCalledWith(30);
+      expect(chamada).toHaveBeenCalledTimes(2);
     });
   });
 });

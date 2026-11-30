@@ -293,7 +293,13 @@ export function criarFonteExemplo(
     },
     preferencias: async () => preferencias(),
     // O exemplo não tem embeddings: a seção mostra que a lista ainda não foi calculada.
-    talvezInteresse: async () => ({calculado_em: null, metodo: null, rotulos: 0, itens: []}),
+    talvezInteresse: async () => ({
+      dias: 30,
+      calculado_em: null,
+      metodo: null,
+      rotulos: 0,
+      itens: [],
+    }),
     salvarPrioridade: async nova => {
       // Como PreferenciasIn: só uma permutação dos quatro critérios (a API responde 422).
       if (PERMUTACAO_ERRADA(nova)) throw erro422();
