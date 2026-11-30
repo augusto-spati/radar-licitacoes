@@ -1,6 +1,7 @@
 """Formato de saída da API: datas ISO sem fuso (Brasília) e valores como string decimal."""
 
 import re
+from collections.abc import Sequence
 from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
@@ -17,6 +18,7 @@ from radar.analise import (
     pagina_no_documento,
 )
 from radar.api.identidade import nome_de_exibicao
+from radar.api.modelos_propostas import PropostaOut, propostas_out
 from radar.coleta import FalhaColeta
 from radar.editais import (
     EditalDetalhe,
@@ -29,6 +31,7 @@ from radar.editais import (
     TriagemResumo,
     id_publico,
 )
+from radar.editais.propostas import Proposta
 from radar.precos import Abrangencia, Origem, Referencia
 
 FUSO = ZoneInfo("America/Sao_Paulo")
@@ -138,6 +141,8 @@ class EditalDetalheOut(EditalResumoOut):
     situacao_normalizada: Situacao
     data_publicacao: str | None
     data_abertura_proposta: str | None
+    # Propostas de todas as proponentes (Sanepar, depois do resultado); vazio sem dados.
+    proponentes: list[PropostaOut] = []
 
 
 class ListaOut(BaseModel):
@@ -232,7 +237,7 @@ def resumo_out(edital: EditalResumo) -> EditalResumoOut:
     )
 
 
-def detalhe_out(edital: EditalDetalhe) -> EditalDetalheOut:
+def detalhe_out(edital: EditalDetalhe, proponentes: Sequence[Proposta] = ()) -> EditalDetalheOut:
     return EditalDetalheOut(
         **resumo_out(edital).model_dump(),
         orgao_cnpj=edital.orgao_cnpj,
@@ -240,6 +245,7 @@ def detalhe_out(edital: EditalDetalhe) -> EditalDetalheOut:
         situacao_normalizada=edital.situacao_normalizada,
         data_publicacao=_iso(edital.data_publicacao),
         data_abertura_proposta=_iso(edital.data_abertura_proposta),
+        proponentes=propostas_out(proponentes),
     )
 
 
