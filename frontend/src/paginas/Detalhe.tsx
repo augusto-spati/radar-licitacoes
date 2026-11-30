@@ -227,7 +227,11 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
           </MetadataList>
         </VStack>
       </Section>
-      {edital.aderencia && <Section><PontuacaoAderencia aderencia={edital.aderencia} /></Section>}
+      {edital.aderencia && (
+        <Section>
+          <PontuacaoAderencia aderencia={edital.aderencia} />
+        </Section>
+      )}
       <Section>
         <AderenciaDoEdital id={edital.id_publico} />
       </Section>

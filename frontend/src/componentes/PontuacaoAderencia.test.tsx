@@ -6,22 +6,26 @@ import {edital, fonteFalsa, renderizar} from '../testes/apoio';
 import {CartaoEdital} from './CartaoEdital';
 import {PontuacaoAderencia} from './PontuacaoAderencia';
 
-const ADERENCIA: AderenciaEmpresa = {
-  pontos: 72,
+const ENCAIXE: AderenciaEmpresa = {
+  pontos: 35,
+  estimados: 0,
+  baixa_confianca: false,
   criterios: [
     {
       criterio: 'linha_servico',
       rotulo: 'Linha de serviço',
       pontos: 30,
       maximo: 30,
-      motivo: 'serviços comerciais e hidrometria (termo “religa”)',
+      motivo: 'linha comercial',
+      estimado: false,
     },
     {
       criterio: 'geografia',
       rotulo: 'Geografia',
       pontos: 5,
       maximo: 10,
-      motivo: '~480 km da base Sede (raio 300 km): até o dobro do raio',
+      motivo: '~480 km da base Sede (raio 300 km; distância até o órgão, Limeira)',
+      estimado: false,
     },
   ],
   portas: [
@@ -29,35 +33,75 @@ const ADERENCIA: AderenciaEmpresa = {
   ],
 };
 
+const FORA: AderenciaEmpresa = {
+  ...ENCAIXE,
+  pontos: 30,
+  portas: [
+    {chave: 'me_epp', rotulo: 'Fora: exclusivo ME/EPP', motivo: 'edital exclusivo', fora: true},
+  ],
+};
+
+const SEM_DADOS: AderenciaEmpresa = {
+  ...ENCAIXE,
+  portas: [],
+  estimados: 1,
+  baixa_confianca: true,
+  criterios: [{...ENCAIXE.criterios[1], estimado: true}],
+};
+
 afterEach(cleanup);
 
 describe('PontuacaoAderencia', () => {
-  it('mostra a nota, as portas e a quebra por critério com o motivo', () => {
-    renderizar(<PontuacaoAderencia aderencia={ADERENCIA} />, {fonte: fonteFalsa()});
+  it('mostra a nota de encaixe, as portas e a quebra por critério com o motivo', () => {
+    renderizar(<PontuacaoAderencia aderencia={ENCAIXE} />, {fonte: fonteFalsa()});
 
-    expect(screen.getByRole('heading', {name: 'Aderência à empresa: 72/100'})).toBeTruthy();
+    expect(screen.getByRole('heading', {name: 'Encaixe com a empresa: 35/100'})).toBeTruthy();
     expect(screen.getByText('Só em consórcio: valor acima do teto')).toBeTruthy();
     expect(screen.getByText('Linha de serviço')).toBeTruthy();
     expect(screen.getByText('30/30')).toBeTruthy();
     expect(screen.getByText('5/10')).toBeTruthy();
-    expect(screen.getByText(/até o dobro do raio/)).toBeTruthy();
+    expect(screen.getByText(/distância até o órgão/)).toBeTruthy();
+    expect(screen.queryByText(/estimados por falta de dado/)).toBeNull();
+    expect(screen.queryByText('baixa confiança')).toBeNull();
+  });
+
+  it('mostra a porta fora', () => {
+    renderizar(<PontuacaoAderencia aderencia={FORA} />, {fonte: fonteFalsa()});
+
+    expect(screen.getByText('Fora: exclusivo ME/EPP: edital exclusivo')).toBeTruthy();
+  });
+
+  it('conta os estimados e marca baixa confiança', () => {
+    renderizar(<PontuacaoAderencia aderencia={SEM_DADOS} />, {fonte: fonteFalsa()});
+
+    expect(screen.getByText('1 de 1 critérios estimados por falta de dado')).toBeTruthy();
+    expect(screen.getByText('baixa confiança')).toBeTruthy();
+    expect(screen.getByText('Geografia (estimado)')).toBeTruthy();
   });
 });
 
-describe('CartaoEdital com aderência', () => {
+describe('CartaoEdital com encaixe', () => {
   const agora = new Date('2026-11-26T12:00:00-03:00');
 
-  it('mostra o número da aderência quando a API manda', () => {
-    renderizar(<CartaoEdital edital={edital({aderencia: ADERENCIA})} href="/x" agora={agora} />, {
+  it('mostra o número do encaixe quando a API manda', () => {
+    renderizar(<CartaoEdital edital={edital({aderencia: ENCAIXE})} href="/x" agora={agora} />, {
       fonte: fonteFalsa(),
     });
 
-    expect(screen.getByText('aderência 72')).toBeTruthy();
+    expect(screen.getByText('encaixe 35')).toBeTruthy();
   });
 
-  it('sem aderência, nada muda no cartão', () => {
+  it('com porta fora, o número diz "fora"', () => {
+    renderizar(<CartaoEdital edital={edital({aderencia: FORA})} href="/x" agora={agora} />, {
+      fonte: fonteFalsa(),
+    });
+
+    expect(screen.getByText('encaixe 30 · fora')).toBeTruthy();
+  });
+
+  it('sem encaixe, nada muda no cartão', () => {
     renderizar(<CartaoEdital edital={edital()} href="/x" agora={agora} />, {fonte: fonteFalsa()});
 
-    expect(screen.queryByText(/aderência/)).toBeNull();
+    expect(screen.queryByText(/encaixe/)).toBeNull();
   });
 });

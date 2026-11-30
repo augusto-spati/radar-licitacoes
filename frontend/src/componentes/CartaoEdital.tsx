@@ -3,7 +3,7 @@ import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
 import {ehNovo, formatarPrazo, localidadeDoEdital, nomeCampo, valorDoEdital} from '../dados/formatos';
-import type {EditalResumo} from '../dados/tipos';
+import type {AderenciaEmpresa, EditalResumo} from '../dados/tipos';
 import type {UsoTriagem} from '../dados/useTriagem';
 import {SeloFonte} from './SeloFonte';
 import {TokensLinhas} from './TokensLinhas';
@@ -29,6 +29,13 @@ function SeloAderencia({veredito, motivo}: PropsAderencia) {
     return <Token label={rotulo} size="sm" color="yellow" />;
   }
   return <Token label="sem análise · conferir edital" size="sm" color="gray" />;
+}
+
+/** Nota de encaixe com a empresa (0-100); vermelha e "fora" com porta que impede entrar. */
+function SeloEncaixe({encaixe}: {encaixe: AderenciaEmpresa}) {
+  const fora = encaixe.portas.some(porta => porta.fora);
+  const rotulo = `encaixe ${encaixe.pontos}${fora ? ' · fora' : ''}`;
+  return <Token label={rotulo} size="sm" color={fora ? 'red' : 'blue'} />;
 }
 
 // Cartão do template `library` (LibraryCard), sem a miniatura: prazo em
@@ -64,9 +71,7 @@ export function CartaoEdital({edital, href, agora, comAderencia = false, triagem
           {comAderencia && (
             <SeloAderencia veredito={edital.veredito} motivo={edital.motivo_verificar} />
           )}
-          {edital.aderencia && (
-            <Token label={`aderência ${edital.aderencia.pontos}`} size="sm" color="blue" />
-          )}
+          {edital.aderencia && <SeloEncaixe encaixe={edital.aderencia} />}
           {edital.linhas.length > 0 && <TokensLinhas linhas={edital.linhas} />}
         </HStack>
       </VStack>
