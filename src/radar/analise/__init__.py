@@ -111,6 +111,35 @@ from radar.analise.provedor import (
     carregar_config_ia,
 )
 
+# Pontos contestáveis (catálogo fechado, sem IA) e a minuta por template.
+from radar.analise.contestaveis import (  # isort: skip
+    Catalogo,
+    CatalogoInvalido,
+    Contestaveis,
+    DadosEdital,
+    Forca,
+    FundamentoPonto,
+    OpcaoDePrazo,
+    OrigemRegime,
+    OrigemSessao,
+    PontoContestavel,
+    Regime,
+    RegimeDoEdital,
+    TipoPedido,
+    carregar_catalogo,
+    citacoes_fora_do_catalogo,
+    data_do_certame,
+)
+from radar.analise.contestaveis import Evidencia as EvidenciaContestavel  # isort: skip
+from radar.analise.contestaveis import Prazo as PrazoContestavel  # isort: skip
+from radar.analise.contestaveis import avaliar as avaliar_contestaveis  # isort: skip
+from radar.analise.minuta_contestaveis import (  # isort: skip
+    CitacaoForaDoCatalogo,
+    DadosMinuta,
+    gerar_minuta,
+)
+from radar.analise.minuta_contestaveis import CABECALHO as CABECALHO_MINUTA  # isort: skip
+
 __all__ = [
     "CampoRisco",
     "ItemRisco",
@@ -225,4 +254,27 @@ __all__ = [
     "validar_gabaritos",
     "versao_prompt",
     "versao_prompt_atual",
+    "Catalogo",
+    "CatalogoInvalido",
+    "Contestaveis",
+    "DadosEdital",
+    "EvidenciaContestavel",
+    "Forca",
+    "FundamentoPonto",
+    "OrigemRegime",
+    "OrigemSessao",
+    "OpcaoDePrazo",
+    "RegimeDoEdital",
+    "PontoContestavel",
+    "PrazoContestavel",
+    "Regime",
+    "TipoPedido",
+    "avaliar_contestaveis",
+    "carregar_catalogo",
+    "citacoes_fora_do_catalogo",
+    "data_do_certame",
+    "CABECALHO_MINUTA",
+    "CitacaoForaDoCatalogo",
+    "DadosMinuta",
+    "gerar_minuta",
 ]

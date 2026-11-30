@@ -137,3 +137,45 @@ def test_homologacao_de_quantidade_menor_compara_com_o_estimado_dessa_quantidade
     r = resumir([item])
     assert r.desconto == Decimal("0.1000")
     assert r.estimado_considerado == 50000 and r.homologado_considerado == 45000
+
+
+def test_desconto_fora_da_faixa_plausivel_fica_nulo():
+    # Ata com estimado por unidade: homologado 95 vezes o estimado (-9.400%).
+    assert resumir([_item(est="100", hom="9500")]).desconto is None
+    assert resumir([_item(est="100", hom="20")]).desconto is None  # 80% de desconto
+    assert resumir([_item(est="100", hom="30")]).desconto == Decimal("0.7000")  # limite
+    assert resumir([_item(est="100", hom="150")]).desconto == Decimal("-0.5000")
+
+
+def _vencedor(resultado: dict) -> tuple[str | None, str | None]:
+    [item] = interpretar_itens(
+        [
+            {
+                "numeroItem": 1,
+                "valorTotal": 100,
+                "situacaoCompraItemNome": "Homologado",
+                "resultados": [{"valorTotalHomologado": 90, **resultado}],
+            }
+        ]
+    )
+    return item.fornecedor_ni, item.fornecedor_nome
+
+
+def test_pessoa_fisica_pelo_tipo_pelo_documento_mascarado_e_mei_sem_cpf():
+    pf = (None, "Pessoa física")
+    assert (
+        _vencedor({"tipoPessoa": "PF", "niFornecedor": "", "nomeRazaoSocialFornecedor": "Fulano"})
+        == pf
+    )
+    assert (
+        _vencedor({"niFornecedor": "***.456.789-**", "nomeRazaoSocialFornecedor": "Fulano"}) == pf
+    )
+    assert _vencedor({"nomeRazaoSocialFornecedor": "FULANO 12345678909"}) == pf
+    # MEI: CNPJ de 14 dígitos e o CPF do titular no nome, que não se grava.
+    assert _vencedor(
+        {"niFornecedor": "33333333000133", "nomeRazaoSocialFornecedor": "FULANO 12345678909"}
+    ) == ("33333333000133", "FULANO")
+    # Documento mascarado com nome de empresa: fica a empresa, sem documento.
+    assert _vencedor(
+        {"niFornecedor": "**.333.333/0001-**", "nomeRazaoSocialFornecedor": "Alfa Obras Ltda"}
+    ) == (None, "Alfa Obras Ltda")

@@ -47,6 +47,14 @@ from radar.coleta.resultados_pncp import (
     ErroResultados,
     criar_http_resultados,
 )
+from radar.coleta.retencao import (
+    LOTE_PADRAO,
+    RETENCAO_PADRAO_DIAS,
+    ResumoLimpeza,
+    TamanhoBanco,
+    limpar_paginas,
+    medir_banco,
+)
 from radar.coleta.retratos import (
     ClienteEducado,
     ErroFonte,
@@ -71,6 +79,12 @@ from radar.coleta.tcepe import ClienteTcepe, ErroTcepe, NumeroSemBusca, criar_ht
 from radar.coleta.trava import liberar_trava, obter_trava, trava_fonte
 
 __all__ = [
+    "LOTE_PADRAO",
+    "RETENCAO_PADRAO_DIAS",
+    "ResumoLimpeza",
+    "TamanhoBanco",
+    "limpar_paginas",
+    "medir_banco",
     "LEASE_S",
     "LIMITE_ATRASO_H",
     "ORCAMENTO_LAMBDA_S",
