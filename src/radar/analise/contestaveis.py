@@ -10,6 +10,11 @@ As regras preferem os campos estruturados da extração (`visita_tecnica.valor`,
 Onde só há texto, leem o `trecho` literal do edital, frase a frase, e nunca `descricao` ou
 `observacao` (texto da IA); frase com negação, alternativa ou sentido ambíguo não dispara.
 Campo ausente ou em formato inesperado também não.
+
+Toda regra confere que o trecho é de HABILITAÇÃO e fala do assunto da entrada: cláusula de
+execução, segurança do trabalho, medição, penalidade ou reajuste que a extração tenha posto
+no campo errado não vira ponto (auditorias de 2026-11-30; o caso de origem foi "cabos de aço
+com mais de 5% de fios partidos" classificado como atestado).
 """
 
 import re
@@ -25,12 +30,18 @@ from typing import Any, Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from radar.analise.normalizacao import base_do_percentual
+
 # Os dois regimes que o catálogo conhece (chaves de força, prazo e texto)...
 Regime = Literal["lei_14133", "lei_13303"]
 REGIMES: tuple[Regime, ...] = get_args(Regime)
 # ...e o que se sabe do órgão do edital: quando não dá para dizer, não se presume nenhum.
 RegimeDoEdital = Literal["lei_14133", "lei_13303", "nao_identificado"]
 Forca = Literal["forte", "media", "fraca"]
+# De onde vem o argumento: limite escrito na lei que rege a contratação, entendimento do TCU
+# (súmula ou acórdão, em geral firmado sob a lei anterior) ou analogia com a Lei 14.133/2021
+# (estatais). É o que a tela mostra no lugar de "tese forte/média".
+Origem = Literal["lei", "tcu", "analogia"]
 StatusCitacao = Literal["verificado", "secundario"]
 TipoPedido = Literal["impugnacao", "esclarecimento"]
 OrigemRegime = Literal["fonte", "nome_orgao", "padrao"]
@@ -109,13 +120,20 @@ class Entrada(BaseModel):
 
     id: str
     titulo: str
+    # Título do ponto condicional (hipótese a conferir): nunca afirma o que não foi apurado.
+    titulo_condicional: str | None = None
     regra: str
     condicao: str
     tipo_pedido: TipoPedido
     aplicabilidade: list[Regime]
     forca: dict[Regime, Forca]
+    origem: dict[Regime, Origem]
     parametros: dict[str, Any] = {}
     fundamentos: list[str]
+    # Decisões que limitam a tese (jurisprudência contrária, exceção legal): só a `ressalva`
+    # as cita, e ela aparece nas notas internas da minuta e na tela, nunca na peça.
+    contrarios: list[str] = []
+    ressalva: str | None = None
     texto_modelo: str
     texto_modelo_13303: str | None = None
     texto_condicional: str | None = None
@@ -209,6 +227,19 @@ def _conferir_entrada(entrada: Entrada, catalogo: Catalogo) -> None:
         raise CatalogoInvalido(f"entrada {entrada.id}: citação fora do catálogo: {soltas}")
     if set(entrada.forca) != set(entrada.aplicabilidade):
         raise CatalogoInvalido(f"entrada {entrada.id}: `forca` e `aplicabilidade` não batem")
+    if set(entrada.origem) != set(entrada.aplicabilidade):
+        raise CatalogoInvalido(f"entrada {entrada.id}: `origem` e `aplicabilidade` não batem")
+    if entrada.texto_condicional and not entrada.titulo_condicional:
+        raise CatalogoInvalido(
+            f"entrada {entrada.id}: texto condicional sem `titulo_condicional` (o título"
+            " afirmativo não serve a uma hipótese)"
+        )
+    # Pedido de esclarecimento não afirma o que o Radar não apurou (ele não vê o processo).
+    if entrada.tipo_pedido == "esclarecimento" and "sem justificativa" in entrada.titulo.lower():
+        raise CatalogoInvalido(
+            f'entrada {entrada.id}: título de esclarecimento afirma "sem justificativa"'
+        )
+    _conferir_ressalva(entrada, catalogo)
     textos = [
         (regime, texto)
         for regime in entrada.aplicabilidade
@@ -248,8 +279,32 @@ def _conferir_entrada(entrada: Entrada, catalogo: Catalogo) -> None:
             raise CatalogoInvalido(
                 f"entrada {entrada.id}: no regime {regime}, {de_outra_lei} só como analogia"
             )
-    if _SUSPEITO.search(entrada.titulo) or _SIGLA.search(entrada.titulo):
-        raise CatalogoInvalido(f"entrada {entrada.id}: citação escrita à mão no título")
+    for titulo in (entrada.titulo, entrada.titulo_condicional or ""):
+        if _SUSPEITO.search(titulo) or _SIGLA.search(titulo):
+            raise CatalogoInvalido(f"entrada {entrada.id}: citação escrita à mão no título")
+
+
+def _conferir_ressalva(entrada: Entrada, catalogo: Catalogo) -> None:
+    soltas = [chave for chave in entrada.contrarios if chave not in catalogo.citacoes]
+    if soltas:
+        raise CatalogoInvalido(f"entrada {entrada.id}: citação fora do catálogo: {soltas}")
+    if entrada.contrarios and not entrada.ressalva:
+        raise CatalogoInvalido(f"entrada {entrada.id}: `contrarios` sem `ressalva`")
+    if not entrada.ressalva:
+        return
+    # A ressalva fica nas notas internas: pode citar o que ainda está "a conferir", mas só o
+    # que é da entrada, e nunca à mão.
+    permitidas = {*entrada.fundamentos, *entrada.contrarios}
+    for chave in _chaves_citadas(entrada.ressalva):
+        if chave not in permitidas:
+            raise CatalogoInvalido(
+                f"entrada {entrada.id}: a ressalva cita {chave!r}, fora da entrada"
+            )
+    solto = _CAMPO_FORMATO.sub(" ", entrada.ressalva)
+    if _SUSPEITO.search(solto) or _SIGLA.search(solto):
+        raise CatalogoInvalido(
+            f"entrada {entrada.id}: citação escrita à mão na ressalva; use {{cit[chave]}}"
+        )
 
 
 def _estatais_compartilhadas() -> bytes:
@@ -531,12 +586,17 @@ class PontoContestavel(BaseModel):
     id: str
     titulo: str
     forca: Forca
+    # De onde vem o argumento neste regime (lei, TCU ou analogia).
+    origem: Origem
     # O Radar não tem o dado que decide (ex.: quantidade total da parcela): conferir antes.
     condicional: bool
     tipo_pedido: TipoPedido
     regime: Regime
     resumo: str
     argumento: str
+    # O que limita a tese (jurisprudência contrária, exceção legal): para quem decide.
+    ressalva: str | None = None
+    # Vazio no ponto condicional: o Radar não decidiu nada, não há fundamento a mostrar.
     fundamentos: list[FundamentoPonto]
     evidencias: list[Evidencia]
 
@@ -615,9 +675,16 @@ def _lista(valor: Any) -> list[Mapping[str, Any]]:
 
 
 def _confiavel(item: Mapping[str, Any]) -> bool:
-    """Evidência em conflito ou com número sem lastro no edital não sustenta ponto nenhum."""
+    """Evidência em conflito, com número sem lastro, em dúvida (`duvida`: o trecho não
+    sustenta o valor), que diverge de comunicado (`divergencia`) ou que o segundo modelo
+    contestou (`verificacao = "divergente"`) não sustenta ponto nenhum."""
     return not (
-        item.get("conflito") or item.get("numero_sem_lastro") or item.get("quantidade_sem_lastro")
+        item.get("conflito")
+        or item.get("numero_sem_lastro")
+        or item.get("quantidade_sem_lastro")
+        or item.get("duvida")
+        or item.get("divergencia")
+        or item.get("verificacao") == "divergente"
     )
 
 
@@ -712,6 +779,8 @@ class Disparo:
     # Só números, unidades e rótulos fixos do código: nunca texto do edital ou da IA.
     fatos: dict[str, str] = field(default_factory=dict)
     condicional: bool = False
+    # Teto da força deste disparo (dado menos seguro que o do catálogo); nulo: a do catálogo.
+    forca: Forca | None = None
 
 
 Regra = Callable[[Contexto, Entrada], list[Disparo]]
@@ -737,6 +806,59 @@ def _juntar(disparos: list[Disparo], fato: str) -> list[Disparo]:
     ]
 
 
+def _texto(item: Mapping[str, Any]) -> str:
+    """O trecho inteiro, já plano (para o que vale no trecho todo, não frase a frase)."""
+    return " ".join(_frases(item))
+
+
+# Vocabulário de execução, segurança do trabalho, medição, penalidade, reajuste e garantia:
+# trecho assim não é exigência de habilitação técnica, ainda que a extração o tenha posto em
+# `atestados[]` ("cabos de aço ... mais de 5% de fios partidos", OE-306 30.13 "mais de 50
+# funcionários").
+_EXECUCAO = re.compile(
+    r"\bcabos?\b|\bfios?\b|\bguindast|\bescavadeir|\bicamento\b|\bnr[- ]?\d"
+    r"|\bseguranca do trabalho|\bfuncionarios\b|\btrabalhadores\b|\bempregados\b|\bepis?\b"
+    r"|\bmulta\b|\bsancao|\bsancoes\b|\bpenalidade|\brescis|\bmedi(?:cao|coes|dos|das|r)\b"
+    r"|\bboletim\b|\btoleranci|\breajust|\bipca\b|\bincc\b|\bbdi\b|\bgarantia\b|\bcaucao\b"
+    r"|\bcronograma\b|\bmeta\b|\bremuneracao\b|\bacrescimos?\b|\bsupress|\bcontratada\b"
+    r"|\bfiscalizacao\b|\bproctor\b|\bensaio\b|\bmao de obra\b|\bpagamentos?\b|\bnotas? fisca"
+)
+# O trecho fala de habilitação técnica. "Execução de no mínimo 4.500.000 m de ..." é o bullet
+# de um quadro de atestados (OE-306, Quadro A), que não repete a palavra "atestado".
+_HABILITACAO_TECNICA = re.compile(
+    r"\batestad|\bacervo\b|\bcat\b|\bcapacidade tecnic|\bcapacitacao tecnic|\bexperiencia\b"
+    r"|\bqualificacao tecnic|\bparcelas? de maior relevancia|\bquadro [a-z]\b"
+    r"|\b(?:execucao|elaboracao|fornecimento|implantacao|assentamento) de"
+    r" (?:no minimo|minimo de|\d)"
+)
+# Unidade que não é quantidade física de serviço: percentual, tempo, dinheiro, pessoas e
+# contagem de documentos ("no mínimo 2 atestados" gravado como quantidade 2).
+_UNIDADE_NAO_FISICA = re.compile(
+    r"(?:%|porcent\w*|percent\w*|dias?|dias uteis|mes(?:es)?|anos?|horas?|h|minutos?|r\$|reais"
+    r"|funcionarios|trabalhadores|empregados|pessoas|profissionais|atestados?|vias?)\.?"
+)
+_UNIDADE_PERCENTUAL = re.compile(r"(?:%|porcent\w*|percent\w*)\.?")
+# "60% das quantidades da parcela": o percentual já é a razão sobre o total.
+_FRACAO_DO_TOTAL = re.compile(r"\b(?:quantidades?|quantitativos?|parcelas?|do objeto|previst)")
+ClasseDoAtestado = Literal["quantidade", "fracao"]
+
+
+def _classe_do_atestado(atestado: Mapping[str, Any]) -> ClasseDoAtestado | None:
+    """`quantidade`: exigência de habilitação com quantidade física de serviço. `fracao`: o
+    edital dá a exigência em percentual do quantitativo. Nulo: não é quantidade de atestado
+    (cláusula de execução, ou unidade que não mede serviço)."""
+    texto = _texto(atestado)
+    de_habilitacao = bool(_HABILITACAO_TECNICA.search(texto))
+    if _EXECUCAO.search(texto) and not de_habilitacao:
+        return None
+    unidade = _plano(str(atestado.get("unidade") or ""))
+    if not _UNIDADE_NAO_FISICA.fullmatch(unidade):
+        return "quantidade"
+    if _UNIDADE_PERCENTUAL.fullmatch(unidade) and de_habilitacao and _FRACAO_DO_TOTAL.search(texto):
+        return "fracao"
+    return None
+
+
 @_regra
 def atestado_acima_da_fracao(ctx: Contexto, entrada: Entrada) -> list[Disparo]:
     fracao_maxima = Decimal(str(entrada.parametros["fracao_maxima"]))
@@ -745,6 +867,8 @@ def atestado_acima_da_fracao(ctx: Contexto, entrada: Entrada) -> list[Disparo]:
     for atestado in _lista(ctx.exigencias.get("atestados")):
         exigido = _decimal(atestado.get("quantidade"))
         if exigido is None or exigido <= 0 or not _confiavel(atestado):
+            continue
+        if _classe_do_atestado(atestado) != "quantidade":
             continue
         # `quantidade_total` ainda não sai da extração: hoje o caminho é sempre o condicional.
         total = _decimal(atestado.get("quantidade_total"))
@@ -789,11 +913,49 @@ def atestado_acima_da_fracao(ctx: Contexto, entrada: Entrada) -> list[Disparo]:
     return disparos
 
 
-# A frase trata do atestado (e não do objeto, do pagamento ou do local da obra).
-_SOBRE_ATESTADO = re.compile(r"\batestad\w*|\bcertid\w* de acervo|\bexperiencia\b|\bcomprov\w*")
+@_regra
+def atestado_em_percentual_acima_da_fracao(ctx: Contexto, entrada: Entrada) -> list[Disparo]:
+    """ "Atestado de no mínimo 70% do quantitativo previsto": o percentual está escrito no
+    edital, não depende do total da parcela. Até o limite (50%), nada a contestar."""
+    fracao_maxima = Decimal(str(entrada.parametros["fracao_maxima"]))
+    disparos: list[Disparo] = []
+    for atestado in _lista(ctx.exigencias.get("atestados")):
+        exigido = _decimal(atestado.get("quantidade"))
+        if exigido is None or not 0 < exigido <= 100 or not _confiavel(atestado):
+            continue
+        if _classe_do_atestado(atestado) != "fracao" or exigido / 100 <= fracao_maxima:
+            continue
+        percentual = _percentual(exigido / 100, fracao_maxima)
+        disparos.append(
+            Disparo(
+                resumo=(
+                    f"Atestado de {percentual} do quantitativo, percentual escrito no próprio"
+                    f" edital; o limite é {_percentual(fracao_maxima)}."
+                ),
+                evidencias=[_evidencia("atestados", atestado)],
+                fatos={"percentual": percentual},
+            )
+        )
+    return _juntar(disparos, "percentual")
+
+
+# A frase trata do atestado (e não do objeto, do pagamento ou do local da obra). "Comprovar"
+# sozinho não basta: "comprovar a regularidade fiscal nos últimos 5 anos" e "serviços
+# executados no município ... comprovados por medição" não são atestado.
+_SOBRE_ATESTADO = re.compile(
+    r"\batestad\w*|\bcertid\w* de acervo|\bacervo tecnic\w*|\bexperiencia\b|\bcapacidade tecnic"
+)
+# Medição, boletim e treinamento de segurança: cláusula de execução, não de habilitação.
+_FRASE_DE_EXECUCAO = re.compile(r"\bmedic\w*|\bboletim\b|\btreinamento\b|\bnr[- ]?\d")
 _LIMITE_TEMPO = re.compile(
     r"\bnos? ultimos? (?:\d+|\w+)(?: \(\w+\))? (?:anos|meses)\b"
     r"|\b(?:emitid|expedid|executad|realizad)\w* ha (?:menos de|no maximo|ate)\b"
+)
+# "Não serão aceitos atestados emitidos há mais de 5 anos": a negação da aceitação é a própria
+# restrição (não é a negação de uma exigência).
+_LIMITE_TEMPO_PELA_RECUSA = re.compile(
+    r"\bnao ser(?:a|ao) (?:aceit|admitid|considerad)\w*[^;]{0,60}?"
+    r"\b(?:emitid|expedid|executad|concluid|realizad)\w* ha mais de\b"
 )
 # "executado no estado": particípio que qualifica o atestado. "será realizada no município" é
 # o local de execução do objeto, não exigência de sede: o futuro passivo fica de fora.
@@ -812,12 +974,18 @@ def atestado_com_limite_de_tempo_ou_local(ctx: Contexto, entrada: Entrada) -> li
             continue
         limites: list[str] = []
         for frase in _frases(atestado):
-            if not _SOBRE_ATESTADO.search(frase) or _NEGA.search(frase):
+            if not _SOBRE_ATESTADO.search(frase) or _FRASE_DE_EXECUCAO.search(frase):
+                continue
+            if _LIMITE_TEMPO_PELA_RECUSA.search(frase):
+                limites.append("limite de tempo")
+                continue
+            if _NEGA.search(frase):
                 continue
             if _LIMITE_TEMPO.search(frase):
                 limites.append("limite de tempo")
-            # "no Estado ou fora dele" não restringe local nenhum.
-            if _LIMITE_LOCAL.search(frase) and "ou fora" not in frase:
+            # "no Estado ou fora dele" não restringe local nenhum; "executados sob o regime de
+            # consórcio" fala do contrato, não do lugar.
+            if _LIMITE_LOCAL.search(frase) and "ou fora" not in frase and "regime de" not in frase:
                 limites.append("limite de local")
         if not limites:
             continue
@@ -838,7 +1006,19 @@ _POR_EXTENSO = {
 }  # fmt: skip
 _MINIMO_ATESTADOS = re.compile(
     r"\b(?:no minimo|minimo de|pelo menos|ao menos) (\d+|\w+)(?: \(\w+\))? atestados\b"
+    # "2 (dois) atestados, no mínimo": o mínimo depois do número.
+    r"|\b(\d+|\w+)(?: \(\w+\))? atestados,? (?:no minimo|pelo menos|ao menos)\b"
 )
+# "Somatória" (feminino) e "soma de atestados/quantidades" são o mesmo "somatório".
+_SOMATORIA = re.compile(r"\bsomatoria\b")
+_SOMA_DE = re.compile(r"\bsoma (?=d[eo]s? atestad|d[ea]s? quantidad)")
+# Vedação restrita a capacidade de unidade localizada (vazão, potência, reservação: OE-269
+# 22.2.2.1.1) ou a serviços não concomitantes: é a restrição que o tribunal de contas admite,
+# não a vedação geral ao somatório.
+_UNIDADE_LOCALIZADA = re.compile(
+    r"\bunidades? localizad|\bvazao\b|\bpotencia\b|\bcapacidade de reserv"
+)
+_CONCOMITANTE = re.compile(r"\bconcomitan")
 # A proibição e o "somatório" na mesma oração (sem vírgula no meio): "não será aceito atestado
 # sem registro, sendo admitido o somatório" não é vedação ao somatório.
 _SEM_SOMATORIO = re.compile(
@@ -876,19 +1056,27 @@ _ALTERNATIVA = re.compile(r"\bsomatorio\b|\bpodera(?:o)?\b|\bfacultad\w*|\badmit
 _IMPOE = re.compile(r"\b(?:dever\w*|exig\w*|obrigatori\w*|somente|apenas|exclusivamente)\b")
 
 
+def _frases_do_somatorio(atestado: Mapping[str, Any]) -> list[str]:
+    return [_SOMA_DE.sub("somatorio ", _SOMATORIA.sub("somatorio", f)) for f in _frases(atestado)]
+
+
 @_regra
 def atestado_com_numero_minimo(ctx: Contexto, entrada: Entrada) -> list[Disparo]:
     disparos: list[Disparo] = []
     for atestado in _lista(ctx.exigencias.get("atestados")):
         if not _confiavel(atestado):
             continue
+        frases = _frases_do_somatorio(atestado)
+        if any(_UNIDADE_LOCALIZADA.search(frase) for frase in frases):
+            continue
         restricoes: list[str] = []
-        for frase in _frases(atestado):
-            if _NEGA.search(frase):
+        for frase in frases:
+            if _NEGA.search(frase) or _CONCOMITANTE.search(frase):
                 continue
             hipotese = _HIPOTESE.search(frase) and not _IMPOE.search(frase)
             if (m := _MINIMO_ATESTADOS.search(frase)) and not hipotese:
-                minimo = int(m[1]) if m[1].isdigit() else _POR_EXTENSO.get(m[1], 0)
+                numero = m[1] or m[2]
+                minimo = int(numero) if numero.isdigit() else _POR_EXTENSO.get(numero, 0)
                 if minimo >= 2:
                     restricoes.append(f"número mínimo de {minimo} atestados")
             # Oração a oração: "não é vedada a subcontratação, mas é vedado o somatório" veda.
@@ -913,7 +1101,10 @@ def atestado_com_numero_minimo(ctx: Contexto, entrada: Entrada) -> list[Disparo]
         restricao = " e ".join(dict.fromkeys(restricoes))
         disparos.append(
             Disparo(
-                resumo=f"Atestados com {restricao}.",
+                resumo=(
+                    f"Atestados com {restricao}. A restrição é admitida quando justificada:"
+                    " peça a justificativa técnica."
+                ),
                 evidencias=[_evidencia("atestados", atestado)],
                 fatos={"restricao": restricao},
             )
@@ -921,12 +1112,35 @@ def atestado_com_numero_minimo(ctx: Contexto, entrada: Entrada) -> list[Disparo]
     return _juntar(disparos, "restricao")
 
 
+# A declaração que afasta o ponto é a ALTERNATIVA à visita (de conhecimento do local, do
+# responsável técnico, "substituída por declaração"). "Declaração de Visita" ou "Atestado de
+# Visita" emitido pelo órgão é o comprovante da própria visita: não é alternativa.
+_DECLARACAO_ALTERNATIVA = re.compile(
+    r"\bdeclaracao[^.;]{0,60}?\b(?:conhecimento|ciencia|dispensa|abr\w* mao|renuncia)"
+    r"|\bsubstitu\w*[^.;]{0,40}?\bdeclaracao|\bdeclaracao[^.;]{0,40}?\b(?:substitu|em lugar)"
+    r"|\b(?:alternativ\w*|opc\w*|optar)[^.;]{0,40}?\bdeclaracao"
+    r"|\bdispens\w*|\bou (?:mediante |por |de |a )?declaracao\b"
+    r"|\bdeclaracao[^.;]{0,40}?\bresponsave\w* tecnic"
+)
+_VISITA = re.compile(r"\b(?:visita|vistoria)s?\b")
+# Vistoria da fiscalização durante a execução do contrato não é a visita da licitação.
+_VISITA_NA_EXECUCAO = re.compile(r"\bcontratada\b|\bdurante a execucao\b|\bacompanhar\b")
+_DA_LICITACAO = re.compile(r"\blicitante|\bproponente|\bpropostas?\b|\blicitacao\b")
+
+
 @_regra
 def visita_obrigatoria_sem_declaracao(ctx: Contexto, entrada: Entrada) -> list[Disparo]:
+    """`visita_tecnica.valor = "obrigatoria"` vem da IA: o trecho precisa sustentá-lo (dizer
+    que a visita é obrigatória, e não que é facultativa) e não trazer a alternativa."""
     visita = _mapa(ctx.exigencias.get("visita_tecnica"))
     if visita is None or visita.get("valor") != "obrigatoria" or not _confiavel(visita):
         return []
-    if any("declaracao" in frase for frase in _frases(visita)):
+    texto = _texto(visita)
+    if not _VISITA.search(texto) or "obrigat" not in texto or "facultativ" in texto:
+        return []
+    if _VISITA_NA_EXECUCAO.search(texto) and not _DA_LICITACAO.search(texto):
+        return []
+    if _DECLARACAO_ALTERNATIVA.search(texto):
         return []
     return [
         Disparo(
@@ -940,50 +1154,99 @@ def visita_obrigatoria_sem_declaracao(ctx: Contexto, entrada: Entrada) -> list[D
     ]
 
 
+# O próprio trecho traz a justificativa da vedação: não há o que perguntar.
+_JUSTIFICA = re.compile(
+    r"\bjustific\w*|\btendo em vista\b|\bem razao\b|\bem virtude\b|\bcomplexidade\b"
+    r"|\bconsiderando\b|\bmotiv\w*"
+)
+
+
 @_regra
 def consorcio_vedado(ctx: Contexto, entrada: Entrada) -> list[Disparo]:
     consorcio = _mapa(ctx.exigencias.get("consorcio"))
     if consorcio is None or consorcio.get("valor") != "vedado" or not _confiavel(consorcio):
         return []
+    if _JUSTIFICA.search(_texto(consorcio)):
+        return []
     return [
         Disparo(
             resumo=(
-                "Consórcio vedado. O edital raramente traz a justificativa: peça que o órgão a"
-                " indique antes de pensar em impugnar."
+                "Consórcio vedado. A vedação é legítima quando motivada no processo, que o"
+                " Radar não vê: peça que o órgão indique a justificativa antes de pensar em"
+                " impugnar."
             ),
             evidencias=[_evidencia("consorcio", consorcio)],
         )
     ]
 
 
+_CONSORCIADA = re.compile(r"\bconsorci\w*")
+_ROTULOS_CAPITAL = {
+    "capital_social_minimo": "capital social mínimo",
+    "patrimonio_liquido_minimo": "patrimônio líquido mínimo",
+}
+
+
+def _dentro_da_faixa(
+    numero: Decimal, indice: str, operador: Any, parametros: Mapping[str, Any]
+) -> bool:
+    """LG, LC e SG: mínimo acima de `limites_minimos` e, se houver, até `ate_minimos`. EG:
+    máximo abaixo de `limites_maximos` e, se houver, a partir de `desde_maximos`."""
+    minimos = parametros.get("limites_minimos", {})
+    maximos = parametros.get("limites_maximos", {})
+    if indice in minimos and operador in (">=", ">"):
+        ate = parametros.get("ate_minimos", {}).get(indice)
+        return numero > Decimal(str(minimos[indice])) and (
+            ate is None or numero <= Decimal(str(ate))
+        )
+    if indice in maximos and operador in ("<=", "<"):
+        desde = parametros.get("desde_maximos", {}).get(indice)
+        return numero < Decimal(str(maximos[indice])) and (
+            desde is None or numero >= Decimal(str(desde))
+        )
+    return False
+
+
 @_regra
 def indices_contabeis_fora_do_usual(ctx: Contexto, entrada: Entrada) -> list[Disparo]:
     """`indices_contabeis[]`: `indice` (lg, lc, sg, eg), `operador` (>=, >, <=, <) e `numero`.
-    Operador nulo (a extração achou o sentido contrário ao usual) não dispara."""
-    minimos = entrada.parametros.get("limites_minimos", {})
-    maximos = entrada.parametros.get("limites_maximos", {})
+    Operador nulo (a extração achou o sentido contrário ao usual) não dispara. Índice exigido
+    só de consorciada também não: o acréscimo para consórcio é previsto em lei.
+
+    Duas entradas usam esta regra, cada uma com a sua faixa: a moderada (acima do piso usual,
+    pedido de justificativa) e a extrema (impugnação)."""
     achados: list[tuple[str, Mapping[str, Any]]] = []
     for item in _lista(ctx.exigencias.get("indices_contabeis")):
         indice = str(item.get("indice") or "").lower()
         numero = _decimal(item.get("numero"))
         operador = item.get("operador")
-        if numero is None or not _confiavel(item):
+        if numero is None or not _confiavel(item) or _CONSORCIADA.search(_texto(item)):
             continue
-        if indice in minimos and operador in (">=", ">"):
-            if numero > Decimal(str(minimos[indice])):
-                achados.append((f"{indice.upper()} {operador} {_numero(numero)}", item))
-        elif indice in maximos and operador in ("<=", "<"):
-            if numero < Decimal(str(maximos[indice])):
-                achados.append((f"{indice.upper()} {operador} {_numero(numero)}", item))
+        if _dentro_da_faixa(numero, indice, operador, entrada.parametros):
+            achados.append((f"{indice.upper()} {operador} {_numero(numero)}", item))
     if not achados:
         return []
     indices = ", ".join(texto for texto, _ in achados)
+    if entrada.tipo_pedido == "esclarecimento":
+        resumo = (
+            f"Índice contábil acima do piso usual: {indices}. A exigência é legítima quando"
+            " justificada no processo, que o Radar não vê: peça a justificativa."
+        )
+        # Índice acima de 1 junto com capital ou patrimônio líquido mínimo é cumulação que o
+        # tribunal de contas admite quando motivada: reforça a pergunta, não a impugnação.
+        if any(_mapa(ctx.exigencias.get(campo)) is not None for campo in _ROTULOS_CAPITAL):
+            resumo += (
+                " O edital também exige capital ou patrimônio líquido mínimo; a cumulação é"
+                " admitida quando motivada."
+            )
+    else:
+        resumo = (
+            f"Índice contábil muito acima do usual: {indices}. O processo precisa trazer a"
+            " justificativa do índice."
+        )
     return [
         Disparo(
-            resumo=(
-                f"Índice contábil mais rigoroso que o parâmetro de triagem: {indices}."
-                " O edital precisa trazer a justificativa do índice."
-            ),
+            resumo=resumo,
             evidencias=[_evidencia("indices_contabeis", item) for _, item in achados],
             fatos={"indices": indices},
         )
@@ -994,80 +1257,139 @@ _PISO = re.compile(
     r"\bminim[oa]s?\b|\bnao inferior(?:es)? a\b|\bigual ou superior\b|\bno minimo\b"
     r"|\bsuperior(?:es)? a\b|\bpelo menos\b"
 )
-# "Faturamento" que não é requisito de habilitação: cobrança do contrato ou porte da empresa.
+# "Receita bruta" e "receita operacional" são o mesmo piso com outro nome.
+_FATURAMENTO = re.compile(
+    r"\bfaturamento\b|\breceita (?:operacional )?bruta\b|\breceita operacional\b"
+)
+# "Faturamento" que não é requisito de habilitação: cobrança do contrato, porte da empresa,
+# pedido mínimo por ordem de fornecimento, base de imposto e o teste de compromissos
+# assumidos (receita comparada com os contratos firmados), que a lei prevê.
 _FATURAMENTO_ALHEIO = re.compile(
     r"\bmedic\w*|\bnotas? fisca\w*|\bpagamento\w*|\btratamento diferenciado\b|\bmicroempresa\w*"
     r"|\bpequeno porte\b|\blimite legal\b|\bme/epp\b|\bepp\b|\bemitid\w*|\bemissao\b"
     r"|\bnao ultrapass\w*|\bnao exced\w*"
+    r"|\bcontratada\b|\bmensa(?:l|is)\b|\bantecedencia\b|\bcompromissos assumidos\b"
+    r"|\bcontratos firmados\b|\bpedidos?\b|\bordem de (?:fornecimento|servico)\b|\baliquota\b"
 )
 _RENTABILIDADE = re.compile(r"\b(?:indices?|grau|taxa) de (?:rentabilidade|lucratividade)\b")
 
 
 @_regra
 def faturamento_ou_rentabilidade(ctx: Contexto, entrada: Entrada) -> list[Disparo]:
-    """Só os documentos de habilitação, e só a frase que exige um piso de faturamento ou um
-    índice de rentabilidade. Sem campo estruturado para isso, texto ambíguo não dispara."""
-    disparos: list[Disparo] = []
+    """Só os documentos de habilitação, e só a frase que exige um piso de faturamento
+    (`parametros.fato = "faturamento"`) ou um índice de rentabilidade (`"rentabilidade"`): são
+    duas entradas, cada uma com o seu fundamento. Sem campo estruturado para isso, texto
+    ambíguo não dispara."""
+    fato = entrada.parametros.get("fato")
+    evidencias: list[Evidencia] = []
     for documento in _lista(ctx.exigencias.get("documentos")):
         if not _confiavel(documento):
             continue
-        exigencias: list[str] = []
         for frase in _frases(documento):
             if _NEGA.search(frase) or not _EXIGE.search(frase):
                 continue
-            if (
-                "faturamento" in frase
+            piso_de_faturamento = (
+                _FATURAMENTO.search(frase)
                 and _PISO.search(frase)
                 and not _FATURAMENTO_ALHEIO.search(frase)
-            ):
-                exigencias.append("faturamento mínimo")
-            if _RENTABILIDADE.search(frase):
-                exigencias.append("índice de rentabilidade ou lucratividade")
-        if not exigencias:
-            continue
-        exigencia = " e ".join(dict.fromkeys(exigencias))
-        disparos.append(
-            Disparo(
-                resumo=f"O trecho exige {exigencia}.",
-                evidencias=[_evidencia("documentos", documento)],
-                fatos={"exigencia": exigencia},
             )
+            if (fato == "faturamento" and piso_de_faturamento) or (
+                fato == "rentabilidade" and _RENTABILIDADE.search(frase)
+            ):
+                evidencias.append(_evidencia("documentos", documento))
+                break
+    if not evidencias:
+        return []
+    exigencia = {
+        "faturamento": "faturamento mínimo",
+        "rentabilidade": "índice de rentabilidade ou lucratividade",
+    }[str(fato)]
+    return [
+        Disparo(
+            resumo=f"O trecho exige {exigencia}.",
+            evidencias=evidencias,
+            fatos={"exigencia": exigencia},
         )
-    return _juntar(disparos, "exigencia")
+    ]
 
 
-_ROTULOS_CAPITAL = {
-    "capital_social_minimo": "capital social mínimo",
-    "patrimonio_liquido_minimo": "patrimônio líquido mínimo",
+# O trecho precisa falar de capital ou de patrimônio líquido: seguro-garantia, BDI, multa e
+# "capital circulante" gravados nesses campos não são ponto.
+_SOBRE_CAPITAL = re.compile(
+    r"\bcapital (?:social|minimo|integralizad)|\bpatrimonio liquido\b|\bpl\b"
+)
+# Piso ("PL inferior a 20% ... inabilita", "mínimo de") e não teto ("de até 20%").
+_PISO_DE_CAPITAL = re.compile(
+    r"\binferior(?:es)? a\b|\bminim[oa]s?\b|\bigual ou superior\b|\bno minimo\b|\bpelo menos\b"
+)
+_TETO_DE_CAPITAL = re.compile(r"\bate\b")
+_BASES_DO_PERCENTUAL = {
+    "": ("valor estimado da contratação", "do valor estimado"),
+    "lote": ("valor estimado do lote ou item", "do valor do lote ou item"),
 }
 
 
 @_regra
 def capital_ou_pl_acima_do_teto(ctx: Contexto, entrada: Entrada) -> list[Disparo]:
-    """Com `percentual` (o edital fixa em % do valor estimado), compara o percentual; sem ele,
-    o valor em reais sobre o valor estimado do cadastro."""
+    """Com `percentual` (o edital fixa em % do valor estimado ou do lote), compara o
+    percentual; sem ele, o valor em reais sobre o valor estimado do cadastro (tese mais
+    fraca: o cadastro pode somar lotes ou anos).
+
+    Percentual sobre o valor da PROPOSTA com linguagem de piso (Sanepar, 22.3.3: "PL inferior
+    a 20% do valor da sua proposta") é hipótese a conferir: passa do teto conforme o preço
+    ofertado. "Proposta" como momento ("na data de apresentação da proposta") não é base.
+    Para consórcio a lei manda acrescer de 10% a 30%: o teto sobe na mesma proporção."""
     teto = Decimal(str(entrada.parametros["teto_percentual"])) / 100
+    acrescimo = Decimal(str(entrada.parametros.get("acrescimo_consorcio_percentual", 0))) / 100
     estimado = ctx.edital.valor_estimado
     disparos: list[Disparo] = []
     for campo, rotulo in _ROTULOS_CAPITAL.items():
         exigido = _mapa(ctx.exigencias.get(campo))
         if exigido is None or not _confiavel(exigido):
             continue
-        # Percentual sobre o valor da PROPOSTA não é o da lei (que fala do valor estimado), e
-        # costuma ser teto ("até 20% do valor da proposta"): sem base certa, não é ponto.
-        if any("proposta" in frase for frase in _frases(exigido)):
+        texto = _texto(exigido)
+        if not _SOBRE_CAPITAL.search(texto):
             continue
+        limite = teto * (1 + acrescimo) if _CONSORCIADA.search(texto) else teto
+        base = str(exigido.get("base_percentual") or "") or base_do_percentual(
+            str(exigido.get("trecho") or "")
+        )
         do_edital = _decimal(exigido.get("percentual"))
         numero = _decimal(exigido.get("numero"))
+        forca: Forca | None = None
+        if base == "proposta":
+            piso = _PISO_DE_CAPITAL.search(texto) and not _TETO_DE_CAPITAL.search(texto)
+            acima = do_edital is not None and do_edital / 100 > limite
+            if do_edital is not None and acima and piso and entrada.texto_condicional:
+                percentual = f"{_numero(do_edital)}%"
+                limiar = _percentual(limite / (do_edital / 100))
+                disparos.append(
+                    Disparo(
+                        resumo=(
+                            f"{rotulo.capitalize()} de {percentual} do valor da proposta. O"
+                            f" limite de referência é {_percentual(limite)} do valor estimado:"
+                            f" a exigência passa dele se a proposta for maior que {limiar} do"
+                            " valor estimado. Confira com o preço que a empresa pretende"
+                            " ofertar."
+                        ),
+                        evidencias=[_evidencia(campo, exigido)],
+                        fatos={"exigido": rotulo, "percentual": percentual, "limiar": limiar},
+                        condicional=True,
+                    )
+                )
+            continue
         if do_edital is not None:
             razao = do_edital / 100
+            nome_da_base, da_base = _BASES_DO_PERCENTUAL.get(base, _BASES_DO_PERCENTUAL[""])
             fatos = {
                 "exigido": rotulo,
-                "base": "valor estimado da contratação, percentual fixado no próprio edital",
+                "base": f"{nome_da_base}, percentual fixado no próprio edital",
             }
-            resumo = f"{rotulo.capitalize()} de {{p}} do valor estimado, fixado no edital"
+            resumo = f"{rotulo.capitalize()} de {{p}} {da_base}, fixado no edital"
         elif numero is not None and estimado is not None and estimado > 0:
             razao = numero / estimado
+            # O valor do cadastro pode ser o total de vários lotes, de uma ata ou plurianual.
+            forca = "media"
             fatos = {
                 "exigido": f"{rotulo} de {_reais(numero)}",
                 "base": f"valor estimado informado para a contratação ({_reais(estimado)})",
@@ -1079,14 +1401,17 @@ def capital_ou_pl_acima_do_teto(ctx: Contexto, entrada: Entrada) -> list[Disparo
             )
         else:
             continue
-        if razao <= teto:
+        if razao <= limite:
             continue
-        percentual = _percentual(razao, teto)
+        percentual = _percentual(razao, limite)
         disparos.append(
             Disparo(
-                resumo=f"{resumo.format(p=percentual)}; limite de referência: {_percentual(teto)}.",
+                resumo=(
+                    f"{resumo.format(p=percentual)}; limite de referência: {_percentual(limite)}."
+                ),
                 evidencias=[_evidencia(campo, exigido)],
                 fatos={**fatos, "percentual": percentual},
+                forca=forca,
             )
         )
     return disparos
@@ -1094,26 +1419,47 @@ def capital_ou_pl_acima_do_teto(ctx: Contexto, entrada: Entrada) -> list[Disparo
 
 _VINCULO_DE_EMPREGO = re.compile(
     r"\bctps\b|\bcarteira de trabalho\b|\bvinculo empregaticio\b|\bregistro em carteira\b"
+    r"|\bquadro permanente\b"
 )
 _OUTRO_VINCULO = re.compile(
     r"\bcontrato de prestacao\b|\bcontrato social\b|\bcontrato civil\b|\bsocio\w*"
     r"|\bcontratacao futura\b|\bdeclaracao\b|\bou\b"
 )
+# "..., sendo vedado o contrato de prestação de serviço ou a condição de sócio": a alternativa
+# aparece para ser proibida. O que vem depois da vedação, até o fim da frase, não é opção.
+_VEDA_O_RESTO = re.compile(r"\b(?:vedad[oa]s?|nao ser(?:a|ao) (?:aceit|admitid)\w*)\b[^.;]*")
+# A tese é sobre o responsável técnico na HABILITAÇÃO. Registro em carteira dos empregados
+# alocados e comprovação na reunião de início do contrato são obrigações da execução.
+_VINCULO_NA_EXECUCAO = re.compile(
+    r"\bempregados\b|\btrabalhadores\b|\binicio d[eo] contrato\b|\bassinatura do contrato\b"
+    r"|\bcontratada\b|\bdurante a execucao\b|\balocad[oa]s\b"
+)
+_SOBRE_O_PROFISSIONAL = re.compile(
+    r"\bresponsave\w* tecnic|\bprofissiona\w*|\bquadro permanente\b|\bdetentor|\bequipe tecnic"
+)
+# A lista continua fora do trecho ("documentos abaixo relacionados:"): a alternativa costuma
+# estar no item seguinte (OE-306 27.7.1).
+_LISTA_CONTINUA = re.compile(r"\babaixo relacionad|\bseguintes documentos\b|\ba seguir\b")
 
 
 @_regra
 def vinculo_empregaticio_exigido(ctx: Contexto, entrada: Entrada) -> list[Disparo]:
     """`qualificacao_pessoal[]` com `valor = "vinculo_profissional"` (a forma de vínculo que o
-    edital exige do profissional). Dispara só quando o trecho pede vínculo de emprego e não
-    nega a exigência nem admite outra forma."""
+    edital exige do profissional). Dispara só quando o trecho fala do profissional indicado na
+    habilitação, pede vínculo de emprego e não nega a exigência nem admite outra forma."""
     evidencias: list[Evidencia] = []
     for item in _lista(ctx.exigencias.get("qualificacao_pessoal")):
         if item.get("valor") != "vinculo_profissional" or not _confiavel(item):
             continue
-        frases = _frases(item)
-        if any(_NEGA.search(f) or _OUTRO_VINCULO.search(f) for f in frases):
+        texto = _texto(item)
+        if _VINCULO_NA_EXECUCAO.search(texto) or not _SOBRE_O_PROFISSIONAL.search(texto):
             continue
-        if any(_VINCULO_DE_EMPREGO.search(f) and _EXIGE.search(f) for f in frases):
+        if _LISTA_CONTINUA.search(texto) or any(_NEGA.search(f) for f in _frases(item)):
+            continue
+        # O "ou" solto continua afastando (conservador), salvo dentro de uma vedação.
+        if any(_OUTRO_VINCULO.search(_VEDA_O_RESTO.sub(" ", f)) for f in _frases(item)):
+            continue
+        if _VINCULO_DE_EMPREGO.search(texto) and _EXIGE.search(texto):
             evidencias.append(_evidencia("qualificacao_pessoal", item))
     if not evidencias:
         return []
@@ -1133,6 +1479,9 @@ def vinculo_empregaticio_exigido(ctx: Contexto, entrada: Entrada) -> list[Dispar
 # --------------------------------------------------------------------------------------------
 
 
+_ORDEM_FORCA: dict[str, int] = {"forte": 0, "media": 1, "fraca": 2}
+
+
 class _Fatos(dict[str, Any]):
     """Fato que a regra não informou vira texto neutro, nunca erro na leitura."""
 
@@ -1147,7 +1496,22 @@ def _argumento(entrada: Entrada, disparo: Disparo, regime: Regime, catalogo: Cat
     return " ".join(modelo.format_map(fatos).split())
 
 
-_ORDEM_FORCA = {"forte": 0, "media": 1, "fraca": 2}
+def _ressalva(entrada: Entrada, catalogo: Catalogo) -> str | None:
+    if not entrada.ressalva:
+        return None
+    chaves = [*entrada.fundamentos, *entrada.contrarios]
+    citacoes = {chave: catalogo.citacoes[chave].texto() for chave in chaves}
+    return " ".join(entrada.ressalva.format_map(_Fatos({"cit": citacoes})).split())
+
+
+def _forca(entrada: Entrada, disparo: Disparo, regime: Regime) -> Forca:
+    """A do catálogo, rebaixada pelo disparo (dado menos seguro); hipótese é sempre fraca."""
+    if disparo.condicional:
+        return "fraca"
+    do_catalogo = entrada.forca[regime]
+    if disparo.forca is None:
+        return do_catalogo
+    return max(do_catalogo, disparo.forca, key=lambda f: _ORDEM_FORCA[f])
 
 
 @dataclass(frozen=True)
@@ -1319,17 +1683,23 @@ def avaliar(
             if catalogo.citacoes[chave].vale_em(regime)
         ]
         for disparo in REGRAS[entrada.regra](ctx, entrada):
+            titulo = entrada.titulo
+            if disparo.condicional and entrada.titulo_condicional:
+                titulo = entrada.titulo_condicional
             pontos.append(
                 PontoContestavel(
                     id=entrada.id,
-                    titulo=entrada.titulo,
-                    forca="fraca" if disparo.condicional else entrada.forca[regime],
+                    titulo=titulo,
+                    forca=_forca(entrada, disparo, regime),
+                    origem=entrada.origem[regime],
                     condicional=disparo.condicional,
                     tipo_pedido=entrada.tipo_pedido,
                     regime=regime,
                     resumo=disparo.resumo,
                     argumento=_argumento(entrada, disparo, regime, catalogo),
-                    fundamentos=fundamentos,
+                    ressalva=_ressalva(entrada, catalogo),
+                    # Hipótese não tem "fundamento": o Radar não decidiu se há o que contestar.
+                    fundamentos=[] if disparo.condicional else fundamentos,
                     evidencias=disparo.evidencias,
                 )
             )

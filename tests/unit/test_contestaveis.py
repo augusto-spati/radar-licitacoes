@@ -73,7 +73,11 @@ def _ids(resultado: Contestaveis) -> set[str]:
     return {p.id for p in resultado.pontos}
 
 
-def _valor(numero: str | None, trecho: str = "trecho", **extra: Any) -> dict[str, Any]:
+TRECHO_PL = "Comprovação de patrimônio líquido mínimo, na forma da lei"
+TRECHO_CAPITAL = "Comprovação de capital social mínimo integralizado"
+
+
+def _valor(numero: str | None, trecho: str = TRECHO_PL, **extra: Any) -> dict[str, Any]:
     return {"numero": numero, "trecho": trecho, "pagina": 3, **extra}
 
 
@@ -103,7 +107,7 @@ def _vinculo(trecho: str, valor: str = "vinculo_profissional") -> dict[str, Any]
 def test_catalogo_do_repositorio_carrega_e_cobre_todas_as_regras(catalogo: Catalogo) -> None:
     assert {e.regra for e in catalogo.entradas} == set(REGRAS)
     # Toda citação é usada por alguma entrada ou por um prazo: nada solto no arquivo.
-    usadas = {chave for e in catalogo.entradas for chave in e.fundamentos}
+    usadas = {chave for e in catalogo.entradas for chave in (*e.fundamentos, *e.contrarios)}
     usadas |= {p.fundamento for p in catalogo.prazo.regimes.values()}
     assert usadas == set(catalogo.citacoes)
 
@@ -228,6 +232,62 @@ def test_catalogo_recusa_fundamento_regra_e_prazo_incoerentes() -> None:
         ler_catalogo(_catalogo_com(prazo))
 
 
+def test_catalogo_recusa_hipotese_com_titulo_afirmativo_e_pergunta_que_afirma() -> None:
+    def sem_titulo_condicional(dados: dict[str, Any]) -> None:
+        del _entrada(dados, "atestado-acima-50")["titulo_condicional"]
+
+    def pergunta_que_afirma(dados: dict[str, Any]) -> None:
+        _entrada(dados, "consorcio-vedado")["titulo"] = "Consórcio vedado sem justificativa"
+
+    def origem_incompleta(dados: dict[str, Any]) -> None:
+        del _entrada(dados, "consorcio-vedado")["origem"]["lei_13303"]
+
+    with pytest.raises(CatalogoInvalido, match="titulo_condicional"):
+        ler_catalogo(_catalogo_com(sem_titulo_condicional))
+    with pytest.raises(CatalogoInvalido, match="sem justificativa"):
+        ler_catalogo(_catalogo_com(pergunta_que_afirma))
+    with pytest.raises(CatalogoInvalido, match="`origem` e `aplicabilidade`"):
+        ler_catalogo(_catalogo_com(origem_incompleta))
+
+
+def test_catalogo_confere_a_ressalva() -> None:
+    def cita_de_fora(dados: dict[str, Any]) -> None:
+        _entrada(dados, "consorcio-vedado")["ressalva"] += " Ver o {cit[sumula-tcu-263]}."
+
+    def a_mao(dados: dict[str, Any]) -> None:
+        _entrada(dados, "consorcio-vedado")["ressalva"] += " Ver o Acórdão 1/2001-Plenário."
+
+    def contrario_inexistente(dados: dict[str, Any]) -> None:
+        _entrada(dados, "atestado-numero-minimo")["contrarios"].append("ac-1-2001-plenario")
+
+    def contrario_sem_ressalva(dados: dict[str, Any]) -> None:
+        del _entrada(dados, "atestado-numero-minimo")["ressalva"]
+
+    with pytest.raises(CatalogoInvalido, match="a ressalva cita"):
+        ler_catalogo(_catalogo_com(cita_de_fora))
+    with pytest.raises(CatalogoInvalido, match="à mão na ressalva"):
+        ler_catalogo(_catalogo_com(a_mao))
+    with pytest.raises(CatalogoInvalido, match="fora do catálogo"):
+        ler_catalogo(_catalogo_com(contrario_inexistente))
+    with pytest.raises(CatalogoInvalido, match="sem `ressalva`"):
+        ler_catalogo(_catalogo_com(contrario_sem_ressalva))
+
+
+def test_ressalva_so_cita_o_catalogo_e_o_contrario_nao_vira_fundamento(
+    catalogo: Catalogo,
+) -> None:
+    for entrada in catalogo.entradas:
+        assert not set(entrada.contrarios) & set(entrada.fundamentos), entrada.id
+    exigencias = {"atestados": [_atestado("É vedado o somatório de atestados.")]}
+
+    ponto = _ponto(_avaliar(catalogo, exigencias), "atestado-numero-minimo")
+
+    assert ponto.ressalva is not None and "terceirização de mão de obra" in ponto.ressalva
+    assert citacoes_fora_do_catalogo(ponto.ressalva, catalogo) == []
+    assert "ac-2387-2014-plenario" not in {f.chave for f in ponto.fundamentos}
+    assert "2387" not in ponto.argumento
+
+
 # ------------------------------------------------------------------------------------------
 # Regras: dispara / não dispara
 # ------------------------------------------------------------------------------------------
@@ -247,7 +307,8 @@ def test_atestado_acima_de_50_dispara_com_a_quantidade_total(catalogo: Catalogo)
 
     ponto = _ponto(_avaliar(catalogo, exigencias), "atestado-acima-50")
 
-    assert (ponto.forca, ponto.condicional) == ("forte", False)
+    # Total vindo de planilha pode ser de outro lote ou parcela: tese média, não forte.
+    assert (ponto.forca, ponto.condicional, ponto.origem) == ("media", False, "lei")
     assert "60%" in ponto.resumo and "6.000 m" in ponto.argumento
     assert "art. 67, § 2º, da Lei nº 14.133/2021" in ponto.argumento
     assert "Súmula TCU nº 263" in ponto.argumento
@@ -264,7 +325,7 @@ def test_atestado_ate_50_nao_dispara(catalogo: Catalogo) -> None:
 
 def test_percentual_perto_do_limite_nao_e_arredondado_para_o_limite(catalogo: Catalogo) -> None:
     atestado = _atestado(quantidade="500.4", unidade="m", quantidade_total="1000")
-    capital = {"capital_social_minimo": _valor("100400")}
+    capital = {"capital_social_minimo": _valor("100400", TRECHO_CAPITAL)}
 
     do_atestado = _ponto(_avaliar(catalogo, {"atestados": [atestado]}), "atestado-acima-50")
     do_capital = _ponto(_avaliar(catalogo, capital), "capital-pl-acima-10")
@@ -279,6 +340,9 @@ def test_atestado_sem_quantidade_total_vira_ponto_condicional_fraco(catalogo: Ca
     ponto = _ponto(_avaliar(catalogo, exigencias), "atestado-acima-50")
 
     assert (ponto.forca, ponto.condicional) == ("fraca", True)
+    # Hipótese: título próprio, que não afirma, e nenhum fundamento no cartão.
+    assert ponto.titulo == "Atestado com quantidade mínima: conferir se passa de 50% da parcela"
+    assert ponto.fundamentos == []
     assert ponto.resumo.startswith("Verificar quantidade total")
     assert "4.500.000 m" in ponto.argumento
 
@@ -428,7 +492,9 @@ def test_numero_minimo_de_atestados_dispara(
 ) -> None:
     ponto = _ponto(_avaliar(catalogo, {"atestados": [_atestado(trecho)]}), "atestado-numero-minimo")
 
-    assert ponto.forca == "media" and restricao in ponto.argumento
+    # A restrição é admitida quando justificada: o caminho é perguntar, não impugnar.
+    assert (ponto.forca, ponto.tipo_pedido) == ("fraca", "esclarecimento")
+    assert restricao in ponto.argumento and "Solicita-se" in ponto.argumento
 
 
 @pytest.mark.parametrize(
@@ -486,9 +552,12 @@ def test_visita_nao_dispara(catalogo: Catalogo, visita: dict[str, Any]) -> None:
 def test_consorcio_vedado_dispara_como_esclarecimento(catalogo: Catalogo) -> None:
     ponto = _ponto(_avaliar(catalogo, {"consorcio": _cat("vedado")}), "consorcio-vedado")
 
-    assert (ponto.forca, ponto.tipo_pedido) == ("media", "esclarecimento")
+    assert (ponto.forca, ponto.tipo_pedido) == ("fraca", "esclarecimento")
+    assert ponto.titulo == "Consórcio vedado: pedir a justificativa"
     assert "art. 15 da Lei nº 14.133/2021" in ponto.argumento
-    assert [f.status for f in ponto.fundamentos] == ["verificado"] + ["secundario"] * 3
+    assert "art. 18, inciso IX, da Lei nº 14.133/2021" in ponto.argumento
+    # O precedente próprio de estatal (4506/2022) não aparece fora do regime estatal.
+    assert [f.status for f in ponto.fundamentos] == ["verificado"] * 2 + ["secundario"] * 2
 
 
 @pytest.mark.parametrize("consorcio", [_cat("permitido"), _cat("vedado", conflito=True)])
@@ -500,18 +569,68 @@ def test_consorcio_nao_dispara(catalogo: Catalogo, consorcio: dict[str, Any]) ->
     ("indice", "esperado"),
     [
         (_indice("eg", "<=", "0.5"), "EG <= 0,5"),
+        (_indice("eg", "<=", "0.8"), "EG <= 0,8"),
         (_indice("lc", ">=", "1.5"), "LC >= 1,5"),
-        (_indice("lg", ">", 2), "LG > 2"),
+        (_indice("lc", ">=", "1.2"), "LC >= 1,2"),
         (_indice("sg", ">=", 1.2), "SG >= 1,2"),
     ],
 )
-def test_indice_contabil_fora_do_usual_dispara(
+def test_indice_acima_do_piso_usual_vira_pedido_de_justificativa(
     catalogo: Catalogo, indice: dict[str, Any], esperado: str
 ) -> None:
-    ponto = _ponto(_avaliar(catalogo, {"indices_contabeis": [indice]}), "indices-contabeis")
+    resultado = _avaliar(catalogo, {"indices_contabeis": [indice]})
 
-    assert ponto.forca == "media" and esperado in ponto.argumento
-    assert "Súmula TCU nº 289" in ponto.argumento
+    assert _ids(resultado) == {"indices-contabeis"}
+    ponto = _ponto(resultado, "indices-contabeis")
+    assert (ponto.forca, ponto.tipo_pedido) == ("fraca", "esclarecimento")
+    assert esperado in ponto.argumento and "Súmula TCU nº 289" in ponto.argumento
+    assert "Requer-se" not in ponto.argumento and "peça a justificativa" in ponto.resumo
+    # A jurisprudência que limita a tese vai na ressalva, não no argumento.
+    assert ponto.ressalva is not None and "Acórdão TCU nº 2724/2025-Plenário" in ponto.ressalva
+    assert "2724" not in ponto.argumento
+    assert {f.chave for f in ponto.fundamentos}.isdisjoint(
+        {"ac-2724-2025-plenario", "ac-628-2014-plenario"}
+    )
+
+
+@pytest.mark.parametrize(
+    ("indice", "esperado"),
+    [
+        (_indice("lc", ">=", "2.5"), "LC >= 2,5"),
+        (_indice("lg", ">", 2), "LG > 2"),
+        (_indice("eg", "<=", "0.35"), "EG <= 0,35"),
+    ],
+)
+def test_indice_muito_acima_do_usual_e_impugnacao(
+    catalogo: Catalogo, indice: dict[str, Any], esperado: str
+) -> None:
+    resultado = _avaliar(catalogo, {"indices_contabeis": [indice]})
+
+    assert _ids(resultado) == {"indices-contabeis-extremos"}
+    ponto = _ponto(resultado, "indices-contabeis-extremos")
+    assert (ponto.forca, ponto.tipo_pedido) == ("media", "impugnacao")
+    assert esperado in ponto.argumento and "art. 69, § 5º, da Lei nº 14.133/2021" in ponto.argumento
+
+
+def test_indice_moderado_com_pl_avisa_que_a_cumulacao_e_admitida(catalogo: Catalogo) -> None:
+    exigencias = {
+        "indices_contabeis": [_indice("lc", ">=", "1.2")],
+        "patrimonio_liquido_minimo": _valor(None, percentual="10"),
+    }
+
+    resultado = _avaliar(catalogo, exigencias)
+
+    # PL de 10% está no limite: não é ponto. O índice continua pergunta, com o aviso.
+    assert _ids(resultado) == {"indices-contabeis"}
+    assert "a cumulação é admitida quando motivada" in resultado.pontos[0].resumo
+
+
+def test_indices_nao_citam_os_acordaos_retirados(catalogo: Catalogo) -> None:
+    # 7982/2017-2ª Câmara (item de ciência, liquidez acima de 2) e 2923/2024-2ª Câmara
+    # (capital circulante) não sustentavam a entrada: saíram do catálogo.
+    assert not {"ac-7982-2017-2c", "ac-2923-2024-2c"} & set(catalogo.citacoes)
+    numeros = {(c.numero, c.ano) for c in catalogo.citacoes.values() if c.tipo == "acordao"}
+    assert not numeros & {("7982", "2017"), ("2923", "2024")}
 
 
 @pytest.mark.parametrize(
@@ -521,6 +640,9 @@ def test_indice_contabil_fora_do_usual_dispara(
         [_indice("eg", "<=", "1.0")],
         [_indice("lc", ">=", "1.5", conflito=True)],
         [_indice("lc", ">=", "1.5", numero_sem_lastro=True)],
+        # O segundo modelo discordou, ou um comunicado diz outra coisa: o valor não é firme.
+        [_indice("lc", ">=", "1.5", verificacao="divergente")],
+        [_indice("lc", ">=", "1.5", divergencia="comunicado (p. 3) diz 1; edital diz 1,5")],
         # Operador nulo: a extração achou o sentido contrário ao usual do índice.
         [_indice("lc", None, "1.5")],
         [_indice("lc", "<=", "1.5")],
@@ -537,20 +659,41 @@ def test_indice_contabil_nao_dispara(catalogo: Catalogo, indices: Any) -> None:
 
 
 @pytest.mark.parametrize(
-    "trecho",
+    ("trecho", "entrada"),
     [
-        "comprovação de faturamento mínimo anual de R$ 1.000.000,00",
-        "a licitante deverá demonstrar faturamento bruto não inferior a R$ 5 milhões",
-        "será exigido índice de rentabilidade superior a 5%",
+        ("comprovação de faturamento mínimo anual de R$ 1.000.000,00", "faturamento-minimo"),
+        (
+            "a licitante deverá demonstrar faturamento bruto não inferior a R$ 5 milhões",
+            "faturamento-minimo",
+        ),
+        ("será exigido índice de rentabilidade superior a 5%", "indice-de-rentabilidade"),
     ],
 )
-def test_faturamento_ou_rentabilidade_dispara(catalogo: Catalogo, trecho: str) -> None:
+def test_faturamento_ou_rentabilidade_dispara(
+    catalogo: Catalogo, trecho: str, entrada: str
+) -> None:
     exigencias = {"documentos": [_cat("balanco_patrimonial", trecho)]}
 
-    ponto = _ponto(_avaliar(catalogo, exigencias), "faturamento-ou-rentabilidade")
+    resultado = _avaliar(catalogo, exigencias)
 
+    assert _ids(resultado) == {entrada}
+    ponto = _ponto(resultado, entrada)
     assert ponto.forca == "media"
     assert "art. 69, § 2º, da Lei nº 14.133/2021" in ponto.argumento
+
+
+@pytest.mark.parametrize("fonte", ["pncp", "sanepar"])
+def test_faturamento_minimo_nao_cita_sumula_de_rentabilidade(
+    catalogo: Catalogo, fonte: str
+) -> None:
+    # A súmula 289 veda índice de rentabilidade; não trata de faturamento mínimo.
+    trecho = "A licitante deverá comprovar faturamento bruto anual mínimo de R$ 2.000.000,00."
+    exigencias = {"documentos": [_cat("outro", trecho)]}
+
+    ponto = _ponto(_avaliar(catalogo, exigencias, fonte=fonte), "faturamento-minimo")
+
+    assert "289" not in ponto.argumento and "rentabilidade" not in ponto.argumento
+    assert all(f.chave != "sumula-tcu-289" for f in ponto.fundamentos)
 
 
 @pytest.mark.parametrize(
@@ -581,16 +724,65 @@ def test_faturamento_fora_dos_documentos_de_habilitacao_nao_dispara(catalogo: Ca
         "documentos": [_cat("outro", "certidão", observacao=trecho, descricao=trecho)],
     }
 
-    assert "faturamento-ou-rentabilidade" not in _ids(_avaliar(catalogo, exigencias))
+    assert not {"faturamento-minimo", "indice-de-rentabilidade"} & _ids(
+        _avaliar(catalogo, exigencias)
+    )
 
 
-@pytest.mark.parametrize("campo", ["capital_social_minimo", "patrimonio_liquido_minimo"])
-def test_capital_ou_pl_acima_de_10_por_cento_dispara(catalogo: Catalogo, campo: str) -> None:
-    ponto = _ponto(_avaliar(catalogo, {campo: _valor("200000")}), "capital-pl-acima-10")
+@pytest.mark.parametrize(
+    ("campo", "trecho"),
+    [
+        ("capital_social_minimo", "Capital social mínimo de R$ 200.000,00, integralizado."),
+        (
+            "patrimonio_liquido_minimo",
+            "A licitante deverá comprovar patrimônio líquido mínimo de R$ 200.000,00.",
+        ),
+    ],
+)
+def test_capital_ou_pl_acima_de_10_por_cento_dispara(
+    catalogo: Catalogo, campo: str, trecho: str
+) -> None:
+    ponto = _ponto(_avaliar(catalogo, {campo: _valor("200000", trecho)}), "capital-pl-acima-10")
 
-    assert ponto.forca == "forte" and "20%" in ponto.argumento
+    # Pelo valor do cadastro (que pode somar lotes ou anos) a tese é média, não forte.
+    assert ponto.forca == "media" and "20%" in ponto.argumento
     assert "art. 69, § 4º, da Lei nº 14.133/2021" in ponto.argumento
     assert "Confira a base" in ponto.resumo
+
+
+def test_capital_em_percentual_escrito_no_edital_e_tese_forte(catalogo: Catalogo) -> None:
+    trecho = "Patrimônio líquido não inferior a 15% (quinze por cento) do valor estimado."
+    exigencias = {"patrimonio_liquido_minimo": _valor(None, trecho, percentual="15")}
+
+    ponto = _ponto(_avaliar(catalogo, exigencias), "capital-pl-acima-10")
+
+    assert (ponto.forca, ponto.origem, ponto.condicional) == ("forte", "lei", False)
+
+
+def test_capital_sobre_o_lote_diz_que_a_base_e_o_lote(catalogo: Catalogo) -> None:
+    trecho = "Capital social mínimo de 15% do valor estimado do lote."
+    exigencias = {
+        "capital_social_minimo": _valor(None, trecho, percentual="15", base_percentual="lote")
+    }
+
+    ponto = _ponto(_avaliar(catalogo, exigencias), "capital-pl-acima-10")
+
+    assert "15% do valor estimado do lote ou item" in ponto.argumento
+    assert "do valor do lote ou item" in ponto.resumo
+
+
+@pytest.mark.parametrize(
+    ("percentual", "dispara"),
+    [("13", False), ("12", False), ("14", True)],
+)
+def test_capital_de_consorcio_com_acrescimo_legal_nao_dispara(
+    catalogo: Catalogo, percentual: str, dispara: bool
+) -> None:
+    # A lei manda acrescer de 10% a 30% ao exigido do consórcio: até 13% é o próprio teto.
+    trecho = f"Para consórcios, patrimônio líquido mínimo de {percentual}% do valor estimado."
+    exigencias = {"patrimonio_liquido_minimo": _valor(None, trecho, percentual=percentual)}
+
+    assert ("capital-pl-acima-10" in _ids(_avaliar(catalogo, exigencias))) is dispara
 
 
 @pytest.mark.parametrize(
@@ -600,6 +792,10 @@ def test_capital_ou_pl_acima_de_10_por_cento_dispara(catalogo: Catalogo, campo: 
         (_valor("200000"), None),  # sem valor estimado não há razão
         (_valor("200000", conflito=True), "1000000"),
         (_valor("200000", numero_sem_lastro=True), "1000000"),
+        (_valor("200000", verificacao="divergente"), "1000000"),
+        (_valor("200000", divergencia="comunicado (p. 2) diz 100.000"), "1000000"),
+        # Placeholder ou trecho que não fala de capital nem de patrimônio: não é ponto.
+        (_valor("200000", "trecho"), "1000000"),
         (_valor(None), "1000000"),
         (_valor(None, percentual="10"), None),  # 10% fixado no edital: no limite
         # Percentual sobre o valor da PROPOSTA (e como teto) não é o "mínimo" da lei: não é
@@ -777,7 +973,11 @@ def test_regime_pela_fonte_ou_pelo_nome_do_orgao(
 def test_estatal_cita_a_14133_como_analogia_moderada_e_com_forca_menor(
     catalogo: Catalogo,
 ) -> None:
-    exigencias = {"patrimonio_liquido_minimo": _valor("200000"), "consorcio": _cat("vedado")}
+    trecho = "Patrimônio líquido mínimo de 20% (vinte por cento) do valor estimado."
+    exigencias = {
+        "patrimonio_liquido_minimo": _valor(None, trecho, percentual="20"),
+        "consorcio": _cat("vedado", "É vedada a participação de empresas em consórcio."),
+    }
 
     direta = _avaliar(catalogo, exigencias, fonte="pncp")
     estatal = _avaliar(catalogo, exigencias, fonte="sanepar")
@@ -790,8 +990,14 @@ def test_estatal_cita_a_14133_como_analogia_moderada_e_com_forca_menor(
     assert "pode ser invocado como argumento por analogia" in pl_estatal.argumento
     assert "não rege diretamente esta contratação" in pl_estatal.argumento
     assert not any(f.por_analogia for f in pl_direta.fundamentos)
-    assert all(f.por_analogia for f in pl_estatal.fundamentos if f.tipo == "lei")
+    # A Lei 14.133 entra como analogia; a Lei 13.303, que rege a estatal, não.
+    analogias = {f.chave: f.por_analogia for f in pl_estatal.fundamentos if f.tipo == "lei"}
+    assert analogias == {"l14133-art69-p4": True, "l13303-art58-III": False}
+    assert (pl_direta.origem, pl_estatal.origem) == ("lei", "analogia")
     assert _ponto(estatal, "consorcio-vedado").forca == "fraca"
+    # O precedente próprio de estatal aparece só no regime estatal, como "a conferir".
+    chaves = {f.chave: f.status for f in _ponto(estatal, "consorcio-vedado").fundamentos}
+    assert chaves["ac-4506-2022-1c"] == "secundario"
 
 
 def test_nenhum_texto_de_estatal_diz_que_a_14133_e_aplicavel(catalogo: Catalogo) -> None:
@@ -1108,7 +1314,7 @@ def test_validador_reprova_citacao_fora_do_catalogo(catalogo: Catalogo, texto: s
     [
         "art. 67, § 2º, da Lei nº 14.133/2021 e Súmula TCU nº 263",
         "art. 67, inciso I, da Lei nº 14.133/2021; art. 87, § 1º, da Lei nº 13.303/2016",
-        "Acórdão TCU nº 825/2019-Plenário e Acórdão TCU nº 7982/2017-2ª Câmara",
+        "Acórdão TCU nº 825/2019-Plenário e Acórdão TCU nº 2353/2024-2ª Câmara",
         "Lei 13.303/2016, por analogia a Lei 14.133",
         "texto sem citação nenhuma, com 3 dias úteis e R$ 1.234,56 em 04/12/2026",
         "> o edital cita o art. 30 da Lei 8.666/1993, o Acórdão 1/2001 e a IN 5/2017",
@@ -1138,11 +1344,19 @@ def _tudo() -> dict[str, Any]:
                 quantidade_total="10000",
             ),
             _atestado("atestado de 100 km", quantidade="100", unidade="km"),
+            _atestado(
+                "atestado de capacidade técnica com no mínimo 70% do quantitativo previsto",
+                quantidade="70",
+                unidade="%",
+            ),
         ],
         "visita_tecnica": _cat("obrigatoria", "visita obrigatória"),
         "consorcio": _cat("vedado", "vedada a participação de consórcios"),
-        "indices_contabeis": [_indice("eg", "<=", "0.5")],
-        "documentos": [_cat("outro", "comprovar faturamento mínimo anual de R$ 5 milhões")],
+        "indices_contabeis": [_indice("eg", "<=", "0.5"), _indice("lg", ">=", "2.5")],
+        "documentos": [
+            _cat("outro", "comprovar faturamento mínimo anual de R$ 5 milhões"),
+            _cat("outro", "será exigido índice de rentabilidade superior a 5%"),
+        ],
         "patrimonio_liquido_minimo": _valor("200000", "PL mínimo"),
         **_vinculo("o profissional deverá comprovar vínculo por CTPS assinada"),
     }
@@ -1207,7 +1421,11 @@ def test_minuta_separa_o_que_se_protocola_das_notas_internas(
     assert "Sessão considerada: 09/12/2026 11:00" in notas
     assert "A conferir no inteiro teor antes de citar" in notas
     assert "Conferido na fonte oficial" in notas and "Força estimada da tese" in notas
-    assert "Pontos a verificar antes de protocolar (fora do pedido)" in notas
+    assert "Hipóteses a conferir antes de protocolar (fora do pedido)" in notas
+    # A origem do argumento e a ressalva (o que limita a tese) ficam só nas notas.
+    assert "De onde vem o argumento" in notas and "De onde vem o argumento" not in peca
+    assert "Ressalva (o que limita a tese" in notas and "Ressalva" not in peca
+    assert "Acórdão TCU nº 2387/2014-Plenário" in notas
 
 
 def test_minuta_so_com_ponto_condicional_ou_sem_ponto_e_nula(catalogo: Catalogo) -> None:

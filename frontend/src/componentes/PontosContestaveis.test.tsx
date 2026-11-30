@@ -6,6 +6,7 @@ import type {Carga} from '../dados/useCarga';
 import {fonteFalsa, renderizar} from '../testes/apoio';
 import {
   PontosContestaveis,
+  agrupar,
   textoDaOpcao,
   textoDaSessao,
   textoDoPrazo,
@@ -58,10 +59,12 @@ const ponto = (parcial: Partial<PontoContestavel> = {}): PontoContestavel => ({
   id: 'capital-pl-acima-10',
   titulo: 'Patrimônio líquido mínimo acima de 10% do valor estimado',
   forca: 'forte',
+  origem: 'lei',
   condicional: false,
   tipo_pedido: 'impugnacao',
   resumo: 'Patrimônio líquido mínimo de R$ 200.000,00: 20% do valor estimado.',
   argumento: 'O edital exige...',
+  ressalva: null,
   fundamentos: [
     {
       chave: 'l14133-art69-p4',
@@ -155,7 +158,7 @@ describe('textoDoPrazo', () => {
 });
 
 describe('PontosContestaveis', () => {
-  it('mostra força, fundamento, evidência e prazo-limite de cada ponto', () => {
+  it('mostra a origem do argumento, fundamento, evidência e prazo-limite de cada ponto', () => {
     montar(pronto());
     expect(screen.getByRole('heading', {level: 2, name: 'Pontos contestáveis'})).toBeTruthy();
     expect(screen.getByText('Data segura para protocolar: 03/12/2026.')).toBeTruthy();
@@ -173,8 +176,12 @@ describe('PontosContestaveis', () => {
     montar(pronto({regime_origem: 'nome_orgao'}));
     expect(screen.queryByText(/deduzido do nome do órgão/)).toBeNull();
     expect(screen.getByText('Regime considerado: Lei 14.133/2021.')).toBeTruthy();
-    expect(screen.getByText('Tese forte')).toBeTruthy();
-    expect(screen.getByText('Caminho sugerido: impugnação.')).toBeTruthy();
+    // No lugar de "tese forte/média", de onde vem o argumento; o caminho é o nome do grupo.
+    expect(screen.getByRole('heading', {level: 3, name: 'Vale impugnar'})).toBeTruthy();
+    expect(screen.getByText('Limite da lei')).toBeTruthy();
+    expect(screen.queryByText(/Tese (forte|média|fraca)/)).toBeNull();
+    expect(screen.queryByRole('heading', {name: 'Vale perguntar'})).toBeNull();
+    expect(screen.queryByText(/Hipóteses a conferir/)).toBeNull();
     expect(screen.getByText('Fundamento: art. 69, § 4º, da Lei nº 14.133/2021.')).toBeTruthy();
     expect(
       screen.getByText(
@@ -187,19 +194,96 @@ describe('PontosContestaveis', () => {
     expect(screen.getByText('Triagem, não parecer jurídico')).toBeTruthy();
   });
 
-  it('ponto condicional sai como "A verificar", com a analogia marcada no regime estatal', () => {
-    const condicional = ponto({
+  it('hipótese fica recolhida, com título próprio e sem linha de fundamento', () => {
+    const hipotese = ponto({
+      id: 'atestado-acima-50',
+      titulo: 'Atestado com quantidade mínima: conferir se passa de 50% da parcela',
       condicional: true,
       forca: 'fraca',
+      resumo: 'Verificar quantidade total: o Radar não tem o total da parcela.',
+      // Mesmo que a API mandasse fundamentos, o cartão da hipótese não os mostra.
       fundamentos: [{...ponto().fundamentos[0], por_analogia: true}],
+      ressalva: 'O limite vale para as parcelas de maior relevância.',
     });
-    montar(pronto({regime: 'lei_13303', pontos_contestaveis: [condicional]}));
-    expect(screen.getByText('A verificar')).toBeTruthy();
-    expect(screen.queryByText(/Caminho sugerido/)).toBeNull();
+    montar(pronto({regime: 'lei_13303', pontos_contestaveis: [hipotese], minuta: null}));
+    expect(screen.getByText(/Regime considerado: estatal/)).toBeTruthy();
+    // Só com hipótese, a visão principal diz que não há ponto firme.
+    expect(
+      screen.getByText('Nenhum ponto firme para impugnar ou perguntar neste edital.'),
+    ).toBeTruthy();
+    expect(screen.queryByRole('heading', {name: 'Vale impugnar'})).toBeNull();
+    const gatilho = screen.getByRole('button', {name: /Hipóteses a conferir \(1\)/});
+    expect(gatilho.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(gatilho);
+    expect(gatilho.getAttribute('aria-expanded')).toBe('true');
+    expect(
+      screen.getByText('Atestado com quantidade mínima: conferir se passa de 50% da parcela'),
+    ).toBeTruthy();
+    expect(screen.getByText('A conferir')).toBeTruthy();
+    expect(screen.queryByText(/Fundamento:/)).toBeNull();
+    expect(screen.queryByText(/A conferir no inteiro teor/)).toBeNull();
+    expect(screen.queryByText(/Ressalva:/)).toBeNull();
+    expect(screen.queryByText(/Limite da lei|Entendimento do TCU|Analogia/)).toBeNull();
+  });
+
+  it('separa o que vale impugnar do que vale perguntar e esconde a tese fraca', () => {
+    const pergunta = ponto({
+      id: 'consorcio-vedado',
+      titulo: 'Consórcio vedado: pedir a justificativa',
+      tipo_pedido: 'esclarecimento',
+      forca: 'fraca',
+      origem: 'analogia',
+      resumo: 'Consórcio vedado. Peça que o órgão indique a justificativa.',
+      fundamentos: [{...ponto().fundamentos[0], por_analogia: true}],
+      ressalva: 'Vedar consórcio é decisão discricionária.',
+    });
+    const fraca = ponto({
+      id: 'vinculo-empregaticio',
+      titulo: 'Vínculo empregatício exigido do responsável técnico',
+      forca: 'fraca',
+      origem: 'analogia',
+    });
+    const doTcu = ponto({
+      id: 'atestado-limite-tempo-local',
+      titulo: 'Atestado limitado no tempo',
+      forca: 'media',
+      origem: 'tcu',
+      fundamentos: [],
+    });
+    montar(pronto({regime: 'lei_13303', pontos_contestaveis: [doTcu, pergunta, fraca]}));
+    expect(screen.getByRole('heading', {level: 3, name: 'Vale impugnar'})).toBeTruthy();
+    expect(screen.getByRole('heading', {level: 3, name: 'Vale perguntar'})).toBeTruthy();
+    expect(screen.getByText('Atestado limitado no tempo')).toBeTruthy();
+    expect(screen.getByText('Entendimento do TCU')).toBeTruthy();
+    // Pergunta aparece mesmo fraca: perguntar não afirma tese.
+    expect(screen.getByText('Consórcio vedado: pedir a justificativa')).toBeTruthy();
+    expect(screen.getByText('Analogia (estatal)')).toBeTruthy();
     expect(
       screen.getByText('Fundamento: art. 69, § 4º, da Lei nº 14.133/2021 (por analogia).'),
     ).toBeTruthy();
-    expect(screen.getByText(/Regime considerado: estatal/)).toBeTruthy();
+    expect(screen.getByText('Ressalva: Vedar consórcio é decisão discricionária.')).toBeTruthy();
+    // A tese fraca de impugnação não aparece; a tela só diz que ela existe.
+    expect(screen.queryByText('Vínculo empregatício exigido do responsável técnico')).toBeNull();
+    expect(screen.getByText(/Mais 1 tese fraca ficou fora desta tela/)).toBeTruthy();
+    expect(screen.queryByText(/^Tese fraca$/)).toBeNull();
+    expect(screen.queryByText(/Nenhum ponto firme/)).toBeNull();
+  });
+
+  it('agrupa por caminho: impugnar, perguntar, hipóteses e a contagem das fracas', () => {
+    const grupos = agrupar([
+      ponto({id: 'a'}),
+      ponto({id: 'b', forca: 'media'}),
+      ponto({id: 'c', forca: 'fraca'}),
+      ponto({id: 'd', forca: 'fraca'}),
+      ponto({id: 'e', tipo_pedido: 'esclarecimento', forca: 'fraca'}),
+      ponto({id: 'f', condicional: true, forca: 'fraca'}),
+      // Hipótese de pergunta continua hipótese.
+      ponto({id: 'g', condicional: true, tipo_pedido: 'esclarecimento', forca: 'fraca'}),
+    ]);
+    expect(grupos.impugnar.map(p => p.id)).toEqual(['a', 'b']);
+    expect(grupos.perguntar.map(p => p.id)).toEqual(['e']);
+    expect(grupos.hipoteses.map(p => p.id)).toEqual(['f', 'g']);
+    expect(grupos.fracas).toBe(2);
   });
 
   it('pede confirmação quando o regime veio do nome do órgão', () => {
@@ -249,7 +333,7 @@ describe('PontosContestaveis', () => {
     montar(pronto({minuta: null, minuta_indisponivel: motivo}));
     expect(screen.getByText(motivo)).toBeTruthy();
     expect(screen.queryByRole('button', {name: 'Copiar minuta'})).toBeNull();
-    expect(screen.getByText('Tese forte')).toBeTruthy();
+    expect(screen.getByText('Limite da lei')).toBeTruthy();
   });
 
   it('prazo vencido não mostra data segura; prazo do edital diz a origem', () => {

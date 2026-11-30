@@ -137,6 +137,7 @@ from radar.analise.contestaveis import (  # isort: skip
     data_do_certame,
 )
 from radar.analise.contestaveis import Evidencia as EvidenciaContestavel  # isort: skip
+from radar.analise.contestaveis import Origem as OrigemContestavel  # isort: skip
 from radar.analise.contestaveis import Prazo as PrazoContestavel  # isort: skip
 from radar.analise.contestaveis import avaliar as avaliar_contestaveis  # isort: skip
 from radar.analise.minuta_contestaveis import (  # isort: skip
@@ -267,6 +268,7 @@ __all__ = [
     "EvidenciaContestavel",
     "Forca",
     "FundamentoPonto",
+    "OrigemContestavel",
     "OrigemRegime",
     "OrigemSessao",
     "OpcaoDePrazo",

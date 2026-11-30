@@ -17,6 +17,7 @@ from radar.analise import (
     Forca,
     FundamentoPonto,
     OpcaoDePrazo,
+    OrigemContestavel,
     OrigemRegime,
     OrigemSessao,
     RegimeDoEdital,
@@ -33,9 +34,10 @@ from radar.editais import EditalDetalhe
 logger = logging.getLogger(__name__)
 
 AVISO_CONTESTAVEIS = (
-    "Triagem automática por regras, sobre o que a IA extraiu do edital: não é parecer jurídico."
-    ' Só aparecem teses de um catálogo fechado; as marcadas como "a conferir" não tiveram o'
-    " inteiro teor verificado. Confira o trecho no edital antes de agir."
+    "Triagem automática por regras, sobre trechos que a IA leu no edital: não é parecer"
+    " jurídico. Citação verdadeira não quer dizer que a cláusula é irregular: confira o trecho"
+    ' no edital antes de qualquer decisão. As decisões marcadas como "a conferir" não tiveram o'
+    " inteiro teor verificado."
 )
 MINUTA_SEM_CITACAO_SEGURA = (
     "Minuta indisponível: o texto montado traria citação que não está no catálogo, e por isso"
@@ -81,10 +83,16 @@ class PontoContestavelOut(BaseModel):
     id: str
     titulo: str
     forca: Forca
+    # De onde vem o argumento (lei que rege a contratação, TCU ou analogia): é o que a tela
+    # mostra no lugar da força.
+    origem: OrigemContestavel
+    # Hipótese que o Radar não decidiu: fora da visão principal, sem fundamentos.
     condicional: bool
     tipo_pedido: TipoPedido
     resumo: str
     argumento: str
+    # O que limita a tese (jurisprudência contrária, exceção legal).
+    ressalva: str | None
     fundamentos: list[FundamentoPonto]
     evidencias: list[EvidenciaOut]
 
@@ -219,10 +227,12 @@ def contestaveis_out(
                 id=p.id,
                 titulo=p.titulo,
                 forca=p.forca,
+                origem=p.origem,
                 condicional=p.condicional,
                 tipo_pedido=p.tipo_pedido,
                 resumo=p.resumo,
                 argumento=p.argumento,
+                ressalva=p.ressalva,
                 fundamentos=p.fundamentos,
                 evidencias=[_evidencia_out(e) for e in p.evidencias],
             )

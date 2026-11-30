@@ -170,7 +170,9 @@ def test_pontos_com_evidencia_na_pagina_do_pdf_e_minuta(
     pontos = {p["id"]: p for p in corpo["pontos_contestaveis"]}
     assert set(pontos) == {"capital-pl-acima-10", "consorcio-vedado"}
     pl = pontos["capital-pl-acima-10"]
-    assert pl["forca"] == "forte" and "20%" in pl["resumo"]
+    # Pelo valor do cadastro a tese é média; a tela mostra a origem do argumento (a lei).
+    assert (pl["forca"], pl["origem"]) == ("media", "lei") and "20%" in pl["resumo"]
+    assert "confira a base" in pl["ressalva"]
     # Página 15 do texto juntado = página 3 do segundo documento.
     assert pl["evidencias"] == [
         {
@@ -262,6 +264,10 @@ def test_so_ponto_a_verificar_nao_gera_minuta_nem_motivo(
     corpo = cliente.get(ROTA).json()
 
     assert [p["condicional"] for p in corpo["pontos_contestaveis"]] == [True]
+    # Hipótese: título que não afirma e nenhum fundamento no cartão.
+    [hipotese] = corpo["pontos_contestaveis"]
+    assert hipotese["titulo"].startswith("Atestado com quantidade mínima: conferir")
+    assert hipotese["fundamentos"] == []
     assert corpo["minuta"] is None and corpo["minuta_indisponivel"] is None
 
 

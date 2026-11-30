@@ -6,8 +6,8 @@ O texto sai só de três lugares: as frases fixas deste arquivo, as entradas do 
 resto passa pelo validador, que reprova qualquer citação que não esteja no catálogo.
 
 A minuta tem duas partes: o texto a protocolar e, depois de um corte, as notas internas (prazo,
-força de cada tese, fundamentos conferidos e a conferir, pontos a verificar), que não se
-protocolam.
+força e origem de cada tese, ressalvas, fundamentos conferidos e a conferir, hipóteses a
+conferir), que não se protocolam.
 """
 
 from dataclasses import dataclass
@@ -33,6 +33,11 @@ _ROTULO_REGIME = {
     ),
 }
 _FORCA = {"forte": "forte", "media": "média", "fraca": "fraca"}
+_ORIGEM = {
+    "lei": "limite escrito na lei que rege a contratação",
+    "tcu": "entendimento do tribunal de contas, em geral firmado sob a lei anterior",
+    "analogia": "analogia com a lei das licitações da administração direta",
+}
 _SESSAO = {
     "abertura": "data de abertura do cadastro",
     "encerramento": "encerramento do recebimento das propostas",
@@ -125,7 +130,12 @@ def _nota_do_prazo(prazo: Prazo) -> list[str]:
 def _nota_do_ponto(numero: int, ponto: PontoContestavel) -> list[str]:
     linhas = [f"### Ponto {numero}: {ponto.titulo}", ""]
     linhas.append(f"- Força estimada da tese: {_FORCA[ponto.forca]}.")
+    linhas.append(f"- De onde vem o argumento: {_ORIGEM[ponto.origem]}.")
     linhas.append(f"- O que o Radar viu: {ponto.resumo}")
+    if ponto.ressalva:
+        linhas.append(
+            f"- Ressalva (o que limita a tese; confira antes de protocolar): {ponto.ressalva}"
+        )
     for f in ponto.fundamentos:
         analogia = " (argumento por analogia)" if f.por_analogia else ""
         if f.status == "verificado":
@@ -218,7 +228,7 @@ def gerar_minuta(
     for numero, ponto in enumerate(ordenados, start=1):
         linhas.extend(_nota_do_ponto(numero, ponto))
     if condicionais:
-        linhas.extend(["### Pontos a verificar antes de protocolar (fora do pedido)", ""])
+        linhas.extend(["### Hipóteses a conferir antes de protocolar (fora do pedido)", ""])
         for ponto in condicionais:
             linhas.extend([f"**{ponto.titulo}**", ""])
             for evidencia in ponto.evidencias:
