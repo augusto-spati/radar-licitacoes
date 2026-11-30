@@ -287,8 +287,12 @@ _LASTRO_DO_PRAZO = {
 }
 _LASTRO_DO_RISCO = {
     "pagamento": re.compile(r"pagament|\bpag[oa]s?\b|medic|fatura|nota fiscal"),
+    # "Suspensão" e "impedimento" soltos são da operação no saneamento ("suspensão do
+    # abastecimento", "impedimento de acesso ao local"): só a sanção de licitar ou contratar.
     "penalidade": re.compile(
-        r"multa|rescis|penalidade|sanc|advertencia|impedimento|suspens|glosa|inidon"
+        r"multa|rescis|penalidade|sanc|advertencia|glosa|inidon"
+        r"|(?:impedimento|suspensao)(?: temporaria)?(?: d[eo] direito)? de (?:licitar|contratar"
+        r"|participa)|suspensao temporaria"
     ),
     "reajuste": re.compile(r"reajust|repactua"),
     "bdi_referencia": re.compile(r"\bbdi\b|bonificacao e despesas indiretas"),
@@ -319,6 +323,34 @@ _LASTRO_POR_VALOR: dict[str, dict[str, re.Pattern[str]]] = {
     "exigencia_operacional": _LASTRO_OPERACIONAL,
     "mobilizacao": _LASTRO_DA_MOBILIZACAO,
 }
+
+
+# Pagamento: o lastro do assunto (`_LASTRO_DO_RISCO`) aceita "medição" sozinha, e "efetuar a
+# medição das pressões através de manômetros portáteis" (cláusula técnica do SeMAE São Carlos,
+# 30/11/2026) virou condição de pagamento. Vale o trecho com vocabulário de pagamento, ou a
+# medição dos serviços com periodicidade ou base de quantidades ("As medições serão em
+# período mensal, contemplando somente os serviços efetivamente executados"): na obra
+# pública a medição periódica é a base do pagamento, e a periodicidade dela é o fluxo de
+# caixa de quem executa. Medição de grandeza física (pressão, vazão, nível) sem nada disso
+# no trecho é descartada (`pagamento_sem_condicao_de_pagamento`).
+_VOCABULARIO_DE_PAGAMENTO = re.compile(
+    r"pagament|\bpag[oa]s?\b|\bpag(?:ar|ara|arao|avel|aveis)\b|fatura|nota fiscal|\bnf-?e\b"
+    r"|liquidac|adimplemento|\b(?:credit|deposit)\w* em conta|ordem bancaria|\bremunera|desembolso"
+)
+_MEDICAO_DOS_SERVICOS = re.compile(
+    r"\bbolet(?:im|ins) de medic|\b(?:planilha|periodo|ciclo) de medic"
+    r"|\bmedic(?:ao|oes)\b[^.;]{0,80}?(?:\bmensa|\bquinzena|\bsemana|\bperiodo"
+    r"|\b(?:servicos|obras|quantidades|quantitativos|parcelas?)\b[^.;]{0,30}?"
+    r"\b(?:efetivamente )?(?:executad|realizad|prestad))"
+    r"|\b(?:mensa\w*|quinzena\w*|periodo)\b[^.;]{0,40}?\bmedi(?:c|d[oa]s?\b)"
+    r"|\bmedid[oa]s (?:mensa|quinzena|semana)"
+)
+
+
+def trata_de_pagamento(trecho: str) -> bool:
+    """O trecho (sem acento, minúsculo) é condição de pagamento: vocabulário de pagamento ou a
+    medição periódica dos serviços."""
+    return bool(_VOCABULARIO_DE_PAGAMENTO.search(trecho) or _MEDICAO_DOS_SERVICOS.search(trecho))
 
 
 def _modo_tem_lastro(valor: str, trecho: str) -> bool:
@@ -1150,6 +1182,12 @@ def ancorar(
         if not _dado_tem_lastro(achado):
             descartados += 1
             _descartar("dado_sem_lastro", achado.campo)
+            continue
+        if achado.campo == "pagamento" and not trata_de_pagamento(
+            sem_acento(_colapsar(achado.trecho))
+        ):
+            descartados += 1
+            _descartar("pagamento_sem_condicao_de_pagamento", achado.campo)
             continue
         fora_da_habilitacao = False
         so_na_janela_longa = False
