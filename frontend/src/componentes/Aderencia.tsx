@@ -1,4 +1,5 @@
 import {Banner} from '@astryxdesign/core/Banner';
+import {Collapsible} from '@astryxdesign/core/Collapsible';
 import {Link} from '@astryxdesign/core/Link';
 import {List, ListItem} from '@astryxdesign/core/List';
 import {VStack} from '@astryxdesign/core/Stack';
@@ -97,15 +98,19 @@ const VERIFICACOES: Record<Exclude<ItemAnalise['verificacao'], ''>, string> = {
   divergente: 'Divergência entre modelos — verificar',
 };
 
+// Selo do que a IA leu sem acerto medido: nunca aparece como dado firme.
+const A_CONFERIR = <Token label="A conferir" size="sm" color="gray" />;
+
 function Exigencia({item}: {item: ItemAnalise}) {
   const {rotulo, cor} = SITUACOES[item.situacao];
   return (
     <ListItem
       align="start"
       label={nomeCampo(item.campo)}
-      endContent={<Token label={rotulo} size="sm" color={cor} />}
+      endContent={item.medido ? <Token label={rotulo} size="sm" color={cor} /> : A_CONFERIR}
       description={
         <VStack gap={1}>
+          {!item.medido && <Text type="supporting">Leitura da IA: {rotulo.toLowerCase()}</Text>}
           <Text type="supporting">Exigido: {item.exigido}</Text>
           <Text type="supporting">Perfil da FR: {item.perfil}</Text>
           <Text type="supporting">Por quê: {item.motivo}</Text>
@@ -156,6 +161,8 @@ function Resultado({analise}: {analise: Analise}) {
       ? ' Análise incompleta.'
       : ' Análise incompleta: parte do texto não foi analisada.';
   const incompleta = `${analise.incompleta ? motivo : ''}${parcial}`;
+  const medidos = analise.itens.filter(item => item.medido);
+  const aConferir = analise.itens.length - medidos.length;
   return (
     <VStack gap={3}>
       <Banner
@@ -164,17 +171,20 @@ function Resultado({analise}: {analise: Analise}) {
         description={`${analise.aviso}${incompleta}`}
         collapsible={false}
       />
-      {analise.itens.length === 0 ? (
+      {medidos.length === 0 ? (
         <Text type="body" color="secondary">
-          A IA não achou exigência de habilitação nos documentos lidos.
+          {aConferir === 0
+            ? 'A IA não achou exigência de habilitação nos documentos lidos.'
+            : 'Nenhuma exigência com leitura conferida: o que a IA leu está logo abaixo, a conferir.'}
         </Text>
       ) : (
         <List hasDividers header={<Heading level={3}>Exigências do edital</Heading>}>
-          {analise.itens.map((item, i) => (
+          {medidos.map((item, i) => (
             <Exigencia key={i} item={item} />
           ))}
         </List>
       )}
+      <NaoConferidos analise={analise} />
       {analise.documentos.length > 0 && (
         <List hasDividers header={<Heading level={3}>Documentos lidos</Heading>}>
           {analise.documentos.map(documento => (
@@ -190,12 +200,15 @@ function Resultado({analise}: {analise: Analise}) {
 }
 
 function Risco({risco}: {risco: RiscoAnalise}) {
+  const conferir = risco.numero_a_conferir || risco.conflito;
   return (
     <ListItem
       align="start"
       label={GRUPOS_RISCO[risco.campo]}
       endContent={
-        risco.numero_a_conferir || risco.conflito ? (
+        !risco.medido ? (
+          A_CONFERIR
+        ) : conferir ? (
           <Token label="Conferir" size="sm" color="yellow" />
         ) : undefined
       }
@@ -222,6 +235,7 @@ function Prazo({prazo}: {prazo: PrazoProcesso}) {
     <ListItem
       align="start"
       label={PRAZOS[prazo.tipo]}
+      endContent={prazo.medido ? undefined : A_CONFERIR}
       description={
         <VStack gap={1}>
           <Text type="supporting">{textoDoPrazo(prazo)}</Text>
@@ -232,26 +246,14 @@ function Prazo({prazo}: {prazo: PrazoProcesso}) {
   );
 }
 
-/** Seção "Riscos e pagamento": ficha informativa, somente leitura, fora do veredito. */
-function RiscosPagamento({analise}: {analise: Analise}) {
-  const riscos = [...analise.riscos].sort(
-    (a, b) => ORDEM_RISCO.indexOf(a.campo) - ORDEM_RISCO.indexOf(b.campo),
-  );
-  const prazos = analise.prazos_processo;
+function emOrdem(riscos: RiscoAnalise[]): RiscoAnalise[] {
+  return [...riscos].sort((a, b) => ORDEM_RISCO.indexOf(a.campo) - ORDEM_RISCO.indexOf(b.campo));
+}
+
+/** Prazos e condições do contrato, cada um com o trecho; lista vazia não aparece. */
+function ListasDaFicha({riscos, prazos}: {riscos: RiscoAnalise[]; prazos: PrazoProcesso[]}) {
   return (
-    <VStack gap={2}>
-      <Heading level={2}>Riscos e pagamento</Heading>
-      {riscos.length === 0 && prazos.length === 0 ? (
-        <Text type="body" color="secondary">
-          A IA não achou prazos do processo, condições de pagamento nem penalidades nos documentos
-          lidos.
-        </Text>
-      ) : (
-        <Text type="supporting" color="secondary">
-          Informativo: não muda o veredito. Segundo o que a IA extraiu; confira cada item no
-          trecho.
-        </Text>
-      )}
+    <>
       {prazos.length > 0 && (
         <List hasDividers header={<Heading level={3}>Prazos do processo</Heading>}>
           {prazos.map((prazo, i) => (
@@ -266,6 +268,70 @@ function RiscosPagamento({analise}: {analise: Analise}) {
           ))}
         </List>
       )}
+    </>
+  );
+}
+
+/**
+ * "Lido pela IA, ainda não conferido": os campos sem acerto medido (`medido: false`), juntos e
+ * recolhidos, com o selo "A conferir". Não decidem o veredito.
+ */
+function NaoConferidos({analise}: {analise: Analise}) {
+  const itens = analise.itens.filter(item => !item.medido);
+  const riscos = emOrdem(analise.riscos.filter(risco => !risco.medido));
+  const prazos = analise.prazos_processo.filter(prazo => !prazo.medido);
+  const total = itens.length + riscos.length + prazos.length;
+  if (total === 0) return null;
+  return (
+    <VStack gap={1}>
+      <Heading level={3}>Lido pela IA, ainda não conferido (pode ter erros)</Heading>
+      <Text type="supporting" color="secondary">
+        A leitura destes campos ainda não teve o acerto medido: não decidem o veredito nem os
+        pontos contestáveis firmes. Confira cada um no trecho do edital.
+      </Text>
+      <Collapsible
+        trigger={`${total} ${total === 1 ? 'item' : 'itens'} a conferir`}
+        defaultIsOpen={false}
+      >
+        <VStack gap={2}>
+          {itens.length > 0 && (
+            <List hasDividers header={<Heading level={3}>Exigências</Heading>}>
+              {itens.map((item, i) => (
+                <Exigencia key={i} item={item} />
+              ))}
+            </List>
+          )}
+          <ListasDaFicha riscos={riscos} prazos={prazos} />
+        </VStack>
+      </Collapsible>
+    </VStack>
+  );
+}
+
+/**
+ * Seção "Riscos e pagamento": ficha informativa, somente leitura, fora do veredito. Só o que tem
+ * acerto medido; o resto fica em "Lido pela IA, ainda não conferido".
+ */
+function RiscosPagamento({analise}: {analise: Analise}) {
+  const riscos = emOrdem(analise.riscos.filter(risco => risco.medido));
+  const prazos = analise.prazos_processo.filter(prazo => prazo.medido);
+  const lidos = analise.riscos.length + analise.prazos_processo.length;
+  return (
+    <VStack gap={2}>
+      <Heading level={2}>Riscos e pagamento</Heading>
+      {riscos.length === 0 && prazos.length === 0 ? (
+        <Text type="body" color="secondary">
+          {lidos === 0
+            ? 'A IA não achou prazos do processo, condições de pagamento nem penalidades nos documentos lidos.'
+            : 'Nenhum item conferido ainda: o que a IA leu está em "Lido pela IA, ainda não conferido", acima.'}
+        </Text>
+      ) : (
+        <Text type="supporting" color="secondary">
+          Informativo: não muda o veredito. Segundo o que a IA extraiu; confira cada item no
+          trecho.
+        </Text>
+      )}
+      <ListasDaFicha riscos={riscos} prazos={prazos} />
     </VStack>
   );
 }

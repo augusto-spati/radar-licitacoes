@@ -136,6 +136,7 @@ describe('textoDoPrazo', () => {
     trecho: 't',
     documento: null,
     pagina: null,
+    medido: false,
   };
   it('data com e sem hora, sem passar por fuso', () => {
     expect(textoDoPrazo({...prazo, data: '2026-12-10', hora: '09:30'})).toBe(

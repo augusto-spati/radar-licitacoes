@@ -276,6 +276,7 @@ const analise = (parcial: Partial<Analise> = {}): Analise => ({
       documento: 'Edital',
       pagina: 12,
       verificacao: 'confirmada',
+      medido: true,
     },
     {
       campo: 'atestados',
@@ -287,6 +288,7 @@ const analise = (parcial: Partial<Analise> = {}): Analise => ({
       documento: null,
       pagina: null,
       verificacao: '',
+      medido: true,
     },
   ],
   riscos: [],
@@ -449,8 +451,22 @@ describe('Detalhe: aderência (análise por IA)', () => {
 
   it('seção Riscos e pagamento mostra prazos e condições com trecho e página', async () => {
     const local = {documento: 'Minuta do contrato', pagina: 3};
-    const risco = {tipo: '', numero: null, unidade: '', conflito: false, numero_a_conferir: false};
-    const prazo = {data: null, hora: null, data_hora: null, data_fim: null, dias_antes: null};
+    const risco = {
+      tipo: '',
+      numero: null,
+      unidade: '',
+      conflito: false,
+      numero_a_conferir: false,
+      medido: true,
+    };
+    const prazo = {
+      data: null,
+      hora: null,
+      data_hora: null,
+      data_fim: null,
+      dias_antes: null,
+      medido: true,
+    };
     abrirCom(async () =>
       analise({
         riscos: [
@@ -531,6 +547,43 @@ describe('Detalhe: aderência (análise por IA)', () => {
     abrirCom(async () => analise());
     expect(await screen.findByRole('heading', {name: 'Riscos e pagamento'})).toBeTruthy();
     expect(screen.getByText(/A IA não achou prazos do processo/)).toBeTruthy();
+  });
+
+  it('campos sem acerto medido ficam recolhidos em "Lido pela IA, ainda não conferido"', async () => {
+    const [medido, outro] = analise().itens;
+    abrirCom(async () =>
+      analise({
+        itens: [medido, {...outro, campo: 'subcontratacao', situacao: 'atende', medido: false}],
+        riscos: [
+          {
+            campo: 'pagamento',
+            tipo: '',
+            texto: 'medição mensal; prazo de 30 dias',
+            numero: '30',
+            unidade: 'dias',
+            conflito: false,
+            numero_a_conferir: false,
+            trecho: 'pagamento em até 30 dias',
+            documento: null,
+            pagina: null,
+            medido: false,
+          },
+        ],
+      }),
+    );
+    expect(
+      await screen.findByRole('heading', {name: 'Lido pela IA, ainda não conferido (pode ter erros)'}),
+    ).toBeTruthy();
+    // O medido continua como dado firme; o não medido nunca aparece com "Atende".
+    expect(screen.getByText('Capital social mínimo')).toBeTruthy();
+    expect(screen.getAllByText('Atende')).toHaveLength(1);
+    // Riscos e pagamento sem nada conferido aponta para a seção recolhida.
+    expect(screen.getByText(/Nenhum item conferido ainda/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', {name: /2 itens a conferir/}));
+    expect(await screen.findByText('Subcontratação')).toBeTruthy();
+    expect(screen.getByText('Leitura da IA: atende')).toBeTruthy();
+    expect(screen.getByText('medição mensal; prazo de 30 dias')).toBeTruthy();
+    expect(screen.getAllByText('A conferir')).toHaveLength(2);
   });
 
   it('sem análise a seção Riscos e pagamento não aparece', async () => {
