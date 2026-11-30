@@ -62,7 +62,9 @@ def test_grants_do_radar_api_sao_exatamente_estes(sessao: Session) -> None:
     grants: dict[str, set[str]] = {}
     for tabela, privilegio in linhas:
         grants.setdefault(tabela, set()).add(privilegio)
-    assert grants == {t: {"SELECT"} for t in LEITURA_API} | ESCRITA_API
+    # 0023: a página de contratos a vencer lê `contrato` (só SELECT; o checkpoint fica fora).
+    leitura = (*LEITURA_API, "contrato")
+    assert grants == {t: {"SELECT"} for t in leitura} | ESCRITA_API
 
 
 def test_radar_api_le_e_grava_preferencia_mas_nao_apaga(sessao: Session) -> None:
