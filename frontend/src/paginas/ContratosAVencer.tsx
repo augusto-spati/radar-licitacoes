@@ -81,7 +81,7 @@ const COLUNAS = [
   {
     key: 'vigencia_fim_efetiva',
     header: 'Vence em',
-    width: proportional(1, {minWidth: 136}),
+    width: proportional(1, {minWidth: 116}),
     renderCell: (c: ContratoAVencer) => <Vencimento c={c} />,
   },
   {
@@ -103,11 +103,11 @@ const COLUNAS = [
       />
     ),
   },
-  {key: 'objeto', header: 'Objeto', width: proportional(3, {minWidth: 220})},
+  {key: 'objeto', header: 'Objeto', width: proportional(2, {minWidth: 200})},
   {
     key: 'valor_original',
     header: 'Valor',
-    width: proportional(1, {minWidth: 120}),
+    width: proportional(1, {minWidth: 112}),
     renderCell: valorComOriginal,
   },
   {
@@ -119,7 +119,7 @@ const COLUNAS = [
   {
     key: 'link_pncp',
     header: 'PNCP',
-    width: proportional(1, {minWidth: 128}),
+    width: proportional(1, {minWidth: 112}),
     renderCell: (c: ContratoAVencer) => {
       const destino = linkHttp(c.link_pncp);
       return destino === null ? (
