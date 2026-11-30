@@ -1,4 +1,4 @@
-"""licitacao_sanepar, proposta_licitante e contrato_sanepar
+"""licitacao_sanepar, proposta_licitante, contrato_sanepar e sanepar_varredura
 
 Revision ID: 0028
 Revises: 0019
@@ -41,6 +41,7 @@ def upgrade() -> None:
         sa.Column("data_homologacao", sa.Date(), nullable=True),
         sa.Column("propostas", sa.Integer(), nullable=False),
         sa.Column("contratos", sa.Integer(), nullable=False),
+        sa.Column("erro", sa.Text(), nullable=True),
         sa.Column("lido_em", sa.DateTime(timezone=True), nullable=False),
         sa.PrimaryKeyConstraint("id_na_fonte", name="pk_licitacao_sanepar"),
     )
@@ -50,13 +51,14 @@ def upgrade() -> None:
         sa.Column("fonte", sa.Text(), nullable=False),
         sa.Column("id_na_fonte", sa.Text(), nullable=False),
         sa.Column("lote", sa.Text(), nullable=False),
-        sa.Column("posicao", sa.Integer(), nullable=False),
+        sa.Column("posicao", sa.Integer(), nullable=True),
         sa.Column("ordem", sa.Integer(), nullable=False),
         sa.Column("proponente", sa.Text(), nullable=False),
         sa.Column("cnpj", sa.Text(), nullable=True),
         sa.Column("valor", sa.Numeric(), nullable=True),
         sa.Column("situacao", sa.Text(), nullable=False),
         sa.Column("valor_estimado", sa.Numeric(), nullable=True),
+        sa.Column("estimado_do_processo", sa.Boolean(), server_default="false", nullable=False),
         sa.Column("desconto", sa.Numeric(), nullable=True),
         sa.Column("orgao_cnpj", sa.Text(), nullable=True),
         sa.Column("uf", sa.CHAR(2), nullable=True),
@@ -70,10 +72,13 @@ def upgrade() -> None:
         ),
         sa.CheckConstraint(
             "situacao IN ('vencedora', 'classificada', 'desclassificada', 'inabilitada',"
-            " 'participante')",
+            " 'participante', 'acima_do_maximo', 'implausivel')",
             name="ck_proposta_licitante_situacao",
         ),
-        sa.CheckConstraint("posicao >= 1 AND ordem >= 1", name="ck_proposta_licitante_posicao"),
+        sa.CheckConstraint(
+            "(posicao IS NULL OR posicao >= 1) AND ordem >= 1",
+            name="ck_proposta_licitante_posicao",
+        ),
     )
     op.create_index("ix_proposta_licitante_edital", "proposta_licitante", ["fonte", "id_na_fonte"])
     op.create_index(
@@ -100,6 +105,18 @@ def upgrade() -> None:
     )
     op.create_index("ix_contrato_sanepar_id_na_fonte", "contrato_sanepar", ["id_na_fonte"])
     op.create_index("ix_contrato_sanepar_vigencia_fim", "contrato_sanepar", ["vigencia_fim"])
+    # Checkpoint da varredura das encerradas (só o coletor usa: sem grant para a API).
+    op.create_table(
+        "sanepar_varredura",
+        sa.Column("termo", sa.Text(), nullable=False),
+        sa.Column("desde", sa.Date(), nullable=False),
+        sa.Column("proxima_pagina", sa.Integer(), nullable=False),
+        sa.Column("concluida", sa.Boolean(), nullable=False),
+        sa.Column("falhas", sa.Integer(), server_default="0", nullable=False),
+        sa.Column("erro", sa.Text(), nullable=True),
+        sa.Column("atualizada_em", sa.DateTime(timezone=True), nullable=False),
+        sa.PrimaryKeyConstraint("termo", name="pk_sanepar_varredura"),
+    )
     op.execute(f"GRANT SELECT ON {', '.join(TABELAS)} TO radar_api")
 
 
@@ -110,6 +127,7 @@ def downgrade() -> None:
         f"REVOKE ALL ON {', '.join(TABELAS)} FROM radar_api; "
         "END IF; END $$"
     )
+    op.drop_table("sanepar_varredura")
     op.drop_table("contrato_sanepar")
     op.drop_table("proposta_licitante")
     op.drop_table("licitacao_sanepar")

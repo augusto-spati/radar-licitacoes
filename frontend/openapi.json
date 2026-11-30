@@ -344,6 +344,10 @@
             ],
             "title": "Desconto Mediano"
           },
+          "fora_da_faixa": {
+            "title": "Fora Da Faixa",
+            "type": "integer"
+          },
           "participacoes": {
             "title": "Participacoes",
             "type": "integer"
@@ -384,6 +388,7 @@
           "cnpj",
           "participacoes",
           "vitorias",
+          "fora_da_faixa",
           "desconto_mediano",
           "posicao_media",
           "ultima_participacao"
@@ -1534,13 +1539,24 @@
             ],
             "title": "Desconto"
           },
+          "estimado_do_processo": {
+            "title": "Estimado Do Processo",
+            "type": "boolean"
+          },
           "lote": {
             "title": "Lote",
             "type": "string"
           },
           "posicao": {
-            "title": "Posicao",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posicao"
           },
           "proponente": {
             "title": "Proponente",
@@ -1552,7 +1568,9 @@
               "classificada",
               "desclassificada",
               "inabilitada",
-              "participante"
+              "participante",
+              "acima_do_maximo",
+              "implausivel"
             ],
             "title": "Situacao",
             "type": "string"
@@ -1588,6 +1606,7 @@
           "valor",
           "situacao",
           "valor_estimado",
+          "estimado_do_processo",
           "desconto"
         ],
         "title": "PropostaOut",

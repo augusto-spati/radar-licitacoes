@@ -78,8 +78,15 @@ def test_detalhe_traz_as_propostas_da_licitacao(cliente: TestClient, sessao: Ses
         "valor": "3000000.00",
         "situacao": "vencedora",
         "valor_estimado": "5044153.20",
+        "estimado_do_processo": False,
         "desconto": "0.4053",
     }
+    atexara = corpo["proponentes"][-1]
+    assert (atexara["situacao"], atexara["posicao"], atexara["desconto"]) == (
+        "acima_do_maximo",
+        None,
+        None,
+    )
 
 
 def test_detalhe_sem_propostas_vem_com_lista_vazia(cliente: TestClient, sessao: Session) -> None:

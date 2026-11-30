@@ -135,6 +135,7 @@ describe('Detalhe', () => {
       valor: '1645353.68',
       situacao: 'vencedora' as const,
       valor_estimado: '1925516.30',
+      estimado_do_processo: false,
       desconto: '0.1455',
     };
     abrir(async () => edital({proponentes: [proposta]}));

@@ -13,7 +13,13 @@ from pydantic import BaseModel
 from radar.editais.propostas import ConcorrenciaPropostas, Proposta
 
 SituacaoProposta = Literal[
-    "vencedora", "classificada", "desclassificada", "inabilitada", "participante"
+    "vencedora",
+    "classificada",
+    "desclassificada",
+    "inabilitada",
+    "participante",
+    "acima_do_maximo",
+    "implausivel",
 ]
 
 
@@ -23,12 +29,16 @@ def _decimal(valor: Decimal | None) -> str | None:
 
 class PropostaOut(BaseModel):
     lote: str
-    posicao: int
+    # Ordem de preço da proposta inicial entre as válidas do lote (não é a classificação: o
+    # portal não informa habilitação nem lances finais). Nula fora da faixa plausível.
+    posicao: int | None
     proponente: str
     cnpj: str | None
     valor: str | None
     situacao: SituacaoProposta
     valor_estimado: str | None
+    # O estimado é o "Valor Máximo" do processo (o lote não trouxe o dele).
+    estimado_do_processo: bool
     desconto: str | None
 
 
@@ -42,6 +52,7 @@ def propostas_out(propostas: Sequence[Proposta]) -> list[PropostaOut]:
             valor=_decimal(p.valor),
             situacao=p.situacao,  # type: ignore[arg-type]  # o CHECK da tabela garante
             valor_estimado=_decimal(p.valor_estimado),
+            estimado_do_processo=p.estimado_do_processo,
             desconto=_decimal(p.desconto),
         )
         for p in propostas
@@ -53,6 +64,8 @@ class ConcorrentePropostasOut(BaseModel):
     cnpj: str | None
     participacoes: int
     vitorias: int
+    # Propostas acima do máximo ou implausíveis: fora do desconto e da posição média.
+    fora_da_faixa: int
     desconto_mediano: str | None
     posicao_media: str | None
     ultima_participacao: str | None
@@ -78,6 +91,7 @@ def concorrencia_out(lida: ConcorrenciaPropostas) -> ConcorrenciaPropostasOut:
                 cnpj=c.cnpj,
                 participacoes=c.participacoes,
                 vitorias=c.vitorias,
+                fora_da_faixa=c.fora_da_faixa,
                 desconto_mediano=_decimal(c.desconto_mediano),
                 posicao_media=_decimal(c.posicao_media),
                 ultima_participacao=None

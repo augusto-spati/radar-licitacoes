@@ -3,6 +3,7 @@
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -20,11 +21,17 @@ from radar.editais.propostas import (
     ContratoSanepar,
     LicitacaoSanepar,
     PropostaLicitante,
+    SaneparVarredura,
     concorrentes,
     gravar_licitacao_sanepar,
     propostas_do_edital,
 )
-from radar.processador.resultados_sanepar import _nova, rodar_resultados_sanepar
+from radar.processador.resultados_sanepar import (
+    ResumoResultados,
+    TravaPerdida,
+    _nova,
+    rodar_resultados_sanepar,
+)
 
 RAIZ = Path(__file__).resolve().parent.parent.parent
 DADOS = RAIZ / "tests" / "dados" / "fontes"
@@ -86,6 +93,62 @@ def test_licitacao_sem_propostas_fica_registrada_como_lida(sessao: Session) -> N
     assert _contar(sessao, PropostaLicitante) == 0
 
 
+def test_fora_da_faixa_fica_sem_desconto_e_sem_posicao(sessao: Session) -> None:
+    _gravar(sessao, "sanepar-detalhe-115-26-concluido.html", "115/26")
+
+    propostas = propostas_do_edital(sessao, "sanepar", "OE-115/26")
+    por_nome = {p.proponente.split()[0]: p for p in propostas}
+    # Sanesi 12 mi, Real Visão 15,7 mi e Atexara 50 mi num máximo de 5,04 mi.
+    for nome in ("SANESI", "REAL", "ATEXARA"):
+        assert (por_nome[nome].situacao, por_nome[nome].posicao, por_nome[nome].desconto) == (
+            "acima_do_maximo",
+            None,
+            None,
+        )
+    # Engetami deu exatamente o máximo: válida, desconto zero.
+    assert (por_nome["ENGETAMI"].posicao, por_nome["ENGETAMI"].desconto) == (6, Decimal("0"))
+    # As válidas pela posição, as fora da faixa no fim.
+    assert [p.posicao for p in propostas] == [1, 2, 3, 4, 5, 6, None, None, None]
+
+
+def test_pessoa_fisica_e_cpf_de_mei(sessao: Session) -> None:
+    html = (
+        _html("sanepar-detalhe-115-26-concluido.html")
+        .replace("RIO GRANDE SANEAMENTO LTDA", "JOAO DA SILVA 123.456.789-09", 1)
+        .replace("CONSTRUTORA MOGNO LTDA", "MARIA SOUZA", 1)
+        .replace(
+            "<span>POTENCIAL PLUS SERVICOS E INFRAESTRUTURA LTDA</span>",
+            "<span>JOSE PEREIRA 12345678909</span>",
+            1,
+        )
+    )
+    gravar_licitacao_sanepar(sessao, _nova(ler_resultado(html, "115/26"), ["perdas"]), AGORA)
+    sessao.flush()
+
+    nomes = {p.proponente for p in propostas_do_edital(sessao, "sanepar", "OE-115/26")}
+    assert "Pessoa física" in nomes
+    assert not any("123" in n or "MARIA" in n or "JOAO" in n for n in nomes)
+    contrato = sessao.get(ContratoSanepar, "70906")
+    assert contrato is not None and contrato.contratada == "Pessoa física"
+    lista = concorrentes(sessao, "perdas", "PR")
+    assert "Pessoa física" not in {c.proponente for c in lista.concorrentes}
+    assert lista.disputas == 1
+
+
+def test_dois_lotes_gravam_cada_um_com_o_seu_maximo(sessao: Session) -> None:
+    _gravar(sessao, "sanepar-detalhe-sintetico-dois-lotes.html", "372/25")
+
+    lote2 = [p for p in propostas_do_edital(sessao, "sanepar", "OE-372/25") if p.lote == "2"]
+    assert [(p.proponente, p.posicao, p.situacao, p.desconto) for p in lote2] == [
+        ("F. IMM. BRASIL LTDA", 1, "vencedora", Decimal("0.2500")),
+        ("CONSTRUTORA MOGNO LTDA", 2, "participante", Decimal("0.0500")),
+    ]
+    lido = concorrentes(sessao, "perdas", "PR")
+    assert lido.disputas == 2
+    mogno = next(c for c in lido.concorrentes if c.proponente == "CONSTRUTORA MOGNO LTDA")
+    assert (mogno.participacoes, mogno.vitorias) == (2, 1)
+
+
 def test_concorrentes_por_linha(sessao: Session) -> None:
     for arquivo, numero in [
         ("sanepar-detalhe-115-26-concluido.html", "115/26"),
@@ -104,8 +167,12 @@ def test_concorrentes_por_linha(sessao: Session) -> None:
         3,
         2,
     )
-    assert primeiro.posicao_media == Decimal("2.0")  # 4º, 1º e 1º
+    assert primeiro.posicao_media == Decimal("2.0")  # 4ª, 1ª e 1ª
     assert primeiro.ultima_participacao == date(2026, 6, 19)
+    # Atexara: só lances de 50 mi, todos fora da faixa: sem mediana e sem posição.
+    atexara = next(c for c in lido.concorrentes if c.proponente.startswith("ATEXARA"))
+    assert (atexara.participacoes, atexara.fora_da_faixa) == (2, 2)
+    assert (atexara.desconto_mediano, atexara.posicao_media) == (None, None)
     sociedade = next(c for c in lido.concorrentes if c.proponente.startswith("SOCIEDADE CIVIL"))
     assert (sociedade.participacoes, sociedade.vitorias) == (2, 0)
     assert concorrentes(sessao, "redes", "PR").concorrentes == []
@@ -138,6 +205,22 @@ def _rotas() -> dict[str, httpx.Response]:
     }
 
 
+def _rodar(
+    sessao: Session,
+    rotas: dict[str, httpx.Response],
+    chamadas: list[str] | None = None,
+    **opcoes: Any,
+) -> ResumoResultados:
+    argumentos: dict[str, Any] = {
+        "desde": date(2025, 10, 1),
+        "limite": 4,
+        "agora": AGORA,
+        "termos": ("VAZAMENTO",),
+    } | opcoes
+    with _cliente(rotas, [] if chamadas is None else chamadas) as cliente:
+        return rodar_resultados_sanepar(sessao, cliente, CRITERIOS, **argumentos)
+
+
 def test_rodada_le_as_encerradas_ate_o_limite_e_nao_rele(sessao: Session) -> None:
     chamadas: list[str] = []
     rotas = _rotas()
@@ -145,16 +228,7 @@ def test_rodada_le_as_encerradas_ate_o_limite_e_nao_rele(sessao: Session) -> Non
     rotas[url_detalhe("219/26")] = httpx.Response(
         200, text=_html("sanepar-detalhe-230-24-sem-propostas.html")
     )
-    with _cliente(rotas, chamadas) as cliente:
-        resumo = rodar_resultados_sanepar(
-            sessao,
-            cliente,
-            CRITERIOS,
-            desde=date(2025, 10, 1),
-            limite=4,
-            agora=AGORA,
-            termos=("VAZAMENTO",),
-        )
+    resumo = _rodar(sessao, rotas, chamadas)
 
     # 229/26 (404), 219/26, 115/26 e 372/25: a lista para em 255/25 (julho de 2025).
     assert resumo.alvos["lista"] == 4
@@ -162,18 +236,11 @@ def test_rodada_le_as_encerradas_ate_o_limite_e_nao_rele(sessao: Session) -> Non
     assert resumo.propostas == 15
     assert resumo.requisicoes == 5
     assert _contar(sessao, PropostaLicitante) == 15
+    estado = sessao.get(SaneparVarredura, "VAZAMENTO")
+    assert estado is not None and estado.concluida
 
     chamadas.clear()
-    with _cliente(rotas, chamadas) as cliente:
-        segunda = rodar_resultados_sanepar(
-            sessao,
-            cliente,
-            CRITERIOS,
-            desde=date(2025, 10, 1),
-            limite=4,
-            agora=AGORA,
-            termos=("VAZAMENTO",),
-        )
+    segunda = _rodar(sessao, rotas, chamadas)
     # Só o 229/26 (que falhou) volta a ser alvo; os lidos não são pedidos de novo.
     assert segunda.alvos["lista"] == 1
     assert url_detalhe("115/26") not in chamadas
@@ -197,55 +264,122 @@ def test_rodada_rele_edital_do_radar_que_encerrou(sessao: Session) -> None:
     )
     sessao.flush()
     chamadas: list[str] = []
-    with _cliente(_rotas(), chamadas) as cliente:
-        resumo = rodar_resultados_sanepar(
-            sessao, cliente, CRITERIOS, desde=date(2026, 1, 1), limite=1, agora=AGORA, termos=()
-        )
+    resumo = _rodar(sessao, _rotas(), chamadas, desde=date(2026, 1, 1), limite=1, termos=())
 
-    assert resumo.alvos == {"radar": 1, "lista": 0, "contrato": 0}
+    assert resumo.alvos["radar"] == 1
     assert chamadas == [url_detalhe("115/26")]
     assert len(propostas_do_edital(sessao, "sanepar", "OE-115/26")) == 9
+
+
+def test_rodada_rele_quem_tem_propostas_e_ainda_nao_tem_contrato(sessao: Session) -> None:
+    html = _html("sanepar-detalhe-115-26-concluido.html")
+    sem_contrato = html[: html.index('<ul class="sli-contract-links">')] + "</body></html>"
+    gravar_licitacao_sanepar(
+        sessao, _nova(ler_resultado(sem_contrato, "115/26"), ["perdas"]), AGORA - timedelta(days=8)
+    )
+    sessao.commit()
+    chamadas: list[str] = []
+
+    resumo = _rodar(sessao, _rotas(), chamadas, termos=())
+
+    # Homologada em 19/06/2026 (163 dias antes de AGORA): passou dos 120 dias, não relê.
+    assert resumo.alvos["sem_contrato"] == 0
+
+    agora = datetime(2026, 7, 20, 12, 0, tzinfo=FUSO)  # 31 dias depois da homologação
+    resumo = _rodar(sessao, _rotas(), chamadas, termos=(), agora=agora)
+    assert resumo.alvos["sem_contrato"] == 0  # lida há menos de 7 dias (AGORA - 8 > agora)
+    licitacao = sessao.get(LicitacaoSanepar, "OE-115/26")
+    assert licitacao is not None
+    licitacao.lido_em = agora - timedelta(days=8)
+    sessao.commit()
+    resumo = _rodar(sessao, _rotas(), chamadas, termos=(), agora=agora)
+    assert resumo.alvos["sem_contrato"] == 1
+    assert sessao.get(ContratoSanepar, "70906") is not None
+
+
+def test_pagina_da_lista_com_erro_para_so_o_termo_e_guarda_o_checkpoint(sessao: Session) -> None:
+    rotas = _rotas()
+    rotas[url_encerradas("PERDAS", 0)] = httpx.Response(500)
+    rotas[url_detalhe("229/26")] = httpx.Response(404)
+    rotas[url_detalhe("219/26")] = httpx.Response(404)
+
+    resumo = _rodar(sessao, rotas, termos=("PERDAS", "VAZAMENTO"), limite=10)
+
+    assert resumo.falhas_lista == 1
+    assert resumo.alvos["lista"] == 4  # o VAZAMENTO seguiu depois do 500 no PERDAS
+    perdas = sessao.get(SaneparVarredura, "PERDAS")
+    assert perdas is not None
+    assert (perdas.proxima_pagina, perdas.concluida, perdas.falhas) == (0, False, 1)
+
+
+def test_varredura_retoma_da_pagina_onde_parou(sessao: Session) -> None:
+    lista = _html("sanepar-lista-concluido-vazamento-p0.html")
+    rotas = _rotas()
+    rotas[url_encerradas("VAZAMENTO", 1)] = httpx.Response(200, text=lista)
+    chamadas: list[str] = []
+
+    # Com `desde` em 2023 a página 0 não encerra o termo; o teto de 1 GET acaba no meio dela.
+    _rodar(sessao, rotas, chamadas, desde=date(2023, 1, 1), limite=1, max_requisicoes=1)
+    estado = sessao.get(SaneparVarredura, "VAZAMENTO")
+    assert estado is not None
+    assert (estado.proxima_pagina, estado.concluida) == (0, False)  # limite no meio da página
+
+    chamadas.clear()
+    rotas[url_detalhe("229/26")] = httpx.Response(404)
+    _rodar(sessao, rotas, chamadas, desde=date(2023, 1, 1), limite=40, max_requisicoes=200)
+    assert url_encerradas("VAZAMENTO", 1) in chamadas
+    estado = sessao.get(SaneparVarredura, "VAZAMENTO")
+    assert estado is not None and estado.concluida  # página 1: 24 de 24, fim da lista
+
+
+def test_detalhe_ilegivel_fica_registrado_e_a_rodada_segue(sessao: Session) -> None:
+    rotas = _rotas()
+    rotas[url_detalhe("229/26")] = httpx.Response(
+        200, text=_html("sanepar-detalhe-115-26-concluido.html").replace("3.404.937,04", "3.404")
+    )
+    rotas[url_detalhe("219/26")] = httpx.Response(200, text="<html>sem título</html>")
+
+    resumo = _rodar(sessao, rotas)
+
+    assert (resumo.falhas, resumo.lidas) == (2, 2)
+    erro = sessao.get(LicitacaoSanepar, "OE-229/26")
+    assert erro is not None and erro.erro is not None and "ambíguo" in erro.erro
+    assert erro.propostas == 0
 
 
 def test_rodada_para_no_bloqueio(sessao: Session) -> None:
     rotas = _rotas()
     rotas[url_detalhe("229/26")] = httpx.Response(429)
-    with _cliente(rotas, []) as cliente, pytest.raises(ErroFonte):
-        rodar_resultados_sanepar(
-            sessao,
-            cliente,
-            CRITERIOS,
-            desde=date(2025, 10, 1),
-            limite=4,
-            agora=AGORA,
-            termos=("VAZAMENTO",),
-        )
+    with pytest.raises(ErroFonte):
+        _rodar(sessao, rotas)
 
 
 def test_rodada_respeita_o_teto_de_requisicoes(sessao: Session) -> None:
     chamadas: list[str] = []
-    with _cliente(_rotas(), chamadas) as cliente:
-        resumo = rodar_resultados_sanepar(
-            sessao,
-            cliente,
-            CRITERIOS,
-            desde=date(2025, 10, 1),
-            limite=10,
-            agora=AGORA,
-            termos=("VAZAMENTO",),
-            max_requisicoes=2,
-        )
+    resumo = _rodar(sessao, _rotas(), chamadas, limite=10, max_requisicoes=2)
 
     assert len(chamadas) == 2
     assert resumo.requisicoes == 2
+    assert resumo.teto_atingido
+
+
+def test_rodada_para_se_perder_a_trava(sessao: Session) -> None:
+    respostas = iter([True, True, False])
+    chamadas: list[str] = []
+    with pytest.raises(TravaPerdida):
+        _rodar(sessao, _rotas(), chamadas, renovar=lambda: next(respostas))
+    assert len(chamadas) == 2
 
 
 def test_migracao_0028_sobe_e_desce(banco_migracao: tuple[AlembicConfig, Engine]) -> None:
     config, alvo = banco_migracao
     command.upgrade(config, "0028")
-    assert {"licitacao_sanepar", "proposta_licitante", "contrato_sanepar"} <= set(
-        inspect(alvo).get_table_names()
-    )
+    assert {
+        "licitacao_sanepar",
+        "proposta_licitante",
+        "contrato_sanepar",
+        "sanepar_varredura",
+    } <= set(inspect(alvo).get_table_names())
     command.downgrade(config, "0019")
     assert "proposta_licitante" not in inspect(alvo).get_table_names()
     command.upgrade(config, "0028")

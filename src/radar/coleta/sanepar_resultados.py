@@ -9,9 +9,12 @@ traz, depois de homologada a licitação:
   dd/mm/aaaa" e "Total: R$" já com aditivos;
 - "Valor Máximo" e "Data Homologação do Processo" nos campos do topo.
 
-O HTML não traz CNPJ nem a situação das perdedoras (classificada, desclassificada,
-inabilitada): quem não venceu fica `participante`. A ATA e o "PROPOSTAS BB" em PDF têm mais, mas
-a ATA tem nomes de pessoas: fica fora (ver o relatório da frente).
+O HTML não traz CNPJ, nem a situação das perdedoras (classificada, desclassificada,
+inabilitada), nem se o valor é a proposta inicial ou o lance final (o que aparece parece ser a
+inicial; a conferência numa ATA está pendente). Aqui sai só o que o HTML diz: lote, ordem,
+nome, valor e se venceu; situação, posição (ordem de preço) e desconto são da gravação
+(`radar.editais.propostas`). A ATA e o "PROPOSTAS BB" em PDF têm mais, mas a ATA tem nomes de
+pessoas: fica fora (ver o relatório da frente).
 
 A coleta é por GET na lista de encerradas (`Situacao=Concluido`, filtro `Objeto=`), ordenada por
 publicação, da mais nova para a mais antiga. O portal de transparência
@@ -21,10 +24,10 @@ detalhes do contrato" (só o número do contrato sai dele).
 
 import logging
 import re
-from collections.abc import Callable, Iterator
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import date, datetime
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from urllib.parse import quote
 
 from selectolax.lexbor import LexborHTMLParser, LexborNode
@@ -51,23 +54,35 @@ TERMOS_BUSCA = (
     "REDE",
     "ADUTORA",
 )
-MAX_PAGINAS_BUSCA = 30  # trava por termo (VAZAMENTO tem 2 páginas)
+MAX_PAGINAS_BUSCA = 30  # páginas por termo numa rodada; o resto fica para a próxima
+TAMANHO_PAGINA = 20  # linhas por página da lista (visto em 29/11/2026)
 
-_DINHEIRO = re.compile(r"(\d{1,3}(?:\.\d{3})*,\d{2})")
 _CONTRATO = re.compile(r"Contrato\s+(\S+)", re.I)
 _CONTRATO_ID = re.compile(r"/contract/detail/(\d+)")
-_LOTE = re.compile(r"lote\s*(\S+)", re.I)
+# "LOTE 1", "LOTE: 1", "LOTE - 2", "LOTE 03", "Lote Único".
+_LOTE = re.compile(r"lote\W*(\w+)", re.I)
+# Formatos de valor aceitos (`valor_reais`), cada um com a sua regra:
+_BR_MILHAR = re.compile(r"\d{1,3}(?:\.\d{3})+,\d{2}")  # 12.345,67 (o do portal)
+_BR_SIMPLES = re.compile(r"\d+,\d{2}")  # 12345,67
+_PONTO_DECIMAL = re.compile(r"\d+\.\d{2}")  # 12345.67
+_SO_MILHAR = re.compile(r"\d{1,3}(?:\.\d{3}){2,}")  # 3.000.000 (dois ou mais grupos)
+_INTEIRO = re.compile(r"\d+")  # 12345
+_NUMERO = re.compile(r"\d[\d.,]*")
+
+
+class ValorAmbiguo(ErroFonte):
+    """Número de dinheiro num formato que não dá para ler sem chutar ("1.234", "1,234.56")."""
 
 
 @dataclass(frozen=True)
 class PropostaLida:
-    lote: str  # "1" ("LOTE 1"); "unico" sem acordeão de lote
-    posicao: int  # 1 = menor valor do lote (valor nulo vai para o fim)
-    ordem: int  # ordem no HTML, 1 em diante
-    proponente: str
+    lote: str  # "1" ("LOTE 1", "LOTE - 1", "LOTE 01"); "UNICO"; "unico" sem acordeão de lote
+    ordem: int  # ordem no HTML dentro do lote, 1 em diante
+    proponente: str  # como veio (a regra de pessoa física é da gravação)
     valor: Decimal | None
-    situacao: str  # um de SITUACOES_PROPOSTA
+    vencedora: bool
     valor_estimado: Decimal | None  # máximo do lote; sem ele, o "Valor Máximo" do processo
+    estimado_do_processo: bool = False  # True quando veio o máximo do processo (reserva)
 
 
 @dataclass(frozen=True)
@@ -99,14 +114,29 @@ class ResultadoLido:
 
 
 def valor_reais(texto: str | None) -> Decimal | None:
-    """`R$ 3.000.000,00` ou `3.000.000,00` → Decimal; sem número no formato, None."""
-    achado = _DINHEIRO.search(texto or "")
+    """O valor em reais do texto (`R$ 3.000.000,00`), com regra explícita por formato.
+
+    Aceita `12.345,67` (milhar com ponto, centavos com vírgula: o do portal), `12345,67`,
+    `12345.67` (ponto decimal com dois dígitos), `3.000.000` (dois ou mais grupos de milhar, sem
+    centavos) e `12345`. Sem número: None. Qualquer outro formato (`1.234`, que tanto pode ser
+    mil quanto 1,234; `1,234.56`; `1.234,5678`) é `ValorAmbiguo`: falha alto em vez de ler
+    errado sem aviso. Só o primeiro número do texto conta.
+    """
+    achado = _NUMERO.search(texto or "")
     if achado is None:
         return None
-    try:
-        return Decimal(achado.group(1).replace(".", "").replace(",", "."))
-    except InvalidOperation:
-        return None
+    numero = achado.group().rstrip(".,")
+    if _BR_MILHAR.fullmatch(numero) or _BR_SIMPLES.fullmatch(numero):
+        return Decimal(numero.replace(".", "").replace(",", "."))
+    if _PONTO_DECIMAL.fullmatch(numero) or _INTEIRO.fullmatch(numero):
+        return Decimal(numero)
+    if _SO_MILHAR.fullmatch(numero):
+        return Decimal(numero.replace(".", ""))
+    raise ValorAmbiguo(f"valor em formato ambíguo: {numero!r}")
+
+
+def _sem_acento(texto: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", texto) if not unicodedata.combining(c))
 
 
 def _limpo(texto: str | None) -> str:
@@ -127,55 +157,76 @@ def _nome_proponente(linha: LexborNode) -> str:
 
 
 def _lote(acordeao: LexborNode) -> str:
+    """ "LOTE: 1", "LOTE - 2", "LOTE 03" → "1", "2", "3"; "Lote Único" → "UNICO"."""
     titulo = _texto(acordeao.css_first(".sli-accordion-title"))
     achado = _LOTE.search(titulo)
-    return achado.group(1).lstrip("0") or "0" if achado else titulo or "unico"
+    if achado is None:
+        return _sem_acento(titulo).upper() or "unico"
+    chave = achado.group(1)
+    if chave.isdigit():
+        return chave.lstrip("0") or "0"
+    return _sem_acento(chave).upper()
 
 
 def _propostas_do_bloco(
-    bloco: LexborNode, lote: str, estimado: Decimal | None
+    bloco: LexborNode,
+    lote: str,
+    estimado: Decimal | None,
+    primeira_ordem: int,
+    do_processo: bool,
 ) -> list[PropostaLida]:
-    lidas: list[tuple[int, str, Decimal | None, bool]] = []
-    for ordem, linha in enumerate(bloco.css(".sli-proposal-row"), start=1):
+    lidas: list[PropostaLida] = []
+    for linha in bloco.css(".sli-proposal-row"):
         nome = _nome_proponente(linha)
         if not nome:
             continue
         classes = (linha.attributes.get("class") or "").split()
-        vencedora = "sli-proposal-row--winner" in classes
         lidas.append(
-            (ordem, nome, valor_reais(_texto(linha.css_first(".sli-proposal-value"))), vencedora)
+            PropostaLida(
+                lote=lote,
+                ordem=primeira_ordem + len(lidas),
+                proponente=nome,
+                valor=valor_reais(_texto(linha.css_first(".sli-proposal-value"))),
+                vencedora="sli-proposal-row--winner" in classes,
+                valor_estimado=estimado,
+                estimado_do_processo=do_processo,
+            )
         )
-    # Posição no ranking de preço do lote; empate e valor nulo seguem a ordem do HTML.
-    ranking = sorted(lidas, key=lambda p: (p[2] is None, p[2] or Decimal(0), p[0]))
-    posicao = {p[0]: i for i, p in enumerate(ranking, start=1)}
-    return [
-        PropostaLida(
-            lote=lote,
-            posicao=posicao[ordem],
-            ordem=ordem,
-            proponente=nome,
-            valor=valor,
-            situacao="vencedora" if vencedora else "participante",
-            valor_estimado=estimado,
-        )
-        for ordem, nome, valor, vencedora in lidas
-    ]
+    return lidas
 
 
 def _propostas(arvore: LexborHTMLParser, valor_maximo: Decimal | None) -> list[PropostaLida]:
+    """Propostas por lote; `ordem` conta dentro do lote (mesmo com vários blocos nele).
+
+    Dois acordeões que dão o mesmo lote (título fora do padrão) não se misturam: o repetido usa
+    a ordem de aparição do acordeão ("2", "3"...) como chave, com aviso.
+    """
     acordeoes = arvore.css(".sli-accordion")
     propostas: list[PropostaLida] = []
     if not acordeoes:
         for bloco in arvore.css(".sli-proposals"):
-            propostas += _propostas_do_bloco(bloco, "unico", valor_maximo)
+            propostas += _propostas_do_bloco(bloco, "unico", valor_maximo, len(propostas) + 1, True)
         return propostas
     um_lote = len(acordeoes) == 1
-    for acordeao in acordeoes:
+    usados: set[str] = set()
+    for indice, acordeao in enumerate(acordeoes, start=1):
+        lote = _lote(acordeao)
+        if lote in usados:
+            logger.warning("lote_repetido", extra={"lote": lote, "indice": indice})
+            lote = str(indice)
+            sufixo = 1
+            while lote in usados:
+                lote = f"{indice}.{sufixo}"
+                sufixo += 1
+        usados.add(lote)
         maximo_lote = valor_reais(_texto(acordeao.css_first(".sli-accordion-meta-value")))
         # Um lote só: o máximo do processo vale para ele, se o do lote faltar.
-        estimado = maximo_lote if maximo_lote is not None else (valor_maximo if um_lote else None)
+        reserva = maximo_lote is None and um_lote
+        estimado = valor_maximo if reserva else maximo_lote
+        do_lote: list[PropostaLida] = []
         for bloco in acordeao.css(".sli-proposals"):
-            propostas += _propostas_do_bloco(bloco, _lote(acordeao), estimado)
+            do_lote += _propostas_do_bloco(bloco, lote, estimado, len(do_lote) + 1, reserva)
+        propostas += do_lote
     return propostas
 
 
@@ -269,40 +320,35 @@ def url_encerradas(termo: str, pagina: int) -> str:
     )
 
 
-def listar_encerradas(
-    cliente: ClienteEducado,
-    termo: str,
-    desde: date,
-    *,
-    ao_pedir: Callable[[], bool] = lambda: True,
-) -> Iterator[LinhaLista]:
-    """Linhas da lista de encerradas com o termo no objeto, publicadas a partir de `desde`.
+@dataclass(frozen=True)
+class PaginaEncerradas:
+    linhas: list[LinhaLista]  # só as publicadas desde `desde` e com selo "Concluído"
+    fim: bool  # acabou o termo: página vazia, publicação antes de `desde` ou contador atingido
+
+
+def pagina_encerradas(
+    cliente: ClienteEducado, termo: str, pagina: int, desde: date
+) -> PaginaEncerradas:
+    """Uma página da lista de encerradas com o termo no objeto.
 
     A lista vem da publicação mais nova para a mais antiga: a primeira linha antes de `desde`
-    encerra o termo. `ao_pedir` é chamado antes de cada GET e, se devolver False, para (é o
-    orçamento de requisições da rodada). Linha com selo diferente de "Concluído" é ignorada com
-    aviso (o filtro do site falhou só para ela); página sem contador é layout quebrado.
+    encerra o termo. O contador ("24 editais encontrados") também diz onde acaba. Linha com selo
+    diferente de "Concluído" é ignorada com aviso (o filtro do site falhou só para ela). Erro HTTP
+    e layout quebrado sobem como `ErroFonte` (quem chama decide se para o termo ou a rodada).
     """
-    vistos: set[str] = set()
-    for pagina in range(MAX_PAGINAS_BUSCA):
-        if not ao_pedir():
-            return
-        lista = ler_lista(cliente.get(url_encerradas(termo, pagina)).text)
-        if not lista.linhas:
-            return
-        numeros = {linha.numero for linha in lista.linhas}
-        if numeros <= vistos:
-            logger.warning("lista_repetida", extra={"termo": termo, "pagina": pagina})
-            return
-        vistos |= numeros
-        for linha in lista.linhas:
-            if linha.data_publicacao is not None and linha.data_publicacao.date() < desde:
-                return
-            if not linha.situacao.casefold().startswith("conclu"):
-                logger.warning(
-                    "situacao_inesperada_na_lista",
-                    extra={"termo": termo, "numero": linha.numero, "selo": linha.situacao},
-                )
-                continue
-            yield linha
-    raise ErroFonte(f"lista sem fim: mais de {MAX_PAGINAS_BUSCA} páginas em {termo}")
+    lista = ler_lista(cliente.get(url_encerradas(termo, pagina)).text)
+    if not lista.linhas:
+        return PaginaEncerradas([], True)
+    linhas: list[LinhaLista] = []
+    for linha in lista.linhas:
+        if linha.data_publicacao is not None and linha.data_publicacao.date() < desde:
+            return PaginaEncerradas(linhas, True)
+        if not linha.situacao.casefold().startswith("conclu"):
+            logger.warning(
+                "situacao_inesperada_na_lista",
+                extra={"termo": termo, "numero": linha.numero, "selo": linha.situacao},
+            )
+            continue
+        linhas.append(linha)
+    ate_aqui = pagina * TAMANHO_PAGINA + len(lista.linhas)
+    return PaginaEncerradas(linhas, lista.total is not None and ate_aqui >= lista.total)

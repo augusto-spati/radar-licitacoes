@@ -320,6 +320,8 @@ export interface components {
             cnpj: string | null;
             /** Desconto Mediano */
             desconto_mediano: string | null;
+            /** Fora Da Faixa */
+            fora_da_faixa: number;
             /** Participacoes */
             participacoes: number;
             /** Posicao Media */
@@ -677,17 +679,19 @@ export interface components {
             cnpj: string | null;
             /** Desconto */
             desconto: string | null;
+            /** Estimado Do Processo */
+            estimado_do_processo: boolean;
             /** Lote */
             lote: string;
             /** Posicao */
-            posicao: number;
+            posicao: number | null;
             /** Proponente */
             proponente: string;
             /**
              * Situacao
              * @enum {string}
              */
-            situacao: "vencedora" | "classificada" | "desclassificada" | "inabilitada" | "participante";
+            situacao: "vencedora" | "classificada" | "desclassificada" | "inabilitada" | "participante" | "acima_do_maximo" | "implausivel";
             /** Valor */
             valor: string | null;
             /** Valor Estimado */

@@ -1500,8 +1500,12 @@ def tcepe_atualizar(
 # A mesma trava do retrato da Sanepar: uma coisa por vez no site (cortesia), e a rodada longa
 # da carga histórica não corre junto com o retrato.
 TRAVA_SANEPAR = "sanepar"
-DURACAO_TRAVA_SANEPAR_RESULTADOS = timedelta(hours=2)
+# Lease curto, renovado no máximo a cada 5 min (antes de um GET): processo que morre não
+# segura o retrato por horas, e rodada lenta não perde a trava sem perceber.
+DURACAO_TRAVA_SANEPAR_RESULTADOS = timedelta(minutes=30)
+RENOVAR_TRAVA_SANEPAR_A_CADA = timedelta(minutes=5)
 DIAS_PADRAO_RESULTADOS_SANEPAR = 180
+MAX_REQUISICOES_SANEPAR = 120  # ~6 min a 3 s cada
 
 
 @app_coletar.command("sanepar-resultados")
@@ -1515,9 +1519,9 @@ def coletar_sanepar_resultados(
     ] = None,
     limite: Annotated[int, typer.Option(min=1, help="Máximo de detalhes lidos na rodada.")] = 40,
     max_requisicoes: Annotated[
-        int | None,
+        int,
         typer.Option(min=1, help="Teto de GETs da rodada (listas e detalhes)."),
-    ] = None,
+    ] = MAX_REQUISICOES_SANEPAR,
     config: OpcaoConfig = ARQUIVO_CONFIG,
 ) -> None:
     """Propostas e contratos das licitações encerradas da Sanepar (semanal e carga histórica).
@@ -1525,7 +1529,7 @@ def coletar_sanepar_resultados(
     Relê os editais do radar que encerraram e busca as encerradas da lista pelo objeto
     (vazamento, perdas, hidrometria, rede, ligações), só as que casam com uma linha de serviço.
     """
-    from radar.processador.resultados_sanepar import rodar_resultados_sanepar
+    from radar.processador.resultados_sanepar import TravaPerdida, rodar_resultados_sanepar
 
     configurar_logs()
     try:
@@ -1542,6 +1546,15 @@ def coletar_sanepar_resultados(
         if not obter_trava(sessao, TRAVA_SANEPAR, dono, DURACAO_TRAVA_SANEPAR_RESULTADOS):
             typer.echo("sanepar-resultados: a Sanepar já está sendo coletada; nada feito")
             return
+        renovada = [time.monotonic()]
+
+        def renovar() -> bool:
+            agora_s = time.monotonic()
+            if agora_s - renovada[0] < RENOVAR_TRAVA_SANEPAR_A_CADA.total_seconds():
+                return True
+            renovada[0] = agora_s
+            return obter_trava(sessao, TRAVA_SANEPAR, dono, DURACAO_TRAVA_SANEPAR_RESULTADOS)
+
         try:
             with ClienteEducado(criar_http_educado(), fonte="sanepar") as cliente:
                 resumo = rodar_resultados_sanepar(
@@ -1552,9 +1565,10 @@ def coletar_sanepar_resultados(
                     limite=limite,
                     agora=_agora(),
                     max_requisicoes=max_requisicoes,
+                    renovar=renovar,
                     relogio=_agora,
                 )
-        except ErroFonte as erro:
+        except (ErroFonte, TravaPerdida) as erro:
             sessao.rollback()
             typer.echo(f"sanepar-resultados: interrompida: {erro}")
             raise typer.Exit(code=1) from erro
@@ -1563,10 +1577,13 @@ def coletar_sanepar_resultados(
     typer.echo(
         f"sanepar-resultados: {resumo.lidas} licitações lidas ({resumo.com_propostas} com"
         f" propostas), {resumo.propostas} propostas, {resumo.contratos} contratos,"
-        f" {resumo.falhas} falhas, {resumo.requisicoes} requisições; alvos: "
+        f" {resumo.falhas} falhas, {resumo.falhas_lista} páginas de lista com erro,"
+        f" {resumo.requisicoes} requisições"
+        + (" (teto atingido)" if resumo.teto_atingido else "")
+        + "; alvos: "
         + ", ".join(f"{k} {v}" for k, v in resumo.alvos.items())
     )
-    _sair_sem_resultado(resumo.falhas)
+    _sair_sem_resultado(resumo.falhas + resumo.falhas_lista)
 
 
 # --- 7b.2: planilhas orçamentárias do PNCP ---
