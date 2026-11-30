@@ -17,6 +17,7 @@ from radar.analise import ResumoDoPerfil, carregar_config_ia, ler_perfil_resumo,
 from radar.api.identidade import Identidade, identidade_do_evento
 from radar.api.modelos import (
     AnaliseOut,
+    ContratosAVencerOut,
     Criterio,
     EditalDetalheOut,
     FiltroTriagem,
@@ -31,6 +32,7 @@ from radar.api.modelos import (
     TriagemIn,
     TriagemOut,
     analise_out,
+    contratos_a_vencer_out,
     detalhe_out,
     historico_out,
     iso_com_fuso,
@@ -39,7 +41,7 @@ from radar.api.modelos import (
     resumo_out,
     triagem_out,
 )
-from radar.coleta import falhas_de_coleta, ultima_atualizacao
+from radar.coleta import contratos_a_vencer, falhas_de_coleta, ultima_atualizacao
 from radar.comum import criar_engine, fabrica_sessao, obter_config
 from radar.editais import (
     Fonte,
@@ -236,6 +238,23 @@ def criar_app(
         separado = separar_painel(editais, agora, considerar_veredito=not perfil_exemplo)
         falhas = falhas_de_coleta(sessao, agora, [f.value for f in Fonte])
         return painel_out(separado, ultima_atualizacao(sessao), perfil_exemplo, falhas)
+
+    @app.get("/api/contratos-a-vencer")
+    def contratos(
+        sessao: SessaoDep,
+        meses: Annotated[int, Query(ge=1, le=24)] = 24,
+        uf: Annotated[list[UF] | None, Query()] = None,
+        limite: Annotated[int, Query(ge=1, le=2000)] = 1000,
+    ) -> ContratosAVencerOut:
+        """Contratos do PNCP com vigência efetiva de hoje a `meses` à frente, do mais próximo.
+
+        `uf` (repetível) recorta pelas UFs do filtro; sem ela, todas.
+        """
+        hoje = relogio().astimezone(FUSO).date()
+        lidos = contratos_a_vencer(
+            sessao, hoje, meses, [str(u) for u in uf] if uf else None, limite
+        )
+        return contratos_a_vencer_out(lidos, hoje, meses)
 
     @app.get("/api/editais/{id_publico:path}")
     def detalhe(id_publico: str, sessao: SessaoDep) -> EditalDetalheOut:

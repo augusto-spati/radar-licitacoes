@@ -1,7 +1,7 @@
 """Formato de saída da API: datas ISO sem fuso (Brasília) e valores como string decimal."""
 
 import re
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import Annotated, Literal, Self
@@ -17,7 +17,7 @@ from radar.analise import (
     pagina_no_documento,
 )
 from radar.api.identidade import nome_de_exibicao
-from radar.coleta import FalhaColeta
+from radar.coleta import ContratoAVencer, FalhaColeta
 from radar.editais import (
     EditalDetalhe,
     EditalResumo,
@@ -527,5 +527,67 @@ def painel_out(
         coleta=[
             FalhaColetaOut(fonte=Fonte(f.fonte), motivo=f.motivo, dados_de=iso_com_fuso(f.dados_de))
             for f in falhas
+        ],
+    )
+
+
+class ContratoAVencerOut(BaseModel):
+    """Contrato do PNCP que vence na janela; `vigencia_fim_efetiva` já conta os termos."""
+
+    id_pncp: str
+    orgao_cnpj: str
+    orgao_nome: str
+    unidade_nome: str | None
+    uf: str | None
+    municipio: str | None
+    fornecedor_cnpj: str | None
+    fornecedor_nome: str | None
+    objeto: str
+    valor_global: str | None
+    vigencia_inicio: str | None
+    vigencia_fim: str | None
+    vigencia_fim_efetiva: str
+    aditivos: int
+    # False: os termos (aditivos) ainda não foram lidos; a vigência pode estar prorrogada.
+    termos_consultados: bool
+    linhas: list[str]
+    link_pncp: str
+
+
+class ContratosAVencerOut(BaseModel):
+    hoje: str
+    meses: int
+    contratos: list[ContratoAVencerOut]
+
+
+def contratos_a_vencer_out(
+    contratos: list[ContratoAVencer], hoje: date, meses: int
+) -> ContratosAVencerOut:
+    return ContratosAVencerOut(
+        hoje=hoje.isoformat(),
+        meses=meses,
+        contratos=[
+            ContratoAVencerOut(
+                id_pncp=c.id_pncp,
+                orgao_cnpj=c.orgao_cnpj,
+                orgao_nome=c.orgao_nome,
+                unidade_nome=c.unidade_nome,
+                uf=c.uf,
+                municipio=c.municipio,
+                fornecedor_cnpj=c.fornecedor_cnpj,
+                fornecedor_nome=c.fornecedor_nome,
+                objeto=c.objeto,
+                valor_global=_decimal(c.valor_global),
+                vigencia_inicio=None
+                if c.vigencia_inicio is None
+                else c.vigencia_inicio.isoformat(),
+                vigencia_fim=None if c.vigencia_fim is None else c.vigencia_fim.isoformat(),
+                vigencia_fim_efetiva=c.vigencia_fim_efetiva.isoformat(),
+                aditivos=c.aditivos,
+                termos_consultados=c.termos_consultados,
+                linhas=c.linhas,
+                link_pncp=c.link_pncp,
+            )
+            for c in contratos
         ],
     )

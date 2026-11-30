@@ -209,6 +209,185 @@
         "title": "ContratacaoPassadaOut",
         "type": "object"
       },
+      "ContratoAVencerOut": {
+        "description": "Contrato do PNCP que vence na janela; `vigencia_fim_efetiva` já conta os termos.",
+        "properties": {
+          "aditivos": {
+            "title": "Aditivos",
+            "type": "integer"
+          },
+          "fornecedor_cnpj": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fornecedor Cnpj"
+          },
+          "fornecedor_nome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fornecedor Nome"
+          },
+          "id_pncp": {
+            "title": "Id Pncp",
+            "type": "string"
+          },
+          "linhas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Linhas",
+            "type": "array"
+          },
+          "link_pncp": {
+            "title": "Link Pncp",
+            "type": "string"
+          },
+          "municipio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio"
+          },
+          "objeto": {
+            "title": "Objeto",
+            "type": "string"
+          },
+          "orgao_cnpj": {
+            "title": "Orgao Cnpj",
+            "type": "string"
+          },
+          "orgao_nome": {
+            "title": "Orgao Nome",
+            "type": "string"
+          },
+          "termos_consultados": {
+            "title": "Termos Consultados",
+            "type": "boolean"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          },
+          "unidade_nome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidade Nome"
+          },
+          "valor_global": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Global"
+          },
+          "vigencia_fim": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigencia Fim"
+          },
+          "vigencia_fim_efetiva": {
+            "title": "Vigencia Fim Efetiva",
+            "type": "string"
+          },
+          "vigencia_inicio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigencia Inicio"
+          }
+        },
+        "required": [
+          "id_pncp",
+          "orgao_cnpj",
+          "orgao_nome",
+          "unidade_nome",
+          "uf",
+          "municipio",
+          "fornecedor_cnpj",
+          "fornecedor_nome",
+          "objeto",
+          "valor_global",
+          "vigencia_inicio",
+          "vigencia_fim",
+          "vigencia_fim_efetiva",
+          "aditivos",
+          "termos_consultados",
+          "linhas",
+          "link_pncp"
+        ],
+        "title": "ContratoAVencerOut",
+        "type": "object"
+      },
+      "ContratosAVencerOut": {
+        "properties": {
+          "contratos": {
+            "items": {
+              "$ref": "#/components/schemas/ContratoAVencerOut"
+            },
+            "title": "Contratos",
+            "type": "array"
+          },
+          "hoje": {
+            "title": "Hoje",
+            "type": "string"
+          },
+          "meses": {
+            "title": "Meses",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hoje",
+          "meses",
+          "contratos"
+        ],
+        "title": "ContratosAVencerOut",
+        "type": "object"
+      },
       "Criterio": {
         "description": "Critérios da prioridade (8c), na ordem padrão.",
         "enum": [
@@ -1597,6 +1776,80 @@
           }
         },
         "summary": "Analise"
+      }
+    },
+    "/api/contratos-a-vencer": {
+      "get": {
+        "description": "Contratos do PNCP com vigência efetiva de hoje a `meses` à frente, do mais próximo.\n\n`uf` (repetível) recorta pelas UFs do filtro; sem ela, todas.",
+        "operationId": "contratos_api_contratos_a_vencer_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "meses",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "maximum": 24,
+              "minimum": 1,
+              "title": "Meses",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "uf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/UF"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 1000,
+              "maximum": 2000,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContratosAVencerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Contratos"
       }
     },
     "/api/editais": {

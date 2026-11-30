@@ -24,6 +24,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/contratos-a-vencer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Contratos
+         * @description Contratos do PNCP com vigência efetiva de hoje a `meses` à frente, do mais próximo.
+         *
+         *     `uf` (repetível) recorta pelas UFs do filtro; sem ela, todas.
+         */
+        get: operations["contratos_api_contratos_a_vencer_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/editais": {
         parameters: {
             query?: never;
@@ -261,6 +283,55 @@ export interface components {
             vencedor_nome: string | null;
             /** Vencedor Porte */
             vencedor_porte: string | null;
+        };
+        /**
+         * ContratoAVencerOut
+         * @description Contrato do PNCP que vence na janela; `vigencia_fim_efetiva` já conta os termos.
+         */
+        ContratoAVencerOut: {
+            /** Aditivos */
+            aditivos: number;
+            /** Fornecedor Cnpj */
+            fornecedor_cnpj: string | null;
+            /** Fornecedor Nome */
+            fornecedor_nome: string | null;
+            /** Id Pncp */
+            id_pncp: string;
+            /** Linhas */
+            linhas: string[];
+            /** Link Pncp */
+            link_pncp: string;
+            /** Municipio */
+            municipio: string | null;
+            /** Objeto */
+            objeto: string;
+            /** Orgao Cnpj */
+            orgao_cnpj: string;
+            /** Orgao Nome */
+            orgao_nome: string;
+            /** Termos Consultados */
+            termos_consultados: boolean;
+            /** Uf */
+            uf: string | null;
+            /** Unidade Nome */
+            unidade_nome: string | null;
+            /** Valor Global */
+            valor_global: string | null;
+            /** Vigencia Fim */
+            vigencia_fim: string | null;
+            /** Vigencia Fim Efetiva */
+            vigencia_fim_efetiva: string;
+            /** Vigencia Inicio */
+            vigencia_inicio: string | null;
+        };
+        /** ContratosAVencerOut */
+        ContratosAVencerOut: {
+            /** Contratos */
+            contratos: components["schemas"]["ContratoAVencerOut"][];
+            /** Hoje */
+            hoje: string;
+            /** Meses */
+            meses: number;
         };
         /**
          * Criterio
@@ -682,6 +753,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnaliseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    contratos_api_contratos_a_vencer_get: {
+        parameters: {
+            query?: {
+                meses?: number;
+                uf?: components["schemas"]["UF"][] | null;
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContratosAVencerOut"];
                 };
             };
             /** @description Validation Error */
