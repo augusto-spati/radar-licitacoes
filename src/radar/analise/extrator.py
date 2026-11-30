@@ -1,16 +1,16 @@
 """Extração das exigências em trechos: um pedido por trecho, ancoragem e junção no fim."""
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from importlib import resources
 
 from pydantic import ValidationError
 
 from radar.analise.exigencias import Exigencias, RespostaExtracao, esquema_resposta
-from radar.analise.normalizacao import AchadoAncorado, ancorar, juntar
+from radar.analise.normalizacao import AchadoAncorado, Sinal, ancorar, juntar, sinais_do_texto
 from radar.analise.provedor import ConfigIA, ErroProvedor, Pedido, Provedor
-from radar.analise.trechos import dividir
+from radar.analise.trechos import Trecho, dividir
 
 logger = logging.getLogger(__name__)
 
@@ -33,10 +33,32 @@ class Extracao:
     truncado: bool
     tokens_entrada: int
     tokens_saida: int
+    # Dos `trechos_invalidos`, os que são só de documento informativo (minuta do contrato).
+    invalidos_informativos: int = 0
+    # O corte em `max_trechos` só deixou de fora páginas de documento informativo.
+    truncado_so_informativo: bool = False
 
     @property
     def incompleta(self) -> bool:
-        return self.trechos_invalidos > 0 or self.truncado
+        """Faltou ler parte do que entra no veredito. A minuta do contrato só alimenta a
+        ficha de risco: trecho dela inválido ou cortado não tira o `apto` de ninguém."""
+        invalidos = self.trechos_invalidos - self.invalidos_informativos
+        return invalidos > 0 or (self.truncado and not self.truncado_so_informativo)
+
+    @property
+    def ficha_incompleta(self) -> bool:
+        """Faltou ler parte da minuta: a ficha de risco e caixa pode estar incompleta."""
+        return self.invalidos_informativos > 0 or (self.truncado and self.truncado_so_informativo)
+
+
+def _so_informativo(trecho: Trecho, informativas: frozenset[int]) -> bool:
+    """O trecho só traz páginas de documento informativo. A primeira página pode ser a de
+    sobreposição (a última do documento anterior, já enviada inteira no trecho anterior)."""
+    if not informativas or trecho.pagina_final not in informativas:
+        return False
+    return all(
+        pagina in informativas for pagina in range(trecho.pagina_inicial + 1, trecho.pagina_final)
+    ) and (trecho.pagina_inicial in informativas or trecho.pagina_final > trecho.pagina_inicial)
 
 
 def extrair_exigencias(
@@ -45,16 +67,33 @@ def extrair_exigencias(
     modelo: str,
     config: ConfigIA,
     valor_estimado: Decimal | None,
+    paginas_de_retificacao: frozenset[int] = frozenset(),
+    paginas_informativas: frozenset[int] = frozenset(),
 ) -> Extracao:
     """Divide, pede cada trecho, valida, ancora e junta. `TetoAtingido` e `RespostaAusente`
-    propagam; resposta que não valida conta em `trechos_invalidos`, sem nova tentativa."""
+    propagam; resposta que não valida ou cortada em `max_tokens` conta em `trechos_invalidos`,
+    sem nova tentativa.
+
+    `paginas_de_retificacao`: as páginas (do texto juntado) de comunicado, errata ou resposta a
+    impugnação; o que sai delas prevalece sobre o edital. `paginas_informativas`: as da minuta
+    do contrato, que não deixam a análise incompleta. Os sinais que o código lê direto do texto
+    (`sinais_do_texto`) entram mesmo quando a resposta do trecho não serve."""
     todos = dividir(paginas, config.caracteres_por_trecho)
     trechos = todos[: config.max_trechos]
     truncado = len(todos) > len(trechos)
+    so_informativo = truncado and all(
+        _so_informativo(t, paginas_informativas) for t in todos[len(trechos) :]
+    )
     esquema = esquema_resposta()
     ancorados: list[AchadoAncorado] = []
-    invalidos = descartados = entrada = saida = 0
+    sinais: list[Sinal] = []
+    invalidos = informativos = descartados = entrada = saida = 0
     for indice, trecho in enumerate(trechos, start=1):
+        sinais.extend(
+            replace(s, retificacao=s.pagina in paginas_de_retificacao)
+            for s in sinais_do_texto(trecho.texto, trecho.pagina_inicial)
+        )
+        informativo = _so_informativo(trecho, paginas_informativas)
         try:
             resposta = provedor.gerar(
                 Pedido(
@@ -63,10 +102,17 @@ def extrair_exigencias(
                     texto=delimitar(trecho.texto),
                     esquema=esquema,
                     max_tokens=config.max_tokens,
+                    # Resposta cortada pode validar com menos achados (os do fim do trecho
+                    # somem): recusada, o trecho conta como inválido e a análise, incompleta.
+                    recusar_truncada=True,
                 )
             )
         except ErroProvedor as erro:
             invalidos += 1
+            informativos += informativo
+            if erro.resposta is not None:
+                entrada += erro.resposta.tokens_entrada
+                saida += erro.resposta.tokens_saida
             logger.warning("trecho_invalido", extra={"trecho": indice, "erro_provedor": str(erro)})
             continue
         entrada += resposta.tokens_entrada
@@ -75,6 +121,7 @@ def extrair_exigencias(
             achados = RespostaExtracao.model_validate_json(resposta.texto).achados
         except ValidationError as erro:
             invalidos += 1
+            informativos += informativo
             logger.warning(
                 "trecho_invalido",
                 # Sem o texto da resposta: o log group é o do coletor, e um "resultado:" vindo
@@ -87,9 +134,11 @@ def extrair_exigencias(
             )
             continue
         bons, perdidos = ancorar(achados, trecho.texto, trecho.pagina_inicial)
-        ancorados.extend(bons)
+        ancorados.extend(
+            replace(a, retificacao=True) if a.pagina in paginas_de_retificacao else a for a in bons
+        )
         descartados += perdidos
-    exigencias, fora_do_vocabulario = juntar(ancorados, valor_estimado)
+    exigencias, fora_do_vocabulario = juntar(ancorados, valor_estimado, sinais)
     return Extracao(
         exigencias=exigencias,
         trechos=len(trechos),
@@ -98,4 +147,6 @@ def extrair_exigencias(
         truncado=truncado,
         tokens_entrada=entrada,
         tokens_saida=saida,
+        invalidos_informativos=informativos,
+        truncado_so_informativo=so_informativo,
     )

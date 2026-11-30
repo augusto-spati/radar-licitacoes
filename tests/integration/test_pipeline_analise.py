@@ -494,3 +494,59 @@ def test_caesb_zip_sem_documento_e_tentado_uma_vez_em_tres_rodadas(
     ).all()
     assert (tentativa.url, tentativa.status) == (URL_CAESB, status)
     assert tentativa.erro and tentativa.baixado_em == AGORA
+
+
+# --- Revisão da ia-campos: a minuta do contrato é informativa (I3, I5) --------------------------
+class RedeComTipos(Rede):
+    """Como `Rede`, com o tipo de cada documento na listagem do PNCP."""
+
+    def __init__(self, documentos: dict[int, bytes], tipos: dict[int, str]) -> None:
+        super().__init__(documentos)
+        self.tipos = tipos
+
+    def tratar(self, requisicao: httpx.Request) -> httpx.Response:
+        if requisicao.url.path == LISTAGEM:
+            self.caminhos.append(requisicao.url.path)
+            return httpx.Response(
+                200, json=[_doc(seq, self.tipos.get(seq, "Edital")) for seq in self.documentos]
+            )
+        return super().tratar(requisicao)
+
+
+@pytest.mark.parametrize("minuta", [PDF_ESCANEADO, b"%PDF-1.4 corrompido"])
+def test_minuta_que_falha_nao_tira_o_apto(sessao: Session, tmp_path: Path, minuta: bytes) -> None:
+    rede = RedeComTipos({1: PDF_TEXTO, 2: minuta}, {2: "Minuta do Contrato"})
+    analise = analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+    assert not analise.incompleta
+    assert analise.veredito == "apto"
+    status = {d.sequencial: d.status for d in sessao.scalars(select(DocumentoEdital))}
+    assert status[1] == "extraido" and status[2] != "extraido"
+
+
+def test_edital_que_falha_ao_lado_da_minuta_continua_incompleta(
+    sessao: Session, tmp_path: Path
+) -> None:
+    rede = RedeComTipos(
+        {1: PDF_TEXTO, 2: b"%PDF-1.4 corrompido", 3: PDF_TEXTO}, {3: "Minuta do Contrato"}
+    )
+    analise = analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+    assert analise.incompleta and analise.veredito == "verificar"
+
+
+def test_zip_do_tipo_edital_so_com_a_minuta_nao_vira_apto(sessao: Session, tmp_path: Path) -> None:
+    # Antes, a minuta de dentro do ZIP era lida como o edital e, sem exigência nenhuma, dava
+    # "apto". Agora o ZIP não tem documento útil e o edital é esperado.
+    rede = Rede({1: _zip({"Anexo VII - Minuta do Contrato.pdf": PDF_TEXTO})})
+    with pytest.raises(SemDocumentos):
+        analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorProibido()), AGORA)
+    assert _contar(sessao, AnaliseEdital) == 0
+
+
+def test_documento_do_tipo_minuta_em_zip_e_lido(sessao: Session, tmp_path: Path) -> None:
+    rede = RedeComTipos(
+        {1: PDF_TEXTO, 2: _zip({"Minuta do Contrato.pdf": PDF_TEXTO})}, {2: "Minuta do Contrato"}
+    )
+    analise = analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+    assert not analise.incompleta
+    status = {d.sequencial: d.status for d in sessao.scalars(select(DocumentoEdital))}
+    assert status == {1: "extraido", 2: "extraido"}

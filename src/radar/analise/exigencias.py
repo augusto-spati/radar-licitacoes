@@ -155,6 +155,10 @@ class ValorEvidencia(BaseModel):
     # Capital ou patrimônio exigido como % do valor estimado: o percentual do edital, ao lado
     # do `numero` já convertido em reais (nulo quando não há valor estimado).
     percentual: Decimal | None = None
+    # "proposta": o percentual incide sobre o valor da proposta do licitante, que ainda não
+    # existe. O `numero` é então o teto (proposta igual ao valor estimado), não o exigido, e a
+    # comparação nunca dá `nao_atende` por ele. Vazio: sobre o valor estimado, ou valor em reais.
+    base_percentual: str = ""
 
 
 class CategoriaEvidencia(BaseModel):
@@ -162,6 +166,9 @@ class CategoriaEvidencia(BaseModel):
     trecho: str
     pagina: int
     conflito: bool = False
+    # O trecho fala do assunto, mas não sustenta o valor com clareza (consórcio "vedado" sem
+    # frase de vedação do consórcio em si): a comparação dá `verificar`, nunca `nao_atende`.
+    duvida: bool = False
 
 
 class Atestado(BaseModel):
@@ -258,6 +265,13 @@ class Exigencias(BaseModel):
     # O `valor` de cada um é um item de QUALIFICACOES.
     qualificacao_pessoal: list[CategoriaEvidencia] = []
     indices_contabeis: list[IndiceContabil] = []
+    # O edital diz que, em consórcio, o patrimônio líquido (ou o capital) se comprova pela soma
+    # das consorciadas. O `valor` é o campo somável (`patrimonio_liquido_minimo` ou
+    # `capital_social_minimo`). Sai do texto por código (`sinais_do_texto`), não do modelo.
+    soma_em_consorcio: list[CategoriaEvidencia] = []
+    # O edital diz que quem fica abaixo do índice comprova patrimônio líquido ou capital mínimo
+    # (art. 69 da Lei 14.133): índice fora do limite não elimina sozinho. Também sai do texto.
+    alternativa_aos_indices: CategoriaEvidencia | None = None
     # Ficha de risco e caixa: informativa, nunca entra no veredito.
     riscos: list[ItemRisco] = []
     prazos_processo: list[PrazoProcesso] = []

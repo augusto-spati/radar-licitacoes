@@ -8,7 +8,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from radar.analise.exigencias import Exigencias, ItemRisco, PrazoProcesso
+from radar.analise.exigencias import ItemRisco, PrazoProcesso
 
 # Os editais dão a hora de Brasília, que não tem horário de verão desde 2019.
 FUSO_BRASILIA = "-03:00"
@@ -100,15 +100,20 @@ def data_hora_iso(data: date | None, hora: str | None) -> str | None:
 
 def ler_ficha(exigencias: dict[str, Any]) -> tuple[list[RiscoLido], list[PrazoProcesso]]:
     """Riscos e prazos do JSON gravado em `analise_edital.exigencias`. Análise antiga (sem os
-    campos) ou JSON que não valida devolve listas vazias: a ficha é informativa e não derruba
-    a resposta da análise."""
-    try:
-        lidas = Exigencias.model_validate(
-            {
-                "riscos": exigencias.get("riscos", []),
-                "prazos_processo": exigencias.get("prazos_processo", []),
-            }
-        )
-    except ValidationError:
-        return [], []
-    return [RiscoLido(r, texto_do_risco(r)) for r in lidas.riscos], lidas.prazos_processo
+    campos) devolve listas vazias; item que não valida (campo de um vocabulário futuro, depois
+    de um rollback) é pulado sozinho: a ficha é informativa e não derruba a resposta da
+    análise nem perde os outros itens."""
+    riscos: list[ItemRisco] = []
+    prazos: list[PrazoProcesso] = []
+    brutos_riscos, brutos_prazos = exigencias.get("riscos"), exigencias.get("prazos_processo")
+    for bruto in brutos_riscos if isinstance(brutos_riscos, list) else []:
+        try:
+            riscos.append(ItemRisco.model_validate(bruto))
+        except ValidationError:
+            continue
+    for bruto in brutos_prazos if isinstance(brutos_prazos, list) else []:
+        try:
+            prazos.append(PrazoProcesso.model_validate(bruto))
+        except ValidationError:
+            continue
+    return [RiscoLido(r, texto_do_risco(r)) for r in riscos], prazos

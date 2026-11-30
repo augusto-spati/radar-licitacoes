@@ -159,7 +159,9 @@ def test_consorcio_com_hifenizacao_do_pdf_ancora(texto: str) -> None:
     assert (len(ancorados), descartados) == (1, 0)
 
 
-def test_aproximado_nao_atravessa_marcador_de_pagina() -> None:
+def test_aproximado_atravessa_marcador_de_pagina_e_fica_na_pagina_inicial() -> None:
+    # Auditoria de 29/11/2026: a exigência partida pela quebra de página não ancorava e sumia
+    # (falso "apto" por omissão). O marcador não conta; a página é a do começo do trecho.
     texto = (
         "[[pagina 3]]\nExecução de no mínimo 4.500.000 m de pesquisa\n[[pagina 4]]\n"
         "e detecção de vazamentos em redes de distribuição de água."
@@ -169,7 +171,9 @@ def test_aproximado_nao_atravessa_marcador_de_pagina() -> None:
         " distribuição de água."
     )
     achado = _achado("atestado_tecnico", "vazamentos", 4500000, "m", citado)
-    assert ancorar([achado], texto, 3) == ([], 1)
+    [ancorado], descartados = ancorar([achado], texto, 3)
+    assert (descartados, ancorado.pagina, ancorado.achado.numero) == (0, 3, 4500000)
+    assert "[[pagina" not in ancorado.achado.trecho
 
 
 def test_trecho_longo_demais_nao_vai_ao_aproximado() -> None:
