@@ -1165,6 +1165,11 @@ export interface components {
             documento: string | null;
             /** Exigido */
             exigido: string;
+            /**
+             * Medido
+             * @default true
+             */
+            medido: boolean;
             /** Motivo */
             motivo: string;
             /** Pagina */
@@ -1684,6 +1689,11 @@ export interface components {
             documento: string | null;
             /** Hora */
             hora: string | null;
+            /**
+             * Medido
+             * @default true
+             */
+            medido: boolean;
             /** Pagina */
             pagina: number | null;
             /**
@@ -1828,6 +1838,11 @@ export interface components {
             conflito: boolean;
             /** Documento */
             documento: string | null;
+            /**
+             * Medido
+             * @default true
+             */
+            medido: boolean;
             /** Numero */
             numero: string | null;
             /** Numero A Conferir */

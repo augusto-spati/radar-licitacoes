@@ -200,7 +200,11 @@ def _minuta(
 
 
 def contestaveis_out(
-    edital: EditalDetalhe, lida: AnaliseLida | None, catalogo: Catalogo, hoje: date
+    edital: EditalDetalhe,
+    lida: AnaliseLida | None,
+    catalogo: Catalogo,
+    hoje: date,
+    medidos: frozenset[str] | None = None,
 ) -> ContestaveisOut:
     """Calculado na leitura, sem IA: muda com o catálogo e com o dia, sem regravar nada."""
     dados = DadosEdital(
@@ -211,7 +215,7 @@ def contestaveis_out(
         data_encerramento=edital.data_encerramento_proposta,
     )
     bruto = avaliar_contestaveis(
-        None if lida is None else lida.analise.exigencias, dados, catalogo, hoje
+        None if lida is None else lida.analise.exigencias, dados, catalogo, hoje, medidos
     )
     prazo = bruto.prazo
     if prazo.evidencia is not None:

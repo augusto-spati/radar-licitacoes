@@ -148,7 +148,7 @@ def test_analise_out_expoe_riscos_e_prazos_estruturados() -> None:
             ),  # fmt: skip
         ],
     )
-    saida = analise_out(_lida(exigencias)).model_dump()
+    saida = analise_out(_lida(exigencias), frozenset()).model_dump()
     assert saida["veredito"] == "apto" and saida["itens"] == []
     pagamento, bdi = saida["riscos"]
     assert pagamento == {
@@ -163,6 +163,8 @@ def test_analise_out_expoe_riscos_e_prazos_estruturados() -> None:
         # Página 15 do texto juntado = página 3 do segundo documento.
         "documento": "minuta.pdf",
         "pagina": 3,
+        # Sem acerto medido: a tela mostra em "Lido pela IA, ainda não conferido".
+        "medido": False,
     }
     assert (bdi["numero"], bdi["numero_a_conferir"], bdi["documento"]) == (None, True, "edital.pdf")
     sessao, impugnacao, visita = saida["prazos_processo"]
@@ -177,6 +179,7 @@ def test_analise_out_expoe_riscos_e_prazos_estruturados() -> None:
         "trecho": "sessão",
         "documento": "edital.pdf",
         "pagina": 2,
+        "medido": False,
     }
     assert (impugnacao["data"], impugnacao["dias_antes"], impugnacao["dias_uteis"]) == (
         None,
@@ -194,5 +197,5 @@ def test_analise_out_expoe_riscos_e_prazos_estruturados() -> None:
 def test_analise_antiga_sem_ficha_devolve_listas_vazias() -> None:
     lida = _lida(Exigencias())
     lida.analise.exigencias = {}
-    saida = analise_out(lida)
+    saida = analise_out(lida, frozenset())
     assert saida.riscos == [] and saida.prazos_processo == []

@@ -2281,6 +2281,11 @@
             "title": "Exigido",
             "type": "string"
           },
+          "medido": {
+            "default": true,
+            "title": "Medido",
+            "type": "boolean"
+          },
           "motivo": {
             "title": "Motivo",
             "type": "string"
@@ -4060,6 +4065,11 @@
             ],
             "title": "Hora"
           },
+          "medido": {
+            "default": true,
+            "title": "Medido",
+            "type": "boolean"
+          },
           "pagina": {
             "anyOf": [
               {
@@ -4637,6 +4647,11 @@
               }
             ],
             "title": "Documento"
+          },
+          "medido": {
+            "default": true,
+            "title": "Medido",
+            "type": "boolean"
           },
           "numero": {
             "anyOf": [
