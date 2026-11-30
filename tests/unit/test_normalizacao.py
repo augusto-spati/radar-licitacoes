@@ -294,8 +294,9 @@ def test_numero_inventado_vira_nulo_e_verificar() -> None:
 
 
 def test_numero_de_categoria_nao_e_conferido() -> None:
-    trecho = "Garantia contratual de 5% do valor do contrato"
-    [ancorado], _ = ancorar([_achado("me_epp", "ampla", trecho=trecho)], EDITAL_NUMEROS, 3)
+    trecho = "Licitação de ampla participação, sem cota de 25% para ME/EPP"
+    texto = f"[[pagina 3]]\n{trecho}. Garantia contratual de 5% do valor do contrato."
+    [ancorado], _ = ancorar([_achado("me_epp", "ampla", trecho=trecho)], texto, 3)
     assert ancorado.achado.numero is None
 
 

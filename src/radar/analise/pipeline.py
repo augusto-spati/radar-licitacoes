@@ -46,6 +46,7 @@ from radar.analise.extracao import (
     status_do_texto,
 )
 from radar.analise.extrator import SISTEMA, extrair_exigencias
+from radar.analise.hifenizacao import paginas_sem_hifenizacao
 from radar.analise.modelos import AnaliseEdital, DocumentoEdital, StatusDocumento
 from radar.analise.normalizacao import VERSAO_DO_POS_PROCESSAMENTO, sem_acento
 from radar.analise.pacotes import (
@@ -243,13 +244,14 @@ class PaginasPreparadas:
 
 def preparar_paginas(lidos: list[tuple[ArquivoPNCP, list[str]]]) -> PaginasPreparadas:
     """Dos documentos lidos, na ordem, ao texto juntado: o comunicado perde a norma anexa e
-    cada documento perde o cabeçalho e o rodapé repetidos (o texto guardado no armazém fica
-    cru). A quantidade de páginas de cada documento não muda."""
+    cada documento perde o cabeçalho e o rodapé repetidos e a hifenização de fim de linha
+    (`paginas_sem_hifenizacao`, com o vocabulário do próprio documento; o texto guardado no
+    armazém fica cru). A quantidade de páginas de cada documento não muda."""
     paginas: list[str] = []
     for arquivo, do_documento in lidos:
         if eh_comunicado(arquivo):
             do_documento = sem_anexo_normativo(do_documento)
-        paginas.extend(sem_cabecalho_e_rodape(do_documento))
+        paginas.extend(paginas_sem_hifenizacao(sem_cabecalho_e_rodape(do_documento)))
     quantas = [(arquivo, len(do_documento)) for arquivo, do_documento in lidos]
     return PaginasPreparadas(
         paginas, paginas_de_retificacao(quantas), _paginas_do_tipo(quantas, eh_minuta)

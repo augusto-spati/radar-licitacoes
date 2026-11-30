@@ -1,0 +1,9 @@
+{
+  "chave": "16bf12d66fd4f44299344f0f950f4898b02be487195ae4e6784db35bd9368cd3",
+  "custo_usd": "0.0008865",
+  "latencia_ms": 3842,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"modo_disputa\", \"valor\": \"aberto e fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será adotado para o envio de lances no pregão eletrônico o modo de disputa “aberto e fechado”, conforme Instrução Normativa SEGES/ME Nº 73, de 30 de Setembro de 2022, que normatiza:\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O Critério de julgamento adotado será o de MENOR PREÇO GLOBAL conforme definido neste Edital e seus anexos.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prova de inscrição no Cadastro Nacional de Pessoas Jurídicas (Cartão CNPJ);\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_municipal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prova de regularidade fiscal perante a Fazenda Municipal, relativo ao domicílio ou sede do fornecedor;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_trabalhista\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prova de regularidade com o Fundo de Garantia do Tempo de Serviço (FGTS);\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_falencia\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão negativa de falência expedida pelo distribuidor da sede do fornecedor - Lei nº 14.133, de 2021, art. 69, caput, inciso II);\"}]}",
+  "tokens_entrada": 12547,
+  "tokens_saida": 557
+}

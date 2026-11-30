@@ -1,0 +1,9 @@
+{
+  "chave": "77b7d9fa0d57e748704238563ae7a2cd0d23e0170a67a4a36e3f694b8541b9d0",
+  "custo_usd": "0.00089442",
+  "latencia_ms": 3370,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ XXXXX (XXXXX)\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"O valor total do presente contrato é de R$ XXXXX (XXXXX).\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"12 (Doze) meses\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"O presente contrato vigorará pelo prazo de 12 (Doze) meses, iniciando-se em XX/XX/XXXX e encerrando-se no dia XX/XX/XXXX, prorrogável, na forma dos artigos 106 e 107 da Lei n° 14.133, de 2021.\"}, {\"campo\": \"reajuste\", \"valor\": \"Índice Nacional de Preços ao Consumidor Amplo - IPCA\", \"numero\": 1, \"unidade\": \"anos\", \"trecho\": \"Após o interregno de um ano, mediante pedido do contratado, os preços iniciais serão reajustados, mediante a aplicação, pelo contratante, do Índice Nacional de Preços ao Consumidor Amplo - IPCA, exclusivamente para as obrigações iniciadas e concluídas após a ocorrência da anualidade.\"}, {\"campo\": \"pagamento\", \"valor\": \"em até 30 (trinta) dias\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O CONTRATANTE efetuará o pagamento em até 30 (trinta) dias da entrega do produto, a contar do primeiro dia útil após o recebimento da Nota Fiscal/Fatura (inclusive arquivo XML – Nota Fiscal Eletrônica) devidamente atestada pelo setor competente, e mediante comprovação de recolhimento dos encargos sociais.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Muriaé – MG\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O objetivo do presente é a contratação de empresa para fornecimento parcelado de kit completo varetas aparelho manual e peças para desobstrução de rede de esgoto, de acordo com planilha anexa, parte integrante deste contrato.\"}]}",
+  "tokens_entrada": 12771,
+  "tokens_saida": 534
+}

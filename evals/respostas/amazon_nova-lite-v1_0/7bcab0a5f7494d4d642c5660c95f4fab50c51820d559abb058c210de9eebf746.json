@@ -1,0 +1,9 @@
+{
+  "chave": "7bcab0a5f7494d4d642c5660c95f4fab50c51820d559abb058c210de9eebf746",
+  "custo_usd": "0.00090624",
+  "latencia_ms": 2791,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 1.984.522,15\", \"numero\": 1984522.15, \"unidade\": \"reais\", \"trecho\": \"O valor estimado para o presente procedimento é de R$ 1.984.522,15 (um milhão, novecentos e oitenta e quatro mil, quinhentos e vinte e dois reais e quinze centavos).\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"nas comunidades rurais do Município de Trindade/PE,\"}, {\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"SOMENTE PODERÃO OFERTAR PROPOSTA DE PREÇOS PARA A COTA RESERVA – ITEM 2, 4 e 7 – MICROEMPRESA - ME, EMPRESA DE PEQUENO PORTE – EPP, MICROEMPREENDEDOR INDIVIDUAL – MEI E/OU COOPERATIVAS - COOP\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Na licitação será admitida a possibilidade de Consórcio, nos termos do artigo 15 da Lei nº 14.133 de 1º de abril de 2021, para possibilitar o reforço da capacidade técnica e financeira do licitante, proporcionando maior disponibilidade de equipamento e pessoal especializado.\"}]}",
+  "tokens_entrada": 13548,
+  "tokens_saida": 389
+}

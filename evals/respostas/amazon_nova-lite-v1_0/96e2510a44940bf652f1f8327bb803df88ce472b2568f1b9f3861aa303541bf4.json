@@ -1,0 +1,9 @@
+{
+  "chave": "96e2510a44940bf652f1f8327bb803df88ce472b2568f1b9f3861aa303541bf4",
+  "custo_usd": "0.00086712",
+  "latencia_ms": 2714,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"o orçamento estimado é sigiloso\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Santa Fé do Sul\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Santa Fé do Sul,...... de.......... de 2026.\"}, {\"campo\": \"pagamento\", \"valor\": \"em até 15 (quinze) dias\", \"numero\": null, \"unidade\": \"dias\", \"trecho\": \"Antes da aplicação da multa será facultada a defesa do interessado no prazo de 15 (quinze) dias úteis, contado da data de sua intimação\"}, {\"campo\": \"penalidade\", \"valor\": \"multa de 0,5% a 30% incidente sobre o valor da contratação\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Em relação à sanção de multa, será recolhida em percentual de 0,5% a 30% incidente sobre o valor da contratação\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo para iniciar após a ordem de serviço\", \"numero\": null, \"unidade\": \"dias\", \"trecho\": \"ATESTADO DE VISITA TÉCNICA... tendo tomado conhecimento DE todas as condições para a execução do objeto licitado.\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12984,
+  "tokens_saida": 367
+}

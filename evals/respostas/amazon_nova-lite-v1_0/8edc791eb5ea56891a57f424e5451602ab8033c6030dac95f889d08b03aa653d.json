@@ -1,0 +1,9 @@
+{
+  "chave": "8edc791eb5ea56891a57f424e5451602ab8033c6030dac95f889d08b03aa653d",
+  "custo_usd": "0.00055692",
+  "latencia_ms": 1841,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"É vedado à CONTRATADA subcontratar, no todo ou em parte, a execução do objeto, sem prévia autorização escrita da CONTRATANTE, ficando ressaltado que se concedida essa autorização, obriga-se a CONTRATADA a celebrar essa subcontratação com inteira observância aos termos e condições do presente instrumento, continuando sob sua integral e exclusiva responsabilidade a prestação de serviços contratados.\"}, {\"campo\": \"pagamento\", \"valor\": \"emitir parecer para fins de aceitação dos serviços e liberação das respectivas notas fiscais para pagamento\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"d) emitir parecer para fins de aceitação dos serviços e liberação das respectivas notas fiscais para pagamento;\"}, {\"campo\": \"penalidade\", \"valor\": \"multa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"b) multa;\"}]}",
+  "tokens_entrada": 8254,
+  "tokens_saida": 257
+}

@@ -10,7 +10,14 @@ import pytest
 from radar.analise.comparacao import comparar
 from radar.analise.datas import datas_do_texto, horas_do_texto
 from radar.analise.exigencias import Achado, Exigencias, ItemRisco
-from radar.analise.normalizacao import MAX_RISCOS_POR_CAMPO, ancorar, juntar
+from radar.analise.normalizacao import (
+    MAX_RISCOS_POR_CAMPO,
+    PERTINENCIA,
+    ancorar,
+    juntar,
+    resumo_sustentado,
+    sem_acento,
+)
 from radar.analise.perfil import Perfil
 
 PERFIL = Perfil(
@@ -350,3 +357,132 @@ def test_datas_do_texto(texto: str, datas: list[date]) -> None:
 )
 def test_horas_do_texto(texto: str, horas: list[str]) -> None:
     assert horas_do_texto(texto) == horas
+
+
+# SeMAE São Carlos (30/11/2026): cláusula técnica com "medição" (de pressão) virou pagamento.
+MEDICAO_DE_PRESSAO = (
+    "Após a conclusão dos serviços hidráulicos, a equipe da Contratada deverá, obrigatoriamente,"
+    " efetuar a medição das pressões através de manômetros portáteis e verificar as vazões nos"
+    " ramais, cavaletes e nas caixas de proteção de hidrômetro. Estas atividades já estão"
+    " previstas nas composições de preços dos serviços e não acarretarão custos adicionais."
+)
+MEDICAO_MENSAL = (
+    "As medições serão em período mensal, contemplando somente os serviços efetivamente"
+    " executados, com base nos relatórios aceitos pela Fiscalização de Serviços."
+)
+PRAZO_DE_PAGAMENTO = (
+    "Prazo de pagamento Mensalmente, em até 30 (trinta) dias do recebimento da nota fiscal."
+)
+
+
+def test_pagamento_sem_condicao_de_pagamento_e_descartado(caplog: pytest.LogCaptureFixture) -> None:
+    """Medição de grandeza física não é pagamento; a medição periódica dos serviços (base do
+    pagamento na obra) e o prazo de pagamento ficam."""
+    texto = "\n".join([MEDICAO_DE_PRESSAO, MEDICAO_MENSAL, PRAZO_DE_PAGAMENTO])
+    with caplog.at_level("INFO"):
+        exigencias, descartados = _extrair(
+            texto,
+            [
+                _achado("pagamento", "medição mensal", None, "", MEDICAO_DE_PRESSAO),
+                _achado("pagamento", "medição mensal", None, "", MEDICAO_MENSAL),
+                _achado(
+                    "pagamento", "Mensalmente; prazo de 30 dias", 30, "dias", PRAZO_DE_PAGAMENTO
+                ),
+            ],
+        )
+    assert descartados == 1
+    assert [r.trecho for r in exigencias.riscos] == [MEDICAO_MENSAL, PRAZO_DE_PAGAMENTO]
+    motivos = [getattr(r, "motivo", None) for r in caplog.records if r.msg == "achado_descartado"]
+    assert motivos == ["fora_do_campo"]
+
+
+@pytest.mark.parametrize(
+    "trecho",
+    [
+        "O pagamento será efetuado em até 30 dias.",
+        "A fatura será paga mediante crédito em conta corrente da contratada.",
+        "Os serviços serão medidos mensalmente pela fiscalização.",
+        "O boletim de medição será aprovado pela fiscalização em 5 dias.",
+        "Mensalmente será feita a medição dos serviços.",
+        "A medição das quantidades efetivamente executadas no período.",
+    ],
+)
+def test_vocabulario_de_pagamento(trecho: str) -> None:
+    assert PERTINENCIA["pagamento"].vocabulario.search(sem_acento(trecho))
+
+
+@pytest.mark.parametrize(
+    "trecho",
+    [
+        "Efetuar a medição das pressões através de manômetros portáteis.",
+        "A medição de vazão será feita com equipamento ultrassônico aferido.",
+        "O nível do reservatório será objeto de medição contínua por telemetria.",
+    ],
+)
+def test_fora_do_vocabulario_de_pagamento(trecho: str) -> None:
+    assert not PERTINENCIA["pagamento"].vocabulario.search(sem_acento(trecho))
+
+
+def test_suspensao_da_operacao_nao_e_penalidade() -> None:
+    """ "Suspensão do abastecimento" não é sanção; "suspensão temporária de participação em
+    licitação" é."""
+    operacao = (
+        "A suspensão do abastecimento deverá ser comunicada aos usuários com 48 horas de"
+        " antecedência."
+    )
+    sancao = (
+        "Suspensão temporária de participação em licitação e impedimento de contratar com a"
+        " Administração por até 2 anos."
+    )
+    exigencias, descartados = _extrair(
+        "\n".join([operacao, sancao]),
+        [
+            _achado("penalidade", "suspensão", None, "", operacao),
+            _achado("penalidade", "suspensão temporária", None, "", sancao),
+        ],
+    )
+    assert descartados == 1
+    assert [r.trecho for r in exigencias.riscos] == [sancao]
+
+
+def test_resumo_do_modelo_so_com_palavras_do_trecho() -> None:
+    """ "meção mensal" (palavra corrompida pelo modelo) e "medição mensal" num trecho que não
+    fala de medição (o exemplo do prompt copiado) não aparecem; o resumo sustentado fica."""
+    exigencias, _ = _extrair(
+        "\n".join([MEDICAO_MENSAL, PRAZO_DE_PAGAMENTO]),
+        [
+            _achado("pagamento", "meção mensal", None, "", MEDICAO_MENSAL),
+            _achado("pagamento", "medição mensal", 30, "dias", PRAZO_DE_PAGAMENTO),
+        ],
+    )
+    assert [r.descricao for r in exigencias.riscos] == ["", ""]
+    exigencias, _ = _extrair(
+        "\n".join([MEDICAO_MENSAL, PRAZO_DE_PAGAMENTO]),
+        [
+            _achado("pagamento", "medição mensal", None, "", MEDICAO_MENSAL),
+            _achado("pagamento", "Mensalmente; prazo de 30 dias", 30, "dias", PRAZO_DE_PAGAMENTO),
+        ],
+    )
+    assert [r.descricao for r in exigencias.riscos] == [
+        "medição mensal",
+        "Mensalmente; prazo de 30 dias",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("valor", "sustentado"),
+    [
+        ("multa por dia de atraso", True),
+        ("rejeição do objeto", True),
+        ("multa de mora", True),
+        ("meção mensal", False),
+        ("boleto ou depósito em conta", False),
+        ("multa de 10% do contrato", False),
+    ],
+)
+def test_resumo_sustentado(valor: str, sustentado: bool) -> None:
+    trecho = (
+        "Multa moratória de 0,5% por dia de atraso; os objetos poderão ser rejeitados, no todo"
+        " ou em parte, e a medição será mensal."
+    )
+    assert resumo_sustentado(valor, trecho) is sustentado

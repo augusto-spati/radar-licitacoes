@@ -1,0 +1,9 @@
+{
+  "chave": "7b859f0468a83c371d24d9c0cef02d118a55d4b5cb27111d18ab37c6bd315569",
+  "custo_usd": "0.0008907",
+  "latencia_ms": 3453,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Afasta-se a aplicação da cota exclusiva prevista no art. 48, I, da Lei Complementar nº 123/2006, com fundamento no seu art. 49, inciso III, tendo em vista: a) As peculiaridades técnicas do mercado de equipamentos eletrônicos especializados de diagnóstico acústico e saneamento (geofones profissionais), cujos fabricantes, importadores e distribuidores autorizados em grande parte possuem porte empresarial superior ao limite estabelecido para ME/EPP; b) O risco concreto de frustração do certame (licitação deserta ou fracassada) caso haja restrição de participação; c) A exiguidade temporal para execução de despesa decorrente de Emenda Parlamentar Impositiva do Exercício de 2026, cujo insucesso inviabilizaria a tempestiva liquidação orçamentária.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 9.000,00\", \"numero\": 9000, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL DA CONTRATAÇÃO R$ 9.000,00 (nove mil reais)\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"AGUANIL\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PREFEITURA MUNICIPAL DE AGUANIL ESTADO DE MINAS GERAIS\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: Menor Preço por Item\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"11. DA IMPUGNAÇÃO AO EDITAL E DO PEDIDO DE ESCLARECIMENTO\"}]}",
+  "tokens_entrada": 12749,
+  "tokens_saida": 524
+}

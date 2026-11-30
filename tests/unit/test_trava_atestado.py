@@ -1,6 +1,6 @@
-"""Trava do atestado na ancoragem (`atestado_sem_habilitacao`), rodada 3 do P3: a janela
-atravessa o começo do pedaço pelo texto anterior (re-revisão B1) e o vocabulário cobre as
-lacunas e fecha os vazamentos apontados (N1, N3). Sem IA: provedor falso."""
+"""Trava do atestado na ancoragem (`fora_do_campo`, antes `atestado_sem_habilitacao`), rodada 3
+do P3: a janela atravessa o começo do pedaço pelo texto anterior (re-revisão B1) e o
+vocabulário cobre as lacunas e fecha os vazamentos apontados (N1, N3). Sem IA: provedor falso."""
 
 import json
 from dataclasses import replace

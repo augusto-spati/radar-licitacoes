@@ -1,0 +1,9 @@
+{
+  "chave": "ab550f56732aa2439fdba28c4045006f13965c383c971bbb92c6e4b513143b7b",
+  "custo_usd": "0.00041148",
+  "latencia_ms": 813,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"registro comercial no caso de empresa individual\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"a) registro comercial no caso de empresa individual;\"}]}",
+  "tokens_entrada": 6578,
+  "tokens_saida": 70
+}
