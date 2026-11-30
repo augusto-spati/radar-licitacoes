@@ -245,10 +245,10 @@ export interface components {
             /** Versao Prompt */
             versao_prompt: string;
         };
-        /** ConcorrenciaOut */
-        ConcorrenciaOut: {
+        /** ConcorrenciaPropostasOut */
+        ConcorrenciaPropostasOut: {
             /** Concorrentes */
-            concorrentes: components["schemas"]["ConcorrenteOut"][];
+            concorrentes: components["schemas"]["ConcorrentePropostasOut"][];
             /** Disputas */
             disputas: number;
             /** Licitacoes */
@@ -258,8 +258,8 @@ export interface components {
             /** Uf */
             uf: string | null;
         };
-        /** ConcorrenteOut */
-        ConcorrenteOut: {
+        /** ConcorrentePropostasOut */
+        ConcorrentePropostasOut: {
             /** Cnpj */
             cnpj: string | null;
             /** Desconto Mediano */
@@ -794,7 +794,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ConcorrenciaOut"];
+                    "application/json": components["schemas"]["ConcorrenciaPropostasOut"];
                 };
             };
             /** @description Validation Error */

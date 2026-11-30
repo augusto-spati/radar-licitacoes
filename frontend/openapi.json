@@ -72,11 +72,11 @@
         "title": "AnaliseOut",
         "type": "object"
       },
-      "ConcorrenciaOut": {
+      "ConcorrenciaPropostasOut": {
         "properties": {
           "concorrentes": {
             "items": {
-              "$ref": "#/components/schemas/ConcorrenteOut"
+              "$ref": "#/components/schemas/ConcorrentePropostasOut"
             },
             "title": "Concorrentes",
             "type": "array"
@@ -119,10 +119,10 @@
           "disputas",
           "concorrentes"
         ],
-        "title": "ConcorrenciaOut",
+        "title": "ConcorrenciaPropostasOut",
         "type": "object"
       },
-      "ConcorrenteOut": {
+      "ConcorrentePropostasOut": {
         "properties": {
           "cnpj": {
             "anyOf": [
@@ -190,7 +190,7 @@
           "posicao_media",
           "ultima_participacao"
         ],
-        "title": "ConcorrenteOut",
+        "title": "ConcorrentePropostasOut",
         "type": "object"
       },
       "ContadoresOut": {
@@ -1884,7 +1884,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConcorrenciaOut"
+                  "$ref": "#/components/schemas/ConcorrenciaPropostasOut"
                 }
               }
             },

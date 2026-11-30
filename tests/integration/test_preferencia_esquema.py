@@ -21,6 +21,10 @@ LEITURA_API = (
     "resultado_externo",
     "preco_item",
     "planilha_edital",
+    # 0028: propostas e contratos da Sanepar.
+    "licitacao_sanepar",
+    "proposta_licitante",
+    "contrato_sanepar",
 )
 ESCRITA_API = {
     "triagem": {"SELECT", "INSERT", "UPDATE", "DELETE"},

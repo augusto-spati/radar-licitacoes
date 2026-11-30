@@ -39,7 +39,7 @@ from radar.api.modelos import (
     resumo_out,
     triagem_out,
 )
-from radar.api.modelos_propostas import ConcorrenciaOut, concorrencia_out
+from radar.api.modelos_propostas import ConcorrenciaPropostasOut, concorrencia_out
 from radar.coleta import falhas_de_coleta, ultima_atualizacao
 from radar.comum import criar_engine, fabrica_sessao, obter_config
 from radar.editais import (
@@ -255,7 +255,7 @@ def criar_app(
         uf: UF | None = None,
         meses: Annotated[int | None, Query(ge=1, le=120)] = None,
         limite: Annotated[int, Query(ge=1, le=200)] = 50,
-    ) -> ConcorrenciaOut:
+    ) -> ConcorrenciaPropostasOut:
         """Empresas que disputaram licitações da linha e UF (hoje só a Sanepar, com todas as
         propostas): participações, vitórias, desconto mediano e posição média. `meses` recorta
         pela homologação; vazio (não 404) sem dados."""

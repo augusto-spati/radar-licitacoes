@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from radar.editais.propostas import Concorrencia, Proposta
+from radar.editais.propostas import ConcorrenciaPropostas, Proposta
 
 SituacaoProposta = Literal[
     "vencedora", "classificada", "desclassificada", "inabilitada", "participante"
@@ -48,7 +48,7 @@ def propostas_out(propostas: Sequence[Proposta]) -> list[PropostaOut]:
     ]
 
 
-class ConcorrenteOut(BaseModel):
+class ConcorrentePropostasOut(BaseModel):
     proponente: str
     cnpj: str | None
     participacoes: int
@@ -58,22 +58,22 @@ class ConcorrenteOut(BaseModel):
     ultima_participacao: str | None
 
 
-class ConcorrenciaOut(BaseModel):
+class ConcorrenciaPropostasOut(BaseModel):
     linha: str | None
     uf: str | None
     licitacoes: int
     disputas: int
-    concorrentes: list[ConcorrenteOut]
+    concorrentes: list[ConcorrentePropostasOut]
 
 
-def concorrencia_out(lida: Concorrencia) -> ConcorrenciaOut:
-    return ConcorrenciaOut(
+def concorrencia_out(lida: ConcorrenciaPropostas) -> ConcorrenciaPropostasOut:
+    return ConcorrenciaPropostasOut(
         linha=lida.linha,
         uf=lida.uf,
         licitacoes=lida.licitacoes,
         disputas=lida.disputas,
         concorrentes=[
-            ConcorrenteOut(
+            ConcorrentePropostasOut(
                 proponente=c.proponente,
                 cnpj=c.cnpj,
                 participacoes=c.participacoes,

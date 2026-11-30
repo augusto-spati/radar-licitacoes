@@ -317,7 +317,7 @@ def propostas_do_edital(sessao: Session, fonte: str, id_na_fonte: str) -> list[P
 
 
 @dataclass(frozen=True)
-class Concorrente:
+class ConcorrentePropostas:
     proponente: str
     cnpj: str | None
     participacoes: int
@@ -328,12 +328,12 @@ class Concorrente:
 
 
 @dataclass(frozen=True)
-class Concorrencia:
+class ConcorrenciaPropostas:
     linha: str | None
     uf: str | None
     licitacoes: int
     disputas: int
-    concorrentes: list[Concorrente]
+    concorrentes: list[ConcorrentePropostas]
 
 
 def nome_normalizado(nome: str) -> str:
@@ -349,7 +349,7 @@ def concorrentes(
     *,
     desde: date | None = None,
     limite: int = 50,
-) -> Concorrencia:
+) -> ConcorrenciaPropostas:
     """Empresas que disputaram licitações da linha (e UF), da mais frequente para a menos.
 
     Empate em participações: mais vitórias, depois o nome. `desde` filtra pela homologação
@@ -369,14 +369,14 @@ def concorrentes(
     grupos: dict[str, list[PropostaLicitante]] = defaultdict(list)
     for p in propostas:
         grupos[p.cnpj or nome_normalizado(p.proponente)].append(p)
-    lista: list[Concorrente] = []
+    lista: list[ConcorrentePropostas] = []
     for itens in grupos.values():
         recente = max(itens, key=lambda p: (p.data_resultado or date.min, p.gravado_em))
         descontos = [p.desconto for p in itens if p.desconto is not None]
         posicoes = [p.posicao for p in itens if p.valor is not None]
         datas = [p.data_resultado for p in itens if p.data_resultado is not None]
         lista.append(
-            Concorrente(
+            ConcorrentePropostas(
                 proponente=recente.proponente,
                 cnpj=recente.cnpj,
                 participacoes=len({(p.fonte, p.id_na_fonte, p.lote) for p in itens}),
@@ -391,7 +391,7 @@ def concorrentes(
             )
         )
     lista.sort(key=lambda c: (-c.participacoes, -c.vitorias, c.proponente))
-    return Concorrencia(
+    return ConcorrenciaPropostas(
         linha=linha,
         uf=uf,
         licitacoes=len({(p.fonte, p.id_na_fonte) for p in propostas}),

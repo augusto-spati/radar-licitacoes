@@ -42,6 +42,7 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
     ("historico", "GET", "/api/historicos/{id_publico:path}", f"/api/historicos/{ID_PUB}", {}),
     ("precos", "GET", "/api/precos/{id_publico:path}", f"/api/precos/{ID_PUB}", {}),
     ("analise", "GET", "/api/analises/{id_publico:path}", f"/api/analises/{ID_PUB}", {}),
+    ("concorrentes", "GET", "/api/concorrentes", "/api/concorrentes", {"params": {"meses": 24}}),
     (
         "put",
         "PUT",
