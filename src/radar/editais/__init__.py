@@ -1,5 +1,17 @@
 """Módulo editais."""
 
+from radar.editais.aderencia import (
+    Aderencia,
+    DadosEdital,
+    Parametros,
+    PontoCriterio,
+    Porta,
+    aderencias,
+    carregar_parametros,
+    ler_config_aderencia,
+    ordenar_por_aderencia,
+    pontuar,
+)
 from radar.editais.externos import (
     FONTE_TCEPE,
     ORGAOS_TCEPE,
@@ -94,6 +106,16 @@ from radar.editais.resultados import (
 from radar.editais.triagem import EstadoTriagem, TriagemResumo, apagar_triagem, gravar_triagem
 
 __all__ = [
+    "Aderencia",
+    "DadosEdital",
+    "Parametros",
+    "PontoCriterio",
+    "Porta",
+    "aderencias",
+    "carregar_parametros",
+    "ler_config_aderencia",
+    "ordenar_por_aderencia",
+    "pontuar",
     "CRITERIOS",
     "PreferenciaUsuario",
     "gravar_prioridade",

@@ -12,11 +12,23 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from radar.analise.exigencias import DOCUMENTOS
 
 logger = logging.getLogger(__name__)
+
+# Os critérios da pontuação de aderência (radar.editais.aderencia.CRITERIOS_ADERENCIA; a análise
+# não importa `editais`: um teste confere que as duas listas são iguais).
+CRITERIOS_ADERENCIA = (
+    "linha_servico",
+    "habilitacao",
+    "valor",
+    "cliente",
+    "geografia",
+    "duracao",
+    "concorrencia",
+)
 
 
 class AtestadoPerfil(BaseModel):
@@ -25,6 +37,60 @@ class AtestadoPerfil(BaseModel):
     termos: list[str]
     quantidade: Decimal
     unidade: str
+
+
+class BasePerfil(BaseModel):
+    """Base de operação: município e UF (coordenadas da tabela do IBGE) ou lat/lon."""
+
+    nome: str
+    municipio: str | None = None
+    uf: str | None = Field(default=None, pattern=r"^[A-Z]{2}$")
+    lat: float | None = Field(default=None, ge=-90, le=90)
+    lon: float | None = Field(default=None, ge=-180, le=180)
+    raio_km: float | None = Field(default=None, gt=0)
+
+    @model_validator(mode="after")
+    def _onde(self) -> "BasePerfil":
+        tem_ponto = self.lat is not None and self.lon is not None
+        if not tem_ponto and not (self.municipio and self.uf):
+            raise ValueError(f"base {self.nome}: informe municipio e uf, ou lat e lon")
+        return self
+
+
+class LinhaAderencia(BaseModel):
+    """Sobrescreve (ou cria) uma categoria de linha de serviço de config/aderencia.toml."""
+
+    rotulo: str | None = None
+    fracao: float | None = Field(default=None, ge=0, le=1)
+    termos: list[str] | None = None
+
+
+class AderenciaPerfil(BaseModel):
+    """Bloco opcional `[aderencia]`: o que a pontuação 0-100 usa do perfil (tudo opcional)."""
+
+    pesos: dict[str, float] = {}
+    linhas: dict[str, LinhaAderencia] = {}
+    bases: list[BasePerfil] = []
+    raio_km: float | None = Field(default=None, gt=0)
+    # Faixa preferida para ir sozinha e teto em consórcio, em reais.
+    valor_min: Decimal | None = None
+    valor_max: Decimal | None = None
+    valor_consorcio_max: Decimal | None = None
+    tipos_cliente: list[
+        Literal[
+            "estatal_saneamento", "autarquia_saneamento", "consorcio_publico", "prefeitura", "outro"
+        ]
+    ] = []
+
+    @field_validator("pesos")
+    @classmethod
+    def _pesos(cls, pesos: dict[str, float]) -> dict[str, float]:
+        desconhecidos = sorted(set(pesos) - set(CRITERIOS_ADERENCIA))
+        if desconhecidos:
+            raise ValueError(f"peso de critério desconhecido: {', '.join(desconhecidos)}")
+        if any(p < 0 for p in pesos.values()):
+            raise ValueError("peso negativo")
+        return pesos
 
 
 class Perfil(BaseModel):
@@ -40,6 +106,7 @@ class Perfil(BaseModel):
     exemplo: bool = False
     uf_sede: str | None = Field(default=None, pattern=r"^[A-Z]{2}$")
     valor_maximo_obra: Decimal | None = None
+    aderencia: AderenciaPerfil | None = None
 
 
 def carregar_perfil(caminho: Path) -> Perfil:
@@ -72,6 +139,8 @@ def ler_perfil(conteudo: bytes) -> Perfil:
     if desconhecidos:
         logger.warning("perfil_campo_desconhecido", extra={"campos": desconhecidos})
     empresa["atestados"] = dados.get("atestados", [])
+    if "aderencia" in dados:
+        empresa["aderencia"] = dados["aderencia"]
     # TOML lê 1000000 como int e 5.5 como float; Decimal(str()) evita lixo binário.
     for campo in (
         "capital_social",
