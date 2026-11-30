@@ -317,6 +317,56 @@
         "title": "ConcorrenciaOut",
         "type": "object"
       },
+      "ConcorrenciaPropostasOut": {
+        "properties": {
+          "concorrentes": {
+            "items": {
+              "$ref": "#/components/schemas/ConcorrentePropostasOut"
+            },
+            "title": "Concorrentes",
+            "type": "array"
+          },
+          "disputas": {
+            "title": "Disputas",
+            "type": "integer"
+          },
+          "licitacoes": {
+            "title": "Licitacoes",
+            "type": "integer"
+          },
+          "linha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linha"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          }
+        },
+        "required": [
+          "linha",
+          "uf",
+          "licitacoes",
+          "disputas",
+          "concorrentes"
+        ],
+        "title": "ConcorrenciaPropostasOut",
+        "type": "object"
+      },
       "ConcorrenteOut": {
         "properties": {
           "desconto_mediano": {
@@ -366,6 +416,82 @@
           "ultimo"
         ],
         "title": "ConcorrenteOut",
+        "type": "object"
+      },
+      "ConcorrentePropostasOut": {
+        "properties": {
+          "cnpj": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnpj"
+          },
+          "desconto_mediano": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desconto Mediano"
+          },
+          "fora_da_faixa": {
+            "title": "Fora Da Faixa",
+            "type": "integer"
+          },
+          "participacoes": {
+            "title": "Participacoes",
+            "type": "integer"
+          },
+          "posicao_media": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posicao Media"
+          },
+          "proponente": {
+            "title": "Proponente",
+            "type": "string"
+          },
+          "ultima_participacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultima Participacao"
+          },
+          "vitorias": {
+            "title": "Vitorias",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "proponente",
+          "cnpj",
+          "participacoes",
+          "vitorias",
+          "fora_da_faixa",
+          "desconto_mediano",
+          "posicao_media",
+          "ultima_participacao"
+        ],
+        "title": "ConcorrentePropostasOut",
         "type": "object"
       },
       "ContadoresOut": {
@@ -875,6 +1001,14 @@
               }
             ],
             "title": "Primeiro Visto Em"
+          },
+          "proponentes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PropostaOut"
+            },
+            "title": "Proponentes",
+            "type": "array"
           },
           "situacao_nome": {
             "title": "Situacao Nome",
@@ -2660,6 +2794,103 @@
         "title": "PreferenciasOut",
         "type": "object"
       },
+      "PropostaOut": {
+        "properties": {
+          "cnpj": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnpj"
+          },
+          "desconto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desconto"
+          },
+          "estimado_do_processo": {
+            "title": "Estimado Do Processo",
+            "type": "boolean"
+          },
+          "lote": {
+            "title": "Lote",
+            "type": "string"
+          },
+          "posicao": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posicao"
+          },
+          "proponente": {
+            "title": "Proponente",
+            "type": "string"
+          },
+          "situacao": {
+            "enum": [
+              "vencedora",
+              "classificada",
+              "desclassificada",
+              "inabilitada",
+              "participante",
+              "acima_do_maximo",
+              "implausivel"
+            ],
+            "title": "Situacao",
+            "type": "string"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          },
+          "valor_estimado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Estimado"
+          }
+        },
+        "required": [
+          "lote",
+          "posicao",
+          "proponente",
+          "cnpj",
+          "valor",
+          "situacao",
+          "valor_estimado",
+          "estimado_do_processo",
+          "desconto"
+        ],
+        "title": "PropostaOut",
+        "type": "object"
+      },
       "ReferenciaOut": {
         "properties": {
           "abrangencia": {
@@ -3357,6 +3588,99 @@
           }
         },
         "summary": "Analise"
+      }
+    },
+    "/api/concorrentes": {
+      "get": {
+        "description": "Empresas que disputaram licitações da linha e UF (hoje só a Sanepar, com todas as\npropostas): participações, vitórias, desconto mediano e posição média. `meses` recorta\npela homologação; vazio (não 404) sem dados.",
+        "operationId": "concorrencia_api_concorrentes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "linha",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Linha"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Linha"
+            }
+          },
+          {
+            "in": "query",
+            "name": "uf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/UF"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          },
+          {
+            "in": "query",
+            "name": "meses",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 120,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Meses"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConcorrenciaPropostasOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Concorrencia"
       }
     },
     "/api/contestaveis/{id_publico}": {

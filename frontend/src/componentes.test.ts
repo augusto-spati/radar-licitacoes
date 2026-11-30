@@ -30,6 +30,7 @@ const COMPONENTES = [
   'PontosContestaveis.tsx',
   'PrecosReferencia.tsx',
   'PrioridadeCriterios.tsx',
+  'PropostasLicitacao.tsx',
   'ReguaDesconto.tsx',
   'SecaoPainel.tsx',
   'SeloAlterado.tsx',

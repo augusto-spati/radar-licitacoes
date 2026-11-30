@@ -40,3 +40,5 @@ export type Preferencias = components['schemas']['PreferenciasOut'];
 // Planilha orçamentária inteira do edital (tabela de custos): linhas na ordem da curva ABC.
 export type Planilha = components['schemas']['PlanilhaOut'];
 export type LinhaPlanilha = components['schemas']['LinhaPlanilhaOut'];
+// Propostas de todas as proponentes da licitação (Sanepar), no detalhe do edital.
+export type Proposta = components['schemas']['PropostaOut'];

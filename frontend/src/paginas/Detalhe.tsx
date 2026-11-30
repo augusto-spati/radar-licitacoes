@@ -19,6 +19,7 @@ import {MudancasEdital} from '../componentes/MudancasEdital';
 import {PlanilhaEdital} from '../componentes/PlanilhaEdital';
 import {PontosContestaveis} from '../componentes/PontosContestaveis';
 import {PrecosReferencia} from '../componentes/PrecosReferencia';
+import {PropostasLicitacao} from '../componentes/PropostasLicitacao';
 import {TokensLinhas} from '../componentes/TokensLinhas';
 import {TriagemEdital} from '../componentes/TriagemEdital';
 import {useFonte} from '../dados/FonteContext';
@@ -259,6 +260,7 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
       <Section>
         <PlanilhaEdital id={edital.id_publico} />
       </Section>
+      <PropostasLicitacao propostas={edital.proponentes} />
     </VStack>
   );
 }

@@ -26,6 +26,10 @@ LEITURA_API = (
     # 0023 (planilha-completa): a tabela de custos do edital.
     "planilha_linha",
     "planilha_resumo",
+    # 0024: propostas e contratos da Sanepar.
+    "licitacao_sanepar",
+    "proposta_licitante",
+    "contrato_sanepar",
 )
 ESCRITA_API = {
     "triagem": {"SELECT", "INSERT", "UPDATE", "DELETE"},

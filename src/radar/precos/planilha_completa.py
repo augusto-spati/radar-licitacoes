@@ -82,9 +82,7 @@ def tipo_das_linhas(linhas: Sequence[LinhaPlanilha]) -> list[TipoLinha]:
     pais = {
         (secao, pai)
         for secao, pai in itens
-        if any(
-            s == secao and outro != pai and outro.startswith(f"{pai}.") for s, outro in itens
-        )
+        if any(s == secao and outro != pai and outro.startswith(f"{pai}.") for s, outro in itens)
     }
     tipos: list[TipoLinha] = []
     for linha in linhas:

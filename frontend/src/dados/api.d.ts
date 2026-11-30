@@ -49,6 +49,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/concorrentes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Concorrencia
+         * @description Empresas que disputaram licitações da linha e UF (hoje só a Sanepar, com todas as
+         *     propostas): participações, vitórias, desconto mediano e posição média. `meses` recorta
+         *     pela homologação; vazio (não 404) sem dados.
+         */
+        get: operations["concorrencia_api_concorrentes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/contestaveis/{id_publico}": {
         parameters: {
             query?: never;
@@ -390,6 +412,19 @@ export interface components {
             /** Valor Minimo */
             valor_minimo: string | null;
         };
+        /** ConcorrenciaPropostasOut */
+        ConcorrenciaPropostasOut: {
+            /** Concorrentes */
+            concorrentes: components["schemas"]["ConcorrentePropostasOut"][];
+            /** Disputas */
+            disputas: number;
+            /** Licitacoes */
+            licitacoes: number;
+            /** Linha */
+            linha: string | null;
+            /** Uf */
+            uf: string | null;
+        };
         /** ConcorrenteOut */
         ConcorrenteOut: {
             /** Desconto Mediano */
@@ -401,6 +436,25 @@ export interface components {
             /** Porte */
             porte: string | null;
             ultimo: components["schemas"]["ContratoVencidoOut"];
+            /** Vitorias */
+            vitorias: number;
+        };
+        /** ConcorrentePropostasOut */
+        ConcorrentePropostasOut: {
+            /** Cnpj */
+            cnpj: string | null;
+            /** Desconto Mediano */
+            desconto_mediano: string | null;
+            /** Fora Da Faixa */
+            fora_da_faixa: number;
+            /** Participacoes */
+            participacoes: number;
+            /** Posicao Media */
+            posicao_media: string | null;
+            /** Proponente */
+            proponente: string;
+            /** Ultima Participacao */
+            ultima_participacao: string | null;
             /** Vitorias */
             vitorias: number;
         };
@@ -566,6 +620,11 @@ export interface components {
             prazo_a_confirmar: boolean;
             /** Primeiro Visto Em */
             primeiro_visto_em: string | null;
+            /**
+             * Proponentes
+             * @default []
+             */
+            proponentes: components["schemas"]["PropostaOut"][];
             /** Situacao Nome */
             situacao_nome: string;
             /**
@@ -1100,6 +1159,30 @@ export interface components {
             /** Prioridade */
             prioridade: components["schemas"]["Criterio"][];
         };
+        /** PropostaOut */
+        PropostaOut: {
+            /** Cnpj */
+            cnpj: string | null;
+            /** Desconto */
+            desconto: string | null;
+            /** Estimado Do Processo */
+            estimado_do_processo: boolean;
+            /** Lote */
+            lote: string;
+            /** Posicao */
+            posicao: number | null;
+            /** Proponente */
+            proponente: string;
+            /**
+             * Situacao
+             * @enum {string}
+             */
+            situacao: "vencedora" | "classificada" | "desclassificada" | "inabilitada" | "participante" | "acima_do_maximo" | "implausivel";
+            /** Valor */
+            valor: string | null;
+            /** Valor Estimado */
+            valor_estimado: string | null;
+        };
         /** ReferenciaOut */
         ReferenciaOut: {
             /**
@@ -1319,6 +1402,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnaliseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    concorrencia_api_concorrentes_get: {
+        parameters: {
+            query?: {
+                linha?: components["schemas"]["Linha"] | null;
+                uf?: components["schemas"]["UF"] | null;
+                meses?: number | null;
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConcorrenciaPropostasOut"];
                 };
             };
             /** @description Validation Error */

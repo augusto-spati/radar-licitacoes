@@ -4,7 +4,7 @@ import logging
 import tomllib
 from collections.abc import Callable, Iterator
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated
@@ -54,6 +54,7 @@ from radar.api.modelos import (
     saude_ia_out,
     triagem_out,
 )
+from radar.api.modelos_propostas import ConcorrenciaPropostasOut, concorrencia_out
 from radar.coleta import falhas_de_coleta, ultima_atualizacao
 from radar.comum import criar_engine, fabrica_sessao, obter_config
 from radar.editais import (
@@ -63,6 +64,7 @@ from radar.editais import (
     acompanhados_fora_dos_abertos,
     apagar_triagem,
     carregar_criterios,
+    concorrentes,
     criterios_disponiveis,
     eventos_da_agenda,
     filtrar,
@@ -73,6 +75,7 @@ from radar.editais import (
     ler_prioridade,
     mudancas_do_edital,
     obter_edital,
+    propostas_do_edital,
     resolver_prioridade,
     selecionar_acompanhados,
     separar_id_publico,
@@ -310,7 +313,33 @@ def criar_app(
         edital = None if chave is None else obter_edital(sessao, *chave, criterios, modelo_padrao)
         if edital is None:
             raise HTTPException(status_code=404, detail="edital não encontrado")
-        return detalhe_out(edital, mudancas_do_edital(sessao, edital.fonte, edital.id_na_fonte))
+        return detalhe_out(
+            edital,
+            mudancas_do_edital(sessao, edital.fonte, edital.id_na_fonte),
+            propostas_do_edital(sessao, edital.fonte, edital.id_na_fonte),
+        )
+
+    @app.get("/api/concorrentes")
+    def concorrencia(
+        sessao: SessaoDep,
+        linha: Linha | None = None,
+        uf: UF | None = None,
+        meses: Annotated[int | None, Query(ge=1, le=120)] = None,
+        limite: Annotated[int, Query(ge=1, le=200)] = 50,
+    ) -> ConcorrenciaPropostasOut:
+        """Empresas que disputaram licitações da linha e UF (hoje só a Sanepar, com todas as
+        propostas): participações, vitórias, desconto mediano e posição média. `meses` recorta
+        pela homologação; vazio (não 404) sem dados."""
+        desde = None if meses is None else relogio().date() - timedelta(days=30 * meses)
+        return concorrencia_out(
+            concorrentes(
+                sessao,
+                None if linha is None else str(linha),
+                None if uf is None else str(uf),
+                desde=desde,
+                limite=limite,
+            )
+        )
 
     @app.get("/api/historicos/{id_publico:path}")
     def historico(id_publico: str, sessao: SessaoDep) -> HistoricoOut:

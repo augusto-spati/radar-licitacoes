@@ -1,6 +1,7 @@
 """Formato de saída da API: datas ISO sem fuso (Brasília) e valores como string decimal."""
 
 import re
+from collections.abc import Sequence
 from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
@@ -18,6 +19,7 @@ from radar.analise import (
     pagina_no_documento,
 )
 from radar.api.identidade import nome_de_exibicao
+from radar.api.modelos_propostas import PropostaOut, propostas_out
 from radar.coleta import FalhaColeta
 from radar.editais import (
     CampoMudanca,
@@ -31,6 +33,7 @@ from radar.editais import (
     OrigemHistorico,
     OrigemMudanca,
     Painel,
+    Proposta,
     Situacao,
     TipoDocumento,
     TriagemResumo,
@@ -165,6 +168,8 @@ class EditalDetalheOut(EditalResumoOut):
     data_abertura_proposta: str | None
     # Da mais nova para a mais velha.
     mudancas: list[MudancaOut] = []
+    # Propostas de todas as proponentes (Sanepar, depois do resultado); vazio sem dados.
+    proponentes: list[PropostaOut] = []
 
 
 class ListaOut(BaseModel):
@@ -275,7 +280,9 @@ def mudanca_out(mudanca: MudancaLida) -> MudancaOut:
 
 
 def detalhe_out(
-    edital: EditalDetalhe, mudancas: list[MudancaLida] | None = None
+    edital: EditalDetalhe,
+    mudancas: list[MudancaLida] | None = None,
+    proponentes: Sequence[Proposta] = (),
 ) -> EditalDetalheOut:
     return EditalDetalheOut(
         **resumo_out(edital).model_dump(),
@@ -285,6 +292,7 @@ def detalhe_out(
         data_publicacao=_iso(edital.data_publicacao),
         data_abertura_proposta=_iso(edital.data_abertura_proposta),
         mudancas=[mudanca_out(m) for m in mudancas or []],
+        proponentes=propostas_out(proponentes),
     )
 
 

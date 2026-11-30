@@ -67,10 +67,28 @@ from radar.coleta.retratos import (
     ultimo_retrato,
 )
 from radar.coleta.sanepar import FonteSanepar
+from radar.coleta.sanepar_resultados import (
+    MAX_PAGINAS_BUSCA,
+    TERMOS_BUSCA,
+    ResultadoLido,
+    ValorAmbiguo,
+    ler_resultado,
+    numero_do_id,
+    pagina_encerradas,
+    url_detalhe,
+)
 from radar.coleta.tcepe import ClienteTcepe, ErroTcepe, NumeroSemBusca, criar_http_tcepe
 from radar.coleta.trava import liberar_trava, obter_trava, trava_fonte
 
 __all__ = [
+    "MAX_PAGINAS_BUSCA",
+    "TERMOS_BUSCA",
+    "ResultadoLido",
+    "ValorAmbiguo",
+    "ler_resultado",
+    "numero_do_id",
+    "pagina_encerradas",
+    "url_detalhe",
     "LEASE_S",
     "LIMITE_ATRASO_H",
     "ORCAMENTO_LAMBDA_S",
