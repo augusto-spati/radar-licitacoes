@@ -31,3 +31,6 @@ export type ReferenciaPreco = components['schemas']['ReferenciaOut'];
 // Prioridade da ordenação (etapa 8c): critérios fechados e a preferência de quem usa.
 export type Criterio = components['schemas']['Criterio'];
 export type Preferencias = components['schemas']['PreferenciasOut'];
+// Planilha orçamentária inteira do edital (tabela de custos): linhas na ordem da curva ABC.
+export type Planilha = components['schemas']['PlanilhaOut'];
+export type LinhaPlanilha = components['schemas']['LinhaPlanilhaOut'];

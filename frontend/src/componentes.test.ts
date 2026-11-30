@@ -24,6 +24,7 @@ const COMPONENTES = [
   'EstadoCarga.tsx',
   'FiltrosEditais.tsx',
   'HistoricoOrgao.tsx',
+  'PlanilhaEdital.tsx',
   'PrecosReferencia.tsx',
   'PrioridadeCriterios.tsx',
   'ReguaDesconto.tsx',

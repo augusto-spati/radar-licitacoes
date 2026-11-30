@@ -15,6 +15,7 @@ import {rtlStyles} from '@astryxdesign/core/utils';
 import {Aderencia} from '../componentes/Aderencia';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {HistoricoOrgao} from '../componentes/HistoricoOrgao';
+import {PlanilhaEdital} from '../componentes/PlanilhaEdital';
 import {PrecosReferencia} from '../componentes/PrecosReferencia';
 import {TokensLinhas} from '../componentes/TokensLinhas';
 import {TriagemEdital} from '../componentes/TriagemEdital';
@@ -234,6 +235,9 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
       </Section>
       <Section>
         <PrecosDoEdital id={edital.id_publico} />
+      </Section>
+      <Section>
+        <PlanilhaEdital id={edital.id_publico} />
       </Section>
     </VStack>
   );
