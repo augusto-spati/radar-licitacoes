@@ -9,12 +9,22 @@ from dataclasses import dataclass
 from decimal import Decimal
 from difflib import SequenceMatcher
 
+from radar.analise.datas import datas_do_texto, horas_do_texto
 from radar.analise.exigencias import (
+    CAMPOS_RISCO,
     DOCUMENTOS,
+    INDICES,
+    QUALIFICACOES,
+    TIPOS_PRAZO,
     Achado,
     Atestado,
     CategoriaEvidencia,
     Exigencias,
+    IndiceContabil,
+    ItemRisco,
+    Operador,
+    PrazoProcesso,
+    Subcontratacao,
     ValorEvidencia,
 )
 
@@ -55,6 +65,15 @@ CAMPOS_NUMERICOS = frozenset(
         "garantia_contratual",
         "prazo_execucao",
         "valor_estimado",
+        "subcontratacao",
+        "indice_contabil",
+        "pagamento",
+        "penalidade",
+        "mobilizacao",
+        "exigencia_operacional",
+        "reajuste",
+        "prazo_processo",
+        "bdi_referencia",
     }
 )
 _NUMERO_NO_TEXTO = re.compile(r"(\d[\d.,]*)(\s*(?:mil|milh(?:ao|oes)|bilh(?:ao|oes))\b)?")
@@ -98,11 +117,49 @@ def _numero_tem_lastro(achado: Achado) -> bool:
     if achado.numero is None or achado.campo not in CAMPOS_NUMERICOS:
         return True
     numero = Decimal(str(achado.numero))
+    if achado.campo == "indice_contabil":
+        return _numero_do_indice_tem_lastro(achado.valor, numero, achado.trecho)
     aceitos = {numero}
     if achado.campo == "atestado_tecnico" and achado.unidade.strip():
         aceitos.add(numero * normalizar_unidade(achado.unidade)[1])
     escritos = numeros_do_texto(achado.trecho)
     return any(a == e for a in aceitos for e in escritos)
+
+
+# Como o edital cita cada índice contábil. O número do índice é o primeiro escrito depois da
+# menção dele e antes da menção de outro: em "LG ≥ 1,00 e EG ≤ 0,50", 1,00 não é lastro do EG.
+_MENCAO_DO_INDICE = {
+    "lg": re.compile(r"\blg\b|liquidez geral"),
+    "lc": re.compile(r"\blc\b|liquidez corrente"),
+    "sg": re.compile(r"\bsg\b|solvencia geral"),
+    "eg": re.compile(r"\beg\b|\bge\b|\biet\b|endividamento"),
+}
+
+
+def _nome_do_indice(valor: str) -> str:
+    nome = _categoria(valor)
+    return {"ge": "eg", "iet": "eg"}.get(nome, nome)
+
+
+def _numero_do_indice_tem_lastro(valor: str, numero: Decimal, trecho: str) -> bool:
+    """O número está escrito no trecho; se o trecho cita vários índices, logo depois deste."""
+    plano = sem_acento(_colapsar(trecho))
+    mencao = _MENCAO_DO_INDICE.get(_nome_do_indice(valor))
+    if mencao is None:
+        return numero in numeros_do_texto(plano)
+    for casamento in mencao.finditer(plano):
+        fim = len(plano)
+        for outra in _MENCAO_DO_INDICE.values():
+            if outra is mencao:
+                continue
+            seguinte = outra.search(plano, casamento.end())
+            if seguinte is not None:
+                fim = min(fim, seguinte.start())
+        do_indice = numeros_do_texto(plano[casamento.end() : fim])
+        if do_indice:
+            return numero in do_indice
+    # "LG, LC e SG superiores a 1,00": o número vem depois da lista toda.
+    return numero in numeros_do_texto(plano)
 
 
 SIGILOSO = "sigiloso"
@@ -161,6 +218,94 @@ _VARIOS = re.compile(r",|;| e |/")
 VALOR_MINIMO = Decimal(1000)
 
 
+# O que o trecho precisa dizer para sustentar cada valor categórico dos campos novos.
+_LASTRO_DA_QUALIFICACAO = {
+    "registro_crea": re.compile(r"\bcrea\b|conselho regional de engenharia"),
+    "registro_cau": re.compile(r"\bcau\b|conselho de arquitetura"),
+    "certificacao_abendi": re.compile(r"\babendi\b"),
+    "outra_certificacao": re.compile(r"certific"),
+    "responsavel_tecnico": re.compile(r"responsave(l|is) tecnic"),
+    "vinculo_profissional": re.compile(
+        r"vincul|quadro permanente|contrato de prestacao|carteira de trabalho|\bctps\b|\bsocio"
+    ),
+}
+_LASTRO_DO_CRITERIO = {
+    "menor_preco": re.compile(r"menor(es)? (preco|valor)"),
+    "maior_desconto": re.compile(r"maior(es)? (percentual de )?desconto"),
+    "tecnica_e_preco": re.compile(r"tecnica e (de )?preco"),
+    "melhor_tecnica": re.compile(r"melhor tecnica"),
+    "maior_lance": re.compile(r"maior (lance|oferta)"),
+    "maior_retorno_economico": re.compile(r"maior retorno economico"),
+}
+CRITERIOS_DE_JULGAMENTO = tuple(_LASTRO_DO_CRITERIO)
+MODOS_DE_DISPUTA = ("aberto", "fechado", "aberto_fechado", "fechado_aberto")
+_LASTRO_DO_PRAZO = {
+    "impugnacao": re.compile(r"impugn"),
+    "esclarecimento": re.compile(r"esclarec"),
+    "sessao": re.compile(r"sessao|abertura|disputa|lances"),
+    "visita_tecnica": re.compile(r"visita|vistoria"),
+}
+_LASTRO_DO_RISCO = {
+    "pagamento": re.compile(r"pagament|\bpag[oa]s?\b|medic|fatura|nota fiscal"),
+    "penalidade": re.compile(
+        r"multa|rescis|penalidade|sanc|advertencia|impedimento|suspens|glosa|inidon"
+    ),
+    "reajuste": re.compile(r"reajust|repactua"),
+    "bdi_referencia": re.compile(r"\bbdi\b|bonificacao e despesas indiretas"),
+}
+TIPOS_DE_MOBILIZACAO = ("prazo", "equipe", "equipamento", "veiculo")
+TIPOS_OPERACIONAIS = (
+    "aplicativo",
+    "gps",
+    "relatorio",
+    "sla",
+    "produtividade",
+    "quilometragem",
+)
+_LASTRO_OPERACIONAL = {
+    "aplicativo": re.compile(r"aplicativo|\bapp\b|software|sistema|plataforma"),
+    "gps": re.compile(r"\bgps\b|rastre|georref|geolocal"),
+    "relatorio": re.compile(r"relatorio"),
+    "quilometragem": re.compile(r"\bkm\b|quilomet"),
+}
+_LASTRO_DA_MOBILIZACAO = {
+    "prazo": re.compile(r"mobiliza|inici|ordem de servico"),
+    "veiculo": re.compile(r"veicul|caminh|\bcarros?\b|motociclet|utilitario"),
+}
+_LASTRO_POR_VALOR: dict[str, dict[str, re.Pattern[str]]] = {
+    "qualificacao_pessoal": _LASTRO_DA_QUALIFICACAO,
+    "criterio_julgamento": _LASTRO_DO_CRITERIO,
+    "prazo_processo": _LASTRO_DO_PRAZO,
+    "exigencia_operacional": _LASTRO_OPERACIONAL,
+    "mobilizacao": _LASTRO_DA_MOBILIZACAO,
+}
+
+
+def _modo_tem_lastro(valor: str, trecho: str) -> bool:
+    aberto = re.search(r"\babert[oa]\b", trecho) is not None
+    fechado = re.search(r"\bfechad[oa]\b", trecho) is not None
+    if valor in ("aberto_fechado", "fechado_aberto"):
+        return aberto and fechado
+    return (aberto and not fechado) if valor == "aberto" else (fechado and not aberto)
+
+
+def _campo_novo_tem_lastro(campo: str, valor: str, trecho: str) -> bool:
+    """Campos de habilitação novos e ficha de risco: o trecho fala do que o achado diz. Valor
+    fora do vocabulário passa aqui e cai na junção (`fora_do_vocabulario`)."""
+    if campo == "subcontratacao":
+        return "subcontrat" in re.sub(r"-\s*|\s", "", trecho)
+    if campo == "indice_contabil":
+        mencao = _MENCAO_DO_INDICE.get(_nome_do_indice(valor))
+        return mencao is None or mencao.search(trecho) is not None
+    if campo == "modo_disputa":
+        return valor not in MODOS_DE_DISPUTA or _modo_tem_lastro(valor, trecho)
+    if campo in _LASTRO_POR_VALOR:
+        padrao = _LASTRO_POR_VALOR[campo].get(valor)
+    else:
+        padrao = _LASTRO_DO_RISCO.get(campo)
+    return padrao is None or padrao.search(trecho) is not None
+
+
 def _sigiloso_tem_lastro(trecho: str) -> bool:
     """O trecho diz que o orçamento é sigiloso, e o que é sigiloso não é a proposta."""
     return bool(_ORCAMENTO_SIGILOSO.search(trecho)) and not _PROPOSTA_SIGILOSA.search(trecho)
@@ -194,7 +339,7 @@ def _dado_tem_lastro(achado: Achado) -> bool:
         return bool(_TRECHO_DE_VALOR.search(trecho)) and not _OUTRO_VALOR.search(
             _MENCAO_DE_BDI.sub(" ", trecho)
         )
-    return True
+    return _campo_novo_tem_lastro(achado.campo, _categoria(achado.valor), trecho)
 
 
 # Ancoragem quase literal: o Nova Lite copia o trecho perdendo letras ("detção" por "detecção",
@@ -213,7 +358,17 @@ _MAX_CANDIDATOS_POR_SEMENTE = 50
 _MAX_ENCAIXES = 3
 # Acima disso a distância de edição fica cara e o trecho já não é "uma ou duas frases".
 _MAX_TRECHO_APROXIMADO = 600
-_SO_ENCAIXE_EXATO = frozenset({"consorcio", "visita_tecnica", "me_epp"})
+_SO_ENCAIXE_EXATO = frozenset(
+    {
+        "consorcio",
+        "visita_tecnica",
+        "me_epp",
+        "subcontratacao",
+        "qualificacao_pessoal",
+        "criterio_julgamento",
+        "modo_disputa",
+    }
+)
 _MAX_EDICOES_NA_PALAVRA = 2
 # Proteção a mais: pares curtos que um erro de até 2 letras transformaria um no outro.
 _NUNCA_TROCAR = frozenset({"nao", "nem", "sem", "maior", "menor", "mais", "menos"})
@@ -228,8 +383,14 @@ _VERBO_RESTRITIVO = re.compile(r"^(exig|obrigat|dev|vedad|veda|proib|imped)")
 _VALORES_PERMISSIVOS = {
     "consorcio": {"permitido"},
     "visita_tecnica": {"facultativa", "nao_exigida"},
+    # `parcial` fica fora dos dois: "não será permitida a subcontratação total" é parcial.
+    "subcontratacao": {"permitida"},
 }
-_VALORES_RESTRITIVOS = {"consorcio": {"vedado"}, "visita_tecnica": {"obrigatoria"}}
+_VALORES_RESTRITIVOS = {
+    "consorcio": {"vedado"},
+    "visita_tecnica": {"obrigatoria"},
+    "subcontratacao": {"vedada"},
+}
 
 
 def _dobrar(texto: str) -> tuple[str, list[int]]:
@@ -428,10 +589,15 @@ def _negacao_antes(texto: _Texto, inicio: int) -> int | None:
     return None
 
 
+def _numeros_do_valor_no_trecho(valor: str, trecho: str) -> bool:
+    """Toda palavra com dígito do `valor` (texto do modelo) está escrita no trecho do edital."""
+    palavras = set(_palavras(_dobrar(trecho)[0]))
+    return all(p in palavras for p in _palavras(_dobrar(valor)[0]) if _tem_digito(p))
+
+
 def _valor_do_atestado_no_literal(achado: Achado) -> bool:
     """Número escrito na descrição do atestado ("DN150") precisa estar no trecho do edital."""
-    trecho = set(_palavras(_dobrar(achado.trecho)[0]))
-    return all(p in trecho for p in _palavras(_dobrar(achado.valor)[0]) if _tem_digito(p))
+    return _numeros_do_valor_no_trecho(achado.valor, achado.trecho)
 
 
 def _negacao_contradiz(campo: str, valor: str, texto: _Texto, negacao: int, fim: int) -> bool:
@@ -590,6 +756,7 @@ _PRECEDENCIA: dict[str, tuple[str, ...]] = {
     "visita_tecnica": ("obrigatoria", "facultativa", "nao_exigida"),
     "consorcio": ("vedado", "permitido"),
     "me_epp": ("exclusiva", "cota", "ampla"),
+    "subcontratacao": ("vedada", "parcial", "permitida"),
 }
 
 
@@ -657,6 +824,11 @@ def _evidencia_monetaria(item: AchadoAncorado, base: BaseDoPercentual) -> ValorE
     )
     if not percentual or numero is None:
         return ValorEvidencia(numero=numero, trecho=a.trecho, pagina=item.pagina)
+    if numero > 100:
+        # "Percentual" maior que 100 é valor em reais mal rotulado: fica sem número, a conferir.
+        return ValorEvidencia(
+            numero=None, trecho=a.trecho, pagina=item.pagina, numero_sem_lastro=True
+        )
     percentual_texto = f"{_texto_numero(numero)}% do valor estimado"
     if base.valor is None:
         return ValorEvidencia(
@@ -664,12 +836,14 @@ def _evidencia_monetaria(item: AchadoAncorado, base: BaseDoPercentual) -> ValorE
             trecho=a.trecho,
             pagina=item.pagina,
             observacao=f"{percentual_texto}, {base.motivo}",
+            percentual=numero,
         )
     return ValorEvidencia(
         numero=base.valor * numero / 100,
         trecho=a.trecho,
         pagina=item.pagina,
         observacao=f"{percentual_texto} tirado do edital" if base.do_edital else percentual_texto,
+        percentual=numero,
     )
 
 
@@ -749,6 +923,262 @@ def _dados_do_edital(achados: list[AchadoAncorado]) -> DadosDoEdital:
     )
 
 
+def _juntar_subcontratacao(candidatos: list[Subcontratacao]) -> Subcontratacao | None:
+    """Vedada vence (com `conflito` se outro trecho permite); depois parcial, com o menor teto.
+    Permitida ao lado de parcial é a mesma regra dita duas vezes: fica parcial, sem conflito."""
+    if not candidatos:
+        return None
+    distintos = {c.valor for c in candidatos}
+    if "vedada" in distintos:
+        vencedor = next(c for c in candidatos if c.valor == "vedada")
+        return vencedor.model_copy(update={"conflito": len(distintos) > 1})
+    parciais = [c for c in candidatos if c.valor == "parcial"]
+    if not parciais:
+        return candidatos[0]
+    com_teto = [c for c in parciais if c.percentual_maximo is not None]
+    duvida = any(c.numero_sem_lastro for c in parciais)
+    if not com_teto:
+        return next((c for c in parciais if c.numero_sem_lastro), parciais[0])
+    menor = min(com_teto, key=lambda c: c.percentual_maximo or Decimal(0))
+    tetos = {c.percentual_maximo for c in com_teto}
+    return menor.model_copy(update={"conflito": len(tetos) > 1 or duvida})
+
+
+_OPERADORES: dict[str, Operador] = {
+    ">=": ">=",
+    "≥": ">=",
+    "=>": ">=",
+    "maiorouigual": ">=",
+    "igualoumaior": ">=",
+    "igualousuperior": ">=",
+    "superiorouigual": ">=",
+    "minimo": ">=",
+    ">": ">",
+    "maior": ">",
+    "superior": ">",
+    "<=": "<=",
+    "≤": "<=",
+    "=<": "<=",
+    "menorouigual": "<=",
+    "igualoumenor": "<=",
+    "igualouinferior": "<=",
+    "inferiorouigual": "<=",
+    "maximo": "<=",
+    "<": "<",
+    "menor": "<",
+    "inferior": "<",
+}
+
+
+def operador_do_indice(indice: str, unidade: str) -> Operador | None:
+    """O operador devolvido pelo modelo, se for o do sentido usual do índice: liquidez e
+    solvência (LG, LC, SG) têm mínimo; endividamento (EG) tem máximo. Fora disso, None (a
+    comparação dá `verificar`): "inferior a 1" costuma ser a hipótese de inabilitação."""
+    chave = re.sub(r"[\s_]+|que$|a$", "", sem_acento(unidade.replace("≥", ">=").replace("≤", "<=")))
+    operador = _OPERADORES.get(chave) or _OPERADORES.get(re.sub(r"[\s_]", "", sem_acento(unidade)))
+    if operador is None:
+        return None
+    minimo = operador in (">=", ">")
+    return operador if minimo == (indice != "eg") else None
+
+
+def _juntar_indice(candidatos: list[IndiceContabil]) -> IndiceContabil:
+    """O mais restritivo (maior mínimo; no EG, o menor máximo). Valores diferentes, operador
+    fora do usual ou número que não conferiu em algum trecho marcam `conflito`."""
+    completos = [c for c in candidatos if c.numero is not None and c.operador is not None]
+    if not completos:
+        return next((c for c in candidatos if c.numero_sem_lastro), candidatos[0])
+    duvida = len(completos) < len(candidatos)
+    numeros = {c.numero for c in completos}
+    escolher = min if completos[0].indice == "eg" else max
+    vencedor = escolher(completos, key=lambda c: c.numero or Decimal(0))
+    return vencedor.model_copy(update={"conflito": len(numeros) > 1 or duvida})
+
+
+MAX_RISCOS_POR_CAMPO = 8
+MAX_PRAZOS_POR_TIPO = 3
+_MAX_RESUMO = 160
+_UM_SO_VALOR = ("criterio_julgamento", "modo_disputa")
+_DATA_BASE = {
+    "orcamento": re.compile(r"orcament"),
+    "proposta": re.compile(r"proposta"),
+    "assinatura": re.compile(r"assinatura"),
+}
+_TIPOS_DO_CAMPO: dict[str, tuple[str, ...]] = {
+    "mobilizacao": TIPOS_DE_MOBILIZACAO,
+    "exigencia_operacional": TIPOS_OPERACIONAIS,
+    "criterio_julgamento": CRITERIOS_DE_JULGAMENTO,
+    "modo_disputa": MODOS_DE_DISPUTA,
+}
+_PRAZO_ANTES = re.compile(r"\bantes\b|anterior|antece")
+
+
+def _resumo(valor: str, trecho: str) -> str:
+    """O texto livre do modelo, se curto e sem número que não esteja no trecho; senão vazio
+    (quem lê fica só com o trecho literal)."""
+    texto = _ESPACOS.sub(" ", valor).strip()
+    if len(texto) > _MAX_RESUMO or not _numeros_do_valor_no_trecho(texto, trecho):
+        return ""
+    return texto
+
+
+def _unidade_do_trecho(unidade: str, trecho: str) -> str:
+    """A unidade que o modelo deu, só se está escrita no trecho ("km", "equipes")."""
+    texto = _ESPACOS.sub(" ", unidade).strip()
+    if not texto or len(texto) > 30 or _dobrar(texto)[0] not in _dobrar(trecho)[0]:
+        return ""
+    return texto
+
+
+def _unidade_de_tempo(unidade: str, trecho: str) -> str:
+    u = sem_acento(unidade)
+    if u.startswith("mes"):
+        return "meses"
+    if u.startswith("ano"):
+        return "anos"
+    if u.startswith("hora"):
+        return "horas"
+    return "dias úteis" if re.search(r"\b(util|uteis)\b", sem_acento(trecho)) else "dias"
+
+
+def _item_de_risco(item: AchadoAncorado) -> ItemRisco | None:
+    """Um achado da ficha de risco e caixa → `ItemRisco`; None se o valor é de fora do
+    vocabulário do campo ou não sobra nada além do nome do campo."""
+    a = item.achado
+    plano = sem_acento(_colapsar(a.trecho))
+    numero = _decimal(a.numero)
+    tipo = descricao = unidade = ""
+    if a.campo == "pagamento":
+        descricao = _resumo(a.valor, a.trecho)
+        unidade = "" if numero is None else _unidade_de_tempo(a.unidade, a.trecho)
+    elif a.campo == "penalidade":
+        descricao = _resumo(a.valor, a.trecho)
+        tipo = "rescisao" if "rescis" in plano else "multa" if "multa" in plano else "outra"
+        if numero is not None:
+            percentual = "%" in a.unidade or sem_acento(a.unidade).startswith("percent")
+            unidade = "%" if percentual else _unidade_do_trecho(a.unidade, a.trecho)
+    elif a.campo in ("mobilizacao", "exigencia_operacional"):
+        tipo = _categoria(a.valor)
+        if tipo not in _TIPOS_DO_CAMPO[a.campo]:
+            return None
+        if numero is not None:
+            unidade = (
+                _unidade_de_tempo(a.unidade, a.trecho)
+                if tipo == "prazo"
+                else _unidade_do_trecho(a.unidade, a.trecho)
+            )
+    elif a.campo == "reajuste":
+        nome = _ESPACOS.sub(" ", a.valor).strip()
+        if nome and len(nome) <= 40 and _dobrar(nome)[0] in _dobrar(a.trecho)[0]:
+            descricao = nome
+        bases = [nome_base for nome_base, padrao in _DATA_BASE.items() if padrao.search(plano)]
+        tipo = bases[0] if len(bases) == 1 else ""
+        if numero is not None:
+            if sem_acento(a.unidade).startswith("ano"):
+                numero *= 12
+            unidade = "meses"
+    elif a.campo in _UM_SO_VALOR:
+        tipo = _categoria(a.valor)
+        if tipo not in _TIPOS_DO_CAMPO[a.campo]:
+            return None
+        numero = None
+    elif a.campo == "bdi_referencia":
+        if (numero is None or numero > 100) and not item.numero_sem_lastro:
+            return None
+        unidade = "%"
+    return ItemRisco(
+        campo=a.campo,  # type: ignore[arg-type]
+        tipo=tipo,
+        descricao=descricao,
+        numero=numero,
+        unidade=unidade,
+        trecho=a.trecho,
+        pagina=item.pagina,
+        numero_sem_lastro=item.numero_sem_lastro,
+    )
+
+
+def _juntar_riscos(itens: list[ItemRisco]) -> list[ItemRisco]:
+    """Critério de julgamento e modo de disputa: um valor só (o mais citado; `conflito` se o
+    edital traz mais de um). Os demais: sem repetição (a sobreposição entre pedaços repete o
+    achado), na ordem do edital, até `MAX_RISCOS_POR_CAMPO` por campo."""
+    saida: list[ItemRisco] = []
+    for campo in _UM_SO_VALOR:
+        do_campo = [i for i in itens if i.campo == campo]
+        if do_campo:
+            contagem = Counter(i.tipo for i in do_campo)
+            tipo = max(contagem, key=lambda t: contagem[t])
+            vencedor = next(i for i in do_campo if i.tipo == tipo)
+            saida.append(vencedor.model_copy(update={"conflito": len(contagem) > 1}))
+    vistos: set[tuple[object, ...]] = set()
+    por_campo: Counter[str] = Counter()
+    for item in sorted(itens, key=lambda i: i.pagina):
+        if item.campo in _UM_SO_VALOR:
+            continue
+        chave: tuple[object, ...] = (item.campo, item.tipo, item.numero, _colapsar(item.trecho))
+        if item.campo == "bdi_referencia":
+            chave = (item.campo, item.numero)
+        if chave in vistos or por_campo[item.campo] >= MAX_RISCOS_POR_CAMPO:
+            continue
+        vistos.add(chave)
+        por_campo[item.campo] += 1
+        saida.append(item)
+    return saida
+
+
+def _prazo_do_processo(item: AchadoAncorado) -> PrazoProcesso | None:
+    """Data e hora saem do trecho: uma data só é a data; duas, só na visita técnica, são o
+    período. Prazo relativo ("3 dias úteis antes") fica em `dias_antes`. Sem data nem prazo
+    relativo, None."""
+    a = item.achado
+    tipo = _categoria(a.valor)
+    if tipo not in TIPOS_PRAZO:
+        return None
+    plano = sem_acento(_colapsar(a.trecho))
+    datas = datas_do_texto(a.trecho)
+    horas = horas_do_texto(a.trecho)
+    data = data_fim = None
+    if len(datas) == 1:
+        data = datas[0]
+    elif len(datas) == 2 and tipo == "visita_tecnica":
+        data, data_fim = min(datas), max(datas)
+    numero = _decimal(a.numero)
+    dias_antes = None
+    if (
+        numero is not None
+        and numero == numero.to_integral_value()
+        and 0 < numero <= 60
+        and _PRAZO_ANTES.search(plano)
+    ):
+        dias_antes = int(numero)
+    if data is None and dias_antes is None:
+        return None
+    return PrazoProcesso(
+        tipo=tipo,  # type: ignore[arg-type]
+        data=data,
+        hora=horas[0] if data is not None and data_fim is None and len(horas) == 1 else None,
+        data_fim=data_fim,
+        dias_antes=dias_antes,
+        dias_uteis=dias_antes is not None and re.search(r"\b(util|uteis)\b", plano) is not None,
+        trecho=a.trecho,
+        pagina=item.pagina,
+    )
+
+
+def _juntar_prazos(prazos: list[PrazoProcesso]) -> list[PrazoProcesso]:
+    saida: list[PrazoProcesso] = []
+    vistos: set[tuple[object, ...]] = set()
+    por_tipo: Counter[str] = Counter()
+    for prazo in sorted(prazos, key=lambda p: (TIPOS_PRAZO.index(p.tipo), p.pagina)):
+        chave = (prazo.tipo, prazo.data, prazo.hora, prazo.data_fim, prazo.dias_antes)
+        if chave in vistos or por_tipo[prazo.tipo] >= MAX_PRAZOS_POR_TIPO:
+            continue
+        vistos.add(chave)
+        por_tipo[prazo.tipo] += 1
+        saida.append(prazo)
+    return saida
+
+
 def juntar(achados: list[AchadoAncorado], valor_estimado: Decimal | None) -> tuple[Exigencias, int]:
     """Junta os achados ancorados de todos os trechos numa `Exigencias`.
 
@@ -780,6 +1210,11 @@ def juntar(achados: list[AchadoAncorado], valor_estimado: Decimal | None) -> tup
     categorias: dict[str, list[CategoriaEvidencia]] = {c: [] for c in _PRECEDENCIA}
     documentos: dict[str, CategoriaEvidencia] = {}
     atestados: dict[tuple[str, Decimal | None, str | None], Atestado] = {}
+    subcontratacoes: list[Subcontratacao] = []
+    qualificacoes: dict[str, CategoriaEvidencia] = {}
+    indices: dict[str, list[IndiceContabil]] = {}
+    riscos: list[ItemRisco] = []
+    prazos: list[PrazoProcesso] = []
 
     def descartar(item: AchadoAncorado, motivo: str) -> None:
         nonlocal descartados
@@ -787,7 +1222,8 @@ def juntar(achados: list[AchadoAncorado], valor_estimado: Decimal | None) -> tup
         logger.info("achado_descartado", extra={"motivo": motivo, "campo": item.achado.campo})
 
     def com_flag(item: AchadoAncorado, evidencia: ValorEvidencia) -> ValorEvidencia:
-        return evidencia.model_copy(update={"numero_sem_lastro": item.numero_sem_lastro})
+        sem_lastro = item.numero_sem_lastro or evidencia.numero_sem_lastro
+        return evidencia.model_copy(update={"numero_sem_lastro": sem_lastro})
 
     def monetario(item: AchadoAncorado) -> None:
         monetarios[item.achado.campo].append(com_flag(item, _evidencia_monetaria(item, base)))
@@ -861,6 +1297,72 @@ def juntar(achados: list[AchadoAncorado], valor_estimado: Decimal | None) -> tup
         if anterior is None or (novo.quantidade_sem_lastro and not anterior.quantidade_sem_lastro):
             atestados[chave] = novo
 
+    def subcontratacao(item: AchadoAncorado) -> None:
+        a = item.achado
+        valor = _categoria(a.valor)
+        if valor not in _PRECEDENCIA["subcontratacao"]:
+            descartar(item, "fora_do_vocabulario")
+            return
+        teto = _decimal(a.numero)
+        sem_lastro = item.numero_sem_lastro
+        if teto is not None and not 0 < teto <= 100:
+            teto, sem_lastro = None, True
+        if valor == "vedada":
+            teto = None
+        elif valor == "permitida" and (sem_lastro or (teto is not None and teto < 100)):
+            # "Permitida até 30%" é parcial; com o teto que não conferiu, também (a conferir).
+            valor = "parcial"
+        subcontratacoes.append(
+            Subcontratacao(
+                valor=valor,
+                trecho=a.trecho,
+                pagina=item.pagina,
+                percentual_maximo=teto,
+                numero_sem_lastro=sem_lastro and valor != "vedada",
+            )
+        )
+
+    def qualificacao(item: AchadoAncorado) -> None:
+        a = item.achado
+        valor = _categoria(a.valor)
+        if valor not in QUALIFICACOES:
+            descartar(item, "fora_do_vocabulario")
+            return
+        qualificacoes.setdefault(
+            valor, CategoriaEvidencia(valor=valor, trecho=a.trecho, pagina=item.pagina)
+        )
+
+    def indice(item: AchadoAncorado) -> None:
+        a = item.achado
+        nome = _nome_do_indice(a.valor)
+        if nome not in INDICES:
+            descartar(item, "fora_do_vocabulario")
+            return
+        indices.setdefault(nome, []).append(
+            IndiceContabil(
+                indice=nome,
+                operador=operador_do_indice(nome, a.unidade),
+                numero=_decimal(a.numero),
+                trecho=a.trecho,
+                pagina=item.pagina,
+                numero_sem_lastro=item.numero_sem_lastro,
+            )
+        )
+
+    def risco(item: AchadoAncorado) -> None:
+        novo = _item_de_risco(item)
+        if novo is None:
+            descartar(item, "fora_do_vocabulario")
+        else:
+            riscos.append(novo)
+
+    def prazo_processo(item: AchadoAncorado) -> None:
+        novo = _prazo_do_processo(item)
+        if novo is None:
+            descartar(item, "prazo_sem_data")
+        else:
+            prazos.append(novo)
+
     tratadores: dict[str, Callable[[AchadoAncorado], None]] = dict(
         capital_social_minimo=monetario,
         patrimonio_liquido_minimo=monetario,
@@ -875,6 +1377,11 @@ def juntar(achados: list[AchadoAncorado], valor_estimado: Decimal | None) -> tup
         # Já juntados em `_dados_do_edital`.
         valor_estimado=lambda item: None,
         municipio_execucao=lambda item: None,
+        subcontratacao=subcontratacao,
+        qualificacao_pessoal=qualificacao,
+        indice_contabil=indice,
+        prazo_processo=prazo_processo,
+        **dict.fromkeys(CAMPOS_RISCO, risco),
     )
     for item in achados:
         tratadores[item.achado.campo](item)
@@ -893,5 +1400,10 @@ def juntar(achados: list[AchadoAncorado], valor_estimado: Decimal | None) -> tup
         valor_estimado=dados.valor_estimado,
         orcamento_sigiloso=dados.orcamento_sigiloso,
         municipio_execucao=dados.municipio,
+        subcontratacao=_juntar_subcontratacao(subcontratacoes),
+        qualificacao_pessoal=list(qualificacoes.values()),
+        indices_contabeis=[_juntar_indice(indices[nome]) for nome in INDICES if nome in indices],
+        riscos=_juntar_riscos(riscos),
+        prazos_processo=_juntar_prazos(prazos),
     )
     return exigencias, descartados

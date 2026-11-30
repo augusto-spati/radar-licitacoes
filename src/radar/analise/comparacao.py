@@ -5,7 +5,14 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from radar.analise.exigencias import Atestado, CategoriaEvidencia, Exigencias, ValorEvidencia
+from radar.analise.exigencias import (
+    Atestado,
+    CategoriaEvidencia,
+    Exigencias,
+    IndiceContabil,
+    Subcontratacao,
+    ValorEvidencia,
+)
 from radar.analise.modelos import Veredito
 from radar.analise.normalizacao import normalizar_unidade, sem_acento
 from radar.analise.perfil import Perfil
@@ -26,6 +33,9 @@ class ItemComparacao(BaseModel):
 class Comparacao(BaseModel):
     veredito: Veredito
     itens: list[ItemComparacao]
+
+
+_SEM_DADO = "o perfil não informa"
 
 
 def _reais(valor: Decimal | None) -> str:
@@ -53,7 +63,7 @@ def _item(
     exigido: str,
     perfil: str,
     motivo: str,
-    evidencia: ValorEvidencia | CategoriaEvidencia | Atestado | None,
+    evidencia: ValorEvidencia | CategoriaEvidencia | Atestado | IndiceContabil | None,
 ) -> ItemComparacao:
     if (
         isinstance(evidencia, ValorEvidencia | CategoriaEvidencia)
@@ -136,6 +146,104 @@ def _me_epp(exigido: CategoriaEvidencia, perfil: Perfil) -> ItemComparacao:
     return _item("me_epp", "atende", exigido.valor, porte, "sem impedimento", exigido)
 
 
+def _subcontratacao(exigido: Subcontratacao, perfil: Perfil) -> ItemComparacao:
+    """Vedada só atende quem não subcontrata; parcial, quem fica dentro do teto. Sem o dado
+    no perfil (ou com o teto que não conferiu), `verificar`."""
+    campo = "subcontratacao"
+    precisa = perfil.subcontratacao_percentual
+    teto = exigido.percentual_maximo
+    texto_exigido = exigido.valor
+    if exigido.valor == "parcial":
+        texto_exigido = "parcial, sem teto informado" if teto is None else f"até {_numero(teto)}%"
+    if precisa is None:
+        return _item(campo, "verificar", texto_exigido, "não informado", _SEM_DADO, exigido)
+    texto_perfil = (
+        "não subcontrata" if precisa == 0 else f"subcontrata {_numero(precisa)}% do contrato"
+    )
+    if exigido.numero_sem_lastro:
+        return _item(
+            campo, "verificar", texto_exigido, texto_perfil,
+            "o percentual citado não confere com o trecho do edital: confira", exigido,
+        )  # fmt: skip
+    if precisa == 0 or exigido.valor == "permitida":
+        return _item(campo, "atende", texto_exigido, texto_perfil, "sem impedimento", exigido)
+    if exigido.valor == "vedada":
+        return _item(
+            campo, "nao_atende", texto_exigido, texto_perfil, "subcontratação vedada", exigido
+        )
+    if teto is None:
+        return _item(
+            campo, "verificar", texto_exigido, texto_perfil,
+            "subcontratação parcial sem teto extraído: confira", exigido,
+        )  # fmt: skip
+    if precisa <= teto:
+        return _item(campo, "atende", texto_exigido, texto_perfil, "dentro do teto", exigido)
+    return _item(campo, "nao_atende", texto_exigido, texto_perfil, "acima do teto", exigido)
+
+
+def _qualificacao(exigidas: list[CategoriaEvidencia], perfil: Perfil) -> ItemComparacao:
+    campo = "qualificacao_pessoal"
+    exigido = ", ".join(q.valor for q in exigidas)
+    primeira = exigidas[0]
+    if perfil.qualificacoes is None:
+        return _item(campo, "verificar", exigido, "não informado", _SEM_DADO, primeira)
+    do_perfil = ", ".join(perfil.qualificacoes) or "nenhuma"
+    faltam = [q.valor for q in exigidas if q.valor not in perfil.qualificacoes]
+    if faltam:
+        return _item(
+            campo, "verificar", exigido, do_perfil,
+            f"o perfil não lista: {', '.join(faltam)}", primeira,
+        )  # fmt: skip
+    return _item(
+        campo, "atende", exigido, do_perfil,
+        "todas as qualificações exigidas estão no perfil", primeira,
+    )  # fmt: skip
+
+
+_ATENDE_INDICE = {
+    ">=": lambda perfil, limite: perfil >= limite,
+    ">": lambda perfil, limite: perfil > limite,
+    "<=": lambda perfil, limite: perfil <= limite,
+    "<": lambda perfil, limite: perfil < limite,
+}
+_SIMBOLO = {">=": "≥", ">": ">", "<=": "≤", "<": "<"}
+
+
+def _indice(exigido: IndiceContabil, perfil: Perfil) -> ItemComparacao:
+    """Índice do perfil contra o limite do edital. Sem número ou operador confiável, com
+    valores em conflito ou sem o índice no perfil, `verificar`. Perfil igual ao limite com
+    operador estrito (">", "<") também: a diferença entre "superior" e "igual ou superior" é
+    do modelo."""
+    campo = f"indice_{exigido.indice}"
+    nome = exigido.indice.upper()
+    do_perfil: Decimal | None = getattr(perfil.indices_contabeis, exigido.indice, None)
+    texto_perfil = "não informado" if do_perfil is None else f"{nome} = {_numero(do_perfil)}"
+    if exigido.numero is None or exigido.operador is None:
+        motivo = (
+            "o número citado não confere com o trecho do edital: confira"
+            if exigido.numero_sem_lastro or exigido.numero is None
+            else "operador fora do usual para o índice: confira no trecho"
+        )
+        texto = nome if exigido.numero is None else f"{nome} {_numero(exigido.numero)}"
+        return _item(campo, "verificar", texto, texto_perfil, motivo, exigido)
+    texto_exigido = f"{nome} {_SIMBOLO[exigido.operador]} {_numero(exigido.numero)}"
+    if exigido.conflito:
+        return _item(
+            campo, "verificar", texto_exigido, texto_perfil,
+            "conflito: o edital traz valores diferentes; ficou o mais restritivo", exigido,
+        )  # fmt: skip
+    if do_perfil is None:
+        return _item(campo, "verificar", texto_exigido, texto_perfil, _SEM_DADO, exigido)
+    if do_perfil == exigido.numero and exigido.operador in (">", "<"):
+        return _item(
+            campo, "verificar", texto_exigido, texto_perfil,
+            "perfil igual ao limite: confira se o edital aceita o valor igual", exigido,
+        )  # fmt: skip
+    if _ATENDE_INDICE[exigido.operador](do_perfil, exigido.numero):
+        return _item(campo, "atende", texto_exigido, texto_perfil, "dentro do limite", exigido)
+    return _item(campo, "nao_atende", texto_exigido, texto_perfil, "fora do limite", exigido)
+
+
 def _documentos(exigidos: list[CategoriaEvidencia], perfil: Perfil) -> ItemComparacao:
     faltam = [d.valor for d in exigidos if d.valor not in perfil.documentos]
     exigido = ", ".join(d.valor for d in exigidos)
@@ -185,7 +293,9 @@ def _atestado(exigido: Atestado, perfil: Perfil) -> ItemComparacao:
 
 
 def comparar(exigencias: Exigencias, perfil: Perfil, incompleta: bool) -> Comparacao:
-    """Um item por exigência presente e o veredito, segundo o que foi extraído."""
+    """Um item por exigência presente e o veredito, segundo o que foi extraído.
+
+    A ficha de risco e caixa (`riscos`, `prazos_processo`) não entra: é informativa."""
     itens: list[ItemComparacao] = []
     e = exigencias
     if e.capital_social_minimo is not None:
@@ -198,6 +308,7 @@ def comparar(exigencias: Exigencias, perfil: Perfil, incompleta: bool) -> Compar
                 "patrimonio_liquido_minimo", e.patrimonio_liquido_minimo, perfil.patrimonio_liquido
             )
         )
+    itens.extend(_indice(indice, perfil) for indice in e.indices_contabeis)
     for campo, valor in (
         ("garantia_proposta_percentual", e.garantia_proposta_percentual),
         ("garantia_contratual_percentual", e.garantia_contratual_percentual),
@@ -208,6 +319,8 @@ def comparar(exigencias: Exigencias, perfil: Perfil, incompleta: bool) -> Compar
         itens.append(_visita(e.visita_tecnica, perfil))
     if e.consorcio is not None:
         itens.append(_consorcio(e.consorcio, perfil))
+    if e.subcontratacao is not None:
+        itens.append(_subcontratacao(e.subcontratacao, perfil))
     if e.me_epp is not None:
         itens.append(_me_epp(e.me_epp, perfil))
     if e.prazo_execucao_dias is not None:
@@ -218,6 +331,8 @@ def comparar(exigencias: Exigencias, perfil: Perfil, incompleta: bool) -> Compar
         )
     if e.documentos:
         itens.append(_documentos(e.documentos, perfil))
+    if e.qualificacao_pessoal:
+        itens.append(_qualificacao(e.qualificacao_pessoal, perfil))
     itens.extend(_atestado(a, perfil) for a in e.atestados)
 
     situacoes = {i.situacao for i in itens}

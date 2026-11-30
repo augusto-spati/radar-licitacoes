@@ -2,6 +2,11 @@
 # O perfil real da empresa fica fora do repositório: aponte RADAR_CONFIG_PERFIL para ele.
 # documentos: itens de DOCUMENTOS (radar.analise.exigencias). Atestados: `termos` são palavras
 # (sem acento, minúsculas) que casam com a descrição exigida; unidade em km, m, un, leitura...
+# Opcionais (sem o dado, a exigência correspondente do edital fica "verificar", nunca "atende"):
+# subcontratacao_percentual: quanto do contrato a empresa precisa subcontratar (0 = nada);
+# qualificacoes: itens de QUALIFICACOES (registro_crea, registro_cau, certificacao_abendi,
+# outra_certificacao, responsavel_tecnico, vinculo_profissional);
+# [empresa.indices_contabeis]: lg, lc, sg e eg do último balanço.
 
 [empresa]
 exemplo = true  # true no perfil de exemplo; o perfil real omite ou põe false
@@ -21,6 +26,14 @@ documentos = [
     "balanco_patrimonial",
     "contrato_social",
 ]
+subcontratacao_percentual = 0
+qualificacoes = ["registro_crea", "responsavel_tecnico", "vinculo_profissional"]
+
+[empresa.indices_contabeis]
+lg = 1.80  # liquidez geral
+lc = 2.10  # liquidez corrente
+sg = 2.50  # solvência geral
+eg = 0.42  # endividamento geral
 
 [[atestados]]
 descricao = "Pesquisa de vazamentos não visíveis com geofone"

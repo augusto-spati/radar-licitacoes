@@ -1,5 +1,6 @@
 """O que o modelo devolve (achados) e o que o pipeline guarda (exigências)."""
 
+from datetime import date
 from decimal import Decimal
 from typing import Any, Literal, get_args
 
@@ -18,8 +19,49 @@ Campo = Literal[
     "documento_habilitacao",
     "valor_estimado",
     "municipio_execucao",
+    # Habilitação (entram no veredito).
+    "subcontratacao",
+    "qualificacao_pessoal",
+    "indice_contabil",
+    # Ficha de risco e caixa (informativos: nunca mudam o veredito).
+    "pagamento",
+    "penalidade",
+    "mobilizacao",
+    "exigencia_operacional",
+    "reajuste",
+    "criterio_julgamento",
+    "modo_disputa",
+    "prazo_processo",
+    "bdi_referencia",
 ]
 CAMPOS: tuple[str, ...] = get_args(Campo)
+
+# Campos da ficha de risco e caixa: informativos, ficam em `Exigencias.riscos`.
+CampoRisco = Literal[
+    "pagamento",
+    "penalidade",
+    "mobilizacao",
+    "exigencia_operacional",
+    "reajuste",
+    "criterio_julgamento",
+    "modo_disputa",
+    "bdi_referencia",
+]
+CAMPOS_RISCO: tuple[str, ...] = get_args(CampoRisco)
+
+# Exigências do profissional (`qualificacao_pessoal`); o perfil lista as que a empresa cumpre.
+QUALIFICACOES: tuple[str, ...] = (
+    "registro_crea",
+    "registro_cau",
+    "certificacao_abendi",
+    "outra_certificacao",
+    "responsavel_tecnico",
+    "vinculo_profissional",
+)
+INDICES: tuple[str, ...] = ("lg", "lc", "sg", "eg")
+Operador = Literal[">=", ">", "<=", "<"]
+TipoPrazo = Literal["impugnacao", "esclarecimento", "sessao", "visita_tecnica"]
+TIPOS_PRAZO: tuple[str, ...] = get_args(TipoPrazo)
 
 DOCUMENTOS: tuple[str, ...] = (
     "certidao_federal",
@@ -110,6 +152,9 @@ class ValorEvidencia(BaseModel):
     # O número citado não confere com o edital e foi zerado (`ancorar`): na junção com outro
     # trecho que tem número, vira conflito em vez de sumir.
     numero_sem_lastro: bool = False
+    # Capital ou patrimônio exigido como % do valor estimado: o percentual do edital, ao lado
+    # do `numero` já convertido em reais (nulo quando não há valor estimado).
+    percentual: Decimal | None = None
 
 
 class CategoriaEvidencia(BaseModel):
@@ -127,6 +172,63 @@ class Atestado(BaseModel):
     pagina: int
     # A quantidade citada não confere com o edital e foi zerada: conferir, não "sem quantidade".
     quantidade_sem_lastro: bool = False
+
+
+class Subcontratacao(CategoriaEvidencia):
+    """`valor`: permitida, parcial ou vedada. `percentual_maximo`: o teto, quando o edital dá."""
+
+    percentual_maximo: Decimal | None = None
+    # O percentual citado não confere com o trecho e foi zerado: conferir.
+    numero_sem_lastro: bool = False
+
+
+class IndiceContabil(BaseModel):
+    """Índice contábil exigido (LG, LC, SG ou EG): `operador` e `numero` do edital."""
+
+    indice: str
+    # Nulo: o operador devolvido contraria o sentido usual do índice (a comparação dá
+    # `verificar`).
+    operador: Operador | None
+    numero: Decimal | None
+    trecho: str
+    pagina: int
+    conflito: bool = False
+    numero_sem_lastro: bool = False
+
+
+class ItemRisco(BaseModel):
+    """Um item da ficha de risco e caixa (pagamento, penalidade, mobilização...). Informativo."""
+
+    campo: CampoRisco
+    # Categoria fechada do campo, quando ele tem (mobilização: prazo, equipe...; reajuste: a
+    # data-base; penalidade: multa ou rescisão). Vazio quando não se aplica.
+    tipo: str = ""
+    # Resumo curto do modelo (forma de pagamento, a penalidade, o índice de reajuste). O
+    # lastro é o `trecho`; resumo com número que não está no trecho fica vazio.
+    descricao: str = ""
+    numero: Decimal | None = None
+    unidade: str = ""
+    trecho: str
+    pagina: int
+    conflito: bool = False
+    numero_sem_lastro: bool = False
+
+
+class PrazoProcesso(BaseModel):
+    """Prazo do processo (impugnação, esclarecimento, sessão, visita). A data e a hora saem do
+    trecho por código, nunca do modelo; `dias_antes` é o prazo relativo ("até 3 dias úteis
+    antes da abertura")."""
+
+    tipo: TipoPrazo
+    data: date | None = None
+    # "HH:MM", horário de Brasília (convenção dos editais).
+    hora: str | None = None
+    # Fim do período, só na visita técnica ("de 01/12 a 05/12").
+    data_fim: date | None = None
+    dias_antes: int | None = None
+    dias_uteis: bool = False
+    trecho: str
+    pagina: int
 
 
 class Exigencias(BaseModel):
@@ -151,3 +253,11 @@ class Exigencias(BaseModel):
     orcamento_sigiloso: CategoriaEvidencia | None = None
     # Município onde o objeto é executado, como o edital escreve (em `valor`).
     municipio_execucao: CategoriaEvidencia | None = None
+    # Habilitação (entram no veredito).
+    subcontratacao: Subcontratacao | None = None
+    # O `valor` de cada um é um item de QUALIFICACOES.
+    qualificacao_pessoal: list[CategoriaEvidencia] = []
+    indices_contabeis: list[IndiceContabil] = []
+    # Ficha de risco e caixa: informativa, nunca entra no veredito.
+    riscos: list[ItemRisco] = []
+    prazos_processo: list[PrazoProcesso] = []
