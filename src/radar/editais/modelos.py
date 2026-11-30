@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import Any, Literal, get_args
@@ -8,6 +8,7 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     Computed,
+    Date,
     DateTime,
     ForeignKeyConstraint,
     Index,
@@ -257,3 +258,20 @@ class PreferenciaUsuario(Base):
     sub: Mapped[str] = mapped_column(Text, primary_key=True)
     prioridade: Mapped[list[str]] = mapped_column(ARRAY(Text))
     atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ResumoEnviado(Base):
+    """Um resumo diário por destinatário e dia (Brasília): a trava contra envio duplo.
+
+    A linha entra na mesma transação do envio e só é commitada depois do SES aceitar; falha do
+    envio desfaz a linha e a próxima execução tenta de novo. Só a CLI (dono do banco) escreve:
+    `radar_api` não tem grant.
+    """
+
+    __tablename__ = "resumo_enviado"
+
+    dia: Mapped[date] = mapped_column(Date, primary_key=True)
+    destinatario: Mapped[str] = mapped_column(Text, primary_key=True)
+    enviado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # Id do SES (nulo até o envio voltar).
+    id_mensagem: Mapped[str | None] = mapped_column(Text)

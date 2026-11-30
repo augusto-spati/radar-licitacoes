@@ -1,5 +1,11 @@
 """Módulo editais."""
 
+from radar.editais.agenda import (
+    Evento,
+    eventos_da_agenda,
+    gerar_ics,
+    selecionar_acompanhados,
+)
 from radar.editais.externos import (
     FONTE_TCEPE,
     ORGAOS_TCEPE,
@@ -53,6 +59,7 @@ from radar.editais.modelos import (
     ResultadoBusca,
     ResultadoExterno,
     ResultadoItem,
+    ResumoEnviado,
     Situacao,
     Triagem,
 )
@@ -91,9 +98,32 @@ from radar.editais.resultados import (
     interpretar_itens,
     resumir,
 )
+from radar.editais.resumo_diario import (
+    Mudanca,
+    Resumo,
+    inicio_padrao,
+    marcar_id_mensagem,
+    montar_resumo,
+    mudancas_desde,
+    reservar_envio,
+    ultimo_envio,
+)
 from radar.editais.triagem import EstadoTriagem, TriagemResumo, apagar_triagem, gravar_triagem
 
 __all__ = [
+    "Evento",
+    "Mudanca",
+    "Resumo",
+    "ResumoEnviado",
+    "eventos_da_agenda",
+    "gerar_ics",
+    "inicio_padrao",
+    "marcar_id_mensagem",
+    "montar_resumo",
+    "mudancas_desde",
+    "reservar_envio",
+    "selecionar_acompanhados",
+    "ultimo_envio",
     "CRITERIOS",
     "PreferenciaUsuario",
     "gravar_prioridade",
