@@ -86,7 +86,8 @@ def test_extrair_paginas_arma_o_alarme_depois_do_prazo(monkeypatch: pytest.Monke
 
     monkeypatch.setattr(extracao, "com_prazo", falso)
     extrair_paginas(PDF_TEXTO, prazo_s=12)
-    assert prazos == [12 + extracao.FOLGA_ALARME_S]
+    # A abertura (prazo próprio, até PRAZO_BASE_S) e a leitura das páginas.
+    assert prazos == [12, 12 + extracao.FOLGA_ALARME_S]
 
 
 def test_prazo_proporcional_as_paginas_com_teto_de_600_s() -> None:
@@ -110,7 +111,8 @@ def test_prazo_sem_valor_usa_o_proporcional_com_o_teto(monkeypatch: pytest.Monke
     extrair_paginas(PDF_TEXTO)  # 2 páginas
     extrair_paginas(PDF_TEXTO, teto_s=20)
     folga = extracao.FOLGA_ALARME_S
-    assert prazos == [prazo_para(2) + folga, 20 + folga]
+    base = extracao.PRAZO_BASE_S
+    assert prazos == [base, prazo_para(2) + folga, 20, 20 + folga]
 
 
 def _pdf(paginas: int) -> bytes:
@@ -194,7 +196,7 @@ def test_texto_fora_da_caixa_da_pagina_tambem_sai() -> None:
 
 
 def test_pagina_que_falha_vira_vazia(monkeypatch: pytest.MonkeyPatch) -> None:
-    def leitor(dados: bytes) -> object:
+    def leitor(dados: bytes, prazo_s: float) -> object:
         def texto(indice: int) -> str:
             if indice == 1:
                 raise ValueError("página ruim")
@@ -210,7 +212,7 @@ def test_pagina_que_falha_vira_vazia(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.mark.skipif(not hasattr(signal, "SIGALRM"), reason="limite por SIGALRM só em POSIX")
 def test_pagina_presa_fica_com_as_anteriores(monkeypatch: pytest.MonkeyPatch) -> None:
-    def leitor(dados: bytes) -> object:
+    def leitor(dados: bytes, prazo_s: float) -> object:
         def texto(indice: int) -> str:
             if indice == 2:
                 fim = time.monotonic() + 5
@@ -243,4 +245,53 @@ def test_com_prazo_vence_mesmo_com_except_exception_em_laco() -> None:
     with pytest.raises(ErroExtracao, match="prazo"):
         com_prazo(engole_tudo, 0.2)
     assert time.monotonic() - inicio < 2
+    assert signal.getitimer(signal.ITIMER_REAL) == (0.0, 0.0)
+
+
+def test_hifenizacao_do_pdfium_volta_a_forma_do_pypdf() -> None:
+    # O PDFium junta a palavra partida no fim da linha com U+FFFE ("consór\ufffecio").
+    dados = pdf_com_texto(
+        [["É vedada a participação de empresas reunidas em consór-", "cio, sob qualquer forma."]]
+    )
+    [pagina] = extrair_paginas(dados).paginas
+    assert "\ufffe" not in pagina
+    assert "consór-\ncio" in pagina
+
+
+def test_consorcio_hifenizado_pelo_pdfium_ancora() -> None:
+    from radar.analise.exigencias import Achado
+    from radar.analise.normalizacao import ancorar
+
+    dados = pdf_com_texto(
+        [["É vedada a participação de empresas reunidas em consór-", "cio, sob qualquer forma."]]
+    )
+    [pagina] = extrair_paginas(dados).paginas
+    citado = "É vedada a participação de empresas reunidas em consórcio, sob qualquer forma."
+    achado = Achado(campo="consorcio", valor="vedado", numero=None, unidade="", trecho=citado)
+    ancorados, descartados = ancorar([achado], pagina, 1)
+    assert (len(ancorados), descartados) == (1, 0)
+
+
+@pytest.mark.skipif(not hasattr(signal, "SIGALRM"), reason="limite por SIGALRM só em POSIX")
+def test_abertura_presa_do_pypdf_respeita_o_prazo(monkeypatch: pytest.MonkeyPatch) -> None:
+    def recusa(dados: bytes) -> object:
+        raise RuntimeError("pdfium recusou")
+
+    def presa(dados: bytes) -> object:
+        fim = time.monotonic() + 5
+        while time.monotonic() < fim:
+            try:
+                sum(range(10_000))
+            except Exception:  # noqa: S112
+                continue
+        raise AssertionError("não devia chegar aqui")
+
+    monkeypatch.setattr(extracao, "_abrir_pdfium", recusa)
+    monkeypatch.setattr(extracao, "_abrir_pypdf", presa)
+    inicio = time.monotonic()
+    with pytest.raises(ErroExtracao, match="abertura do PDF passou do prazo") as erro:
+        extrair_paginas(PDF_TEXTO, teto_s=0.2)
+    assert time.monotonic() - inicio < 2
+    # Não é a mensagem da extração antiga (que dispara a retentativa).
+    assert not str(erro.value).startswith("extração passou do prazo")
     assert signal.getitimer(signal.ITIMER_REAL) == (0.0, 0.0)

@@ -125,7 +125,14 @@ def _abrir_pdfium(dados: bytes) -> _Leitor:
                 pagina_texto.close()
         finally:
             pagina.close()
-        return bruto.replace("\r\n", "\n").replace("\r", "\n").replace("\x00", "")
+        # U+FFFE é a hifenização de fim de linha do PDFium ("consór\ufffecio"): volta à forma
+        # do pypdf ("consór-\ncio"), que a normalização da ancoragem já desfaz.
+        return (
+            bruto.replace("\r\n", "\n")
+            .replace("\r", "\n")
+            .replace("\x00", "")
+            .replace("\ufffe", "-\n")
+        )
 
     return _Leitor(len(documento), texto, documento.close)
 
@@ -140,13 +147,21 @@ def _abrir_pypdf(dados: bytes) -> _Leitor:
     return _Leitor(len(paginas), lambda i: paginas[i].extract_text() or "", lambda: None)
 
 
-def _abrir(dados: bytes) -> _Leitor:
+def _abrir(dados: bytes, prazo_s: float) -> _Leitor:
+    """PDFium; se ele recusar, o pypdf, cuja abertura (reconstrução de xref e da árvore de
+    páginas de PDF malformado) fica sob o alarme de `prazo_s`. O PDFium é código C: o alarme
+    não o interrompe, mas ele também roda sob `com_prazo` para o caso de voltar ao Python."""
     try:
-        return _abrir_pdfium(dados)
+        return com_prazo(lambda: _abrir_pdfium(dados), prazo_s)
+    except ErroExtracao:
+        raise ErroExtracao(f"abertura do PDF passou do prazo de {prazo_s:g} s") from None
     except Exception as erro:  # o PDFium recusou: tenta o pypdf
         logger.info("pdfium_nao_abriu", extra={"erro": f"{type(erro).__name__}: {erro}"})
     try:
-        return _abrir_pypdf(dados)
+        return com_prazo(lambda: _abrir_pypdf(dados), prazo_s)
+    except ErroExtracao:
+        # Mensagem própria: "extração passou do prazo" é a da extração antiga (retentativa).
+        raise ErroExtracao(f"abertura do PDF passou do prazo de {prazo_s:g} s") from None
     except Exception as erro:  # pypdf levanta tipos variados para PDF corrompido
         raise ErroExtracao(f"{type(erro).__name__}: {erro}") from erro
 
@@ -161,8 +176,10 @@ def extrair_paginas(
 
     `prazo_s` None = `prazo_para(páginas, teto_s)`. Passado o prazo, devolve as páginas já
     lidas, com `paginas_total` (leitura parcial). Nenhuma lida no prazo → `ErroExtracao`.
+    A abertura tem prazo próprio: PRAZO_BASE_S, ou menos se o teto (ou `prazo_s`) for menor.
     """
-    leitor = _abrir(dados)
+    abertura = min(PRAZO_BASE_S, teto_s if prazo_s is None else max(prazo_s, 1.0))
+    leitor = _abrir(dados, abertura)
     try:
         prazo = prazo_para(leitor.paginas, teto_s) if prazo_s is None else prazo_s
         paginas = _ler(leitor, prazo, relogio)
