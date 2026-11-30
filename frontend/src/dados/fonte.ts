@@ -16,6 +16,7 @@ import type {
   Status,
   Triagem,
   UF,
+  VaiSair,
 } from './tipos';
 import {fonteApi} from './fonteApi';
 import {fonteExemplo} from './fonteExemplo';
@@ -35,6 +36,12 @@ export type Filtros = {
   /** Prioridade dos critérios (só os disponíveis); sem ela, a ordem padrão do servidor. */
   ordem?: Criterio[];
 };
+
+/**
+ * Recorte do "Vai sair", todo aplicado no servidor (antes do corte): meses à frente (1 a 24),
+ * UFs (vazio = todas; item de UF desconhecida sempre entra), linha e "só os previstos".
+ */
+export type FiltrosVaiSair = {meses: number; ufs?: UF[]; linha?: Linha; previstos?: boolean};
 
 export interface Fonte {
   listar(f: Filtros): Promise<Lista>;
@@ -60,6 +67,8 @@ export interface Fonte {
   preferencias(): Promise<Preferencias>;
   /** Grava a ordem dos quatro critérios; devolve o que ficou gravado. */
   salvarPrioridade(prioridade: Criterio[]): Promise<Preferencias>;
+  /** Itens do PCA com data desejada até `meses` à frente (e atrasados de até 90 dias). */
+  vaiSair(f: FiltrosVaiSair): Promise<VaiSair>;
 }
 
 // VITE_FONTE='api' usa a API; qualquer outro valor (ou nenhum) usa o exemplo.

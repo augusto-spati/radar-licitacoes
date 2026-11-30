@@ -123,3 +123,9 @@ variable "emails_resumo" {
     error_message = "Todos os itens de emails_resumo devem ser e-mails validos."
   }
 }
+
+variable "agendar_pca" {
+  description = "Liga a agenda semanal do PCA do PNCP (radar coletar pca)."
+  type        = bool
+  default     = false
+}

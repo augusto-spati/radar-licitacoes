@@ -137,6 +137,15 @@
         "title": "CampoVerificarOut",
         "type": "object"
       },
+      "CasamentoPca": {
+        "description": "O item virou edital? `publicado`: objeto parecido de verdade; `possivel`: na dúvida.",
+        "enum": [
+          "publicado",
+          "possivel"
+        ],
+        "title": "CasamentoPca",
+        "type": "string"
+      },
       "ClasseAbcOut": {
         "properties": {
           "classe": {
@@ -1709,6 +1718,175 @@
         "title": "ItemAnaliseOut",
         "type": "object"
       },
+      "ItemVaiSairOut": {
+        "properties": {
+          "ano": {
+            "title": "Ano",
+            "type": "integer"
+          },
+          "atualizado_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atualizado Em"
+          },
+          "casamento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CasamentoPca"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "categoria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoria"
+          },
+          "classificacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classificacao"
+          },
+          "data_desejada": {
+            "title": "Data Desejada",
+            "type": "string"
+          },
+          "descricao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descricao"
+          },
+          "edital_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edital Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "linhas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Linhas",
+            "type": "array"
+          },
+          "motivo": {
+            "$ref": "#/components/schemas/MotivoPca"
+          },
+          "municipio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio"
+          },
+          "orgao_cnpj": {
+            "title": "Orgao Cnpj",
+            "type": "string"
+          },
+          "orgao_nome": {
+            "title": "Orgao Nome",
+            "type": "string"
+          },
+          "publicado": {
+            "title": "Publicado",
+            "type": "boolean"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          },
+          "unidade_nome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidade Nome"
+          },
+          "valor_estimado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Estimado"
+          }
+        },
+        "required": [
+          "id",
+          "orgao_cnpj",
+          "orgao_nome",
+          "unidade_nome",
+          "uf",
+          "municipio",
+          "ano",
+          "descricao",
+          "categoria",
+          "classificacao",
+          "valor_estimado",
+          "data_desejada",
+          "atualizado_em",
+          "linhas",
+          "motivo",
+          "publicado",
+          "casamento",
+          "edital_id"
+        ],
+        "title": "ItemVaiSairOut",
+        "type": "object"
+      },
       "JanelaIAOut": {
         "properties": {
           "dias": {
@@ -2137,6 +2315,16 @@
         ],
         "title": "MetricasIAOut",
         "type": "object"
+      },
+      "MotivoPca": {
+        "description": "Por que o item do PCA entrou: termo da linha, classificação ou órgão de água.",
+        "enum": [
+          "termo",
+          "classificacao",
+          "orgao_agua"
+        ],
+        "title": "MotivoPca",
+        "type": "string"
       },
       "MudancaOut": {
         "description": "Uma mudança do edital. Datas sem fuso (Brasília, como as do edital); valor decimal em\ntexto; em `documento_novo`, `valor_novo` é o nome do anexo e `tipo_documento` a classe tirada\ndele ou nula. `relevante` falso: ciclo normal (abertura → julgamento) ou fechamento pela\nreconciliação, que ficam no histórico sem acender o selo \"alterado\".",
@@ -3413,6 +3601,49 @@
         "title": "UF",
         "type": "string"
       },
+      "VaiSairOut": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemVaiSairOut"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "lido_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lido Em"
+          },
+          "meses": {
+            "title": "Meses",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "truncado": {
+            "title": "Truncado",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "lido_em",
+          "meses",
+          "total",
+          "truncado",
+          "itens"
+        ],
+        "title": "VaiSairOut",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -4300,6 +4531,94 @@
           }
         },
         "summary": "Marcar Triagem"
+      }
+    },
+    "/api/vai-sair": {
+      "get": {
+        "description": "Itens do PCA (o que os órgãos planejam contratar) com data desejada até `meses` à\nfrente, mais os atrasados de até 90 dias; ordem: data desejada, depois maior valor.\n\nFiltros no servidor, antes do corte: `uf` (item de UF desconhecida sempre entra),\n`linha`, e `previstos` (tira os que já viraram edital; o \"possível edital\" fica).",
+        "operationId": "vai_sair_lista_api_vai_sair_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "meses",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 24,
+              "minimum": 1,
+              "title": "Meses",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "uf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/UF"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          },
+          {
+            "in": "query",
+            "name": "linha",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Linha"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Linha"
+            }
+          },
+          {
+            "in": "query",
+            "name": "previstos",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Previstos",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaiSairOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Vai Sair Lista"
       }
     }
   }

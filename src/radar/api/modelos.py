@@ -39,6 +39,7 @@ from radar.editais import (
     TriagemResumo,
     id_publico,
 )
+from radar.pca import ItemVaiSair
 from radar.precos import Abrangencia, LinhaABC, Origem, Referencia, TabelaCustos
 
 FUSO = ZoneInfo("America/Sao_Paulo")
@@ -1007,4 +1008,84 @@ def saude_ia_out(saude: SaudeIA) -> SaudeIAOut:
         ],
         editais_versao_antiga=v.antigos,
         editais_versao_antiga_por_fonte=v.antigos_por_fonte,
+    )
+
+
+class MotivoPca(StrEnum):
+    """Por que o item do PCA entrou: termo da linha, classificação ou órgão de água."""
+
+    termo = "termo"
+    classificacao = "classificacao"
+    orgao_agua = "orgao_agua"
+
+
+class CasamentoPca(StrEnum):
+    """O item virou edital? `publicado`: objeto parecido de verdade; `possivel`: na dúvida."""
+
+    publicado = "publicado"
+    possivel = "possivel"
+
+
+class ItemVaiSairOut(BaseModel):
+    id: str
+    orgao_cnpj: str
+    orgao_nome: str
+    unidade_nome: str | None
+    # Nula: UF desconhecida (órgão federal ou com editais em mais de uma UF).
+    uf: str | None
+    municipio: str | None
+    ano: int
+    descricao: str | None
+    categoria: str | None
+    classificacao: str | None
+    valor_estimado: str | None
+    # AAAA-MM-DD: o PCA diz o mês em que o órgão quer contratar (o dia costuma ser 01).
+    data_desejada: str
+    atualizado_em: str | None
+    linhas: list[str]
+    motivo: MotivoPca
+    # Só o `publicado` conta como "virou edital"; o `possivel` vem com link e não some.
+    publicado: bool
+    casamento: CasamentoPca | None
+    # Id público do edital que casou com o item (mesmo órgão, objeto parecido), se houver.
+    edital_id: str | None
+
+
+class VaiSairOut(BaseModel):
+    # Última leitura do PCA (ISO com fuso), nula se nunca rodou.
+    lido_em: str | None
+    meses: int
+    # Quantos casam os filtros; `itens` para no limite da API (`truncado` avisa o corte).
+    total: int
+    truncado: bool
+    itens: list[ItemVaiSairOut]
+
+
+def item_vai_sair_out(item: ItemVaiSair) -> ItemVaiSairOut:
+    edital = (
+        id_publico(item.publicado_fonte, item.publicado_id_na_fonte)
+        if item.publicado_fonte and item.publicado_id_na_fonte
+        else None
+    )
+    return ItemVaiSairOut(
+        id=f"{item.orgao_cnpj}-{item.ano}-{item.sequencial}-{item.numero_item}",
+        orgao_cnpj=item.orgao_cnpj,
+        orgao_nome=item.orgao_nome,
+        unidade_nome=item.unidade_nome,
+        uf=item.uf,
+        municipio=item.municipio,
+        ano=item.ano,
+        descricao=item.descricao,
+        categoria=item.categoria,
+        classificacao=item.classificacao,
+        valor_estimado=_decimal(item.valor_estimado),
+        data_desejada=item.data_desejada.isoformat(),
+        atualizado_em=None if item.data_atualizacao is None else item.data_atualizacao.isoformat(),
+        linhas=item.linhas,
+        motivo=MotivoPca(item.motivo),
+        publicado=edital is not None and item.casamento == "publicado",
+        casamento=None
+        if edital is None or item.casamento is None
+        else CasamentoPca(item.casamento),
+        edital_id=edital,
     )

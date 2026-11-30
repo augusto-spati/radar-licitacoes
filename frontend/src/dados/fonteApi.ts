@@ -156,4 +156,11 @@ export const fonteApi: Fonte = {
   limparTriagem: async id => {
     await escrever(`/api/triagem/${caminhoDoId(id)}`, {method: 'DELETE'});
   },
+  vaiSair: ({meses, ufs, linha, previstos}) => {
+    const params = new URLSearchParams({meses: String(meses)});
+    for (const uf of ufs ?? []) params.append('uf', uf);
+    if (linha !== undefined) params.set('linha', linha);
+    if (previstos === true) params.set('previstos', 'true');
+    return lerJson(`/api/vai-sair?${params.toString()}`);
+  },
 };

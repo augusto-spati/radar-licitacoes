@@ -43,10 +43,12 @@ from radar.api.modelos import (
     StatusOut,
     TriagemIn,
     TriagemOut,
+    VaiSairOut,
     analise_out,
     detalhe_out,
     historico_out,
     iso_com_fuso,
+    item_vai_sair_out,
     painel_out,
     planilha_out,
     precos_out,
@@ -81,6 +83,7 @@ from radar.editais import (
     separar_id_publico,
     separar_painel,
 )
+from radar.pca import ultima_leitura_pca, vai_sair
 from radar.precos import planilha_do_edital, referencias
 
 FUSO = ZoneInfo("America/Sao_Paulo")
@@ -304,6 +307,35 @@ def criar_app(
             content=gerar_ics(eventos, agora),
             media_type="text/calendar; charset=utf-8",
             headers={"Content-Disposition": 'attachment; filename="radar.ics"'},
+        )
+
+    @app.get("/api/vai-sair")
+    def vai_sair_lista(
+        sessao: SessaoDep,
+        meses: Annotated[int, Query(ge=1, le=24)] = 12,
+        uf: Annotated[list[UF] | None, Query()] = None,
+        linha: Linha | None = None,
+        previstos: bool = False,
+    ) -> VaiSairOut:
+        """Itens do PCA (o que os órgãos planejam contratar) com data desejada até `meses` à
+        frente, mais os atrasados de até 90 dias; ordem: data desejada, depois maior valor.
+
+        Filtros no servidor, antes do corte: `uf` (item de UF desconhecida sempre entra),
+        `linha`, e `previstos` (tira os que já viraram edital; o "possível edital" fica)."""
+        resultado = vai_sair(
+            sessao,
+            relogio().date(),
+            meses,
+            [str(u) for u in uf or []],
+            None if linha is None else str(linha),
+            previstos,
+        )
+        return VaiSairOut(
+            lido_em=iso_com_fuso(ultima_leitura_pca(sessao)),
+            meses=meses,
+            total=resultado.total,
+            truncado=resultado.total > len(resultado.itens),
+            itens=[item_vai_sair_out(i) for i in resultado.itens],
         )
 
     @app.get("/api/editais/{id_publico:path}")

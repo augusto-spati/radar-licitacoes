@@ -23,10 +23,12 @@ from sqlalchemy.orm import Session, sessionmaker
 from radar import __version__
 from radar.coleta import (
     ClienteEducado,
+    ClientePCA,
     ClientePNCP,
     ClienteResultadosPNCP,
     ClienteTcepe,
     ErroFonte,
+    ErroPCA,
     ErroResultados,
     ErroTcepe,
     FonteDaeJundiai,
@@ -36,6 +38,7 @@ from radar.coleta import (
     coletar_pendentes,
     criar_http,
     criar_http_educado,
+    criar_http_pca,
     criar_http_resultados,
     criar_http_tcepe,
     executar_retrato,
@@ -116,6 +119,7 @@ from radar.editais import (
     vencedor_tcepe,
 )
 from radar.editais import filtrar as filtrar_editais
+from radar.pca import alvos_pca, gravar_pca, marcar_publicados
 from radar.precos import (
     EditalPlanilha,
     LinhaPlanilha,
@@ -190,7 +194,10 @@ app_planilhas = typer.Typer(
     help="Planilhas orçamentárias dos editais do PNCP (etapa 7b.2).", no_args_is_help=True
 )
 app.add_typer(app_planilhas, name="planilhas")
-app_coletar = typer.Typer(help="Coletas avulsas de fontes por retrato.", no_args_is_help=True)
+app_coletar = typer.Typer(
+    help="Coletas avulsas (fora das janelas do PNCP): fontes por retrato e PCA.",
+    no_args_is_help=True,
+)
 app.add_typer(app_coletar, name="coletar")
 
 UA_TCEPE = "radar-licitacoes-estudo (github.com/augusto-spati/radar-licitacoes)"
@@ -1250,6 +1257,80 @@ def resultados_atualizar(
         )
     )
     _sair_sem_resultado(falhas)
+
+
+def _criar_cliente_pca() -> ClientePCA:
+    return ClientePCA(criar_http_pca())
+
+
+def _anos_pca(ano: int | None, hoje: date) -> list[int]:
+    """Sem `--ano`: o ano corrente e, a partir de julho, também o seguinte (o PCA do ano que
+    vem começa a sair no segundo semestre)."""
+    if ano is not None:
+        return [ano]
+    return [hoje.year, hoje.year + 1] if hoje.month >= 7 else [hoje.year]
+
+
+@app_coletar.command("pca")
+def coletar_pca(
+    ano: Annotated[
+        int | None,
+        typer.Option(min=2023, max=2100, help="Ano do PCA (padrão: corrente e seguinte)."),
+    ] = None,
+    limite: Annotated[int, typer.Option(min=1, help="Máximo de órgãos por ano na rodada.")] = 200,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Lê no PNCP o PCA dos órgãos que publicam editais das linhas (ou são de água e esgoto),
+    grava os itens relevantes e refaz o casamento com os editais ("Vai sair").
+
+    Um órgão que falha fica de fora e a rodada segue; a saída é 1 só se ela foi interrompida
+    (5 falhas seguidas de qualquer tipo: PNCP ou banco fora)."""
+    configurar_logs()
+    criterios = carregar_criterios(config)
+    orgaos = gravados = falhas = seguidas = 0
+    interrompida = False
+    with telemetria_do_processo("radar-pca"), _criar_sessao() as sessao:
+        cliente = _criar_cliente_pca()
+        try:
+            for ano_pca in _anos_pca(ano, _agora().date()):
+                alvos = alvos_pca(sessao, criterios, ano_pca, limite)
+                sessao.rollback()  # só leitura: nada aberto durante a rede
+                for orgao in alvos:
+                    try:
+                        planos = cliente.planos(orgao.cnpj, ano_pca, orgao.sequenciais)
+                        resumo = gravar_pca(sessao, orgao, ano_pca, planos, criterios, _agora())
+                        sessao.commit()
+                    except Exception as erro:  # um órgão ruim não para a rodada
+                        sessao.rollback()
+                        logger.exception(
+                            "pca_falhou", extra={"orgao_cnpj": orgao.cnpj, "ano": ano_pca}
+                        )
+                        falhas += 1
+                        seguidas += 1
+                        logger.warning(
+                            "pca_orgao_falhou",
+                            extra={"tipo": type(erro).__name__, "pncp": isinstance(erro, ErroPCA)},
+                        )
+                        if seguidas >= FALHAS_SEGUIDAS_PNCP:
+                            interrompida = True
+                            break
+                        continue
+                    seguidas = 0
+                    orgaos += 1
+                    gravados += resumo.gravados
+                if interrompida:
+                    break
+            casamento = marcar_publicados(sessao, criterios, _agora())
+            sessao.commit()
+        finally:
+            cliente.fechar()
+    typer.echo(
+        f"pca: {orgaos} órgãos lidos, {gravados} itens relevantes, "
+        f"{casamento.publicados} publicados, {casamento.possiveis} possíveis, "
+        f"{casamento.desfeitos} desfeitos, {cliente.requisicoes} requisições, {falhas} falhas"
+        + (f" (interrompida após {FALHAS_SEGUIDAS_PNCP} falhas seguidas)" if interrompida else "")
+    )
+    _sair_sem_resultado(int(interrompida))
 
 
 FALHAS_SEGUIDAS_TCEPE = 5

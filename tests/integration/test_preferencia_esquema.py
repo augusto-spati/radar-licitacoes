@@ -30,6 +30,9 @@ LEITURA_API = (
     "licitacao_sanepar",
     "proposta_licitante",
     "contrato_sanepar",
+    # 0025: o "Vai sair" lê o PCA.
+    "pca_item",
+    "pca_busca",
 )
 ESCRITA_API = {
     "triagem": {"SELECT", "INSERT", "UPDATE", "DELETE"},

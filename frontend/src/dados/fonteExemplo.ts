@@ -1,4 +1,5 @@
 import exemplo from './exemplo.json';
+import exemploVaiSair from './exemplo-vai-sair.json';
 import {ErroFonte} from './fonteApi';
 import type {Fonte, Filtros} from './fonte';
 import {
@@ -18,6 +19,7 @@ import type {
   Preferencias,
   SecaoDoPainel,
   Triagem,
+  ItemVaiSair,
 } from './tipos';
 
 type Dados = {atualizado_em: string | null; editais: EditalDetalhe[]};
@@ -61,6 +63,9 @@ const LIMITE_SECAO = 30;
 const LIMITE_NAO_VAMOS = 5;
 // E o tamanho máximo do motivo (radar.editais.triagem.MOTIVO_MAX).
 const MOTIVO_MAX = 200;
+// E a folga dos atrasados do "Vai sair" (radar.pca.consulta.DIAS_ATRASO).
+const DIAS_ATRASO_PCA = 90;
+const DIA_MS = 24 * 60 * 60 * 1000;
 
 // Mesma semântica de GET /api/editais: linha pelos itens de `linhas`, UFs por
 // pertencimento (sem diferenciar caixa), sem `todos` só os abertos (situação
@@ -335,6 +340,23 @@ export function criarFonteExemplo(
     limparTriagem: async id => {
       exigir(id);
       triagens.delete(id);
+    },
+    // Como GET /api/vai-sair: data desejada de 90 dias atrás até `meses` à frente, por data;
+    // UF desconhecida entra com qualquer UF; "previstos" tira só o publicado.
+    vaiSair: async ({meses, ufs, linha, previstos}) => {
+      const hoje = agora();
+      const inicio = new Date(hoje.getTime() - DIAS_ATRASO_PCA * DIA_MS).toISOString().slice(0, 10);
+      const fim = new Date(hoje.getFullYear(), hoje.getMonth() + meses, hoje.getDate())
+        .toISOString()
+        .slice(0, 10);
+      const pedidas = new Set<string>(ufs ?? []);
+      const itens = (exemploVaiSair.itens as ItemVaiSair[])
+        .filter(i => i.data_desejada >= inicio && i.data_desejada <= fim)
+        .filter(i => pedidas.size === 0 || i.uf === null || pedidas.has(i.uf))
+        .filter(i => linha === undefined || i.linhas.includes(linha))
+        .filter(i => previstos !== true || i.casamento !== 'publicado')
+        .sort((a, b) => a.data_desejada.localeCompare(b.data_desejada));
+      return {lido_em: exemploVaiSair.lido_em, meses, total: itens.length, truncado: false, itens};
     },
   };
 }

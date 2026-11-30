@@ -385,6 +385,50 @@ resource "aws_scheduler_schedule" "tcepe_semanal" {
   }
 }
 
+# Agenda semanal do PCA ("Vai sair"): sabado 04:00, fora das janelas do PNCP. Le o Plano de
+# Contratacoes Anual dos orgaos-alvo (ano corrente e, a partir de julho, o seguinte) e marca os
+# itens que ja viraram edital. Desligada por padrao: liga com `agendar_pca = true`.
+resource "aws_scheduler_schedule" "pca_semanal" {
+  count                        = var.agendar_pca ? 1 : 0
+  name                         = "radar-pca-semanal"
+  schedule_expression          = "cron(0 4 ? * SAT *)"
+  schedule_expression_timezone = "America/Sao_Paulo"
+
+  flexible_time_window {
+    mode = "OFF"
+  }
+
+  target {
+    arn      = aws_ecs_cluster.radar.arn
+    role_arn = aws_iam_role.scheduler_coletor.arn
+
+    input = jsonencode({
+      containerOverrides = [{
+        name    = "coletor"
+        command = ["coletar", "pca"]
+      }]
+    })
+
+    ecs_parameters {
+      task_definition_arn = local.arn_familia_coletor
+      launch_type         = "FARGATE"
+      task_count          = 1
+      platform_version    = "LATEST"
+
+      network_configuration {
+        subnets          = data.aws_subnets.padrao.ids
+        security_groups  = [aws_security_group.coletor.id]
+        assign_public_ip = true
+      }
+    }
+
+    retry_policy {
+      maximum_retry_attempts       = 1
+      maximum_event_age_in_seconds = 3600
+    }
+  }
+}
+
 # ---------- Alarmes (nada de falha em silencio) ----------
 
 # (a) task parou com erro: exitCode != 0, ou nao chegou a iniciar (imagem, segredo).

@@ -42,3 +42,7 @@ export type Planilha = components['schemas']['PlanilhaOut'];
 export type LinhaPlanilha = components['schemas']['LinhaPlanilhaOut'];
 // Propostas de todas as proponentes da licitação (Sanepar), no detalhe do edital.
 export type Proposta = components['schemas']['PropostaOut'];
+// "Vai sair": itens do Plano de Contratações Anual (PCA) dos órgãos, antes do edital.
+export type VaiSair = components['schemas']['VaiSairOut'];
+export type ItemVaiSair = components['schemas']['ItemVaiSairOut'];
+export type MotivoPca = components['schemas']['MotivoPca'];
