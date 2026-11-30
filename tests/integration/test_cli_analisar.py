@@ -275,6 +275,15 @@ def test_provedor_desligado_sai_2(
     assert "RADAR_IA_PROVEDOR=bedrock" in resultado.output
 
 
+def test_modelo_so_de_avaliacao_sai_2(
+    rede: tuple[sessionmaker[Session], Rede], config_filtro: Path
+) -> None:
+    resultado = _analisar(config_filtro, "--modelo", "us.anthropic.claude-sonnet-4-6")
+    assert resultado.exit_code == 2
+    assert "só de avaliação" in resultado.output
+    assert ProvedorFalso.chamadas == 0
+
+
 @pytest.mark.parametrize(
     ("troca", "argumentos", "mensagem"),
     [

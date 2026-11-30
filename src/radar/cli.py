@@ -1344,6 +1344,9 @@ def analisar(
     if modelo not in config_ia.modelos:
         typer.echo(f"modelo fora de config/ia.toml: {modelo}", err=True)
         raise typer.Exit(code=2)
+    if config_ia.preco(modelo).so_avaliacao:
+        typer.echo(f"modelo só de avaliação (radar avaliar): {modelo}", err=True)
+        raise typer.Exit(code=2)
     try:
         # A família é comparada com o modelo que de fato extrai nesta rodada (`--modelo`).
         verificacao = carregar_config_verificacao(ambiente.config_ia, config_ia, modelo)

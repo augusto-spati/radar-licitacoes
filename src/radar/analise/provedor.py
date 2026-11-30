@@ -4,13 +4,20 @@ import json
 import logging
 import time
 import tomllib
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Literal, Protocol
 
+from radar.analise.exigencias import CAMPOS
+
 REGIAO = "us-east-2"
 PREFIXOS_PROIBIDOS = ("us.", "global.", "eu.", "apac.")
+# Perfil de inferência geográfico dos EUA: só para modelos marcados `so_avaliacao` (evals e
+# gabarito de referência, rodados à mão na máquina do Augusto). Produção nunca: o modelo padrão
+# e o da verificação não podem ser `so_avaliacao`, e a role do analisador só invoca
+# `foundation-model/` de us-east-2.
+PREFIXO_AVALIACAO = "us."
 NOME_FERRAMENTA = "registrar_achados"
 TIMEOUT_LEITURA_S = 300
 TENTATIVAS = 5
@@ -61,6 +68,8 @@ class PrecoModelo:
     modo_saida: ModoSaida
     entrada_usd_mtok: Decimal
     saida_usd_mtok: Decimal
+    # Só evals e gabarito de referência (`radar avaliar`); aceita o perfil `us.`.
+    so_avaliacao: bool = False
 
 
 @dataclass(frozen=True)
@@ -73,6 +82,9 @@ class ConfigIA:
     max_trechos: int
     max_tokens: int
     modelos: dict[str, PrecoModelo]
+    # Extração dividida (`[extracao_dividida]`): nome do grupo → campos do achado. Vazio: só a
+    # chamada única. Os grupos cobrem cada campo uma vez (conferido ao carregar).
+    grupos_divididos: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
     def preco(self, modelo: str) -> PrecoModelo:
         if modelo not in self.modelos:
@@ -88,10 +100,15 @@ class ErroProvedor(Exception):
         self.resposta = resposta
 
 
-def validar_modelo(modelo: str, regiao: str) -> None:
-    """Recusa perfis de inferência cross-region e qualquer região que não seja us-east-2."""
+def validar_modelo(modelo: str, regiao: str, so_avaliacao: bool = False) -> None:
+    """Recusa perfis de inferência cross-region e qualquer região que não seja us-east-2.
+
+    `so_avaliacao`: o modelo só roda nos evals; aí o perfil geográfico `us.` é aceito (os
+    Claude e o Nova Pro/Nova 2 Lite só existem assim em us-east-2)."""
     if regiao != REGIAO:
         raise ValueError(f"região {regiao!r} recusada: só {REGIAO}")
+    if so_avaliacao and modelo.startswith(PREFIXO_AVALIACAO):
+        return
     if modelo.startswith(PREFIXOS_PROIBIDOS):
         raise ValueError(f"modelo {modelo!r} recusado: perfil de inferência cross-region")
     if modelo.startswith("arn:") and f":{REGIAO}::foundation-model/" not in modelo:
@@ -108,7 +125,10 @@ def carregar_config_ia(caminho: Path) -> ConfigIA:
     regiao = str(dados["regiao"])
     modelos: dict[str, PrecoModelo] = {}
     for modelo, valores in dados.get("modelos", {}).items():
-        validar_modelo(modelo, regiao)
+        so_avaliacao = valores.get("so_avaliacao", False)
+        if not isinstance(so_avaliacao, bool):
+            raise ValueError(f"so_avaliacao de {modelo} precisa ser true ou false")
+        validar_modelo(modelo, regiao, so_avaliacao)
         modo = valores["modo_saida"]
         if modo not in ("json_schema", "ferramenta"):
             raise ValueError(f"modo_saida inválido para {modelo}: {modo!r}")
@@ -116,6 +136,7 @@ def carregar_config_ia(caminho: Path) -> ConfigIA:
             modo_saida=modo,
             entrada_usd_mtok=_decimal(valores["entrada_usd_mtok"]),
             saida_usd_mtok=_decimal(valores["saida_usd_mtok"]),
+            so_avaliacao=so_avaliacao,
         )
     config = ConfigIA(
         regiao=regiao,
@@ -126,10 +147,30 @@ def carregar_config_ia(caminho: Path) -> ConfigIA:
         max_trechos=int(dados["max_trechos"]),
         max_tokens=int(dados["max_tokens"]),
         modelos=modelos,
+        grupos_divididos=_grupos_divididos(dados.get("extracao_dividida", {})),
     )
+    if config.preco(config.modelo_padrao).so_avaliacao:
+        raise ValueError(f"modelo_padrao {config.modelo_padrao!r} é só de avaliação")
     validar_modelo(config.modelo_padrao, regiao)
-    config.preco(config.modelo_padrao)
     return config
+
+
+def _grupos_divididos(secao: dict[str, Any]) -> dict[str, tuple[str, ...]]:
+    """`[extracao_dividida] grupos`: cada campo do achado em exatamente um grupo."""
+    brutos: dict[str, list[str]] = secao.get("grupos", {})
+    grupos = {str(nome): tuple(str(c) for c in campos) for nome, campos in brutos.items()}
+    if not grupos:
+        return {}
+    vistos = [c for campos in grupos.values() for c in campos]
+    repetidos = sorted({c for c in vistos if vistos.count(c) > 1})
+    fora = sorted(set(vistos) - set(CAMPOS))
+    faltando = sorted(set(CAMPOS) - set(vistos))
+    if repetidos or fora or faltando:
+        raise ValueError(
+            f"[extracao_dividida] grupos: repetidos {repetidos}, desconhecidos {fora}, "
+            f"faltando {faltando}"
+        )
+    return grupos
 
 
 def _criar_cliente(regiao: str) -> Any:
@@ -154,8 +195,9 @@ class ProvedorBedrock:
         self._cliente = cliente
 
     def gerar(self, pedido: Pedido) -> Resposta:
-        validar_modelo(pedido.modelo, self._config.regiao)
-        modo = self._config.preco(pedido.modelo).modo_saida
+        preco = self._config.preco(pedido.modelo)
+        validar_modelo(pedido.modelo, self._config.regiao, preco.so_avaliacao)
+        modo = preco.modo_saida
         if self._cliente is None:
             self._cliente = _criar_cliente(self._config.regiao)
         argumentos: dict[str, Any] = {

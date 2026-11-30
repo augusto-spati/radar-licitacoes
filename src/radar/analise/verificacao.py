@@ -157,7 +157,8 @@ def carregar_config_verificacao(
         # Desligada não chama nada: um teto da IA baixado para teste não a derruba.
         return config
     validar_modelo(config.modelo, config_ia.regiao)
-    config_ia.preco(config.modelo)
+    if config_ia.preco(config.modelo).so_avaliacao:
+        raise ValueError(f"modelo da verificação {config.modelo!r} é só de avaliação")
     extrai = modelo_extracao or config_ia.modelo_padrao
     if familia(config.modelo) == familia(extrai):
         raise ValueError(

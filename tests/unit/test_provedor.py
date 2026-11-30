@@ -194,7 +194,7 @@ def test_carregar_config_ia_do_repositorio() -> None:
     config = carregar_config_ia(RAIZ / "config" / "ia.toml")
     assert config.regiao == "us-east-2"
     assert config.modelo_padrao in config.modelos
-    assert config.teto_mensal_usd == Decimal("10.0")
+    assert config.teto_mensal_usd == Decimal("40.0")
     # 30 mil caracteres por trecho (OE-306/26: no de 60 mil o Nova Lite pulava a habilitação);
     # 34 trechos cobrem ao menos as páginas de 15 de 60 mil (a sobreposição come ~10%).
     assert (config.caracteres_por_trecho, config.max_trechos) == (30000, 34)
@@ -206,7 +206,7 @@ def test_carregar_config_ia_recusa_perfil(tmp_path: Path) -> None:
     texto = (RAIZ / "config" / "ia.toml").read_text(encoding="utf-8")
     arquivo = tmp_path / "ia.toml"
     arquivo.write_text(
-        texto.replace('[modelos."amazon.nova-lite-v1:0"]', '[modelos."us.amazon.nova-lite-v1:0"]'),
+        texto.replace('[modelos."amazon.nova-lite-v1:0"]', '[modelos."us.amazon.nova-micro-v1:0"]'),
         encoding="utf-8",
     )
     with pytest.raises(ValueError):
@@ -292,3 +292,60 @@ def test_outro_erro_do_bedrock_nao_tenta_de_novo() -> None:
     with pytest.raises(ModelErrorFalso):
         ProvedorBedrock(_config(), cliente=falso).gerar(_pedido())
     assert len(falso.chamadas) == 1
+
+
+def _config_avaliacao(modelo: str, so_avaliacao: bool) -> ConfigIA:
+    base = _config(modelo=modelo)
+    preco = replace(base.modelos[modelo], so_avaliacao=so_avaliacao)
+    return replace(base, modelos={modelo: preco})
+
+
+def test_perfil_us_aceito_so_em_modelo_de_avaliacao() -> None:
+    modelo = "us.anthropic.claude-sonnet-4-6"
+    falso = BedrockFalso(_fixture("converse_ferramenta.json"))
+    ProvedorBedrock(_config_avaliacao(modelo, True), cliente=falso).gerar(_pedido(modelo))
+    assert falso.chamadas[0]["modelId"] == modelo
+    falso = BedrockFalso()
+    with pytest.raises(ValueError):
+        ProvedorBedrock(_config_avaliacao(modelo, False), cliente=falso).gerar(_pedido(modelo))
+    assert falso.chamadas == []
+    with pytest.raises(ValueError):  # global. continua fora, mesmo na avaliação
+        validar_modelo("global.anthropic.claude-sonnet-4-6", "us-east-2", so_avaliacao=True)
+
+
+def test_config_do_repositorio_tem_os_modelos_da_comparacao() -> None:
+    config = carregar_config_ia(RAIZ / "config" / "ia.toml")
+    for modelo in (
+        "us.anthropic.claude-sonnet-4-6",
+        "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+        "us.amazon.nova-pro-v1:0",
+        "us.amazon.nova-2-lite-v1:0",
+        "us.amazon.nova-lite-v1:0",
+    ):
+        assert config.modelos[modelo].so_avaliacao
+    assert not config.modelos["qwen.qwen3-235b-a22b-2507-v1:0"].so_avaliacao
+    assert not config.preco(config.modelo_padrao).so_avaliacao
+    assert set(config.grupos_divididos) == {"habilitacao", "economico", "execucao"}
+
+
+def test_modelo_padrao_so_de_avaliacao_recusado(tmp_path: Path) -> None:
+    texto = (RAIZ / "config" / "ia.toml").read_text(encoding="utf-8")
+    arquivo = tmp_path / "ia.toml"
+    arquivo.write_text(
+        texto.replace(
+            'modelo_padrao = "amazon.nova-lite-v1:0"',
+            'modelo_padrao = "us.anthropic.claude-sonnet-4-6"',
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="só de avaliação"):
+        carregar_config_ia(arquivo)
+
+
+def test_grupos_divididos_precisam_cobrir_cada_campo_uma_vez(tmp_path: Path) -> None:
+    texto = (RAIZ / "config" / "ia.toml").read_text(encoding="utf-8")
+    arquivo = tmp_path / "ia.toml"
+    sem_bdi = texto.replace('    "bdi_referencia",' + chr(10), "", 1)
+    arquivo.write_text(sem_bdi, encoding="utf-8")
+    with pytest.raises(ValueError, match="faltando"):
+        carregar_config_ia(arquivo)
