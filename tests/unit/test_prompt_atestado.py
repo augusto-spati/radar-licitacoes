@@ -69,24 +69,17 @@ def test_prompt_enviado_tem_a_regra_do_atestado() -> None:
     extrair_exigencias(_caso().paginas, provedor, MODELO, CONFIG, None)
     assert provedor.pedidos
     for pedido in provedor.pedidos:
-        sistema = pedido.sistema
-        assert "`atestado_tecnico` é só exigência de habilitação" in sistema
-        assert "Cláusula de execução do contrato nunca é atestado" in sistema
-        for assunto in (
-            "segurança",
-            "medição",
-            "tolerância",
-            "penalidade",
-            "garantia",
-            "reajuste",
-            "meta",
-            "equipe mínima",
-        ):
-            assert assunto in sistema, assunto
-        assert "quantidade física do serviço" in sistema
-        assert '"% das quantidades"' in sistema
-        assert '"22.2.2.1 Quadro A"' in sistema
-        assert "nunca junte pedaços separados" in sistema
+        sistema = " ".join(pedido.sistema.split())
+        # Definição positiva: o que é atestado, e o que fazer quando a quantidade não serve.
+        assert "comprovar que já executou serviço parecido com o objeto" in sistema
+        assert "percentual da quantidade ou da execução" in sistema
+        assert "devolva-o com `numero` null" in sistema
+        # Rodada 2 (revisão I2 e I3): nada de lista de assuntos proibidos nem de "nunca prazo,
+        # pessoas"; o trecho não é mais esticado até o título do quadro.
+        assert "nunca é atestado" not in sistema
+        assert "equipe mínima. O `numero`" not in sistema
+        assert "Quadro A" not in sistema
+        assert "nunca junte pedaços separados" not in sistema
 
 
 def test_o_exemplo_do_eval_nao_esta_no_prompt() -> None:
@@ -102,12 +95,27 @@ def test_prompt_novo_invalida_o_cache() -> None:
     )
     antigo = Pedido(
         modelo=MODELO,
-        sistema=SISTEMA.replace("Cláusula de execução do contrato nunca é atestado", ""),
+        sistema=SISTEMA.replace("comprovar que já executou serviço parecido", "comprovar"),
         texto="t",
         esquema=esquema_resposta(),
         max_tokens=4096,
     )
     assert chave_cache(pedido, "ferramenta") != chave_cache(antigo, "ferramenta")
+
+
+def test_respostas_do_prompt_antigo_ficam_isoladas_pela_chave() -> None:
+    """As respostas gravadas com o prompt de 5cee729 continuam no repositório, mas a chave do
+    prompt de agora é outra: o replay não as lê (dá resposta ausente, nunca resposta velha)."""
+    gravadas = {
+        json.loads(c.read_text(encoding="utf-8"))["chave_original"] for c in REAIS.glob("*.json")
+    }
+    assert len(gravadas) == 2
+    assert all(list((EVALS / "respostas").rglob(f"{chave}.json")) for chave in gravadas)
+    provedor = ProvedorFalso()
+    for caso in ler_casos(EVALS):
+        extrair_exigencias(caso.paginas, provedor, MODELO, CONFIG, None)
+    modo = CONFIG.preco(MODELO).modo_saida
+    assert not {chave_cache(p, modo) for p in provedor.pedidos} & gravadas
 
 
 def test_casos_do_repositorio_sao_validos() -> None:

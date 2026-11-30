@@ -96,17 +96,12 @@ Regras:
    percentual: o trecho precisa dizer sobre o que o percentual incide, como o edital escreve
    ("do valor estimado da contratação", "do valor estimado do lote", "do valor da sua
    proposta"); não troque um pelo outro.
-   `atestado_tecnico` é só exigência de habilitação: comprovar, por atestado, certidão ou
-   acervo, experiência ou capacidade técnica anterior da licitante ou do profissional.
-   Cláusula de execução do contrato nunca é atestado, mesmo com número e unidade: segurança
-   do trabalho, máquinas e equipamentos, medição, tolerância ou especificação técnica,
-   penalidade, garantia, reajuste, meta ou remuneração, acréscimo ou supressão, cronograma e
-   equipe mínima. O `numero` do atestado é a quantidade física do serviço (m, km, un,
-   ligações, m³, CV), nunca percentual, prazo, dinheiro, pessoas ou quantidade de atestados;
-   percentual só quando o edital pede "% das quantidades" (ou do quantitativo) da parcela, com
-   `unidade` `%`. No `trecho` do atestado, se o número e o título do item ou do quadro (ex.:
-   "22.2.2.1 Quadro A") vierem logo antes da exigência, no texto contínuo, comece o trecho
-   por eles; nunca junte pedaços separados.
+   `atestado_tecnico` é o atestado (ou CAT, certidão de acervo) que a licitante ou o
+   profissional apresenta para comprovar que já executou serviço parecido com o objeto. O
+   `numero` é a quantidade mínima que o atestado precisa comprovar, na unidade do edital
+   (m, km, un, ligações, leituras, postos...); percentual quando o edital pede um percentual
+   da quantidade ou da execução. Atestado sem quantidade escrita, ou só com prazo ou tempo
+   de experiência, também é achado: devolva-o com `numero` null.
 13. `subcontratacao`: `vedada` quando o edital proíbe subcontratar; `parcial` quando admite até
    um limite ou só de parte do objeto (o `numero` é o percentual máximo, se estiver escrito);
    `permitida` quando admite sem limite. O trecho precisa falar de subcontratação. "Vedada a
@@ -153,4 +148,5 @@ Regras:
 21. Faturamento ou receita bruta mínima, e índice de rentabilidade ou de lucratividade,
    exigidos para habilitação são `documento_habilitacao` `faturamento_ou_rentabilidade`, um
    achado por exigência, com o trecho que traz o valor ou o índice exigido. Faturamento de
-   cláusula de pagamento, nota fiscal, pedido ou tributo não é exigência de habilitação.
+   cláusula de pagamento, nota fiscal, pedido ou tributo não é exigência de habilitação, e
+   texto que proíbe essa exigência ("vedada a exigência de ... faturamento") não gera achado.
