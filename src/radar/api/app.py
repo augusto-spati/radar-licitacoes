@@ -48,13 +48,16 @@ from radar.editais import (
     apagar_triagem,
     carregar_criterios,
     criterios_disponiveis,
+    eventos_da_agenda,
     filtrar,
+    gerar_ics,
     gravar_prioridade,
     gravar_triagem,
     historico_do_edital,
     ler_prioridade,
     obter_edital,
     resolver_prioridade,
+    selecionar_acompanhados,
     separar_id_publico,
     separar_painel,
 )
@@ -236,6 +239,31 @@ def criar_app(
         separado = separar_painel(editais, agora, considerar_veredito=not perfil_exemplo)
         falhas = falhas_de_coleta(sessao, agora, [f.value for f in Fonte])
         return painel_out(separado, ultima_atualizacao(sessao), perfil_exemplo, falhas)
+
+    @app.get(
+        "/api/agenda.ics",
+        response_class=Response,
+        responses={200: {"content": {"text/calendar": {"schema": {"type": "string"}}}}},
+    )
+    def agenda(sessao: SessaoDep) -> Response:
+        """Prazos dos editais acompanhados em iCalendar (RFC 5545), para baixar e importar.
+
+        Acompanhados: triados como Avaliando ou Vamos participar; sem nenhum triado, apto e
+        verificar (perfil real). Atrás do mesmo JWT das outras rotas: não serve para assinatura
+        por URL no calendário (o app de calendário não manda o token).
+        """
+        agora = relogio()
+        resumo = ler_perfil_resumo(sessao)
+        editais = filtrar(
+            sessao, criterios, agora, limite=None, modelo_analise=modelo_padrao, recorte=Recorte()
+        )
+        acompanhados, _ = selecionar_acompanhados(editais, _considerar_veredito(resumo))
+        eventos = eventos_da_agenda(sessao, acompanhados, modelo_padrao, config.url_painel)
+        return Response(
+            content=gerar_ics(eventos, agora),
+            media_type="text/calendar; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="radar.ics"'},
+        )
 
     @app.get("/api/editais/{id_publico:path}")
     def detalhe(id_publico: str, sessao: SessaoDep) -> EditalDetalheOut:

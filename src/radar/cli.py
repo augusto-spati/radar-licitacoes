@@ -38,6 +38,7 @@ from radar.coleta import (
     criar_http_resultados,
     criar_http_tcepe,
     executar_retrato,
+    falhas_de_coleta,
     frescor_por_fonte,
     janelas_com_lease_vivo,
     janelas_paradas,
@@ -54,9 +55,14 @@ from radar.coleta import (
 )
 from radar.comum import (
     RAIZ_REPOSITORIO,
+    Anexo,
+    Correio,
+    CorreioSES,
+    ErroCorreio,
     Fila,
     FilaSQS,
     Mensagem,
+    MensagemEmail,
     configurar_logs,
     criar_engine,
     fabrica_sessao,
@@ -74,6 +80,8 @@ from radar.editais import (
     AlvoPlanilha,
     Criterios,
     EditalResumo,
+    Fonte,
+    Recorte,
     VencedorExterno,
     alvo_historico_tcepe,
     alvo_planilha,
@@ -86,13 +94,21 @@ from radar.editais import (
     casos_externos_gravados,
     contratos_do_processo,
     datas_sessao_dae_jundiai,
+    eventos_da_agenda,
+    gerar_ics,
     gravar_casos_externos,
     gravar_resultados,
+    inicio_padrao,
     interpretar_itens,
+    marcar_id_mensagem,
+    montar_resumo,
+    mudancas_desde,
     obter_edital,
     registrar,
+    reservar_envio,
     separar_id_publico,
     situacao_tcepe,
+    ultimo_envio,
     vencedor_gravado,
     vencedor_tcepe,
 )
@@ -2028,6 +2044,142 @@ def recomparar() -> None:
     finally:
         sessao.close()
     typer.echo(f"recomparar: {total} análises, {mudaram} mudaram de veredito")
+
+
+# ---------- Resumo diário por e-mail ----------
+
+app_resumo = typer.Typer(help="Resumo diário por e-mail (dias úteis).", no_args_is_help=True)
+app.add_typer(app_resumo, name="resumo")
+
+
+def _criar_correio() -> Correio:
+    from radar.comum.config import regiao_aws
+
+    return CorreioSES(regiao_aws())
+
+
+def _modelo_e_perfil(sessao: Session) -> tuple[str | None, bool]:
+    """O modelo padrão de config/ia.toml (None sem o arquivo) e se o perfil é real."""
+    from radar.analise import carregar_config_ia, ler_perfil_resumo
+
+    try:
+        modelo: str | None = carregar_config_ia(obter_config().config_ia).modelo_padrao
+    except FileNotFoundError:
+        modelo = None
+    perfil = ler_perfil_resumo(sessao)
+    return modelo, perfil is not None and not perfil.exemplo
+
+
+def _base_do_resumo(
+    sessao: Session, criterios: Criterios, agora: datetime, modelo: str | None
+) -> list[EditalResumo]:
+    """A base do `GET /api/painel`: todos os abertos, com os "Não vamos", sem corte."""
+    return filtrar_editais(
+        sessao,
+        criterios,
+        agora,
+        limite=None,
+        modelo_analise=modelo,
+        recorte=Recorte(incluir_nao_vamos=True),
+    )
+
+
+@app_resumo.command("enviar")
+def resumo_enviar(
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="Imprime o e-mail; não envia nem grava.")
+    ] = False,
+    para: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--para",
+            help="Destinatário (repetível); padrão: RADAR_RESUMO_DESTINATARIOS.",
+        ),
+    ] = None,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Envia o resumo do dia (prazos críticos, novos, alterados) com a agenda .ics anexa.
+
+    Um envio por destinatário e dia (tabela `resumo_enviado`): a segunda execução do dia não
+    envia e sai com 0. Falha do SES não grava a linha (a próxima execução reenvia) e sai com 1.
+    """
+    configurar_logs()
+    ambiente = obter_config()
+    destinatarios = [p.strip().lower() for p in para or [] if p.strip()] or (
+        ambiente.destinatarios_do_resumo()
+    )
+    if not dry_run and (not destinatarios or not ambiente.resumo_remetente):
+        typer.echo("resumo: falta RADAR_RESUMO_DESTINATARIOS ou RADAR_RESUMO_REMETENTE", err=True)
+        raise typer.Exit(code=2)
+    criterios = carregar_criterios(config)
+    agora = _agora()
+    dia = agora.astimezone(FUSO).date()
+    falhas_envio = 0
+    with _criar_sessao() as sessao:
+        modelo, considerar = _modelo_e_perfil(sessao)
+        editais = _base_do_resumo(sessao, criterios, agora, modelo)
+        falhas = [
+            (falha.fonte, falha.motivo)
+            for falha in falhas_de_coleta(sessao, agora, [fonte.value for fonte in Fonte])
+        ]
+        sessao.rollback()
+        alvos: list[str | None] = list(destinatarios) if destinatarios else [None]
+        correio = None if dry_run else _criar_correio()
+        for destinatario in alvos:
+            desde = ultimo_envio(sessao, destinatario)
+            mudancas = mudancas_desde(sessao, desde or inicio_padrao(agora))
+            resumo = montar_resumo(
+                editais,
+                agora,
+                desde=desde,
+                considerar_veredito=considerar,
+                url_painel=ambiente.url_painel,
+                falhas=falhas,
+                mudancas=mudancas,
+            )
+            eventos = eventos_da_agenda(sessao, resumo.acompanhados, modelo, ambiente.url_painel)
+            ics = gerar_ics(eventos, agora)
+            if dry_run or correio is None or destinatario is None:
+                sessao.rollback()
+                typer.echo(f"Assunto: {resumo.assunto}\n")
+                typer.echo(resumo.texto)
+                typer.echo(f"(anexo radar.ics: {len(eventos)} eventos; dry-run, nada enviado)")
+                continue
+            if not reservar_envio(sessao, dia, destinatario, agora):
+                sessao.rollback()
+                typer.echo(f"resumo: já enviado hoje ({dia.isoformat()}); nada a fazer")
+                continue
+            mensagem = MensagemEmail(
+                remetente=ambiente.resumo_remetente or "",
+                destinatario=destinatario,
+                assunto=resumo.assunto,
+                texto=resumo.texto,
+                html=resumo.html,
+                anexos=(Anexo("radar.ics", "text/calendar", ics.encode("utf-8")),),
+            )
+            try:
+                id_mensagem = correio.enviar(mensagem)
+            except ErroCorreio as erro:
+                sessao.rollback()
+                falhas_envio += 1
+                # Sem o destinatário no log: só a contagem e o tipo do erro.
+                logger.error("resumo_falhou", extra={"erro": str(erro)})
+                continue
+            marcar_id_mensagem(sessao, dia, destinatario, id_mensagem)
+            sessao.commit()
+            logger.info(
+                "resumo_enviado",
+                extra={
+                    "prazos": resumo.prazos,
+                    "novos": resumo.novos,
+                    "alterados": resumo.alterados,
+                    "eventos": len(eventos),
+                },
+            )
+            typer.echo(f"resumo: enviado ({resumo.assunto})")
+    if falhas_envio:
+        typer.echo(f"resumo: {falhas_envio} envio(s) falharam", err=True)
+        raise typer.Exit(code=1)
 
 
 @app.command()
