@@ -21,6 +21,11 @@ feito à mão. O CI roda em replay (respostas commitadas, sem rede e sem custo).
   marca a falha que já se sabe que é do modelo, não da normalização: o relatório a mostra como
   "falha conhecida" e o `rodar` não sai com erro por ela. Hoje só `cat-profissional` (o Nova
   Lite não devolve a CAT do profissional nessas páginas com nenhum dos prompts medidos).
+- `referencia/<slug>.json`: rascunho de gabarito do modelo forte (`radar avaliar referencia`),
+  mesmo formato, com `origem: "referencia:<modelo>"`, `campos` (as métricas que anota: todas) e,
+  conforme a conferência anda, `itens_conferidos` e `campos_conferidos`. Nunca é gravado em
+  `gabarito/`. Ver `docs/etapas/06c-regua-da-extracao.md`.
+- `conferencia/<lote>.html`: página local de conferência (fora do git).
 - `respostas/<modelo>/<chave>.json`: respostas do modelo em cache (geradas por `--modo gravar`).
 - `linha_de_base.json`: F1 por campo do modelo padrão no conjunto `ajuste`; o CI falha se algum
   cair mais de 0,05, se a base for de outro modelo, se o conjunto `ajuste` sumir do relatório ou
@@ -39,11 +44,25 @@ Conjuntos: `ajuste` (pode olhar ao mexer no prompt) e `teste` (só no fim, uma v
 4. Uma semana depois, reanote 3 editais sem olhar o gabarito e anote a concordância em
    `observacoes` (consistência do anotador).
 
+## Conferir por amostragem (referência)
+
+1. `uv run radar avaliar conferencia --lote <nome> --amostra 40` e abra o HTML (no celular,
+   copie o arquivo). Marque certo, errado ou corrigir; no campo vazio, "não exige mesmo" ou
+   "faltou". O progresso fica no navegador.
+2. "Baixar respostas (JSON)" e `uv run radar avaliar aplicar respostas-<nome>.json`.
+3. `uv run radar avaliar validar` e commite `referencia/`.
+
 ## Rodar
 
 - `uv run radar avaliar rodar` (replay, modelo padrão, todos os conjuntos).
 - `RADAR_IA_PROVEDOR=bedrock uv run radar avaliar rodar --modo gravar --modelo <id> --teto-usd 1.0`
   (chama o Bedrock com o perfil AWS da máquina; commite `respostas/`).
+- `uv run radar avaliar rodar --contra referencia [--estrategia dividida] [--modelo <id>]`:
+  contra os gabaritos de referência (campo não conferido sai rotulado à parte).
+- `uv run radar avaliar comparar --modelos a,b,c@dividida --contra referencia --saida x.md`:
+  comparativo por campo, em replay.
+- `uv run radar avaliar amostra --n 10 --saida amostra.md`: as análises reais mais novas, campo
+  a campo, para revisão no PR (lê o banco).
 - `uv run radar evals relatorio [--conjunto teste]` (sem IA): recall por campo, precisão do lastro e
   falso "apto" das análises gravadas no banco, contra os gabaritos conferidos (padrão: só `ajuste`).
   Análise de outra versão do prompt ou de outros documentos sai como incomparável. Sem nenhum
