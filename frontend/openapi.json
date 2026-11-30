@@ -1068,6 +1068,15 @@
             "title": "Orgao Nome",
             "type": "string"
           },
+          "regime": {
+            "enum": [
+              "lei_13303",
+              "lei_14133",
+              "nao_identificado"
+            ],
+            "title": "Regime",
+            "type": "string"
+          },
           "reguas": {
             "items": {
               "$ref": "#/components/schemas/ReguaOut"
@@ -1102,6 +1111,7 @@
           "ultimas",
           "vencedores",
           "reguas",
+          "regime",
           "limite_inexequivel",
           "concorrencia"
         ],
@@ -1413,6 +1423,17 @@
             ],
             "title": "Data Base Inicio"
           },
+          "desconto_mediano": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desconto Mediano"
+          },
           "dn": {
             "anyOf": [
               {
@@ -1469,6 +1490,17 @@
             ],
             "title": "Material"
           },
+          "maximo_estimado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximo Estimado"
+          },
           "mediana_contratado": {
             "anyOf": [
               {
@@ -1502,6 +1534,17 @@
             ],
             "title": "Mediana Estimado Contratados"
           },
+          "minimo_estimado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimo Estimado"
+          },
           "origens": {
             "items": {
               "enum": [
@@ -1512,6 +1555,28 @@
             },
             "title": "Origens",
             "type": "array"
+          },
+          "p25_estimado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P25 Estimado"
+          },
+          "p75_estimado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P75 Estimado"
           },
           "poucos_casos": {
             "title": "Poucos Casos",
@@ -1560,10 +1625,15 @@
           "processos_estimado",
           "itens_estimado",
           "mediana_estimado",
+          "minimo_estimado",
+          "p25_estimado",
+          "p75_estimado",
+          "maximo_estimado",
           "processos_contratado",
           "itens_contratado",
           "mediana_contratado",
           "mediana_estimado_contratados",
+          "desconto_mediano",
           "poucos_casos",
           "data_base_inicio",
           "data_base_fim"

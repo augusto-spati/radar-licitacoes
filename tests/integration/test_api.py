@@ -467,7 +467,7 @@ def test_historico_do_orgao(cliente: TestClient, sessao: Session) -> None:
     corpo = resposta.json()
     assert corpo["contagens"] == {"homologada": 1}
     assert corpo["total"] == 1
-    assert corpo["limite_inexequivel"] == "0.75"
+    assert (corpo["regime"], corpo["limite_inexequivel"]) == ("lei_14133", "0.75")
     [passada] = corpo["ultimas"]
     assert passada["id_publico"] == "pncp~velho/2025"
     assert passada["data"] == "2026-09-10T10:00:00-03:00"
@@ -584,7 +584,7 @@ def test_historico_da_compesa_vem_do_tcepe(cliente: TestClient, sessao: Session)
     assert passada["data"] == "2026-04-15T00:00:00-03:00"
     assert passada["desconto"] == "0.0703"
     assert corpo["vencedores"][0]["nome"].startswith("EMCOSA")
-    assert corpo["limite_inexequivel"] == "0.70"
+    assert (corpo["regime"], corpo["limite_inexequivel"]) == ("lei_13303", "0.70")
     # Régua redes × PE × acima de 5 mi? O edital vale 3 mi: faixa 1–5 mi, sem o caso de 21 mi;
     # com poucos casos vem a régua só da linha, que tem o caso do TCE-PE.
     assert [r["casos"] for r in corpo["reguas"]] == [0, 1]
@@ -660,10 +660,17 @@ def test_precos_do_edital(cliente: TestClient, sessao: Session) -> None:
                 "processos_estimado": 3,
                 "itens_estimado": 4,
                 "mediana_estimado": "200.00",
+                # Medianas por processo 120, 200 e 300 (quartis "inclusive").
+                "minimo_estimado": "120.00",
+                "p25_estimado": "160.00",
+                "p75_estimado": "250.00",
+                "maximo_estimado": "300.00",
                 "processos_contratado": 3,
                 "itens_contratado": 4,
                 "mediana_contratado": "160.00",
                 "mediana_estimado_contratados": "200.00",
+                # Contratado é 80% do estimado em todo item.
+                "desconto_mediano": "0.2000",
                 "poucos_casos": False,
                 "data_base_inicio": "2025-06-01",
                 "data_base_fim": "2025-06-01",

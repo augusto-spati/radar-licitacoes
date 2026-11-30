@@ -105,7 +105,10 @@ function Resumo({historico}: {historico: Historico}) {
     return (
       <VStack gap={2}>
         {SEM_HISTORICO}
-        <ReguaDesconto reguas={[]} limite={historico.limite_inexequivel} />
+        <ReguaDesconto
+          reguas={[]}
+          regime={historico.regime}
+        />
       </VStack>
     );
   }
@@ -127,7 +130,10 @@ function Resumo({historico}: {historico: Historico}) {
           ))}
         </List>
       )}
-      <ReguaDesconto reguas={historico.reguas} limite={historico.limite_inexequivel} />
+      <ReguaDesconto
+        reguas={historico.reguas}
+        regime={historico.regime}
+      />
     </VStack>
   );
 }

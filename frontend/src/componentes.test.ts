@@ -31,6 +31,7 @@ const COMPONENTES = [
   'SecaoPainel.tsx',
   'SeloFonte.tsx',
   'Shell.tsx',
+  'TabelaEditais.tsx',
   'TokensLinhas.tsx',
   'TriagemEdital.tsx',
   'base/README.md',
