@@ -94,6 +94,7 @@ forbidden_modules = [
     "radar.coleta.historico",
     "radar.coleta.resultados_pncp",
     "radar.coleta.tcepe",
+    "radar.coleta.retencao",
     "radar.editais.filtro",
     "radar.editais.historico",
     "radar.editais.triagem",
