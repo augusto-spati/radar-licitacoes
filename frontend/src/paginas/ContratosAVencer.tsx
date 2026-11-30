@@ -4,7 +4,7 @@ import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
 import {Link} from '@astryxdesign/core/Link';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
-import {Table} from '@astryxdesign/core/Table';
+import {Table, proportional} from '@astryxdesign/core/Table';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {ToggleButton, ToggleButtonGroup} from '@astryxdesign/core/ToggleButton';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
@@ -34,15 +34,19 @@ function lerJanela(valor: string | null): JanelaContratos {
 const aditivos = (c: ContratoAVencer): string =>
   c.termos_consultados ? String(c.aditivos) : `${c.aditivos} (termos não lidos)`;
 
+// Piso de cada coluna: no celular a tabela rola na horizontal (região de rolagem do Table)
+// em vez de quebrar o texto letra a letra; no desktop as colunas dividem a largura.
 const COLUNAS = [
   {
     key: 'vigencia_fim_efetiva',
     header: 'Vence em',
+    width: proportional(1, {minWidth: 104}),
     renderCell: (c: ContratoAVencer) => formatarDia(c.vigencia_fim_efetiva),
   },
   {
     key: 'orgao_nome',
     header: 'Órgão',
+    width: proportional(2, {minWidth: 180}),
     renderCell: (c: ContratoAVencer) => (
       <VStack gap={1}>
         <Text>{c.orgao_nome}</Text>
@@ -55,6 +59,7 @@ const COLUNAS = [
   {
     key: 'fornecedor_nome',
     header: 'Fornecedor atual',
+    width: proportional(2, {minWidth: 170}),
     renderCell: (c: ContratoAVencer) => (
       <VStack gap={1}>
         <Text>{c.fornecedor_nome ?? '—'}</Text>
@@ -64,16 +69,23 @@ const COLUNAS = [
       </VStack>
     ),
   },
-  {key: 'objeto', header: 'Objeto'},
+  {key: 'objeto', header: 'Objeto', width: proportional(3, {minWidth: 220})},
   {
     key: 'valor_global',
     header: 'Valor',
+    width: proportional(1, {minWidth: 104}),
     renderCell: (c: ContratoAVencer) => formatarValor(c.valor_global),
   },
-  {key: 'aditivos', header: 'Aditivos', renderCell: aditivos},
+  {
+    key: 'aditivos',
+    header: 'Aditivos',
+    width: proportional(1, {minWidth: 112}),
+    renderCell: aditivos,
+  },
   {
     key: 'link_pncp',
     header: 'PNCP',
+    width: proportional(1, {minWidth: 128}),
     renderCell: (c: ContratoAVencer) => {
       const destino = linkHttp(c.link_pncp);
       return destino === null ? (
