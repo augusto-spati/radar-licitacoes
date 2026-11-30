@@ -357,8 +357,8 @@ class HistoricoOut(BaseModel):
     ultimas: list[ContratacaoPassadaOut]
     vencedores: list[VencedorOut]
     reguas: list[ReguaOut]
-    # `lei_13303` (estatal: fonte de companhia ou nome "Companhia"/"S.A.") ou `lei_14133`.
-    regime: Literal["lei_13303", "lei_14133"]
+    # `lei_13303` (estatal), `lei_14133` (administração direta, autarquia) ou `nao_identificado`.
+    regime: Literal["lei_13303", "lei_14133", "nao_identificado"]
     limite_inexequivel: str
 
 

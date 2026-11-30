@@ -337,24 +337,45 @@ export const ordemAplicavel = (
   disponiveis: readonly Criterio[],
 ): Criterio[] => prioridade.filter(c => disponiveis.includes(c));
 
-// Termos de obra ou serviço de engenharia no objeto. Linha "redes" também conta.
+// "mão de obra" não é obra: sai do texto antes de classificar.
+const MAO_DE_OBRA = /m[ãa]o[- ]de[- ]obra/gi;
+// Software ou sistema que não é de abastecimento/esgoto: não dá para saber.
+const SISTEMA =
+  /\bsoftware\b|\bimplanta[çc][ãa]o d[eo] sistema\b(?! (?:de )?(?:abastecimento|esgot|[áa]gua|adu[çc][ãa]o))/i;
+// Verbos de serviço de engenharia: com eles, "com fornecimento de materiais" não é compra.
+const SERVICO =
+  /\b(?:execu[çc][ãa]o|instala[çc][ãa]o|implanta[çc][ãa]o de (?:redes?|adutoras?|ramais?)|perfura[çc][ãa]o|manuten[çc][ãa]o|assentamento|constru[çc][ãa]o)\b/i;
+// Outros termos de obra ou engenharia (sem verbo de serviço).
 const ENGENHARIA =
-  /\b(?:obras?|engenharia|implanta[çc][ãa]o|assentamento|amplia[çc][ãa]o|reforma|constru[çc][ãa]o|pavimenta[çc][ãa]o|adutora|redes? (?:de )?(?:água|agua|esgoto|distribui[çc][ãa]o|coletora))/i;
-// Compra ou locação sem nenhum termo de engenharia: fornecimento comum.
-const COMUM = /\b(?:aquisi[çc][ãa]o|fornecimento|compra|loca[çc][ãa]o)\b/i;
+  /\b(?:obras?|engenharia|amplia[çc][ãa]o|reforma|pavimenta[çc][ãa]o|recupera[çc][ãa]o|implanta[çc][ãa]o)\b/i;
+// Compra: só quando o objeto começa por ela.
+const COMPRA = /^\s*(?:aquisi[çc][ãa]o|compra|fornecimento|loca[çc][ãa]o)\b/i;
 
 /** `engenharia`, `comum` ou `indefinida` (não dá para saber pelo objeto e pelas linhas). */
 export type Natureza = 'engenharia' | 'comum' | 'indefinida';
 
+/**
+ * Natureza do objeto para o piso de inexequibilidade (que só vale para obra e engenharia):
+ * - `comum`: começa por aquisição, compra, fornecimento ou locação, sem verbo de serviço;
+ * - `indefinida`: compra com serviço junto ("fornecimento e instalação"), sistema/software,
+ *   ou nenhum sinal; a tela mostra o piso com a ressalva "se for obra/serviço de engenharia";
+ * - `engenharia`: verbo de serviço, termo de obra ou linha "redes", sem sinal de compra.
+ */
 export function naturezaDoObjeto(e: Pick<EditalResumo, 'objeto' | 'linhas'>): Natureza {
-  if (ENGENHARIA.test(e.objeto) || e.linhas.includes('redes')) return 'engenharia';
-  return COMUM.test(e.objeto) ? 'comum' : 'indefinida';
+  const texto = e.objeto.replace(MAO_DE_OBRA, ' ');
+  if (SISTEMA.test(texto)) return 'indefinida';
+  const servico = SERVICO.test(texto);
+  if (COMPRA.test(texto)) return servico ? 'indefinida' : 'comum';
+  if (servico || ENGENHARIA.test(texto) || e.linhas.includes('redes')) return 'engenharia';
+  return 'indefinida';
 }
 
-/** O piso de inexequibilidade por regime, em texto (a régua e os preços usam o mesmo). */
+/** As duas regras de piso de inexequibilidade, em texto (a régua e os preços usam o mesmo). */
 export const LEI_DO_PISO = {
-  lei_14133: 'presunção relativa, Lei 14.133 art. 59 §4º',
+  lei_14133:
+    'Lei 14.133 art. 59 §4º: em obras e serviços de engenharia, propostas abaixo de 75% do ' +
+    'estimado serão consideradas inexequíveis (presunção relativa, segundo o TCU)',
   lei_13303:
-    'Lei 13.303 art. 56 §3º: 70% do menor valor entre o orçamento e a média das propostas ' +
-    'acima de 50% do orçamento — depende das propostas',
+    'Lei 13.303 art. 56 §3º: em obras e serviços de engenharia, 70% do menor valor entre o ' +
+    'orçamento e a média das propostas acima de 50% do orçamento — depende das propostas',
 } as const;

@@ -13,12 +13,14 @@ export function paraCsv(cabecalho: readonly string[], linhas: readonly (readonly
   return BOM + [cabecalho, ...linhas].map(l => l.map(campo).join(SEPARADOR)).join('\r\n') + '\r\n';
 }
 
-// Célula que começa com um destes vira fórmula no Excel e no LibreOffice, mesmo entre aspas.
-const INICIO_DE_FORMULA = /^[=+\-@\t\r]/;
+// Célula que começa com um destes vira fórmula no Excel e no LibreOffice, mesmo entre aspas,
+// inclusive nas variantes de largura total (＝ ＋ － ＠).
+const INICIO_DE_FORMULA = /^[=+\-@\t\r\uFF1D\uFF0B\uFF0D\uFF20]/;
 
 /**
  * Texto livre (objeto, órgão: vêm de fontes externas) neutralizado contra injeção de fórmula
- * (OWASP, CSV injection): um apóstrofo na frente quando começa com =, +, -, @, TAB ou CR.
+ * (OWASP, CSV injection): um apóstrofo na frente quando começa com =, +, -, @, TAB ou CR
+ * (ou ＝ ＋ － ＠).
  * Número não passa por aqui (use `numeroCsv`).
  */
 export const textoCsv = (valor: string): string =>

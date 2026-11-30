@@ -34,10 +34,18 @@ function faixaDeDesconto(regua: Regua): string {
   );
 }
 
-type Props = {reguas: Regua[]; limite: string; regime: Historico['regime']};
+type Props = {reguas: Regua[]; regime: Historico['regime']};
+
+const REGRA: Record<Historico['regime'], string> = {
+  lei_14133: `${LEI_DO_PISO.lei_14133}.`,
+  lei_13303: `Estatal: ${LEI_DO_PISO.lei_13303}.`,
+  nao_identificado:
+    `Regime do órgão não identificado. Administração direta ou autarquia: ${LEI_DO_PISO.lei_14133}. ` +
+    `Estatal: ${LEI_DO_PISO.lei_13303}.`,
+};
 
 /** Faixa de desconto dos vencedores (uma por linha do edital) e o limite de inexequibilidade. */
-export function ReguaDesconto({reguas, limite, regime}: Props) {
+export function ReguaDesconto({reguas, regime}: Props) {
   return (
     <VStack gap={2}>
       {reguas.length > 0 && (
@@ -67,10 +75,7 @@ export function ReguaDesconto({reguas, limite, regime}: Props) {
         </List>
       )}
       <Text type="supporting" color="secondary">
-        {regime === 'lei_13303'
-          ? `Estatal: ${LEI_DO_PISO.lei_13303}.`
-          : `Obras e serviços de engenharia: abaixo de ${formatarPercentual(limite)} do estimado a ` +
-            `proposta é presumida inexequível (${LEI_DO_PISO.lei_14133}).`}
+        {REGRA[regime]}
       </Text>
     </VStack>
   );

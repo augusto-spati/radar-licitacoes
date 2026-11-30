@@ -467,8 +467,8 @@ describe('Detalhe: histórico do órgão', () => {
     expect(screen.queryByText('poucos casos')).toBeNull();
     expect(
       screen.getByText(
-        'Obras e serviços de engenharia: abaixo de 75% do estimado a proposta é presumida ' +
-          'inexequível (presunção relativa, Lei 14.133 art. 59 §4º).',
+        'Lei 14.133 art. 59 §4º: em obras e serviços de engenharia, propostas abaixo de 75% do ' +
+          'estimado serão consideradas inexequíveis (presunção relativa, segundo o TCU).',
       ),
     ).toBeTruthy();
   });
@@ -505,7 +505,7 @@ describe('Detalhe: histórico do órgão', () => {
       ),
     ).toBeTruthy();
     expect(
-      screen.getByText(/^Estatal: Lei 13\.303 art\. 56 §3º: 70% do menor valor entre o orçamento/),
+      screen.getByText(/^Estatal: Lei 13\.303 art\. 56 §3º: em obras e serviços de engenharia, 70% do menor valor/),
     ).toBeTruthy();
   });
 
@@ -557,7 +557,7 @@ describe('Detalhe: histórico do órgão', () => {
     ).toBeTruthy();
     expect(screen.queryByRole('heading', {name: 'Quem vence'})).toBeNull();
     expect(screen.queryByRole('heading', {name: 'Últimas contratações'})).toBeNull();
-    expect(screen.getByText(/abaixo de 75% do estimado/)).toBeTruthy();
+    expect(screen.getByText(/^Lei 14.133 art. 59 §4º: em obras/)).toBeTruthy();
   });
 
   it('mais de um vencedor "Pessoa física" aparece sem chave repetida', async () => {
@@ -763,9 +763,16 @@ describe('Detalhe: preços de referência', () => {
     expect(within(segunda!).getByText('preços de 03/2025')).toBeTruthy();
   });
 
+  const LEI_14133 =
+    'Lei 14.133 art. 59 §4º: em obras e serviços de engenharia, propostas abaixo de 75% do ' +
+    'estimado serão consideradas inexequíveis (presunção relativa, segundo o TCU).';
+  const LEI_13303 =
+    'Lei 13.303 art. 56 §3º: em obras e serviços de engenharia, 70% do menor valor entre o ' +
+    'orçamento e a média das propostas acima de 50% do orçamento — depende das propostas; ' +
+    'referência máxima: 70% do estimado = R$ 591.500,00.';
   const PISO_14133 =
-    'Piso de inexequibilidade (estimativa; presunção relativa, Lei 14.133 art. 59 §4º): ' +
-    'R$ 633.750,00, 75% do estimado de R$ 845.000,00.';
+    'Piso de inexequibilidade (estimativa): R$ 633.750,00, 75% do estimado de R$ 845.000,00. ' +
+    LEI_14133;
 
   it('corte provável e piso de 75% (presunção relativa) no topo, como estimativa', async () => {
     abrirCom(async () => ({uf: 'PE', referencias: [referencia()]}), {
@@ -828,14 +835,26 @@ describe('Detalhe: preços de referência', () => {
         historico({regime: 'lei_13303', limite_inexequivel: '0.70'}),
     });
     expect(
-      await screen.findByText(
-        'Lei 13.303 art. 56 §3º: 70% do menor valor entre o orçamento e a média das propostas ' +
-          'acima de 50% do orçamento — depende das propostas; referência máxima: 70% do ' +
-          'estimado = R$ 591.500,00.',
-      ),
+      await screen.findByText(LEI_13303),
     ).toBeTruthy();
     expect(screen.queryByText(/^Piso de inexequibilidade/)).toBeNull();
     expect(screen.queryByText(/^Atenção/)).toBeNull();
+  });
+
+  it('regime não identificado mostra as duas regras, sem aviso de corte', async () => {
+    abrirCom(async () => ({uf: 'PE', referencias: []}), {
+      historico: async () => historico({regime: 'nao_identificado'}),
+    });
+    expect(
+      await screen.findByText(
+        'Regime do órgão não identificado: valem as duas regras abaixo, conforme o órgão.',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText(PISO_14133)).toBeTruthy();
+    expect(screen.getByText(LEI_13303)).toBeTruthy();
+    expect(screen.queryByText(/^Atenção/)).toBeNull();
+    // A régua do histórico também diz as duas.
+    expect(screen.getByText(/^Regime do órgão não identificado\. Administração direta/)).toBeTruthy();
   });
 
   it('objeto sem como saber diz "se for obra"; fornecimento comum não tem piso', async () => {
@@ -851,7 +870,7 @@ describe('Detalhe: preços de referência', () => {
     abrirObjeto('Pesquisa de vazamentos não visíveis');
     expect(
       await screen.findByText(
-        /^Se for obra\/serviço de engenharia, piso de inexequibilidade \(estimativa; presunção relativa/,
+        /^Se for obra\/serviço de engenharia: piso de inexequibilidade \(estimativa\): R\$ /,
       ),
     ).toBeTruthy();
     cleanup();
@@ -892,7 +911,7 @@ describe('Detalhe: preços de referência', () => {
       historico: async () => historico(),
       valorDoEdital: true,
     });
-    expect(await screen.findByText(/75% do estimado de R\$ 845\.000,00 \(valor tirado do edital\)\.$/)).toBeTruthy();
+    expect(await screen.findByText(/75% do estimado de R\$ 845\.000,00 \(valor tirado do edital\)\. Lei 14\.133/)).toBeTruthy();
     cleanup();
 
     abrirCom(async () => ({uf: 'PE', referencias: [referencia()]}), {

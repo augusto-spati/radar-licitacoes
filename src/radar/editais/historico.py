@@ -11,9 +11,12 @@ os processos dele no TCE-PE.
 
 import re
 import statistics
+import tomllib
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
+from functools import cache
+from importlib import resources
 from typing import Any, Literal
 from zoneinfo import ZoneInfo
 
@@ -50,12 +53,25 @@ MESES_RECORTE = 24
 ULTIMAS = 10
 TOP_VENCEDORES = 5
 MINIMO_CASOS = 5
-# Regime de licitação do órgão, de forma genérica: estatal (Lei 13.303) quando a fonte é o
-# portal de uma companhia estadual ou o nome do órgão é de sociedade ("COMPANHIA", "CIA",
-# "S.A.", "S/A"); o resto, Lei 14.133. Sem lista de CNPJ.
-type Regime = Literal["lei_13303", "lei_14133"]
-FONTES_ESTATAIS = frozenset({"sanepar", "compesa", "caesb"})
-_NOME_ESTATAL = re.compile(r"\b(?:COMPANHIA|CIA)\b|\bS\s*[./]\s*A\b\.?", re.IGNORECASE)
+# Regime de licitação do órgão (ver `regime_do_orgao`). Sem lista de CNPJ: estatais de
+# saneamento pela fonte ou pela sigla (lista explícita em `estatais.toml`), sociedades pelo
+# nome; administração direta e autarquias pelo nome; o resto, `nao_identificado`.
+type Regime = Literal["lei_13303", "lei_14133", "nao_identificado"]
+# "... S.A.", "... S/A", "... SA" no fim do nome; "Companhia de Saneamento/Água/Esgoto";
+# empresa pública ("EMPRESA MUNICIPAL DE ...").
+_NOME_13303 = re.compile(
+    r"\bS\s*[./]?\s*A\.?\s*$"
+    r"|\bCOMPANHIA\s+(?:\w+\s+)?DE\s+(?:SANEAMENTO|[ÁA]GUAS?|ESGOTOS?)\b"
+    r"|^\s*EMPRESA\b",
+    re.IGNORECASE,
+)
+# Administração direta, autarquias e fundações (Lei 14.133).
+_NOME_14133 = re.compile(
+    r"\b(?:MUNIC[ÍI]PIO|PREFEITURA|C[ÂA]MARA|SECRETARIA|ESTADO\s+D[EOA]|GOVERNO|MINIST[ÉE]RIO"
+    r"|SERVI[ÇC]O\s+AUT[ÔO]NOMO|SAAE|SAE|SEMAE|AUTARQUIA|DEPARTAMENTO|FUNDO|FUNDA[ÇC][ÃA]O"
+    r"|INSTITUTO|UNIVERSIDADE|AG[ÊE]NCIA|CONS[ÓO]RCIO|TRIBUNAL|COMANDO|POL[ÍI]CIA)\b",
+    re.IGNORECASE,
+)
 # 14.133 art. 59 § 4º (obras e engenharia, presunção relativa); 13.303 art. 56 § 3º: 70% do
 # menor entre o orçamento e a média das propostas acima de 50% dele (teto do piso).
 LIMITE_14133 = Decimal("0.75")
@@ -113,15 +129,38 @@ class HistoricoOrgao:
     limite_inexequivel: Decimal
 
 
+@cache
+def _estatais() -> tuple[frozenset[str], re.Pattern[str]]:
+    """Fontes e siglas de `estatais.toml`; a sigla casa como palavra inteira no nome."""
+    dados = tomllib.loads(
+        resources.files("radar.editais").joinpath("estatais.toml").read_text(encoding="utf-8")
+    )
+    siglas = "|".join(re.escape(s) for s in dados["siglas"])
+    return (
+        frozenset(dados["fontes"]),
+        re.compile(rf"(?<![A-Z0-9])(?:{siglas})(?![A-Z0-9])", re.IGNORECASE),
+    )
+
+
 def regime_do_orgao(fonte: str, orgao_nome: str | None) -> Regime:
-    """`lei_13303` para companhia estatal (pela fonte ou pelo nome do órgão); senão `lei_14133`."""
-    if fonte in FONTES_ESTATAIS or _NOME_ESTATAL.search(orgao_nome or ""):
+    """Regime de licitação do órgão, na ordem:
+
+    1. `lei_13303`: fonte de estatal, sigla da lista, nome de sociedade ("S.A." no fim,
+       "Companhia de Saneamento") ou de empresa pública ("EMPRESA ...");
+    2. `lei_14133`: administração direta, autarquia ou fundação pelo nome;
+    3. `nao_identificado`: o resto (a tela mostra as duas regras).
+    """
+    fontes, siglas = _estatais()
+    nome = orgao_nome or ""
+    if fonte in fontes or siglas.search(nome) or _NOME_13303.search(nome):
         return "lei_13303"
-    return "lei_14133"
+    if _NOME_14133.search(nome):
+        return "lei_14133"
+    return "nao_identificado"
 
 
 def limite_inexequivel(regime: Regime) -> Decimal:
-    """0,70 (teto do piso da 13.303) ou 0,75 (presunção da 14.133) do estimado."""
+    """0,70 (teto do piso da 13.303) só na estatal; 0,75 (14.133) no resto, o mais conservador."""
     return LIMITE_13303 if regime == "lei_13303" else LIMITE_14133
 
 

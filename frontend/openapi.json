@@ -800,7 +800,8 @@
           "regime": {
             "enum": [
               "lei_13303",
-              "lei_14133"
+              "lei_14133",
+              "nao_identificado"
             ],
             "title": "Regime",
             "type": "string"

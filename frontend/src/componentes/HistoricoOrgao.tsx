@@ -104,7 +104,6 @@ function Resumo({historico}: {historico: Historico}) {
         {SEM_HISTORICO}
         <ReguaDesconto
           reguas={[]}
-          limite={historico.limite_inexequivel}
           regime={historico.regime}
         />
       </VStack>
@@ -130,7 +129,6 @@ function Resumo({historico}: {historico: Historico}) {
       )}
       <ReguaDesconto
         reguas={historico.reguas}
-        limite={historico.limite_inexequivel}
         regime={historico.regime}
       />
     </VStack>

@@ -16,7 +16,7 @@ describe('csv', () => {
   });
 
   it('texto que começa com =, +, -, @, TAB ou CR ganha apóstrofo (injeção de fórmula)', () => {
-    for (const perigoso of ['=1+1', '+5', '-2', '@SOMA(A1)', '\tx', '\rx']) {
+    for (const perigoso of ['=1+1', '+5', '-2', '@SOMA(A1)', '\tx', '\rx', '＝1+1', '＋5', '－2', '＠SOMA']) {
       expect(textoCsv(perigoso)).toBe(`'${perigoso}`);
     }
     expect(textoCsv('Rede de água')).toBe('Rede de água');

@@ -454,7 +454,7 @@ export interface components {
              * Regime
              * @enum {string}
              */
-            regime: "lei_13303" | "lei_14133";
+            regime: "lei_13303" | "lei_14133" | "nao_identificado";
             /** Reguas */
             reguas: components["schemas"]["ReguaOut"][];
             /** Total */

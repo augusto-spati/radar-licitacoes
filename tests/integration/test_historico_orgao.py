@@ -131,7 +131,11 @@ def test_contagens_ultimas_e_vencedores(sessao: Session) -> None:
     # O nome vem do resultado mais recente (h1, pela data do resultado), como em `ultimas`.
     assert [(v.nome, v.vitorias) for v in historico.vencedores] == [("Acme", 2), ("Beta", 1)]
     assert historico.vencedores[0].desconto_mediano == Decimal("0.2000")
-    assert (historico.regime, historico.limite_inexequivel) == ("lei_14133", Decimal("0.75"))
+    # "Órgão Teste" não diz o regime: não identificado, com o limite conservador da 14.133.
+    assert (historico.regime, historico.limite_inexequivel) == (
+        "nao_identificado",
+        Decimal("0.75"),
+    )
 
 
 def test_desempate_de_vencedores_pela_soma_homologada(sessao: Session) -> None:

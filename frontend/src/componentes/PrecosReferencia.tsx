@@ -210,6 +210,8 @@ function reguaDoCorte(reguas: Regua[], linha: string | null): {regua: Regua | nu
   };
 }
 
+const primeiraMaiuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
 const vezes = (valor: number, fracao: string | null) => valor * (1 - Number(fracao ?? NaN));
 
 type DadosEdital = Pick<EditalResumo, 'valor_estimado' | 'valor_do_edital' | 'objeto' | 'linhas'>;
@@ -250,21 +252,23 @@ function Estimativas({edital, historico}: PropsEstimativas) {
         `faixa ${formatarReais(faixaBaixa)} a ${formatarReais(vezes(valor, regua.p25))}).`;
 
   const natureza = naturezaDoObjeto(edital);
-  const talvez = natureza === 'indefinida';
-  let piso: number | null = null;
-  let textoPiso: string;
-  if (natureza === 'comum') {
-    textoPiso = 'Fornecimento ou serviço comum: a lei não fixa piso percentual de inexequibilidade.';
-  } else if (regime === 'lei_13303') {
-    textoPiso =
-      `${talvez ? 'Se for obra/serviço de engenharia: ' : ''}${LEI_DO_PISO.lei_13303}; ` +
-      `referência máxima: 70% do estimado = ${formatarReais(valor * TETO_13303)}.`;
-  } else {
-    piso = valor * PISO_14133;
-    textoPiso =
-      `${talvez ? 'Se for obra/serviço de engenharia, piso' : 'Piso'} de inexequibilidade ` +
-      `(estimativa; ${LEI_DO_PISO.lei_14133}): ${formatarReais(piso)}, 75% do estimado de ${estimado}.`;
-  }
+  const ressalva = natureza === 'indefinida' ? 'Se for obra/serviço de engenharia: ' : '';
+  const texto14133 =
+    `${ressalva}piso de inexequibilidade (estimativa): ${formatarReais(valor * PISO_14133)}, ` +
+    `75% do estimado de ${estimado}. ${LEI_DO_PISO.lei_14133}.`;
+  const texto13303 =
+    `${ressalva}${LEI_DO_PISO.lei_13303}; referência máxima: 70% do estimado = ` +
+    `${formatarReais(valor * TETO_13303)}.`;
+  const textosPiso =
+    natureza === 'comum'
+      ? ['Fornecimento ou serviço comum: a lei não fixa piso percentual de inexequibilidade.']
+      : regime === 'lei_14133'
+        ? [texto14133]
+        : regime === 'lei_13303'
+          ? [texto13303]
+          : ['Regime do órgão não identificado: valem as duas regras abaixo, conforme o órgão.', texto14133, texto13303];
+  // O aviso só quando o piso é um número firme: 14.133 e objeto de engenharia (ou indefinido).
+  const piso = natureza !== 'comum' && regime === 'lei_14133' ? valor * PISO_14133 : null;
   const aviso =
     piso === null || corte === null || faixaBaixa === null
       ? null
@@ -276,7 +280,11 @@ function Estimativas({edital, historico}: PropsEstimativas) {
   return (
     <VStack gap={1}>
       <Text type="body">{textoCorte}</Text>
-      <Text type="body">{textoPiso}</Text>
+      {textosPiso.map(t => (
+        <Text key={t} type="body">
+          {primeiraMaiuscula(t)}
+        </Text>
+      ))}
       {aviso !== null && (
         <Text type="body" weight="semibold">
           {aviso}
