@@ -292,8 +292,11 @@ def regime_do_edital(
     """Estatal (Lei 13.303 + regulamento próprio) ou Lei 14.133, e de onde veio a resposta."""
     if fonte in catalogo.regimes.fontes_13303:
         return "13303-analogia", "fonte"
-    nome = f" {_plano(orgao_nome or '')} "
-    if any(termo in nome for termo in catalogo.regimes.termos_orgao_13303):
+    nome = _plano(orgao_nome or "")
+    if any(
+        re.search(rf"(?<![a-z0-9]){re.escape(termo)}(?![a-z0-9])", nome)
+        for termo in catalogo.regimes.termos_orgao_13303
+    ):
         return "13303-analogia", "nome_orgao"
     return catalogo.regimes.padrao, "padrao"
 

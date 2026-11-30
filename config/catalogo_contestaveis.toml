@@ -27,13 +27,13 @@ versao = "2026-11-29"
 padrao = "14133"
 fontes_13303 = ["sanepar", "compesa", "caesb"]
 # Termos (sem acento, minúsculas) procurados no nome do órgão quando a fonte não decide.
+# Casam como palavra inteira: "cia" não casa com "agência" nem com "polícia".
 termos_orgao_13303 = [
     "companhia",
-    "cia.",
-    "cia ",
+    "cia",
     "s.a.",
+    "s.a",
     "s/a",
-    " sa ",
     "sociedade de economia mista",
     "empresa publica",
 ]
