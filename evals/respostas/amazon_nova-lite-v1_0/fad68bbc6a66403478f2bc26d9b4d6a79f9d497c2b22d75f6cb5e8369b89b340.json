@@ -1,0 +1,9 @@
+{
+  "chave": "fad68bbc6a66403478f2bc26d9b4d6a79f9d497c2b22d75f6cb5e8369b89b340",
+  "custo_usd": "0.00087282",
+  "latencia_ms": 2506,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"garantia para cumprimento do contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Por ocasição da assinatura do contrato será exigida da licitante vencedora prestação de garantia para cumprimento deste, em favor desta Prefeitura, correspondendo a 5% (cinco por cento) do seu valor global, conforme disposicão contida no art. 98 da Lei nº 14.133/21 e suas alterações.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"não obrigatória\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A visita técnica NÃO será obrigatória\"}]}",
+  "tokens_entrada": 13423,
+  "tokens_saida": 281
+}

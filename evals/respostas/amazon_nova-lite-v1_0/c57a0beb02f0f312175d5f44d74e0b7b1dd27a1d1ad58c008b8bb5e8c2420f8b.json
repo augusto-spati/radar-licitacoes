@@ -1,0 +1,9 @@
+{
+  "chave": "c57a0beb02f0f312175d5f44d74e0b7b1dd27a1d1ad58c008b8bb5e8c2420f8b",
+  "custo_usd": "0.00092592",
+  "latencia_ms": 3182,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"garantia para cumprimento do contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Por ocasião da assinatura do contrato será exigida da licitante vencedora prestação de garantia para cumprimento deste, em favor desta Prefeitura, correspondendo a 5% (cinco por cento) do seu valor global, conforme disposicão contida no art. 98 da Lei nº 14.133/21 e suas alterações.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A visita técnica NÃO será obrigatória\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"O prazo de vigência do contrato assim como da execução dos serviços será de 12 meses, contados da emisão da Ordem de Início de Serviços, emitida pela Secretaria Municipal de Obras e Serviços Públicos, podendo ser prorrogado nos termos do artigo 105 e ss., da lei nº 14.133/2021.\"}]}",
+  "tokens_entrada": 13628,
+  "tokens_saida": 451
+}

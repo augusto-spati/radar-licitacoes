@@ -167,10 +167,12 @@ O prompt não mudou nesta rodada (mudar custa reextração de tudo). O conserto 
 
 Outros casos para o mesmo eval: "serviços com mais de 50 funcionários devem ter um Técnico de Segurança do Trabalho", multa de 0,5% ao dia, aditivo de 25%, meta de 50% da remuneração variável, "camada de CBUQ de espessura mínima de 3 cm" e "mais de 100 m de vala sem o respectivo assentamento". Os dois últimos são os que a regra sozinha não separa (unidade física); hoje só a guarda de seção os tira.
 
+Feito depois (P3 da auditoria, cinco rodadas). O prompt com a regra não segurou o Nova Lite (o cabo de aço voltou com 3 atestados, a SST com 1), e a separação foi para o código: a ancoragem gradua o `atestado_tecnico` pela linguagem de comprovação de habilitação. Com ela na janela curta (3 mil caracteres, 12 mil em quadro por lotes), fica; só na janela longa (20 mil), fica marcado, sem quantidade; sem ela, é descartado (`atestado_sem_habilitacao`). As janelas atravessam o começo do pedaço pelo texto das páginas anteriores, que não vai ao modelo nem à chave do cache, e valem para as respostas já em cache. Atestado citado com uma palavra trocada no fim fica pela frase inicial que ancora, sem quantidade. A regra 12 voltou ao texto original, com uma frase a mais (atestado sem quantidade escrita, como a CAT, também é achado, com `numero` null); a regra 21 põe faturamento, receita bruta e rentabilidade em `documento_habilitacao` `faturamento_ou_rentabilidade`. Em `evals/casos/` há 2 casos negativos (`maximo`) e 4 positivos de texto real do conjunto ajuste (`minimo`). O prompt muda a chave do cache: rodar `radar avaliar rodar --modo gravar --conjunto ajuste` antes do deploy.
+
 ## O que ficou de fora
 
 - A quantidade total da parcela (o denominador da regra dos 50%) não sai da extração.
-- Mudança do prompt da extração (acima), campo próprio para faturamento, e separar no dado o atestado do profissional (CAT) do da empresa: quantidade mínima no acervo do profissional é outra tese e hoje cai na hipótese dos 50%.
+- Campo estruturado para faturamento (valor e base; hoje é só o trecho em `documentos`), e separar no dado o atestado do profissional (CAT) do da empresa: quantidade mínima no acervo do profissional é outra tese e hoje cai na hipótese dos 50%.
 - Índice com `conflito` (dois valores no edital, ou comunicado que muda o índice) continua calado, sem virar hipótese.
 - Três estados de citação (lei, enunciado, secundário): os enunciados lidos continuam como "secundário" até alguém abrir o inteiro teor.
 - Entradas sem campo ou sem citação segura: atestado para itens abaixo de 4% do valor, quantitativo no atestado do profissional, registro ou certificado não previsto em lei e a súmula TCU 272.

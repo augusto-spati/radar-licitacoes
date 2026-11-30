@@ -78,8 +78,15 @@ DOCUMENTOS: tuple[str, ...] = (
     "registro_conselho",
     "contrato_social",
     "declaracao_menor",
+    # Piso de faturamento ou receita bruta, ou índice de rentabilidade ou lucratividade: não é
+    # documento que a empresa tem ou não tem, mas fica aqui para chegar à regra de pontos
+    # contestáveis (`faturamento_ou_rentabilidade`) sem depender de `outro`.
+    "faturamento_ou_rentabilidade",
     "outro",
 )
+# Documentos que podem vir mais de uma vez com trechos diferentes (faturamento e
+# rentabilidade são exigências distintas): a junção guarda um por trecho, não um por valor.
+DOCUMENTOS_POR_TRECHO: frozenset[str] = frozenset({"faturamento_ou_rentabilidade"})
 
 
 class Achado(BaseModel):

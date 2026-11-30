@@ -5,9 +5,12 @@ import math
 import re
 import unicodedata
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 CARACTERES_POR_TRECHO = 60_000
+# Quanto do texto anterior ao trecho fica em `Trecho.antes`: folga sobre a maior janela das
+# guardas do atestado (`normalizacao.JANELA_LONGA`, 20 mil caracteres já dobrados).
+CONTEXTO_ANTERIOR = 40_000
 
 
 @dataclass(frozen=True)
@@ -15,6 +18,10 @@ class Trecho:
     texto: str
     pagina_inicial: int
     pagina_final: int
+    # O texto real que vem antes do trecho (as unidades anteriores, inclusive as partes
+    # anteriores de uma página maior que o trecho), até `CONTEXTO_ANTERIOR` caracteres. Só
+    # para a janela das guardas do atestado na ancoragem: nunca vai ao modelo.
+    antes: str = field(default="", compare=False, repr=False)
 
 
 def _marcador(pagina: int) -> str:
@@ -33,6 +40,18 @@ def _unidades(paginas: list[str], caracteres: int) -> list[tuple[int, str]]:
         for inicio in range(0, len(texto), tamanho):
             unidades.append((numero, marcador + texto[inicio : inicio + tamanho]))
     return unidades
+
+
+def _antes(unidades: list[tuple[int, str]], inicio: int) -> str:
+    """As unidades antes de `inicio`, de trás para a frente, até `CONTEXTO_ANTERIOR`."""
+    partes: list[str] = []
+    tamanho = 0
+    for _, texto in reversed(unidades[:inicio]):
+        partes.append(texto)
+        tamanho += len(texto) + 1
+        if tamanho >= CONTEXTO_ANTERIOR:
+            break
+    return "\n".join(reversed(partes))[-CONTEXTO_ANTERIOR:]
 
 
 def dividir(paginas: list[str], caracteres: int = CARACTERES_POR_TRECHO) -> list[Trecho]:
@@ -60,6 +79,7 @@ def dividir(paginas: list[str], caracteres: int = CARACTERES_POR_TRECHO) -> list
                 texto="\n".join(texto for _, texto in janela),
                 pagina_inicial=janela[0][0],
                 pagina_final=janela[-1][0],
+                antes=_antes(unidades, inicio),
             )
         )
         if fim == len(unidades) - 1:

@@ -163,7 +163,8 @@ def test_aproximado_atravessa_marcador_de_pagina_e_fica_na_pagina_inicial() -> N
     # Auditoria de 29/11/2026: a exigência partida pela quebra de página não ancorava e sumia
     # (falso "apto" por omissão). O marcador não conta; a página é a do começo do trecho.
     texto = (
-        "[[pagina 3]]\nExecução de no mínimo 4.500.000 m de pesquisa\n[[pagina 4]]\n"
+        "[[pagina 3]]\nOs atestados deverão comprovar:\n"
+        "Execução de no mínimo 4.500.000 m de pesquisa\n[[pagina 4]]\n"
         "e detecção de vazamentos em redes de distribuição de água."
     )
     citado = (
@@ -206,7 +207,7 @@ def test_trechos_de_30_mil_cobrem_ao_menos_o_que_os_de_60_mil_cobriam() -> None:
 
 
 def test_trecho_que_comeca_no_meio_da_palavra_fica_com_a_palavra_inteira() -> None:
-    texto = "Execução de rede de água com extensão mínima de 2.000 m em PEAD."
+    texto = "Atestado de: Execução de rede de água com extensão mínima de 2.000 m em PEAD."
     citado = "xecução de rede de água com extensão mínima de 2.000 m"
     achado = _achado("atestado_tecnico", "rede", 2000, "m", citado)
     [ancorado], _ = ancorar([achado], texto, 1)

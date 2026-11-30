@@ -1,0 +1,9 @@
+{
+  "chave": "204677865fce29d95cb99d57ec9309e8d0c9a6622bf67b137dd21989b30fdd40",
+  "custo_usd": "0.00092814",
+  "latencia_ms": 2589,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_proposta\", \"valor\": \"garantia da proposta\", \"numero\": 1, \"unidade\": \"%\", \"trecho\": \"No ato de cadastramento da proposta deverá ser anexada, nos termos do artigo 58 da Lei nº 14.133, a comprovação de recolhimento da garantia da proposta, como requisito de pré-habilitação, no percentual de 1% (um por cento) do valor estimado para a contratação, devendo ser prestada na forma do artigo 96 da Lei 14.133.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"Caso a empresa licitante apresente a certida o do SISTEMA DE CADASTRAMENTO UNIFICADO DE FORNECEDORES – SICAF do Governo Federal, ficará dispensada da apresentação dos documentos de que tratam os subitens 16.3 (HABILITACÃO JURÍDICA) e 16.4 (REGULARIDADE FISCAL E TRABALHISTA), deste Edital.\"}]}",
+  "tokens_entrada": 14029,
+  "tokens_saida": 360
+}

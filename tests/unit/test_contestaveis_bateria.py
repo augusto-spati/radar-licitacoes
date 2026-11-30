@@ -108,6 +108,20 @@ def so_marcado_fora_da_habilitacao(exigencias: dict[str, Any]) -> bool:
     )
 
 
+def descartado_pela_trava(exigencias: dict[str, Any], descartados: int) -> bool:
+    """Sem nenhuma linguagem de habilitação no trecho nem na janela, a ancoragem descarta o
+    atestado (`atestado_sem_habilitacao`, rodada 2 do P3)."""
+    return descartados == 1 and exigencias["atestados"] == []
+
+
+def nao_segura_a_quantidade(exigencias: dict[str, Any], descartados: int) -> bool:
+    """Descartado pela trava, ou (com linguagem larga mas sem título de habilitação técnica)
+    marcado pela guarda de seção: em nenhum caso a quantidade fica."""
+    return descartado_pela_trava(exigencias, descartados) or (
+        descartados == 0 and so_marcado_fora_da_habilitacao(exigencias)
+    )
+
+
 def pontos(resultado: Contestaveis) -> dict[str, str]:
     """id da entrada -> "firme" ou "hipotese" (a hipótese é o ponto condicional)."""
     return {p.id: HIPOTESE if p.condicional else FIRME for p in resultado.pontos}
@@ -1102,7 +1116,9 @@ HOLDOUT_DAS_REGRAS: list[tuple[str, dict[str, Any], dict[str, str]]] = [
 def test_holdout_ponta_a_ponta(
     catalogo: Catalogo, achado: Achado, esperado: dict[str, str]
 ) -> None:
-    exigencias, _ = extrair([achado], achado.trecho)
+    # Com o título de habilitação antes: o holdout mede as regras, não a trava da ancoragem
+    # (bullet sem nenhum contexto de habilitação é descartado, `atestado_sem_habilitacao`).
+    exigencias, _ = extrair([achado], TITULO_DO_QUADRO + achado.trecho)
 
     assert avaliado(catalogo, exigencias) == esperado
 
@@ -1123,7 +1139,7 @@ def test_holdout_das_regras(
     [(CBUQ, 3, "cm"), (VALA, 100, "m")],
     ids=["H09 CBUQ com 3 cm", "H10 100 m de vala aberta"],
 )
-def test_holdout_unidade_fisica_em_clausula_de_execucao_e_marcada_na_ancoragem(
+def test_holdout_unidade_fisica_em_clausula_de_execucao_e_descartada_na_ancoragem(
     catalogo: Catalogo,
     trecho: str,
     numero: float,
@@ -1132,14 +1148,14 @@ def test_holdout_unidade_fisica_em_clausula_de_execucao_e_marcada_na_ancoragem(
 ) -> None:
     # "3 cm de CBUQ" e "100 m de vala" são unidades físicas: pelo trecho, a regra não as
     # separa de um atestado. Quem separa é a seção: nenhuma menção de habilitação técnica na
-    # janela antes do trecho, o achado perde a quantidade na ancoragem, e é logado.
+    # janela antes do trecho (nem a linguagem larga de comprovação): a trava descarta, e loga.
     achado = ach("atestado_tecnico", "serviço", numero, unidade, trecho)
 
     with caplog.at_level(logging.INFO, logger="radar.analise.normalizacao"):
         exigencias, descartados = extrair([achado], SECAO_DE_EXECUCAO + trecho)
 
-    assert descartados == 0 and so_marcado_fora_da_habilitacao(exigencias)
-    assert any(r.getMessage() == "atestado_fora_da_habilitacao" for r in caplog.records)
+    assert descartado_pela_trava(exigencias, descartados)
+    assert any(getattr(r, "motivo", None) == "atestado_sem_habilitacao" for r in caplog.records)
     assert avaliado(catalogo, exigencias) == {}
 
 
@@ -1150,15 +1166,15 @@ def test_o_holdout_tem_os_16_casos_da_auditoria() -> None:
 def test_limite_conhecido_sem_o_texto_em_volta_a_regra_nao_separa_execucao_de_atestado(
     catalogo: Catalogo,
 ) -> None:
-    # Registro do limite (H09 e H10 da auditoria): no começo do pedaço enviado à IA a janela
-    # não tem o que olhar, o achado fica, e a regra, só com o trecho, emite a hipótese (que
-    # fica fora da visão principal da tela). O conserto de verdade é no prompt (próximo passo).
+    # H09 e H10 da auditoria no começo do pedaço enviado à IA: a janela cortada conta com o
+    # que houver (o pedaço anterior, que se sobrepõe em uma página, tem a janela inteira). Sem
+    # linguagem de habilitação nem no trecho, a trava descarta e nenhum ponto sai.
     achado = ach("atestado_tecnico", "serviço", 100, "m", VALA)
 
     exigencias, descartados = extrair([achado], VALA)
 
-    assert descartados == 0
-    assert avaliado(catalogo, exigencias) == {A50: HIPOTESE}
+    assert descartado_pela_trava(exigencias, descartados)
+    assert avaliado(catalogo, exigencias) == {}
 
 
 # ------------------------------------------------------------------------------------------
@@ -1214,7 +1230,7 @@ def test_atestado_que_nao_e_de_capacidade_tecnica_nao_segura_o_achado(falsa_menc
 
     exigencias, descartados = extrair([achado], SECAO_DE_EXECUCAO + falsa_mencao + VALA)
 
-    assert descartados == 0 and so_marcado_fora_da_habilitacao(exigencias)
+    assert nao_segura_a_quantidade(exigencias, descartados)
 
 
 def test_mencao_de_habilitacao_fora_da_janela_nao_segura_o_achado() -> None:
@@ -1222,6 +1238,8 @@ def test_mencao_de_habilitacao_fora_da_janela_nao_segura_o_achado() -> None:
 
     exigencias, descartados = extrair([achado], TITULO_DO_QUADRO + SECAO_DE_EXECUCAO + VALA)
 
+    # Rodada 4: o título está além da janela curta, mas dentro da longa: fica marcado, sem
+    # quantidade (como a P2), nunca descartado nem com a quantidade.
     assert descartados == 0 and so_marcado_fora_da_habilitacao(exigencias)
 
 
@@ -1248,11 +1266,10 @@ def test_cabo_de_aco_com_fios_partidos_nao_vira_atestado_acima_de_50(
     quantidade mínima acima de 50% da parcela", com a lei e a súmula como fundamento."""
     achado = ach("atestado_tecnico", "substituição de cabos de aço", 5, "porcentagem", FIOS)
 
-    # 1ª barreira, na extração: a cláusula está na seção de segurança, longe da habilitação.
-    # O achado não é descartado (a comparação continua vendo o item, como "verificar"): perde
-    # a quantidade e fica marcado, e ponto nenhum sai dele.
+    # 1ª barreira, na extração: a cláusula está na seção de segurança, sem linguagem de
+    # habilitação no trecho nem na janela: a trava descarta o achado.
     exigencias, descartados = extrair([achado], SECAO_DE_EXECUCAO + FIOS)
-    assert descartados == 0 and so_marcado_fora_da_habilitacao(exigencias)
+    assert descartado_pela_trava(exigencias, descartados)
     assert avaliado(catalogo, exigencias) == {}
 
     # 2ª barreira, na regra: a análise já gravada (antes da guarda) também não gera ponto,
@@ -1391,8 +1408,8 @@ def test_oe_269_atestados_fisicos_indices_e_pl_sem_a_meta_nem_o_somatorio(
     exigencias, descartados = extrair([*OE269_ATESTADOS, *OE269_DEMAIS, OE269_META], texto, None)
     resultado = avaliar(exigencias, SANEPAR, catalogo, HOJE)
 
-    # A meta de remuneração é marcada na ancoragem (seção de execução): fica na comparação,
-    # sem quantidade, e fora dos pontos.
+    # A meta de remuneração, na seção de execução: a habilitação está além da janela curta,
+    # mas dentro da longa (rodada 4): fica marcada, sem quantidade, e fora dos pontos.
     assert descartados == 0
     [meta] = [a for a in exigencias["atestados"] if a["trecho"] == META]
     assert meta["quantidade"] is None and meta["quantidade_sem_lastro"] is True

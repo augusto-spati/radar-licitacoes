@@ -1,0 +1,9 @@
+{
+  "chave": "086f47ea8904661571282217fd3640dcb18a8a8de0f6e5c506ab1d2658d97f2d",
+  "custo_usd": "0.00062724",
+  "latencia_ms": 4362,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"É vedado à CONTRATADA ceder ou transferir, total ou parcialmente, os direitos, obrigações ou garantias decorrentes deste Contrato, salvo prévia e expressa autorização da CONTRATANTE, permanecendo, em qualquer hipótese, integralmente responsável pelo fiel cumprimento do ajuste.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Fica também expressamente proibido à CONTRATADA subcontratar, no todo ou em parte, a execução do objeto, sem prévia autorização escrita da CONTRATANTE, ficando ressaltado que se concedida essa autorização, obriga-se a CONTRATADA a celebrar essa subcontratação com inteira observância aos termos e condições do presente instrumento, continuando sob sua integral e exclusiva responsabilidade a prestação de serviços contratados.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As penalidades passíveis de aplicação são: a) advertência; b) multa; c) impedimento de licitar e contratar; d) declaração de inidoneidade para licitar ou contratar.\"}]}",
+  "tokens_entrada": 8362,
+  "tokens_saida": 523
+}

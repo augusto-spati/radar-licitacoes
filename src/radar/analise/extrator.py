@@ -84,7 +84,7 @@ def _plano(texto: str) -> str:
 
 
 def _marcar_comunicado(
-    ancorado: AchadoAncorado, trecho: Trecho, de_comunicado: frozenset[int]
+    ancorado: AchadoAncorado, trecho: Trecho, de_comunicado: frozenset[int], anterior: str = ""
 ) -> AchadoAncorado:
     """Achado ancorado em página de comunicado fica marcado (achado comum, que nunca substitui
     nem decide sozinho). Se o mesmo texto também está no edital dentro do trecho (a resposta
@@ -96,7 +96,7 @@ def _marcar_comunicado(
     if ancorado.pagina not in de_comunicado:
         return ancorado
     so_edital = sem_paginas(trecho.texto, trecho.pagina_inicial, de_comunicado)
-    no_edital, _ = ancorar([ancorado.achado], so_edital, trecho.pagina_inicial)
+    no_edital, _ = ancorar([ancorado.achado], so_edital, trecho.pagina_inicial, anterior)
     if no_edital and no_edital[0].pagina not in de_comunicado:
         novo = no_edital[0]
         # Só vale o encaixe literal: o quase literal casaria "igual ou superior a 1,00" do
@@ -189,8 +189,13 @@ def extrair_exigencias(
                 },
             )
             continue
-        bons, perdidos = ancorar(achados, trecho.texto, trecho.pagina_inicial)
-        ancorados.extend(_marcar_comunicado(a, trecho, paginas_de_retificacao) for a in bons)
+        # O texto antes do pedaço entra só na janela das guardas do atestado (o título do
+        # quadro que ficou no pedaço anterior): não vai ao modelo nem à chave do cache.
+        anterior = trecho.antes
+        bons, perdidos = ancorar(achados, trecho.texto, trecho.pagina_inicial, anterior)
+        ancorados.extend(
+            _marcar_comunicado(a, trecho, paginas_de_retificacao, anterior) for a in bons
+        )
         descartados += perdidos
     exigencias, fora_do_vocabulario = juntar(ancorados, valor_estimado, sinais)
     return Extracao(

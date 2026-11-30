@@ -497,6 +497,7 @@ RODAPE = (
 )
 CABECALHO = " \n \n \nEdital Licitação Eletrônica 269/2026 – Banco do Brasil 1100654 \n \n{n} \n"
 FIM_P12 = (
+    "22.2.2.1 Atestados de capacidade técnica que comprovem a execução de: \n"
     "QUADRO A \n \n"
     "• Elaboração de projeto de redes de distribuição de água com estudo de setorização ou"
     " ressetorização \nou simulação hidráulica ou modelagem matemática; E \n"
@@ -572,7 +573,8 @@ def test_com_o_rodape_no_meio_a_exigencia_nao_ancorava() -> None:
 
 def test_quase_literal_tambem_atravessa_a_quebra_de_pagina() -> None:
     texto = (
-        "[[pagina 3]]\nExecução de no mínimo 4.500.000 m de pesquisa\n[[pagina 4]]\n"
+        "[[pagina 3]]\nOs atestados deverão comprovar:\n"
+        "Execução de no mínimo 4.500.000 m de pesquisa\n[[pagina 4]]\n"
         "e detecção de vazamentos em redes de distribuição de água."
     )
     citado = (

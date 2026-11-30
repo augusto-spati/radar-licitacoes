@@ -1,0 +1,9 @@
+{
+  "chave": "ff2bbb14116f61a21c6a5935d406cd0fc906003680c4a1f7b1a29e903605bb5c",
+  "custo_usd": "0.00087606",
+  "latencia_ms": 2848,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"meramente estimativo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O valor total do presente contrato é de R$ XXXXX (XXXXX).\"}, {\"campo\": \"reajuste\", \"valor\": \"Índice Nacional de Preços ao Consumidor Amplo - IPCA\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"Índice Nacional de Preços ao Consumidor Amplo - IPCA, exclusivamente para as obrigações iniciadas e concluídas após a ocorrência da anualidade.\"}, {\"campo\": \"pagamento\", \"valor\": \"em até 30 (trinta) dias da entrega do produto\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O CONTRATANTE efetuará o pagamento em até 30 (trinta) dias da entrega do produto, a contar do primeiro dia útil após o recebimento da Nota Fiscal/Fatura (inclusive arquivo XML – Nota Fiscal Eletrônica) devidamente atestada pelo setor competente, e mediante comprovação de recolhimento dos encargos sociais.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Muriaé\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"com sede à Rua Vereador José Messias Soares nº 65, bairro Santo Antônio, em Muriaé – MG, neste ato representado por sua Diretora Geral Sra. Patrici de Paula Coelho Pedrosa, CPF nº XXX.XXX.XXX-XX, brasileiro, casada, residente e domiciliada nesta cidade,\"}]}",
+  "tokens_entrada": 12981,
+  "tokens_saida": 405
+}

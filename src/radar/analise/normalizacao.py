@@ -13,6 +13,7 @@ from radar.analise.datas import datas_do_texto, horas_do_texto
 from radar.analise.exigencias import (
     CAMPOS_RISCO,
     DOCUMENTOS,
+    DOCUMENTOS_POR_TRECHO,
     INDICES,
     QUALIFICACOES,
     TIPOS_PRAZO,
@@ -74,7 +75,10 @@ class Sinal:
 # 2026-11-30.3: a guarda marca em vez de descartar; vocabulário e quadro por lotes.
 # 2026-11-30.4: "capacidade operacional" de ficha de produto não vale; o trecho da vedação
 # de consórcio vai até a justificativa da mesma frase.
-VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.4"
+# 2026-11-30.5: faturamento e rentabilidade (`faturamento_ou_rentabilidade`) ficam um por trecho;
+# atestado sem linguagem de habilitação é descartado (`atestado_sem_habilitacao`), com ela só
+# na janela longa fica marcado; a janela atravessa o começo do pedaço.
+VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.5"
 
 
 def sem_acento(texto: str) -> str:
@@ -807,6 +811,16 @@ JANELA_DE_HABILITACAO = 3000
 # além da janela. Com um cabeçalho de lote na janela, a busca do título vai mais longe.
 JANELA_COM_LOTES = 4 * JANELA_DE_HABILITACAO
 _CABECALHO_DE_LOTE = re.compile(r"\blote (?:n[o.º]* ?)?\d+\b")
+# Linhas numeradas de um quadro ("Item 12.4 ...", "Item 03 - ..."): duas ou mais na janela
+# curta. Com elas (ou com um cabeçalho de lote), o atestado sem linguagem nem na janela longa
+# cai em marcado, não em descarte: quadro com mais de 20 mil caracteres (re-revisão 2, R2).
+_ITEM_DE_QUADRO = re.compile(r"\bitem (?:n[o.º]* ?)?\d+(?:\.\d+)*\b")
+# A sigla CAO (Certidão de Acervo Operacional). "Execu ção" cortado na quebra de página vira
+# " cao " no dobrado: só vale entre parênteses, com pontos, ou seguida de emissão/registro.
+_CAO = (
+    r"\bc\.a\.o\b|\(cao\)"
+    r"|\bcao\b(?=\s*(?:[-:(]|emitid|registrad|expedid|d[oe] crea|no crea|junto))"
+)
 # "Atestado de visita", atestado médico e o "Atestado de Execução dos Serviços" (ou "de
 # Obras") que a contratante emite no fim do contrato não são habilitação técnica.
 _HABILITACAO_TECNICA = re.compile(
@@ -820,26 +834,136 @@ _HABILITACAO_TECNICA = re.compile(
     r"|\bcapacidade operacional\b(?=[^.;]{0,80}"
     r"\b(?:licitante|proponente|empresa|concorrente|comprov|atestad))"
     r"|\bcapacitacao tecnic|\bqualificacao tecnic"
-    r"|\bhabilitacao tecnic|\bacervo (?:tecnic|operacional)|\bcat\b|\bcao\b"
+    r"|\bhabilitacao tecnic|\bacervo (?:tecnic|operacional)|\bcat\b|" + _CAO + r""
     r"|\bcomprovacao de aptidao|\baptidao (?:tecnic|para (?:o )?desempenho|para (?:a )?execucao)"
     r"|\bparcelas? de maior relevancia|\bquantitativos? minimos?\b|\bquadro de quantitativos\b"
     r"|\bexperiencia (?:anterior|previa|d[ao]s? (?:proponente|licitante|profissiona|empresa))"
 )
 
 
-def _em_habilitacao_tecnica(texto: _Texto, inicio: int, fim: int) -> bool | None:
+def _janela(texto: _Texto, inicio: int, fim: int, tamanho: int, anterior: str) -> tuple[str, bool]:
+    """Do começo da janela de `tamanho` caracteres antes do trecho até o fim dele, já dobrado.
+    Quando a janela passa do começo do pedaço, completa com o fim de `anterior` (o texto que
+    vem antes do pedaço, já dobrado: só contexto, nunca enviado ao modelo nem lastro). O
+    segundo valor diz se a janela esbarrou no começo do texto disponível (do documento, ou do
+    pedaço quando não há `anterior`)."""
+    piso = inicio - tamanho
+    if piso >= 0:
+        return texto.dobrado[piso:fim], False
+    falta = -piso
+    antes = anterior[-falta:] if anterior else ""
+    return f"{antes} {texto.dobrado[:fim]}", len(antes) < falta
+
+
+def _em_habilitacao_tecnica(
+    texto: _Texto, inicio: int, fim: int, anterior: str = ""
+) -> bool | None:
     """Há menção de habilitação técnica no próprio trecho ou nos `JANELA_DE_HABILITACAO`
     caracteres antes dele (`JANELA_COM_LOTES` quando o trecho está num quadro por lotes)?
-    `None`: não há, mas a janela esbarrou no começo do pedaço enviado (o título do quadro pode
-    ter ficado no pedaço anterior), então não dá para dizer."""
-    piso = max(0, inicio - JANELA_DE_HABILITACAO)
-    if _HABILITACAO_TECNICA.search(texto.dobrado, piso, fim):
+    A janela atravessa o começo do pedaço pelo texto `anterior`. `None`: não há, mas a janela
+    esbarrou no começo do texto disponível, então não dá para dizer."""
+    janela, no_comeco = _janela(texto, inicio, fim, JANELA_DE_HABILITACAO, anterior)
+    if _HABILITACAO_TECNICA.search(janela):
         return True
-    if _CABECALHO_DE_LOTE.search(texto.dobrado, piso, fim):
-        piso = max(0, inicio - JANELA_COM_LOTES)
-        if _HABILITACAO_TECNICA.search(texto.dobrado, piso, fim):
+    if _CABECALHO_DE_LOTE.search(janela):
+        janela, no_comeco = _janela(texto, inicio, fim, JANELA_COM_LOTES, anterior)
+        if _HABILITACAO_TECNICA.search(janela):
             return True
-    return None if piso == 0 else False
+    return None if no_comeco else False
+
+
+# Trava (rodada 2 do P3): o prompt sozinho não segurou o Nova Lite (evals de 2026-11-30, US$
+# 0,05: "As ferramentas deverão ser apropriadas...", "30.13 Os serviços com mais de 50
+# funcionários..." voltaram como atestado). Sem NENHUMA linguagem de comprovação de
+# habilitação no trecho nem na janela anterior, o achado é descartado. O vocabulário é mais
+# largo que o da guarda acima (`_HABILITACAO_TECNICA`, que só marca): comprovação de
+# execução, serviço similar, técnico-operacional... Quem passa aqui e não lá fica marcado.
+_COMPROVACAO_DE_HABILITACAO = re.compile(
+    r"\batestad[oa]s?\b(?! de (?:visita|vistoria|saude)\b| medic)"
+    r"|\bacervo\b|\bcat\b|" + _CAO + r"|\bcertidao de acervo|\baptidao\b"
+    # "Experiência" solta é larga ("o encarregado deverá ter experiência em obras", re-revisão
+    # N3): só a anterior, prévia, mínima, comprovada ou a da licitante.
+    r"|\bexperiencia (?:anterior|previa|minima|comprovada|similar|compativel"
+    r"|d[aoe]s? (?:licitante|proponente|empresa|profissiona|concorrente))"
+    r"|\bcapacidade (?:tecnic|operacional|profissional)|\btecnico[- ](?:operacional|profissional)"
+    r"|\b(?:qualificacao|capacitacao|habilitacao) tecnic"
+    r"|\bmaior relevancia\b|\bquantitativos? minimos?\b|\bquadro de quantitativos\b"
+    r"|\bcomprovacao minima\b|\bunidades?\W{1,5}quantidades? minimas?\b"
+    r"|\bquantidades? minimas? (?:exigid|a (?:ser )?comprovad|comprovad)"
+    r"|\b(?:ter|haver|tenha|tenham|ja) (?:executado|realizado|prestado|fornecido)"
+    r"|\bja (?:prestou|executou|forneceu|realizou)\b"
+    r"|\bdeclaracao\b[^.;]{0,60}?\b(?:executou|prestou|forneceu|realizou)\b"
+    r"|\b(?:servicos?|obras?|fornecimentos?) (?:similares|semelhantes|compativeis|equivalentes)"
+    r"|\bcaracteristicas (?:similares|semelhantes)"
+    r"|\b(?:prova|certificado|comprovante) de (?:execucao|fornecimento|prestacao)\b"
+    r"|\bcontratos (?:ja |anteriormente )?executados\b"
+    # "que demonstre(m) a execução de": o subjuntivo é da habilitação; o "demonstrar" da
+    # contratada (relatório) fica de fora.
+    r"|\bdemonstrem?\b[^.;]{0,80}?\b(?:execu|forneci|prest)\w*"
+    # "comprove que a empresa licitante forneceu", "comprovação de execução de ...": o verbo
+    # sozinho é largo demais (recolhimento do FGTS, medição), e "comprovar a realização dos
+    # ensaios" é da contratada (re-revisão N3).
+    r"|\bcomprov\w*\b[^.;]{0,80}?\b(?:aptidao|capacidade|experiencia|execu\w*|execut\w*"
+    r"|fornec\w*|desempenh\w*)"
+)
+
+
+def _com_linguagem_de_habilitacao(texto: _Texto, inicio: int, fim: int, anterior: str = "") -> bool:
+    """Há linguagem de comprovação de habilitação no trecho ou na janela antes dele (a mesma
+    da guarda de seção, mais longa em quadro por lotes)? A janela atravessa o começo do
+    pedaço pelo texto `anterior` (re-revisão B1: o item de um quadro por lotes da segunda
+    página do pedaço em diante não está em nenhum outro pedaço, e o título ficou no
+    anterior). Sem `anterior` (começo do documento, ou texto curto), conta o que houver."""
+    janela, _ = _janela(texto, inicio, fim, JANELA_DE_HABILITACAO, anterior)
+    if _COMPROVACAO_DE_HABILITACAO.search(janela):
+        return True
+    if _CABECALHO_DE_LOTE.search(janela):
+        janela, _ = _janela(texto, inicio, fim, JANELA_COM_LOTES, anterior)
+        return bool(_COMPROVACAO_DE_HABILITACAO.search(janela))
+    return False
+
+
+# Gradação da trava (rodada 4, re-revisão N2): sem linguagem de habilitação na janela curta,
+# mas com ela até `JANELA_LONGA` caracteres para trás (o quadro longo sem cabeçalho de lote,
+# com o título só no alto), o atestado fica marcado, como a guarda da P2 fazia (sem
+# quantidade, `verificar`). Só sem linguagem nenhuma também na janela longa ele é descartado.
+# Nenhum caminho fica pior que a P2.
+JANELA_LONGA = 20000
+
+
+def _em_quadro(texto: _Texto, inicio: int, fim: int, anterior: str = "") -> bool:
+    janela, _ = _janela(texto, inicio, fim, JANELA_DE_HABILITACAO, anterior)
+    return bool(_CABECALHO_DE_LOTE.search(janela)) or len(_ITEM_DE_QUADRO.findall(janela)) >= 2
+
+
+def _linguagem_na_janela_longa(texto: _Texto, inicio: int, fim: int, anterior: str = "") -> bool:
+    janela, _ = _janela(texto, inicio, fim, JANELA_LONGA, anterior)
+    return bool(_COMPROVACAO_DE_HABILITACAO.search(janela))
+
+
+# Atestado citado com uma palavra trocada no fim ("item(ns) oferecido(s)" por "ofertado(s)",
+# rodada 5 do P3, 11040912-000017): o quase literal só aceita erro de digitação da mesma
+# palavra, e o achado inteiro sumia, e com ele o item da comparação ("apto" por omissão).
+# Para o atestado, vale a frase inicial mais longa que ancora exata: o achado fica com o
+# trecho do edital e sem lastro (a quantidade só fica se estiver nesse prefixo; sempre
+# `verificar`).
+_FRASES_DO_CITADO = re.compile(r"(?<=[.;:])\s+")
+PREFIXO_MINIMO = 2 * MINIMO_TRECHO
+# O prefixo precisa ser a maior parte do citado: um pedaço curto do começo pode ser o fim do
+# item anterior ("perdas reais em Sistemas de Abastecimento de Água; E • Execução de ...").
+FRACAO_MINIMA_DO_PREFIXO = 0.6
+
+
+def _prefixo_que_ancora(citado: str, texto: _Texto) -> tuple[int, int] | None:
+    frases = _FRASES_DO_CITADO.split(citado)
+    for k in range(len(frases) - 1, 0, -1):
+        prefixo = " ".join(frases[:k]).rstrip(".;:, ")
+        if len(prefixo) < max(PREFIXO_MINIMO, FRACAO_MINIMA_DO_PREFIXO * len(citado)):
+            return None
+        inicio = _achar(texto.dobrado, prefixo)
+        if inicio >= 0:
+            return texto.palavras_inteiras(inicio, inicio + len(prefixo))
+    return None
 
 
 def _descartar(motivo: str, campo: str) -> None:
@@ -847,7 +971,7 @@ def _descartar(motivo: str, campo: str) -> None:
 
 
 def ancorar(
-    achados: list[Achado], texto_trecho: str, pagina_inicial: int
+    achados: list[Achado], texto_trecho: str, pagina_inicial: int, anterior: str = ""
 ) -> tuple[list[AchadoAncorado], int]:
     """Mantém só os achados cujo trecho existe no texto enviado; a página sai da posição.
 
@@ -863,8 +987,12 @@ def ancorar(
     menos de `MINIMO_TRECHO` caracteres é descartado (ancoraria em qualquer lugar). Nos campos
     categóricos, um "não" até
     3 palavras antes do trecho, na mesma oração, entra no trecho; se ele inverte o sentido
-    contra o valor (`_negacao_contradiz`), o achado é descartado. Atestado sem menção de
-    habilitação técnica no trecho nem na janela anterior (`_em_habilitacao_tecnica`) parece
+    contra o valor (`_negacao_contradiz`), o achado é descartado. Atestado sem nenhuma
+    linguagem de comprovação de habilitação no trecho nem na janela anterior
+    (`_com_linguagem_de_habilitacao`) é descartado se ela também falta na janela longa
+    (`JANELA_LONGA`); se só a longa a tem, fica marcado, sem quantidade. As janelas atravessam
+    o começo do pedaço pelo texto `anterior` (só contexto). Atestado com ela, mas sem título de
+    habilitação técnica no trecho nem na janela anterior (`_em_habilitacao_tecnica`), parece
     cláusula de execução classificada errado: fica, sem quantidade e marcado
     (`fora_da_habilitacao`), para a comparação dar `verificar`. Nos campos numéricos, número
     que não está escrito no trecho vira nulo (a comparação dá `verificar`). A página é a do
@@ -875,6 +1003,8 @@ def ancorar(
     """
     texto = _colapsar(texto_trecho)
     dobrado: _Texto | None = None  # só quando preciso: o caminho exato é o comum
+    # O texto antes do pedaço, dobrado: só para a janela das guardas do atestado.
+    contexto = _dobrar(_MARCADOR.sub(" ", anterior))[0] if anterior else ""
     ancorados: list[AchadoAncorado] = []
     descartados = 0
     for achado in achados:
@@ -906,6 +1036,14 @@ def ancorar(
             continue
         else:
             encaixe = _ancorar_aproximado(achado.trecho, dobrado)
+            prefixo = (
+                _prefixo_que_ancora(citado, dobrado)
+                if encaixe is None and achado.campo == "atestado_tecnico"
+                else None
+            )
+            if prefixo is not None:
+                encaixe = (*prefixo, True)
+                logger.info("atestado_ancorado_pelo_prefixo", extra={"campo": achado.campo})
             if encaixe is None:
                 descartados += 1
                 _descartar("trecho_sem_lastro", achado.campo)
@@ -941,9 +1079,25 @@ def ancorar(
             _descartar("dado_sem_lastro", achado.campo)
             continue
         fora_da_habilitacao = False
+        so_na_janela_longa = False
+        if achado.campo == "atestado_tecnico" and not _com_linguagem_de_habilitacao(
+            dobrado, inicio, fim, contexto
+        ):
+            if not _linguagem_na_janela_longa(dobrado, inicio, fim, contexto) and not _em_quadro(
+                dobrado, inicio, fim, contexto
+            ):
+                descartados += 1
+                _descartar("atestado_sem_habilitacao", achado.campo)
+                continue
+            so_na_janela_longa = True
         if achado.campo == "atestado_tecnico":
-            na_habilitacao = _em_habilitacao_tecnica(dobrado, inicio, fim)
-            if na_habilitacao is False:
+            na_habilitacao = _em_habilitacao_tecnica(dobrado, inicio, fim, contexto)
+            if so_na_janela_longa:
+                # Linguagem de habilitação só longe (quadro longo, título no alto): fica,
+                # marcado, como a P2 fazia; nunca com a quantidade.
+                fora_da_habilitacao = sem_lastro = True
+                logger.info("atestado_so_na_janela_longa", extra={"campo": achado.campo})
+            elif na_habilitacao is False:
                 # Não descarta: sem quantidade e marcado, o item continua na comparação.
                 fora_da_habilitacao = sem_lastro = True
                 logger.info("atestado_fora_da_habilitacao", extra={"campo": achado.campo})
@@ -1877,8 +2031,18 @@ def juntar(
         if valor not in DOCUMENTOS:
             descartar(item, "fora_do_vocabulario")
             return
+        chave = valor
+        if valor in DOCUMENTOS_POR_TRECHO:
+            plano = sem_acento(_colapsar(a.trecho))
+            chave = f"{valor}:{plano}"
+            # O mesmo trecho, mais curto ou mais longo, vindo de outro pedaço (a página de
+            # sobreposição): fica o primeiro, não vira segunda evidência.
+            for outra in documentos:
+                anterior = outra.partition(":")[2]
+                if outra.startswith(f"{valor}:") and (plano in anterior or anterior in plano):
+                    return
         documentos.setdefault(
-            valor, CategoriaEvidencia(valor=valor, trecho=a.trecho, pagina=item.pagina)
+            chave, CategoriaEvidencia(valor=valor, trecho=a.trecho, pagina=item.pagina)
         )
 
     # O mesmo trecho pode estar em dois pedaços (a página de sobreposição): num, com a janela

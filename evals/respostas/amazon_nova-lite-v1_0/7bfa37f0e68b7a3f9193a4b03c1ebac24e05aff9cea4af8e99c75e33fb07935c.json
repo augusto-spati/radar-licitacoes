@@ -1,0 +1,9 @@
+{
+  "chave": "7bfa37f0e68b7a3f9193a4b03c1ebac24e05aff9cea4af8e99c75e33fb07935c",
+  "custo_usd": "0.00084234",
+  "latencia_ms": 1175,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Aguanil\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PREFEITURA MUNICIPAL DE AGUANIL ESTADO DE MINAS GERAIS CNPJ: 17.888.108/0001-65\"}]}",
+  "tokens_entrada": 13651,
+  "tokens_saida": 97
+}

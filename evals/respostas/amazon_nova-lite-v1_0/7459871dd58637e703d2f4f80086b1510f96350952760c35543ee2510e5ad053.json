@@ -1,0 +1,9 @@
+{
+  "chave": "7459871dd58637e703d2f4f80086b1510f96350952760c35543ee2510e5ad053",
+  "custo_usd": "0.00085794",
+  "latencia_ms": 2160,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"4.1. Pelo fornecimento do objeto previsto neste contrato, a CONTRATANTE pagará à CONTRATADA a importância global estimada de R$ 000,00 (valor por extenso), observados os valores unitários, conforme tabela abaixo e Proposta Comercial apresentada do Processo licitatório à epígrafe:\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"3.3. O prazo para entrega do objeto será após recebimento da Solicitação de fornecimento, o qual não poderá ser superior a 30 (trinta) dias corridos;\"}]}",
+  "tokens_entrada": 13171,
+  "tokens_saida": 282
+}

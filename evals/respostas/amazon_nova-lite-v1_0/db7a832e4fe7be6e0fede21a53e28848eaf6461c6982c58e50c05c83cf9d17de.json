@@ -1,0 +1,9 @@
+{
+  "chave": "db7a832e4fe7be6e0fede21a53e28848eaf6461c6982c58e50c05c83cf9d17de",
+  "custo_usd": "0.00086952",
+  "latencia_ms": 3477,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O valor total da presente ata é de R$... (...).\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Muriaé\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DEMSUR – DEPARTAMENTO MUNICIPAL DE SANEAMENTO URBANO, com sede à Rua Vereador José Messias Soares, nº 65, bairro Santo Antônio, Muriaé-MG, CEP: 36881-111, em Muriaé – MG,\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"12\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"A presente Ata de Registro de Preços terá a validade  aproximada de 12 (doze) meses,\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"Índice Nacional de Preços ao Consumidor Amplo - IPCA, exclusivamente para as obrigações iniciadas e concluídas após a ocorrência da anualidade.\"}, {\"campo\": \"pagamento\", \"valor\": \"30 dias da entrega do produto\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O CONTRATANTE efetuará o pagamento em até 30 (trinta) dias da entrega do produto, a contar do primeiro dia útil após o recebimento da Nota Fiscal/Fatura (inclusive arquivo XML – Nota Fiscal Eletrônica) devidamente atestada pelo setor competente, e mediante comprovação de recolhimento dos encargos sociais.\"}]}",
+  "tokens_entrada": 12776,
+  "tokens_saida": 429
+}

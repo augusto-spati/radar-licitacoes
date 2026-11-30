@@ -1,0 +1,9 @@
+{
+  "chave": "195f7751c293657d48b708b7c8c7f75164d62287e96ce1bf5d445150c9f21ad3",
+  "custo_usd": "0.0010443",
+  "latencia_ms": 2211,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"o orçamento estimado é sigiloso\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"IMPLANTÃO DE MACRO MEDIDORES NO MUNICÍPIO DE SÃO CARLOS - SP\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"6\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"período do projeto de 6 (seis) meses\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certificado de calibracao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Devera possuir certificado de calibracao.\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 16309,
+  "tokens_saida": 274
+}

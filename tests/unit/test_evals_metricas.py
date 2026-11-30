@@ -99,7 +99,7 @@ def test_documentos_por_item() -> None:
     gabarito = Exigencias(documentos=[_c("certidao_fgts"), _c("certidao_trabalhista")])
     c = comparar_com_gabarito(previsto, gabarito)["documentos"]
     assert (c.vp, c.fp, c.fn, c.alucinacoes) == (1, 1, 1, 1)
-    assert c.ausentes == 9
+    assert c.ausentes == 10
 
 
 def test_divisao_por_zero_e_none() -> None:

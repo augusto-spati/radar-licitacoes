@@ -1,0 +1,9 @@
+{
+  "chave": "de52f0c59a10815f08eecbe70f39467f2cf3a2248c4020a534f82bf58bdc2f5f",
+  "custo_usd": "0.00088596",
+  "latencia_ms": 2826,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRÍTERO DE JULGAMENTO: menor preco\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: aberto\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Tratamento favorecido para as microempresas e empresas de pequeno porte, para as sociedades cooperativas mencionadas no artigo 16 da Lei nº 14.133, de 2021, para o agricultor familiar, o produtor rural pessoa física e para o microempreendedor individual - MEI, nos limites previstos da Lei Complementar nº 123, de 2006 e do Decreto n.º 8.538, de 2015.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Manuel\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"desentupimento de tubulações de rede de esgotos, bueiros, fossas, caixas de gorduras, bocas de lobo e galerias de águas pluviais do Município, conforme condições, quantidades e exigências estabelecidas neste Edital e seus anexos.\"}]}",
+  "tokens_entrada": 13310,
+  "tokens_saida": 364
+}

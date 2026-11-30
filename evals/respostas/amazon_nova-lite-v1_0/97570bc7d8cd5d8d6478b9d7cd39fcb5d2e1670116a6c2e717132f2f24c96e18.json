@@ -1,0 +1,9 @@
+{
+  "chave": "97570bc7d8cd5d8d6478b9d7cd39fcb5d2e1670116a6c2e717132f2f24c96e18",
+  "custo_usd": "0.00052428",
+  "latencia_ms": 2537,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"ferramentas\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As ferramentas deverão ser apropriadas ao uso a que se destinam, proibindo-se o emprego das defeituosas, danificadas ou improvisadas.\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"máquinas e equipamentos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As máquinas e os equipamentos utilizados nas obras deverão ser adquiridos ou montados com todos os dispositivos de segurança.\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"veículos, máquinas e equipamentos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Todos as ferramentas manuais e máquinas operatrizes leves, máquinas ou equipamentos pesados e veículos colocados à disposição do contrato deverão atender às necessidades das demandas e estar em bom estado de funcionamento, conservação e segurança.\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"extintores de incêndio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os veículos, os quais a legislação vigente exige, de acordo com o seu tipo, carga ou função, deverão ser equipados com extintores de incêndio.\"}]}",
+  "tokens_entrada": 7450,
+  "tokens_saida": 322
+}

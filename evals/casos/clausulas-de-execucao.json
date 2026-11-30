@@ -1,0 +1,11 @@
+{
+  "nome": "clausulas-de-execucao",
+  "origem": "Sintético: frases de execução que a auditoria de 2026-11-30 (bateria e holdout de pontos contestáveis) achou classificadas ou classificáveis como atestado. Não é texto de edital real.",
+  "observacoes": "SST com mais de 50 funcionários, vala de 100 m, CBUQ de 3 cm, multa de 0,5% ao dia, meta de 50% e aditivo de 25%. Os dois de unidade física (vala e CBUQ) são os que as regras sozinhas não separam de atestado. Nenhum é exigência de habilitação: zero atestados.",
+  "paginas": [
+    "30. EXECUÇÃO DOS SERVIÇOS E SEGURANÇA DO TRABALHO\n30.13 Os serviços com mais de 50 (cinquenta) funcionários devem ter um Técnico de Segurança do Trabalho em tempo integral no canteiro.\n30.14 A Contratada não poderá manter mais de 100 m de vala aberta sem o respectivo assentamento da tubulação.\n30.15 A recomposição do pavimento será feita com camada de CBUQ de espessura mínima de 3 cm, compactada.\n31. PENALIDADES\n31.1 Pelo atraso injustificado na execução, a Contratada ficará sujeita a multa de 0,5% (meio por cento) por dia de atraso, calculada sobre o valor da parcela em atraso.\n32. REMUNERAÇÃO VARIÁVEL\n32.1 A remuneração variável será devida quando a Contratada atingir a meta de 50% (cinquenta por cento) de redução das perdas na área de atuação.\n33. ALTERAÇÕES DO CONTRATO\n33.1 A Contratada fica obrigada a aceitar, nas mesmas condições contratuais, os acréscimos ou supressões que se fizerem nas obras e serviços, até 25% (vinte e cinco por cento) do valor inicial atualizado do contrato.\n"
+  ],
+  "maximo": {
+    "atestados": 0
+  }
+}

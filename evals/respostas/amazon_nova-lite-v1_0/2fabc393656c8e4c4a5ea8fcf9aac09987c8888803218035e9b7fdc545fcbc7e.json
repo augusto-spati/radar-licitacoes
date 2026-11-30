@@ -1,0 +1,9 @@
+{
+  "chave": "2fabc393656c8e4c4a5ea8fcf9aac09987c8888803218035e9b7fdc545fcbc7e",
+  "custo_usd": "0.0009645",
+  "latencia_ms": 3891,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A etapa de lances da sessão pública será realizada pelo modo de disputa aberto, com duração de 10 (dez) minutos e, após isso, será prorrogada automaticamente pelo sistema quando houver lance ofertado nos últimos 02 (dois) minutos do período de duração da sessão pública.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"seis meses\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução da obra: até 06 (seis) meses contados da data constante da emissão da ordem de Serviços pelo setor responsável pela gestão do objeto.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"um milhão trezentos e noventa e sete mil quinhentos e sessenta e cinco reais e noventa e sete centavos\", \"numero\": 1397565.97, \"unidade\": \"reais\", \"trecho\": \"O valor estimado para a presente contratação é de  R$ 1.397.565,97 (um milhão trezentos e noventa e sete mil quinhentos e sessenta e cinco reais e noventa e sete centavos).\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Contratação de empresa especializada para pesquisa de vazamentos não visíveis e reparo de vazamentos de água, na macrorregião da Vila Prado e implantação de macro medidores no município de São Carlos – SP (Contrato FEHIDRO 005/2026), tudo em conformidade com as especificações contidas nos Anexos deste Edital.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PARTICIPAÇÃO AMPLA\"}]}",
+  "tokens_entrada": 13803,
+  "tokens_saida": 568
+}
