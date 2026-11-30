@@ -116,17 +116,18 @@ const COLUNAS = [
     width: proportional(1, {minWidth: 96}),
     renderCell: (c: ContratoAVencer) => (c.termos_consultados ? String(c.aditivos) : 'não lidos'),
   },
+  // Fonte do contrato: o PNCP ou, para a Compesa (que não publica no PNCP), o TCE-PE.
   {
     key: 'link_pncp',
-    header: 'PNCP',
+    header: 'Fonte',
     width: proportional(1, {minWidth: 112}),
     renderCell: (c: ContratoAVencer) => {
       const destino = linkHttp(c.link_pncp);
       return destino === null ? (
-        '—'
+        c.fonte
       ) : (
         <Link href={destino} target="_blank" rel="noopener noreferrer">
-          Abrir no PNCP
+          {`Abrir no ${c.fonte}`}
         </Link>
       );
     },
@@ -149,6 +150,7 @@ const CABECALHO_CSV = [
   'Valor atual',
   'Aditivos',
   'Link PNCP',
+  'Fonte',
 ];
 
 // Texto livre do PNCP (órgão, fornecedor, objeto, município) passa pela proteção de fórmula;
@@ -169,6 +171,7 @@ const linhaCsv = (c: ContratoAVencer): string[] => [
   numeroCsv(c.valor_atual),
   c.termos_consultados ? String(c.aditivos) : '',
   c.link_pncp,
+  c.fonte,
 ];
 
 /** "N contratos", ou o aviso de lista cortada quando a API devolveu menos que o total. */
@@ -180,8 +183,8 @@ function contagem(mostrados: number, total: number): string {
   return mostrados === 1 ? '1 contrato' : `${mostrados} contratos`;
 }
 
-// Contratos publicados no PNCP que vencem na janela (ou foram rescindidos): a próxima
-// licitação do órgão.
+// Contratos publicados no PNCP (e os da Compesa, pelo TCE-PE) que vencem na janela (ou foram
+// rescindidos): a próxima licitação do órgão.
 // Janela e UFs vivem na consulta da URL (#/contratos?meses=12&uf=SP).
 export function ContratosAVencer() {
   const fonte = useFonte();

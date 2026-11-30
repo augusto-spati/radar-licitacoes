@@ -19,6 +19,7 @@
         "comercial"
       ],
       "link_pncp": "https://pncp.gov.br/app/contratos/00000000000191/2026/1",
+      "fonte": "PNCP",
       "valor_original": "879496.00",
       "valor_atual": "1099370.00",
       "rescindido_em": null
@@ -42,6 +43,7 @@
         "redes"
       ],
       "link_pncp": "https://pncp.gov.br/app/contratos/00000000000191/2026/2",
+      "fonte": "PNCP",
       "valor_original": "1250000.00",
       "valor_atual": null,
       "rescindido_em": null
@@ -65,6 +67,7 @@
         "perdas"
       ],
       "link_pncp": "https://pncp.gov.br/app/contratos/00000000000191/2026/3",
+      "fonte": "PNCP",
       "valor_original": "432100.50",
       "valor_atual": null,
       "rescindido_em": null
@@ -88,6 +91,7 @@
         "redes"
       ],
       "link_pncp": "https://pncp.gov.br/app/contratos/00000000000191/2026/4",
+      "fonte": "PNCP",
       "valor_original": "2340000.00",
       "valor_atual": null,
       "rescindido_em": null
@@ -111,6 +115,7 @@
         "consultoria"
       ],
       "link_pncp": "https://pncp.gov.br/app/contratos/00000000000191/2026/5",
+      "fonte": "PNCP",
       "valor_original": "150000.00",
       "valor_atual": null,
       "rescindido_em": null
@@ -134,6 +139,7 @@
         "perdas"
       ],
       "link_pncp": "https://pncp.gov.br/app/contratos/00000000000191/2026/6",
+      "fonte": "PNCP",
       "valor_original": "640000.00",
       "valor_atual": null,
       "rescindido_em": "2026-10-20"

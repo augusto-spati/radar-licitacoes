@@ -1,0 +1,17 @@
+{
+ "resposta": {
+  "status": "OK",
+  "tamanhoResultado": "1",
+  "limiteResultado": "100000",
+  "conteudo": [
+   {
+    "tipoParticipanteId": "PJ",
+    "participanteNome": "ENORSUL SERVICOS EM SANEAMENTO LTDA.",
+    "instrumentoJuridicoIdId": "60061482",
+    "participanteDocumento": "07192861000168",
+    "participanteInstrumentoJuridicoId": "60046781",
+    "tipoParticipanteNome": "Pessoa Jurídica"
+   }
+  ]
+ }
+}

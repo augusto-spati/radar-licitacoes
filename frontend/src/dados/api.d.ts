@@ -781,6 +781,11 @@ export interface components {
         ContratoAVencerOut: {
             /** Aditivos */
             aditivos: number;
+            /**
+             * Fonte
+             * @enum {string}
+             */
+            fonte: "PNCP" | "TCE-PE";
             /** Fornecedor Cnpj */
             fornecedor_cnpj: string | null;
             /** Fornecedor Nome */

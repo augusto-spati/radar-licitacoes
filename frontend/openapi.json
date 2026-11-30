@@ -1045,6 +1045,14 @@
             "title": "Aditivos",
             "type": "integer"
           },
+          "fonte": {
+            "enum": [
+              "PNCP",
+              "TCE-PE"
+            ],
+            "title": "Fonte",
+            "type": "string"
+          },
           "fornecedor_cnpj": {
             "anyOf": [
               {
@@ -1210,7 +1218,8 @@
           "aditivos",
           "termos_consultados",
           "linhas",
-          "link_pncp"
+          "link_pncp",
+          "fonte"
         ],
         "title": "ContratoAVencerOut",
         "type": "object"

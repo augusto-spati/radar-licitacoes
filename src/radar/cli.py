@@ -23,7 +23,9 @@ from sqlalchemy.orm import Session, sessionmaker
 from radar import __version__
 from radar.coleta import (
     FONTE_CONTRATOS,
+    FONTE_CONTRATOS_TCEPE,
     LOTE_PADRAO,
+    PAUSA_TCEPE_CONTRATOS,
     RETENCAO_PADRAO_DIAS,
     ClienteContratosPNCP,
     ClienteEducado,
@@ -42,6 +44,7 @@ from radar.coleta import (
     FonteRetrato,
     NumeroSemBusca,
     carregar_historico,
+    coletar_compesa,
     coletar_dias,
     coletar_pendentes,
     coletar_querido_diario,
@@ -513,6 +516,39 @@ def _criterios_contrato(criterios: Criterios) -> CriteriosContrato:
     )
 
 
+CONTRATOS_TCEPE_LIMITE = 40  # requisições de contratada por rodada (uma por contrato)
+TRAVA_CONTRATOS_TCEPE = timedelta(hours=1)
+
+
+def _criar_cliente_tcepe_contratos() -> ClienteTcepe:
+    return ClienteTcepe(criar_http_tcepe(), pausa_s=PAUSA_TCEPE_CONTRATOS)
+
+
+def _rodar_contratos_tcepe(sessao: Session, criterios: Criterios, hoje: date, limite: int) -> int:
+    """Contratos da Compesa pelo TCE-PE (uma chamada) e a contratada de até `limite` deles."""
+    filtro = _criterios_contrato(criterios)
+    try:
+        with trava_fonte(sessao, FONTE_CONTRATOS_TCEPE, TRAVA_CONTRATOS_TCEPE) as obtida:
+            if not obtida:
+                typer.echo("contratos tcepe-compesa: já em andamento noutro processo")
+                return 0
+            cliente = _criar_cliente_tcepe_contratos()
+            try:
+                resumo = coletar_compesa(sessao, cliente, filtro, _agora, limite, hoje)
+            finally:
+                cliente.fechar()
+    except Exception:  # Ctrl+C (BaseException) continua parando o processo
+        sessao.rollback()
+        logger.exception("contratos_tcepe_erro_inesperado")
+        typer.echo("contratos tcepe-compesa: erro inesperado (veja o log)")
+        return 1
+    typer.echo(
+        f"contratos tcepe-compesa: {resumo.lidos} instrumentos lidos, {resumo.gravados} "
+        f"gravados, {resumo.contratadas} contratadas lidas, {resumo.falhas} falhas"
+    )
+    return resumo.falhas
+
+
 def _rodar_contratos(
     sessao: Session, criterios: Criterios, hoje: date, dias: int, limite: int, termos: int
 ) -> int:
@@ -701,7 +737,8 @@ def atualizar(
         typer.Option(
             "--fontes",
             help="Fontes separadas por vírgula, ex.: pncp,sanepar,dae_jundiai,pncp_contratos"
-            " (padrão: todas menos pncp_contratos, que só roda quando pedida).",
+            " (padrão: todas menos pncp_contratos e tcepe_compesa, que só rodam quando"
+            " pedidas).",
         ),
     ] = None,
     contratos_dias: Annotated[
@@ -742,9 +779,12 @@ def atualizar(
     limpar-paginas`.
     """
     retratos = fontes_retrato()
-    escolhidas = _escolher_fontes(fontes, ["pncp", *retratos, FONTE_CONTRATOS])
+    escolhidas = _escolher_fontes(
+        fontes, ["pncp", *retratos, FONTE_CONTRATOS, FONTE_CONTRATOS_TCEPE]
+    )
     if fontes is None:  # os contratos só rodam quando pedidos (varredura cara do PNCP)
         escolhidas.remove(FONTE_CONTRATOS)
+        escolhidas.remove(FONTE_CONTRATOS_TCEPE)
     configurar_logs()
     criterios = carregar_criterios(config)
     if "pncp" in escolhidas:
@@ -755,7 +795,8 @@ def atualizar(
     # fontes de retrato escolhidas: uma fonte fora da nuvem (a Compesa) mediria 9999 h todo
     # dia e o alarme de frescor dispararia sem nada errado.
     # Os contratos não viram edital: ficam fora do frescor (e do alarme dele).
-    medidas = ["pncp", *(n for n in escolhidas if n not in ("pncp", FONTE_CONTRATOS))]
+    sem_frescor = ("pncp", FONTE_CONTRATOS, FONTE_CONTRATOS_TCEPE)
+    medidas = ["pncp", *(n for n in escolhidas if n not in sem_frescor)]
     with telemetria_do_processo("radar-coletor"):
         ok = False
         try:
@@ -773,6 +814,10 @@ def atualizar(
                             sessao, criterios, hoje, contratos_dias, contratos_limite,
                             contratos_termos,
                         )  # fmt: skip
+                    if FONTE_CONTRATOS_TCEPE in escolhidas:
+                        falhas += _rodar_contratos_tcepe(
+                            sessao, criterios, hoje, CONTRATOS_TCEPE_LIMITE
+                        )
                     return falhas
 
                 _medir_frescor(sessao, medidas)
@@ -796,6 +841,13 @@ def contratos_atualizar(
     termos: Annotated[
         int, typer.Option(min=0, help="Requisições reservadas aos termos.")
     ] = CONTRATOS_TERMOS,
+    tcepe_compesa: Annotated[
+        bool,
+        typer.Option(
+            "--tcepe-compesa/--sem-tcepe-compesa",
+            help="Também lê os contratos da Compesa no TCE-PE (desligado por padrão).",
+        ),
+    ] = False,
     config: OpcaoConfig = ARQUIVO_CONFIG,
 ) -> None:
     """Rodada diária dos contratos (agenda própria às 02:30, longe da coleta do PNCP).
@@ -807,7 +859,32 @@ def contratos_atualizar(
     configurar_logs()
     criterios = carregar_criterios(config)
     with telemetria_do_processo("radar-contratos"), _criar_sessao() as sessao:
-        falhas = _rodar_contratos(sessao, criterios, _agora().date(), dias, limite, termos)
+        hoje = _agora().date()
+        falhas = _rodar_contratos(sessao, criterios, hoje, dias, limite, termos)
+        if tcepe_compesa:
+            falhas += _rodar_contratos_tcepe(sessao, criterios, hoje, CONTRATOS_TCEPE_LIMITE)
+    _sair_sem_resultado(falhas)
+
+
+@app_contratos.command("tcepe-compesa")
+def contratos_tcepe_compesa(
+    limite: Annotated[
+        int,
+        typer.Option(min=0, help="Requisições de contratada (uma por contrato) nesta rodada."),
+    ] = CONTRATOS_TCEPE_LIMITE,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Contratos da Compesa (que não publica no PNCP) pelos dados abertos do TCE-PE.
+
+    Uma chamada traz todos os instrumentos da Compesa; ficam os contratos em execução que
+    casam com as linhas do filtro de contratos, na mesma tabela e página dos do PNCP (fonte
+    "TCE-PE"). Depois lê a contratada dos que vencem antes, até `--limite` requisições (2 s
+    entre elas). Com `--limite 0` só os contratos. Não imprime a linha `resultado:`.
+    """
+    configurar_logs()
+    criterios = carregar_criterios(config)
+    with telemetria_do_processo("radar-contratos"), _criar_sessao() as sessao:
+        falhas = _rodar_contratos_tcepe(sessao, criterios, _agora().date(), limite)
     _sair_sem_resultado(falhas)
 
 

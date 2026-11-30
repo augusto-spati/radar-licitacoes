@@ -32,6 +32,7 @@ from sqlalchemy.orm import Session
 
 from radar.coleta.historico import _normalizar
 from radar.coleta.modelos import Contrato, ContratoColetaDia
+from radar.coleta.tcepe import link_tcepe
 
 logger = logging.getLogger(__name__)
 
@@ -707,6 +708,7 @@ def consultar_termos(
     alvos = sessao.scalars(
         select(Contrato)
         .where(
+            Contrato.fonte == "pncp",  # os do TCE-PE (Compesa) não estão no PNCP
             Contrato.rescindido_em.is_(None),
             efetiva <= teto,
             or_(
@@ -790,7 +792,8 @@ class ContratoAVencer:
     aditivos: int
     termos_consultados: bool
     linhas: list[str]
-    link_pncp: str
+    link_pncp: str  # no TCE-PE, a consulta do contrato nos dados abertos do tribunal
+    fonte: str = "pncp"
 
 
 @dataclass(frozen=True)
@@ -801,6 +804,12 @@ class ListaContratos:
 
 def link_contrato(cnpj: str, ano: int, sequencial: int) -> str:
     return f"{URL_APP}/{cnpj}/{ano}/{sequencial}"
+
+
+def _link(c: Contrato) -> str:
+    if c.fonte == "tcepe":
+        return link_tcepe(c.bruto)
+    return link_contrato(c.orgao_cnpj, c.ano, c.sequencial)
 
 
 def _valor_atual(c: Contrato) -> Decimal | None:
@@ -893,7 +902,8 @@ def contratos_a_vencer(
                 aditivos=c.aditivos,
                 termos_consultados=c.termos_consultados_em is not None,
                 linhas=list(c.linhas),
-                link_pncp=link_contrato(c.orgao_cnpj, c.ano, c.sequencial),
+                link_pncp=_link(c),
+                fonte=c.fonte,
             )
         )
     return ListaContratos(contratos, total)

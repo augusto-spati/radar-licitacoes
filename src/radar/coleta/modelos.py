@@ -170,7 +170,7 @@ class ContratoColetaDia(Base):
 
 
 class Contrato(Base):
-    """Contrato publicado no PNCP que casa com as linhas e UFs do filtro.
+    """Contrato publicado no PNCP (ou, da Compesa, no TCE-PE) que casa com as linhas e UFs.
 
     `vigencia_fim` é a do contrato; os termos dão `vigencia_fim_termos` (a maior das
     prorrogações), `rescindido_em`, `valor_termos` e, se trocaram o fornecedor,
@@ -180,6 +180,7 @@ class Contrato(Base):
 
     __tablename__ = "contrato"
     __table_args__ = (
+        CheckConstraint("fonte IN ('pncp', 'tcepe')", name="ck_contrato_fonte"),
         Index(
             "ix_contrato_vigencia_efetiva",
             func.coalesce(
@@ -189,7 +190,9 @@ class Contrato(Base):
         ),
     )
 
-    id_pncp: Mapped[str] = mapped_column(Text, primary_key=True)  # numeroControlePNCP
+    # numeroControlePNCP; no TCE-PE, "tcepe:{instrumentoJuridicoId}".
+    id_pncp: Mapped[str] = mapped_column(Text, primary_key=True)
+    fonte: Mapped[str] = mapped_column(Text, default="pncp", server_default="pncp")
     orgao_cnpj: Mapped[str] = mapped_column(Text)
     orgao_nome: Mapped[str] = mapped_column(Text)
     unidade_nome: Mapped[str | None] = mapped_column(Text)
