@@ -332,6 +332,10 @@ export interface components {
             itens: components["schemas"]["ItemAnaliseOut"][];
             /** Modelo */
             modelo: string;
+            /** Prazos Processo */
+            prazos_processo: components["schemas"]["PrazoProcessoOut"][];
+            /** Riscos */
+            riscos: components["schemas"]["RiscoOut"][];
             /**
              * Veredito
              * @enum {string}
@@ -1140,6 +1144,36 @@ export interface components {
             /** Vencido */
             vencido: boolean | null;
         };
+        /**
+         * PrazoProcessoOut
+         * @description Prazo do processo, com datas ISO (base de um futuro .ics). `data` e `hora` saem do
+         *     trecho do edital; `data_hora` junta as duas no horário de Brasília.
+         */
+        PrazoProcessoOut: {
+            /** Data */
+            data: string | null;
+            /** Data Fim */
+            data_fim: string | null;
+            /** Data Hora */
+            data_hora: string | null;
+            /** Dias Antes */
+            dias_antes: number | null;
+            /** Dias Uteis */
+            dias_uteis: boolean;
+            /** Documento */
+            documento: string | null;
+            /** Hora */
+            hora: string | null;
+            /** Pagina */
+            pagina: number | null;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "impugnacao" | "esclarecimento" | "sessao" | "visita_tecnica";
+            /** Trecho */
+            trecho: string;
+        };
         /** PrecosOut */
         PrecosOut: {
             /** Referencias */
@@ -1259,6 +1293,35 @@ export interface components {
             poucos_casos: boolean;
             /** Uf */
             uf: string | null;
+        };
+        /**
+         * RiscoOut
+         * @description Item da ficha "Riscos e pagamento": informativo, não entra no veredito.
+         */
+        RiscoOut: {
+            /**
+             * Campo
+             * @enum {string}
+             */
+            campo: "pagamento" | "penalidade" | "mobilizacao" | "exigencia_operacional" | "reajuste" | "criterio_julgamento" | "modo_disputa" | "bdi_referencia";
+            /** Conflito */
+            conflito: boolean;
+            /** Documento */
+            documento: string | null;
+            /** Numero */
+            numero: string | null;
+            /** Numero A Conferir */
+            numero_a_conferir: boolean;
+            /** Pagina */
+            pagina: number | null;
+            /** Texto */
+            texto: string;
+            /** Tipo */
+            tipo: string;
+            /** Trecho */
+            trecho: string;
+            /** Unidade */
+            unidade: string;
         };
         /**
          * SaudeIAOut

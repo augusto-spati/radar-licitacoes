@@ -35,6 +35,7 @@ import httpx
 
 from radar.analise.arquivos_pncp import (
     MAX_DOCUMENTOS,
+    MAX_MINUTAS,
     TIMEOUT_SEGUNDOS,
     USER_AGENT,
     ArquivoPNCP,
@@ -191,7 +192,11 @@ class DocumentosCaesb:
             if not guardados:
                 self._tentou(sequencial, url, "nao_pdf", ZIP_SEM_DOCUMENTO)
             arquivos.extend(guardados)
-        return arquivos[:MAX_DOCUMENTOS]
+        # A minuta do contrato nunca toma a vaga de edital, TR ou retificação de outro ZIP:
+        # entra depois do corte, na vaga própria.
+        principais = [a for a in arquivos if "minuta" not in a.tipo_nome.lower()]
+        minutas = [a for a in arquivos if "minuta" in a.tipo_nome.lower()]
+        return principais[:MAX_DOCUMENTOS] + minutas[:MAX_MINUTAS]
 
     def _tentou(self, sequencial: int, url: str, status: str, erro: str) -> None:
         logger.warning("caesb_edital_falhou", extra={"url": url, "status": status, "erro": erro})
