@@ -88,7 +88,7 @@ Todos são opcionais, e o perfil que não os tem continua válido. Qualificaçã
 
 ### Minuta do contrato entre os documentos lidos
 
-Penalidades, medição, pagamento e reajuste moram na minuta do contrato. Ela não era lida quando vinha em arquivo separado. Agora entra numa vaga própria, depois dos 3 documentos de sempre: no PNCP pelo tipo "Minuta do Contrato" (`escolher_documentos`), nos ZIPs pelo nome (`escolher_no_pacote`: "Minuta do Contrato", "Minuta contratual"; minuta de ata ou de proposta não). Como vai por último, é ela que fica de fora se o edital estourar `max_trechos`. Na Sanepar e na Caesb o limite de 3 documentos continua valendo no total, então a minuta só entra se sobrar vaga; nas duas a minuta costuma estar dentro do próprio edital.
+Penalidades, medição, pagamento e reajuste moram na minuta do contrato. Ela não era lida quando vinha em arquivo separado. Agora entra numa vaga própria, depois dos 3 documentos de sempre: no PNCP pelo tipo "Minuta do Contrato" (`escolher_documentos`), nos ZIPs pelo nome (`escolher_no_pacote`: "Minuta do Contrato", "Minuta contratual"; minuta de ata ou de proposta não). Como vai por último, é ela que fica de fora se o edital estourar `max_trechos`, e esse corte não deixa a análise incompleta. Na Sanepar e na Caesb o limite de 3 documentos continua valendo no total, então a minuta só entra se sobrar vaga; nas duas a minuta costuma estar dentro do próprio edital.
 
 ### Impacto em custo (estimado, sem chamada real)
 
@@ -104,6 +104,66 @@ Nada disso foi medido com o Bedrock: a frente não fez chamada real.
 - **Recall desconhecido.** O gabarito dos evals não tem os campos novos, então não há número de acerto. O Nova Lite com 24 campos pode extrair menos de cada um, inclusive dos 12 antigos. Vale rodar o replay dos 6 editais da Sanepar antes de confiar.
 - **Saída cortada.** Mais achados por trecho aproximam a resposta de `max_tokens`. Resposta cortada vira trecho inválido e análise incompleta. O prompt limita as penalidades a 6 por trecho para reduzir isso.
 - **Índice em tabela.** Edital que põe os índices numa tabela (nome numa célula, limite em outra) pode ter o texto extraído fora de ordem, e aí o número não fica "logo depois" do índice. O item vai para `verificar`.
+
+## Correções da auditoria e da revisão (29/11/2026)
+
+Uma auditoria leu à mão os editais OE-306/26 e OE-269/26 da Sanepar, e uma revisão adversária leu a frente dos campos novos. O erro mais caro é o falso "inapto", que descarta um edital que a empresa poderia disputar. A regra que saiu das duas: **`inapto` só quando o edital elimina de fato; na dúvida, `verificar` com o motivo**.
+
+### Quando capital, patrimônio e índice deixam de eliminar
+
+- **Percentual sobre a proposta ou sobre o lote.** "Patrimônio líquido inferior a 20% do valor da sua proposta" (Sanepar, 22.3.3) e "10% do valor estimado do lote" não são percentuais do valor estimado total. O código lê a base no trecho (`base_do_percentual`) e guarda em `ValorEvidencia.base_percentual` (`proposta` ou `lote`). O número em reais passa a ser o teto (percentual do valor estimado total). Perfil acima do teto atende; abaixo, `verificar`. Para a proposta, o item mostra a faixa: o teto e a referência com a proposta a 75% do estimado (`CORTE_PROVAVEL_DA_PROPOSTA`, o limiar de inexequibilidade de obras da Lei 14.133, art. 59, § 4º; é só referência), e até que valor de proposta o patrimônio do perfil cobre.
+- **Consórcio.** Capital ou patrimônio abaixo do exigido dá `verificar`, com "possível via consórcio", quando o consórcio não está vedado sem dúvida e (a) o perfil tem `depende_de_consorcio = true` (em consórcio os valores se somam, Lei 14.133, art. 15, III) ou (b) o edital diz que soma ("o Patrimônio Líquido ... poderá ser comprovado pelo somatório do Patrimônio Líquido das empresas consorciadas"). A cláusula de soma é lida do texto por código (`Exigencias.soma_em_consorcio`). Índices não se somam e ficam fora da regra.
+- **Índice com alternativa.** "As licitantes com LG inferior a 1,00 deverão comprovar patrimônio líquido mínimo de 10%": o índice abaixo do limite dá `verificar`. A frase de alternativa é procurada no trecho do índice e no texto inteiro (`Exigencias.alternativa_aos_indices`).
+
+### Consórcio: vedação do consórcio em si
+
+"Não será permitida a participação em consórcio de empresa que esteja participando como Proponente isolada" (OE-269/26, 12.1.2) é regra para consorciadas e mostra que o consórcio é admitido. O achado `vedado` passa por `classe_da_vedacao_de_consorcio`:
+
+- regra para consorciadas ("de empresa que", "mesma empresa", "em mais de 1 (um) consórcio"): descartado;
+- frase de vedação do consórcio ("vedada a participação de empresas reunidas em consórcio", "não será admitida a participação de consórcios", o item "que estejam constituídas sob a forma de consórcio"): vale;
+- fala de consórcio sem frase de vedação: fica com `duvida` e a comparação dá `verificar`.
+
+A permissão também é lida do texto por código ("a participação se dará isoladamente ou sob o regime de consórcio", "será permitida a participação de empresas em consórcio"), sem depender do modelo. Vedação num trecho e permissão em outro é conflito, e conflito é `verificar`.
+
+### Sinais lidos do texto por código
+
+`sinais_do_texto` roda em todo trecho enviado, com ou sem resposta válida do modelo, e não custa IA. Hoje lê três coisas: consórcio permitido, soma de patrimônio ou capital em consórcio e alternativa aos índices. Cada sinal guarda a frase literal e a página, como os achados.
+
+### Comunicados e erratas da Sanepar
+
+Comunicados, erratas, avisos de alteração e respostas a esclarecimento ou impugnação não eram lidos. O Comunicado 1 da LE 269/2026 trocou os índices de 1,50/0,50/1,50 para 1,00/1,00/1,00, e a análise ficaria com o texto velho.
+
+- **Quais entram.** Anexos de id numérico com "comunicado", "errata", "retifica", "alteracao", "adendo", "esclarecimento", "impugnacao" ou "resposta" no nome, os 3 mais novos (`MAX_COMUNICADOS`). O aviso de publicação e as atas ficam fora. "EDITAL retificado" continua sendo edital.
+- **Onde entram.** Numa vaga própria, antes do edital, para nunca serem a parte cortada em `max_trechos`. Os 3 documentos de sempre e a numeração dos documentos do ZIP não mudam.
+- **Prioridade.** O pipeline marca as páginas deles. Nos campos de um valor só (capital, patrimônio, garantias, prazo, visita, consórcio, ME/EPP, subcontratação, cada índice, cada prazo do processo), o achado do comunicado substitui os do edital. Atestados, documentos e a ficha de risco são listas e somam.
+- **"Onde se lê ... leia-se".** O trecho que fica entre "onde se lê" e o "leia-se" seguinte é o texto substituído: achado ancorado ali é descartado, em qualquer documento.
+- **Custo.** Um comunicado de 1 ou 2 páginas é 1 trecho. O Comunicado 1 da LE 269/2026, com a resolução anexa, tem 13 páginas e vira 2 trechos (cerca de US$ 0,003 no pior caso). Três comunicados longos somam cerca de US$ 0,010 por edital. Estimado, não medido.
+- **O que falta.** Comunicado publicado depois da análise só é lido quando o edital é analisado de novo. Detectar o documento novo é da frente "o que mudou". PNCP, Compesa e Caesb não têm essa leitura.
+
+### Cabeçalho, rodapé e quebra de página
+
+Os PDFs da Sanepar trazem em toda página o título do edital no alto e três linhas de assinatura digital embaixo. Elas caíam no meio de qualquer frase que atravessa a página, e a exigência citada pelo modelo não ancorava (falso "apto" por omissão).
+
+- `sem_cabecalho_e_rodape` roda por documento, antes de juntar as páginas: sai a linha que se repete na borda (6 primeiras ou 6 últimas linhas não vazias) de pelo menos 3 páginas e 30% do documento. Só a linha de numeração ("54", "Página 3 de 67") é comparada sem os números. O texto guardado no armazém continua cru e a quantidade de páginas não muda.
+- A ancoragem ignora o marcador `[[pagina N]]`: o trecho pode atravessar a quebra de página, fica sem o marcador e com a página onde começa.
+
+### Outras guardas
+
+- **Garantia.** `garantia_proposta` cujo trecho fala da garantia do contrato ("garantia de execução", "garantia contratual", "após a assinatura do contrato", "Contratada") vira `garantia_contratual`. Trecho que diz "garantia de proposta" fica como está.
+- **Atestados.** Os atestados do perfil que casam pelo termo e têm a mesma unidade são somados. Um sozinho que cobre atende; só a soma cobre, `verificar` ("confira se o edital aceita somatório"); a soma não cobre, `verificar` com o saldo ("tem 1500 km de 4500 km; faltam 3000 km"). "Nenhum atestado do perfil casa" só aparece quando nenhum termo casa.
+- **Subcontratação.** "Vedada a subcontratação total" ou "da parcela de maior relevância" é parcial sem teto (`verificar`), não vedação.
+- **Índices.** As siglas ILG, ILC, ISG e IEG valem; "LC 123/2006" não é liquidez corrente; "superior a 1,00", sem "igual", vira `>` mesmo que o modelo devolva `>=`.
+- **Qualificação.** `outra_certificacao` e `vinculo_profissional` são categorias largas e nunca passam de `verificar`.
+- **Prazo relativo.** Em "até 3 dias úteis antes da abertura, marcada para 10/12/2026 às 09h00", a data é a da abertura: o prazo fica só com `dias_antes`, sem `data` nem `hora`.
+
+### A minuta não tira o "apto"
+
+A minuta do contrato só alimenta a ficha de risco. Documento de minuta que falha, trecho da minuta inválido e corte em `max_trechos` que só deixa a minuta de fora não marcam a análise como incompleta. O log `analise_concluida` leva `ficha_incompleta`. Outras mudanças no mesmo assunto:
+
+- ZIP que só tem a minuta não serve de edital (antes dava "apto" sem exigência nenhuma); só é aberto quando o documento pedido é a minuta.
+- "Edital e Minuta do Contrato.pdf" é o edital.
+- Na Caesb, a minuta entra depois do corte em 3 documentos e não toma a vaga do edital retificado de outro ZIP.
+- A extração recusa resposta cortada em `max_tokens` (`recusar_truncada`): o trecho conta como inválido.
 
 ## Por que Nova Lite e não Claude
 

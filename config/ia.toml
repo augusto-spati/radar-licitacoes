@@ -30,6 +30,17 @@ max_editais_por_rodada = 10
 # Campos novos (29/11/2026, docs/etapas/06-ia-editais.md): o prompt cresceu ~1,2 mil tokens por
 # trecho (pior caso ~US$ 0,060 por edital) e a minuta do contrato entra como 4º documento, por
 # último, sem mudar `max_trechos`. Estimado, não medido: ~US$ 0,008 a 0,017 por edital.
+# Correções da auditoria (29/11/2026, mesma versão de prompt dos campos novos): na Sanepar,
+# até 3 comunicados, erratas ou respostas a impugnação entram antes do edital, numa vaga própria
+# (`MAX_COMUNICADOS` em arquivos_sanepar.py), sem mudar `max_trechos`. O Comunicado 1 da LE
+# 269/2026 tem 13 páginas (~30 mil caracteres, com a resolução anexa): 2 trechos, ~US$ 0,0034 no
+# pior caso; um comunicado comum, de 1 ou 2 páginas, é 1 trecho (~US$ 0,0005 medido por trecho
+# curto). Pior caso por edital com 3 comunicados longos: +6 trechos, ~US$ 0,010. Em troca, o
+# cabeçalho e o rodapé repetidos (na Sanepar, ~450 caracteres por página) saem do texto antes
+# da divisão: um edital de 67 páginas manda ~30 mil caracteres a menos (1 trecho a menos).
+# Estimado, não medido. A extração passou a recusar resposta cortada em `max_tokens`
+# (`recusar_truncada`): o trecho conta como inválido e a análise fica incompleta, em vez de
+# valer com os achados do fim faltando.
 caracteres_por_trecho = 30000
 max_trechos = 34
 max_tokens = 4096
