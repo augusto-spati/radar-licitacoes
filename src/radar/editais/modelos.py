@@ -33,6 +33,11 @@ class Fonte(StrEnum):
     caesb = "caesb"
 
 
+# PNCP: dispensa de licitação e o modo de disputa da dispensa eletrônica ("Dispensa Com
+# Disputa"). Sem disputa, a dispensa é contratação direta já decidida: não é oportunidade.
+MODALIDADE_DISPENSA = 8
+MODO_DISPENSA_COM_DISPUTA = 4
+
 Situacao = Literal["aberta", "em_julgamento", "encerrada", "outra"]
 SITUACOES = get_args(Situacao)
 

@@ -16,7 +16,13 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.expression import ColumnClause
 
-from radar.editais.modelos import Edital, Fonte, Situacao
+from radar.editais.modelos import (
+    MODALIDADE_DISPENSA,
+    MODO_DISPENSA_COM_DISPUTA,
+    Edital,
+    Fonte,
+    Situacao,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -205,12 +211,27 @@ def _avisar_invalido(chave: object, erro: ValidationError) -> None:
     )
 
 
+def _dispensa_sem_disputa(bruto: dict[str, Any]) -> bool:
+    """Dispensa do PNCP sem disputa: contratação direta já decidida, nunca oportunidade.
+
+    Não é gravada: a dispensa é metade do volume do PNCP e só ~10% dela tem disputa (amostra
+    de 26/11/2026). A com disputa (dispensa eletrônica) entra como qualquer edital.
+    """
+    return (
+        bruto.get("modalidadeId") == MODALIDADE_DISPENSA
+        and bruto.get("modoDisputaId") != MODO_DISPENSA_COM_DISPUTA
+    )
+
+
 def _validar_pncp(
     registros: list[dict[str, Any]], resultado: ResultadoRegistro
 ) -> dict[str, tuple[RegistroPNCP, dict[str, Any]]]:
     """Valida e deduplica o lote, mantendo o de data_atualizacao mais nova por chave."""
     vencedores: dict[str, tuple[RegistroPNCP, dict[str, Any]]] = {}
     for bruto in registros:
+        if _dispensa_sem_disputa(bruto):
+            resultado.ignorados += 1
+            continue
         try:
             parsed = RegistroPNCP.model_validate(bruto)
         except ValidationError as erro:

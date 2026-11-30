@@ -55,7 +55,7 @@ def planejar_e_enfileirar(
     Devolve (janelas novas, mensagens enfileiradas). Quem chama roda o relay depois.
     """
     novas = planejar_janelas(
-        sessao, ENDPOINT, hoje - timedelta(days=recuo), hoje, criterios.modalidades
+        sessao, ENDPOINT, hoje - timedelta(days=recuo), hoje, criterios.modalidades_coleta
     )
     enfileiradas = enfileirar_elegiveis(sessao, ENDPOINT)
     return novas, enfileiradas

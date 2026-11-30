@@ -1,8 +1,74 @@
 ufs = ["SP", "PR", "PE", "MG", "DF"]
 modalidades = [4, 5, 6, 7]
 
+# Contexto de saneamento dos termos de `linhas_com_contexto`. "agua" sozinha não entra:
+# casaria "águas pluviais" (drenagem) e "água mineral".
+# O stemmer não junta "-ção" e "-ções" (religacao/religacoes): os dois entram.
+contexto = [
+    "rede de agua", "rede de esgoto", "abastecimento de agua", "sistema de abastecimento",
+    "agua e esgoto", "esgoto", "saneamento", "ligacao de agua", "ligacoes de agua",
+    "ligacao de esgoto", "ligacoes de esgoto", "ramal", "hidrometro", "vazamento", "adutora", "consumo de agua", "fornecimento de agua",
+    "saae", "semae", "samae", "dae", "dmae", "autarquia de agua",
+]
+
+# Termos: busca de frase do Postgres em português (sem acento; plural e singular casam).
+# `linhas`: o termo basta sozinho. `linhas_com_contexto`: termo ambíguo fora do saneamento
+# (fraude, supressão, pavimento, serviços comerciais...), que só conta se o objeto também casar
+# algum termo de `contexto`. Casos que precisam casar e que não podem casar ficam em
+# tests/integration/test_filtro_termos.py: mudou um termo, rode esse teste.
 [linhas]
-redes = ["rede de agua", "rede de esgoto", "ligacao de agua", "ligacao de esgoto", "adutora", "assentamento de tubulacao", "implantacao de rede"]
-perdas = ["vazamento", "perdas de agua", "setorizacao", "hidrometro", "macromedicao", "pitometria"]
-comercial = ["leitura de hidrometro", "leitura de medidores", "leitura e entrega de contas", "corte e religacao", "religacao", "fraude", "entrega de contas", "cadastro comercial"]
+redes = [
+    "rede de agua", "rede de esgoto", "ligacao de agua", "ligacao de esgoto", "ligacoes de agua",
+    "ligacoes de esgoto", "adutora",
+    "assentamento de tubulacao", "implantacao de rede", "rede coletora", "ramal predial",
+    "ramais prediais", "ligacao intradomiciliar",
+    "ligacoes intradomiciliares",
+]
+perdas = [
+    "vazamento", "perdas de agua", "setorizacao", "hidrometro", "macromedicao", "pitometria",
+    "perdas reais", "perdas aparentes", "perdas fisicas", "perdas comerciais",
+]
+comercial = [
+    "leitura de hidrometro", "leitura de medidores", "leitura e entrega de contas",
+    "corte e religacao", "religacao", "religacoes", "entrega de contas", "cadastro comercial",
+    "supressao e restabelecimento", "supressao do abastecimento", "supressao de ligacao",
+    "supressao de ligacoes", "supressoes de ligacoes",
+    "restabelecimento do abastecimento", "restabelecimento de ligacao",
+    "restabelecimento de ligacoes", "corte do abastecimento",
+    "corte no abastecimento", "hidrometracao", "micromedicao", "micromedidor",
+    "medidores de agua", "medidores de consumo de agua", "fraude em ligacao", "fraudes em ligacoes",
+    "fraudes de agua", "ligacoes clandestinas de agua",
+]
 consultoria = ["consultoria em saneamento", "plano de saneamento", "plano municipal de saneamento"]
+
+[linhas_com_contexto]
+# Reposição de pavimento e calçada só quando é serviço de saneamento (abertura de vala de rede,
+# ramal, vazamento); sozinha é obra viária de prefeitura.
+redes = [
+    "reposicao de pavimento", "recomposicao de pavimento", "reposicao asfaltica",
+    "recomposicao asfaltica", "reposicao de calcada", "recomposicao de calcada",
+    "reparo de calcada", "recomposicao de passeio", "reposicao de passeio",
+]
+perdas = [
+    "reducao de perdas", "controle de perdas", "combate a perdas", "indice de perdas",
+    "global service", "contrato de performance", "metas de desempenho", "volume faturado",
+    "crescimento vegetativo",
+]
+comercial = [
+    "fraude", "irregularidade", "fiscalizacao de ligacao", "fiscalizacao de ligacoes", "ligacoes clandestinas",
+    "ligacoes irregulares", "servicos comerciais", "servicos tecnicos e comerciais",
+    "atendimento comercial", "inadimplencia", "supressao", "supressoes", "restabelecimento",
+    "leitura de consumo", "impressao simultanea", "cavalete",
+]
+
+# Dispensa eletrônica do PNCP (modalidade 8 com "Dispensa Com Disputa"). Entra na lista quando
+# casa uma linha e o valor estimado da fonte é ≥ valor_minimo. A dispensa sem disputa nem é
+# gravada (contratação direta já decidida). Efeito medido em 26/11/2026 (atualização do dia):
+# modalidades 4-7 = 5.475 registros (~111 páginas); dispensa = 4.245 (~85 páginas), ~10% com
+# disputa. Ligar soma ~77% de páginas pedidas ao PNCP e guardadas em pagina_bruta (~85/dia) e
+# ~8% de editais gravados; a IA só vê o que passa no filtro (estimativa: 1 a 3 por dia nas 5
+# UFs, ~US$ 0,01 cada). `ativa = false` desliga a coleta e a lista de uma vez.
+[dispensa]
+ativa = true
+modalidades = [8]
+valor_minimo = 50000

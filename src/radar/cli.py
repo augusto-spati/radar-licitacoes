@@ -377,7 +377,11 @@ def _rodar_pncp(sessao: Session, criterios: Criterios, hoje: date, lookback: int
     """Janelas do PNCP; devolve as falhas. Um erro inesperado não impede os retratos."""
     try:
         novas = planejar_janelas(
-            sessao, "atualizacao", hoje - timedelta(days=lookback), hoje, criterios.modalidades
+            sessao,
+            "atualizacao",
+            hoje - timedelta(days=lookback),
+            hoje,
+            criterios.modalidades_coleta,
         )
         typer.echo(f"janelas novas: {novas}")
         return _coletar(sessao, _criar_cliente())
@@ -473,7 +477,7 @@ def carga_inicial(
         def coletar() -> int:
             novas = planejar_janelas(
                 sessao, "publicacao", hoje - timedelta(days=dias), hoje - timedelta(days=1),
-                criterios.modalidades,
+                criterios.modalidades_coleta,
             )  # fmt: skip
             typer.echo(f"janelas novas: {novas}")
             return _coletar(sessao, _criar_cliente())
@@ -649,7 +653,7 @@ def auditar(
         # Manual: só imprime. A métrica (e o alarme) é do `atualizar` agendado; um auditar
         # avulso não deve disparar nem calar o alarme de frescor.
         frescor = _frescor(sessao, ["pncp", *fontes_retrato()])
-        auditoria = auditar_cobertura(sessao, endpoint, inicio, fim, criterios.modalidades)
+        auditoria = auditar_cobertura(sessao, endpoint, inicio, fim, criterios.modalidades_coleta)
         retratos = [(f.nome, ultimo_retrato(sessao, f.nome)) for f in fontes_retrato().values()]
         pendentes, mais_velha = pendencias_outbox(sessao)
         paradas = paginas_publicadas_sem_processar(sessao, agora - ATRASO_MAXIMO_FILA)
@@ -1122,7 +1126,7 @@ def historico_carregar(
     """Carrega o histórico de editais do PNCP, só o que casa com o filtro. Retomável."""
     configurar_logs()
     criterios = carregar_criterios(config)
-    termos = sorted({t for lista in criterios.linhas.values() for t in lista})
+    termos = criterios.todos_os_termos()
     refazer = _meses_a_refazer(refazer_mes or [])
     with telemetria_do_processo("radar-historico"), _criar_sessao() as sessao:
         try:

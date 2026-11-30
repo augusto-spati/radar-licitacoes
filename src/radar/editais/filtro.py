@@ -32,7 +32,14 @@ from sqlalchemy.orm import Session
 from sqlalchemy.sql.selectable import LateralFromClause
 
 from radar.comum.prazos import SITUACAO_DATA_A_CONFIRMAR
-from radar.editais.modelos import Edital, Fonte, Situacao, Triagem
+from radar.editais.modelos import (
+    MODALIDADE_DISPENSA,
+    MODO_DISPENSA_COM_DISPUTA,
+    Edital,
+    Fonte,
+    Situacao,
+    Triagem,
+)
 from radar.editais.prioridade import Prioridade
 from radar.editais.triagem import TriagemResumo
 
@@ -81,10 +88,40 @@ class Recorte:
 
 
 @dataclass(frozen=True)
+class Dispensa:
+    """Dispensa eletrônica do PNCP que entra na lista: com disputa e valor da fonte ≥ mínimo."""
+
+    modalidades: list[int]
+    valor_minimo: Decimal
+
+
+@dataclass(frozen=True)
 class Criterios:
+    """Linhas de serviço, UFs e modalidades do filtro.
+
+    `linhas`: termos que bastam sozinhos. `linhas_com_contexto`: termos ambíguos (fraude,
+    supressão, pavimento...) que só contam se o objeto também casar algum termo de `contexto`
+    (água, esgoto, saneamento...). `dispensa`: as dispensas eletrônicas que entram (None: não).
+    """
+
     linhas: dict[str, list[str]]
     ufs: list[str]
     modalidades: list[int]
+    linhas_com_contexto: dict[str, list[str]] = field(default_factory=dict)
+    contexto: list[str] = field(default_factory=list)
+    dispensa: Dispensa | None = None
+
+    @property
+    def modalidades_coleta(self) -> list[int]:
+        """As modalidades que a coleta do PNCP pede: as do filtro e as da dispensa."""
+        extras = [] if self.dispensa is None else self.dispensa.modalidades
+        return [*self.modalidades, *(m for m in extras if m not in self.modalidades)]
+
+    def todos_os_termos(self) -> list[str]:
+        """Todos os termos (soltos, com contexto e de contexto): superconjunto para pré-filtro."""
+        termos = {t for lista in self.linhas.values() for t in lista}
+        termos |= {t for lista in self.linhas_com_contexto.values() for t in lista}
+        return sorted(termos)
 
 
 SEPARADOR_ID = "~"
@@ -145,10 +182,32 @@ class EditalDetalhe(EditalResumo):
 def carregar_criterios(caminho: Path) -> Criterios:
     with caminho.open("rb") as arquivo:
         dados = tomllib.load(arquivo)
+    linhas = {nome: list(termos) for nome, termos in dados["linhas"].items()}
+    com_contexto = {
+        nome: list(termos) for nome, termos in dados.get("linhas_com_contexto", {}).items()
+    }
+    sobrando = sorted(set(com_contexto) - set(linhas))
+    if sobrando:
+        raise ValueError(f"linhas_com_contexto sem linha: {', '.join(sobrando)}")
+    contexto = list(dados.get("contexto", []))
+    if com_contexto and not contexto:
+        raise ValueError("linhas_com_contexto sem a lista contexto")
+    secao = dados.get("dispensa", {})
+    dispensa = (
+        Dispensa(
+            modalidades=list(secao.get("modalidades", [MODALIDADE_DISPENSA])),
+            valor_minimo=Decimal(str(secao.get("valor_minimo", 0))),
+        )
+        if secao.get("ativa", False)
+        else None
+    )
     return Criterios(
-        linhas={nome: list(termos) for nome, termos in dados["linhas"].items()},
+        linhas=linhas,
         ufs=list(dados["ufs"]),
         modalidades=list(dados["modalidades"]),
+        linhas_com_contexto=com_contexto,
+        contexto=contexto,
+        dispensa=dispensa,
     )
 
 
@@ -186,8 +245,17 @@ _COLUNAS_RESUMO: list[Any] = [
 ]
 
 
+def _casa_linha(criterios: Criterios, nome: str) -> ColumnElement[bool]:
+    """Termo solto da linha, ou termo com contexto junto de algum termo de `contexto`."""
+    soltos = _casa_termos(criterios.linhas[nome])
+    com_contexto = criterios.linhas_com_contexto.get(nome, [])
+    if not com_contexto or not criterios.contexto:
+        return soltos
+    return or_(soltos, and_(_casa_termos(com_contexto), _casa_termos(criterios.contexto)))
+
+
 def _casamentos(criterios: Criterios) -> list[ColumnElement[bool]]:
-    return [_casa_termos(termos) for termos in criterios.linhas.values()]
+    return [_casa_linha(criterios, nome) for nome in criterios.linhas]
 
 
 def _rotulos(casamentos: list[ColumnElement[bool]]) -> list[Any]:
@@ -442,8 +510,22 @@ def _ordenacao(
 
 
 def _modalidade_aceita(criterios: Criterios) -> ColumnElement[bool]:
-    """As modalidades do filtro.toml são códigos do PNCP; as outras fontes passam direto."""
-    return or_(Edital.fonte != Fonte.pncp.value, Edital.modalidade_id.in_(criterios.modalidades))
+    """As modalidades do filtro.toml são códigos do PNCP; as outras fontes passam direto.
+
+    Dispensa (se ligada): só com disputa (dispensa eletrônica) e valor da fonte ≥ o mínimo.
+    """
+    aceitas: ColumnElement[bool] = Edital.modalidade_id.in_(criterios.modalidades)
+    dispensa = criterios.dispensa
+    if dispensa is not None and dispensa.modalidades:
+        aceitas = or_(
+            aceitas,
+            and_(
+                Edital.modalidade_id.in_(dispensa.modalidades),
+                Edital.bruto["modoDisputaId"].as_integer() == MODO_DISPENSA_COM_DISPUTA,
+                _VALOR_DA_FONTE >= literal(dispensa.valor_minimo, NUMERIC()),
+            ),
+        )
+    return or_(Edital.fonte != Fonte.pncp.value, aceitas)
 
 
 def _aberto(agora: datetime) -> ColumnElement[bool]:
