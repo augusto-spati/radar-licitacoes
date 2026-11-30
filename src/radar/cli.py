@@ -557,7 +557,7 @@ def atualizar(
         typer.Option(
             "--fontes",
             help="Fontes separadas por vírgula, ex.: pncp,sanepar,dae_jundiai,pncp_contratos"
-            " (padrão: todas).",
+            " (padrão: todas menos pncp_contratos, que só roda quando pedida).",
         ),
     ] = None,
     contratos_dias: Annotated[
@@ -578,6 +578,8 @@ def atualizar(
     """
     retratos = fontes_retrato()
     escolhidas = _escolher_fontes(fontes, ["pncp", *retratos, FONTE_CONTRATOS])
+    if fontes is None:  # os contratos só rodam quando pedidos (varredura cara do PNCP)
+        escolhidas.remove(FONTE_CONTRATOS)
     configurar_logs()
     criterios = carregar_criterios(config)
     if "pncp" in escolhidas:

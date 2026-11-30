@@ -268,3 +268,17 @@ def test_contratos_carregar_so_planeja_com_limite_zero(
     assert resultado.exit_code == 0, resultado.output
     assert "30 dias novos, 0 dias concluídos" in resultado.output
     assert "30 dias pendentes, 0 requisições" in resultado.output
+
+
+def test_atualizar_sem_fontes_nao_roda_os_contratos(
+    fabrica: sessionmaker[Session], config_filtro: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def proibido(limite: int) -> ClienteContratosPNCP:
+        raise AssertionError("pncp_contratos só roda quando pedida em --fontes")
+
+    monkeypatch.setattr(cli, "_criar_cliente_contratos", proibido)
+    monkeypatch.setattr(cli, "_rodar_pncp", lambda *_args: 0)
+    monkeypatch.setattr(cli, "_recusar_pncp_com_lease_vivo", lambda: None)
+    resultado = runner.invoke(cli.app, ["atualizar", "--config", str(config_filtro)])
+    assert resultado.exit_code == 0, resultado.output
+    assert "contratos:" not in resultado.output
