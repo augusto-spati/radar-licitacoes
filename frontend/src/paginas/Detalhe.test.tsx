@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import {act, cleanup, fireEvent, screen} from '@testing-library/react';
+import {act, cleanup, fireEvent, screen, within} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import type {Fonte} from '../dados/fonte';
 import type {Analise, Historico, ReferenciaPreco} from '../dados/tipos';
@@ -627,10 +627,15 @@ const referencia = (parcial: Partial<ReferenciaPreco> = {}): ReferenciaPreco => 
   processos_estimado: 14,
   itens_estimado: 37,
   mediana_estimado: '182.40',
+  minimo_estimado: '120.00',
+  p25_estimado: '160.50',
+  p75_estimado: '210.00',
+  maximo_estimado: '320.00',
   processos_contratado: 9,
   itens_contratado: 9,
   mediana_contratado: '151.10',
   mediana_estimado_contratados: '190.00',
+  desconto_mediano: '0.1700',
   poucos_casos: false,
   data_base_inicio: '2025-05-01',
   data_base_fim: '2025-06-01',
@@ -638,49 +643,69 @@ const referencia = (parcial: Partial<ReferenciaPreco> = {}): ReferenciaPreco => 
 });
 
 describe('Detalhe: preços de referência', () => {
-  const abrirCom = (precos: Fonte['precos']) =>
+  const abrirCom = (
+    precos: Fonte['precos'],
+    extra: {historico?: Fonte['historico']; valor?: string | null} = {},
+  ) =>
     renderizar(<Detalhe />, {
-      fonte: fonteFalsa({obter: async () => edital({uf: 'PE'}), precos}),
+      fonte: fonteFalsa({
+        obter: async () =>
+          edital({uf: 'PE', ...(extra.valor === undefined ? {} : {valor_estimado: extra.valor})}),
+        precos,
+        ...(extra.historico ? {historico: extra.historico} : {}),
+      }),
       endereco: `/edital/${encodeURIComponent(ID)}`,
       padrao: '/edital/:id',
     });
+  const textos = (linha: HTMLElement) => within(linha).getAllByRole('cell').map(c => c.textContent);
 
-  it('mostra estimado e contratado em linhas separadas, com origem, período e rodapé', async () => {
-    const pedir = vi.fn(async () => ({
-      uf: 'PE',
-      referencias: [referencia()],
-    }));
+  it('mostra a tabela por serviço: amostras, quartis, desconto e data-base/fonte', async () => {
+    const pedir = vi.fn(async () => ({uf: 'PE', referencias: [referencia()]}));
     abrirCom(pedir);
     expect(
       await screen.findByText('Rede de água · PVC DN 150 · fornecimento e assentamento (m)'),
     ).toBeTruthy();
     expect(pedir).toHaveBeenCalledWith(ID);
     expect(screen.getByRole('heading', {level: 2, name: 'Preços de referência'})).toBeTruthy();
-    expect(
-      screen.getByText('Estimado pelo órgão: R$ 182,40/m · 14 processos (37 itens), PE (TCE-PE)'),
-    ).toBeTruthy();
-    expect(
-      screen.getByText('Contratado: R$ 151,10/m · 9 processos, PE; estimado desses: R$ 190,00/m'),
-    ).toBeTruthy();
-    expect(screen.getByText('preços de 05/2025 a 06/2025')).toBeTruthy();
-    expect(
-      screen.getByText(
-        'Estimado é o preço do órgão, com BDI: TCE-PE e planilhas de editais do PNCP. ' +
-          'Contratado: só Pernambuco (TCE-PE). Datas-base diferentes, sem correção monetária.',
-      ),
-    ).toBeTruthy();
-    expect(screen.queryByText('poucos casos')).toBeNull();
+    const tabela = within(screen.getByRole('table'));
+    expect(tabela.getAllByRole('columnheader').map(c => c.textContent)).toEqual([
+      'Serviço',
+      'Un.',
+      'Amostras',
+      'Mín.',
+      'P25',
+      'Mediana',
+      'P75',
+      'Máx.',
+      'Desconto mediano',
+      'Data-base e fonte',
+    ]);
+    const [, linha] = tabela.getAllByRole('row');
+    expect(textos(linha!)).toEqual([
+      'Rede de água · PVC DN 150 · fornecimento e assentamento (m)',
+      'm',
+      '14',
+      'R$ 120,00',
+      'R$ 160,50',
+      'R$ 182,40',
+      'R$ 210,00',
+      'R$ 320,00',
+      '17%contratado R$ 151,10, 9 processos, PE',
+      'preços de 05/2025 a 06/2025PE (TCE-PE)',
+    ]);
+    expect(screen.getByText(/^Estimado é o preço do órgão, com BDI, por unidade/)).toBeTruthy();
+    expect(screen.queryByText('menos de 3')).toBeNull();
+    expect(screen.queryByText(/Com menos de 3 amostras/)).toBeNull();
     expect(screen.queryByText(/Brasil/)).toBeNull();
   });
 
-  it('fora da UF do edital diz de onde vêm; poucos casos; sem contratado; faixa e unidade', async () => {
+  it('menos de 3 amostras: selo e aviso; sem contratado, travessão; fora da UF diz de onde', async () => {
     abrirCom(async () => ({
       uf: 'SP',
       referencias: [
         referencia({
           servico: 'escavacao_vala',
           rotulo: 'Escavação mecânica de vala',
-          linha: 'redes',
           material: null,
           dn: null,
           escopo: null,
@@ -692,10 +717,15 @@ describe('Detalhe: preços de referência', () => {
           processos_estimado: 1,
           itens_estimado: 1,
           mediana_estimado: '1234.5',
+          minimo_estimado: '1234.5',
+          p25_estimado: '1234.5',
+          p75_estimado: '1234.5',
+          maximo_estimado: '1234.5',
           processos_contratado: 0,
           itens_contratado: 0,
           mediana_contratado: null,
           mediana_estimado_contratados: null,
+          desconto_mediano: null,
           poucos_casos: true,
           data_base_inicio: null,
           data_base_fim: null,
@@ -709,18 +739,63 @@ describe('Detalhe: preços de referência', () => {
       ],
     }));
     expect(await screen.findByText('Escavação mecânica de vala · 1,5 a 3 m (m³)')).toBeTruthy();
+    const [, primeira, segunda] = screen.getAllByRole('row');
+    const celulas = textos(primeira!);
+    expect(celulas[1]).toBe('m³');
+    expect(celulas[2]).toBe('1menos de 3');
+    expect(celulas[5]).toBe('R$ 1.234,50');
+    expect(celulas[8]).toBe('—');
+    expect(celulas[9]).toBe(
+      'sem data-baseMG, PE (planilhas de editais do PNCP, TCE-PE) — sem dados na UF do edital',
+    );
+    expect(screen.getAllByText('menos de 3')).toHaveLength(1);
+    expect(screen.getByText(/^Com menos de 3 amostras a referência não basta sozinha/)).toBeTruthy();
+    expect(within(segunda!).getByText('Rede de água · cerâmico DN 150 · só o tubo (m)')).toBeTruthy();
+    expect(within(segunda!).getByText('preços de 03/2025')).toBeTruthy();
+  });
+
+  it('corte provável e piso de 75% no topo, rotulados como estimativa', async () => {
+    abrirCom(async () => ({uf: 'PE', referencias: [referencia()]}), {
+      historico: async () => historico(),
+    });
+    // 845 mil × (1 − 24%); a faixa usa o P75 (31%) e o P25 (18%) do desconto.
     expect(
-      screen.getByText(
-        'Estimado pelo órgão: R$ 1.234,50/m³ · 1 processo, MG, PE (planilhas de editais do ' +
-          'PNCP, TCE-PE) — sem dados na UF do edital',
+      await screen.findByText(
+        'Corte provável (estimativa): R$ 642.200,00, com o desconto mediano de 24% dos ' +
+          'vencedores (14 casos; faixa R$ 583.050,00 a R$ 692.900,00).',
       ),
     ).toBeTruthy();
-    expect(screen.getAllByText('poucos casos')).toHaveLength(1);
-    expect(screen.queryByText(/Brasil/)).toBeNull();
-    expect(screen.getAllByText(/^Contratado:/)).toHaveLength(1);
-    expect(screen.getByText('Rede de água · cerâmico DN 150 · só o tubo (m)')).toBeTruthy();
-    expect(screen.getByText('preços de 03/2025')).toBeTruthy();
-    expect(screen.getAllByText(/^preços de/)).toHaveLength(1);
+    expect(
+      screen.getByText(
+        'Piso de inexequibilidade (estimativa): R$ 633.750,00, 75% do estimado de ' +
+          'R$ 845.000,00 (Lei 14.133, art. 59, § 4º, obras e serviços de engenharia).',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('estatal usa o limite do histórico (70%); sem régua, sem corte', async () => {
+    abrirCom(async () => ({uf: 'PE', referencias: []}), {
+      historico: async () => historico({reguas: [], limite_inexequivel: '0.70'}),
+    });
+    expect(
+      await screen.findByText('Corte provável (estimativa): sem desconto histórico para calcular.'),
+    ).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'Piso de inexequibilidade (estimativa): R$ 591.500,00, 70% do estimado de ' +
+          'R$ 845.000,00 (Lei 13.303, estatais).',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('sem valor estimado não estima corte nem piso', async () => {
+    abrirCom(async () => ({uf: 'PE', referencias: [referencia()]}), {valor: null});
+    expect(
+      await screen.findByText(
+        'Sem valor estimado no edital: não dá para estimar o corte nem o piso.',
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText(/^Corte provável/)).toBeNull();
   });
 
   it.each([
@@ -743,7 +818,7 @@ describe('Detalhe: preços de referência', () => {
     expect(await screen.findByText('Não foi possível carregar os preços')).toBeTruthy();
     expect(screen.getByText('Execução de rede de esgoto no bairro Centro')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: 'Tentar de novo'}));
-    expect(await screen.findByText(/^Estimado pelo órgão: R\$ 182,40\/m/)).toBeTruthy();
+    expect(await screen.findByText('R$ 182,40')).toBeTruthy();
     expect(pedir).toHaveBeenCalledTimes(2);
   });
 });
