@@ -27,6 +27,9 @@ max_editais_por_rodada = 10
 # test_ancoragem_polaridade). Pior caso no Nova Lite: ~11 mil tokens de entrada e 4.096 de saída
 # por trecho = ~US$ 0,0017; x 34 = ~US$ 0,057 por edital (era ~US$ 0,033) e ~US$ 0,57 por rodada
 # de 10 editais, dentro do teto mensal. Medido: ~US$ 0,005 a 0,011 por edital.
+# Campos novos (29/11/2026, docs/etapas/06-ia-editais.md): o prompt cresceu ~1,2 mil tokens por
+# trecho (pior caso ~US$ 0,060 por edital) e a minuta do contrato entra como 4º documento, por
+# último, sem mudar `max_trechos`. Estimado, não medido: ~US$ 0,008 a 0,017 por edital.
 caracteres_por_trecho = 30000
 max_trechos = 34
 max_tokens = 4096

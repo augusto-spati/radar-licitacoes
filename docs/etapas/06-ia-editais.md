@@ -12,13 +12,98 @@ Esta etapa lê o edital, extrai as exigências de habilitação com um modelo de
 - **Edital sem documento não é gravado.** Se a fonte ainda não tem edital nem termo de referência (a pasta da LC 220/2026 da Compesa estava vazia no dia do aviso), nada é gravado e o edital volta na rodada seguinte. A saída termina com `, N sem documentos`.
 - **Onde cada fonte roda.** A agenda das 09:00 na AWS roda `analisar --fontes pncp,sanepar,compesa`. Sem `--fontes`, o comando roda `pncp,sanepar`. A Compesa entrou na nuvem quando se achou o bloqueio verdadeiro: o security group do coletor não liberava a porta 8743 do portal (ver `03-coletores.md`).
 - **Perfil real fora do repositório.** O `config/perfil.toml` do repositório é fictício. O perfil real é dado privado da empresa: fica no bucket privado de documentos (`s3://<bucket>/perfil/perfil.toml`) e a variável Terraform `perfil_no_s3 = true` aponta `RADAR_CONFIG_PERFIL` para lá; até isso, vale o de exemplo. Trocou o perfil, `radar recomparar` refaz o veredito de todas as análises a partir das exigências gravadas, sem chamar a IA.
-- **Extração em trechos.** O texto sai com marcadores `[[pagina N]]` e é dividido em trechos de até 60.000 caracteres, cortados em fim de página, com 1 página de sobreposição e no máximo 15 trechos por edital. Cada trecho vai ao modelo, que devolve uma lista plana de achados `{campo, valor, numero, unidade, trecho}`, validada por Pydantic.
+- **Extração em trechos.** O texto sai com marcadores `[[pagina N]]` e é dividido em trechos de até 30.000 caracteres (eram 60.000 até 29/11/2026), cortados em fim de página, com 1 página de sobreposição e no máximo 34 trechos por edital (`config/ia.toml`). Cada trecho vai ao modelo, que devolve uma lista plana de achados `{campo, valor, numero, unidade, trecho}`, validada por Pydantic.
 - **Ancoragem e junção em código.** O achado só vale se o trecho citado existe no texto enviado; a página sai da posição do trecho, nunca do modelo. A normalização de unidades e a junção entre trechos (o valor mais restritivo vence e o campo ganha `conflito`) são funções puras, testadas sem modelo.
 - **Comparação determinística com o perfil.** `comparar(exigencias, perfil, ...)` aplica uma regra por campo e devolve `atende`, `nao_atende`, `verificar` ou `informativo`, com o motivo. O veredito final é `apto`, `inapto` ou `verificar`. O texto da API diz "segundo o que foi extraído".
 - **Provedor trocável.** Uma interface `Provedor` com `ProvedorBedrock` (Converse API, us-east-2) por trás. Quando houver chave da Anthropic, um adaptador novo entra em `config/ia.toml` e nada mais muda.
 - **API.** `GET /api/analises/{id_publico}` devolve veredito, itens (com trecho, documento e página no PDF) e documentos. Na etapa 6b (aprovada pelo Augusto em 2026-11-27) o detalhe do edital passou a mostrar a análise no bloco "Aderência à FR" (componente `Aderencia.tsx`): veredito, cada exigência com o trecho e a página do PDF, e os documentos lidos; sem análise, "ainda não analisado". A análise carrega à parte do edital: se ela falhar, o resto da página continua.
 - **Na nuvem.** A mesma imagem do coletor roda o comando `analisar` numa agenda das 09:00, com uma role própria que só pode `bedrock:InvokeModel` em ARNs `foundation-model/` de us-east-2, sem curinga. O bucket de documentos é privado e nega tráfego sem TLS.
 - **Evals.** Corpus de 12 editais, 8 no conjunto `ajuste` e 4 no `teste`, com gabarito JSON por edital, harness com precisão e recall por campo e replay sem rede no CI.
+
+## Campos novos: habilitação que faltava e ficha de risco (29/11/2026)
+
+A extração tinha 12 campos. Passou a ter 24, todos no mesmo formato de achado (`campo`, `valor`, `numero`, `unidade`, `trecho`) e com as mesmas regras de ancoragem do PR #65: o trecho precisa existir no texto, a página sai da posição do trecho, o número precisa estar escrito no trecho (senão vira nulo e fica marcado), campo categórico só aceita o trecho exato e a junção nunca troca um `verificar` por um `atende`.
+
+### Habilitação (entra no veredito)
+
+| Campo do achado | O que guarda (`Exigencias`) | Regra de lastro | Comparação com o perfil |
+|---|---|---|---|
+| `subcontratacao` | `subcontratacao`: `permitida`, `parcial` ou `vedada`, com `percentual_maximo` | o trecho fala de subcontratação; um "não" logo antes do trecho entra nele e, se inverte o sentido, o achado cai; "permitida até 30%" vira `parcial` | `subcontratacao_percentual` do perfil: vedada só atende quem tem 0; parcial atende quem fica dentro do teto |
+| `qualificacao_pessoal` | `qualificacao_pessoal`: lista de `registro_crea`, `registro_cau`, `certificacao_abendi`, `outra_certificacao`, `responsavel_tecnico`, `vinculo_profissional` | o trecho cita o que o valor diz (CREA, CAU, ABENDI, responsável técnico, vínculo) | `qualificacoes` do perfil: falta alguma, `verificar` |
+| `indice_contabil` | `indices_contabeis`: `indice` (`lg`, `lc`, `sg`, `eg`), `operador` e `numero` | o trecho cita o índice; se cita vários, o número é o que vem logo depois deste ("LG ≥ 1,00 e EG ≤ 0,50": 1,00 não serve ao EG) | `[empresa.indices_contabeis]` do perfil; um item por índice (`indice_lg`, `indice_eg`...) |
+| `patrimonio_liquido_minimo` e `capital_social_minimo` em percentual | já viravam reais sobre o valor estimado; agora a evidência guarda também o `percentual` | percentual que não está no trecho fica sem número; "percentual" acima de 100 também | patrimônio e capital do perfil, como antes; sem valor estimado, `verificar` |
+
+Em todos eles, **perfil sem o dado dá `verificar`, nunca `atende`**. O mesmo vale para número que não confere com o trecho e para valores diferentes em trechos diferentes (fica o mais restritivo, em conflito).
+
+Sobre o operador do índice: o modelo devolve `>=`, `>`, `<=` ou `<`, e o código só aceita o sentido usual (mínimo para LG, LC e SG; máximo para EG). "Será inabilitada a empresa com LG inferior a 1" lido como `<` fica sem operador e vai para `verificar`. Perfil igual ao limite com operador estrito também vai para `verificar`, porque a diferença entre "superior" e "igual ou superior" é só do modelo. O caso que motivou a prioridade: no OE-306/26 da Sanepar o edital exigia EG ≤ 0,50 e, depois de uma impugnação, passou a EG ≤ 1,00. Uma empresa com EG 0,80 sai de `inapto` para `apto` com a retificação, e se os dois valores aparecem nos documentos lidos o item fica em conflito.
+
+### Ficha de risco e caixa (não entra no veredito)
+
+Ficam em `Exigencias.riscos` (uma lista de `ItemRisco`) e `Exigencias.prazos_processo`. A função `comparar` não lê nenhum dos dois; há teste que prova que o veredito é o mesmo com e sem eles.
+
+| Campo do achado | O que guarda | Observação |
+|---|---|---|
+| `pagamento` | forma em poucas palavras e prazo em dias | |
+| `penalidade` | resumo, percentual da multa e o tipo (`multa`, `rescisao`, `outra`), tirado do trecho | até 8 por edital |
+| `mobilizacao` | `prazo` (dias), `equipe`, `equipamento`, `veiculo`, com quantidade | |
+| `exigencia_operacional` | `aplicativo`, `gps`, `relatorio`, `sla`, `produtividade`, `quilometragem`, com número e unidade | |
+| `reajuste` | índice, periodicidade em meses e data-base | a data-base (`orcamento`, `proposta`, `assinatura`) sai do trecho por código |
+| `criterio_julgamento` | `menor_preco`, `maior_desconto`, `tecnica_e_preco`... | um valor só; mais de um vira conflito |
+| `modo_disputa` | `aberto`, `fechado`, `aberto_fechado`, `fechado_aberto` | idem |
+| `bdi_referencia` | percentual do BDI do orçamento do órgão | |
+| `prazo_processo` | `impugnacao`, `esclarecimento`, `sessao`, `visita_tecnica` | ver abaixo |
+
+O texto livre do modelo (forma de pagamento, resumo da penalidade, nome do índice, unidade) só é mantido se não contradiz o trecho: resumo com número que não está no trecho fica vazio, índice e unidade precisam estar escritos no trecho. O que sempre fica é o trecho literal.
+
+**Prazos do processo.** O modelo só aponta o trecho e o tipo. A data e a hora saem do trecho por código (`src/radar/analise/datas.py`: "10/12/2026", "10.12.2026", "10 de dezembro de 2026", "09h30", "9h", "09:00"). Uma data só no trecho é a data; duas, só na visita técnica, são o período; duas na sessão ficam sem data, porque o código não escolhe. Prazo relativo ("até 3 dias úteis antes da abertura") fica em `dias_antes` e `dias_uteis`, sem cálculo de data: calcular o último dia exige calendário de feriados e a regra de cada lei, e isso ainda não existe. Sem data e sem prazo relativo, o achado é descartado.
+
+### Persistência e API
+
+Tudo cabe no JSON de `analise_edital.exigencias`, que já existia: **não houve migração**. Análise antiga, sem os campos, é lida com listas vazias.
+
+`GET /api/analises/{id_publico}` ganhou dois campos:
+
+- `riscos`: lista de `{campo, tipo, texto, numero, unidade, conflito, numero_a_conferir, trecho, documento, pagina}`. O `texto` já vem em pt-BR ("medição mensal; prazo de 30 dias").
+- `prazos_processo`: lista de `{tipo, data, hora, data_hora, data_fim, dias_antes, dias_uteis, trecho, documento, pagina}`. `data` é `AAAA-MM-DD`, `hora` é `HH:MM` e `data_hora` é ISO 8601 com o fuso de Brasília (`2026-12-10T09:30:00-03:00`), só quando há as duas. É a base de um futuro `.ics`.
+
+Os itens de habilitação novos aparecem em `itens`, como os outros. No detalhe do edital eles entram na lista "Exigências do edital", e a ficha aparece na seção "Riscos e pagamento", somente leitura.
+
+### Campos opcionais do perfil
+
+```toml
+[empresa]
+# Quanto do contrato a empresa precisa subcontratar, em % (0 = executa tudo sozinha).
+subcontratacao_percentual = 0
+# Itens de QUALIFICACOES (radar.analise.exigencias) que a empresa cumpre.
+qualificacoes = ["registro_crea", "responsavel_tecnico", "vinculo_profissional"]
+
+[empresa.indices_contabeis]
+lg = 1.80  # liquidez geral
+lc = 2.10  # liquidez corrente
+sg = 2.50  # solvência geral
+eg = 0.42  # endividamento geral
+```
+
+Todos são opcionais, e o perfil que não os tem continua válido. Qualificação fora da lista é erro ao carregar. O `config/perfil.toml` de exemplo ganhou valores fictícios. O perfil real fica no bucket; depois de preenchê-lo, `radar recomparar` refaz os vereditos sem chamar a IA.
+
+### Minuta do contrato entre os documentos lidos
+
+Penalidades, medição, pagamento e reajuste moram na minuta do contrato. Ela não era lida quando vinha em arquivo separado. Agora entra numa vaga própria, depois dos 3 documentos de sempre: no PNCP pelo tipo "Minuta do Contrato" (`escolher_documentos`), nos ZIPs pelo nome (`escolher_no_pacote`: "Minuta do Contrato", "Minuta contratual"; minuta de ata ou de proposta não). Como vai por último, é ela que fica de fora se o edital estourar `max_trechos`. Na Sanepar e na Caesb o limite de 3 documentos continua valendo no total, então a minuta só entra se sobrar vaga; nas duas a minuta costuma estar dentro do próprio edital.
+
+### Impacto em custo (estimado, sem chamada real)
+
+- **Prompt maior.** O prompt de sistema foi de 6,5 mil para 10,9 mil bytes, cerca de 1,2 mil tokens a mais por trecho. No pior caso (34 trechos) são 41 mil tokens de entrada, US$ 0,0025 por edital. O teto por edital sobe de cerca de US$ 0,057 para cerca de US$ 0,060.
+- **Mais achados na saída.** `max_tokens` continua 4.096 por trecho, então o pior caso não muda. No caso comum a saída cresce, e a estimativa é de US$ 0,001 a 0,002 a mais por edital.
+- **Minuta.** Uma minuta de 10 a 20 páginas são 2 a 4 trechos a mais, cerca de US$ 0,001 a 0,003 por edital que a tenha em arquivo separado. O teto de 34 trechos não mudou.
+- **Reanálise única.** O prompt mudou, a `versao_prompt` mudou e o cache antigo não serve. Todos os editais abertos são analisados de novo, 10 por rodada, ao custo de sempre por edital (medido antes: US$ 0,005 a 0,011; estimado agora: US$ 0,008 a 0,017). O teto mensal de US$ 10 segura.
+
+Nada disso foi medido com o Bedrock: a frente não fez chamada real.
+
+### O que ficou em aberto nos campos novos
+
+- **Recall desconhecido.** O gabarito dos evals não tem os campos novos, então não há número de acerto. O Nova Lite com 24 campos pode extrair menos de cada um, inclusive dos 12 antigos. Vale rodar o replay dos 6 editais da Sanepar antes de confiar.
+- **Saída cortada.** Mais achados por trecho aproximam a resposta de `max_tokens`. Resposta cortada vira trecho inválido e análise incompleta. O prompt limita as penalidades a 6 por trecho para reduzir isso.
+- **Índice em tabela.** Edital que põe os índices numa tabela (nome numa célula, limite em outra) pode ter o texto extraído fora de ordem, e aí o número não fica "logo depois" do índice. O item vai para `verificar`.
 
 ## Por que Nova Lite e não Claude
 
