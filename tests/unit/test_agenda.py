@@ -223,3 +223,13 @@ def test_edital_fora_dos_abertos_sai_cancelado_sem_alarme() -> None:
     assert "STATUS:CANCELLED" in linhas and "BEGIN:VALARM" not in linhas
     # O mesmo UID do evento aberto: o calendário cancela em vez de duplicar.
     assert evento.uid == eventos_do_edital(base)[0].uid
+
+
+def test_prazo_lido_pela_ia_sem_acerto_medido_sai_a_conferir() -> None:
+    prazos: list[Any] = [{"tipo": "impugnacao", "data": "2026-11-30", "hora": "18:00"}]
+    _, contido = eventos_do_edital(edital(), prazos)
+    assert contido.titulo.startswith("Prazo de impugnação (a conferir): ")
+    assert contido.descricao.startswith("Data lida pela IA no edital, ainda não conferida")
+    _, medido = eventos_do_edital(edital(), prazos, prazos_medidos=True)
+    assert medido.titulo.startswith("Prazo de impugnação: ")
+    assert "lida pela IA" not in medido.descricao

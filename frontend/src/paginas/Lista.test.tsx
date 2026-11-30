@@ -522,12 +522,13 @@ describe('Lista: visão em tabela', () => {
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
     const linhas = new TextDecoder().decode(bytes).split('\r\n');
     expect(linhas[0]).toBe(
-      'Prioridade;Encerramento;Dias restantes;Órgão;Município/UF;Objeto;Fonte;Modalidade;' +
+      'Prioridade;Encerramento;Dias restantes;Órgão;Município/UF;Origem do município;Objeto;' +
+        'Fonte;Modalidade;' +
         'Valor estimado (R$);Origem do valor;Aderência;Triagem;Id',
     );
     // Prazo decrescente: 10/12, 01/12, 27/11. Aspas e ";" do objeto vão entre aspas.
     expect(linhas[1]).toBe(
-      '2;10/12/2026 08:00;14;Compesa Alfa;—/PE;"Controle de perdas; ""lote 2""";Compesa;' +
+      '2;10/12/2026 08:00;14;Compesa Alfa;—/PE;;"Controle de perdas; ""lote 2""";Compesa;' +
         'Pregão - Eletrônico;;;apto;sem triagem;compesa~b',
     );
     expect(linhas[2]!.startsWith('3;01/12/2026 08:00;5;DAE Gama;')).toBe(true);
@@ -538,7 +539,7 @@ describe('Lista: visão em tabela', () => {
     clique.mockRestore();
   });
 
-  it('o CSV neutraliza fórmula no texto e diz prazo a confirmar, sigiloso e valor do edital', async () => {
+  it('o CSV neutraliza fórmula no texto e diz prazo a confirmar, sigiloso e valor e município a conferir', async () => {
     const criar = vi.fn<(blob: Blob) => string>(() => 'blob:editais');
     const clique = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     Object.assign(URL, {createObjectURL: criar, revokeObjectURL: vi.fn()});
@@ -555,7 +556,13 @@ describe('Lista: visão em tabela', () => {
           valor_estimado: null,
           orcamento_sigiloso: true,
         }),
-        edital({id_publico: 'pncp~y', objeto: '@soma', valor_do_edital: true}),
+        edital({
+          id_publico: 'pncp~y',
+          objeto: '@soma',
+          valor_do_edital: true,
+          municipio: 'Curitiba',
+          municipio_do_edital: true,
+        }),
       ],
     }));
     renderizar(<Lista />, {fonte: fonteFalsa({listar}), endereco: '/editais?visao=tabela', padrao: '/editais'});
@@ -565,11 +572,48 @@ describe('Lista: visão em tabela', () => {
     const texto = await criar.mock.calls[0]![0].text();
     const [, x, y] = texto.replace(/^\uFEFF/, '').split('\r\n');
     expect(x).toBe(
-      `1;a confirmar;;'-Órgão;Holambra/SP;"'=HYPERLINK(""http://x"";""clique"")";PNCP;` +
+      `1;a confirmar;;'-Órgão;Holambra/SP;fonte;"'=HYPERLINK(""http://x"";""clique"")";PNCP;` +
         'Concorrência - Eletrônica;;sigiloso;sem análise · conferir edital;sem triagem;pncp~x',
     );
     expect(y).toContain(";'@soma;");
-    expect(y).toContain(';845000,00;tirado do edital;');
+    // Valor e município que a IA leu no edital: "a conferir", nunca como dado da fonte.
+    expect(y).toContain(';Curitiba/SP;lido pela IA no edital, a conferir;');
+    expect(y).toContain(';845000,00;lido pela IA no edital, a conferir;');
     clique.mockRestore();
+  });
+});
+
+describe('Lista: valor e município lidos pela IA', () => {
+  const lidoPelaIa = () =>
+    fonteFalsa({
+      listar: vi.fn<Fonte['listar']>(async () => ({
+        atualizado_em: recente,
+        perfil_exemplo: false,
+        editais: [
+          edital({
+            id_publico: 'sanepar~ia',
+            municipio: 'Curitiba',
+            municipio_do_edital: true,
+            valor_do_edital: true,
+          }),
+          edital({id_publico: 'pncp~fonte'}),
+        ],
+      })),
+    });
+
+  it('a célula da tabela marca valor e local a conferir só no edital lido pela IA', async () => {
+    renderizar(<Lista />, {fonte: lidoPelaIa(), endereco: '/editais?visao=tabela', padrao: '/editais'});
+    await screen.findByRole('table');
+    expect(screen.getAllByText('valor a conferir')).toHaveLength(1);
+    expect(screen.getAllByText('local a conferir')).toHaveLength(1);
+    cleanup();
+  });
+
+  it('o cartão marca valor e local a conferir só no edital lido pela IA', async () => {
+    renderizar(<Lista />, {fonte: lidoPelaIa(), endereco: '/editais', padrao: '/editais'});
+    expect(await screen.findAllByRole('link', {name: /^Abrir edital/})).toHaveLength(2);
+    expect(screen.getAllByText('valor a conferir')).toHaveLength(1);
+    expect(screen.getAllByText('local a conferir')).toHaveLength(1);
+    cleanup();
   });
 });

@@ -136,6 +136,7 @@ describe('textoDoPrazo', () => {
     trecho: 't',
     documento: null,
     pagina: null,
+    medido: false,
   };
   it('data com e sem hora, sem passar por fuso', () => {
     expect(textoDoPrazo({...prazo, data: '2026-12-10', hora: '09:30'})).toBe(
@@ -246,8 +247,8 @@ describe('dados tirados do edital', () => {
       municipio: 'Curitiba',
       municipio_do_edital: true,
     };
-    expect(valorComOrigem(doEdital)).toBe('R$ 845 mil (tirado do edital)');
-    expect(localidadeComOrigem(doEdital)).toBe('Curitiba/PR (tirado do edital)');
+    expect(valorComOrigem(doEdital)).toBe('R$ 845 mil (lido pela IA no edital, a conferir)');
+    expect(localidadeComOrigem(doEdital)).toBe('Curitiba/PR (lido pela IA no edital, a conferir)');
     expect(valorComOrigem({...dados, valor_estimado: '845000'})).toBe('R$ 845 mil');
     expect(localidadeComOrigem(dados)).toBe('—/PR');
   });

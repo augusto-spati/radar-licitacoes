@@ -15,6 +15,7 @@ import {
   somarMeses,
 } from './formatos';
 import type {
+  Analise,
   ContratoAVencer,
   Criterio,
   EditalDetalhe,
@@ -61,6 +62,111 @@ const dadosExemplo: Dados = {
   ...(exemplo as {atualizado_em: string | null; editais: Bruto[]}),
   editais: (exemplo as {editais: Bruto[]}).editais.map(completar),
 };
+
+// Análise FICTÍCIA (o exemplo é público), só do primeiro edital: campos com acerto medido e
+// campos lidos pela IA ainda não conferidos (`medido: false`), como a API devolve.
+const TRECHO_EXEMPLO = {documento: 'edital-exemplo.pdf', verificacao: '' as const};
+function analiseExemplo(id: string): Analise {
+  return {
+    id_publico: id,
+    modelo: 'amazon.nova-lite-v1:0',
+    versao_prompt: 'exemplo',
+    criada_em: '2026-11-26T09:00:00-03:00',
+    veredito: 'verificar',
+    incompleta: false,
+    aviso:
+      'Segundo o que foi extraído do edital por IA: exigência que a extração perdeu não aparece. Confira cada item no trecho e na página indicados.',
+    documentos_lidos: 1,
+    documentos_disponiveis: 1,
+    itens: [
+      {
+        ...TRECHO_EXEMPLO,
+        campo: 'capital_social_minimo',
+        situacao: 'atende',
+        exigido: 'R$ 150.000,00',
+        perfil: 'R$ 1.000.000,00',
+        motivo: 'perfil ≥ exigido',
+        trecho: 'capital social mínimo de R$ 150.000,00',
+        pagina: 12,
+        medido: true,
+      },
+      {
+        ...TRECHO_EXEMPLO,
+        campo: 'consorcio',
+        situacao: 'atende',
+        exigido: 'permitido',
+        perfil: 'participa sozinha',
+        motivo: 'sem impedimento',
+        trecho: 'será admitida a participação de empresas reunidas em consórcio',
+        pagina: 8,
+        medido: true,
+      },
+      {
+        ...TRECHO_EXEMPLO,
+        campo: 'subcontratacao',
+        situacao: 'verificar',
+        exigido: 'vedada',
+        perfil: 'não informado',
+        motivo: 'o perfil não informa',
+        trecho: 'é vedada a subcontratação do objeto',
+        pagina: 21,
+        medido: false,
+      },
+      {
+        ...TRECHO_EXEMPLO,
+        campo: 'indice_lg',
+        situacao: 'atende',
+        exigido: 'LG ≥ 1',
+        perfil: 'LG = 1,8',
+        motivo: 'dentro do limite',
+        trecho: 'Liquidez Geral (LG) igual ou superior a 1,00',
+        pagina: 14,
+        medido: false,
+      },
+    ],
+    riscos: [
+      {
+        documento: 'edital-exemplo.pdf',
+        campo: 'pagamento',
+        tipo: '',
+        texto: 'medição mensal; prazo de 30 dias',
+        numero: '30',
+        unidade: 'dias',
+        conflito: false,
+        numero_a_conferir: false,
+        trecho: 'o pagamento será efetuado em até 30 dias após a medição mensal',
+        pagina: 30,
+        medido: false,
+      },
+    ],
+    prazos_processo: [
+      {
+        documento: 'edital-exemplo.pdf',
+        tipo: 'impugnacao',
+        data: null,
+        hora: null,
+        data_hora: null,
+        data_fim: null,
+        dias_antes: 3,
+        dias_uteis: true,
+        trecho: 'até 3 dias úteis antes da data de abertura',
+        pagina: 2,
+        medido: false,
+      },
+    ],
+    documentos: [
+      {
+        titulo: 'edital-exemplo.pdf',
+        url: 'https://exemplo.invalid/edital-exemplo.pdf',
+        paginas: 40,
+        paginas_total: 40,
+        status: 'extraido',
+        baixado: true,
+        zip_sem_edital: false,
+      },
+    ],
+  };
+}
 
 // Rescindidos ficam na lista por 12 meses (radar.coleta.contratos_pncp.MESES_RESCINDIDOS).
 const MESES_RESCINDIDOS = 12;
@@ -325,8 +431,8 @@ export function criarFonteExemplo(
       return preferencias();
     },
     obter: async id => editais().find(e => e.id_publico === id) ?? null,
-    // O exemplo não traz análise por IA: o detalhe mostra "ainda não analisado".
-    analise: async () => null,
+    // Só o primeiro edital tem análise (fictícia); os outros mostram "ainda não analisado".
+    analise: async id => (id === dados.editais[0]?.id_publico ? analiseExemplo(id) : null),
     // Nem histórico do órgão: o detalhe mostra "sem histórico".
     historico: async () => null,
     // Nem preços de referência: o detalhe mostra "sem preços".

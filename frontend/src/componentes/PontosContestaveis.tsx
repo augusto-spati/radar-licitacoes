@@ -105,8 +105,20 @@ export function textoDaOpcao(opcao: PrazoContestavel['opcoes'][number]): string 
   return `${NOMES_REGIME[opcao.regime]}: ${opcao.dias_uteis_antes} dias úteis antes da sessão, limite ${limite} (${opcao.fundamento.texto}).`;
 }
 
+/** Prazo que a IA leu no edital sem acerto medido: nunca é o limite, só a conferir. */
+export function textoDoPrazoLido(prazo: PrazoContestavel): string | null {
+  const data = prazo.limite_lido_a_conferir ?? null;
+  const dias = prazo.dias_lidos_a_conferir ?? null;
+  if (data !== null) return `O edital parece indicar o limite ${dataPura(data)} (lido pela IA, a conferir no trecho).`;
+  if (dias !== null) {
+    return `O edital parece indicar ${dias} dias úteis antes da sessão (lido pela IA, a conferir no trecho).`;
+  }
+  return null;
+}
+
 function PrazoLimite({prazo}: {prazo: PrazoContestavel}) {
   const sessao = textoDaSessao(prazo);
+  const lido = textoDoPrazoLido(prazo);
   const contagem =
     prazo.origem === 'edital'
       ? 'Prazo lido no próprio edital.'
@@ -121,6 +133,7 @@ function PrazoLimite({prazo}: {prazo: PrazoContestavel}) {
       <Text type="body">{textoDoPrazo(prazo)}</Text>
       {sessao !== null && <Text type="supporting">{sessao}</Text>}
       {contagem !== null && <Text type="supporting">{contagem}</Text>}
+      {lido !== null && <Text type="supporting">{lido}</Text>}
       {prazo.opcoes.length > 1 &&
         prazo.opcoes.map(opcao => (
           <Text key={opcao.regime} type="supporting">

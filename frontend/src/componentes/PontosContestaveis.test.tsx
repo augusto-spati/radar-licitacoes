@@ -10,6 +10,7 @@ import {
   textoDaOpcao,
   textoDaSessao,
   textoDoPrazo,
+  textoDoPrazoLido,
 } from './PontosContestaveis';
 
 const fundamento164: NonNullable<Contestaveis['prazo']['fundamento']> = {
@@ -127,6 +128,16 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+describe('textoDoPrazoLido', () => {
+  it('prazo lido pela IA sem acerto medido sai a conferir, nunca como o limite', () => {
+    expect(textoDoPrazoLido(prazo())).toBeNull();
+    expect(textoDoPrazoLido(prazo({limite_lido_a_conferir: '2026-11-25'}))).toBe(
+      'O edital parece indicar o limite 25/11/2026 (lido pela IA, a conferir no trecho).',
+    );
+    expect(textoDoPrazoLido(prazo({dias_lidos_a_conferir: 5}))).toContain('5 dias úteis');
+  });
 });
 
 describe('textoDoPrazo', () => {

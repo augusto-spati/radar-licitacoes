@@ -83,6 +83,9 @@ class PrazoOut(BaseModel):
     opcoes: list[OpcaoDePrazo]
     edital_mais_curto: bool
     aviso: str
+    # Prazo lido pela IA no edital, ainda sem acerto medido: não é o limite, é a conferir.
+    limite_lido_a_conferir: str | None = None
+    dias_lidos_a_conferir: int | None = None
 
 
 class PontoContestavelOut(BaseModel):
@@ -154,6 +157,12 @@ def _prazo_out(prazo: Prazo) -> PrazoOut:
         opcoes=prazo.opcoes,
         edital_mais_curto=prazo.edital_mais_curto,
         aviso=prazo.aviso,
+        limite_lido_a_conferir=(
+            None
+            if prazo.limite_lido_a_conferir is None
+            else prazo.limite_lido_a_conferir.isoformat()
+        ),
+        dias_lidos_a_conferir=prazo.dias_lidos_a_conferir,
     )
 
 
@@ -200,18 +209,23 @@ def _minuta(
 
 
 def contestaveis_out(
-    edital: EditalDetalhe, lida: AnaliseLida | None, catalogo: Catalogo, hoje: date
+    edital: EditalDetalhe,
+    lida: AnaliseLida | None,
+    catalogo: Catalogo,
+    hoje: date,
+    medidos: frozenset[str] | None = None,
 ) -> ContestaveisOut:
     """Calculado na leitura, sem IA: muda com o catálogo e com o dia, sem regravar nada."""
     dados = DadosEdital(
         fonte=edital.fonte,
         orgao_nome=edital.orgao_nome,
         valor_estimado=edital.valor_estimado,
+        valor_do_edital=edital.valor_do_edital,
         data_abertura=edital.data_abertura_proposta,
         data_encerramento=edital.data_encerramento_proposta,
     )
     bruto = avaliar_contestaveis(
-        None if lida is None else lida.analise.exigencias, dados, catalogo, hoje
+        None if lida is None else lida.analise.exigencias, dados, catalogo, hoje, medidos
     )
     prazo = bruto.prazo
     if prazo.evidencia is not None:

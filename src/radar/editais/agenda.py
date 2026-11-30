@@ -59,6 +59,9 @@ ROTULOS_PRAZO = {
     "esclarecimento": "Prazo de esclarecimento",
 }
 
+# Prazo lido pela IA sem acerto medido: vai na descrição do evento.
+AVISO_PRAZO_LIDO = "Data lida pela IA no edital, ainda não conferida: confira no edital."
+
 # `editais` não importa `analise`: lê só o JSONB `exigencias` da análise mais nova.
 _ANALISE = table(
     "analise_edital",
@@ -198,10 +201,13 @@ def eventos_do_edital(
     prazos_processo: Sequence[Any] = (),
     atualizado: datetime | None = None,
     url_painel: str | None = None,
+    prazos_medidos: bool = False,
 ) -> list[Evento]:
     """Os eventos de um edital. `prazos_processo` é a lista crua do JSONB (pode faltar).
 
-    Edital fora dos abertos (`fora_dos_abertos`) sai com os eventos cancelados."""
+    Edital fora dos abertos (`fora_dos_abertos`) sai com os eventos cancelados. Sem acerto
+    medido da leitura dos prazos (`prazos_medidos`, do `[campos_medidos]` de config/ia.toml),
+    o evento do prazo lido pela IA diz no título e na descrição que é a conferir."""
     cancelado = fora_dos_abertos(edital)
     link = link_do_edital(url_painel, edital.id_publico)
     sequencia = _sequencia(atualizado)
@@ -241,11 +247,12 @@ def eventos_do_edital(
         indice = vistos.get(tipo, 0)
         vistos[tipo] = indice + 1
         fim = _data(prazo.get("data_fim")) if hora is None else None
+        rotulo = ROTULOS_PRAZO[tipo] if prazos_medidos else f"{ROTULOS_PRAZO[tipo]} (a conferir)"
         eventos.append(
             Evento(
                 uid=_uid(edital.id_publico, tipo if indice == 0 else f"{tipo}{indice + 1}"),
-                titulo=f"{ROTULOS_PRAZO[tipo]}: {edital.orgao_nome} · {curto}",
-                descricao=descricao,
+                titulo=f"{rotulo}: {edital.orgao_nome} · {curto}",
+                descricao=descricao if prazos_medidos else f"{AVISO_PRAZO_LIDO}\n{descricao}",
                 inicio=inicio,
                 sequencia=sequencia,
                 url=link,
@@ -303,6 +310,7 @@ def eventos_da_agenda(
     editais: Sequence[EditalResumo],
     modelo: str | None,
     url_painel: str | None,
+    prazos_medidos: bool = False,
 ) -> list[Evento]:
     """Os eventos de `editais` (já escolhidos por `selecionar_acompanhados`)."""
     chaves = [(e.fonte, e.id_na_fonte) for e in editais]
@@ -311,7 +319,9 @@ def eventos_da_agenda(
     for edital in editais:
         chave = (edital.fonte, edital.id_na_fonte)
         eventos.extend(
-            eventos_do_edital(edital, prazos.get(chave, []), atualizados.get(chave), url_painel)
+            eventos_do_edital(
+                edital, prazos.get(chave, []), atualizados.get(chave), url_painel, prazos_medidos
+            )
         )
     return eventos
 

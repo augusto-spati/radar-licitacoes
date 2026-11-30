@@ -25,7 +25,7 @@ from radar.analise.cache import (
     chave_cache,
     versao_prompt,
 )
-from radar.analise.comparacao import Comparacao, ItemComparacao
+from radar.analise.comparacao import Comparacao, ItemComparacao, conter, veredito_dos_itens
 from radar.analise.comparacao import Situacao as SituacaoItem
 from radar.analise.custos import TetoAtingido, estimar, gasto_do_mes, guarda_teto
 from radar.analise.embeddings import (
@@ -76,6 +76,7 @@ from radar.analise.exigencias import (
 from radar.analise.extracao import eh_pdf, extrair_paginas, status_do_texto
 from radar.analise.extrator import SISTEMA, Extracao, extrair_exigencias
 from radar.analise.ficha import RiscoLido, data_hora_iso, ler_ficha, texto_do_risco
+from radar.analise.medicao import campos_medidos, ler_campos_medidos, medido
 from radar.analise.modelos import (
     AnaliseEdital,
     DocumentoEdital,
@@ -241,6 +242,11 @@ __all__ = [
     "CategoriaEvidencia",
     "ClienteArquivosPNCP",
     "Comparacao",
+    "campos_medidos",
+    "conter",
+    "ler_campos_medidos",
+    "medido",
+    "veredito_dos_itens",
     "ConfigIA",
     "Dependencias",
     "DocumentoEdital",

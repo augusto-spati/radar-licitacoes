@@ -3,13 +3,20 @@ contábeis e patrimônio em percentual): ancoragem, junção e comparação com 
 no perfil, ou com o número que não confere, o resultado é `verificar`, nunca `atende`."""
 
 from decimal import Decimal
+from functools import partial
 
 import pytest
 
-from radar.analise.comparacao import Comparacao, comparar
+from radar.analise.comparacao import Comparacao
+from radar.analise.comparacao import comparar as _comparar
 from radar.analise.exigencias import Achado, Exigencias
+from radar.analise.medicao import TODOS
 from radar.analise.normalizacao import ancorar, juntar, operador_do_indice
 from radar.analise.perfil import IndicesPerfil, Perfil, ler_perfil
+
+# Estes testes medem a regra de cada campo; a contenção dos campos sem acerto medido tem
+# teste próprio (test_contencao_campos_ia.py).
+comparar = partial(_comparar, medidos=TODOS)
 
 
 def _achado(campo: str, valor: str, numero: float | None, unidade: str, trecho: str) -> Achado:

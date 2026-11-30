@@ -1165,6 +1165,11 @@ export interface components {
             documento: string | null;
             /** Exigido */
             exigido: string;
+            /**
+             * Medido
+             * @default true
+             */
+            medido: boolean;
             /** Motivo */
             motivo: string;
             /** Pagina */
@@ -1647,6 +1652,8 @@ export interface components {
             data_segura: string | null;
             /** Data Sessao */
             data_sessao: string | null;
+            /** Dias Lidos A Conferir */
+            dias_lidos_a_conferir?: number | null;
             /** Dias Uteis Antes */
             dias_uteis_antes: number | null;
             /** Dias Uteis Restantes */
@@ -1655,6 +1662,8 @@ export interface components {
             edital_mais_curto: boolean;
             evidencia: components["schemas"]["EvidenciaOut"] | null;
             fundamento: components["schemas"]["FundamentoPonto"] | null;
+            /** Limite Lido A Conferir */
+            limite_lido_a_conferir?: string | null;
             /** Opcoes */
             opcoes: components["schemas"]["OpcaoDePrazo"][];
             /** Origem */
@@ -1684,6 +1693,11 @@ export interface components {
             documento: string | null;
             /** Hora */
             hora: string | null;
+            /**
+             * Medido
+             * @default true
+             */
+            medido: boolean;
             /** Pagina */
             pagina: number | null;
             /**
@@ -1828,6 +1842,11 @@ export interface components {
             conflito: boolean;
             /** Documento */
             documento: string | null;
+            /**
+             * Medido
+             * @default true
+             */
+            medido: boolean;
             /** Numero */
             numero: string | null;
             /** Numero A Conferir */

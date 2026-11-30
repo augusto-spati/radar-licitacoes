@@ -17,6 +17,7 @@ teste.
 import logging
 from datetime import date, datetime
 from decimal import Decimal
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -26,12 +27,17 @@ from radar.analise.contestaveis import (
     Catalogo,
     Contestaveis,
     DadosEdital,
-    avaliar,
     carregar_catalogo,
 )
+from radar.analise.contestaveis import avaliar as _avaliar_com_registro
 from radar.analise.exigencias import Achado
+from radar.analise.medicao import TODOS
 from radar.analise.minuta_contestaveis import DadosMinuta, gerar_minuta
 from radar.analise.normalizacao import JANELA_DE_HABILITACAO, ancorar, juntar
+
+# Estes testes medem as regras; a contenção dos campos sem acerto medido tem teste próprio
+# (test_contencao_campos_ia.py).
+avaliar = partial(_avaliar_com_registro, medidos=TODOS)
 
 RAIZ = Path(__file__).resolve().parents[2]
 HOJE = date(2026, 11, 30)

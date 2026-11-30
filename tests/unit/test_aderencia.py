@@ -510,3 +510,31 @@ def test_perfil_com_bloco_aderencia_invalido_falha_ao_carregar(bloco: str) -> No
     """Falha cedo: a análise para em vez de a API ficar neutra sem dizer por quê."""
     with pytest.raises(ValueError):
         ler_perfil((PERFIL_MINIMO + bloco).encode())
+
+
+# --- Valor e município lidos pela IA sem acerto medido (contenção) -----------------------------
+
+
+def test_valor_lido_pela_ia_sem_acerto_medido_nao_fecha_porta_nem_pontua_como_fato() -> None:
+    itens = [
+        {"campo": "consorcio", "situacao": "atende", "exigido": "vedado"},
+        {"campo": "atestados", "situacao": "atende"},
+    ]
+    acima = Decimal("10000000")
+    medido = pontuar(_dados(valor=acima, itens=itens), P)
+    assert medido.fora and [p.chave for p in medido.portas] == ["consorcio_vedado"]
+
+    contido = pontuar(_dados(valor=acima, itens=itens, valor_a_conferir=True), P)
+    assert not contido.fora and contido.portas == []
+    valor = next(c for c in contido.criterios if c.criterio == "valor")
+    assert valor.estimado and "lido pela IA no edital, a conferir" in valor.motivo
+
+
+def test_municipio_lido_pela_ia_sem_acerto_medido_vale_como_nao_localizado() -> None:
+    perto = _criterio(_dados(municipio="Limeira", municipio_e_do_edital=True), "geografia")
+    assert not perto.estimado
+    contido = _criterio(
+        _dados(municipio="Limeira", municipio_e_do_edital=True, municipio_a_conferir=True),
+        "geografia",
+    )
+    assert contido.estimado and "Limeira, lido pela IA no edital, a conferir" in contido.motivo

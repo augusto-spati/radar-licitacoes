@@ -5,11 +5,13 @@ trechos abaixo são cópias curtas do texto extraído dos PDFs dos dois editais.
 
 import json
 from decimal import Decimal
+from functools import partial
 from typing import Any
 
 import pytest
 
-from radar.analise.comparacao import Comparacao, ItemComparacao, comparar
+from radar.analise.comparacao import Comparacao, ItemComparacao
+from radar.analise.comparacao import comparar as _comparar
 from radar.analise.exigencias import (
     Achado,
     Atestado,
@@ -17,10 +19,15 @@ from radar.analise.exigencias import (
     Exigencias,
     ValorEvidencia,
 )
+from radar.analise.medicao import TODOS
 from radar.analise.normalizacao import AchadoAncorado, ancorar, juntar
 from radar.analise.perfil import AtestadoPerfil, Perfil
 from radar.analise.provedor import ConfigIA, Pedido, PrecoModelo, Resposta
 from radar.analise.trechos import dividir
+
+# Estes testes medem a regra de cada campo; a contenção dos campos sem acerto medido tem
+# teste próprio (test_contencao_campos_ia.py).
+comparar = partial(_comparar, medidos=TODOS)
 
 MODELO = "amazon.nova-lite-v1:0"
 CONFIG = ConfigIA(

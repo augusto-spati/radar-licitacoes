@@ -208,7 +208,7 @@ Nos modos de ferramenta, gpt-oss, qwen e ministral omitiram o campo `numero` qua
 
 - **Só o que importa é analisado.** Editais do PNCP, da Sanepar e da Compesa, abertos, que casam com o filtro, no máximo 10 por rodada. Quem já tem análise com o mesmo modelo e a mesma versão de prompt é pulado.
 - **Cache por hash.** A chave da resposta é o sha256 de modelo, modo de saída, prompt, esquema, `max_tokens` e do hash do texto. Mudou qualquer um, mudou a chave. Resposta em cache custa zero; repetir a rodada não gasta nada.
-- **Teto próprio.** `teto_mensal_usd = 10.0` em `config/ia.toml` (era 2.0 até 29/11/2026, quando o Augusto liberou US$ 10 por mês). Antes de cada chamada real, o gasto do mês mais a estimativa do pedido é comparado ao teto; acima dele a rodada para e sai com código 1. O orçamento da conta (US$ 15) e os alertas da conta continuam por cima.
+- **Teto próprio.** `teto_mensal_usd = 10.0` em `config/ia.toml` (era 2.0 até 29/11/2026, quando o Augusto liberou US$ 10 por mês). Antes de cada chamada real, o gasto do mês mais a estimativa do pedido é comparado ao teto; acima dele a rodada para e sai com código 1. Em 30/11/2026 o teto de IA passou a US$ 40 (mudança do `ia.toml` em outra branch) e o alerta de orçamento da conta, a US$ 60 (`limite_orcamento_usd` em `infra/prod/variables.tf`); o alerta e os demais alarmes da conta continuam por cima.
 - **Preços** conferidos na Price List API (us-east-2, US$ por milhão de tokens, entrada e saída): Nova Lite 0,06 e 0,24; gpt-oss e qwen 0,15 e 0,60; ministral 0,20 e 0,20.
 - **Sem tentativa automática de chamada paga.** Resposta inválida marca o trecho como inválido e a análise como incompleta. Repetir o mesmo pedido daria a mesma resposta e esconderia o problema.
 
@@ -322,6 +322,18 @@ Em produção, as partes 2 e 3 de um edital do PNCP dividido em PDFs de ~10 MB f
 - **CPU.** A agenda da análise sobe a task para 0,5 vCPU por override (`analise.tf`). O custo fica em ~US$ 0,15/mês a mais.
 
 Preocupações registradas e abertas: trecho citado que atravessa a quebra de página não ancora, porque o texto tem o marcador no meio; mudar o prompt muda a `versao_prompt` e invalida as respostas em cache; o lease de 60 minutos não cobre o pior caso teórico de um edital (15 chamadas com tentativas de 300 s); e, com vários documentos, a página mostrada é a do texto juntado quando o documento não tem `pagina_inicial` (linhas antigas ficam sem).
+
+## Contenção dos campos sem acerto medido (30/11/2026)
+
+O que não tem acerto medido não aparece como fato. O registro único é a seção `[campos_medidos]` de `config/ia.toml` (lida por `radar.analise.medicao`); campo fora da lista vale como "lido pela IA, ainda não conferido". Sem o arquivo ou sem a seção, nenhum campo é medido; nome desconhecido falha.
+
+- **Fora da lista:** os 12 campos novos do PR #72 (subcontratação, qualificação do profissional, índices contábeis, pagamento, penalidade, mobilização, exigência operacional, reajuste, critério de julgamento, modo de disputa, prazos do processo, BDI de referência), o capital ou patrimônio exigido em % (`capital_pl_percentual`) e os antigos que não decidem o veredito (prazo de execução, valor estimado, município).
+- **Na lista, por decisão e não por F1:** atestado, capital e patrimônio em reais, garantias, visita técnica, consórcio, ME/EPP e documentos. Decidem o veredito desde a etapa 6 e passaram pelas rodadas de guardas. Nenhum gabarito foi conferido ainda (`evals/linha_de_base.json` vazio).
+- **Veredito:** `comparar` nunca deixa um campo não medido em `nao_atende` (no máximo `verificar`, com o motivo dizendo isso) e nunca dá `apto` com um item não medido que pese (só o informativo não pesa): o `atende` fica no item, a conferir, e o veredito sai `verificar`. Muitos editais deixam de ser `apto` (decisão do coordenador, 30/11). A API aplica o mesmo registro na leitura, inclusive sobre análise gravada antes (`apto` ou `inapto` que um item não medido decidia sai `verificar`). A lista e a nota de aderência leem o veredito gravado: depois do deploy, rodar `radar recomparar`.
+- **Pontos contestáveis:** ponto que se apoia em campo não medido, ou em valor estimado que só a IA leu, vira hipótese (`condicional`: força fraca, sem fundamento, fora da peça), com título próprio (`titulo_nao_medido` no catálogo) e argumento de hipótese, sem pedido. O prazo de impugnação lido pela IA não é o limite nem o "já passou": o limite é o legal e o lido aparece à parte, a conferir.
+- **Aderência:** valor e município que a IA leu (a fonte não publica) entram como estimados e não fecham porta "Fora"; o prazo de execução da análise só entra medido. A tela marca o valor e o município como "lido pela IA no edital, a conferir".
+- **API e tela:** `medido` em cada item, risco e prazo do processo. No detalhe, o não medido fica na seção recolhida "Lido pela IA, ainda não conferido (pode ter erros)", com o selo "A conferir". Na agenda (.ics), o prazo lido pela IA leva "(a conferir)".
+- **Para tirar da contenção:** medir o campo nos evals (gabarito conferido, F1 na linha de base) e, com a aprovação do Augusto, pôr o nome na lista.
 
 ## O que depende do Augusto
 

@@ -266,6 +266,16 @@ class DadosEdital:
     # `municipio` é o da unidade do órgão.
     municipio_edital: str | None = None
     municipio_e_do_edital: bool = False
+    # Valor ou município que a IA leu no edital (a fonte não publica) e que ainda não tem acerto
+    # medido (`[campos_medidos]` de config/ia.toml): estimado, nunca fecha porta nem pontua
+    # como fato.
+    valor_a_conferir: bool = False
+    municipio_a_conferir: bool = False
+
+
+# Campos da extração lidos aqui (`editais` não importa `analise`: os nomes vêm em texto).
+CAMPOS_IA_DA_NOTA = ("valor_estimado", "municipio_execucao", "prazo_execucao")
+A_CONFERIR = "lido pela IA no edital, a conferir"
 
 
 @dataclass(frozen=True)
@@ -315,7 +325,13 @@ def _itens(dados: DadosEdital, campo: str) -> list[Mapping[str, Any]]:
 
 
 def _acima_do_solo(dados: DadosEdital, p: Parametros) -> bool:
-    return dados.valor is not None and p.valor_max is not None and dados.valor > p.valor_max
+    """Valor acima do teto para ir sozinha; o valor lido pela IA sem acerto medido não conta."""
+    return (
+        dados.valor is not None
+        and not dados.valor_a_conferir
+        and p.valor_max is not None
+        and dados.valor > p.valor_max
+    )
 
 
 def portas(dados: DadosEdital, p: Parametros) -> list[Porta]:
@@ -390,6 +406,8 @@ def _valor(dados: DadosEdital, p: Parametros) -> _Calculo:
     if dados.valor is None:
         return _Calculo(p.fracao(v, "sem_valor"), "sem valor estimado (ou sigiloso)", True)
     valor = _reais(dados.valor)
+    if dados.valor_a_conferir:
+        return _Calculo(p.fracao(v, "sem_valor"), f"{valor}, {A_CONFERIR}", True)
     if p.valor_max is None and p.valor_min is None:
         return _Calculo(p.fracao(v, "sem_faixa"), f"{valor}; o perfil não tem faixa", True)
     if p.valor_min is not None and dados.valor < p.valor_min:
@@ -467,12 +485,16 @@ def _geografia(dados: DadosEdital, p: Parametros) -> _Calculo:
     # O local do serviço tirado do edital vale mais que a sede do órgão.
     municipio: str | None = dados.municipio_edital or dados.municipio
     do_edital = bool(dados.municipio_edital) or dados.municipio_e_do_edital
-    ponto = coordenadas(municipio, dados.uf)
+    # Só o município lido pela IA, sem acerto medido: vale como não localizado (estimado).
+    a_conferir = dados.municipio_a_conferir and not dados.municipio_edital
+    ponto = None if a_conferir else coordenadas(municipio, dados.uf)
     if ponto is None:
+        lido = f" ({municipio}, {A_CONFERIR})" if a_conferir and municipio else ""
         if dados.uf and dados.uf in {b.uf for b in p.bases}:
-            motivo = "município não localizado; mesma UF de uma base"
+            motivo = f"município não localizado{lido}; mesma UF de uma base"
             return _Calculo(p.fracao(g, "sem_municipio_mesma_uf"), motivo, True)
-        return _Calculo(p.fracao(g, "sem_municipio", 0.25), "município não localizado", True)
+        motivo = f"município não localizado{lido}"
+        return _Calculo(p.fracao(g, "sem_municipio", 0.25), motivo, True)
     fator = p.fracao(g, "fator_rodoviario", 1.0)
     medidas = [(distancia_km(ponto, b.coordenadas) * fator, b) for b in p.bases if b.coordenadas]
     km, base = min(medidas, key=lambda m: m[0] / m[1].raio_km)
@@ -490,6 +512,7 @@ def _geografia(dados: DadosEdital, p: Parametros) -> _Calculo:
         grande is not None
         and meses_grande is not None
         and dados.valor is not None
+        and not dados.valor_a_conferir
         and dados.valor >= grande
         and meses is not None
         and meses >= float(meses_grande)
@@ -711,9 +734,16 @@ def aderencias(
     modelo_analise: str | None = None,
     considerar_veredito: bool = True,
     cache: CacheDescontos | None = None,
+    campos_ia_medidos: frozenset[str] = frozenset(),
 ) -> dict[tuple[str, str], Aderencia]:
     """A aderência de cada edital, calculada na leitura (duas consultas por pedaço de 500 e,
-    sem `cache` ou com ele vencido, a dos descontos)."""
+    sem `cache` ou com ele vencido, a dos descontos).
+
+    Valor, município e prazo de execução lidos pela IA entram como fato só se o campo está em
+    `campos_ia_medidos` (o registro de config/ia.toml; vazio = nenhum)."""
+    valor_medido = "valor_estimado" in campos_ia_medidos
+    municipio_medido = "municipio_execucao" in campos_ia_medidos
+    prazo_medido = "prazo_execucao" in campos_ia_medidos
     chaves = [(e.fonte, e.id_na_fonte) for e in editais]
     extras = _extras(sessao, chaves, modelo_analise)
     cnpjs = [x.orgao_cnpj for x in extras.values() if x.orgao_cnpj]
@@ -734,11 +764,15 @@ def aderencias(
             valor=edital.valor_estimado,
             veredito=edital.veredito,
             linhas=edital.linhas,
-            itens=extra.itens,
+            itens=[
+                i for i in extra.itens if prazo_medido or i.get("campo") != "prazo_execucao_dias"
+            ],
             desconto_mediano=None if desconto is None else desconto[0],
             casos_desconto=0 if desconto is None else desconto[1],
-            municipio_edital=extra.municipio_edital,
+            municipio_edital=extra.municipio_edital if municipio_medido else None,
             municipio_e_do_edital=edital.municipio_do_edital,
+            valor_a_conferir=edital.valor_do_edital and not valor_medido,
+            municipio_a_conferir=edital.municipio_do_edital and not municipio_medido,
         )
         resultado[(edital.fonte, edital.id_na_fonte)] = pontuar(
             dados, parametros, considerar_veredito

@@ -20,7 +20,9 @@ from radar.analise import (
     carregar_catalogo,
     carregar_config_embeddings,
     carregar_config_ia,
+    ler_campos_medidos,
     ler_perfil_resumo,
+    medido,
     obter_analise,
     saude_da_ia,
     versao_prompt_atual,
@@ -222,6 +224,13 @@ def criar_app(
             "config_ia_invalida", extra={"caminho": str(config.config_ia), "erro": repr(erro)}
         )
         modelo_padrao = None
+    # Campos da extração com acerto medido (`[campos_medidos]`): sem o arquivo, nenhum (tudo
+    # sai "a conferir"); seção quebrada não derruba a API, contém tudo.
+    try:
+        medidos = ler_campos_medidos(config.config_ia)
+    except (OSError, tomllib.TOMLDecodeError, ValueError) as erro:
+        logger.warning("campos_medidos_indisponivel", extra={"erro": repr(erro)})
+        medidos = frozenset()
     # A janela do talvez é a do `radar talvez calcular` (um lugar só: config/ia.toml).
     try:
         janela_talvez = carregar_config_embeddings(config.config_ia).janela_dias
@@ -279,6 +288,7 @@ def criar_app(
             modelo_analise=modelo_padrao,
             considerar_veredito=_considerar_veredito(resumo),
             cache=cache_descontos,
+            campos_ia_medidos=medidos,
         )
 
     def identidade_da_requisicao(request: Request) -> Identidade:
@@ -405,7 +415,11 @@ def criar_app(
         # O triado suspenso, revogado ou anulado sai como evento cancelado (não some).
         fora = acompanhados_fora_dos_abertos(sessao, criterios, agora, modelo_padrao)
         eventos = eventos_da_agenda(
-            sessao, [*acompanhados, *fora], modelo_padrao, config.url_painel
+            sessao,
+            [*acompanhados, *fora],
+            modelo_padrao,
+            config.url_painel,
+            prazos_medidos=medido("prazo_processo", medidos),
         )
         return Response(
             content=gerar_ics(eventos, agora),
@@ -609,7 +623,7 @@ def criar_app(
         lida = None if chave is None else obter_analise(sessao, *chave, modelo_padrao)
         if lida is None:
             raise HTTPException(status_code=404, detail="análise não encontrada")
-        return analise_out(lida)
+        return analise_out(lida, medidos)
 
     @app.get("/api/mercado")
     def mercado(
@@ -666,7 +680,7 @@ def criar_app(
         if edital is None or chave is None:
             raise HTTPException(status_code=404, detail="edital não encontrado")
         lida = None if modelo_padrao is None else obter_analise(sessao, *chave, modelo_padrao)
-        return contestaveis_out(edital, lida, catalogo, relogio().date())
+        return contestaveis_out(edital, lida, catalogo, relogio().date(), medidos)
 
     @app.get("/api/saude-ia")
     def saude_ia(sessao: SessaoDep, identidade: IdentidadeDep) -> SaudeIAOut:

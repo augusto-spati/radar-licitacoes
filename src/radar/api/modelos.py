@@ -14,14 +14,18 @@ from radar.analise import (
     ZIP_SEM_DOCUMENTO_UTIL,
     AnaliseLida,
     CampoRisco,
+    ItemComparacao,
     SaudeIA,
     SituacaoItem,
     StatusDocumento,
     TipoPrazo,
     Veredito,
+    conter,
     data_hora_iso,
     ler_ficha,
+    medido,
     pagina_no_documento,
+    veredito_dos_itens,
 )
 from radar.api.identidade import nome_de_exibicao
 from radar.api.modelos_propostas import PropostaOut, propostas_out
@@ -395,6 +399,9 @@ class ItemAnaliseOut(BaseModel):
     # Verificação cruzada: "confirmada" (um 2º modelo releu às cegas e achou o mesmo valor),
     # "divergente" (o segundo modelo não confirma: o item já vem `verificar`) ou vazio.
     verificacao: Literal["", "confirmada", "divergente"] = ""
+    # O campo tem acerto medido e aprovado (`[campos_medidos]` de config/ia.toml). `false`:
+    # lido pela IA, ainda não conferido (pode ter erros); nunca vem `nao_atende`.
+    medido: bool = True
 
 
 class DocumentoAnaliseOut(BaseModel):
@@ -427,6 +434,8 @@ class RiscoOut(BaseModel):
     trecho: str
     documento: str | None
     pagina: int | None
+    # Campo com acerto medido e aprovado; `false`: lido pela IA, ainda não conferido.
+    medido: bool = True
 
 
 class PrazoProcessoOut(BaseModel):
@@ -448,6 +457,8 @@ class PrazoProcessoOut(BaseModel):
     trecho: str
     documento: str | None
     pagina: int | None
+    # Campo com acerto medido e aprovado; `false`: lido pela IA, ainda não conferido.
+    medido: bool = True
 
 
 class AnaliseOut(BaseModel):
@@ -477,12 +488,23 @@ def _local(lida: AnaliseLida, pagina: object) -> tuple[str | None, int | None]:
     return (None, numero) if local is None else (local[0].titulo, local[1])
 
 
-def _item_out(item: dict[str, object], lida: AnaliseLida) -> ItemAnaliseOut:
-    documento, no_pdf = _local(lida, item.get("pagina"))
-    return ItemAnaliseOut.model_validate({**item, "documento": documento, "pagina": no_pdf})
+def _item_out(item: ItemComparacao, lida: AnaliseLida) -> ItemAnaliseOut:
+    documento, no_pdf = _local(lida, item.pagina)
+    return ItemAnaliseOut.model_validate(
+        {**item.model_dump(), "documento": documento, "pagina": no_pdf}
+    )
 
 
-def _ficha_out(lida: AnaliseLida) -> tuple[list[RiscoOut], list[PrazoProcessoOut]]:
+def _itens_contidos(lida: AnaliseLida, medidos: frozenset[str]) -> list[ItemComparacao]:
+    """Os itens gravados com o registro de campos medidos de agora: vale também para a
+    análise gravada antes dele, sem esperar o `radar recomparar`."""
+    gravados = [ItemComparacao.model_validate(i) for i in lida.analise.comparacao.get("itens", [])]
+    return conter(gravados, medidos, lida.analise.exigencias)
+
+
+def _ficha_out(
+    lida: AnaliseLida, medidos: frozenset[str]
+) -> tuple[list[RiscoOut], list[PrazoProcessoOut]]:
     riscos, prazos = ler_ficha(lida.analise.exigencias)
     riscos_out: list[RiscoOut] = []
     for lido in riscos:
@@ -500,6 +522,7 @@ def _ficha_out(lida: AnaliseLida) -> tuple[list[RiscoOut], list[PrazoProcessoOut
                 trecho=item.trecho,
                 documento=documento,
                 pagina=pagina,
+                medido=medido(item.campo, medidos),
             )
         )
     prazos_out: list[PrazoProcessoOut] = []
@@ -517,14 +540,21 @@ def _ficha_out(lida: AnaliseLida) -> tuple[list[RiscoOut], list[PrazoProcessoOut
                 trecho=prazo.trecho,
                 documento=documento,
                 pagina=pagina,
+                medido=medido("prazo_processo", medidos),
             )
         )
     return riscos_out, prazos_out
 
 
-def analise_out(lida: AnaliseLida) -> AnaliseOut:
+def analise_out(lida: AnaliseLida, medidos: frozenset[str]) -> AnaliseOut:
+    """O veredito gravado, salvo `inapto` ou `apto` que um campo sem acerto medido decidia:
+    esse vira `verificar` já na leitura (o `radar recomparar` regrava)."""
     analise = lida.analise
-    riscos, prazos = _ficha_out(lida)
+    riscos, prazos = _ficha_out(lida, medidos)
+    itens = _itens_contidos(lida, medidos)
+    veredito = analise.veredito
+    if veredito in ("apto", "inapto") and veredito_dos_itens(itens, analise.incompleta) != veredito:
+        veredito = "verificar"
     return AnaliseOut(
         documentos_lidos=analise.documentos_lidos,
         documentos_disponiveis=analise.documentos_disponiveis,
@@ -532,10 +562,10 @@ def analise_out(lida: AnaliseLida) -> AnaliseOut:
         modelo=analise.modelo,
         versao_prompt=analise.versao_prompt,
         criada_em=iso_com_fuso(analise.criada_em),
-        veredito=analise.veredito,  # type: ignore[arg-type]
+        veredito=veredito,  # type: ignore[arg-type]
         incompleta=analise.incompleta,
         aviso=AVISO_ANALISE,
-        itens=[_item_out(i, lida) for i in analise.comparacao.get("itens", [])],
+        itens=[_item_out(i, lida) for i in itens],
         riscos=riscos,
         prazos_processo=prazos,
         documentos=[

@@ -35,6 +35,11 @@ export function SeloAderencia({veredito, motivo}: PropsAderencia) {
   return <Token label={rotuloAderencia(veredito, motivo)} size="sm" color={cor} />;
 }
 
+/** Valor ou município que a IA leu no edital (a fonte não publica), sem acerto medido. */
+export function SeloAConferir({dado}: {dado: 'valor' | 'local'}) {
+  return <Token label={`${dado} a conferir`} size="sm" color="gray" />;
+}
+
 /** Nota de encaixe com a empresa (0-100); vermelha e "fora" com porta que impede entrar. */
 function SeloEncaixe({encaixe}: {encaixe: AderenciaEmpresa}) {
   const fora = encaixe.portas.some(porta => porta.fora);
@@ -57,6 +62,7 @@ export function CartaoEdital({edital, href, agora, comAderencia = false, triagem
           <Text type="supporting" color="secondary">
             {localidadeDoEdital(edital)}
           </Text>
+          {edital.municipio_do_edital && <SeloAConferir dado="local" />}
           <Text type="supporting" color="secondary">
             {edital.modalidade_nome}
           </Text>
@@ -68,6 +74,7 @@ export function CartaoEdital({edital, href, agora, comAderencia = false, triagem
           <Text type="body" weight="semibold">
             {valorDoEdital(edital)}
           </Text>
+          {edital.valor_do_edital && <SeloAConferir dado="valor" />}
           <SeloFonte fonte={edital.fonte} />
           {atual === null && ehNovo(edital.primeiro_visto_em, agora) && (
             <Token label="novo" size="sm" color="blue" />

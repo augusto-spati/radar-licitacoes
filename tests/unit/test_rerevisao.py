@@ -4,13 +4,16 @@ sozinho; o comunicado só prevalece com alteração explícita; na dúvida, não
 
 import json
 from decimal import Decimal
+from functools import partial
 from typing import Any
 
 import pytest
 
-from radar.analise.comparacao import Comparacao, ItemComparacao, comparar
+from radar.analise.comparacao import Comparacao, ItemComparacao
+from radar.analise.comparacao import comparar as _comparar
 from radar.analise.exigencias import Achado, Exigencias
 from radar.analise.extrator import extrair_exigencias
+from radar.analise.medicao import TODOS
 from radar.analise.normalizacao import (
     ancorar,
     base_do_percentual,
@@ -21,6 +24,10 @@ from radar.analise.normalizacao import (
 from radar.analise.perfil import Perfil
 from radar.analise.provedor import ConfigIA, Pedido, PrecoModelo, Resposta
 from radar.analise.trechos import sem_cabecalho_e_rodape
+
+# Estes testes medem a regra de cada campo; a contenção dos campos sem acerto medido tem
+# teste próprio (test_contencao_campos_ia.py).
+comparar = partial(_comparar, medidos=TODOS)
 
 MODELO = "amazon.nova-lite-v1:0"
 CONFIG = ConfigIA(

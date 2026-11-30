@@ -21,7 +21,7 @@
 # Origem: pesquisa de 2026-11-29, revisão adversária do mesmo dia e auditorias jurídica e
 # técnica de 2026-11-30 (docs/etapas/09-pontos-contestaveis.md).
 
-versao = "2026-11-30.4"
+versao = "2026-11-30.5"
 
 # ---------------------------------------------------------------------------------------------
 # Regime jurídico. Sociedades de economia mista e empresas públicas seguem a Lei 13.303/2016 e
@@ -688,6 +688,7 @@ O trecho transcrito restringe a participação em consórcio, mas ressalva a hip
 [[entradas]]
 id = "indices-contabeis"
 titulo = "Índice contábil acima do piso usual: pedir a justificativa"
+titulo_nao_medido = "Índice contábil lido pela IA acima do piso usual: conferir antes de pedir a justificativa"
 regra = "indices_contabeis_fora_do_usual"
 condicao = "indices_contabeis[] (indice lg/lc/sg/eg, operador, numero) na faixa MODERADA: LG, LC ou SG com mínimo acima de limites_minimos até ate_minimos, ou EG com máximo abaixo de limites_maximos a partir de desde_maximos. Operador nulo ou contrário ao sentido do índice não dispara; índice exigido só de consorciada, com verificação divergente ou divergência de comunicado também não. As faixas são parâmetros de triagem do Radar, não limites legais: a exigência é legítima quando justificada no processo."
 tipo_pedido = "esclarecimento"
@@ -711,6 +712,7 @@ desde_maximos = { eg = 0.5 }
 [[entradas]]
 id = "indices-contabeis-extremos"
 titulo = "Índice contábil muito acima do usual"
+titulo_nao_medido = "Índice contábil lido pela IA muito acima do usual: conferir no edital"
 regra = "indices_contabeis_fora_do_usual"
 condicao = "indices_contabeis[] na faixa EXTREMA: LG, LC ou SG com mínimo acima de limites_minimos (1,5), ou EG com máximo abaixo de limites_maximos (0,5). Mesmas guardas da faixa moderada."
 tipo_pedido = "impugnacao"
@@ -764,6 +766,7 @@ O trecho transcrito exige {exigencia}. O {cit[l13303-art58-III]} trata a capacid
 id = "capital-pl-acima-10"
 titulo = "Capital social ou patrimônio líquido mínimo acima de 10% do valor estimado"
 titulo_condicional = "Capital ou patrimônio líquido em percentual da proposta: conferir se passa de 10% do valor estimado"
+titulo_nao_medido = "Capital ou patrimônio líquido possivelmente acima de 10% do valor estimado: conferir os valores no edital"
 regra = "capital_ou_pl_acima_do_teto"
 condicao = "capital_social_minimo ou patrimonio_liquido_minimo cujo trecho fala de capital ou de patrimônio líquido (seguro-garantia, BDI, multa e capital circulante não contam): `percentual` (o edital fixa em % do valor estimado ou do lote) > teto_percentual; sem ele, `numero` / valor estimado do cadastro > teto (tese média: o cadastro pode somar lotes ou anos). Percentual sobre o valor da PROPOSTA (`base_percentual = \"proposta\"`) com linguagem de piso vira hipótese a conferir; com \"até\" (teto) não dispara. Para consórcio o teto sobe com o acréscimo legal (acrescimo_consorcio_percentual). Não dispara com conflito, dúvida, divergência nem número sem lastro."
 tipo_pedido = "impugnacao"
@@ -785,6 +788,7 @@ O edital exige {exigido} de {percentual} do valor da proposta do licitante. O {c
 [[entradas]]
 id = "vinculo-empregaticio"
 titulo = "Vínculo empregatício exigido do responsável técnico"
+titulo_nao_medido = "Possível exigência de vínculo empregatício do responsável técnico: conferir no edital"
 regra = "vinculo_empregaticio_exigido"
 condicao = "qualificacao_pessoal[] com valor = \"vinculo_profissional\" cujo trecho fala do profissional indicado na habilitação (responsável técnico, profissional, detentor, equipe técnica) e exige carteira de trabalho (CTPS), vínculo empregatício ou quadro permanente, sem negação e sem admitir outra forma (contrato de prestação de serviços, contrato social, declaração de contratação futura). Alternativa que aparece só para ser vedada não cala o ponto. Não dispara em cláusula de execução: empregados alocados, contratada, reunião de início ou assinatura do contrato; nem em lista que continua fora do trecho."
 tipo_pedido = "impugnacao"

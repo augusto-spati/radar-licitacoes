@@ -2993,6 +2993,10 @@ def resumo_enviar(
     agora = _agora()
     dia = agora.astimezone(FUSO).date()
     falhas_envio = 0
+    from radar.analise import campos_medidos, medido
+
+    # Prazos lidos pela IA sem acerto medido saem na agenda como "a conferir".
+    prazos_medidos = medido("prazo_processo", campos_medidos())
     with _criar_sessao() as sessao:
         modelo, considerar = _modelo_e_perfil(sessao)
         editais = _base_do_resumo(sessao, criterios, agora, modelo)
@@ -3026,7 +3030,11 @@ def resumo_enviar(
                 editais_fora=[*fora, *extras],
             )
             eventos = eventos_da_agenda(
-                sessao, [*resumo.acompanhados, *fora], modelo, ambiente.url_painel
+                sessao,
+                [*resumo.acompanhados, *fora],
+                modelo,
+                ambiente.url_painel,
+                prazos_medidos=prazos_medidos,
             )
             ics = gerar_ics(eventos, agora)
             if dry_run or correio is None or destinatario is None:

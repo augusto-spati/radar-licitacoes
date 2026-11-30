@@ -4,11 +4,13 @@ quando o edital elimina de fato."""
 
 import json
 from decimal import Decimal
+from functools import partial
 from typing import Any
 
 import pytest
 
-from radar.analise.comparacao import Comparacao, ItemComparacao, comparar
+from radar.analise.comparacao import Comparacao, ItemComparacao
+from radar.analise.comparacao import comparar as _comparar
 from radar.analise.exigencias import (
     Achado,
     CategoriaEvidencia,
@@ -18,10 +20,15 @@ from radar.analise.exigencias import (
 )
 from radar.analise.extrator import extrair_exigencias
 from radar.analise.ficha import ler_ficha
+from radar.analise.medicao import TODOS
 from radar.analise.normalizacao import ancorar, juntar, sinais_do_texto
 from radar.analise.pacotes import escolher_no_pacote
 from radar.analise.perfil import IndicesPerfil, Perfil
 from radar.analise.provedor import ConfigIA, ErroProvedor, Pedido, PrecoModelo, Resposta
+
+# Estes testes medem a regra de cada campo; a contenção dos campos sem acerto medido tem
+# teste próprio (test_contencao_campos_ia.py).
+comparar = partial(_comparar, medidos=TODOS)
 
 MODELO = "amazon.nova-lite-v1:0"
 
