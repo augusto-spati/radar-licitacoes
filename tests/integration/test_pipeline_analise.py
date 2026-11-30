@@ -1,3 +1,4 @@
+import hashlib
 import io
 import json
 import zipfile
@@ -349,6 +350,37 @@ def test_zip_corrompido_e_falha_de_arquivo_baixado(
     assert documento.tamanho == len(conteudo)
 
 
+@pytest.mark.parametrize(
+    "erro",
+    [
+        ValueError("negative seek value"),
+        NotImplementedError("zip file version 9.9"),
+        UnicodeDecodeError("cp437", b"\xff", 0, 1, "nome da entrada"),
+    ],
+    ids=["seek", "versao", "nome"],
+)
+def test_erro_do_zipfile_ao_abrir_e_falha_do_documento(
+    sessao: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, erro: Exception
+) -> None:
+    """Revisão adversária (M-a): o construtor do zipfile também levanta fora do `BadZipFile`.
+    Fica `falha` daquele documento; o edital segue com os outros."""
+    import radar.analise.pipeline as pipeline
+
+    def quebra(dados: bytes) -> None:
+        raise erro
+
+    monkeypatch.setattr(pipeline, "ler_pacote", quebra)
+    rede = Rede({1: _zip({"EDITAL.pdf": PDF_TEXTO}), 2: PDF_TEXTO})
+    analise = analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+
+    assert analise.incompleta
+    documento = sessao.scalars(select(DocumentoEdital).where(DocumentoEdital.sequencial == 1)).one()
+    assert documento.status == "falha"
+    assert documento.erro is not None
+    assert documento.erro.startswith(f"{pipeline.ZIP_CORROMPIDO}: {type(erro).__name__}")
+    assert documento.sha256 == hashlib.sha256(rede.documentos[1]).hexdigest()
+
+
 def test_zip_com_entradas_demais_e_falha_de_arquivo_baixado(
     sessao: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -360,7 +392,7 @@ def test_zip_com_entradas_demais_e_falha_de_arquivo_baixado(
 
     documento = sessao.scalars(select(DocumentoEdital).where(DocumentoEdital.sequencial == 1)).one()
     assert (documento.status, documento.erro) == ("falha", "pacote com mais de 1 arquivos")
-    assert documento.sha256 is not None
+    assert documento.sha256 == hashlib.sha256(rede.documentos[1]).hexdigest()
 
 
 def test_falha_no_download_continua_sem_hash(sessao: Session, tmp_path: Path) -> None:
@@ -819,6 +851,54 @@ def test_reanalise_que_falha_nao_desloca_as_paginas_da_analise_antiga(
     # A reanálise que dá certo grava a numeração nova junto com a análise.
     analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
     assert mapa() == {1: (1, 1), 2: (2, 1)}
+
+
+def _numeracao(sessao: Session) -> dict[int, tuple[int | None, int | None]]:
+    sessao.expire_all()
+    documentos = sessao.scalars(select(DocumentoEdital)).all()
+    return {d.sequencial: (d.pagina_inicial, d.paginas) for d in documentos}
+
+
+def test_documento_fora_da_rodada_perde_a_numeracao_antiga(sessao: Session, tmp_path: Path) -> None:
+    """Revisão adversária (I2): o seq. 1 sai da listagem; a análise nova numera o seq. 2 desde
+    a página 1, e a numeração antiga do seq. 1 (páginas 1 e 2) não pode capturar a página 1."""
+    analisar_edital(
+        sessao,
+        ALVO,
+        _dep(Rede({1: PDF_TEXTO, 2: PDF_SEM_VALOR_NA_FONTE}), tmp_path, ProvedorFalso()),
+        AGORA,
+    )
+    assert _numeracao(sessao) == {1: (1, 2), 2: (3, 1)}
+
+    rede = Rede({2: PDF_SEM_VALOR_NA_FONTE})
+    analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+
+    assert _numeracao(sessao) == {1: (None, 2), 2: (1, 1)}
+    lida = obter_analise(sessao, "pncp", ID, MODELO)
+    assert lida is not None
+    local = pagina_no_documento(lida.documentos, 1)
+    assert local is not None and (local[0].sequencial, local[1]) == (2, 1)
+
+
+def test_texto_guardado_ganha_numeracao_na_analise_que_da_certo(
+    sessao: Session, tmp_path: Path
+) -> None:
+    """Revisão adversária (M-h): a 1ª análise falha depois de gravar o documento; na 2ª o texto
+    vem do armazém (sem download) e a numeração é gravada com a análise."""
+
+    class ProvedorQueFalha:
+        def gerar(self, pedido: Pedido) -> Resposta:
+            raise TetoAtingido("teto")
+
+    rede = Rede({1: PDF_TEXTO})
+    with pytest.raises(TetoAtingido):
+        analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorQueFalha()), AGORA)
+    assert _numeracao(sessao) == {1: (None, 2)}
+
+    rede.caminhos.clear()
+    analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+    assert not any(c.endswith("/arquivos/1") for c in rede.caminhos)  # do armazém
+    assert _numeracao(sessao) == {1: (1, 2)}
 
 
 def test_prazo_de_cada_pdf_respeita_o_teto_e_o_orcamento_do_edital(

@@ -4,6 +4,7 @@ import hashlib
 import json
 import logging
 import re
+import struct
 import time
 import zipfile
 import zlib
@@ -73,7 +74,19 @@ class Baixador(Protocol):
 
 ZIP_SEM_DOCUMENTO_UTIL = "ZIP sem edital, termo de referência ou habilitação em PDF ou Word"
 ZIP_CORROMPIDO = "ZIP baixado, mas corrompido ou ilegível"
-_ENTRADA_ILEGIVEL = (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError)
+# O que o zipfile levanta com ZIP corrompido, ao abrir ou ao ler uma entrada (`ValueError`
+# cobre `UnicodeDecodeError` do nome e "negative seek value"). `GrandeDemais` e `ErroArquivos`
+# não herdam destes.
+_ENTRADA_ILEGIVEL = (
+    zipfile.BadZipFile,
+    zlib.error,
+    EOFError,
+    NotImplementedError,
+    RuntimeError,
+    ValueError,
+    OSError,
+    struct.error,
+)
 # Status com texto que entra na análise. `parcial`: o PDF foi lido só até o prazo; o texto lido
 # entra, mas a análise fica incompleta (nunca "apto" por omissão).
 COM_TEXTO = ("extraido", "parcial")
@@ -508,7 +521,12 @@ def _abrir_se_pacote(dados: bytes, valores: dict[str, Any], minuta: bool = False
     """
     if dados[:4] != b"PK" or eh_docx(dados):
         return dados
-    pacote = ler_pacote(dados)
+    try:
+        pacote = ler_pacote(dados)
+    except _ENTRADA_ILEGIVEL as erro:
+        # O construtor do zipfile também quebra fora do `BadZipFile` (seek negativo, versão
+        # de ZIP não suportada, nome de entrada que não decodifica): falha deste documento.
+        raise ErroArquivos(f"{ZIP_CORROMPIDO}: {type(erro).__name__}: {erro}") from erro
     if pacote is None:
         # Assinatura de ZIP que não abre: arquivo corrompido ou cortado, não "ZIP sem edital"
         # (que não deixaria a análise incompleta).
@@ -716,7 +734,23 @@ def _caesb_nao_lidos(sessao: Session, alvo: AlvoAnalise, vistos: set[int]) -> li
 
 
 def _gravar_numeracao(sessao: Session, alvo: AlvoAnalise, linhas: list[_Documento]) -> None:
-    """A numeração desta rodada, na mesma transação da análise (ver `_NUMERACAO`). Não commita."""
+    """A numeração desta rodada, na mesma transação da análise (ver `_NUMERACAO`). Não commita.
+
+    Documento do edital que ficou fora da rodada (reanálise com `depois_de`, errata antiga que
+    deixou de ser escolhida) perde a `pagina_inicial`: a análise nova numera o texto desde 1, e
+    a numeração antiga dele capturaria páginas dela em `pagina_no_documento`. As linhas não
+    lidas da Caesb (`_caesb_nao_lidos`) estão em `linhas`, sem numeração: ficam como estão."""
+    da_rodada = [linha.sequencial for linha in linhas]
+    sessao.execute(
+        update(DocumentoEdital)
+        .where(
+            DocumentoEdital.fonte == alvo.fonte,
+            DocumentoEdital.id_na_fonte == alvo.id_na_fonte,
+            DocumentoEdital.sequencial.not_in(da_rodada),
+            DocumentoEdital.pagina_inicial.is_not(None),
+        )
+        .values(pagina_inicial=None)
+    )
     for linha in linhas:
         if linha.numeracao is None:
             continue
