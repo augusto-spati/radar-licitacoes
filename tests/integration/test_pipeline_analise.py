@@ -33,6 +33,7 @@ from radar.analise import (
     carregar_perfil,
     gasto_do_mes,
     obter_analise,
+    pagina_no_documento,
     versao_prompt_atual,
 )
 from radar.analise.arquivos_caesb import cliente_caesb
@@ -706,6 +707,55 @@ def test_documento_parcial_e_extraido_de_novo_na_reanalise(
     rede.caminhos.clear()
     analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
     assert len(rede.caminhos) == 2  # lista e baixa: parcial não vale como texto guardado
+
+
+def test_reanalise_que_falha_nao_desloca_as_paginas_da_analise_antiga(
+    sessao: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """M4 da revisão da extração: o parcial (seq. 1) é lido com 2 páginas e depois com 1. Se a
+    reanálise falha depois de gravar os documentos, a análise antiga continua achando a página
+    certa do seq. 2 (página 3 do texto juntado = página 1 do seq. 2)."""
+    import radar.analise.pipeline as pipeline
+    from radar.analise.extracao import TextoExtraido, extrair_paginas
+
+    lidas = [2]
+
+    def falso(dados: bytes, teto_s: float = 600.0) -> TextoExtraido:
+        texto = extrair_paginas(dados)
+        if dados != PDF_TEXTO:
+            return texto
+        paginas = texto.paginas[: lidas[0]]
+        return TextoExtraido(paginas, texto.paginas_sem_texto, paginas_total=835)
+
+    monkeypatch.setattr(pipeline, "extrair_paginas", falso)
+    rede = Rede({1: PDF_TEXTO, 2: PDF_SEM_VALOR_NA_FONTE})
+    analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+
+    def mapa() -> dict[int, tuple[int | None, int | None]]:
+        sessao.expire_all()
+        documentos = sessao.scalars(select(DocumentoEdital)).all()
+        return {d.sequencial: (d.pagina_inicial, d.paginas) for d in documentos}
+
+    assert mapa() == {1: (1, 2), 2: (3, 1)}
+
+    class ProvedorQueFalha:
+        def gerar(self, pedido: Pedido) -> Resposta:
+            raise TetoAtingido("teto")
+
+    lidas[0] = 1
+    with pytest.raises(TetoAtingido):
+        analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorQueFalha()), AGORA)
+
+    # Os documentos foram relidos e gravados, mas a numeração continua a da análise gravada.
+    assert mapa() == {1: (1, 2), 2: (3, 1)}
+    lida = obter_analise(sessao, "pncp", ID, MODELO)
+    assert lida is not None
+    local = pagina_no_documento(lida.documentos, 3)
+    assert local is not None and (local[0].sequencial, local[1]) == (2, 1)
+
+    # A reanálise que dá certo grava a numeração nova junto com a análise.
+    analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+    assert mapa() == {1: (1, 1), 2: (2, 1)}
 
 
 def test_prazo_de_cada_pdf_respeita_o_teto_e_o_orcamento_do_edital(

@@ -136,7 +136,8 @@ def test_falha_no_meio_do_edital_mantem_respostas_pagas_e_gasto(
         assert sessao.scalar(select(func.count()).select_from(AnaliseEdital)) == 0
         [documento] = sessao.scalars(select(DocumentoEdital)).all()
         assert documento.status == "extraido"
-        assert documento.pagina_inicial == 1
+        # A numeração no texto juntado só é gravada com a análise (M4 da revisão da extração).
+        assert documento.pagina_inicial is None
 
     # A segunda rodada não paga de novo o trecho já respondido.
     with fabrica() as sessao:
