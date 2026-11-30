@@ -17,6 +17,7 @@ from sqlalchemy import and_, delete, false, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from radar.comum.desconto import RAZAO_PLAUSIVEL_MAX, RAZAO_PLAUSIVEL_MIN
 from radar.editais.filtro import Criterios, _casamentos, _modalidade_aceita
 from radar.editais.fornecedor import PESSOA_FISICA, cnpj, eh_pessoa_fisica, sem_cpf
 from radar.editais.modelos import Edital, Fonte, ResultadoBusca, ResultadoItem
@@ -26,10 +27,8 @@ logger = logging.getLogger(__name__)
 FUSO = ZoneInfo("America/Sao_Paulo")
 JANELA_DIAS = 180
 REBUSCA_DIAS = 7
-# homologado ÷ estimado fora desta faixa é erro no dado (estimado por unidade numa ata, por
-# exemplo): a contratação fica sem desconto. A mesma faixa do TCE-PE e do `suspeito` da 7b.1.
-RAZAO_PLAUSIVEL_MIN = Decimal("0.3")
-RAZAO_PLAUSIVEL_MAX = Decimal("1.5")
+# homologado ÷ estimado fora de RAZAO_PLAUSIVEL_MIN/MAX (`radar.comum.desconto`) é erro no
+# dado: a contratação fica sem desconto.
 _ID_PNCP = re.compile(r"^(\d{14})-\d+-(\d+)/(\d{4})$")
 _REBUSCAVEIS = ("parcial", "em_andamento", "sem_itens")
 

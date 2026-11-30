@@ -38,6 +38,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, array
 from sqlalchemy.orm import Session
 
+from radar.comum.desconto import DESCONTO_MAXIMO, DESCONTO_MINIMO
 from radar.editais.externos import (
     FONTE_TCEPE,
     ROTULOS_FONTE,
@@ -60,7 +61,6 @@ from radar.editais.fornecedor import (
     nome_normalizado,
 )
 from radar.editais.modelos import Edital, Fonte, ResultadoBusca, ResultadoExterno, ResultadoItem
-from radar.editais.resultados import RAZAO_PLAUSIVEL_MAX, RAZAO_PLAUSIVEL_MIN
 
 FUSO = ZoneInfo("America/Sao_Paulo")
 MESES_RECORTE = 24
@@ -323,9 +323,7 @@ def _homologado_total_pncp() -> ColumnElement[Any]:
     )
 
 
-# Desconto plausível: homologado ÷ estimado em [0,3; 1,5] (a regra do TCE-PE vale para o PNCP).
-DESCONTO_MINIMO = 1 - RAZAO_PLAUSIVEL_MAX
-DESCONTO_MAXIMO = 1 - RAZAO_PLAUSIVEL_MIN
+# Desconto plausível: `radar.comum.desconto` (a regra do TCE-PE vale para o PNCP).
 
 
 def _plausivel(desconto: Any) -> ColumnElement[Any]:

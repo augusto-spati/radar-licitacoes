@@ -27,7 +27,7 @@ from typing import Literal, cast
 from sqlalchemy import and_, select
 from sqlalchemy.orm import Session
 
-from radar.editais.resultados import RAZAO_PLAUSIVEL_MAX, RAZAO_PLAUSIVEL_MIN
+from radar.comum.desconto import DESCONTO_MAXIMO, DESCONTO_MINIMO
 from radar.precos.modelos import Origem, PrecoItem
 from radar.precos.servicos import Servico, servicos_padrao
 from radar.precos.tcepe import ORIGEM as ORIGEM_TCEPE
@@ -47,10 +47,8 @@ CASOS_MINIMOS = 3
 CASOS_SEM_BDI_DESCONHECIDO = 5
 _CENTAVO = Decimal("0.01")
 _QUATRO_CASAS = Decimal("0.0001")
-# Desconto por item plausível: a mesma regra do desconto global (contratado ÷ estimado em
-# [0,3; 1,5], `radar.editais.resultados`), ou seja, desconto entre −50% e 70%.
-DESCONTO_MINIMO = 1 - RAZAO_PLAUSIVEL_MAX
-DESCONTO_MAXIMO = 1 - RAZAO_PLAUSIVEL_MIN
+# Desconto por item plausível: DESCONTO_MINIMO/MAXIMO de `radar.comum.desconto`, a mesma faixa
+# do desconto global do histórico (−50% a 70%).
 
 type _Chave = tuple[str, str | None, int | None, str | None, str | None]
 
