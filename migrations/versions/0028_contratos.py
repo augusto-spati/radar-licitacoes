@@ -9,6 +9,10 @@ casa com as linhas e UFs do filtro (`contrato`) e marca o progresso de cada dia 
 `contrato_coleta_dia`. A API lê `contrato` como `radar_api` (o login `radar_api_lambda` é membro
 do grupo): só SELECT, sem escrita; o checkpoint dos dias fica fora do papel. O grant é direto
 (como na 0017): sem o papel da 0016, a migração falha em vez de a API dar 500 depois.
+
+`fonte` diz de onde veio o contrato: "pncp" (chave `numeroControlePNCP`) ou "tcepe" (Compesa,
+que não publica contratos no PNCP; chave `tcepe:{instrumentoJuridicoId}`). Entrou aqui, e não
+numa migração nova, porque esta ainda não foi aplicada em lugar nenhum (frente compesa-contratos).
 """
 
 from collections.abc import Sequence
@@ -43,6 +47,7 @@ def upgrade() -> None:
     op.create_table(
         "contrato",
         sa.Column("id_pncp", sa.Text(), nullable=False),
+        sa.Column("fonte", sa.Text(), server_default="pncp", nullable=False),
         sa.Column("orgao_cnpj", sa.Text(), nullable=False),
         sa.Column("orgao_nome", sa.Text(), nullable=False),
         sa.Column("unidade_nome", sa.Text(), nullable=True),
@@ -75,6 +80,7 @@ def upgrade() -> None:
         sa.Column("termos_consultados_em", sa.DateTime(timezone=True), nullable=True),
         sa.Column("primeiro_visto_em", sa.DateTime(timezone=True), nullable=False),
         sa.Column("atualizado_em", sa.DateTime(timezone=True), nullable=False),
+        sa.CheckConstraint("fonte IN ('pncp', 'tcepe')", name="ck_contrato_fonte"),
         sa.PrimaryKeyConstraint("id_pncp"),
     )
     # A consulta filtra e ordena pela vigência efetiva (`vigencia_efetiva()` no coletor).

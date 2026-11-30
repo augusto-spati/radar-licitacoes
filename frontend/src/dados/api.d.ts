@@ -781,6 +781,11 @@ export interface components {
         ContratoAVencerOut: {
             /** Aditivos */
             aditivos: number;
+            /**
+             * Fonte
+             * @enum {string}
+             */
+            fonte: "PNCP" | "TCE-PE";
             /** Fornecedor Cnpj */
             fornecedor_cnpj: string | null;
             /** Fornecedor Nome */
@@ -801,6 +806,8 @@ export interface components {
             orgao_nome: string;
             /** Rescindido Em */
             rescindido_em: string | null;
+            /** Suspenso */
+            suspenso: boolean;
             /** Termos Consultados */
             termos_consultados: boolean;
             /** Uf */
@@ -811,6 +818,8 @@ export interface components {
             valor_atual: string | null;
             /** Valor Original */
             valor_original: string | null;
+            /** Vencido Na Fonte */
+            vencido_na_fonte: boolean;
             /** Vigencia Fim */
             vigencia_fim: string | null;
             /** Vigencia Fim Efetiva */

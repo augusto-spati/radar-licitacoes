@@ -15,6 +15,12 @@ from radar.coleta.contratos_pncp import (
     criar_http_contratos,
     planejar_dias,
 )
+from radar.coleta.contratos_tcepe import (
+    FONTE_CONTRATOS_TCEPE,
+    PAUSA_TCEPE_CONTRATOS,
+    ResumoTcepe,
+    coletar_compesa,
+)
 from radar.coleta.dae_jundiai import FonteDaeJundiai
 from radar.coleta.fatias import (
     LEASE_S,
@@ -124,6 +130,10 @@ __all__ = [
     "pagina_encerradas",
     "url_detalhe",
     "FONTE_CONTRATOS",
+    "FONTE_CONTRATOS_TCEPE",
+    "PAUSA_TCEPE_CONTRATOS",
+    "ResumoTcepe",
+    "coletar_compesa",
     "ClienteContratosPNCP",
     "ContratoAVencer",
     "CriteriosContrato",
