@@ -34,6 +34,9 @@ PRAZO_DOWNLOAD_S = 180.0
 MAX_REDIRECTS = 5
 ORIGEM_PERMITIDA = ("https", "pncp.gov.br")
 _TIPOS_ANALISADOS = ("edital", "termo de referencia")
+# Tipo "Minuta do Contrato" do PNCP: penalidades, medição, pagamento e reajuste moram lá.
+_TIPO_MINUTA = "minuta do contrato"
+MAX_MINUTAS = 1
 _ID_PNCP = re.compile(r"^(\d{14})-\d+-(\d+)/(\d{4})$")
 
 
@@ -89,11 +92,15 @@ def criar_http_arquivos() -> httpx.Client:
 
 
 def escolher_documentos(arquivos: list[ArquivoPNCP]) -> list[ArquivoPNCP]:
-    """Edital ou termo de referência (tipo sem acento), até 3, na ordem do sequencial."""
+    """Edital ou termo de referência (tipo sem acento), até 3, na ordem do sequencial; depois
+    deles, a minuta do contrato (até `MAX_MINUTAS`), numa vaga própria: como vai por último, é
+    ela que sobra se o edital estourar `max_trechos`."""
+    por_sequencial = sorted(arquivos, key=lambda a: a.sequencial)
     elegiveis = [
-        a for a in arquivos if any(t in sem_acento(a.tipo_nome) for t in _TIPOS_ANALISADOS)
+        a for a in por_sequencial if any(t in sem_acento(a.tipo_nome) for t in _TIPOS_ANALISADOS)
     ]
-    return sorted(elegiveis, key=lambda a: a.sequencial)[:MAX_DOCUMENTOS]
+    minutas = [a for a in por_sequencial if _TIPO_MINUTA in sem_acento(a.tipo_nome)]
+    return elegiveis[:MAX_DOCUMENTOS] + minutas[:MAX_MINUTAS]
 
 
 class ClienteArquivosPNCP:

@@ -143,6 +143,21 @@ def test_escolher_documentos() -> None:
     assert [a.sequencial for a in escolhidos] == [1, 2, 4]
 
 
+def test_escolher_documentos_poe_a_minuta_do_contrato_por_ultimo() -> None:
+    """A minuta (tipo do PNCP) tem vaga própria e vai depois dos 3: é ela que sobra se o
+    edital estourar `max_trechos`."""
+    arquivos = [
+        _arquivo(1, "Minuta do Contrato"),
+        _arquivo(2, "Edital"),
+        _arquivo(3, "Termo de Referência"),
+        _arquivo(4, "Edital"),
+        _arquivo(5, "Edital"),
+        _arquivo(6, "Minuta do Contrato"),
+        _arquivo(7, "Outros"),
+    ]
+    assert [a.sequencial for a in escolher_documentos(arquivos)] == [2, 3, 4, 1]
+
+
 def test_compra_le_valor_estimado() -> None:
     cliente, chamadas = _cliente([httpx.Response(200, json={"valorTotalEstimado": 1234.5})])
     assert cliente.compra("78200482000110", 2026, 298)["valorTotalEstimado"] == 1234.5
