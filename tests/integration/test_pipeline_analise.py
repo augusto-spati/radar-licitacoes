@@ -17,18 +17,23 @@ from radar.analise import (
     AlvoAnalise,
     AnaliseEdital,
     ArmazemLocal,
+    CacheBanco,
     ClienteArquivosPNCP,
+    ConfigVerificacao,
     Dependencias,
     DocumentoEdital,
     DocumentosCaesb,
     Pedido,
+    ProvedorComCache,
     Resposta,
     SemDocumentos,
     TetoAtingido,
     analisar_edital,
     carregar_config_ia,
     carregar_perfil,
+    gasto_do_mes,
     obter_analise,
+    versao_prompt_atual,
 )
 from radar.analise.arquivos_caesb import cliente_caesb
 
@@ -550,3 +555,69 @@ def test_documento_do_tipo_minuta_em_zip_e_lido(sessao: Session, tmp_path: Path)
     assert not analise.incompleta
     status = {d.sequencial: d.status for d in sessao.scalars(select(DocumentoEdital))}
     assert status == {1: "extraido", 2: "extraido"}
+
+
+# --- Verificação cruzada (segundo modelo, outra família) ---
+
+VERIFICACAO = ConfigVerificacao(
+    ativa=True,
+    modelo="qwen.qwen3-235b-a22b-2507-v1:0",
+    teto_mensal_usd=Decimal("2"),
+    teto_edital_usd=Decimal("0.03"),
+    max_tokens=512,
+    max_itens_por_edital=15,
+)
+
+
+def _responder_com_verificacao(sustenta_capital: bool) -> Callable[[Pedido], str]:
+    def responder(pedido: Pedido) -> str:
+        if pedido.modelo != VERIFICACAO.modelo:
+            return _resposta_padrao(pedido)
+        sustenta = sustenta_capital or "Campo: capital" not in pedido.texto
+        return json.dumps({"sustenta": sustenta, "valor_no_trecho": "", "trecho": ""})
+
+    return responder
+
+
+def test_verificacao_cruzada_marca_e_contabiliza_no_gasto(sessao: Session, tmp_path: Path) -> None:
+    falso = ProvedorFalso(_responder_com_verificacao(sustenta_capital=False))
+    provedor = ProvedorComCache(falso, CacheBanco(sessao), "gravar", CONFIG)
+    dep = replace(_dep(Rede({1: PDF_TEXTO}), tmp_path, provedor), verificacao=VERIFICACAO)
+
+    analise = analisar_edital(sessao, ALVO, dep, AGORA)
+
+    # Sem a verificação daria apto (ver test_analisa_e_grava_documento_e_analise): o capital
+    # divergiu e virou verificar, com o número intacto; o consórcio foi confirmado.
+    assert analise.veredito == "verificar"
+    capital = analise.exigencias["capital_social_minimo"]
+    assert (capital["numero"], capital["verificacao"]) == ("250000.0", "divergente")
+    assert analise.exigencias["consorcio"]["verificacao"] == "confirmada"
+    itens = {i["campo"]: i for i in analise.comparacao["itens"]}
+    assert itens["capital_social_minimo"]["situacao"] == "verificar"
+    assert itens["consorcio"]["verificacao"] == "confirmada"
+    assert analise.versao_prompt == versao_prompt_atual(VERIFICACAO) != versao_prompt_atual()
+    # Uma extração + duas verificações; o gasto da verificação entra em resposta_llm.
+    assert falso.chamadas == 3
+    with sessao.get_bind().engine.connect() as conexao:
+        gasto = gasto_do_mes(conexao, AGORA, VERIFICACAO.modelo)
+        total = gasto_do_mes(conexao, AGORA)
+    assert gasto == 2 * (1000 * Decimal("0.22") + 100 * Decimal("0.88")) / 1_000_000
+    assert total > gasto
+    assert analise.custo_usd == total
+
+
+def test_verificacao_cruzada_com_modelo_fora_do_ar_nao_bloqueia(
+    sessao: Session, tmp_path: Path
+) -> None:
+    def responder(pedido: Pedido) -> str:
+        if pedido.modelo == VERIFICACAO.modelo:
+            raise ConnectionError("Bedrock fora do ar")
+        return _resposta_padrao(pedido)
+
+    dep = replace(
+        _dep(Rede({1: PDF_TEXTO}), tmp_path, ProvedorFalso(responder)), verificacao=VERIFICACAO
+    )
+    analise = analisar_edital(sessao, ALVO, dep, AGORA)
+
+    assert analise.veredito == "apto"
+    assert analise.exigencias["capital_social_minimo"]["verificacao"] == ""

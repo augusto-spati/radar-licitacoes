@@ -216,6 +216,15 @@ Nos modos de ferramenta, gpt-oss, qwen e ministral omitiram o campo `numero` qua
 
 O modelo nunca decide se a empresa está apta. Ele devolve achados com o trecho literal; o código ancora, normaliza, junta e compara. Isso tem três consequências práticas: a regra de aptidão é testável com uma tabela de casos, o resultado não muda de um dia para o outro por causa do modelo, e quando o veredito está errado dá para saber se o erro foi de extração (medido nos evals) ou de regra (corrigido com um teste). O ponto fraco declarado: exigência que a extração perdeu vira "não se aplica" e pode gerar `apto` falso. O recall por campo mede exatamente isso, e o texto da API avisa "segundo o que foi extraído".
 
+## Verificação cruzada (desligada até medir)
+
+Um segundo modelo, de outra família e in-region (Qwen3 235B A22B 2507, `qwen.qwen3-235b-a22b-2507-v1:0`), confere só os campos que decidem o veredito: capital, patrimônio, índices, atestado com quantidade, consórcio, visita técnica, ME/EPP, garantias e subcontratação. Ele recebe o campo, o valor extraído, o trecho citado e a página citada com as vizinhas (±1), e responde por ferramenta se o texto sustenta o valor (`src/radar/analise/verificacao.py`, prompt em `prompts/verificacao.md`).
+
+- **Regra em código.** Concordou: a evidência fica `verificacao: confirmada` e o painel mostra "Conferido por 2 modelos". Divergiu: `divergente`, e o item vira `verificar`. O número nunca é trocado, e nada é promovido a `atende`. Falhou (modelo fora do ar, resposta inválida, teto): a evidência fica como estava e o motivo vai para o log. A análise nunca para por causa dela.
+- **Só onde muda o veredito.** Edital que daria `apto`: todos os itens que atendem. `inapto`: só os que eliminam. `verificar`: nada.
+- **Custo.** Mesmo `ProvedorComCache` da extração: cache por hash do pedido (modelo, prompt, campo, valor, trecho e páginas), cada resposta paga em `resposta_llm` e dentro do teto mensal da IA. A seção `[verificacao]` de `config/ia.toml` tem teto mensal e por edital próprios, que somam só o modelo da verificação (por isso ele não pode ser da família do modelo da extração). Estimativa, não medida: ~US$ 0,007 por edital, ~US$ 0,45 por mês com 60 editais.
+- **Ligar.** `ativa = true` muda a versão da análise (`versao_prompt_atual`): os abertos são analisados de novo, com a extração vinda do cache. Antes, rodar nos 12 gabaritos e medir a taxa de divergência por campo (`divergencia_por_campo`) e quantos erros reais ela pega. O ARN do modelo já está na role do analisador (`infra/prod/variables.tf`, sem `apply`).
+
 ## Evals
 
 - **Gabarito por edital.** `evals/gabarito/<slug>.json`, no mesmo modelo Pydantic que o pipeline produz, com trecho e página de cada valor. O texto extraído de cada edital está em `evals/textos/` (dado público); o PDF não vai para o git.

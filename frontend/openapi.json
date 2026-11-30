@@ -1424,6 +1424,16 @@
               }
             ],
             "title": "Trecho"
+          },
+          "verificacao": {
+            "default": "",
+            "enum": [
+              "",
+              "confirmada",
+              "divergente"
+            ],
+            "title": "Verificacao",
+            "type": "string"
           }
         },
         "required": [

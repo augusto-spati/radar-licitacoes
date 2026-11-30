@@ -67,6 +67,31 @@ modo_saida = "json_schema"
 entrada_usd_mtok = 0.20
 saida_usd_mtok = 0.20
 
+# Verificação cruzada (src/radar/analise/verificacao.py). Qwen3 235B A22B 2507: outra família
+# que o Nova, in-region em us-east-2 no bedrock-runtime (sem perfil geo nem global), Converse
+# com tool use do lado do cliente e saída estruturada. Fonte: model card da AWS
+# (docs.aws.amazon.com/bedrock/latest/userguide/model-card-qwen-qwen3-235b-a22b-2507.html),
+# lido em 2026-11-30. Preço da AWS Price List de us-east-2 (2026-11-29). Ainda sem sonda.
+[modelos."qwen.qwen3-235b-a22b-2507-v1:0"]
+modo_saida = "ferramenta"
+entrada_usd_mtok = 0.22
+saida_usd_mtok = 0.88
+
+# Um segundo modelo confere só os campos que decidem o veredito, lendo a página citada ±1.
+# Divergência: o item vira `verificar` (o número fica). Concordância: "conferido por 2 modelos".
+# Só roda em edital que seria `apto` (todos os itens que atendem) ou `inapto` (só os que
+# eliminam). Cada chamada vai para `resposta_llm` e entra no teto mensal acima; o teto daqui
+# soma só o modelo da verificação. Estimativa (não medida): ~3,5 mil tokens de entrada e ~150
+# de saída por item, ~US$ 0,0009; ~8 itens por edital = ~US$ 0,007; 60 editais = ~US$ 0,45 por
+# mês (~US$ 1,3 com 180 execuções). Desligada até medir a taxa de divergência nos 12 gabaritos.
+[verificacao]
+ativa = false
+modelo = "qwen.qwen3-235b-a22b-2507-v1:0"
+teto_mensal_usd = 2.0
+teto_edital_usd = 0.03
+max_tokens = 512
+max_itens_por_edital = 15
+
 # Etapa 7b.2: planilhas orçamentárias dos editais do PNCP (radar planilhas atualizar).
 # A IA só entra quando a leitura determinística acha menos de `minimo_linhas` linhas; os tetos
 # próprios cabem no teto mensal acima (estimativa do pior caso antes de cada chamada). Spike de

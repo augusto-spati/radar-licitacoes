@@ -110,6 +110,12 @@ from radar.analise.provedor import (
     Resposta,
     carregar_config_ia,
 )
+from radar.analise.verificacao import (
+    VERSAO_VERIFICACAO,
+    ConfigVerificacao,
+    carregar_config_verificacao,
+    divergencia_por_campo,
+)
 
 # Pontos contestáveis (catálogo fechado, sem IA) e a minuta por template.
 from radar.analise.contestaveis import (  # isort: skip
@@ -277,4 +283,8 @@ __all__ = [
     "CitacaoForaDoCatalogo",
     "DadosMinuta",
     "gerar_minuta",
+    "VERSAO_VERIFICACAO",
+    "ConfigVerificacao",
+    "carregar_config_verificacao",
+    "divergencia_por_campo",
 ]

@@ -87,6 +87,8 @@ variable "modelos_ia" {
     "openai.gpt-oss-120b-1:0",
     "qwen.qwen3-32b-v1:0",
     "mistral.ministral-3-14b-instruct",
+    # Verificacao cruzada ([verificacao] de config/ia.toml).
+    "qwen.qwen3-235b-a22b-2507-v1:0",
   ]
 
   validation {

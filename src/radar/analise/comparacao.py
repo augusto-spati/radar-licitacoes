@@ -12,6 +12,7 @@ from radar.analise.exigencias import (
     IndiceContabil,
     Subcontratacao,
     ValorEvidencia,
+    Verificacao,
 )
 from radar.analise.modelos import Veredito
 from radar.analise.normalizacao import (
@@ -32,6 +33,9 @@ class ItemComparacao(BaseModel):
     motivo: str
     trecho: str | None
     pagina: int | None
+    # Verificação cruzada da evidência (`exigencias.Verificacao`): "confirmada" (dois modelos
+    # leram o mesmo), "divergente" (o item virou `verificar`) ou vazio (não verificada).
+    verificacao: Verificacao = ""
 
 
 class Comparacao(BaseModel):
@@ -87,6 +91,12 @@ def _item(
         # a pergunta de um licitante ou uma norma citada, não o que o edital exige.
         situacao = "verificar"
         motivo = f"{motivo} (só consta de comunicado, o edital não traz: confira)"
+    verificacao: Verificacao = getattr(evidencia, "verificacao", "")
+    if verificacao == "divergente" and situacao in ("atende", "nao_atende"):
+        # O segundo modelo não achou o valor no trecho: nunca troca o número nem promove a
+        # `atende`; quem lê confere na página.
+        situacao = "verificar"
+        motivo = f"{motivo} (divergência entre modelos: o segundo não confirma o valor no trecho)"
     return ItemComparacao(
         campo=campo,
         situacao=situacao,
@@ -95,6 +105,7 @@ def _item(
         motivo=motivo,
         trecho=None if evidencia is None else evidencia.trecho,
         pagina=None if evidencia is None else evidencia.pagina,
+        verificacao=verificacao,
     )
 
 
