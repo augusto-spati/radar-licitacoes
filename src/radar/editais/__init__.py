@@ -57,6 +57,7 @@ from radar.editais.modelos import (
     ResultadoExterno,
     ResultadoItem,
     Situacao,
+    TipoDocumento,
     Triagem,
 )
 from radar.editais.mudancas import MudancaLida, mudancas_do_edital, tipo_documento
@@ -102,6 +103,7 @@ __all__ = [
     "CampoMudanca",
     "MudancaLida",
     "OrigemMudanca",
+    "TipoDocumento",
     "mudancas_do_edital",
     "tipo_documento",
     "CRITERIOS",

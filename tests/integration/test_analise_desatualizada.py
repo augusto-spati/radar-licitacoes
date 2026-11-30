@@ -47,13 +47,29 @@ def test_documentos_iguais_so_tiram_a_marca_sem_ia(sessao: Session, tmp_path: Pa
 
 
 def test_documento_novo_refaz_a_analise(sessao: Session, tmp_path: Path) -> None:
-    analisar_edital(sessao, ALVO, _dep(Rede({1: PDF_TEXTO}), tmp_path, ProvedorFalso()), AGORA)
+    primeira = analisar_edital(
+        sessao, ALVO, _dep(Rede({1: PDF_TEXTO}), tmp_path, ProvedorFalso()), AGORA
+    )
+    hash_antes = primeira.hash_documentos
     _marcar(sessao)
     provedor = ProvedorFalso()
+    rede = Rede({1: PDF_TEXTO, 2: PDF_TEXTO})
 
-    refeita = analisar_edital(
-        sessao, ALVO, _dep(Rede({1: PDF_TEXTO, 2: PDF_TEXTO}), tmp_path, provedor), AGORA
-    )
+    refeita = analisar_edital(sessao, ALVO, _dep(rede, tmp_path, provedor), AGORA)
 
     assert provedor.chamadas >= 1
     assert refeita.desatualizada_em is None
+    assert refeita.hash_documentos != hash_antes
+    # O documento 1, já extraído, sai do armazém: só o novo é baixado.
+    assert [c for c in rede.caminhos if c.endswith("/1")] == []
+
+
+def test_republicado_alem_dos_tres_entra_na_selecao(sessao: Session, tmp_path: Path) -> None:
+    tres = {1: PDF_TEXTO, 2: PDF_TEXTO, 3: PDF_TEXTO}
+    analisar_edital(sessao, ALVO, _dep(Rede(tres), tmp_path, ProvedorFalso()), AGORA)
+    _marcar(sessao)
+    rede = Rede({**tres, 4: PDF_TEXTO})
+
+    analisar_edital(sessao, ALVO, _dep(rede, tmp_path, ProvedorFalso()), AGORA)
+
+    assert any(c.endswith("/4") for c in rede.caminhos)

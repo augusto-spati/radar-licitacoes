@@ -17,6 +17,7 @@ from sqlalchemy import (
     Numeric,
     Text,
     UniqueConstraint,
+    false,
     func,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
@@ -91,8 +92,11 @@ class Edital(Base):
     # Anexos vistos por último (`{"nome", "id"}`), para achar o documento novo na próxima coleta.
     # Nulo = nunca comparado (PNCP, que não lista anexos, ou edital de antes da 0022).
     anexos: Mapped[list[dict[str, str]] | None] = mapped_column(JSONB)
-    # Quando entrou a última linha de `edital_mudanca` (só `editais.mudancas` grava).
+    # Quando entrou a última mudança relevante de `edital_mudanca` (só `editais.mudancas` grava).
     mudou_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Gravado com os dados da lista porque o detalhe falhou: o primeiro detalhe bom só vira a
+    # referência, sem comparar (senão o 09:30 do detalhe contra o 10:30 da lista viraria mudança).
+    detalhe_ausente: Mapped[bool] = mapped_column(Boolean, server_default=false())
     busca: Mapped[str | None] = mapped_column(
         TSVECTOR, Computed("to_tsvector('portuguese', radar_unaccent(objeto))", persisted=True)
     )
@@ -110,6 +114,8 @@ CampoMudanca = Literal[
 CAMPOS_MUDANCA = get_args(CampoMudanca)
 OrigemMudanca = Literal["coleta", "reconciliacao"]
 ORIGENS_MUDANCA = get_args(OrigemMudanca)
+TipoDocumento = Literal["resposta", "errata", "retificacao", "adendo", "republicacao"]
+TIPOS_DOCUMENTO = get_args(TipoDocumento)
 
 
 class EditalMudanca(Base):
@@ -132,6 +138,10 @@ class EditalMudanca(Base):
         CheckConstraint(
             f"origem IN ({_lista_sql(ORIGENS_MUDANCA)})", name="ck_edital_mudanca_origem"
         ),
+        CheckConstraint(
+            f"tipo_documento IS NULL OR tipo_documento IN ({_lista_sql(TIPOS_DOCUMENTO)})",
+            name="ck_edital_mudanca_tipo_documento",
+        ),
         Index("ix_edital_mudanca_edital", "fonte", "id_na_fonte", "momento"),
     )
 
@@ -144,6 +154,9 @@ class EditalMudanca(Base):
     valor_novo: Mapped[str | None] = mapped_column(Text)
     tipo_documento: Mapped[str | None] = mapped_column(Text)
     origem: Mapped[str] = mapped_column(Text)
+    # Acende `edital.mudou_em` (o selo "alterado"): prazo, valor, objeto, modalidade, documento
+    # novo e situação fora do ciclo normal. Abertura → julgamento e a reconciliação não acendem.
+    relevante: Mapped[bool] = mapped_column(Boolean)
 
 
 SituacaoResultado = Literal[

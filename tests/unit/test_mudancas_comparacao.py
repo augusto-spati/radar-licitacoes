@@ -13,6 +13,7 @@ from radar.editais.mudancas import (
 )
 
 BASE = {
+    "situacao_normalizada": "aberta",
     "data_encerramento_proposta": datetime(2026, 12, 10, 9),
     "data_abertura_proposta": None,
     "situacao_original": "Abertura",
@@ -71,8 +72,10 @@ def test_sem_lista_antiga_ou_lista_nova_vazia_nao_compara() -> None:
     depois = [{"nome": "Edital.pdf", "id": "a1"}]
     assert documentos_novos(None, depois) == []
     assert not anexos_mudaram(None, depois)
-    assert documentos_novos(depois, []) == []
-    assert not anexos_mudaram(depois, [])
+    assert documentos_novos(depois, None) == []
+    assert not anexos_mudaram(depois, None)
+    # Lista vazia de verdade (vinda do detalhe) é referência: o anexo seguinte é novo.
+    assert [d.valor_novo for d in documentos_novos([], depois)] == ["Edital.pdf"]
 
 
 @pytest.mark.parametrize(
@@ -89,3 +92,53 @@ def test_sem_lista_antiga_ou_lista_nova_vazia_nao_compara() -> None:
 )
 def test_tipo_documento(nome: str, tipo: str | None) -> None:
     assert tipo_documento(nome) == tipo
+
+
+@pytest.mark.parametrize(
+    "nome",
+    [
+        "Impugnação - Empresa X.pdf",
+        "Estudo de recursos hídricos.pdf",
+        "Diário Oficial da República.pdf",
+        "Edital.pdf",
+    ],
+)
+def test_tipo_documento_sem_falso_casamento(nome: str) -> None:
+    assert tipo_documento(nome) is None
+
+
+def test_resposta_a_impugnacao_e_decisao_sao_resposta() -> None:
+    assert tipo_documento("Decisão sobre a impugnação.pdf") == "resposta"
+    assert tipo_documento("Resposta_impugnacao_01.pdf") == "resposta"
+
+
+def test_situacao_compara_sem_caixa_nem_acento_e_pela_normalizada() -> None:
+    antes = BASE | {"situacao_original": "Em Análise", "situacao_normalizada": "aberta"}
+    assert diferencas(antes, antes | {"situacao_original": "em analise"}) == []
+    (dif,) = diferencas(antes, antes | {"situacao_normalizada": "em_julgamento"})
+    assert dif.campo == "situacao" and not dif.relevante
+
+
+@pytest.mark.parametrize(
+    ("de", "para", "relevante"),
+    [
+        (("Abertura", "aberta"), ("Julgamento", "em_julgamento"), False),
+        (("Julgamento", "em_julgamento"), ("Encerrada", "encerrada"), False),
+        (("Abertura", "aberta"), ("Suspensa", "outra"), True),
+        (("Abertura", "aberta"), ("Revogada", "encerrada"), True),
+        (("Abertura", "aberta"), ("Adiada", "aberta"), True),
+        (("saiu da lista", "encerrada"), ("Abertura", "aberta"), True),
+    ],
+)
+def test_relevancia_da_situacao(
+    de: tuple[str, str], para: tuple[str, str], relevante: bool
+) -> None:
+    antes = BASE | {"situacao_original": de[0], "situacao_normalizada": de[1]}
+    depois = BASE | {"situacao_original": para[0], "situacao_normalizada": para[1]}
+    (dif,) = diferencas(antes, depois)
+    assert dif.relevante is relevante
+
+
+def test_demais_campos_sao_relevantes() -> None:
+    novo = BASE | {"valor_estimado": Decimal("1"), "objeto": "Outro"}
+    assert all(d.relevante for d in diferencas(BASE, novo))

@@ -2,14 +2,24 @@
 
 O upsert da coleta sobrescreve o edital. Antes dele, `ler_anteriores` trava e lê as linhas que
 já existem; depois, `diferencas` e `documentos_novos` comparam o antigo com o novo e
-`gravar_mudancas` grava uma linha de `edital_mudanca` por diferença, atualiza `edital.mudou_em`,
-põe um evento `edital_mudou` na outbox (um por edital) e marca a análise como desatualizada
-quando os documentos podem ter mudado. Tudo na transação de quem chama: reprocessar a mesma
-mensagem compara o edital com ele mesmo e não grava nada.
+`gravar_mudancas` grava uma linha de `edital_mudanca` por diferença, atualiza `edital.mudou_em`
+(só com as relevantes) e marca a análise como desatualizada quando os documentos podem ter
+mudado. Tudo na transação de quem chama: reprocessar a mesma mensagem compara o edital com ele
+mesmo e não grava nada.
 
-A primeira vez que um edital é visto não gera mudança (não há antigo). Edital com `anexos` nulo
-(PNCP, ou gravado antes da 0022) não gera documento novo: a lista só passa a ser comparada
-depois de guardada uma vez.
+Não geram mudança: a primeira vez que o edital é visto; o registro gravado com o detalhe falho
+(`registro.registrar_normalizados` nem compara); e, a partir de `anexos` nulo (desconhecido),
+nenhum documento novo: a primeira lista boa só vira a referência.
+
+Relevante (acende `mudou_em`, o selo "alterado"): prazo, valor, objeto, modalidade, documento
+novo e situação fora do ciclo normal (suspensa, revogada, anulada, adiada, impugnada,
+republicada, ou reaberta). Abertura → julgamento → encerrada e o fechamento pela reconciliação
+ficam no histórico, sem acender.
+
+TODO(notificação): quando houver consumidor, emitir `edital_mudou` na outbox junto das
+relevantes (tipo novo em `comum.outbox.TipoMensagem` e no CHECK `ck_outbox_tipo`, rota em
+`comum.fila`, despacho no consumidor). Até lá nada é enfileirado: um evento sem consumidor
+ficaria parado na outbox. O registro durável é `edital_mudanca`.
 """
 
 import re
@@ -23,13 +33,18 @@ from typing import Any, cast
 from sqlalchemy import column, insert, select, table, tuple_, update
 from sqlalchemy.orm import Session
 
-from radar.comum import enfileirar
-from radar.editais.modelos import CampoMudanca, Edital, EditalMudanca, OrigemMudanca
+from radar.editais.modelos import (
+    CampoMudanca,
+    Edital,
+    EditalMudanca,
+    OrigemMudanca,
+    TipoDocumento,
+)
 
 type Chave = tuple[str, str]
 
-# Campo da mudança → coluna do edital. A situação comparada é a original (o texto da fonte):
-# "Suspensa", "Impugnação", "Republicada" dizem mais que a normalizada.
+# Campo da mudança → coluna do edital. A situação é comparada pela original sem caixa nem acento
+# e pela normalizada; a gravada é a original (o texto da fonte).
 CAMPOS_COMPARADOS: dict[CampoMudanca, str] = {
     "data_encerramento_proposta": "data_encerramento_proposta",
     "data_abertura_proposta": "data_abertura_proposta",
@@ -38,20 +53,39 @@ CAMPOS_COMPARADOS: dict[CampoMudanca, str] = {
     "objeto": "objeto",
     "modalidade": "modalidade_nome",
 }
-_COLUNAS_LIDAS = sorted({*CAMPOS_COMPARADOS.values(), "anexos"})
+_COLUNAS_LIDAS = sorted(
+    {
+        *CAMPOS_COMPARADOS.values(),
+        "situacao_normalizada",
+        "anexos",
+        "hash_conteudo",
+        "detalhe_ausente",
+    }
+)
 
 # `editais` não importa `analise`: a marca vai pelo nome da tabela e das colunas.
 _ANALISE = table(
     "analise_edital", column("fonte"), column("id_na_fonte"), column("desatualizada_em")
 )
 
-# Ordem importa: o primeiro que casar vence ("resposta ao pedido de impugnação" é resposta).
-_TIPOS_DOCUMENTO: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("resposta", re.compile(r"\bresposta|\besclarecimento|\bimpugnac|\bquestionamento|\brecurso")),
-    ("errata", re.compile(r"\berrata")),
-    ("retificacao", re.compile(r"\bretifica")),
-    ("adendo", re.compile(r"\badendo|\baditamento|\bcomunicado|\baviso de alteracao")),
-    ("republicacao", re.compile(r"\brepublica|\bnova publicacao|\bnovo edital")),
+# Sobre o nome sem acento e em minúsculas; palavras inteiras ("recursos hídricos" e "República"
+# não casam). Ordem importa: "resposta à impugnação" é resposta. A impugnação sozinha é o
+# pedido de alguém, não ato do órgão: não tem tipo.
+_TIPOS_DOCUMENTO: tuple[tuple[TipoDocumento, re.Pattern[str]], ...] = (
+    (
+        "resposta",
+        re.compile(r"\b(respostas?|decisao|julgamento da impugnacao|esclarecimentos?)\b"),
+    ),
+    ("errata", re.compile(r"\berratas?\b")),
+    ("retificacao", re.compile(r"\bretifica(cao|coes|do|da|tivo)\b")),
+    ("adendo", re.compile(r"\b(adendos?|aditamentos?|comunicados?|aviso de alteracao)\b")),
+    ("republicacao", re.compile(r"\b(republica(cao|do|da)|nova publicacao|novo edital)\b")),
+)
+
+# Situação fora do ciclo normal (sobre o texto sem acento e em minúsculas).
+_SITUACAO_ANORMAL = re.compile(
+    r"\b(suspens\w*|revogad\w*|revogacao|anulad\w*|anulacao|adiad\w*|adiamento|impugna\w*|"
+    r"republica(cao|do|da)|cancelad\w*|a confirmar|reabert\w*)\b"
 )
 
 
@@ -60,7 +94,8 @@ class Diferenca:
     campo: CampoMudanca
     valor_anterior: str | None
     valor_novo: str | None
-    tipo_documento: str | None = None
+    tipo_documento: TipoDocumento | None = None
+    relevante: bool = True
 
 
 @dataclass(frozen=True)
@@ -69,22 +104,27 @@ class MudancaLida:
     campo: CampoMudanca
     valor_anterior: str | None
     valor_novo: str | None
-    tipo_documento: str | None
+    tipo_documento: TipoDocumento | None
     origem: OrigemMudanca
+    relevante: bool
 
 
 def _sem_acento(texto: str) -> str:
     decomposto = unicodedata.normalize("NFKD", texto)
-    return "".join(c for c in decomposto if not unicodedata.combining(c)).lower()
+    return "".join(c for c in decomposto if not unicodedata.combining(c)).casefold()
 
 
-def tipo_documento(nome: str) -> str | None:
+def tipo_documento(nome: str) -> TipoDocumento | None:
     """A classe do anexo pelo nome: resposta, errata, retificacao, adendo, republicacao."""
-    simples = _sem_acento(nome)
+    simples = " ".join(re.split(r"[\W_]+", _sem_acento(nome)))
     for tipo, padrao in _TIPOS_DOCUMENTO:
         if padrao.search(simples):
             return tipo
     return None
+
+
+def situacao_anormal(situacao: str | None) -> bool:
+    return situacao is not None and _SITUACAO_ANORMAL.search(_sem_acento(situacao)) is not None
 
 
 def _texto(valor: object) -> str | None:
@@ -93,8 +133,8 @@ def _texto(valor: object) -> str | None:
         return None
     if isinstance(valor, datetime):
         return valor.isoformat()
-    if isinstance(valor, Decimal):
-        return format(valor.normalize(), "f")
+    if isinstance(valor, Decimal | float | int) and not isinstance(valor, bool):
+        return format(Decimal(str(valor)).normalize(), "f")
     if isinstance(valor, str):
         return " ".join(valor.split())
     return str(valor)
@@ -103,20 +143,45 @@ def _texto(valor: object) -> str | None:
 def _igual(antes: object, depois: object) -> bool:
     if isinstance(antes, str) and isinstance(depois, str):
         return " ".join(antes.split()) == " ".join(depois.split())
-    if isinstance(antes, Decimal) or isinstance(depois, Decimal):
+    numeros = (Decimal, float, int)
+    if isinstance(antes, numeros) or isinstance(depois, numeros):
         if antes is None or depois is None:
             return antes is depois
         return Decimal(str(antes)) == Decimal(str(depois))
     return antes == depois
 
 
+def _situacao_igual(antes: Mapping[str, Any], depois: Mapping[str, Any]) -> bool:
+    original_antes = _sem_acento(" ".join(str(antes.get("situacao_original") or "").split()))
+    original_depois = _sem_acento(" ".join(str(depois.get("situacao_original") or "").split()))
+    return original_antes == original_depois and antes.get("situacao_normalizada") == depois.get(
+        "situacao_normalizada"
+    )
+
+
+def _situacao_relevante(antes: Mapping[str, Any], depois: Mapping[str, Any]) -> bool:
+    """Fora do ciclo normal: situação nova anormal, ou o edital voltou a ficar aberto."""
+    reaberto = depois.get("situacao_normalizada") == "aberta" and antes.get(
+        "situacao_normalizada"
+    ) in ("encerrada", "em_julgamento")
+    return reaberto or situacao_anormal(depois.get("situacao_original"))
+
+
 def diferencas(antes: Mapping[str, Any], depois: Mapping[str, Any]) -> list[Diferenca]:
-    """Os campos relevantes que mudaram (espaços repetidos no objeto não contam)."""
-    return [
-        Diferenca(campo, _texto(antes.get(coluna)), _texto(depois.get(coluna)))
-        for campo, coluna in CAMPOS_COMPARADOS.items()
-        if not _igual(antes.get(coluna), depois.get(coluna))
-    ]
+    """Os campos comparados que mudaram (espaços no texto e escala do decimal não contam)."""
+    resultado: list[Diferenca] = []
+    for campo, coluna in CAMPOS_COMPARADOS.items():
+        de, para = antes.get(coluna), depois.get(coluna)
+        if campo == "situacao":
+            if _situacao_igual(antes, depois):
+                continue
+            relevante = _situacao_relevante(antes, depois)
+        elif _igual(de, para):
+            continue
+        else:
+            relevante = True
+        resultado.append(Diferenca(campo, _texto(de), _texto(para), relevante=relevante))
+    return resultado
 
 
 def _ids(anexos: Iterable[Mapping[str, Any]]) -> set[str]:
@@ -128,10 +193,10 @@ def documentos_novos(
 ) -> list[Diferenca]:
     """Anexos de `depois` cujo id não estava em `antes`, na ordem da fonte.
 
-    Sem lista antiga (nula) não há comparação; lista nova vazia é falha do detalhe (a Sanepar
-    cai para os dados da lista sem anexos), não remoção: também não gera nada.
+    `antes` nulo é lista desconhecida (de antes da 0022 ou só vista com o detalhe falho): não
+    há comparação, a lista de agora vira a referência. `depois` nulo: o detalhe falhou.
     """
-    if antes is None or not depois:
+    if antes is None or depois is None:
         return []
     vistos = _ids(antes)
     novos: list[Diferenca] = []
@@ -148,14 +213,15 @@ def documentos_novos(
 def anexos_mudaram(
     antes: Sequence[Mapping[str, Any]] | None, depois: Sequence[Mapping[str, Any]] | None
 ) -> bool:
-    """O conjunto de anexos mudou (entrou ou saiu um)? Nulo ou lista nova vazia: não."""
-    if antes is None or not depois:
+    """O conjunto de anexos mudou (entrou ou saiu um)? Lista desconhecida dos dois lados: não."""
+    if antes is None or depois is None:
         return False
     return _ids(antes) != _ids(depois)
 
 
 def ler_anteriores(sessao: Session, chaves: Iterable[Chave]) -> dict[Chave, dict[str, Any]]:
-    """As colunas comparadas (e os anexos) dos editais que já existem, travados até o commit.
+    """As colunas comparadas (e anexos, hash, detalhe ausente) dos editais que já existem,
+    travados até o commit.
 
     `FOR UPDATE` em ordem de chave: duas gravações do mesmo edital não leem o mesmo antigo, e
     a ordem fixa evita deadlock entre lotes que se cruzam.
@@ -186,10 +252,11 @@ def gravar_mudancas(
     origem: OrigemMudanca = "coleta",
     desatualizar: Iterable[Chave] = (),
 ) -> int:
-    """Grava as diferenças, `mudou_em`, o evento `edital_mudou` e a marca na análise. Sem commit.
+    """Grava as diferenças, `mudou_em` (só com relevante) e a marca na análise. Sem commit.
 
-    `desatualizar`: editais cujos documentos podem ter mudado; a análise deles (de qualquer
-    modelo) ganha `desatualizada_em`, se ainda não tinha. Devolve quantas linhas gravou.
+    A reconciliação (`origem="reconciliacao"`) nunca é relevante: o edital sumiu da lista, não
+    mudou. `desatualizar`: editais cujos documentos podem ter mudado; a análise deles (de
+    qualquer modelo) ganha `desatualizada_em`, se ainda não tinha. Devolve as linhas gravadas.
     """
     linhas = [
         {
@@ -201,31 +268,22 @@ def gravar_mudancas(
             "valor_novo": d.valor_novo,
             "tipo_documento": d.tipo_documento,
             "origem": origem,
+            "relevante": d.relevante and origem != "reconciliacao",
         }
         for (fonte, id_na_fonte), lista in sorted(mudancas.items())
         for d in lista
     ]
     if linhas:
-        gravadas = sessao.execute(
-            insert(EditalMudanca).returning(
-                EditalMudanca.id,
-                EditalMudanca.fonte,
-                EditalMudanca.id_na_fonte,
-                sort_by_parameter_order=True,
-            ),
-            linhas,
-        ).all()
-        primeira: dict[Chave, int] = {}
-        for ident, fonte, id_na_fonte in gravadas:
-            primeira.setdefault((fonte, id_na_fonte), ident)
-        sessao.execute(
-            update(Edital)
-            .where(tuple_(Edital.fonte, Edital.id_na_fonte).in_(sorted(primeira)))
-            .values(mudou_em=agora)
+        sessao.execute(insert(EditalMudanca), linhas)
+        acesas = sorted(
+            {(linha["fonte"], linha["id_na_fonte"]) for linha in linhas if linha["relevante"]}
         )
-        # Um evento por edital: o consumidor futuro lê as mudanças irmãs pelo `momento`.
-        for chave in sorted(primeira):
-            enfileirar(sessao, "edital_mudou", {"mudanca_id": primeira[chave]})
+        if acesas:
+            sessao.execute(
+                update(Edital)
+                .where(tuple_(Edital.fonte, Edital.id_na_fonte).in_(acesas))
+                .values(mudou_em=agora)
+            )
     marcar = sorted(set(desatualizar))
     if marcar:
         sessao.execute(
@@ -249,11 +307,20 @@ def mudancas_do_edital(sessao: Session, fonte: str, id_na_fonte: str) -> list[Mu
             EditalMudanca.valor_novo,
             EditalMudanca.tipo_documento,
             EditalMudanca.origem,
+            EditalMudanca.relevante,
         )
         .where(EditalMudanca.fonte == fonte, EditalMudanca.id_na_fonte == id_na_fonte)
         .order_by(EditalMudanca.momento.desc(), EditalMudanca.id.asc())
     )
     return [
-        MudancaLida(m, cast(CampoMudanca, c), a, n, t, cast(OrigemMudanca, o))
-        for m, c, a, n, t, o in linhas
+        MudancaLida(
+            m,
+            cast(CampoMudanca, c),
+            a,
+            n,
+            cast(TipoDocumento | None, t),
+            cast(OrigemMudanca, o),
+            r,
+        )
+        for m, c, a, n, t, o, r in linhas
     ]

@@ -28,6 +28,8 @@ from radar.analise.arquivos_pncp import (
     ClienteArquivosPNCP,
     ErroArquivos,
     GrandeDemais,
+    altera_o_edital,
+    selecionar,
 )
 from radar.analise.normalizacao import sem_acento
 from radar.analise.pacotes import base_do_nome, escolher_no_pacote, legivel, ler_entrada, ler_pacote
@@ -49,28 +51,34 @@ def _anexos(bruto: dict[str, Any] | None) -> list[dict[str, Any]]:
     return [a for a in anexos if isinstance(a, dict)] if isinstance(anexos, list) else []
 
 
-def arquivos_sanepar(bruto: dict[str, Any] | None) -> list[ArquivoPNCP]:
-    """Edital ou termo de referência com id numérico, até 3, na ordem do id."""
+def arquivos_sanepar(
+    bruto: dict[str, Any] | None, depois_de: int | None = None
+) -> list[ArquivoPNCP]:
+    """Edital ou termo de referência com id numérico, até 3, na ordem do id (`selecionar`).
+
+    Errata, esclarecimento e resposta ficam fora, salvo na reanálise de edital com documento
+    novo (`depois_de`): aí o anexo posterior ao último baixado entra.
+    """
     escolhidos: list[ArquivoPNCP] = []
+    extras: list[ArquivoPNCP] = []
     for anexo in _anexos(bruto):
         nome = str(anexo.get("nome") or "").strip()
         ident = str(anexo.get("id") or "")
         normalizado = f"{sem_acento(nome)} "
         if not ident.isdigit():
             continue  # pacote ZIP por nome de arquivo
-        if not any(t in normalizado for t in _NOMES_ANALISADOS):
-            continue
-        if any(t in normalizado for t in _NOMES_FORA):
-            continue
-        escolhidos.append(
-            ArquivoPNCP(
-                sequencial=int(ident),
-                titulo=nome,
-                tipo_nome="Edital",
-                url=f"{BASE_SANEPAR}/licitacao/arquivo/{ident}",
-            )
+        arquivo = ArquivoPNCP(
+            sequencial=int(ident),
+            titulo=nome,
+            tipo_nome="Edital",
+            url=f"{BASE_SANEPAR}/licitacao/arquivo/{ident}",
         )
-    return sorted(escolhidos, key=lambda a: a.sequencial)[:MAX_DOCUMENTOS]
+        analisado = any(t in normalizado for t in _NOMES_ANALISADOS)
+        if analisado and not any(t in normalizado for t in _NOMES_FORA):
+            escolhidos.append(arquivo)
+        elif altera_o_edital(nome) and "elementos" not in normalizado:
+            extras.append(arquivo)
+    return selecionar(escolhidos, extras, depois_de)
 
 
 def criar_cliente_sanepar() -> ClienteArquivosPNCP:
@@ -108,9 +116,11 @@ class DocumentosSanepar:
             return self._baixados[url]
         return self._cliente.baixar(url)
 
-    def listar(self, bruto: dict[str, Any] | None) -> list[ArquivoPNCP]:
+    def listar(
+        self, bruto: dict[str, Any] | None, depois_de: int | None = None
+    ) -> list[ArquivoPNCP]:
         self._baixados.clear()  # só os documentos do edital atual ficam na memória
-        arquivos = arquivos_sanepar(bruto)
+        arquivos = arquivos_sanepar(bruto, depois_de)
         tem_edital = bool(arquivos)
         for url_zip in pacotes_sanepar(bruto):
             vagas = MAX_DOCUMENTOS - len(arquivos)

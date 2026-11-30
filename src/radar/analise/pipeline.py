@@ -9,7 +9,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any, Protocol
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -404,6 +404,35 @@ def _gravar_tentativas(
     sessao.commit()
 
 
+def _ultimo_baixado_se_desatualizada(sessao: Session, alvo: AlvoAnalise, modelo: str) -> int | None:
+    """O maior sequencial já baixado do edital, se a coleta marcou a análise (documento novo).
+
+    Só os documentos diretos: os de dentro de um ZIP (`url#nome`) são numerados 1, 2, 3.
+    Sem marca, None: a seleção é a de sempre.
+    """
+    marcada = sessao.scalar(
+        select(AnaliseEdital.id).where(
+            AnaliseEdital.fonte == alvo.fonte,
+            AnaliseEdital.id_na_fonte == alvo.id_na_fonte,
+            AnaliseEdital.modelo == modelo,
+            AnaliseEdital.desatualizada_em.is_not(None),
+        )
+    )
+    ultimo = (
+        None
+        if marcada is None
+        else sessao.scalar(
+            select(func.max(DocumentoEdital.sequencial)).where(
+                DocumentoEdital.fonte == alvo.fonte,
+                DocumentoEdital.id_na_fonte == alvo.id_na_fonte,
+                DocumentoEdital.url.not_like("%#%"),
+            )
+        )
+    )
+    sessao.commit()  # fecha a leitura antes da rede
+    return ultimo
+
+
 def _arquivos_da_fonte(
     sessao: Session, alvo: AlvoAnalise, dep: Dependencias, agora: datetime
 ) -> tuple[Baixador, list[ArquivoPNCP]]:
@@ -412,11 +441,14 @@ def _arquivos_da_fonte(
         chave = chave_pncp(alvo.id_na_fonte)
         if chave is None:
             raise ValueError(f"id do PNCP fora do formato: {alvo.id_na_fonte}")
-        return dep.cliente_arquivos, escolher_documentos(dep.cliente_arquivos.listar(*chave))
+        depois_de = _ultimo_baixado_se_desatualizada(sessao, alvo, dep.modelo)
+        listados = dep.cliente_arquivos.listar(*chave)
+        return dep.cliente_arquivos, escolher_documentos(listados, depois_de)
     if alvo.fonte == "sanepar":
         if dep.documentos_sanepar is None:
             raise ValueError("sem cliente de documentos da Sanepar")
-        return dep.documentos_sanepar, dep.documentos_sanepar.listar(alvo.bruto)
+        depois_de = _ultimo_baixado_se_desatualizada(sessao, alvo, dep.modelo)
+        return dep.documentos_sanepar, dep.documentos_sanepar.listar(alvo.bruto, depois_de)
     if alvo.fonte == "compesa":
         if dep.documentos_compesa is None:
             raise ValueError("sem cliente de documentos da Compesa")

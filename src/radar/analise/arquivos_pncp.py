@@ -34,6 +34,17 @@ PRAZO_DOWNLOAD_S = 180.0
 MAX_REDIRECTS = 5
 ORIGEM_PERMITIDA = ("https", "pncp.gov.br")
 _TIPOS_ANALISADOS = ("edital", "termo de referencia")
+# Documento que altera o edital (republicação, errata, resposta a pedido): na reanálise de um
+# edital com documento novo, o novo entra na seleção mesmo fora dos tipos analisados.
+_ALTERACAO = re.compile(
+    r"\b(errata|retifica\w*|esclarecimento\w*|resposta\w*|adendo\w*|republica(cao|do|da))\b"
+)
+
+
+def altera_o_edital(texto: str) -> bool:
+    return _ALTERACAO.search(sem_acento(texto)) is not None
+
+
 _ID_PNCP = re.compile(r"^(\d{14})-\d+-(\d+)/(\d{4})$")
 
 
@@ -88,12 +99,40 @@ def criar_http_arquivos() -> httpx.Client:
     )
 
 
-def escolher_documentos(arquivos: list[ArquivoPNCP]) -> list[ArquivoPNCP]:
-    """Edital ou termo de referência (tipo sem acento), até 3, na ordem do sequencial."""
+def selecionar(
+    elegiveis: list[ArquivoPNCP], extras: list[ArquivoPNCP], depois_de: int | None
+) -> list[ArquivoPNCP]:
+    """Até `MAX_DOCUMENTOS`, na ordem do sequencial; com mais que isso, ficam os primeiros.
+
+    `depois_de` (o maior sequencial já baixado, só na reanálise de edital com documento novo):
+    o documento posterior a ele vem antes dos outros (o edital republicado entra e o mais antigo
+    sai), e o de `extras` (errata, resposta) só entra assim.
+    """
+    novos = [] if depois_de is None else [a for a in extras if a.sequencial > depois_de]
+
+    def prioridade(a: ArquivoPNCP) -> tuple[bool, int]:
+        return (not (depois_de is not None and a.sequencial > depois_de), a.sequencial)
+
+    vistos: set[int] = set()
+    unicos = []
+    for a in sorted([*elegiveis, *novos], key=prioridade):
+        if a.sequencial not in vistos:
+            vistos.add(a.sequencial)
+            unicos.append(a)
+    return sorted(unicos[:MAX_DOCUMENTOS], key=lambda a: a.sequencial)
+
+
+def escolher_documentos(
+    arquivos: list[ArquivoPNCP], depois_de: int | None = None
+) -> list[ArquivoPNCP]:
+    """Edital ou termo de referência (tipo sem acento), até 3 (`selecionar`)."""
     elegiveis = [
         a for a in arquivos if any(t in sem_acento(a.tipo_nome) for t in _TIPOS_ANALISADOS)
     ]
-    return sorted(elegiveis, key=lambda a: a.sequencial)[:MAX_DOCUMENTOS]
+    extras = [
+        a for a in arquivos if a not in elegiveis and altera_o_edital(f"{a.tipo_nome} {a.titulo}")
+    ]
+    return selecionar(elegiveis, extras, depois_de)
 
 
 class ClienteArquivosPNCP:

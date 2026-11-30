@@ -88,6 +88,9 @@ class EditalNormalizado(BaseModel):
     link_origem: str | None = None
     anexos: list[Anexo] = Field(default_factory=list)
     bruto: dict[str, Any]
+    # Falso quando o coletor caiu para os dados da lista porque o detalhe falhou (Sanepar,
+    # Caesb): prazo, modalidade, valor e anexos não são os do edital. Não entra no hash.
+    detalhe_ok: bool = True
 
     @field_validator("data_publicacao", "data_abertura_proposta", "data_encerramento_proposta")
     @classmethod
@@ -114,8 +117,10 @@ class EditalNormalizado(BaseModel):
             "data_abertura_proposta": self.data_abertura_proposta,
             "data_encerramento_proposta": self.data_encerramento_proposta,
             "link_origem": self.link_origem,
-            "anexos": [a.model_dump() for a in self.anexos],
-            "hash_conteudo": _hash(self.model_dump(exclude={"bruto"})),
+            # Sem o detalhe a lista de anexos é desconhecida (nula), não vazia.
+            "anexos": [a.model_dump() for a in self.anexos] if self.detalhe_ok else None,
+            "detalhe_ausente": not self.detalhe_ok,
+            "hash_conteudo": _hash(self.model_dump(exclude={"bruto", "detalhe_ok"})),
             "bruto": self.bruto,
         }
 
@@ -188,7 +193,7 @@ class RegistroPNCP(BaseModel):
             "bruto": bruto,
         }
         # Mesmos campos do normalizado; a consulta do PNCP não lista anexos.
-        campos = set(EditalNormalizado.model_fields) - {"bruto", "anexos"}
+        campos = set(EditalNormalizado.model_fields) - {"bruto", "anexos", "detalhe_ok"}
         linha["hash_conteudo"] = _hash({c: linha[c] for c in campos} | {"anexos": []})
         return linha
 
@@ -301,8 +306,9 @@ def registrar(
     """Grava registros brutos do PNCP. Vence o de dataAtualizacaoGlobal mais nova. Sem commit.
 
     Cada edital atualizado é comparado com o gravado (`editais.mudancas`). A consulta do PNCP
-    não lista os arquivos: toda atualização marca a análise do edital como desatualizada, e a
-    rodada de análise só chama a IA de novo se o hash dos documentos mudou.
+    não lista os arquivos: a diferença nos campos (prazo, situação, valor...) é o sinal de que
+    pode haver retificação, e só ela marca a análise como desatualizada; a rodada de análise só
+    chama a IA de novo se o hash dos documentos mudou.
     """
     resultado = ResultadoRegistro()
     validos = _validar_pncp(registros, resultado)
@@ -319,12 +325,8 @@ def registrar(
         for linha in linhas
         if _chave(linha) in atualizadas and _chave(linha) in anteriores
     }
-    gravar_mudancas(
-        sessao,
-        {chave: lista for chave, lista in mudancas.items() if lista},
-        agora or datetime.now(UTC),
-        desatualizar=atualizadas,
-    )
+    com_diferenca = {chave: lista for chave, lista in mudancas.items() if lista}
+    gravar_mudancas(sessao, com_diferenca, agora or datetime.now(UTC), desatualizar=com_diferenca)
     return resultado
 
 
@@ -337,9 +339,14 @@ def registrar_normalizados(
     (inserido ou igual não loga); `visto_em` é renovado em todos os válidos. No mesmo lote, a
     última ocorrência de uma chave vence (as anteriores contam como ignoradas).
 
-    O atualizado é comparado com o gravado (`editais.mudancas`): campos relevantes e anexos
-    novos. Anexo que entra ou sai marca a análise como desatualizada. Lista de anexos vazia
-    quando a gravada tinha algum (o detalhe falhou) mantém a gravada.
+    O atualizado é comparado com o gravado (`editais.mudancas`): campos e anexos novos. Anexo
+    que entra ou sai marca a análise como desatualizada.
+
+    Detalhe falho (`detalhe_ok` falso): o edital novo entra com `anexos` nulo e
+    `detalhe_ausente`; o que já existe não é comparado nem sobrescrito (só `visto_em`, e a
+    reabertura se a reconciliação o tinha fechado). Assim a volta do detalhe compara com o
+    último estado completo, e o primeiro detalhe bom de um edital visto só pela lista vira a
+    referência, sem gerar mudança.
     """
     resultado = ResultadoRegistro()
     vencedores: dict[tuple[str, str], EditalNormalizado] = {}
@@ -360,31 +367,64 @@ def registrar_normalizados(
     visto_em = agora or datetime.now(UTC)
     mudou_em = _brasilia_sem_fuso(visto_em)
     anteriores = ler_anteriores(sessao, vencedores)
+    degradados = {c for c, e in vencedores.items() if not e.detalhe_ok and c in anteriores}
     linhas = [
         e.para_linha() | {"visto_em": visto_em, "data_atualizacao": mudou_em}
-        for _, e in sorted(vencedores.items())
+        for c, e in sorted(vencedores.items())
+        if c not in degradados
     ]
-    for linha in linhas:
-        gravados = anteriores.get(_chave(linha), {}).get("anexos")
-        if not linha["anexos"] and gravados:
-            linha["anexos"] = gravados
     inseridas, atualizadas = _upsert(
         sessao, linhas, lambda novo: Edital.hash_conteudo.is_distinct_from(novo.hash_conteudo)
     )
-    _contar(resultado, len(linhas), inseridas, atualizadas)
+    _contar(resultado, len(vencedores), inseridas, atualizadas)
     for fonte, id_na_fonte in sorted(atualizadas):
         logger.info("edital_alterado", extra={"fonte": fonte, "id_na_fonte": id_na_fonte})
     _mudancas_normalizados(sessao, linhas, anteriores, atualizadas, visto_em)
 
-    sem_mudanca = set(vencedores) - inseridas - atualizadas
-    if sem_mudanca:
+    sem_mudanca = set(vencedores) - inseridas - atualizadas - degradados
+    if sem_mudanca | degradados:
         sessao.execute(
             update(Edital)
-            .where(tuple_(Edital.fonte, Edital.id_na_fonte).in_(sem_mudanca))
+            .where(tuple_(Edital.fonte, Edital.id_na_fonte).in_(sem_mudanca | degradados))
             .values(visto_em=visto_em)
         )
+    if sem_mudanca:
         _guardar_anexos_ausentes(sessao, linhas, anteriores, sem_mudanca)
+    if degradados:
+        _reabrir_degradados(sessao, vencedores, anteriores, degradados, visto_em)
     return resultado
+
+
+def _reabrir_degradados(
+    sessao: Session,
+    vencedores: dict[_Chave, EditalNormalizado],
+    anteriores: dict[_Chave, dict[str, Any]],
+    degradados: set[_Chave],
+    agora: datetime,
+) -> None:
+    """Detalhe falho de edital que já existe: a linha gravada fica. Exceção: o que a
+    reconciliação fechou (hash nulo) e voltou à lista é reaberto com a situação da lista; o hash
+    continua nulo, e o próximo detalhe bom regrava e compara com o último estado completo."""
+    mudancas: dict[_Chave, list[Diferenca]] = {}
+    for chave in sorted(degradados):
+        antes, novo = anteriores[chave], vencedores[chave]
+        logger.info(
+            "edital_detalhe_ausente_mantido", extra={"fonte": chave[0], "id_na_fonte": chave[1]}
+        )
+        fechado = antes["hash_conteudo"] is None and antes["situacao_normalizada"] == "encerrada"
+        if not fechado or novo.situacao_normalizada == "encerrada":
+            continue
+        depois = {
+            "situacao_original": novo.situacao_original,
+            "situacao_normalizada": novo.situacao_normalizada,
+        }
+        sessao.execute(
+            update(Edital)
+            .where(Edital.fonte == chave[0], Edital.id_na_fonte == chave[1])
+            .values(**depois, data_atualizacao=_brasilia_sem_fuso(agora))
+        )
+        mudancas[chave] = [d for d in diferencas(antes, antes | depois) if d.campo == "situacao"]
+    gravar_mudancas(sessao, mudancas, agora)
 
 
 def _mudancas_normalizados(
@@ -399,7 +439,8 @@ def _mudancas_normalizados(
     for linha in linhas:
         chave = _chave(linha)
         antes = anteriores.get(chave)
-        if chave not in atualizadas or antes is None:
+        # Gravado só com a lista (detalhe falho): o detalhe de agora é a referência.
+        if chave not in atualizadas or antes is None or antes["detalhe_ausente"]:
             continue
         lista = diferencas(antes, linha) + documentos_novos(antes["anexos"], linha["anexos"])
         if lista:
@@ -420,7 +461,9 @@ def _guardar_anexos_ausentes(
     faltando = [
         {"b_fonte": linha["fonte"], "b_id": linha["id_na_fonte"], "b_anexos": linha["anexos"]}
         for linha in linhas
-        if _chave(linha) in sem_mudanca and anteriores[_chave(linha)].get("anexos") is None
+        if _chave(linha) in sem_mudanca
+        and linha["anexos"] is not None
+        and anteriores[_chave(linha)].get("anexos") is None
     ]
     if faltando:
         tabela = cast(Table, Edital.__table__)

@@ -8,12 +8,12 @@ from typing import cast, get_args
 
 from opentelemetry.context import Context
 from opentelemetry.trace import Span, SpanKind
-from sqlalchemy import and_, delete, or_, select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import ColumnElement
 
 from radar.comum.fila import Fila, Mensagem
-from radar.comum.outbox import TIPOS_SEM_CONSUMIDOR, Outbox, TipoMensagem
+from radar.comum.outbox import Outbox, TipoMensagem
 from radar.comum.telemetria import link_de, tracer
 
 
@@ -153,12 +153,7 @@ def _span_lote(fila: Fila, mensagens: Sequence[Mensagem]) -> Iterator[Span]:
 def _pendentes_depois(
     ultimo_id: int, tipos: Collection[TipoMensagem] | None
 ) -> list[ColumnElement[bool]]:
-    # Os eventos sem consumidor (`edital_mudou`) nunca saem: ninguém na fila os entende.
-    condicoes = [
-        Outbox.publicada_em.is_(None),
-        Outbox.id > ultimo_id,
-        Outbox.tipo.not_in(TIPOS_SEM_CONSUMIDOR),
-    ]
+    condicoes = [Outbox.publicada_em.is_(None), Outbox.id > ultimo_id]
     if tipos is not None:
         condicoes.append(Outbox.tipo.in_(list(tipos)))
     return condicoes
@@ -171,15 +166,9 @@ def _cast_tipo(tipo: str) -> TipoMensagem:
 
 
 def limpar_outbox(sessao: Session, agora: datetime, dias: int = 7) -> int:
-    """Apaga as publicadas há mais de `dias` e os eventos sem consumidor criados antes disso."""
     corte = agora - timedelta(days=dias)
     resultado = sessao.execute(
-        delete(Outbox).where(
-            or_(
-                and_(Outbox.publicada_em.is_not(None), Outbox.publicada_em < corte),
-                and_(Outbox.tipo.in_(TIPOS_SEM_CONSUMIDOR), Outbox.criada_em < corte),
-            )
-        )
+        delete(Outbox).where(Outbox.publicada_em.is_not(None), Outbox.publicada_em < corte)
     )
     sessao.commit()
     return int(resultado.rowcount)  # type: ignore[attr-defined]

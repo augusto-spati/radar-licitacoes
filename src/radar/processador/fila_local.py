@@ -17,7 +17,6 @@ from radar.comum import (
     ResultadoEnvio,
     TipoMensagem,
 )
-from radar.comum.outbox import TIPOS_SEM_CONSUMIDOR
 from radar.processador.consumidor import processar_com_span
 
 logger = logging.getLogger(__name__)
@@ -63,7 +62,7 @@ class FilaLocal:
         """Os tipos que esta fila consome; o relay local publica só estes."""
         if self._coletora is None:
             return ("pagina_coletada", "retrato_coletado")
-        return tuple(t for t in get_args(TipoMensagem) if t not in TIPOS_SEM_CONSUMIDOR)
+        return get_args(TipoMensagem)
 
     def enviar_lote(self, mensagens: list[Mensagem]) -> ResultadoEnvio:
         resultado = ResultadoEnvio(aceitas=set(), recusadas={})

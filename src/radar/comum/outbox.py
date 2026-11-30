@@ -18,11 +18,7 @@ from sqlalchemy.orm import Mapped, Session, mapped_column
 from radar.comum.db import Base
 from radar.comum.telemetria import traceparent_atual
 
-TipoMensagem = Literal["pagina_coletada", "retrato_coletado", "coletar_janela", "edital_mudou"]
-# Eventos gravados para um consumidor que ainda não existe (notificações): o relay não os
-# publica, a contagem de pendências não os vê e a limpeza os apaga pela idade. O registro
-# durável é a tabela `edital_mudanca`; a linha da outbox é só o gatilho.
-TIPOS_SEM_CONSUMIDOR: tuple[TipoMensagem, ...] = ("edital_mudou",)
+TipoMensagem = Literal["pagina_coletada", "retrato_coletado", "coletar_janela"]
 
 
 class Outbox(Base):
@@ -31,7 +27,7 @@ class Outbox(Base):
     __tablename__ = "outbox"
     __table_args__ = (
         CheckConstraint(
-            "tipo IN ('pagina_coletada', 'retrato_coletado', 'coletar_janela', 'edital_mudou')",
+            "tipo IN ('pagina_coletada', 'retrato_coletado', 'coletar_janela')",
             name="ck_outbox_tipo",
         ),
         Index("ix_outbox_pendente", "id", postgresql_where=text("publicada_em IS NULL")),
@@ -60,12 +56,8 @@ def enfileirar(sessao: Session, tipo: TipoMensagem, carga: dict[str, int]) -> Ou
 
 
 def pendencias_outbox(sessao: Session) -> tuple[int, datetime | None]:
-    """Quantas mensagens ainda não foram publicadas e quando nasceu a mais velha.
-
-    Sem os `TIPOS_SEM_CONSUMIDOR`, que ficam pendentes de propósito."""
+    """Quantas mensagens ainda não foram publicadas e quando nasceu a mais velha."""
     quantas, mais_velha = sessao.execute(
-        select(func.count(), func.min(Outbox.criada_em)).where(
-            Outbox.publicada_em.is_(None), Outbox.tipo.not_in(TIPOS_SEM_CONSUMIDOR)
-        )
+        select(func.count(), func.min(Outbox.criada_em)).where(Outbox.publicada_em.is_(None))
     ).one()
     return int(quantas), mais_velha

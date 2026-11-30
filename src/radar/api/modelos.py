@@ -29,6 +29,7 @@ from radar.editais import (
     OrigemMudanca,
     Painel,
     Situacao,
+    TipoDocumento,
     TriagemResumo,
     id_publico,
 )
@@ -133,22 +134,24 @@ class EditalResumoOut(BaseModel):
     municipio_do_edital: bool = False
     # Sem valor estimado e o edital diz que o orçamento é sigiloso.
     orcamento_sigiloso: bool = False
-    # Última mudança que o radar percebeu no edital (prazo, situação, valor, documento novo...),
-    # com fuso; nula se nunca mudou. O front mostra o selo "Alterado" nos últimos 7 dias.
+    # Última mudança relevante que o radar percebeu (prazo, valor, objeto, modalidade, documento
+    # novo, situação anormal), com fuso; nula se nunca houve. O selo "alterado" vale 7 dias.
     mudou_em: str | None = None
 
 
 class MudancaOut(BaseModel):
     """Uma mudança do edital. Datas sem fuso (Brasília, como as do edital); valor decimal em
     texto; em `documento_novo`, `valor_novo` é o nome do anexo e `tipo_documento` a classe tirada
-    dele (resposta, errata, retificacao, adendo, republicacao) ou nula."""
+    dele ou nula. `relevante` falso: ciclo normal (abertura → julgamento) ou fechamento pela
+    reconciliação, que ficam no histórico sem acender o selo "alterado"."""
 
     momento: str
     campo: CampoMudanca
     valor_anterior: str | None
     valor_novo: str | None
-    tipo_documento: str | None
+    tipo_documento: TipoDocumento | None
     origem: OrigemMudanca
+    relevante: bool
 
 
 class EditalDetalheOut(EditalResumoOut):
@@ -264,6 +267,7 @@ def mudanca_out(mudanca: MudancaLida) -> MudancaOut:
         valor_novo=mudanca.valor_novo,
         tipo_documento=mudanca.tipo_documento,
         origem=mudanca.origem,
+        relevante=mudanca.relevante,
     )
 
 
