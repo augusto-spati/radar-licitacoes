@@ -7,7 +7,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated
+from typing import TYPE_CHECKING, Annotated, Any
 from zoneinfo import ZoneInfo
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
@@ -34,6 +34,7 @@ from radar.api.modelos import (
     FiltroVeredito,
     HistoricoOut,
     ListaOut,
+    OrdenarLista,
     PainelOut,
     PlanilhaOut,
     PrecosOut,
@@ -60,12 +61,18 @@ from radar.api.modelos_propostas import ConcorrenciaPropostasOut, concorrencia_o
 from radar.coleta import falhas_de_coleta, ultima_atualizacao
 from radar.comum import criar_engine, fabrica_sessao, obter_config
 from radar.editais import (
+    Aderencia,
+    CacheDescontos,
+    EditalResumo,
     Fonte,
+    Parametros,
     Prioridade,
     Recorte,
     acompanhados_fora_dos_abertos,
+    aderencias,
     apagar_triagem,
     carregar_criterios,
+    carregar_parametros,
     concorrentes,
     criterios_disponiveis,
     eventos_da_agenda,
@@ -74,9 +81,11 @@ from radar.editais import (
     gravar_prioridade,
     gravar_triagem,
     historico_do_edital,
+    ler_config_aderencia,
     ler_prioridade,
     mudancas_do_edital,
     obter_edital,
+    ordenar_por_aderencia,
     propostas_do_edital,
     resolver_prioridade,
     selecionar_acompanhados,
@@ -87,6 +96,8 @@ from radar.pca import ultima_leitura_pca, vai_sair
 from radar.precos import planilha_do_edital, referencias
 
 FUSO = ZoneInfo("America/Sao_Paulo")
+# Com `ordenar=aderencia`, quantos editais (na ordem da prioridade) entram na conta da nota.
+TETO_ORDENAR_ENCAIXE = 1000
 logger = logging.getLogger(__name__)
 
 
@@ -127,6 +138,32 @@ def _preferencias_out(
     )
 
 
+def _config_aderencia(caminho: Path) -> dict[str, Any] | None:
+    """config/aderencia.toml; ausente ou quebrado, a API segue sem a nota (só loga)."""
+    try:
+        return ler_config_aderencia(caminho)
+    except FileNotFoundError:
+        logger.warning("config_aderencia_ausente", extra={"caminho": str(caminho)})
+    except (tomllib.TOMLDecodeError, TypeError, ValueError) as erro:
+        logger.error(
+            "config_aderencia_invalida", extra={"caminho": str(caminho), "erro": repr(erro)}
+        )
+    return None
+
+
+def _parametros(
+    config_aderencia: dict[str, Any] | None, resumo: ResumoDoPerfil | None
+) -> Parametros | None:
+    """Config padrão com o bloco do perfil gravado; parâmetro inválido = sem nota (loga)."""
+    if config_aderencia is None:
+        return None
+    try:
+        return carregar_parametros(config_aderencia, None if resumo is None else resumo.aderencia)
+    except (KeyError, TypeError, ValueError) as erro:
+        logger.error("parametros_aderencia_invalidos", extra={"erro": repr(erro)})
+        return None
+
+
 def criar_app(
     fabrica: Callable[[], Session] | None = None,
     config_filtro: Path | None = None,
@@ -142,7 +179,11 @@ def criar_app(
     config = obter_config()
     fabrica = fabrica or fabrica_sessao(criar_engine(config))
     relogio = relogio or _agora
-    criterios = carregar_criterios(config_filtro or config.config_filtro)
+    arquivo_filtro = config_filtro or config.config_filtro
+    criterios = carregar_criterios(arquivo_filtro)
+    config_aderencia = _config_aderencia(
+        config.config_aderencia or arquivo_filtro.parent / "aderencia.toml"
+    )
     # Sem config/ia.toml (ex.: Lambda sem RADAR_CONFIG_IA), só a rota da análise fica fora.
     try:
         modelo_padrao: str | None = carregar_config_ia(config.config_ia).modelo_padrao
@@ -188,6 +229,27 @@ def criar_app(
 
     SessaoDep = Annotated[Session, Depends(sessao_da_requisicao)]
 
+    cache_descontos = CacheDescontos()
+
+    def notas(
+        sessao: Session, editais: list[EditalResumo], resumo: ResumoDoPerfil | None
+    ) -> dict[tuple[str, str], Aderencia]:
+        if resumo is not None and not resumo.aderencia_disponivel:
+            return {}  # banco sem a migração 0026: sem nota (o log saiu na leitura do resumo)
+        parametros = _parametros(config_aderencia, resumo)
+        if parametros is None or not editais:
+            return {}
+        return aderencias(
+            sessao,
+            editais,
+            criterios,
+            relogio(),
+            parametros,
+            modelo_analise=modelo_padrao,
+            considerar_veredito=_considerar_veredito(resumo),
+            cache=cache_descontos,
+        )
+
     def identidade_da_requisicao(request: Request) -> Identidade:
         """Só das claims validadas pelo API Gateway (o Mangum põe o evento no scope)."""
         identidade = identidade_do_evento(request.scope.get("aws.event"))
@@ -216,11 +278,14 @@ def criar_app(
         triagem: Annotated[list[FiltroTriagem] | None, Query()] = None,
         nao_vamos: bool = False,
         ordem: Annotated[list[Criterio] | None, Query()] = None,
+        ordenar: OrdenarLista = OrdenarLista.prioridade,
     ) -> ListaOut:
         """Sem `triagem`, esconde "Não vamos" (`nao_vamos=true` traz de volta).
 
         `ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os
-        critérios disponíveis na ordem padrão.
+        critérios disponíveis na ordem padrão. `ordenar=aderencia`: maior nota de aderência
+        primeiro (a prioridade desempata; porta "Fora" por último), antes do `limite`, entre os
+        primeiros 1000 da prioridade.
         """
         resumo = ler_perfil_resumo(sessao)
         prioridade = prioridade_da_requisicao(resumo, ordem)
@@ -237,20 +302,26 @@ def criar_app(
             triagens=frozenset(t.value for t in triagem or []),
             incluir_nao_vamos=nao_vamos,
         )
+        por_aderencia = ordenar == OrdenarLista.aderencia and config_aderencia is not None
         editais = filtrar(
             sessao,
             escolhidos,
             relogio(),
             somente_abertos=not todos,
-            limite=limite,
+            # Por encaixe, a nota decide quem fica no corte: avalia os primeiros
+            # TETO_ORDENAR_ENCAIXE da prioridade (também com `todos=true`).
+            limite=TETO_ORDENAR_ENCAIXE if por_aderencia else limite,
             modelo_analise=modelo_padrao,
             recorte=recorte,
             prioridade=prioridade,
         )
+        calculadas = notas(sessao, editais, resumo)
+        if por_aderencia:
+            editais = ordenar_por_aderencia(editais, calculadas, limite)
         return ListaOut(
             atualizado_em=iso_com_fuso(ultima_atualizacao(sessao)),
             perfil_exemplo=resumo is None or resumo.exemplo,
-            editais=[resumo_out(e) for e in editais],
+            editais=[resumo_out(e, calculadas.get((e.fonte, e.id_na_fonte))) for e in editais],
         )
 
     @app.get("/api/painel")
@@ -345,10 +416,12 @@ def criar_app(
         edital = None if chave is None else obter_edital(sessao, *chave, criterios, modelo_padrao)
         if edital is None:
             raise HTTPException(status_code=404, detail="edital não encontrado")
+        calculada = notas(sessao, [edital], ler_perfil_resumo(sessao))
         return detalhe_out(
             edital,
             mudancas_do_edital(sessao, edital.fonte, edital.id_na_fonte),
             propostas_do_edital(sessao, edital.fonte, edital.id_na_fonte),
+            calculada.get((edital.fonte, edital.id_na_fonte)),
         )
 
     @app.get("/api/concorrentes")

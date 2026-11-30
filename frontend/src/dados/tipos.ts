@@ -46,3 +46,6 @@ export type Proposta = components['schemas']['PropostaOut'];
 export type VaiSair = components['schemas']['VaiSairOut'];
 export type ItemVaiSair = components['schemas']['ItemVaiSairOut'];
 export type MotivoPca = components['schemas']['MotivoPca'];
+// Encaixe com a empresa (0-100, sem IA; `aderencia` na API): quebra por critério, portas e
+// critérios estimados por falta de dado.
+export type AderenciaEmpresa = components['schemas']['AderenciaOut'];

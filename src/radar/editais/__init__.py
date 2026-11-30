@@ -1,5 +1,18 @@
 """Módulo editais."""
 
+from radar.editais.aderencia import (
+    Aderencia,
+    CacheDescontos,
+    DadosEdital,
+    Parametros,
+    PontoCriterio,
+    Porta,
+    aderencias,
+    carregar_parametros,
+    ler_config_aderencia,
+    ordenar_por_aderencia,
+    pontuar,
+)
 from radar.editais.agenda import (
     Evento,
     acompanhados_fora_dos_abertos,
@@ -178,6 +191,17 @@ __all__ = [
     "licitacoes_lidas",
     "propostas_do_edital",
     "registrar_erro_de_leitura",
+    "Aderencia",
+    "CacheDescontos",
+    "DadosEdital",
+    "Parametros",
+    "PontoCriterio",
+    "Porta",
+    "aderencias",
+    "carregar_parametros",
+    "ler_config_aderencia",
+    "ordenar_por_aderencia",
+    "pontuar",
     "CRITERIOS",
     "PreferenciaUsuario",
     "gravar_prioridade",

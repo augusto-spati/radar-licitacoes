@@ -108,6 +108,7 @@ forbidden_modules = [
     "radar.editais.agenda",
     "radar.editais.resumo_diario",
     "radar.editais.propostas",
+    "radar.editais.aderencia",
     "radar.analise.exigencias",
     "radar.analise.modelos",
     "radar.analise.normalizacao",

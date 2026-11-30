@@ -1,8 +1,127 @@
 ufs = ["SP", "PR", "PE", "MG", "DF"]
 modalidades = [4, 5, 6, 7]
 
+# Termos: busca de frase do Postgres em português, sem acento (plural regular casa, mas o
+# stemmer não junta "-ção" e "-ções", religacao/religacoes: os dois entram).
+# `[linhas]`: o termo basta sozinho. `[[regras]]`: termo ambíguo, que só conta com algum termo
+# de contexto (o `contexto` da regra; sem ele, a lista `contexto` abaixo, de saneamento) e sem
+# nenhum termo de fora (o `fora` da regra mais `contexto_fora`). `contexto = []` na regra: não
+# exige contexto, só o `fora` vale. A nota de aderência usa as linhas que este filtro casa.
+# Casos que precisam casar e que não podem casar ficam em tests/integration/test_filtro_termos.py:
+# mudou um termo, rode esse teste.
+
+# Contexto de saneamento. "agua" sozinha não entra (casaria "águas pluviais" e "água mineral"),
+# nem "fornecimento de agua"/"consumo de agua" (casam "fornecimento de água mineral").
+contexto = [
+    "rede de agua", "rede de esgoto", "abastecimento de agua", "sistema de abastecimento",
+    "agua e esgoto", "esgoto", "saneamento", "ligacao de agua", "ligacoes de agua",
+    "ligacao de esgoto", "ligacoes de esgoto", "ramal", "hidrometro", "vazamento", "adutora",
+    "saae", "semae", "samae", "dae", "dmae", "autarquia de agua",
+]
+# Fora de todo casamento (termo solto e regras): compra de água para beber.
+contexto_fora = ["agua mineral", "bebedouro", "bebedouros", "garrafao", "garrafoes"]
+
 [linhas]
-redes = ["rede de agua", "rede de esgoto", "ligacao de agua", "ligacao de esgoto", "adutora", "assentamento de tubulacao", "implantacao de rede"]
-perdas = ["vazamento", "perdas de agua", "setorizacao", "hidrometro", "macromedicao", "pitometria"]
-comercial = ["leitura de hidrometro", "leitura de medidores", "leitura e entrega de contas", "corte e religacao", "religacao", "fraude", "entrega de contas", "cadastro comercial"]
+redes = [
+    "rede de agua", "rede de esgoto", "ligacao de agua", "ligacao de esgoto", "ligacoes de agua",
+    "ligacoes de esgoto", "adutora", "assentamento de tubulacao", "implantacao de rede",
+    "rede coletora", "ramal predial", "ramais prediais", "ligacao intradomiciliar",
+    "ligacoes intradomiciliares",
+]
+perdas = [
+    "perdas de agua", "setorizacao", "macromedicao", "pitometria", "perdas reais",
+    "perdas aparentes", "perdas fisicas", "perdas comerciais",
+]
+comercial = [
+    "leitura de hidrometro", "leitura de medidores", "leitura e entrega de contas",
+    "entrega de contas", "cadastro comercial",
+    "supressao e restabelecimento", "supressao do abastecimento", "supressao de ligacao",
+    "supressao de ligacoes", "supressoes de ligacoes", "restabelecimento do abastecimento",
+    "restabelecimento de ligacao", "restabelecimento de ligacoes", "corte do abastecimento",
+    "corte no abastecimento", "hidrometracao", "micromedicao", "fraude em ligacao",
+    "fraudes em ligacoes", "fraudes de agua", "ligacoes clandestinas de agua",
+]
 consultoria = ["consultoria em saneamento", "plano de saneamento", "plano municipal de saneamento"]
+
+# Reposição de pavimento e calçada só quando é serviço de saneamento (vala de rede, ramal,
+# vazamento); sozinha é obra viária de prefeitura.
+[[regras]]
+linha = "redes"
+termos = [
+    "reposicao de pavimento", "recomposicao de pavimento", "reposicao asfaltica",
+    "recomposicao asfaltica", "reposicao de calcada", "recomposicao de calcada",
+    "reparo de calcada", "recomposicao de passeio", "reposicao de passeio",
+]
+
+# Hidrômetro só como serviço (substituição, instalação, aferição...): a aquisição pura de
+# material fica de fora, como a de medidores.
+[[regras]]
+linha = "perdas"
+termos = ["hidrometro", "hidrometros"]
+contexto = [
+    "substituicao", "instalacao", "troca", "servico", "servicos", "manutencao", "afericao",
+]
+
+# Religação basta sozinha, menos a de energia elétrica (distribuidoras nas mesmas UFs).
+[[regras]]
+linha = "comercial"
+termos = ["corte e religacao", "religacao", "religacoes"]
+contexto = []
+fora = ["energia", "eletrica"]
+
+# Vazamento basta sozinho, menos o de gás, óleo ou dados.
+[[regras]]
+linha = "perdas"
+termos = ["vazamento", "vazamentos"]
+contexto = []
+fora = ["gas", "glp", "oleo", "dados"]
+
+[[regras]]
+linha = "perdas"
+termos = [
+    "reducao de perdas", "controle de perdas", "combate a perdas", "indice de perdas",
+    "global service", "contrato de performance", "metas de desempenho", "volume faturado",
+    "crescimento vegetativo",
+]
+
+# Supressão e restabelecimento soltos: só de ligação, ramal ou abastecimento, e nunca de
+# árvore, vegetação, energia, incêndio ou gás.
+[[regras]]
+linha = "comercial"
+termos = ["supressao", "supressoes", "restabelecimento"]
+contexto = ["ligacao", "ligacoes", "ramal", "ramais", "abastecimento", "hidrometro"]
+fora = [
+    "arvore", "arvores", "vegetal", "vegetacao", "energia", "eletrica", "incendio", "gas",
+]
+
+[[regras]]
+linha = "comercial"
+termos = ["irregularidade", "irregularidades"]
+contexto = ["ligacao", "ligacoes", "hidrometro"]
+
+# Medidor só como serviço (troca, instalação); aquisição pura de material fica de fora.
+[[regras]]
+linha = "comercial"
+termos = ["medidores de agua", "medidores de consumo de agua", "micromedidor", "micromedidores"]
+contexto = ["substituicao", "instalacao", "troca", "servico", "servicos", "manutencao"]
+
+[[regras]]
+linha = "comercial"
+termos = [
+    "fraude", "fiscalizacao de ligacao", "fiscalizacao de ligacoes", "ligacoes clandestinas",
+    "ligacoes irregulares", "servicos comerciais", "servicos tecnicos e comerciais",
+    "atendimento comercial", "inadimplencia", "leitura de consumo", "impressao simultanea",
+    "cavalete",
+]
+
+# Dispensa eletrônica do PNCP (modalidade 8 com "Dispensa Com Disputa"): entra na lista quando
+# casa uma linha e o valor estimado da fonte é ≥ valor_minimo; a dispensa sem disputa nem é
+# gravada. DESLIGADA: só ligue depois que existir retenção de `pagina_bruta` das janelas do
+# PNCP (hoje nada apaga a página bruta). Medido em 26/11/2026: modalidades 4-7 = 5.475
+# registros (~111 páginas/dia); dispensa = 4.245 (~85 páginas/dia, ~10% com disputa). Ligada,
+# soma ~77% de páginas pedidas ao PNCP e guardadas (~100 MB/mês no banco), ~8% de editais e
+# 1 a 3 análises de IA por dia nas 5 UFs.
+[dispensa]
+ativa = false
+modalidades = [8]
+valor_minimo = 50000

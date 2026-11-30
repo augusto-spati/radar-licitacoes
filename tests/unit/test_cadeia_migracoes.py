@@ -10,7 +10,8 @@ def test_cadeia_linear_ate_a_ultima() -> None:
     config = AlembicConfig(str(RAIZ / "alembic.ini"))
     config.set_main_option("script_location", str(RAIZ / "migrations"))
     script = ScriptDirectory.from_config(config)
-    assert script.get_heads() == ["0025"]
+    assert script.get_heads() == ["0026"]
+    assert script.get_revision("0026").down_revision == "0025"
     assert script.get_revision("0025").down_revision == "0024"
     assert script.get_revision("0024").down_revision == "0023"
     assert script.get_revision("0023").down_revision == "0022"

@@ -18,6 +18,7 @@ import {HistoricoOrgao} from '../componentes/HistoricoOrgao';
 import {MudancasEdital} from '../componentes/MudancasEdital';
 import {PlanilhaEdital} from '../componentes/PlanilhaEdital';
 import {PontosContestaveis} from '../componentes/PontosContestaveis';
+import {PontuacaoAderencia} from '../componentes/PontuacaoAderencia';
 import {PrecosReferencia} from '../componentes/PrecosReferencia';
 import {PropostasLicitacao} from '../componentes/PropostasLicitacao';
 import {TokensLinhas} from '../componentes/TokensLinhas';
@@ -247,6 +248,11 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
           </MetadataList>
         </VStack>
       </Section>
+      {edital.aderencia && (
+        <Section>
+          <PontuacaoAderencia aderencia={edital.aderencia} />
+        </Section>
+      )}
       <Section>
         <MudancasEdital mudancas={edital.mudancas} />
       </Section>

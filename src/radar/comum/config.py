@@ -18,6 +18,9 @@ class Config(BaseSettings):
     exigir_identidade: bool = False
     # Critérios do filtro (linhas, UFs, modalidades). Na Lambda, aponte para o arquivo do pacote.
     config_filtro: Path = RAIZ_REPOSITORIO / "config" / "filtro.toml"
+    # Pesos e regras da pontuação de aderência; sem valor, o `aderencia.toml` ao lado do
+    # `config_filtro` (na Lambda, o do pacote).
+    config_aderencia: Path | None = None
     # Serverless + Neon: sem pool no processo (o pooler do Neon cuida das conexões).
     db_nullpool: bool = False
     # Fila das mensagens da outbox: local (consome no processo) ou SQS.

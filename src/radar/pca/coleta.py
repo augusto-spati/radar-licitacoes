@@ -56,13 +56,33 @@ def orgao_de_agua(nome: str | None) -> bool:
     return bool(_SIGLA_AGUA.search(texto) or _NOME_AGUA.search(texto))
 
 
+def _tem_palavra(texto: str, termos: list[str]) -> bool:
+    """Algum termo aparece no começo de palavra ("gas" casa "gás", não "gastos")."""
+    return any(re.search(rf"\b{re.escape(normalizar(t))}\b", texto) for t in termos)
+
+
 def termos_do_texto(texto: str, criterios: Criterios) -> dict[str, set[str]]:
-    """Termos de cada linha que aparecem no texto (já normalizado); só as linhas que casam."""
+    """Termos de cada linha que aparecem no texto (já normalizado); só as linhas que casam.
+
+    Termos soltos bastam; os das `regras` do filtro só contam com o contexto da regra (ou o
+    padrão; vazio = sem contexto) e sem termo de fora, como no filtro da lista. Nada casa com
+    termo de `contexto_fora` (água mineral)."""
+    if _tem_palavra(texto, criterios.contexto_fora):
+        return {}
     achados: dict[str, set[str]] = {}
     for linha, termos in criterios.linhas.items():
         casados = {normalizar(t) for t in termos if normalizar(t) in texto}
         if casados:
             achados[linha] = casados
+    for regra in criterios.regras:
+        contexto = criterios.contexto if regra.contexto is None else regra.contexto
+        if contexto and not _tem_palavra(texto, contexto):
+            continue
+        if _tem_palavra(texto, regra.fora):
+            continue
+        casados = {normalizar(t) for t in regra.termos if normalizar(t) in texto}
+        if casados:
+            achados.setdefault(regra.linha, set()).update(casados)
     return achados
 
 

@@ -28,6 +28,7 @@ const COMPONENTES = [
   'MudancasEdital.tsx',
   'PlanilhaEdital.tsx',
   'PontosContestaveis.tsx',
+  'PontuacaoAderencia.tsx',
   'PrecosReferencia.tsx',
   'PrioridadeCriterios.tsx',
   'PropostasLicitacao.tsx',

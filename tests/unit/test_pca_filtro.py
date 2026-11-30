@@ -275,3 +275,18 @@ def test_pagina_repetida_e_erro() -> None:
     cliente = ClientePCA(http, pausa_s=0, espera_base=0, dormir=lambda _s: None)
     with pytest.raises(ErroPCA, match="repetida"):
         cliente.itens("1", 2026, 1)
+
+
+def test_termos_do_pca_seguem_as_regras_do_filtro() -> None:
+    """Integração com a aderência: termos ambíguos do filtro.toml só contam com contexto."""
+    from radar.pca.coleta import linhas_do_texto, normalizar
+
+    def linhas(texto: str) -> list[str]:
+        return sorted(linhas_do_texto(normalizar(texto), CRITERIOS))
+
+    assert linhas("Serviço de detecção de vazamento na rede") == ["perdas"]
+    assert linhas("Detecção de vazamento de gás na cozinha") == []
+    assert linhas("Substituição de hidrômetros") == ["perdas"]
+    assert linhas("Aquisição de hidrômetros multijato") == []
+    assert linhas("Supressão de vegetação em área urbana") == []
+    assert linhas("Água mineral para a equipe de leitura de hidrômetro") == []

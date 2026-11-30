@@ -9,7 +9,7 @@ import {
   rotuloAderencia,
   valorDoEdital,
 } from '../dados/formatos';
-import type {EditalResumo} from '../dados/tipos';
+import type {AderenciaEmpresa, EditalResumo} from '../dados/tipos';
 import type {UsoTriagem} from '../dados/useTriagem';
 import {SeloAlterado} from './SeloAlterado';
 import {SeloFonte} from './SeloFonte';
@@ -33,6 +33,13 @@ const CORES_ADERENCIA = {apto: 'green', inapto: 'red', verificar: 'yellow'} as c
 export function SeloAderencia({veredito, motivo}: PropsAderencia) {
   const cor = veredito === null ? 'gray' : CORES_ADERENCIA[veredito];
   return <Token label={rotuloAderencia(veredito, motivo)} size="sm" color={cor} />;
+}
+
+/** Nota de encaixe com a empresa (0-100); vermelha e "fora" com porta que impede entrar. */
+function SeloEncaixe({encaixe}: {encaixe: AderenciaEmpresa}) {
+  const fora = encaixe.portas.some(porta => porta.fora);
+  const rotulo = `encaixe ${encaixe.pontos}${fora ? ' · fora' : ''}`;
+  return <Token label={rotulo} size="sm" color={fora ? 'red' : 'blue'} />;
 }
 
 // Cartão do template `library` (LibraryCard), sem a miniatura: prazo em
@@ -69,6 +76,7 @@ export function CartaoEdital({edital, href, agora, comAderencia = false, triagem
           {comAderencia && (
             <SeloAderencia veredito={edital.veredito} motivo={edital.motivo_verificar} />
           )}
+          {edital.aderencia && <SeloEncaixe encaixe={edital.aderencia} />}
           {edital.linhas.length > 0 && <TokensLinhas linhas={edital.linhas} />}
         </HStack>
       </VStack>

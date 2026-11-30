@@ -22,6 +22,7 @@ from radar.api.identidade import nome_de_exibicao
 from radar.api.modelos_propostas import PropostaOut, propostas_out
 from radar.coleta import FalhaColeta
 from radar.editais import (
+    Aderencia,
     CampoMudanca,
     Concorrencia,
     ContratoVencido,
@@ -115,6 +116,71 @@ def triagem_out(triagem: TriagemResumo) -> TriagemOut:
     )
 
 
+class OrdenarLista(StrEnum):
+    """`prioridade`: a ordem dos critérios (`ordem=`). `aderencia`: maior nota primeiro, com a
+    prioridade no desempate."""
+
+    prioridade = "prioridade"
+    aderencia = "aderencia"
+
+
+class CriterioAderenciaOut(BaseModel):
+    criterio: str
+    rotulo: str
+    pontos: int
+    maximo: int
+    motivo: str
+    # Sem o dado (sem análise, sem valor, sem histórico...): vale o meio-termo da config.
+    estimado: bool
+
+
+class PortaAderenciaOut(BaseModel):
+    """Porta que acendeu: muda o rótulo do edital, nunca o esconde."""
+
+    chave: Literal["me_epp", "consorcio_vedado", "so_consorcio"]
+    rotulo: str
+    motivo: str
+    # true: a empresa não entra (sozinha nem em consórcio) segundo o que foi extraído.
+    fora: bool
+
+
+class AderenciaOut(BaseModel):
+    """Encaixe com a empresa, 0 a 100, sem IA, calculado na leitura (aderencia.toml + perfil)."""
+
+    # A soma dos `pontos` dos critérios é esta nota; a dos `maximo`, 100.
+    pontos: int
+    criterios: list[CriterioAderenciaOut]
+    portas: list[PortaAderenciaOut]
+    # Quantos critérios foram estimados por falta de dado, e se são muitos.
+    estimados: int
+    baixa_confianca: bool
+
+
+def aderencia_out(aderencia: Aderencia | None) -> AderenciaOut | None:
+    if aderencia is None:
+        return None
+    return AderenciaOut(
+        pontos=aderencia.pontos,
+        criterios=[
+            CriterioAderenciaOut(
+                criterio=c.criterio,
+                rotulo=c.rotulo,
+                pontos=c.pontos,
+                maximo=c.maximo,
+                motivo=c.motivo,
+                estimado=c.estimado,
+            )
+            for c in aderencia.criterios
+        ],
+        portas=[
+            PortaAderenciaOut(chave=p.chave, rotulo=p.rotulo, motivo=p.motivo, fora=p.fora)  # type: ignore[arg-type]
+            for p in aderencia.portas
+        ],
+        estimados=aderencia.estimados,
+        baixa_confianca=aderencia.baixa_confianca,
+    )
+
+
 class EditalResumoOut(BaseModel):
     fonte: Fonte
     id_publico: str
@@ -144,6 +210,8 @@ class EditalResumoOut(BaseModel):
     # Última mudança relevante que o radar percebeu (prazo, valor, objeto, modalidade, documento
     # novo, situação anormal), com fuso; nula se nunca houve. O selo "alterado" vale 7 dias.
     mudou_em: str | None = None
+    # Nulo quando a API está sem config/aderencia.toml (ou no painel, que não calcula).
+    aderencia: AderenciaOut | None = None
 
 
 class MudancaOut(BaseModel):
@@ -240,7 +308,7 @@ def link_reserva(fonte: str, id_na_fonte: str) -> str | None:
     return None
 
 
-def resumo_out(edital: EditalResumo) -> EditalResumoOut:
+def resumo_out(edital: EditalResumo, aderencia: Aderencia | None = None) -> EditalResumoOut:
     return EditalResumoOut(
         fonte=Fonte(edital.fonte),
         id_publico=edital.id_publico,
@@ -263,6 +331,7 @@ def resumo_out(edital: EditalResumo) -> EditalResumoOut:
         municipio_do_edital=edital.municipio_do_edital,
         orcamento_sigiloso=edital.orcamento_sigiloso,
         mudou_em=iso_com_fuso(edital.mudou_em),
+        aderencia=aderencia_out(aderencia),
     )
 
 
@@ -284,9 +353,10 @@ def detalhe_out(
     edital: EditalDetalhe,
     mudancas: list[MudancaLida] | None = None,
     proponentes: Sequence[Proposta] = (),
+    aderencia: Aderencia | None = None,
 ) -> EditalDetalheOut:
     return EditalDetalheOut(
-        **resumo_out(edital).model_dump(),
+        **resumo_out(edital, aderencia).model_dump(),
         orgao_cnpj=edital.orgao_cnpj,
         situacao_nome=edital.situacao_nome,
         situacao_normalizada=edital.situacao_normalizada,

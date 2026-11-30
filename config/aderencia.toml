@@ -1,0 +1,118 @@
+# Pontuação de encaixe 0-100 (radar.editais.aderencia), sem IA, no estilo "Smart Fit".
+#
+# Só valores PADRÃO, GENÉRICOS E REDONDOS: os 7 pesos e frações simples. A calibração de uma
+# empresa (frações finas, faixa de valor, bases, exceções) vai no bloco `[aderencia]` do perfil
+# privado, fora do repositório; o de exemplo é config/perfil.toml. Cada critério dá uma fração
+# de 0 a 1 do seu peso, com o motivo em texto; os pesos viram a escala de 100 (a quebra soma a
+# nota). Critério sem dado vale o meio-termo daqui e sai marcado como estimado.
+
+[pesos]
+linha_servico = 30
+habilitacao = 25
+valor = 15
+cliente = 10
+geografia = 10
+duracao = 5
+concorrencia = 5
+
+# Linha de serviço: as linhas que o config/filtro.toml casa (a mesma regra da lista); vale a de
+# maior fração.
+[linha_servico]
+sem_linha = 0.0
+
+[linha_servico.fracoes]
+comercial = 1.0
+perdas = 1.0
+redes = 0.75
+consultoria = 0.25
+
+# Habilitação: o veredito da análise por IA contra o perfil.
+[habilitacao]
+apto = 1.0
+apto_em_consorcio = 0.75  # apto, mas a porta "só em consórcio" acendeu
+verificar = 0.5
+sem_analise = 0.5  # estimado
+inapto = 0.0
+perfil_exemplo = 0.5  # estimado: com o perfil de exemplo o veredito não conta
+
+# Valor: a faixa preferida vem do perfil (`valor_min`, `valor_max` sozinha e
+# `valor_consorcio_max`). Sem faixa no perfil, `valor_maximo_obra` faz de `valor_max`.
+[valor]
+na_faixa = 1.0
+em_consorcio = 0.5  # acima de valor_max, até valor_consorcio_max
+abaixo = 0.25
+acima = 0.25
+sem_valor = 0.5  # estimado
+sem_faixa = 0.5  # estimado
+
+# Tipo de cliente pelo nome do órgão (palavra inteira, sem acento): o primeiro tipo que casa.
+# Com `tipos_cliente` no perfil, os listados valem `preferido` e os outros no máximo
+# `nao_preferido`.
+[cliente]
+preferido = 1.0
+nao_preferido = 0.5
+
+[cliente.fracoes]
+estatal_saneamento = 1.0
+autarquia_saneamento = 1.0
+consorcio_publico = 0.5
+prefeitura = 0.5
+outro = 0.25
+
+[cliente.termos]
+estatal_saneamento = [
+    "sabesp", "copasa", "compesa", "sanepar", "caesb", "embasa", "cagece", "casan", "corsan",
+    "saneago", "cedae", "cesan", "casal", "cagepa", "caern", "agespisa", "caema", "cosanpa",
+    "saneatins", "sanesul", "deso", "caerd", "caer", "caesa", "copanor",
+    "companhia de saneamento", "companhia estadual de saneamento", "companhia de agua",
+]
+autarquia_saneamento = [
+    "saae", "sae", "saaej", "semae", "samae", "daae", "dae", "daev", "dmae", "sanasa", "saec",
+    "servico autonomo de agua", "servico municipal de agua", "autarquia de agua",
+    "superintendencia de agua", "departamento de agua", "agua e esgoto", "aguas e esgotos",
+]
+consorcio_publico = ["consorcio intermunicipal", "consorcio publico"]
+prefeitura = ["prefeitura", "municipio de", "secretaria municipal", "camara municipal"]
+
+# Geografia: distância do local do serviço (o município tirado do edital pela análise; sem
+# ele, o da unidade do órgão, e o motivo diz "distância até o órgão") à base mais próxima do
+# perfil, em linha reta vezes `fator_rodoviario` (coordenadas em
+# src/radar/editais/dados/municipios.csv). A base pode trazer o próprio `raio_km`.
+[geografia]
+raio_km = 300
+fator_rodoviario = 1.25
+no_raio = 1.0
+ate_o_dobro = 0.5
+longe = 0.25
+sem_bases = 0.5  # estimado
+sem_municipio_mesma_uf = 0.5  # estimado
+sem_municipio = 0.25  # estimado
+
+# Duração: prazo de execução da análise (dias) ou "N meses" no objeto; sem prazo, serviço
+# continuado ou registro de preços conta como longo.
+[duracao]
+meses_longo = 12
+longo = 1.0
+curto = 0.5
+sem_prazo = 0.5  # estimado
+termos_continuado = ["registro de preco", "continuad", "sob demanda", "por demanda"]
+
+# Concorrência esperada: desconto mediano das contratações homologadas do mesmo órgão (24
+# meses, linhas do filtro). Desconto baixo = disputa mais branda.
+[concorrencia]
+desconto_baixo = 0.10
+desconto_alto = 0.30
+baixo = 1.0
+medio = 0.5
+alto = 0.25
+sem_historico = 0.5  # estimado
+minimo_casos = 3
+
+# Portas: com porta "Fora" (ME/EPP exclusivo, consórcio vedado sem atestado próprio) a nota
+# fica no máximo `teto_fora`, e na ordenação por encaixe o edital vai depois dos elegíveis.
+[portas]
+teto_fora = 30
+
+# A partir de quantos critérios estimados (sem dado) o encaixe é de baixa confiança.
+[confianca]
+estimados_baixa = 3
