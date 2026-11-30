@@ -1,5 +1,6 @@
 import type {
   Analise,
+  Contestaveis,
   Criterio,
   EditalDetalhe,
   EstadoTriagem,
@@ -53,6 +54,8 @@ export interface Fonte {
   historico(id: string): Promise<Historico | null>;
   /** Preços de referência das linhas do edital (lista vazia sem casos); null se o edital não existe. */
   precos(id: string): Promise<Precos | null>;
+  /** Pontos contestáveis e prazo-limite; null se o edital não existe ou o catálogo está fora. */
+  contestaveis(id: string): Promise<Contestaveis | null>;
   status(): Promise<Status>;
   /** Mapa de prospecção: indicadores de água (SINISA) dos municípios das UFs. */
   mercado(f: FiltrosMercado): Promise<Mercado>;

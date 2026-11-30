@@ -2,6 +2,7 @@ import type {Fonte, Filtros, FiltrosMercado} from './fonte';
 import {obterToken, sair} from './sessao';
 import type {
   Analise,
+  Contestaveis,
   EditalDetalhe,
   Historico,
   MercadoEdital,
@@ -136,6 +137,9 @@ export const fonteApi: Fonte = {
   historico: id => lerOuNulo<Historico>(`/api/historicos/${caminhoDoId(id)}`),
   // 404: edital não encontrado; sem preços para as linhas vem lista vazia (200).
   precos: id => lerOuNulo<Precos>(`/api/precos/${caminhoDoId(id)}`),
+  // 404: edital não encontrado; 503: a API está sem o catálogo. Sem análise vem só o prazo (200).
+  contestaveis: id =>
+    lerOuNulo<Contestaveis>(`/api/contestaveis/${caminhoDoId(id)}`, [404, 503]),
   triar: async (id, estado, motivo) => {
     const corpo = motivo ? {estado, motivo} : {estado};
     const resposta = await escrever(`/api/triagem/${caminhoDoId(id)}`, {

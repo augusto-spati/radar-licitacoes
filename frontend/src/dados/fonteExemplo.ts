@@ -305,6 +305,8 @@ export function criarFonteExemplo(
     historico: async () => null,
     // Nem preços de referência: o detalhe mostra "sem preços".
     precos: async () => null,
+    // Nem pontos contestáveis (dependem da análise).
+    contestaveis: async () => null,
     status: async () => ({atualizado_em: dados.atualizado_em}),
     // O exemplo é público e não traz os indicadores do SINISA: tabela vazia e sem selo.
     mercado: async () => ({total: 0, municipios: []}),

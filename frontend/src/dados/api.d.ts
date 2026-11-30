@@ -24,6 +24,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/contestaveis/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Contestaveis
+         * @description Pontos contestáveis (regras sobre um catálogo fechado, sem IA), prazo-limite estimado
+         *     e a minuta por template. Edital sem análise: só o prazo, com `analisado` falso.
+         */
+        get: operations["contestaveis_api_contestaveis__id_publico__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/editais": {
         parameters: {
             query?: never;
@@ -266,6 +287,62 @@ export interface components {
             /** Versao Prompt */
             versao_prompt: string;
         };
+        /**
+         * ConcentracaoOut
+         * @description Vitórias de empresa no órgão; participação e HHI só com 5 ou mais.
+         */
+        ConcentracaoOut: {
+            /** Amostras */
+            amostras: number;
+            /** Hhi */
+            hhi: string | null;
+            /** Maior Participacao */
+            maior_participacao: string | null;
+            /** Maiores */
+            maiores: string[];
+            /** Pessoas Fisicas */
+            pessoas_fisicas: number;
+            /** Poucas Amostras */
+            poucas_amostras: boolean;
+        };
+        /**
+         * ConcorrenciaOut
+         * @description Quem costuma ganhar serviço parecido (linhas do edital, mesma UF, estimado ±50%).
+         */
+        ConcorrenciaOut: {
+            /** Amostras */
+            amostras: number;
+            concentracao: components["schemas"]["ConcentracaoOut"];
+            /** Concorrentes */
+            concorrentes: components["schemas"]["ConcorrenteOut"][];
+            incumbente: components["schemas"]["IncumbenteOut"] | null;
+            /** Linhas */
+            linhas: string[];
+            /** Pessoas Fisicas */
+            pessoas_fisicas: number;
+            /** Poucas Amostras */
+            poucas_amostras: boolean;
+            /** Uf */
+            uf: string | null;
+            /** Valor Maximo */
+            valor_maximo: string | null;
+            /** Valor Minimo */
+            valor_minimo: string | null;
+        };
+        /** ConcorrenteOut */
+        ConcorrenteOut: {
+            /** Desconto Mediano */
+            desconto_mediano: string | null;
+            /** Descontos */
+            descontos: number;
+            /** Nome */
+            nome: string;
+            /** Porte */
+            porte: string | null;
+            ultimo: components["schemas"]["ContratoVencidoOut"];
+            /** Vitorias */
+            vitorias: number;
+        };
         /** ContadoresOut */
         ContadoresOut: {
             /** Abertos */
@@ -276,6 +353,38 @@ export interface components {
             novos: number;
             /** Reta Final */
             reta_final: number;
+        };
+        /** ContestaveisOut */
+        ContestaveisOut: {
+            /** Analisado */
+            analisado: boolean;
+            /** Aviso */
+            aviso: string;
+            /** Id Publico */
+            id_publico: string;
+            /** Minuta */
+            minuta: string | null;
+            /** Minuta Arquivo */
+            minuta_arquivo: string;
+            /** Minuta Cabecalho */
+            minuta_cabecalho: string;
+            /** Minuta Indisponivel */
+            minuta_indisponivel: string | null;
+            /** Pontos Contestaveis */
+            pontos_contestaveis: components["schemas"]["PontoContestavelOut"][];
+            prazo: components["schemas"]["PrazoOut"];
+            /**
+             * Regime
+             * @enum {string}
+             */
+            regime: "lei_14133" | "lei_13303" | "nao_identificado";
+            /**
+             * Regime Origem
+             * @enum {string}
+             */
+            regime_origem: "fonte" | "nome_orgao" | "padrao";
+            /** Versao Catalogo */
+            versao_catalogo: string;
         };
         /** ContratacaoPassadaOut */
         ContratacaoPassadaOut: {
@@ -304,6 +413,24 @@ export interface components {
             vencedor_nome: string | null;
             /** Vencedor Porte */
             vencedor_porte: string | null;
+        };
+        /** ContratoVencidoOut */
+        ContratoVencidoOut: {
+            /** Data */
+            data: string | null;
+            /** Desconto */
+            desconto: string | null;
+            /** Id Publico */
+            id_publico: string;
+            /** Orgao Nome */
+            orgao_nome: string;
+            /**
+             * Origem
+             * @enum {string}
+             */
+            origem: "PNCP" | "TCE-PE";
+            /** Valor Homologado */
+            valor_homologado: string | null;
         };
         /**
          * Criterio
@@ -449,6 +576,17 @@ export interface components {
          * @enum {string}
          */
         EstadoTriagem: "avaliando" | "participar" | "nao_vamos";
+        /** EvidenciaOut */
+        EvidenciaOut: {
+            /** Campo */
+            campo: string;
+            /** Documento */
+            documento: string | null;
+            /** Pagina */
+            pagina: number | null;
+            /** Trecho */
+            trecho: string;
+        };
         /** FalhaColetaOut */
         FalhaColetaOut: {
             /** Dados De */
@@ -476,6 +614,29 @@ export interface components {
          * @enum {string}
          */
         Fonte: "pncp" | "sanepar" | "compesa" | "dae_jundiai" | "caesb";
+        /** FundamentoPonto */
+        FundamentoPonto: {
+            /** Chave */
+            chave: string;
+            /** Fonte */
+            fonte: string;
+            /** Por Analogia */
+            por_analogia: boolean;
+            /** Resumo */
+            resumo: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "verificado" | "secundario";
+            /** Texto */
+            texto: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "lei" | "sumula" | "acordao";
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -483,6 +644,7 @@ export interface components {
         };
         /** HistoricoOut */
         HistoricoOut: {
+            concorrencia: components["schemas"]["ConcorrenciaOut"] | null;
             /** Contagens */
             contagens: {
                 [key: string]: number;
@@ -493,6 +655,11 @@ export interface components {
             orgao_cnpj: string | null;
             /** Orgao Nome */
             orgao_nome: string;
+            /**
+             * Regime
+             * @enum {string}
+             */
+            regime: "lei_13303" | "lei_14133" | "nao_identificado";
             /** Reguas */
             reguas: components["schemas"]["ReguaOut"][];
             /** Total */
@@ -501,6 +668,19 @@ export interface components {
             ultimas: components["schemas"]["ContratacaoPassadaOut"][];
             /** Vencedores */
             vencedores: components["schemas"]["VencedorOut"][];
+        };
+        /**
+         * IncumbenteOut
+         * @description Último vencedor do órgão numa linha do edital, de qualquer valor.
+         */
+        IncumbenteOut: {
+            contrato: components["schemas"]["ContratoVencidoOut"];
+            /** Na Faixa */
+            na_faixa: boolean | null;
+            /** Nome */
+            nome: string;
+            /** Porte */
+            porte: string | null;
         };
         /** ItemAnaliseOut */
         ItemAnaliseOut: {
@@ -593,6 +773,22 @@ export interface components {
             uf: string;
         };
         /**
+         * OpcaoDePrazo
+         * @description O prazo legal de um regime (um só quando o regime é conhecido; os dois quando não é).
+         */
+        OpcaoDePrazo: {
+            /** Data Limite */
+            data_limite: string | null;
+            /** Dias Uteis Antes */
+            dias_uteis_antes: number;
+            fundamento: components["schemas"]["FundamentoPonto"];
+            /**
+             * Regime
+             * @enum {string}
+             */
+            regime: "lei_14133" | "lei_13303";
+        };
+        /**
          * OrdenacaoMercado
          * @description Ordem da página Mercado: potencial, perdas e população do maior para o menor;
          *     hidrometração e vencimento da delegação do menor para o maior.
@@ -610,6 +806,60 @@ export interface components {
             perfil_exemplo: boolean;
             /** Secoes */
             secoes: components["schemas"]["SecaoPainelOut"][];
+        };
+        /** PontoContestavelOut */
+        PontoContestavelOut: {
+            /** Argumento */
+            argumento: string;
+            /** Condicional */
+            condicional: boolean;
+            /** Evidencias */
+            evidencias: components["schemas"]["EvidenciaOut"][];
+            /**
+             * Forca
+             * @enum {string}
+             */
+            forca: "forte" | "media" | "fraca";
+            /** Fundamentos */
+            fundamentos: components["schemas"]["FundamentoPonto"][];
+            /** Id */
+            id: string;
+            /** Resumo */
+            resumo: string;
+            /**
+             * Tipo Pedido
+             * @enum {string}
+             */
+            tipo_pedido: "impugnacao" | "esclarecimento";
+            /** Titulo */
+            titulo: string;
+        };
+        /** PrazoOut */
+        PrazoOut: {
+            /** Aviso */
+            aviso: string;
+            /** Data Limite */
+            data_limite: string | null;
+            /** Data Segura */
+            data_segura: string | null;
+            /** Data Sessao */
+            data_sessao: string | null;
+            /** Dias Uteis Antes */
+            dias_uteis_antes: number | null;
+            /** Dias Uteis Restantes */
+            dias_uteis_restantes: number | null;
+            /** Edital Mais Curto */
+            edital_mais_curto: boolean;
+            evidencia: components["schemas"]["EvidenciaOut"] | null;
+            fundamento: components["schemas"]["FundamentoPonto"] | null;
+            /** Opcoes */
+            opcoes: components["schemas"]["OpcaoDePrazo"][];
+            /** Origem */
+            origem: string;
+            /** Origem Sessao */
+            origem_sessao: ("abertura" | "encerramento" | "mais_cedo") | null;
+            /** Vencido */
+            vencido: boolean | null;
         };
         /** PrecosOut */
         PrecosOut: {
@@ -641,6 +891,8 @@ export interface components {
             data_base_fim: string | null;
             /** Data Base Inicio */
             data_base_inicio: string | null;
+            /** Desconto Mediano */
+            desconto_mediano: string | null;
             /** Dn */
             dn: number | null;
             /** Escopo */
@@ -655,14 +907,22 @@ export interface components {
             linha: string;
             /** Material */
             material: string | null;
+            /** Maximo Estimado */
+            maximo_estimado: string | null;
             /** Mediana Contratado */
             mediana_contratado: string | null;
             /** Mediana Estimado */
             mediana_estimado: string | null;
             /** Mediana Estimado Contratados */
             mediana_estimado_contratados: string | null;
+            /** Minimo Estimado */
+            minimo_estimado: string | null;
             /** Origens */
             origens: ("tce_pe" | "pncp_planilha")[];
+            /** P25 Estimado */
+            p25_estimado: string | null;
+            /** P75 Estimado */
+            p75_estimado: string | null;
             /** Poucos Casos */
             poucos_casos: boolean;
             /** Processos Contratado */
@@ -752,6 +1012,8 @@ export interface components {
         VencedorOut: {
             /** Desconto Mediano */
             desconto_mediano: string | null;
+            /** Descontos */
+            descontos: number;
             /** Nome */
             nome: string;
             /** Porte */
@@ -786,6 +1048,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnaliseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    contestaveis_api_contestaveis__id_publico__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContestaveisOut"];
                 };
             };
             /** @description Validation Error */
