@@ -112,6 +112,7 @@ Uma auditoria leu à mão os editais OE-306/26 e OE-269/26 da Sanepar, e uma rev
 ### Quando capital, patrimônio e índice deixam de eliminar
 
 - **Percentual sobre a proposta ou sobre o lote.** "Patrimônio líquido inferior a 20% do valor da sua proposta" (Sanepar, 22.3.3) e "10% do valor estimado do lote" não são percentuais do valor estimado total. O código lê a base no trecho (`base_do_percentual`) e guarda em `ValorEvidencia.base_percentual` (`proposta` ou `lote`). O número em reais passa a ser o teto (percentual do valor estimado total). Perfil acima do teto atende; abaixo, `verificar`. Para a proposta, o item mostra a faixa: o teto e a referência com a proposta a 75% do estimado (`CORTE_PROVAVEL_DA_PROPOSTA`, o limiar de inexequibilidade de obras da Lei 14.133, art. 59, § 4º; é só referência), e até que valor de proposta o patrimônio do perfil cobre.
+- **Teto com valor tirado do edital.** Sem valor da fonte, o teto usa o valor estimado que o modelo leu, que pode ser o de um lote. Nesse caso nem o perfil acima do teto atende: fica `verificar`.
 - **Consórcio.** Capital ou patrimônio abaixo do exigido dá `verificar`, com "possível via consórcio", quando o consórcio não está vedado sem dúvida e (a) o perfil tem `depende_de_consorcio = true` (em consórcio os valores se somam, Lei 14.133, art. 15, III) ou (b) o edital diz que soma ("o Patrimônio Líquido ... poderá ser comprovado pelo somatório do Patrimônio Líquido das empresas consorciadas"). A cláusula de soma é lida do texto por código (`Exigencias.soma_em_consorcio`). Índices não se somam e ficam fora da regra.
 - **Índice com alternativa.** "As licitantes com LG inferior a 1,00 deverão comprovar patrimônio líquido mínimo de 10%": o índice abaixo do limite dá `verificar`. A frase de alternativa é procurada no trecho do índice e no texto inteiro (`Exigencias.alternativa_aos_indices`).
 
@@ -119,7 +120,7 @@ Uma auditoria leu à mão os editais OE-306/26 e OE-269/26 da Sanepar, e uma rev
 
 "Não será permitida a participação em consórcio de empresa que esteja participando como Proponente isolada" (OE-269/26, 12.1.2) é regra para consorciadas e mostra que o consórcio é admitido. O achado `vedado` passa por `classe_da_vedacao_de_consorcio`:
 
-- regra para consorciadas ("de empresa que", "mesma empresa", "em mais de 1 (um) consórcio"): descartado;
+- regra para consorciadas, quando a própria oração fala da empresa em mais de um consórcio ou da consorciada ("em consórcio de empresa que", "como consorciada", "em mais de 1 (um) consórcio"): descartado. "Simultânea", "mais de uma empresa" e "de empresa que" soltos não bastam: "vedada a participação de empresas em consórcio, nem a participação simultânea de empresas do mesmo grupo" é vedação;
 - frase de vedação do consórcio ("vedada a participação de empresas reunidas em consórcio", "não será admitida a participação de consórcios", o item "que estejam constituídas sob a forma de consórcio"): vale;
 - fala de consórcio sem frase de vedação: fica com `duvida` e a comparação dá `verificar`.
 
@@ -131,30 +132,46 @@ A permissão também é lida do texto por código ("a participação se dará is
 
 ### Comunicados e erratas da Sanepar
 
-Comunicados, erratas, avisos de alteração e respostas a esclarecimento ou impugnação não eram lidos. O Comunicado 1 da LE 269/2026 trocou os índices de 1,50/0,50/1,50 para 1,00/1,00/1,00, e a análise ficaria com o texto velho.
+Comunicados, erratas e avisos de alteração não eram lidos. O Comunicado 1 da LE 269/2026 trocou os índices de 1,50/0,50/1,50 para 1,00/1,00/1,00, e a análise ficaria com o texto velho. A primeira versão desta leitura foi reprovada na re-revisão, porque abria caminho para "apto" sem lastro. A regra que ficou: **nada que venha de comunicado promove a `atende` sozinho, e o comunicado só prevalece sobre o edital com alteração explícita**.
 
-- **Quais entram.** Anexos de id numérico com "comunicado", "errata", "retifica", "alteracao", "adendo", "esclarecimento", "impugnacao" ou "resposta" no nome, os 3 mais novos (`MAX_COMUNICADOS`). O aviso de publicação e as atas ficam fora. "EDITAL retificado" continua sendo edital.
-- **Onde entram.** Numa vaga própria, antes do edital, para nunca serem a parte cortada em `max_trechos`. Os 3 documentos de sempre e a numeração dos documentos do ZIP não mudam.
-- **Prioridade.** O pipeline marca as páginas deles. Nos campos de um valor só (capital, patrimônio, garantias, prazo, visita, consórcio, ME/EPP, subcontratação, cada índice, cada prazo do processo), o achado do comunicado substitui os do edital. Atestados, documentos e a ficha de risco são listas e somam.
-- **"Onde se lê ... leia-se".** O trecho que fica entre "onde se lê" e o "leia-se" seguinte é o texto substituído: achado ancorado ali é descartado, em qualquer documento.
-- **Custo.** Um comunicado de 1 ou 2 páginas é 1 trecho. O Comunicado 1 da LE 269/2026, com a resolução anexa, tem 13 páginas e vira 2 trechos (cerca de US$ 0,003 no pior caso). Três comunicados longos somam cerca de US$ 0,010 por edital. Estimado, não medido.
+- **Quais entram.** Só ato da Sanepar: anexos de id numérico com "comunicado", "errata", "retifica", "alteracao", "adendo" ou "resposta" no nome. Ficam fora a petição do licitante ("IMPUGNACAO EMPRESA XYZ", "PEDIDO DE ESCLARECIMENTO"), o que é da fase depois da abertura (recurso, julgamento, classificação, resultado), as atas, o aviso de publicação e as normas ("RESOLUCAO"). "EDITAL retificado" continua sendo edital.
+- **Quantos.** Até 3 (`MAX_COMUNICADOS`), numa vaga própria: primeiro os que dizem alterar o edital (errata, retificação, alteração, adendo, habilitação), depois os comunicados, depois as respostas; em cada grupo, do mais novo ao mais antigo. Se sobrar comunicado fora das vagas, a análise fica `incompleta` (o veredito não passa de `verificar`) e o log `sanepar_comunicados_nao_lidos` diz quantos.
+- **Onde entram.** Antes do edital, para nunca serem a parte cortada em `max_trechos`. Os 3 documentos de sempre e a numeração dos documentos do ZIP não mudam.
+- **Só comunicado não é edital.** Se a lista só tem comunicados, sem edital nem termo de referência, o resultado é `SemDocumentos`, como antes: o edital é esperado.
+- **Norma anexa não é lida.** Da primeira página (depois da 1ª) que começa por "Resolução", "Anexo", "Parecer", "Lei", "Decreto" ou "Portaria" em diante, o texto do comunicado não é enviado (`sem_anexo_normativo`). O Comunicado 1 traz anexa a Resolução 689/2026, com a tabela de patrimônio e índices de todas as categorias de compra.
+- **Quando prevalece.** Só o achado com alteração explícita substitui os do edital, nos campos de um valor só (capital, patrimônio, garantias, prazo, visita, consórcio, ME/EPP, subcontratação, cada índice, cada prazo do processo). Alteração explícita é o texto depois do fecho de um "onde se lê" ou com verbo de alteração no trecho ou logo antes ("fica alterado", "passa a ter a seguinte redação", "retifica", "prorroga"). O item mostra "(alterado por comunicado)".
+- **Todo o resto é achado comum.** Pergunta de licitante, resposta que mantém o edital e norma citada concorrem com o edital: se divergem, o campo fica em conflito (`verificar`). Se o campo só consta do comunicado, sem nada no edital, o item nunca dá `atende`: fica `verificar`, "só consta de comunicado". Os sinais lidos por código não valem em página de comunicado.
+- **"Onde se lê ... leia-se".** O texto antigo só é descartado quando o fecho correspondente está escrito logo adiante (até 1.500 caracteres): "leia-se", "LEIA - SE", "lê-se", "leia–se", "passa a constar", "passa a vigorar", "fica alterado para", "nova redação". Sem fecho reconhecido, nada é descartado: descartar o que não devia apagava as primeiras páginas do edital e dava "apto" com zero itens.
+- **Custo.** Um comunicado é 1 trecho, em geral dividido com o começo do edital. Estimado, não medido.
 - **O que falta.** Comunicado publicado depois da análise só é lido quando o edital é analisado de novo. Detectar o documento novo é da frente "o que mudou". PNCP, Compesa e Caesb não têm essa leitura.
 
 ### Cabeçalho, rodapé e quebra de página
 
 Os PDFs da Sanepar trazem em toda página o título do edital no alto e três linhas de assinatura digital embaixo. Elas caíam no meio de qualquer frase que atravessa a página, e a exigência citada pelo modelo não ancorava (falso "apto" por omissão).
 
-- `sem_cabecalho_e_rodape` roda por documento, antes de juntar as páginas: sai a linha que se repete na borda (6 primeiras ou 6 últimas linhas não vazias) de pelo menos 3 páginas e 30% do documento. Só a linha de numeração ("54", "Página 3 de 67") é comparada sem os números. O texto guardado no armazém continua cru e a quantidade de páginas não muda.
+- `sem_cabecalho_e_rodape` roda por documento, antes de juntar as páginas. A limpeza é conservadora, porque tirar conteúdo esconde a exigência do modelo sem deixar rastro. Sai a linha que se repete na mesma borda (6 primeiras ou 6 últimas linhas não vazias) de pelo menos 60% das páginas, e só se for de um destes tipos: numeração ("54", "Página 3 de 67"), assinatura digital (qualquer tamanho) ou linha curta, de até 120 caracteres, sem cara de conteúdo. Linha com percentual, valor em reais, quantidade com unidade ou palavra de exigência (mínimo, atestado, patrimônio, visita, consórcio, prazo, valor, lote...) nunca sai: ficha por lote e quadro de atestados repetidos ficam inteiros. O texto guardado no armazém continua cru e a quantidade de páginas não muda.
 - A ancoragem ignora o marcador `[[pagina N]]`: o trecho pode atravessar a quebra de página, fica sem o marcador e com a página onde começa.
 
 ### Outras guardas
 
-- **Garantia.** `garantia_proposta` cujo trecho fala da garantia do contrato ("garantia de execução", "garantia contratual", "após a assinatura do contrato", "Contratada") vira `garantia_contratual`. Trecho que diz "garantia de proposta" fica como está.
+- **Garantia.** `garantia_proposta` cujo trecho traz expressão de execução do contrato ("garantia de execução", "garantia contratual", "do valor do contrato") vira `garantia_contratual`. Só mencionar o contrato não basta: "garantia de 1% para participar, devolvida após a assinatura do contrato" continua de proposta.
 - **Atestados.** Os atestados do perfil que casam pelo termo e têm a mesma unidade são somados. Um sozinho que cobre atende; só a soma cobre, `verificar` ("confira se o edital aceita somatório"); a soma não cobre, `verificar` com o saldo ("tem 1500 km de 4500 km; faltam 3000 km"). "Nenhum atestado do perfil casa" só aparece quando nenhum termo casa.
 - **Subcontratação.** "Vedada a subcontratação total" ou "da parcela de maior relevância" é parcial sem teto (`verificar`), não vedação.
 - **Índices.** As siglas ILG, ILC, ISG e IEG valem; "LC 123/2006" não é liquidez corrente; "superior a 1,00", sem "igual", vira `>` mesmo que o modelo devolva `>=`.
 - **Qualificação.** `outra_certificacao` e `vinculo_profissional` são categorias largas e nunca passam de `verificar`.
 - **Prazo relativo.** Em "até 3 dias úteis antes da abertura, marcada para 10/12/2026 às 09h00", a data é a da abertura: o prazo fica só com `dias_antes`, sem `data` nem `hora`.
+
+### Versão da análise e replay real
+
+A versão gravada em `analise_edital.versao_prompt` passou a ser o hash do prompt, do esquema e de `VERSAO_DO_POS_PROCESSAMENTO` (em `normalizacao.py`). Mudança só de código nas guardas não reanalisava os editais já gravados; agora, subindo essa constante, os abertos são analisados de novo. As respostas pagas têm chave própria e continuam no cache quando o prompt não mudou, então essa reanálise não custa IA.
+
+Nada disto foi medido com o Bedrock. Antes de confiar, rodar `scripts/replay_sanepar.py`, que refaz a extração de editais da Sanepar com o prompt atual, sem gravar análise no banco:
+
+```
+RADAR_IA_PROVEDOR=bedrock uv run python scripts/replay_sanepar.py --editais "OE-306/26,OE-269/26" --saida ../replay-sanepar --teto-usd 0.50
+```
+
+Sem `--editais`, pega os 6 editais da Sanepar analisados mais recentemente. O relatório (`relatorio.md` na pasta de saída) mostra, por edital, a saída máxima e média por trecho, os trechos cortados em `max_tokens`, o que o modelo devolveu das páginas de comunicado e a comparação com o perfil. Se algum trecho passar de cerca de 3.500 tokens de saída, subir `max_tokens`. Custa cerca de US$ 0,01 a 0,02 por edital e não entra no teto mensal do banco.
 
 ### A minuta não tira o "apto"
 
