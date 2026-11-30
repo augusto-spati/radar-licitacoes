@@ -274,3 +274,14 @@ def test_extracao_unica_continua_com_o_prompt_de_producao() -> None:
 @pytest.mark.parametrize("campo", ["subcontratacao", "riscos.pagamento", "prazos_processo"])
 def test_campos_eval_tem_os_novos(campo: str) -> None:
     assert campo in CAMPOS_EVAL
+
+
+def test_validar_aceita_trecho_que_atravessa_a_quebra_de_pagina() -> None:
+    from radar.analise.evals import _na_pagina
+
+    paginas = ["fim da página um: empresa, isoladamente ou", "em consórcio, responsável. resto"]
+    alvo = "isoladamente ou em consórcio, responsável."
+    assert _na_pagina(alvo, 1, paginas)
+    assert not _na_pagina(alvo, 2, paginas)  # a página é a do começo
+    assert not _na_pagina("em consórcio, responsável.", 1, paginas)  # inteiro na seguinte
+    assert not _na_pagina(alvo, 3, paginas)

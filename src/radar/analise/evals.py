@@ -706,12 +706,25 @@ def _validar_pasta(raiz: Path, pasta: str) -> list[str]:
             alvo = _colapsar(trecho)
             if not alvo:
                 erros.append(f"{nome}: {campo} com trecho vazio")
-            elif not 1 <= pagina <= len(paginas) or alvo not in paginas[pagina - 1]:
+            elif not _na_pagina(alvo, pagina, paginas):
                 onde = [i for i, p in enumerate(paginas, start=1) if alvo in p]
                 dica = f" (está na página {onde[0]})" if onde else " (não existe no texto)"
                 erros.append(f"{nome}: {campo}: trecho não está na página {pagina}{dica}")
         erros += _validar_marcas(nome, pasta, gabarito)
     return erros
+
+
+def _na_pagina(alvo: str, pagina: int, paginas: list[str]) -> bool:
+    """O trecho (já colapsado) está na página, ou começa nela e termina na seguinte: a âncora
+    aceita a frase que atravessa a quebra de página (o modelo recebe o texto corrido), e a
+    página dela é a do começo."""
+    if not 1 <= pagina <= len(paginas):
+        return False
+    if alvo in paginas[pagina - 1]:
+        return True
+    if pagina == len(paginas) or alvo in paginas[pagina]:
+        return False
+    return alvo in f"{paginas[pagina - 1]} {paginas[pagina]}"
 
 
 def _validar_marcas(nome: str, pasta: str, gabarito: Gabarito) -> list[str]:
