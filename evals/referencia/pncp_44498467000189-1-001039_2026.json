@@ -11,43 +11,47 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 6 achados descartados pela ancoragem, US$ 0.2753). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [
       {
-        "descricao": "Sub base ou base solo brita c/cim. 5% com transp. Jazida até o local da aplicação – espessura 20cm (Lote 01)",
+        "descricao": "Sub base ou base solo brita c/cim",
         "quantidade": null,
         "unidade": "m3",
         "trecho": "Sub base ou base solo brita c/cim. 5% com transp. Jazida até o local da aplicação – espessura 20cm: 530,40m³.",
         "pagina": 30,
         "quantidade_sem_lastro": true,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
-        "descricao": "Camada de rolamento em concreto betuminoso usinado quente – CBUQ – espessura 4cm (Lote 01)",
+        "descricao": "Camada de rolamento em concreto betuminoso usinado quente – CBUQ – espessura 4cm: 106,08m³.",
         "quantidade": null,
         "unidade": "m3",
         "trecho": "Camada de rolamento em concreto betuminoso usinado quente – CBUQ – espessura 4cm: 106,08m³.",
         "pagina": 30,
         "quantidade_sem_lastro": true,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
-        "descricao": "Poste de concreto circular, 200Kg, H=9,00m (Lote 02)",
+        "descricao": "Poste de concreto circular, 200Kg, H=9,00m: 8 unidades.",
         "quantidade": null,
         "unidade": "un",
         "trecho": "Poste de concreto circular, 200Kg, H=9,00m: 8 unidades.",
         "pagina": 31,
         "quantidade_sem_lastro": true,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
-        "descricao": "Luminária pública LED retangular para poste, fluxo luminoso de 14200 a 18000 Im, eficiência mínima de 120 Im/W – potência de 100 W/120 W (Lote 02)",
+        "descricao": "Luminária pública LED retangular para poste, fluxo luminoso de 14200 a 18000 Im, eficiência mínima de 120 Im/W – potência de 100 W/120 W: 41 unidades.",
         "quantidade": null,
         "unidade": "un",
         "trecho": "Luminária pública LED retangular para poste, fluxo luminoso de 14200 a 18000 Im, eficiência mínima de 120 Im/W – potência de 100 W/120 W: 41 unidades.",
         "pagina": 31,
         "quantidade_sem_lastro": true,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
@@ -57,6 +61,7 @@
         "trecho": "Comprovação de que a empresa possui responsável técnico, detentor de atestado(s) fornecido(s) por pessoa(s) jurídica(s) de direito público ou privado, devidamente certificado(s) pelo CREA ou CAU, na execução de obra ou serviços pertinentes e compatíveis em características com o objeto da licitação;",
         "pagina": 31,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       }
     ],
@@ -405,7 +410,7 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "multa de 0,5% a 15% por infrações leves (não entrega de documentação, não manutenção de proposta, não celebração de contrato)",
+        "descricao": "",
         "numero": "15.0",
         "unidade": "%",
         "trecho": "Para as infrações previstas nos itens 9.1.1, 9.1.2 e 9.1.3, a multa será de 0,5% a 15% do valor do contrato licitado.",
@@ -416,7 +421,7 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "multa de 15% a 30% por infrações graves (declaração falsa, fraude, comportamento inidôneo)",
+        "descricao": "",
         "numero": "30.0",
         "unidade": "%",
         "trecho": "Para as infrações previstas nos itens 9.1.4, 9.1.5, 9.1.6, 9.1.7 e 9.1.8, a multa será de 15% a 30% do valor do contrato licitado.",
@@ -427,11 +432,44 @@
       {
         "campo": "pagamento",
         "tipo": "",
-        "descricao": "medição mensal",
+        "descricao": "",
         "numero": "30.0",
         "unidade": "dias",
         "trecho": "O pagamento será efetuado no prazo de 30 (trinta) dias, contados da finalização da liquidação da despesa",
         "pagina": 27,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "multa por atraso na entrega",
+        "numero": "0.5",
+        "unidade": "%",
+        "trecho": "0,5% (meio por cento) ao dia, limitada a 30% (trinta por cento), sobre o valor total dos serviços, pelo atraso na entrega;",
+        "pagina": 39,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "multa por atraso na execução",
+        "numero": "0.5",
+        "unidade": "%",
+        "trecho": "0,5% (meio por cento) ao dia, limitada a 30% (trinta por cento), sobre o valor total dos serviços, pelo atraso na execução;",
+        "pagina": 39,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "multa por execução em desacordo com especificações técnicas",
+        "numero": "0.5",
+        "unidade": "%",
+        "trecho": "0,5% (meio por cento) ao dia, limitada a 30% (trinta por cento), sobre o valor total dos serviços, por execução de serviços em desacordo com as especificações técnicas deste contrato.",
+        "pagina": 39,
         "conflito": false,
         "numero_sem_lastro": false
       },

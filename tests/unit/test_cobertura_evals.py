@@ -22,26 +22,10 @@ from radar.analise.exigencias import CAMPOS
 
 EVALS = Path(__file__).resolve().parents[2] / "evals"
 
-# Sem exemplo no corpus em 30/11/2026: os 12 gabaritos feitos à mão só anotam os 10 campos
-# originais. Saem daqui quando `radar avaliar referencia` gravar exemplos deles.
-PENDENTES = frozenset(
-    {
-        "valor_estimado",
-        "subcontratacao",
-        "municipio_execucao",
-        "qualificacao_pessoal",
-        "indices_contabeis",
-        "riscos.pagamento",
-        "riscos.penalidade",
-        "riscos.mobilizacao",
-        "riscos.exigencia_operacional",
-        "riscos.reajuste",
-        "riscos.criterio_julgamento",
-        "riscos.modo_disputa",
-        "riscos.bdi_referencia",
-        "prazos_processo",
-    }
-)
+# Sem exemplo no corpus. Vazia desde 30/11/2026: os gabaritos de referência do Sonnet 4.6
+# (evals/referencia/) trouxeram exemplo dos 14 campos que faltavam. Campo novo entra aqui só
+# enquanto o exemplo dele não é gravado, e o teste pede para tirá-lo quando for.
+PENDENTES: frozenset[str] = frozenset()
 # Campo-lista de `Exigencias` que um caso limita → a métrica que ele exercita. `riscos` não
 # entra: o limite é da lista toda, não de um campo da ficha.
 _METRICA_DO_CASO = {

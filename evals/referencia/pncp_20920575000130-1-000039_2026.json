@@ -11,61 +11,37 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 18 achados descartados pela ancoragem, US$ 0.6836). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 8 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [
       {
-        "descricao": "Construção de rede de distribuição de água (capacidade técnico-operacional)",
+        "descricao": "I – Construção de rede de distribuição de água: mínimo de 5.038,50 m de extensão",
         "quantidade": "5.0385",
         "unidade": "km",
         "trecho": "I – Construção de rede de distribuição de água: mínimo de 5.038,50 m de extensão;",
         "pagina": 20,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
-        "descricao": "Construção de barragem de nível (capacidade técnico-operacional)",
+        "descricao": "II – Construção de barragem de nível: mínimo de 2,90 m de altura",
         "quantidade": "0.0029",
         "unidade": "km",
         "trecho": "II – Construção de barragem de nível: mínimo de 2,90 m de altura;",
         "pagina": 20,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
-        "descricao": "Construção de Casa de Química (capacidade técnico-operacional)",
+        "descricao": "III – Construção de Casa de Química: mínimo de 92,00 m² de área construída",
         "quantidade": "92.0",
         "unidade": "m2",
         "trecho": "III – Construção de Casa de Química: mínimo de 92,00 m² de área construída",
         "pagina": 20,
         "quantidade_sem_lastro": false,
-        "verificacao": ""
-      },
-      {
-        "descricao": "Construção de rede de distribuição de água (capacidade técnico-profissional – CAT)",
-        "quantidade": "5.0385",
-        "unidade": "km",
-        "trecho": "I – Construção de rede de distribuição de água: mínimo de 5.038,50 m de extensão;",
-        "pagina": 20,
-        "quantidade_sem_lastro": false,
-        "verificacao": ""
-      },
-      {
-        "descricao": "Construção de barragem de nível (capacidade técnico-profissional – CAT)",
-        "quantidade": "0.0029",
-        "unidade": "km",
-        "trecho": "II – Construção de barragem de nível: mínimo de 2,90 m de altura;",
-        "pagina": 20,
-        "quantidade_sem_lastro": false,
-        "verificacao": ""
-      },
-      {
-        "descricao": "Construção de Casa de Química (capacidade técnico-profissional – CAT)",
-        "quantidade": "92.0",
-        "unidade": "m2",
-        "trecho": "III – Construção de Casa de Química: mínimo de 92,00 m² de área construída",
-        "pagina": 20,
-        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
@@ -75,6 +51,7 @@
         "trecho": "a licitante deverá indicar profissional legalmente habilitado, detentor de Certidão de Acervo Técnico – CAT referente à elaboração de projeto de sistema de abastecimento de água que contemple unidades de captação, tratamento ou distribuição, sem exigência de quantitativos mínimos.",
         "pagina": 21,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -84,6 +61,7 @@
         "trecho": "I – Construção de rede de distribuição de água: mínimo de 5.038,50 m de extensão;",
         "pagina": 64,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -93,6 +71,7 @@
         "trecho": "II – Construção de barragem de nível: mínimo de 2,90 m de altura;",
         "pagina": 64,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -102,6 +81,7 @@
         "trecho": "III – Construção de Casa de Química: mínimo de 92,00 m² de área construída.",
         "pagina": 64,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -111,6 +91,7 @@
         "trecho": "a licitante deverá indicar profissional legalmente habilitado, detentor de Certidão de Acervo Técnico – CAT referente à elaboração de projeto de sistema de abastecimento de água que contemple unidades de captação, tratamento ou distribuição, sem exigência de quantitativos mínimos.",
         "pagina": 65,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       }
     ],
@@ -428,7 +409,7 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "multa por retardamento da execução ou entrega (inciso IX)",
+        "descricao": "",
         "numero": "1.0",
         "unidade": "%",
         "trecho": "Multa de 1% do valor estimado da contratação para a infração prevista no inciso IX do subitem 17.1;",
@@ -439,7 +420,7 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "multa por não entrega de documentação ou não manutenção da proposta (incisos I e II)",
+        "descricao": "",
         "numero": "3.0",
         "unidade": "%",
         "trecho": "Multa de 3% do valor estimado da contratação para as infrações previstas nos incisos I e II do subitem 17.1;",
@@ -450,7 +431,7 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "multa por não celebrar o contrato ou não entregar documentação para contratação (inciso III)",
+        "descricao": "",
         "numero": "5.0",
         "unidade": "%",
         "trecho": "Multa de 5% do valor estimado da contratação para as infrações previstas no inciso III do subitem 17.1;",
@@ -461,7 +442,7 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "multa por declaração falsa, fraude, comportamento inidôneo ou ato lesivo (incisos IV a VIII)",
+        "descricao": "",
         "numero": "15.0",
         "unidade": "%",
         "trecho": "Multa de 15% do valor estimado da contratação para as infrações previstas nos itens IV a VIII do subitem 17.1.",
@@ -505,18 +486,51 @@
       {
         "campo": "penalidade",
         "tipo": "outra",
-        "descricao": "declaração ou documentação falsa, fraude, ato inidôneo ou lesivo",
-        "numero": "15.0",
+        "descricao": "inexecução parcial do contrato",
+        "numero": "5.0",
         "unidade": "%",
-        "trecho": "apresentar declaração ou documentação falsa, praticar ato fraudulento, comportar-se de modo inidôneo ou cometer fraude, ou praticar ato lesivo previsto na Lei nº 12.846/2013 (art. 155, VIII, IX, X e XII): 15% (quinze por cento) do valor do contrato",
+        "trecho": "inexecução parcial do contrato (art. 155, I): 5% (cinco por cento) do valor do contrato",
         "pagina": 63,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "inexecução parcial que cause grave dano à Administração ou ao interesse coletivo",
+        "numero": "10.0",
+        "unidade": "%",
+        "trecho": "inexecução parcial que cause grave dano à Administração, ao funcionamento dos serviços públicos ou ao interesse coletivo (art. 155, II): 10% (dez por cento) do valor do contrato",
+        "pagina": 63,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "inexecução total",
+        "numero": "20.0",
+        "unidade": "%",
+        "trecho": "inexecução total (art. 155, III): 20% (vinte por cento) do valor do contrato",
+        "pagina": 63,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "orcamento",
+        "descricao": "INCC-M/FGV",
+        "numero": "12.0",
+        "unidade": "meses",
+        "trecho": "I – índice: Índice Nacional de Custo da Construção – INCC-M/FGV; II – data-base: julho de 2025, mês do orçamento estimado (art. 25, §7º, e art. 92, §3º, da Lei nº 14.133/2021; art. 88, §1º, do Decreto Municipal nº 010/2024); III – periodicidade: interregno mínimo de 12 (doze) meses contado da data-base",
+        "pagina": 79,
         "conflito": false,
         "numero_sem_lastro": false
       },
       {
         "campo": "pagamento",
         "tipo": "",
-        "descricao": "por evento do Eventograma Físico-Financeiro",
+        "descricao": "",
         "numero": "15.0",
         "unidade": "dias",
         "trecho": "O pagamento será efetuado em até 15 (quinze) dias corridos contados da apresentação da Nota Fiscal/Fatura regularmente emitida após a aprovação da medição.",

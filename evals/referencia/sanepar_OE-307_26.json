@@ -11,16 +11,17 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 1 achados descartados pela ancoragem, US$ 0.4101). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 1 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [
       {
-        "descricao": "Fornecimento e Instalação OU Execução OU ampliação de ETA/ETE/ETEI em sistema modular ou compacto, ou em concreto armado, com capacidade de tratamento igual ou superior a 30 L/s",
+        "descricao": "Fornecimento e Instalação OU Execução OU ampliação, em sistema modular ou compacto para Estação de Tratamento de Água, Estação de Tratamento de Água Industrial, Estação de Tratamento de Esgoto ou Estação de Tratamento de Efluente…",
         "quantidade": "30.0",
         "unidade": "l/s",
         "trecho": "Fornecimento e Instalação OU Execução OU ampliação, em sistema modular ou compacto para Estação de Tratamento de Água, Estação de Tratamento de Água Industrial, Estação de Tratamento de Esgoto ou Estação de Tratamento de Efluente Industrial, com capacidade de tratamento igual ou superior a 30 L/s OU Execução ou ampliação de uma Estação de Tratamento de Água, Estação de Tratamento de Água Industrial, Estação de Tratamento de Esgoto ou Estação de Tratamento de Efluente Industrial, em concreto armado, com capacidade de tratamento igual ou superior a 30 L/s, exceto lagoa de tratamento.",
         "pagina": 13,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
@@ -30,6 +31,7 @@
         "trecho": "Assentamento de no mínimo 450 m de tubulação para Sistema de Abastecimento de Água ou Sistema de Esgotamento Sanitário, com diâmetro igual ou superior a 300 mm",
         "pagina": 13,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -39,24 +41,27 @@
         "trecho": "Assentamento de no mínimo 1700 m de tubulação para Sistema de Abastecimento de Água ou Sistema de Esgotamento Sanitário, com diâmetro igual ou superior a 250 mm.",
         "pagina": 13,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
-        "descricao": "Instalação OU Execução OU ampliação de ETA/ETE/ETEI em sistema modular ou compacto, ou em concreto armado, com capacidade de tratamento igual ou superior a 30 L/s (CAT profissional – Quadro B)",
+        "descricao": "Instalação OU Execução OU ampliação, em sistema modular ou compacto para Estação de Tratamento de Água, Estação de Tratamento de Água Industrial, Estação de Tratamento de Esgoto ou Estação de Tratamento de Efluente Industrial, com…",
         "quantidade": "30.0",
         "unidade": "l/s",
         "trecho": "Instalação OU Execução OU ampliação, em sistema modular ou compacto para Estação de Tratamento de Água, Estação de Tratamento de Água Industrial, Estação de Tratamento de Esgoto ou Estação de Tratamento de Efluente Industrial, com capacidade de tratamento igual ou superior a 30 L/s OU Execução ou ampliação de uma Estação de Tratamento de Água, Estação de Tratamento de Água Industrial, Estação de Tratamento de Esgoto ou Estação de Tratamento de Efluente Industrial, em concreto armado, com capacidade de tratamento igual ou superior a 30 L/s, exceto lagoa de tratamento.",
         "pagina": 13,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
-        "descricao": "Assentamento de tubulação para Sistema de Abastecimento de Água ou Sistema de Esgotamento Sanitário, com diâmetro igual ou superior a 300 mm (CAT profissional – Quadro B)",
+        "descricao": "Assentamento de tubulação para Sistema de Abastecimento de Água ou Sistema de Esgotamento Sanitário, com diâmetro igual ou superior a 300 mm.",
         "quantidade": null,
         "unidade": "km",
         "trecho": "Assentamento de tubulação para Sistema de Abastecimento de Água ou Sistema de Esgotamento Sanitário, com diâmetro igual ou superior a 300 mm.",
         "pagina": 14,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       }
     ],
@@ -340,7 +345,7 @@
       {
         "campo": "pagamento",
         "tipo": "",
-        "descricao": "medição mensal",
+        "descricao": "",
         "numero": "30.0",
         "unidade": "dias",
         "trecho": "O prazo de pagamento será de 30 (trinta) dias contados a partir da apresentação do processo de faturamento, devidamente protocolado, correspondente aos serviços realizados pela Contratada no período.",
@@ -351,7 +356,7 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "multa por recurso meramente protelatório",
+        "descricao": "",
         "numero": "2.0",
         "unidade": "%",
         "trecho": "em decorrência da interposição de recursos meramente procrastinatórios, multa correspondente a 2% (dois por cento) do valor máximo estabelecido para a licitação em questão",
@@ -428,7 +433,7 @@
       {
         "campo": "penalidade",
         "tipo": "rescisao",
-        "descricao": "rescisão por inadimplemento de encargos trabalhistas, previdenciários e sociais",
+        "descricao": "",
         "numero": null,
         "unidade": "",
         "trecho": "O descumprimento total ou parcial das responsabilidades assumidas pela Contratada quanto às obrigações e encargos sociais, previdenciários e trabalhistas, ensejará a aplicação das sanções cabíveis, podendo culminar com a rescisão contratual.",

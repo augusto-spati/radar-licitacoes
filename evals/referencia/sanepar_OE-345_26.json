@@ -21,7 +21,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 5 achados descartados pela ancoragem, US$ 0.5090). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 6 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [
       {
@@ -31,15 +31,17 @@
         "trecho": "Execução de, no mínimo, 1.500.000 m (um milhão e quinhentos mil metros) de pesquisa e detecção de vazamentos em redes de distribuição de água.",
         "pagina": 12,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
-        "descricao": "pesquisa e detecção de vazamentos em redes de distribuição de água (capacidade técnica profissional – CAT)",
+        "descricao": "A Proponente deverá comprovar na data estipulada para a entrega desta documentação, a experiência de um ou mais profissionais aptos a executar o objeto, com registro no órgão profissional competente, por meio de CAT emitida pelo CREA ou…",
         "quantidade": null,
         "unidade": "un",
         "trecho": "A Proponente deverá comprovar na data estipulada para a entrega desta documentação, a experiência de um ou mais profissionais aptos a executar o objeto, com registro no órgão profissional competente, por meio de CAT emitida pelo CREA ou pelo respectivo conselho de classe, devidamente acompanhada do atestado de execução fornecido por pessoa jurídica de direito público ou privado, que demonstrem sua capacitação técnica para a execução de serviços de mesma natureza e compatíveis com o objeto desta Licitação",
         "pagina": 13,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       }
     ],
@@ -329,7 +331,7 @@
       {
         "campo": "pagamento",
         "tipo": "",
-        "descricao": "medição mensal",
+        "descricao": "",
         "numero": "30.0",
         "unidade": "dias",
         "trecho": "O prazo de pagamento será de 30 (trinta) dias contados a partir da apresentação do processo de faturamento, devidamente protocolado, correspondente aos serviços realizados pela Contratada no período.",
@@ -477,17 +479,6 @@
         "unidade": "",
         "trecho": "Todos os relatórios devem ser apresentados em meio digital e armazenados por pelo menos cinco anos.",
         "pagina": 70,
-        "conflito": false,
-        "numero_sem_lastro": false
-      },
-      {
-        "campo": "exigencia_operacional",
-        "tipo": "produtividade",
-        "descricao": "",
-        "numero": "90.0",
-        "unidade": "%",
-        "trecho": "caso não seja atingido o índice de 90% de acertos entre indícios apontados e vazamentos confirmados em uma zona de pressão, será aplicada multa, de acordo com o Índice de Acerto obtido, conforme subitem 8.13.",
-        "pagina": 73,
         "conflito": false,
         "numero_sem_lastro": false
       },

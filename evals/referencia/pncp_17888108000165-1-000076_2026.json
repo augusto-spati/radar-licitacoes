@@ -16,16 +16,17 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem, US$ 0.1987). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [
       {
-        "descricao": "fornecimento pertinente e compatível em características com o objeto desta licitação (Geofone Eletrônico Digital Profissional)",
+        "descricao": "Apresentação de, no mínimo, 01 (um) atestado de capacidade técnica, fornecido por pessoa jurídica de direito público ou privado, que comprove o fornecimento pertinente e compatível em características com o objeto desta licitação.",
         "quantidade": "1.0",
         "unidade": "un",
         "trecho": "Apresentação de, no mínimo, 01 (um) atestado de capacidade técnica, fornecido por pessoa jurídica de direito público ou privado, que comprove o fornecimento pertinente e compatível em características com o objeto desta licitação.",
         "pagina": 30,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       }
     ],
@@ -229,7 +230,7 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "multa por não entrega de documentação, não manutenção de proposta ou não celebração de contrato",
+        "descricao": "",
         "numero": "15.0",
         "unidade": "%",
         "trecho": "Para as infrações previstas nos itens 10.1.1, 10.1.2 e 10.1.3, a multa será de 0,5% a 15% do valor do contrato licitado.",
@@ -240,7 +241,7 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "multa por declaração falsa, fraude ou ato lesivo",
+        "descricao": "",
         "numero": "30.0",
         "unidade": "%",
         "trecho": "Para as infrações previstas nos itens 10.1.4, 10.1.5, 10.1.6, 10.1.7 e 10.1.8, a multa será de 15% a 30% do valor do contrato licitado.",
@@ -273,7 +274,7 @@
       {
         "campo": "pagamento",
         "tipo": "",
-        "descricao": "pagamento único após liquidação",
+        "descricao": "",
         "numero": "30.0",
         "unidade": "dias",
         "trecho": "O pagamento será efetuado no prazo de até 30 (trinta) dias contados da finalização da liquidação da despesa, conforme seção anterior.",

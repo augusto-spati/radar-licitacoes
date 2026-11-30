@@ -11,16 +11,17 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 8 achados descartados pela ancoragem, US$ 0.7384). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 8 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [
       {
-        "descricao": "execução de obras ou serviços de engenharia de características semelhantes às parcelas de maior relevância ou valor significativo do objeto (implantação de sistemas de adução ou redes de abastecimento de água) – capacidade técnico-profissional (CAT)",
+        "descricao": "Comprovação de que o licitante dispõe ou disporá, para a execução da obra, de profissional legalmente habilitado, detentor de experiência técnica comprovada em obra ou serviço de engenharia de características semelhantes às parcelas de…",
         "quantidade": null,
         "unidade": null,
         "trecho": "Comprovação de que o licitante dispõe ou disporá, para a execução da obra, de profissional legalmente habilitado, detentor de experiência técnica comprovada em obra ou serviço de engenharia de características semelhantes às parcelas de maior relevância ou valor significativo do objeto.",
         "pagina": 23,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
@@ -30,6 +31,7 @@
         "trecho": "A capacidade técnico-operacional da pessoa jurídica será comprovada mediante apresentação de atestado ou certidão emitido por pessoa jurídica de direito público ou privado, demonstrando a execução anterior de obras ou serviços de engenharia de características semelhantes às parcelas de maior relevância ou valor significativo do objeto.",
         "pagina": 23,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       }
     ],
@@ -310,7 +312,7 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "multa compensatória por recusa injustificada em assinar o contrato",
+        "descricao": "",
         "numero": "10.0",
         "unidade": "%",
         "trecho": "Pela infração prevista no item 15.3.1, poderá ser aplicada multa compensatória de 10% (dez por cento) sobre o valor global da proposta adjudicada, sem prejuízo da aplicação de outras sanções legalmente cabíveis",
@@ -409,7 +411,7 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "multa por recusa injustificada em assinar o contrato",
+        "descricao": "",
         "numero": "10.0",
         "unidade": "%",
         "trecho": "Na hipótese prevista no item 12.1, poderá ser aplicada multa compensatória correspondente a 10% (dez por cento) do valor da proposta adjudicada",

@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 10 achados descartados pela ancoragem, US$ 0.7145). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 9 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [
       {
@@ -21,6 +21,7 @@
         "trecho": "O Coordenador Técnico, além das comprovações dos profissionais da equipe técnica, que serão os responsáveis técnicos, deverá apresentar no mínimo 02 (dois) atestados, que comprovem experiências em coordenação em elaboração de estudos e projetos executivos hidráulicos.",
         "pagina": 11,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -30,6 +31,7 @@
         "trecho": "Elaboração de Planos Municipais de Saneamento Básico, contendo os módulos de abastecimento de água, esgotamento sanitário, drenagem pluvial\ne resíduos sólidos, com população mínima de 4.570 habitantes.\n4 3,75 15,0",
         "pagina": 98,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -39,6 +41,7 @@
         "trecho": "Elaboração de Plano Diretor de Água ou Esgoto ou Resíduos ou Drenagem Pluvial \nisolados, com população mínima de 4.570 habitantes.\n2 2,5 5,0",
         "pagina": 98,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -48,6 +51,7 @@
         "trecho": "Elaboração de Plano Diretor de Combate e Redução de Perdas de Águas, incluindo projeto de setorização em zonas pressão com modelagem matemática, em escala municipal para no mínimo 2.000 ligações.\n4 1,25 5,0",
         "pagina": 99,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -57,15 +61,17 @@
         "trecho": "Elaboração de estudos de energia reativas e proposição de melhorias corretivas visando a eficiência energética.\n2 2,5 5,0",
         "pagina": 99,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
-        "descricao": "execução de serviços similares ao objeto do TR (revisão de PMSB), comprovada por CAT Profissional e Operacional emitida pelos conselhos de classe",
+        "descricao": "deverá apresentar, durante o processo de seleção atestados, certidões de acervos técnicos (CAT) Profissional e Operacional emitida pelos conselhos de classe dos profissionais exigidos com seus respectivos atestados que comprovem a execução…",
         "quantidade": null,
         "unidade": "un",
         "trecho": "deverá apresentar, durante o processo de seleção atestados, certidões de acervos técnicos (CAT) Profissional e Operacional emitida pelos conselhos de classe dos profissionais exigidos com seus respectivos atestados que comprovem a execução dos serviços similares contratados neste TR.",
         "pagina": 184,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       }
     ],
@@ -331,7 +337,7 @@
       {
         "campo": "pagamento",
         "tipo": "",
-        "descricao": "medição conforme cronograma físico-financeiro",
+        "descricao": "",
         "numero": "30.0",
         "unidade": "dias",
         "trecho": "Pagamento de recurso advindo do tesouro: a1) Seguirá o cronograma físico-financeiro, sendo o pagamento efetuado em até 30 (trinta) dias contados da data de emissão da nota fiscal.",
@@ -374,6 +380,17 @@
       },
       {
         "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "",
+        "numero": "20.0",
+        "unidade": "%",
+        "trecho": "INEXECUÇÃO TOTAL DE UMA ETAPA: 20% (vinte por cento) do valor correspondente a essa etapa;",
+        "pagina": 43,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
         "tipo": "multa",
         "descricao": "limite máximo da soma das multas",
         "numero": "30.0",
@@ -408,7 +425,7 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "multa por inexecução total do contrato",
+        "descricao": "",
         "numero": "20.0",
         "unidade": "%",
         "trecho": "Multa de 20% (vinte por cento) calculada sobre o valor do contrato;",
@@ -419,21 +436,10 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "multa por inexecução parcial do contrato",
+        "descricao": "",
         "numero": "10.0",
         "unidade": "%",
         "trecho": "Multa de 10% (dez por cento) calculada sobre o valor do contrato;",
-        "pagina": 202,
-        "conflito": false,
-        "numero_sem_lastro": false
-      },
-      {
-        "campo": "penalidade",
-        "tipo": "rescisao",
-        "descricao": "perda das garantias prestadas em caso de rescisão por culpa da contratada",
-        "numero": null,
-        "unidade": "",
-        "trecho": "Em caso de rescisão por culpa da CONTRATADA, perderá esta, em benefício da CONTRATANTE, as garantias prestadas, não tendo direito à indenização de qualquer espécie.",
         "pagina": 202,
         "conflito": false,
         "numero_sem_lastro": false

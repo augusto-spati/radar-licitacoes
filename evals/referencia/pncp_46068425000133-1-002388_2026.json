@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 2 achados descartados pela ancoragem, US$ 0.3663). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 2 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [
       {
@@ -21,6 +21,7 @@
         "trecho": "No mínimo 15 análises de cor por mês;",
         "pagina": 39,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -30,6 +31,7 @@
         "trecho": "No mínimo 15 análises de turbidez por mês;",
         "pagina": 39,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -39,6 +41,7 @@
         "trecho": "No mínimo 15 análises de coliformes totais por mês;",
         "pagina": 39,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -48,6 +51,7 @@
         "trecho": "No mínimo 15 análises de E. coli por mês;",
         "pagina": 39,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -57,6 +61,7 @@
         "trecho": "No mínimo 10 análises de DBO por ano;",
         "pagina": 39,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -66,6 +71,7 @@
         "trecho": "No mínimo 10 análises de DQO por ano;",
         "pagina": 39,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -75,6 +81,7 @@
         "trecho": "No mínimo 08 análises de pH por ano;",
         "pagina": 39,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -84,6 +91,7 @@
         "trecho": "No mínimo 08 análises de Óleos e graxas por ano.",
         "pagina": 39,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       }
     ],
@@ -344,7 +352,7 @@
       {
         "campo": "pagamento",
         "tipo": "",
-        "descricao": "medição mensal",
+        "descricao": "",
         "numero": "20.0",
         "unidade": "dias",
         "trecho": "O pagamento será efetuado no prazo de 20 (vinte) dias corridos contados do recebimento provisório do objeto, mediante apresentação da nota fiscal ou documento de cobrança equivalente.",
@@ -377,7 +385,7 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "multa de mora por dia de atraso até 25% do prazo",
+        "descricao": "",
         "numero": "0.15",
         "unidade": "%",
         "trecho": "Para atraso de até 25% (vinte e cinco por cento) do prazo estipulado para o cumprimento da obrigação: multa de 0,15% (zero vírgula quinze por cento) por dia de atraso;",
@@ -410,7 +418,7 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "multa de mora por dia de atraso superior a 75% do prazo",
+        "descricao": "",
         "numero": "0.4",
         "unidade": "%",
         "trecho": "Para atraso superior a 75% (setenta e cinco por cento) do prazo estipulado para o cumprimento da obrigação: multa de 0,4% (zero vírgula quatro por cento) por dia de atraso.",

@@ -11,25 +11,27 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem, US$ 0.2598). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [
       {
-        "descricao": "fornecimento e instalação de hidrômetros (DN ¾\") residenciais em sistemas de abastecimento de água (incluindo os acessórios, tais como tubetes, porcas e lacres de vedação)",
+        "descricao": "comprovação de capacidade técnica operacional da empresa para o fornecimento do objeto da presente licitação, através de atestado(s), expedido(s) por pessoa(s) jurídica(s) de direito público ou privado, devidamente registrado(s) no CREA…",
         "quantidade": null,
         "unidade": "%",
         "trecho": "comprovação de capacidade técnica operacional da empresa para o fornecimento do objeto da presente licitação, através de atestado(s), expedido(s) por pessoa(s) jurídica(s) de direito público ou privado, devidamente registrado(s) no CREA, compatível/similar com o objeto do presente edital, comprovando o quantitativo mínimo de 50% da execução pretendida nesta contratação",
         "pagina": 10,
         "quantidade_sem_lastro": true,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
-        "descricao": "execução de obra ou serviço com características semelhantes ao objeto (fornecimento e instalação de hidrômetros), comprovado por CAT/ART do profissional responsável técnico",
+        "descricao": "detentor(es) de atestado(s) fornecido(s) por pessoa jurídica de direito público ou privado, acompanhado da respectiva Certidão de Acervo Técnico (CAT), bem como de suas Anotações de Responsabilidade Técnica (ART’s), devidamente registrada…",
         "quantidade": null,
         "unidade": null,
         "trecho": "detentor(es) de atestado(s) fornecido(s) por pessoa jurídica de direito público ou privado, acompanhado da respectiva Certidão de Acervo Técnico (CAT), bem como de suas Anotações de Responsabilidade Técnica (ART’s), devidamente registrada na entidade profissional competente (CREA ou outro conselho de classe cuja responsabilidade técnica tenha pertinência com o objeto licitado), que comprove a execução de obra ou serviço com características semelhantes ao objeto do presente edital e a execução dos itens de maior relevância.",
         "pagina": 10,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       }
     ],

@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 9 achados descartados pela ancoragem, US$ 0.0000). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 7 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [],
     "capital_social_minimo": null,
@@ -169,7 +169,7 @@
       {
         "campo": "pagamento",
         "tipo": "",
-        "descricao": "entrega parcelada por pedido",
+        "descricao": "",
         "numero": "30.0",
         "unidade": "dias úteis",
         "trecho": "O pagamento será efetuado no prazo de até 30 (trinta) dias, a contar do primeiro dia útil após o recebimento da Nota Fiscal/Fatura (inclusive arquivo XML – Nota Fiscal Eletrônica) pela Contratada que deverá corresponder aos produtos entregues e devidamente atestada pelo setor competente.",
@@ -180,7 +180,18 @@
       {
         "campo": "penalidade",
         "tipo": "outra",
-        "descricao": "multa compensatória por inexecução total, fraude ou documentação falsa",
+        "descricao": "",
+        "numero": "20.0",
+        "unidade": "%",
+        "trecho": "20% (vinte por cento) sobre o valor da parcela do objeto não executada, em caso de inexecução parcial do contrato;",
+        "pagina": 18,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "",
         "numero": "20.0",
         "unidade": "%",
         "trecho": "20% (vinte por cento) sobre o valor contratado, em caso de: a) apresentação de declaração ou documentação falsa exigida para o certame ou declaração falsa durante a licitação ou a execução do contrato; b) fraude à licitação ou prática de ato fraudulento na execução do contrato; c) comportamento inidôneo ou fraude de qualquer natureza; d) prática de atos ilícitos com vistas a frustrar os objetivos da licitação;",
@@ -207,6 +218,17 @@
         "unidade": "dias úteis",
         "trecho": "O CONTRATANTE efetuará o pagamento em até 30 (trinta) dias da entrega do produto, a contar do primeiro dia útil após o recebimento da Nota Fiscal/Fatura (inclusive arquivo XML – Nota Fiscal Eletrônica) devidamente atestada pelo setor competente",
         "pagina": 45,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "multa por inexecução parcial do contrato",
+        "numero": "20.0",
+        "unidade": "%",
+        "trecho": "20% (vinte por cento) sobre o valor da parcela do objeto não executada, em caso de inexecução parcial do contrato",
+        "pagina": 48,
         "conflito": false,
         "numero_sem_lastro": false
       }

@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 5 trechos, 17 achados descartados pela ancoragem, US$ 0.0000). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 5 trechos, 14 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [
       {
@@ -21,6 +21,7 @@
         "trecho": "A - Leitura de medidores com impressão e entrega simultânea do resultado e rastreamento dos leituristas através de aplicativo que permita a gestão on-line das atividades de campo e o estabelecimento de “cercas eletrônicas” e alertas. Comprovação mínima: 1.120.000/ano.",
         "pagina": 63,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -30,6 +31,7 @@
         "trecho": "B - Vistoria para negociação de débitos com possibilidade de corte e arrecadação no local com utilização de máquina POS nas modalidades débito, crédito à vista ou crédito parcelado, das contas de água, esgoto e serviços com desenvolvimento e fornecimento de solução de software integrado ao banco de dados da contratante via API e repasse dos valores em D+2. Comprovação mínima: 6.000/ano.",
         "pagina": 63,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -39,6 +41,7 @@
         "trecho": "C - Vistorias técnicas com remoção de medidores para verificação de fraude em ligações de água, com troca de medidor, lacres, anéis de vedação. Comprovação mínima: 20.000/ano",
         "pagina": 63,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -48,6 +51,7 @@
         "trecho": "D - Atendimento de usuários. Comprovação mínima: 40 postos de atendimento simultâneos/mês",
         "pagina": 64,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -57,6 +61,7 @@
         "trecho": "Leitura de medidores com impressão e entrega simultânea do resultado e rastreamento dos leituristas através de aplicativo que permita a gestão on-line das atividades de campo e o estabelecimento de “cercas eletrônicas” e alertas. Comprovação mínima: 1.120.000/ano.",
         "pagina": 204,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -66,6 +71,7 @@
         "trecho": "Vistoria para negociação de débitos com possibilidade de corte e arrecadação no local com utilização de máquina POS nas modalidades débito, crédito à vista ou crédito parcelado, das contas de água, esgoto e serviços com desenvolvimento e fornecimento de solução de software integrado ao banco de dados da contratante via API e repasse dos valores em D+2. Comprovação mínima: 12.000/ano.",
         "pagina": 204,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -75,6 +81,7 @@
         "trecho": "Atendimento de usuários. Comprovação mínima: 40 postos de atendimento simultâneos/mês.",
         "pagina": 204,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -84,6 +91,7 @@
         "trecho": "Leitura de medidores com impressão e entrega simultânea do resultado e rastreamento dos leituristas através de aplicativo que permita a gestão on-line das atividades de campo e o estabelecimento de “cercas eletrônicas” e alertas. Comprovação mínima: 1.120.000/ano.",
         "pagina": 204,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -93,6 +101,7 @@
         "trecho": "Vistoria para negociação de débitos com possibilidade de corte e arrecadação no local com utilização de máquina POS nas modalidades débito, crédito à vista ou crédito parcelado, das contas de água, esgoto e serviços com desenvolvimento e fornecimento de solução de software integrado ao banco de dados da contratante via API e repasse dos valores em D+2. Comprovação mínima: 12.000/ano.",
         "pagina": 204,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       }
     ],
@@ -315,7 +324,7 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "multa por infrações graves (declaração falsa, fraude, conluio, ato lesivo)",
+        "descricao": "",
         "numero": "30.0",
         "unidade": "%",
         "trecho": "para as infrações previstas nos itens 10.1.4, 10.1.5, 10.1.6, 10.1.7 e 10.1.8, a multa será de 15% a 30%.",
@@ -337,7 +346,7 @@
       {
         "campo": "pagamento",
         "tipo": "",
-        "descricao": "medição mensal",
+        "descricao": "",
         "numero": "30.0",
         "unidade": "dias",
         "trecho": "O pagamento será efetuado pelo SeMAE no prazo de até 30 (trinta) dias corridos, contados da apresentação e do protocolo da Nota Fiscal/Fatura, desde que a parcela tenha sido recebida, liquidada e atestada pela Fiscalização.",
@@ -392,7 +401,7 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "multa por erros/não execução de leitura ou vistoria, calculada pela fórmula M = N × P × T conforme matriz de multiplicadores",
+        "descricao": "",
         "numero": null,
         "unidade": "",
         "trecho": "Quando a matriz for utilizada para cálculo de multa contratual, considerar-se-ão a quantidade de ocorrências validadas (N), o preço unitário do serviço correspondente (P) e o multiplicador da faixa aplicável (T), mediante a fórmula M = N × P × T, respeitados o teto, a proporcionalidade e os critérios de dosimetria definidos no edital.",
@@ -419,17 +428,6 @@
         "unidade": "",
         "trecho": "A inexecução parcial ou total poderá ensejar multa compensatória nos percentuais previstos no edital, calculada sobre a parcela inadimplida ou sobre o valor contratual pertinente, sem prejuízo da extinção do contrato e das demais consequências legalmente cabíveis.",
         "pagina": 71,
-        "conflito": false,
-        "numero_sem_lastro": false
-      },
-      {
-        "campo": "exigencia_operacional",
-        "tipo": "sla",
-        "descricao": "",
-        "numero": "48.0",
-        "unidade": "horas",
-        "trecho": "A religação será tratada como serviço prioritário e executada dentro do prazo máximo de 48 horas conforme previsto no Decreto 13.265/06.",
-        "pagina": 84,
         "conflito": false,
         "numero_sem_lastro": false
       },
@@ -502,7 +500,7 @@
       {
         "campo": "pagamento",
         "tipo": "",
-        "descricao": "medição mensal",
+        "descricao": "",
         "numero": "30.0",
         "unidade": "dias",
         "trecho": "O pagamento será efetuado, mensalmente, em até 30 (trinta) dias, após o recebimento das Notas Fiscais/Fatura, devidamente aprovadas pela FISCALIZAÇÃO do SeMAE",
@@ -512,22 +510,44 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "multa",
-        "descricao": "multa por inexecução parcial grave do contrato",
-        "numero": "5.0",
+        "tipo": "outra",
+        "descricao": "multa moratória por dia de atraso injustificado sobre o valor da parcela inadimplida",
+        "numero": "0.5",
         "unidade": "%",
-        "trecho": "Para infração descrita na alínea “b” do subitem 10.1, a multa será de 5% a 15% do valor do Contrato.",
+        "trecho": "Moratória de 0,5 % por dia de atraso injustificado sobre o valor da parcela inadimplida, até o limite de 60 (sessenta) dias;",
         "pagina": 214,
         "conflito": false,
         "numero_sem_lastro": false
       },
       {
         "campo": "penalidade",
-        "tipo": "multa",
-        "descricao": "multa por inexecução parcial do contrato",
-        "numero": "5.0",
+        "tipo": "outra",
+        "descricao": "multa moratória por dia de atraso na apresentação/reposição da garantia sobre o valor total do contrato, até 3%",
+        "numero": "0.1",
         "unidade": "%",
-        "trecho": "Para a infração descrita na alínea “a” do subitem 10.1, a multa será de 5% a 10% do valor do Contrato.",
+        "trecho": "Moratória de 0,1% por dia de atraso injustificado sobre o valor total do contrato, até o máximo de 3% (três por cento), pela inobservância do prazo fixado para apresentação, suplementação ou reposição da garantia, quando exigida.",
+        "pagina": 214,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "",
+        "numero": "10.0",
+        "unidade": "%",
+        "trecho": "Compensatória, para as infrações descritas nas alíneas “e” a “h” do subitem 10.1, de 10% a 20% do valor do Contrato.",
+        "pagina": 214,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "multa compensatória por inexecução total do contrato",
+        "numero": "10.0",
+        "unidade": "%",
+        "trecho": "Compensatória, para a inexecução total do contrato prevista na alínea “c” do subitem 10.1, de 10% a 20% do valor do Contrato.",
         "pagina": 214,
         "conflito": false,
         "numero_sem_lastro": false

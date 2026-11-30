@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 6 achados descartados pela ancoragem, US$ 0.0000). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 6 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [
       {
@@ -21,6 +21,7 @@
         "trecho": "Execução de fornecimento e assentamento de tubo coletor de esgoto, PVC, JEI, DN 150 MM (NBR 7362), quantidade mínima de 1451 m (mil quatrocentos e cinquenta e um metros), ou similar",
         "pagina": 12,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -30,6 +31,7 @@
         "trecho": "Execução de fornecimento e assentamento de tampão fofo articulado, classe d400 carga máx. 40 t, redondo tampa mínima 600 mm, rede pluvial/esgoto, quantidade mínima de 32 (TRINTA E DUAS) unidades, ou similar",
         "pagina": 12,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -39,6 +41,7 @@
         "trecho": "Execução de Poço de Visita, diâmetro mínimo 600mm, quantidade mínima de 32 (TRINTA E DUAS) unidades, ou similar",
         "pagina": 12,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -48,60 +51,67 @@
         "trecho": "Execução escavação de solo manual e/ou mecanizada, quantidade mínima de 2.150,00 m³ (dois mil cento e cinquenta metros cúbicos), ou similar",
         "pagina": 12,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
-        "descricao": "Execução de reaterro de vala manual e/ou mecanizado, ou similar",
+        "descricao": "Execução de reaterro de vala manual e/ou mecanizado, quantidade mínima de 1.744,00 (mil setecentos e quarenta e quatro metros cúbicos",
         "quantidade": "1744.0",
         "unidade": "m3",
         "trecho": "Execução de reaterro de vala manual e/ou mecanizado, quantidade mínima de 1.744,00 (mil setecentos e quarenta e quatro metros cúbicos",
         "pagina": 12,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
-        "descricao": "Execução de fornecimento e assentamento de tubo coletor de esgoto, PVC, JEI, DN 150 MM (NBR 7362), ou similar – CAT de profissional",
+        "descricao": "Execução de fornecimento e assentamento de tubo coletor de esgoto, PVC, JEI, DN 150 MM (NBR 7362), ou similar",
         "quantidade": null,
         "unidade": null,
         "trecho": "Execução de fornecimento e assentamento de tubo coletor de esgoto, PVC, JEI, DN 150 MM (NBR 7362), ou similar",
         "pagina": 12,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
-        "descricao": "Execução de fornecimento e assentamento de tampão fofo articulado, classe d400 carga máx. 40 t, redondo tampa mínima 600 mm, rede pluvial/esgoto, ou similar – CAT de profissional",
+        "descricao": "Execução de fornecimento e assentamento de tampão fofo articulado, classe d400 carga máx",
         "quantidade": null,
         "unidade": null,
         "trecho": "Execução de fornecimento e assentamento de tampão fofo articulado, classe d400 carga máx. 40 t, redondo tampa mínima 600 mm, rede pluvial/esgoto, ou similar",
         "pagina": 12,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
-        "descricao": "Execução de Poço de Visita, diâmetro mínimo 600mm ou similar – CAT de profissional",
+        "descricao": "Execução de Poço de Visita, diâmetro mínimo 600mm ou similar",
         "quantidade": null,
         "unidade": null,
         "trecho": "Execução de Poço de Visita, diâmetro mínimo 600mm ou similar",
         "pagina": 12,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
-        "descricao": "Execução escavação de solo manual e/ou mecanizada ou similar – CAT de profissional",
+        "descricao": "Execução escavação de solo manual e/ou mecanizada ou similar",
         "quantidade": null,
         "unidade": null,
         "trecho": "Execução escavação de solo manual e/ou mecanizada ou similar",
         "pagina": 12,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
-        "descricao": "Execução de reaterro de vala manual e/ou mecanizado – CAT de profissional",
+        "descricao": "Execução de reaterro de vala manual e/ou mecanizado",
         "quantidade": null,
         "unidade": null,
         "trecho": "Execução de reaterro de vala manual e/ou mecanizado",
         "pagina": 12,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       }
     ],
@@ -122,12 +132,12 @@
       "verificacao": ""
     },
     "garantia_contratual_percentual": {
-      "numero": "5.0",
+      "numero": null,
       "trecho": "Recolher na tesouraria da Prefeitura Municipal de Vermelho Novo, antes do início das obras, o valor correspondente a 5% (cinco por cento) do valor contratual, observadas as disposições do Artigo 96 da Lei Federal nº 14.133/21.",
       "pagina": 18,
       "conflito": false,
       "observacao": "",
-      "numero_sem_lastro": false,
+      "numero_sem_lastro": true,
       "percentual": null,
       "base_percentual": "",
       "teto_do_edital": false,
@@ -377,7 +387,7 @@
       {
         "campo": "penalidade",
         "tipo": "multa",
-        "descricao": "multa geral por descumprimento",
+        "descricao": "",
         "numero": "30.0",
         "unidade": "%",
         "trecho": "multa de até 30% (trinta por cento) sobre o valor contratado",
@@ -388,7 +398,7 @@
       {
         "campo": "pagamento",
         "tipo": "",
-        "descricao": "medição por evento do cronograma",
+        "descricao": "",
         "numero": "15.0",
         "unidade": "dias",
         "trecho": "O pagamento será efetuado sob evento do cronograma pela Prefeitura Municipal de Vermelho Novo, MG, após o cumprimento das obrigações contábeis e financeiras de praxe, até 15 dias a contar da liquidação da despesa.",

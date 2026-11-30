@@ -16,25 +16,17 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 2 achados descartados pela ancoragem, US$ 0.6077). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [
       {
-        "descricao": "Execução de reservatório em concreto armado para Sistema de Abastecimento de Água (capacidade técnica operacional da empresa)",
+        "descricao": "Execução de reservatório em concreto armado para Sistema de Abastecimento de Água, com capacidade igual ou superior a 300 m³.",
         "quantidade": "300.0",
         "unidade": "m3",
         "trecho": "Execução de reservatório em concreto armado para Sistema de Abastecimento de Água, com capacidade igual ou superior a 300 m³.",
         "pagina": 12,
         "quantidade_sem_lastro": false,
-        "verificacao": ""
-      },
-      {
-        "descricao": "Execução de reservatório em concreto armado para Sistema de Abastecimento de Água (capacidade técnica profissional via CAT/CREA)",
-        "quantidade": "300.0",
-        "unidade": "m3",
-        "trecho": "Execução de reservatório em concreto armado para Sistema de Abastecimento de Água, com capacidade igual ou superior a 300 m³.",
-        "pagina": 12,
-        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       }
     ],
@@ -288,7 +280,7 @@
       {
         "campo": "pagamento",
         "tipo": "",
-        "descricao": "medição mensal",
+        "descricao": "",
         "numero": "30.0",
         "unidade": "dias",
         "trecho": "O prazo de pagamento será de 30 (trinta) dias contados a partir da apresentação do processo de faturamento, devidamente protocolado, correspondente aos serviços realizados pela Contratada no período.",
@@ -424,17 +416,6 @@
         "numero": "6.0",
         "unidade": "horas",
         "trecho": "O prazo deve ser reduzido para um máximo de 6 horas se o defeito implicar em restrições de acesso, rompimento da rede de distribuição ou ramal predial, gere insegurança às pessoas e imóveis ou interrupções dos serviços prestados pela Sanepar.",
-        "pagina": 112,
-        "conflito": false,
-        "numero_sem_lastro": false
-      },
-      {
-        "campo": "exigencia_operacional",
-        "tipo": "sla",
-        "descricao": "",
-        "numero": "48.0",
-        "unidade": "horas",
-        "trecho": "No caso da solução a ser aplicada ser complexa, o prazo máximo admitido é de 48 horas, a partir da notificação de quaisquer defeitos dos serviços executados, sejam eles apontados pela fiscalização ou por reclamação de clientes.",
         "pagina": 112,
         "conflito": false,
         "numero_sem_lastro": false

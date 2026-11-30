@@ -11,61 +11,67 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 6 achados descartados pela ancoragem, US$ 0.0000). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [
       {
-        "descricao": "Execução de Bueiro Simples Celular de Concreto (BSCC) - Com seção maior ou igual à 2,20 m x 2,20 m (Galeria) — capacidade técnico-profissional do RT",
+        "descricao": "O Responsável Técnico da PROPONENTE deverá comprovar ter executado, a qualquer tempo, serviços compatíveis com o objeto desta licitação, por meio de certidão(ões) e atestado(s), em nome do próprio RT",
         "quantidade": null,
         "unidade": "km",
         "trecho": "O Responsável Técnico da PROPONENTE deverá comprovar ter executado, a qualquer tempo, serviços compatíveis com o objeto desta licitação, por meio de certidão(ões) e atestado(s), em nome do próprio RT",
         "pagina": 12,
         "quantidade_sem_lastro": true,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
-        "descricao": "Execução de Bueiro Simples Celular de Concreto (BSCC) - Com seção maior ou igual à 2,20 m x 2,20 m (Galeria) — capacidade técnico-operacional da empresa",
+        "descricao": "Execução de Bueiro Simples Celular de Concreto (BSCC) - Com seção maior ou igual à 2,20 m x 2,20 m (Galeria) 1.848,00 m 924,00 m",
         "quantidade": "0.9240",
         "unidade": "km",
         "trecho": "Execução de Bueiro Simples Celular de Concreto (BSCC) - Com seção maior ou igual à 2,20 m x 2,20 m (Galeria)\n1.848,00 m 924,00 m",
         "pagina": 13,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
-        "descricao": "Execução de base e sub base para pavimentação de brita graduada simples — capacidade técnico-operacional da empresa",
+        "descricao": "Execução de base e sub base para pavimentação de brita graduada simples 5.512,56 m³ 2.756,28 m³",
         "quantidade": "2756.28",
         "unidade": "m3",
         "trecho": "Execução de base e sub base para pavimentação de brita graduada simples 5.512,56 m³ 2.756,28 m³",
         "pagina": 13,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
-        "descricao": "Execução de Lagoa de Detenção — capacidade técnico-operacional da empresa",
+        "descricao": "Execução de Lagoa de Detenção 11.568,16 m³ 5.784,08 m³",
         "quantidade": "5784.08",
         "unidade": "m3",
         "trecho": "Execução de Lagoa de Detenção 11.568,16 m³ 5.784,08 m³",
         "pagina": 13,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
-        "descricao": "Execução de Bueiro metálico sem interrupção de tráfego (Tunnel Liner) com Diâmetro igual ou superior a 3,0 metros — capacidade técnico-operacional da empresa",
+        "descricao": "Execução de Bueiro metálico sem interrupção de tráfego ( Tunnel Liner) com Diâmetro igual ou superior a 3,0 metros",
         "quantidade": "0.0260",
         "unidade": "km",
         "trecho": "Execução de Bueiro metálico sem interrupção de tráfego ( Tunnel Liner) com Diâmetro igual ou superior a 3,0 metros.\n51,00 m 26,00 m",
         "pagina": 13,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       },
       {
-        "descricao": "Concreto Asfáltico - Pavimentação em CBUQ — capacidade técnico-operacional da empresa",
+        "descricao": "Concreto Asfáltico - Pavimentação em CBUQ 2.205,02 T 1.102,51 T",
         "quantidade": "1102.51",
         "unidade": "t",
         "trecho": "Concreto Asfáltico - Pavimentação em CBUQ 2.205,02 T 1.102,51 T",
         "pagina": 13,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
         "verificacao": ""
       }
     ],
@@ -391,11 +397,44 @@
       },
       {
         "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "multa por dia de atraso na entrega (até 30 dias)",
+        "numero": "0.33",
+        "unidade": "%",
+        "trecho": "atraso de até 30 dias na entrega do serviço em relação ao prazo estipulado: de 0,33% (trinta e três centésimos por cento), por dia de atraso, calculado desde o primeiro dia de atraso, sobre o valor do serviço não entregue;",
+        "pagina": 29,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "multa por descumprimento do prazo de entrega",
+        "numero": "5.0",
+        "unidade": "%",
+        "trecho": "5% (cinco por cento) sobre o valor total do contrato, por descumprimento do prazo de entrega, sem prejuízo da aplicação do disposto nos itens a) e b) deste item;",
+        "pagina": 29,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
         "tipo": "rescisao",
         "descricao": "multa por recusa em assinar contrato ou rescisão",
         "numero": "15.0",
         "unidade": "%",
         "trecho": "15% (quinze por cento) em caso de recusa injustificada do adjudicatário em assinar o contrato ou retirar o instrumento equivalente, dentro do prazo estabelecido pela NOVACAP, recusa parcial ou total na entrega do serviço, recusa na conclusão do serviço, ou rescisão do contrato ou da nota de empenho, calculado sobre a parte inadimplente;",
+        "pagina": 29,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "multa por descumprimento de cláusula contratual (exceto prazo)",
+        "numero": "20.0",
+        "unidade": "%",
+        "trecho": "Até 20% (vinte por cento) sobre o valor do contrato ou da nota de empenho, pelo descumprimento de qualquer cláusula do contrato, exceto prazo de entrega.",
         "pagina": 29,
         "conflito": false,
         "numero_sem_lastro": false

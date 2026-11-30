@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 6 achados descartados pela ancoragem, US$ 0.5099). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 8 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [
       {
@@ -21,6 +21,7 @@
         "trecho": "Execução de serviços de fornecimento, instalação, montagem, configuração, implantação e comissionamento de macromedidores para medição de vazão em redes de abastecimento de água. Quantidade mínima de 2 unidades maiores ou iguais a 300mm.",
         "pagina": 14,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -30,6 +31,7 @@
         "trecho": "Execução de serviços de pesquisa, localização e detecção de vazamentos não visíveis de água sob pressão em redes de distribuição e ramais prediais enterrados, utilizando correlacionadores eletrônicos de ruídos, geofones eletrônicos e demais equipamentos específicos de inspeção acústica. Quantidade mínima de 90 km (correspondente a 50%).",
         "pagina": 14,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -39,6 +41,7 @@
         "trecho": "Reparo de vazamentos em redes e ou ramais de água para abastecimento público. Quantidade mínima de 150 unidades (correspondente a 34%).",
         "pagina": 14,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       }
     ],
@@ -276,7 +279,7 @@
       {
         "campo": "pagamento",
         "tipo": "",
-        "descricao": "medição mensal",
+        "descricao": "",
         "numero": "30.0",
         "unidade": "dias",
         "trecho": "O pagamento será efetuado no valor apurado em mediação mensal das quantidades efetivamente executadas no período conforme Cronograma Físico-financeiro – Anexo II-A, conforme estabelecido no Item 9 do Termo de Referência – Anexo I, até 30 (trinta) dias contados do recebimento do objeto licitado",
@@ -336,17 +339,6 @@
         "unidade": "dias",
         "trecho": "Início da execução do objeto: 05 DIAS após a emissão da ordem de serviço",
         "pagina": 46,
-        "conflito": false,
-        "numero_sem_lastro": false
-      },
-      {
-        "campo": "exigencia_operacional",
-        "tipo": "sla",
-        "descricao": "",
-        "numero": "20.0",
-        "unidade": "dias",
-        "trecho": "Os reparos devem ser feitos num prazo máximo de 20 dias após sua localização.",
-        "pagina": 60,
         "conflito": false,
         "numero_sem_lastro": false
       },

@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 4 achados descartados pela ancoragem, US$ 0.2731). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 2 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
   "exigencias": {
     "atestados": [
       {
@@ -21,6 +21,7 @@
         "trecho": "Para fins de qualificação técnico-operacional, deverá ser comprovada a execução de rede coletora de esgoto com tubulação de diâmetro nominal igual ou superior a DN 200 mm, em quantitativo mínimo de 114,70 m (cento e quatorze metros e setenta centímetros).",
         "pagina": 21,
         "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       }
     ],
@@ -294,7 +295,7 @@
       {
         "campo": "pagamento",
         "tipo": "",
-        "descricao": "medição mensal",
+        "descricao": "",
         "numero": "30.0",
         "unidade": "dias",
         "trecho": "O pagamento será efetuado no prazo máximo de até 30 (trinta) dias, contados do recebimento da Nota Fiscal.",
@@ -312,6 +313,28 @@
         "pagina": 31,
         "conflito": false,
         "numero_sem_lastro": true
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "multa moratória por dia de atraso injustificado",
+        "numero": "0.5",
+        "unidade": "%",
+        "trecho": "moratória de 0,5 % (meio por cento) por dia de atraso injustificado sobre o valor da parcela inadimplida, até o limite de 15 (quinze) dias.",
+        "pagina": 35,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "multa compensatória por inexecução total do objeto",
+        "numero": "10.0",
+        "unidade": "%",
+        "trecho": "compensatória de 10% (dez por cento) sobre o valor total do contrato, no caso de inexecução total do objeto;",
+        "pagina": 35,
+        "conflito": false,
+        "numero_sem_lastro": false
       },
       {
         "campo": "bdi_referencia",
