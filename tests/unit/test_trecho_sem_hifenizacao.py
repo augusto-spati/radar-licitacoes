@@ -1,10 +1,11 @@
-"""Trecho mostrado sem a hifenização de fim de linha da extração ("efe- tuar" vira "efetuar"),
-sem perder a ancoragem literal nem o hífen que é da palavra."""
+"""Hifenização de fim de linha: desfeita no texto que vai ao modelo e no trecho mostrado
+("efe- tuar" vira "efetuar"), sem perder a ancoragem literal nem o hífen que é da palavra."""
 
 import pytest
 
 from radar.analise.exigencias import Achado
-from radar.analise.normalizacao import ancorar, sem_hifenizacao
+from radar.analise.hifenizacao import paginas_sem_hifenizacao, sem_hifenizacao
+from radar.analise.normalizacao import ancorar
 
 # Como a extração entrega o texto (U+FFFE do PDFium vira "-\n", como no pypdf).
 MEDICAO = (
@@ -18,24 +19,50 @@ MEDICAO = (
     [
         ("efe-\ntuar a medição", "efetuar a medição"),
         ("previs-\n  tas nas composições", "previstas nas composições"),
-        ("executa-\ndos", "executados"),
+        ("executa- \ndos", "executados"),
         ("segunda-\nfeira", "segunda-feira"),
         ("e-\nmail", "e-mail"),
         ("aplica-\nse o disposto", "aplica-se o disposto"),
         ("realizar-\nse", "realizar-se"),
         ("apresentá-\nlo", "apresentá-lo"),
+        ("dar-se-\ná", "dar-se-á"),
+        ("econômico-\nfinanceiro", "econômico-financeiro"),
+        ("técnico-\noperacional", "técnico-operacional"),
+        ("seguro-\ngarantia", "seguro-garantia"),
+        ("semi-\nintegrada", "semi-integrada"),
         ("tabe-\nla de preços", "tabela de preços"),
         ("ba-\nse de cálculo", "base de cálculo"),
         ("clas-\nse", "classe"),
-        # Sem quebra logo depois, ou sem letra antes, ou maiúscula depois: não mexe.
+        ("fornecedo-\nres", "fornecedores"),
+        # Maiúscula depois: o hífen fica, sem a quebra.
+        ("Físico-\nFinanceiro", "Físico-Financeiro"),
+        ("Anexo II-\nA", "Anexo II-A"),
+        # Sem quebra logo depois, sem letra antes, ou no meio da linha: não mexe.
         ("pré-moldado e e-mail", "pré-moldado e e-mail"),
         ("itens:\n- item um", "itens:\n- item um"),
-        ("Anexo II-\nA", "Anexo II-\nA"),
         ("R$ 10,00-\nvalor", "R$ 10,00-\nvalor"),
+        ("econômico- financeiro", "econômico- financeiro"),
     ],
 )
 def test_sem_hifenizacao(bruto: str, esperado: str) -> None:
     assert sem_hifenizacao(bruto) == esperado
+
+
+def test_vocabulario_do_documento_decide_antes_da_regra_local() -> None:
+    """O documento escreve "hidrômetro" e "contra-ataque" inteiros em outra página: a quebra
+    "hidrô-metro" junta e "contra-ataque" fica; sem o vocabulário, a regra local."""
+    paginas = [
+        "Troca de hidrômetro e contra-ataque.",
+        "O hidrô-\nmetro novo; o contra-\nataque; o proto-\ncolo; a análi-\nse.",
+    ]
+    assert paginas_sem_hifenizacao(paginas)[1] == (
+        "O hidrômetro novo; o contra-ataque; o protocolo; a análise."
+    )
+
+
+def test_paginas_sem_quebra_nao_mudam() -> None:
+    paginas = ["sem quebra", "e-mail na mesma linha"]
+    assert paginas_sem_hifenizacao(paginas) is paginas
 
 
 def _ancorar(trecho: str, texto: str, campo: str = "pagamento") -> list[str]:
@@ -45,8 +72,8 @@ def _ancorar(trecho: str, texto: str, campo: str = "pagamento") -> list[str]:
 
 
 def test_trecho_citado_com_hifen_e_espaco_sai_sem_hifenizacao() -> None:
-    """O modelo copia "executa- dos" (a quebra virou espaço): o trecho guardado é o do edital,
-    sem a hifenização."""
+    """Texto cru (evals, análise antiga): o modelo copia "executa- dos" (a quebra virou
+    espaço), e o trecho guardado é o do edital, sem a hifenização."""
     citado = (
         "As medições serão em período mensal, contemplando somente os serviços efetivamente"
         " executa- dos, com base nos relatórios aceitos pela Fiscalização de Serviços."
@@ -74,3 +101,17 @@ def test_trecho_guardado_ancora_de_novo_no_mesmo_texto() -> None:
     (primeiro,) = _ancorar(texto, texto, campo="consorcio")
     assert primeiro.startswith("10.1 Aplica-se a vedação") and "efetuada" in primeiro
     assert _ancorar(primeiro, texto, campo="consorcio") == [primeiro]
+
+
+def test_texto_limpo_ancora_o_trecho_que_o_modelo_copia_dele() -> None:
+    """Produção: o modelo recebe o texto já limpo e copia "econômico-financeira" e
+    "efetuar"; o trecho ancora exato e sai igual."""
+    limpo = paginas_sem_hifenizacao(
+        [
+            "A qualificação econômico-\nfinanceira será comprovada. A contratada deverá efe-\n"
+            "tuar o pagamento das taxas e não será permitida a participação em consórcio."
+        ]
+    )[0]
+    citado = "A contratada deverá efetuar o pagamento das taxas e não será permitida"
+    assert _ancorar(citado, limpo) == [citado]
+    assert "econômico-financeira" in limpo

@@ -28,6 +28,7 @@ from radar.analise.exigencias import (
     Subcontratacao,
     ValorEvidencia,
 )
+from radar.analise.hifenizacao import sem_hifenizacao, tem_hifenizacao
 
 logger = logging.getLogger(__name__)
 
@@ -712,51 +713,12 @@ def _so_erros_de_digitacao(citado: str, literal: str) -> tuple[bool, bool]:
     return True, numero_diferente
 
 
-# Hifenização de fim de linha no trecho que o painel mostra: a extração devolve "efe-\ntuar"
-# (U+FFFE do PDFium ou o hífen do pypdf), e o trecho com espaços colapsados saía "efe- tuar"
-# (SeMAE São Carlos, 30/11/2026). A regra é a mesma do `_dobrar` (letra, hífen, quebra de
-# linha, minúscula), então o trecho guardado continua ancorando exato no texto da página. O
-# texto extraído não muda (nem a chave do cache, que é feita do texto enviado ao modelo).
-# Hífen que é da palavra e caiu no fim da linha fica: "segunda-\nfeira", "e-\nmail" e o
-# pronome depois do verbo ("aplica-\nse", "apresentá-\nlo"). A regra olha só o par de
-# palavras, nunca o resto do documento: o mesmo trecho lido em dois pedaços (a página de
-# sobreposição) sai igual nos dois, e a junção não o repete.
+# Hifenização de fim de linha no trecho que o painel mostra (`hifenizacao`): o texto que vai
+# ao modelo já sai do pipeline sem ela (`pipeline.preparar_paginas`); o trecho guardado a
+# partir de texto cru (evals, análise antiga) é limpo aqui com a regra local. Citação com o
+# hífen ("aplica-se" de "aplica-" no fim da linha, ou "executa- dos") ancora pelo candidato
+# sem ele.
 _HIFEN_ENTRE_LETRAS = re.compile(r"(?<=[a-z])- ?(?=[a-z])")
-_QUEBRA_COM_HIFEN = re.compile(r"([^\W\d_]+)-\n\s*([^\W\d_]+)")
-_SEGUNDA_PARTE_COM_HIFEN = frozenset({"feira", "feiras", "mail", "mails"})
-_PRONOME_SE = frozenset({"se", "lhe", "lhes"})
-_PRONOME_O = frozenset({"lo", "la", "los", "las"})
-_VOGAL_TONICA = frozenset("áéíóúâêô")
-
-
-def _hifen_da_palavra(esquerda: str, direita: str) -> bool:
-    """O hífen antes da quebra de linha é da palavra (composta ou verbo com pronome)?"""
-    e, d = esquerda.casefold(), direita.casefold()
-    if d in _SEGUNDA_PARTE_COM_HIFEN:
-        return True
-    if d in _PRONOME_SE:
-        # "aplica-se", "fazem-se", "realizar-se", "dá-se"; "ba-se", "clas-se", "análi-se" e
-        # "cri-se" são sílabas.
-        return e[-1] in _VOGAL_TONICA or (len(e) >= 4 and e[-1] in "aemr")
-    if d in _PRONOME_O:
-        # "apresentá-lo", "fazê-la"; "tabe-la" e "esco-la" são sílabas.
-        return e[-1] in _VOGAL_TONICA
-    return False
-
-
-def sem_hifenizacao(texto: str) -> str:
-    """Desfaz a hifenização de fim de linha ("efe-\\ntuar" vira "efetuar"); o hífen da
-    palavra fica, sem a quebra ("segunda-\\nfeira" vira "segunda-feira"). Hífen sem quebra
-    logo depois ("pré-moldado", "e-mail") e item de lista ("\\n- item") não mudam."""
-
-    def trocar(casamento: re.Match[str]) -> str:
-        esquerda, direita = casamento.group(1), casamento.group(2)
-        if not direita[0].islower():
-            return casamento.group(0)
-        hifen = "-" if _hifen_da_palavra(esquerda, direita) else ""
-        return f"{esquerda}{hifen}{direita}"
-
-    return _QUEBRA_COM_HIFEN.sub(trocar, texto)
 
 
 @dataclass(frozen=True)
@@ -793,7 +755,7 @@ class _Texto:
 
     def tem_hifenizacao(self, inicio: int, fim: int) -> bool:
         """O original entre as posições dobradas tem hífen de fim de linha."""
-        return _QUEBRA_COM_HIFEN.search(self._bruto(inicio, fim)) is not None
+        return tem_hifenizacao(self._bruto(inicio, fim))
 
 
 def _ancorar_aproximado(trecho: str, texto: _Texto) -> tuple[int, int, bool] | None:
