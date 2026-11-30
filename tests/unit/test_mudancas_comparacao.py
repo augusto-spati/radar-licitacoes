@@ -142,3 +142,12 @@ def test_relevancia_da_situacao(
 def test_demais_campos_sao_relevantes() -> None:
     novo = BASE | {"valor_estimado": Decimal("1"), "objeto": "Outro"}
     assert all(d.relevante for d in diferencas(BASE, novo))
+
+
+def test_prazo_que_chega_atrasado_nao_acende() -> None:
+    sem_prazo = BASE | {"data_encerramento_proposta": None}
+    (dif,) = diferencas(sem_prazo, BASE)
+    assert dif.campo == "data_encerramento_proposta" and dif.valor_anterior is None
+    assert not dif.relevante
+    (removido,) = diferencas(BASE, sem_prazo)
+    assert removido.relevante

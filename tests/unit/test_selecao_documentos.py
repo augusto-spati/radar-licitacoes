@@ -22,7 +22,7 @@ def test_errata_so_entra_na_reanalise_com_documento_novo() -> None:
 
 def test_documento_novo_tem_prioridade_sobre_os_antigos() -> None:
     arquivos = [*(_arquivo(s) for s in (1, 2, 3)), _arquivo(9, "Outros", "Resposta ao pedido")]
-    assert [a.sequencial for a in escolher_documentos(arquivos, depois_de=3)] == [1, 2, 9]
+    assert [a.sequencial for a in escolher_documentos(arquivos, depois_de=3)] == [1, 3, 9]
 
 
 def _bruto(*anexos: tuple[str, str]) -> dict[str, object]:
@@ -44,3 +44,28 @@ def test_sanepar_errata_nova_entra_so_com_depois_de() -> None:
     bruto = _bruto(("Edital.pdf", "100"), ("Errata 01.pdf", "120"), ("Errata antiga.pdf", "90"))
     assert [a.sequencial for a in arquivos_sanepar(bruto)] == [100]
     assert [a.sequencial for a in arquivos_sanepar(bruto, depois_de=100)] == [100, 120]
+
+
+def test_pncp_alteracoes_novas_nao_tiram_o_edital() -> None:
+    arquivos = [
+        _arquivo(1),
+        _arquivo(2, "Termo de Referência"),
+        _arquivo(3),
+        _arquivo(7, "Outros", "Esclarecimento 01"),
+        _arquivo(8, "Outros", "Resposta ao pedido"),
+        _arquivo(9, "Outros", "Errata 01"),
+    ]
+    # Uma vaga para o edital mais novo; as outras para as alterações, das mais novas.
+    assert [a.sequencial for a in escolher_documentos(arquivos, depois_de=3)] == [3, 8, 9]
+
+
+def test_sanepar_republicado_entra_mesmo_com_tres_alteracoes_novas() -> None:
+    bruto = _bruto(
+        ("Edital.pdf", "100"),
+        ("Termo de Referência.pdf", "101"),
+        ("Esclarecimento 01.pdf", "110"),
+        ("Resposta 01.pdf", "111"),
+        ("Esclarecimento 02.pdf", "112"),
+        ("Edital republicado.pdf", "150"),
+    )
+    assert [a.sequencial for a in arquivos_sanepar(bruto, depois_de=101)] == [111, 112, 150]

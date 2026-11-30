@@ -102,24 +102,32 @@ def criar_http_arquivos() -> httpx.Client:
 def selecionar(
     elegiveis: list[ArquivoPNCP], extras: list[ArquivoPNCP], depois_de: int | None
 ) -> list[ArquivoPNCP]:
-    """Até `MAX_DOCUMENTOS`, na ordem do sequencial; com mais que isso, ficam os primeiros.
+    """Até `MAX_DOCUMENTOS`, na ordem do sequencial.
 
-    `depois_de` (o maior sequencial já baixado, só na reanálise de edital com documento novo):
-    o documento posterior a ele vem antes dos outros (o edital republicado entra e o mais antigo
-    sai), e o de `extras` (errata, resposta) só entra assim.
+    Sem `depois_de`: os primeiros elegíveis (edital, TR), como sempre.
+
+    Com `depois_de` (o maior sequencial já baixado, só na reanálise de edital marcado):
+    1. uma vaga fica sempre para o elegível mais novo (o edital republicado, de sequencial maior);
+    2. as vagas seguintes vão para os documentos posteriores a `depois_de` (outro elegível novo,
+       errata, resposta, esclarecimento), do mais novo para o mais antigo;
+    3. o que sobrar volta aos elegíveis antigos, do primeiro em diante (o edital original fica
+       junto do republicado se couber; sai o elegível antigo de sequencial maior).
     """
-    novos = [] if depois_de is None else [a for a in extras if a.sequencial > depois_de]
+    if depois_de is None:
+        return sorted(elegiveis, key=lambda a: a.sequencial)[:MAX_DOCUMENTOS]
+    escolhidos: dict[int, ArquivoPNCP] = {}
 
-    def prioridade(a: ArquivoPNCP) -> tuple[bool, int]:
-        return (not (depois_de is not None and a.sequencial > depois_de), a.sequencial)
+    def pegar(candidatos: list[ArquivoPNCP]) -> None:
+        for a in candidatos:
+            if len(escolhidos) >= MAX_DOCUMENTOS:
+                return
+            escolhidos.setdefault(a.sequencial, a)
 
-    vistos: set[int] = set()
-    unicos = []
-    for a in sorted([*elegiveis, *novos], key=prioridade):
-        if a.sequencial not in vistos:
-            vistos.add(a.sequencial)
-            unicos.append(a)
-    return sorted(unicos[:MAX_DOCUMENTOS], key=lambda a: a.sequencial)
+    mais_novo_primeiro = sorted([*elegiveis, *extras], key=lambda a: -a.sequencial)
+    pegar(sorted(elegiveis, key=lambda a: -a.sequencial)[:1])
+    pegar([a for a in mais_novo_primeiro if a.sequencial > depois_de])
+    pegar(sorted(elegiveis, key=lambda a: a.sequencial))
+    return sorted(escolhidos.values(), key=lambda a: a.sequencial)
 
 
 def escolher_documentos(

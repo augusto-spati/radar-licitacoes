@@ -11,9 +11,10 @@ Não geram mudança: a primeira vez que o edital é visto; o registro gravado co
 (`registro.registrar_normalizados` nem compara); e, a partir de `anexos` nulo (desconhecido),
 nenhum documento novo: a primeira lista boa só vira a referência.
 
-Relevante (acende `mudou_em`, o selo "alterado"): prazo, valor, objeto, modalidade, documento
-novo e situação fora do ciclo normal (suspensa, revogada, anulada, adiada, impugnada,
-republicada, ou reaberta). Abertura → julgamento → encerrada e o fechamento pela reconciliação
+Relevante (acende `mudou_em`, o selo "alterado"): prazo (menos de nulo para uma data, que é
+dado atrasado), valor, objeto, modalidade, documento novo e situação fora do ciclo normal
+(suspensa, revogada, anulada, adiada, impugnada, republicada, ou reaberta).
+Abertura → julgamento → encerrada e o fechamento pela reconciliação
 ficam no histórico, sem acender.
 
 TODO(notificação): quando houver consumidor, emitir `edital_mudou` na outbox junto das
@@ -81,6 +82,8 @@ _TIPOS_DOCUMENTO: tuple[tuple[TipoDocumento, re.Pattern[str]], ...] = (
     ("adendo", re.compile(r"\b(adendos?|aditamentos?|comunicados?|aviso de alteracao)\b")),
     ("republicacao", re.compile(r"\b(republica(cao|do|da)|nova publicacao|novo edital)\b")),
 )
+
+_DATAS = frozenset({"data_encerramento_proposta", "data_abertura_proposta"})
 
 # Situação fora do ciclo normal (sobre o texto sem acento e em minúsculas).
 _SITUACAO_ANORMAL = re.compile(
@@ -179,7 +182,9 @@ def diferencas(antes: Mapping[str, Any], depois: Mapping[str, Any]) -> list[Dife
         elif _igual(de, para):
             continue
         else:
-            relevante = True
+            # Data que chegou atrasada (nula → data: a DAE lê o prazo do PDF numa rodada
+            # seguinte) é dado novo, não mudança: fica no histórico sem acender.
+            relevante = not (campo in _DATAS and de is None)
         resultado.append(Diferenca(campo, _texto(de), _texto(para), relevante=relevante))
     return resultado
 
