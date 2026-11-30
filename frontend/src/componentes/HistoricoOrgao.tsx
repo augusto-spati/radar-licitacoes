@@ -5,6 +5,7 @@ import {Token} from '@astryxdesign/core/Token';
 import {formatarData, formatarPercentual, formatarValor} from '../dados/formatos';
 import type {ContratacaoPassada, Historico, Vencedor} from '../dados/tipos';
 import type {Carga} from '../dados/useCarga';
+import {ConcorrentesProvaveis} from './ConcorrentesProvaveis';
 import {Carregando, ErroAoCarregar} from './EstadoCarga';
 import {ReguaDesconto} from './ReguaDesconto';
 
@@ -150,6 +151,9 @@ export function HistoricoOrgao({carga, onTentarDeNovo}: Props) {
       )}
       {carga.estado === 'pronto' &&
         (carga.dados === null ? SEM_HISTORICO : <Resumo historico={carga.dados} />)}
+      {carga.estado === 'pronto' && carga.dados !== null && (
+        <ConcorrentesProvaveis concorrencia={carga.dados.concorrencia} />
+      )}
     </VStack>
   );
 }

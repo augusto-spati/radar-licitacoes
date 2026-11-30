@@ -404,6 +404,7 @@ const historico = (parcial: Partial<Historico> = {}): Historico => ({
     },
   ],
   limite_inexequivel: '0.75',
+  concorrencia: null,
   ...parcial,
 });
 
