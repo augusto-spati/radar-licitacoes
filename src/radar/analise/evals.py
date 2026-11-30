@@ -85,18 +85,22 @@ CAMPOS_LISTA = tuple(
 
 
 class CasoEval(BaseModel):
-    """`evals/casos/<nome>.json`: um trecho curto com o que a extração NÃO pode devolver.
+    """`evals/casos/<nome>.json`: um trecho curto com o que a extração pode e precisa devolver.
 
-    O gabarito mede um edital inteiro; o caso fixa um erro conhecido (cláusula de execução
-    lida como atestado). `maximo`: campo-lista de `Exigencias` → quantos itens no máximo
-    (0 = nenhum). Entra junto do conjunto `ajuste` (pode olhar ao mexer no prompt).
+    O gabarito mede um edital inteiro; o caso fixa um erro conhecido. `maximo`: campo-lista
+    de `Exigencias` → quantos itens no máximo (0 = nenhum: cláusula de execução lida como
+    atestado). `minimo`: quantos no mínimo (o atestado verdadeiro que uma regra nova não pode
+    derrubar). `edital`: o `id_publico` de onde o texto saiu, quando é real. Entra junto do
+    conjunto `ajuste` (pode olhar ao mexer no prompt): texto real só de edital do `ajuste`.
     """
 
     nome: str
     origem: str
     observacoes: str
+    edital: str | None = None
     paginas: list[str]
-    maximo: dict[str, int]
+    maximo: dict[str, int] = {}
+    minimo: dict[str, int] = {}
 
 
 class TextoEval(BaseModel):
@@ -281,13 +285,17 @@ def ler_casos(raiz: Path) -> list[CasoEval]:
 
 
 def conferir_caso(caso: CasoEval, previsto: Exigencias) -> list[str]:
-    """O que passou do máximo do caso; vazio = passou."""
+    """O que passou do máximo ou ficou abaixo do mínimo do caso; vazio = passou."""
     falhas: list[str] = []
     for campo, maximo in sorted(caso.maximo.items()):
         itens = getattr(previsto, campo)
         if len(itens) > maximo:
             trechos = "; ".join(getattr(i, "trecho", "")[:80] for i in itens)
             falhas.append(f"{campo}: {len(itens)} > {maximo} ({trechos})")
+    for campo, minimo in sorted(caso.minimo.items()):
+        itens = getattr(previsto, campo)
+        if len(itens) < minimo:
+            falhas.append(f"{campo}: {len(itens)} < {minimo}")
     return falhas
 
 
@@ -467,6 +475,14 @@ def validar_gabaritos(raiz: Path) -> list[str]:
                 onde = [i for i, p in enumerate(paginas, start=1) if alvo in p]
                 dica = f" (está na página {onde[0]})" if onde else " (não existe no texto)"
                 erros.append(f"{nome}: {campo}: trecho não está na página {pagina}{dica}")
+    # Os casos rodam com o conjunto `ajuste`: texto de edital do `teste` vazaria nele.
+    conjuntos: dict[str, str] = {}
+    for caminho in sorted((raiz / "gabarito").glob("*.json")):
+        try:
+            g = Gabarito.model_validate_json(caminho.read_text(encoding="utf-8"))
+        except ValidationError:
+            continue
+        conjuntos[g.edital] = g.conjunto
     for caminho in sorted((raiz / "casos").glob("*.json")):
         try:
             caso = CasoEval.model_validate_json(caminho.read_text(encoding="utf-8"))
@@ -477,9 +493,19 @@ def validar_gabaritos(raiz: Path) -> list[str]:
             erros.append(f"casos/{caminho.name}: nome não bate com o arquivo ({caso.nome})")
         if not caso.paginas:
             erros.append(f"casos/{caminho.name}: sem páginas")
-        for campo in caso.maximo:
-            if campo not in CAMPOS_LISTA:
-                erros.append(f"casos/{caminho.name}: campo que não é lista: {campo}")
+        if caso.edital is not None and conjuntos.get(caso.edital) == "teste":
+            erros.append(f"casos/{caminho.name}: texto do conjunto teste ({caso.edital})")
+        if not caso.maximo and not caso.minimo:
+            erros.append(f"casos/{caminho.name}: sem maximo nem minimo")
+        for limites in (caso.maximo, caso.minimo):
+            for campo, limite in limites.items():
+                if campo not in CAMPOS_LISTA:
+                    erros.append(f"casos/{caminho.name}: campo que não é lista: {campo}")
+                if limite < 0:
+                    erros.append(f"casos/{caminho.name}: limite negativo em {campo}")
+        for campo, minimo in caso.minimo.items():
+            if campo in caso.maximo and caso.maximo[campo] < minimo:
+                erros.append(f"casos/{caminho.name}: minimo maior que maximo em {campo}")
     return erros
 
 

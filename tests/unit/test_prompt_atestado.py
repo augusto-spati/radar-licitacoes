@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
+from radar import cli
 from radar.analise.cache import CacheArquivos, ProvedorComCache, chave_cache
 from radar.analise.comparacao import comparar
 from radar.analise.evals import (
@@ -16,6 +17,7 @@ from radar.analise.evals import (
     conferir_caso,
     ler_casos,
     para_markdown,
+    slug,
     validar_gabaritos,
 )
 from radar.analise.exigencias import DOCUMENTOS, Achado, esquema_resposta
@@ -121,8 +123,10 @@ def test_respostas_do_prompt_antigo_ficam_isoladas_pela_chave() -> None:
 def test_casos_do_repositorio_sao_validos() -> None:
     erros = [e for e in validar_gabaritos(EVALS) if e.startswith("casos/")]
     assert erros == []
-    nomes = {c.nome for c in ler_casos(EVALS)}
-    assert {"cabo-de-aco", "clausulas-de-execucao"} <= nomes
+    casos = {c.nome: c for c in ler_casos(EVALS)}
+    assert set(casos) == NEGATIVOS | POSITIVOS
+    assert all(casos[n].maximo == {"atestados": 0} for n in NEGATIVOS)
+    assert all(casos[n].minimo.get("atestados", 0) >= 1 for n in POSITIVOS)
     caso = _caso()
     assert caso.maximo == {"atestados": 0}
     assert any("fios partidos" in p for p in caso.paginas)
@@ -177,11 +181,73 @@ def test_respostas_reais_dos_casos_negativos_nao_deixam_atestado(nome: str) -> N
     assert conferir_caso(caso, extracao.exigencias) == []
 
 
-def test_eval_passa_quando_o_modelo_segue_a_regra(tmp_path: Path) -> None:
+NEGATIVOS = {"cabo-de-aco", "clausulas-de-execucao"}
+POSITIVOS = {
+    "quadro-tecnico-operacional",
+    "percentual-da-quantidade",
+    "cat-profissional",
+    "percentual-da-execucao",
+}
+
+
+def test_modelo_que_nao_devolve_nada_passa_nos_negativos_e_falha_nos_positivos(
+    tmp_path: Path,
+) -> None:
+    """O `minimo` pega o modelo que, para não errar, deixou de extrair o atestado verdadeiro
+    (revisão I1): o caso falha no relatório e a CLI sai com erro."""
     raiz = _raiz_so_com_casos(tmp_path)
-    relatorio = avaliar(raiz, ProvedorFalso(), MODELO, CONFIG, "todos", replay=False)
-    assert relatorio.casos == {"cabo-de-aco": [], "clausulas-de-execucao": []}
-    assert "## Casos (0 de 2 falharam)" in para_markdown(relatorio)
+    cache = CacheArquivos(raiz / "respostas")
+    gravador = ProvedorComCache(ProvedorFalso(), cache, "gravar", CONFIG)
+    avaliar(raiz, gravador, MODELO, CONFIG, "todos", replay=False)
+
+    relatorio = avaliar(
+        raiz, ProvedorComCache(None, cache, "replay", CONFIG), MODELO, CONFIG, "ajuste"
+    )
+    assert {n for n, f in relatorio.casos.items() if not f} == NEGATIVOS
+    assert set(relatorio.casos_falhos) == POSITIVOS
+    assert relatorio.casos["quadro-tecnico-operacional"] == ["atestados: 0 < 3"]
+    assert "## Casos (4 de 6 falharam)" in para_markdown(relatorio)
+
+    resultado = runner.invoke(
+        cli.app, ["avaliar", "rodar", "--modo", "replay", "--raiz", str(raiz)]
+    )
+    assert resultado.exit_code == 1
+    assert "casos que falharam:" in resultado.output
+    assert "cat-profissional" in resultado.output
+
+
+class ProvedorDoGabarito:
+    """Devolve os atestados do gabarito do edital do caso (trecho, número e unidade como o
+    gabarito anotou): o modelo ideal. A trava não pode derrubar nenhum."""
+
+    def __init__(self, atestados: list[dict[str, object]]) -> None:
+        self.atestados = atestados
+
+    def gerar(self, pedido: Pedido) -> Resposta:
+        texto = json.dumps({"achados": self.atestados}, ensure_ascii=False)
+        return Resposta(texto=texto, tokens_entrada=1, tokens_saida=1, latencia_ms=1)
+
+
+@pytest.mark.parametrize("nome", sorted(POSITIVOS))
+def test_trava_nao_derruba_os_atestados_do_gabarito_nos_positivos(nome: str) -> None:
+    [caso] = [c for c in ler_casos(EVALS) if c.nome == nome]
+    assert caso.edital is not None
+    gabarito = json.loads(
+        (EVALS / "gabarito" / f"{slug(caso.edital)}.json").read_text(encoding="utf-8")
+    )
+    atestados = [
+        {
+            "campo": "atestado_tecnico",
+            "valor": a["descricao"],
+            "numero": None if a["quantidade"] is None else float(a["quantidade"]),
+            "unidade": a["unidade"] or "",
+            "trecho": a["trecho"],
+        }
+        for a in gabarito["exigencias"]["atestados"]
+    ]
+    extracao = extrair_exigencias(caso.paginas, ProvedorDoGabarito(atestados), MODELO, CONFIG, None)
+    assert extracao.achados_descartados == 0
+    assert conferir_caso(caso, extracao.exigencias) == []
 
 
 def test_casos_ficam_fora_do_conjunto_teste(tmp_path: Path) -> None:
@@ -201,6 +267,29 @@ def test_caso_invalido_aparece_na_validacao(tmp_path: Path) -> None:
     assert validar_gabaritos(raiz) == [
         "casos/cabo-de-aco.json: campo que não é lista: capital_social_minimo"
     ]
+
+
+@pytest.mark.parametrize(
+    ("mudanca", "erro"),
+    [
+        ({"maximo": {}, "minimo": {}}, "sem maximo nem minimo"),
+        ({"maximo": {"atestados": -1}}, "limite negativo em atestados"),
+        ({"maximo": {"atestados": 0}, "minimo": {"atestados": 1}}, "minimo maior que maximo"),
+        ({"edital": "pncp~04691691000178-1-000335/2026"}, "texto do conjunto teste"),
+    ],
+)
+def test_validacao_dos_limites_do_caso(
+    tmp_path: Path, mudanca: dict[str, object], erro: str
+) -> None:
+    raiz = _raiz_so_com_casos(tmp_path)
+    shutil.copytree(EVALS / "gabarito", raiz / "gabarito")
+    shutil.copytree(EVALS / "textos", raiz / "textos")
+    caminho = raiz / "casos" / "cabo-de-aco.json"
+    dados = json.loads(caminho.read_text(encoding="utf-8"))
+    dados.update(mudanca)
+    caminho.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
+    erros = validar_gabaritos(raiz)
+    assert len(erros) == 1 and erro in erros[0]
 
 
 # --- faturamento e rentabilidade --------------------------------------------------------
