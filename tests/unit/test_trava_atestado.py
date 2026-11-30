@@ -10,7 +10,7 @@ import pytest
 
 from radar.analise.exigencias import Achado
 from radar.analise.extrator import delimitar, extrair_exigencias
-from radar.analise.normalizacao import _dobrar, _Texto, ancorar, contexto_anterior
+from radar.analise.normalizacao import _dobrar, _Texto, ancorar
 from radar.analise.provedor import Pedido, Resposta, carregar_config_ia
 from radar.analise.trechos import dividir
 
@@ -95,9 +95,10 @@ def test_o_cenario_tem_o_item_so_num_pedaco_sem_o_titulo() -> None:
     assert "quantitativos mínimos" not in pedaco.texto
     # Não é a página de sobreposição: o item não está em nenhum outro pedaço.
     assert "Item 12.4" not in pedaco.texto.split("[[pagina", 2)[1]
-    # Sem o texto anterior, a trava descartaria (o caminho de perda da re-revisão B1).
-    _, descartados = ancorar([_achado(ITEM_12_4)], pedaco.texto, pedaco.pagina_inicial)
-    assert descartados == 1
+    # Sem o texto anterior, a quantidade se perderia (re-revisão B1): com o cabeçalho de lote
+    # perto, o item ainda fica, mas só marcado (rodada 5, R2).
+    [sem], descartados = ancorar([_achado(ITEM_12_4)], pedaco.texto, pedaco.pagina_inicial)
+    assert descartados == 0 and sem.fora_da_habilitacao and sem.achado.numero is None
 
 
 def test_lote_12_sobrevive_com_a_quantidade_pela_janela_do_pedaco_anterior() -> None:
@@ -126,7 +127,7 @@ def test_nenhum_lote_perde_a_quantidade_em_pedacos_pequenos(lote: int) -> None:
     for pedaco in dividir(paginas, 6000):
         if _Texto.de(pedaco.texto).dobrado.find(_dobrar(alvo)[0]) < 0:
             continue
-        anterior = contexto_anterior(paginas, pedaco.pagina_inicial)
+        anterior = pedaco.antes
         ancorados, descartados = ancorar(
             [_achado(alvo, 800 + lote * 100)], pedaco.texto, pedaco.pagina_inicial, anterior
         )
@@ -285,3 +286,65 @@ def test_prefixo_so_vale_para_o_atestado_e_frase_longa() -> None:
     assert ancorar([visita], texto, 1) == ([], 1)
     curto = _achado("Atestado de rede. Com extensão mínima de 9.999 m de PEAD novo.", 9999)
     assert ancorar([curto], "[[pagina 1]]\nAtestado de rede. Outro texto qualquer.", 1)[1] == 1
+
+
+# --- Rodada 5: consertos da re-revisão 2 ----------------------------------------------------
+
+
+def test_pagina_gigante_ve_a_parte_anterior_da_mesma_pagina() -> None:
+    """R1: página maior que o pedaço vira partes sem sobreposição; o contexto vem das partes
+    que `dividir` gera, não das páginas anteriores (a parte 1 da mesma página entra)."""
+    titulo = "QUALIFICAÇÃO TÉCNICA. A licitante apresentará atestado de capacidade técnica de: "
+    item = "Rede coletora de esgoto, extensão mínima de 3.000 m."
+    parte = 6000 - len("[[pagina 1]]\n")  # o tamanho de cada parte da página gigante
+    filler = "Disposições gerais do edital sem relação. " * 200
+    primeira = (filler[: parte - len(titulo)] + titulo)[:parte]
+    pagina = primeira + item + " " + filler[:3000]
+    [p1, p2, *_] = dividir([pagina], 6000)
+    assert titulo in p1.texto and item in p2.texto and titulo not in p2.texto
+    assert p2.antes.endswith(p1.texto[-100:])
+    ancorados, descartados = ancorar(
+        [_achado(item.rstrip("."), 3000)], p2.texto, p2.pagina_inicial, p2.antes
+    )
+    assert descartados == 0 and ancorados[0].achado.numero == 3000
+
+
+def test_contexto_do_trecho_nao_entra_na_igualdade() -> None:
+    [a] = dividir(["texto curto"], 6000)
+    assert a.antes == "" and "antes" not in repr(a)
+
+
+@pytest.mark.parametrize("lotes", [40, 50])
+def test_quadro_por_lotes_maior_que_a_janela_longa_marca_e_nao_descarta(lotes: int) -> None:
+    """R2: quadro de 24 a 30 mil caracteres, título só no alto: o último lote está além da
+    janela longa, mas o cabeçalho de lote está perto: marcado, nunca descartado."""
+    titulo, linhas = _quadro_por_lotes(lotes)
+    texto = "[[pagina 1]]\n" + titulo + "\n".join(linhas)
+    assert len(texto) > 20000
+    ultimo = next(x for x in linhas if x.startswith(f"Item {lotes}.4"))
+    ancorados, descartados = ancorar([_achado(ultimo, 800 + lotes * 100)], texto, 1)
+    assert descartados == 0
+    assert ancorados[0].fora_da_habilitacao and ancorados[0].achado.numero is None
+
+
+def test_quadro_de_itens_sem_lote_maior_que_a_janela_longa_marca() -> None:
+    itens = "".join(
+        f"Item {k:03d} - Execução de serviço de saneamento tipo {k} com materiais e"
+        f" equipamentos, conforme memorial descritivo | m | {k * 100}\n"
+        for k in range(1, 200)
+    )
+    texto = f"[[pagina 1]]\n13.4 QUALIFICAÇÃO TÉCNICA - quadro de parcelas\n{itens}{FINAL}."
+    assert len(itens) > 20000
+    ancorados, descartados = ancorar([_achado(FINAL, 3000)], texto, 1)
+    assert descartados == 0 and ancorados[0].fora_da_habilitacao
+
+
+def test_cao_so_vale_como_sigla() -> None:
+    """R5: "execu ção" cortado na quebra vira " cao " no dobrado; não é a CAO."""
+    vala = "A Contratada não poderá manter mais de 100 m de vala aberta sem o assentamento."
+    quebrado = "30. EXECU ÇÃO DAS OBRAS\n30.1 Os serviços seguirão o cronograma.\n"
+    _, descartados = ancorar([_achado(vala.rstrip("."), 100)], f"{quebrado}{vala}", 1)
+    assert descartados == 1
+    com_sigla = "13.4 Certidão emitida pelo CREA (CAO) de: "
+    ancorados, descartados = ancorar([_achado(REDE)], f"{com_sigla}{REDE}.", 1)
+    assert descartados == 0

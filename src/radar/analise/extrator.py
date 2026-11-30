@@ -13,7 +13,6 @@ from radar.analise.normalizacao import (
     AchadoAncorado,
     Sinal,
     ancorar,
-    contexto_anterior,
     juntar,
     sem_paginas,
     sinais_do_texto,
@@ -192,7 +191,7 @@ def extrair_exigencias(
             continue
         # O texto antes do pedaço entra só na janela das guardas do atestado (o título do
         # quadro que ficou no pedaço anterior): não vai ao modelo nem à chave do cache.
-        anterior = contexto_anterior(paginas, trecho.pagina_inicial)
+        anterior = trecho.antes
         bons, perdidos = ancorar(achados, trecho.texto, trecho.pagina_inicial, anterior)
         ancorados.extend(
             _marcar_comunicado(a, trecho, paginas_de_retificacao, anterior) for a in bons

@@ -988,8 +988,11 @@ def test_cabecalho_de_lote_sem_titulo_de_habilitacao_nao_segura_a_clausula() -> 
 
     atestados, descartados = extrair([atestado_tecnico(VALA, 100, "m")], texto + VALA)
 
-    # Nem a linguagem larga de comprovação: a trava descarta.
-    assert descartados == 1 and atestados == []
+    # Nem a linguagem larga de comprovação, mas o cabeçalho de lote está perto (pode ser o fim
+    # de um quadro longo): fica marcado, sem quantidade, como na P2 (rodada 5, re-revisão R2).
+    assert descartados == 0
+    [atestado] = atestados
+    assert atestado["quantidade"] is None and atestado["quantidade_sem_lastro"] is True
 
 
 @pytest.mark.parametrize(

@@ -811,6 +811,16 @@ JANELA_DE_HABILITACAO = 3000
 # além da janela. Com um cabeçalho de lote na janela, a busca do título vai mais longe.
 JANELA_COM_LOTES = 4 * JANELA_DE_HABILITACAO
 _CABECALHO_DE_LOTE = re.compile(r"\blote (?:n[o.º]* ?)?\d+\b")
+# Linhas numeradas de um quadro ("Item 12.4 ...", "Item 03 - ..."): duas ou mais na janela
+# curta. Com elas (ou com um cabeçalho de lote), o atestado sem linguagem nem na janela longa
+# cai em marcado, não em descarte: quadro com mais de 20 mil caracteres (re-revisão 2, R2).
+_ITEM_DE_QUADRO = re.compile(r"\bitem (?:n[o.º]* ?)?\d+(?:\.\d+)*\b")
+# A sigla CAO (Certidão de Acervo Operacional). "Execu ção" cortado na quebra de página vira
+# " cao " no dobrado: só vale entre parênteses, com pontos, ou seguida de emissão/registro.
+_CAO = (
+    r"\bc\.a\.o\b|\(cao\)"
+    r"|\bcao\b(?=\s*(?:[-:(]|emitid|registrad|expedid|d[oe] crea|no crea|junto))"
+)
 # "Atestado de visita", atestado médico e o "Atestado de Execução dos Serviços" (ou "de
 # Obras") que a contratante emite no fim do contrato não são habilitação técnica.
 _HABILITACAO_TECNICA = re.compile(
@@ -824,7 +834,7 @@ _HABILITACAO_TECNICA = re.compile(
     r"|\bcapacidade operacional\b(?=[^.;]{0,80}"
     r"\b(?:licitante|proponente|empresa|concorrente|comprov|atestad))"
     r"|\bcapacitacao tecnic|\bqualificacao tecnic"
-    r"|\bhabilitacao tecnic|\bacervo (?:tecnic|operacional)|\bcat\b|\bcao\b"
+    r"|\bhabilitacao tecnic|\bacervo (?:tecnic|operacional)|\bcat\b|" + _CAO + r""
     r"|\bcomprovacao de aptidao|\baptidao (?:tecnic|para (?:o )?desempenho|para (?:a )?execucao)"
     r"|\bparcelas? de maior relevancia|\bquantitativos? minimos?\b|\bquadro de quantitativos\b"
     r"|\bexperiencia (?:anterior|previa|d[ao]s? (?:proponente|licitante|profissiona|empresa))"
@@ -870,7 +880,7 @@ def _em_habilitacao_tecnica(
 # execução, serviço similar, técnico-operacional... Quem passa aqui e não lá fica marcado.
 _COMPROVACAO_DE_HABILITACAO = re.compile(
     r"\batestad[oa]s?\b(?! de (?:visita|vistoria|saude)\b| medic)"
-    r"|\bacervo\b|\bcat\b|\bcao\b|\bcertidao de acervo|\baptidao\b"
+    r"|\bacervo\b|\bcat\b|" + _CAO + r"|\bcertidao de acervo|\baptidao\b"
     # "Experiência" solta é larga ("o encarregado deverá ter experiência em obras", re-revisão
     # N3): só a anterior, prévia, mínima, comprovada ou a da licitante.
     r"|\bexperiencia (?:anterior|previa|minima|comprovada|similar|compativel"
@@ -921,17 +931,14 @@ def _com_linguagem_de_habilitacao(texto: _Texto, inicio: int, fim: int, anterior
 JANELA_LONGA = 20000
 
 
+def _em_quadro(texto: _Texto, inicio: int, fim: int, anterior: str = "") -> bool:
+    janela, _ = _janela(texto, inicio, fim, JANELA_DE_HABILITACAO, anterior)
+    return bool(_CABECALHO_DE_LOTE.search(janela)) or len(_ITEM_DE_QUADRO.findall(janela)) >= 2
+
+
 def _linguagem_na_janela_longa(texto: _Texto, inicio: int, fim: int, anterior: str = "") -> bool:
     janela, _ = _janela(texto, inicio, fim, JANELA_LONGA, anterior)
     return bool(_COMPROVACAO_DE_HABILITACAO.search(janela))
-
-
-def contexto_anterior(paginas: list[str], pagina_inicial: int) -> str:
-    """O fim do texto que vem antes do pedaço (as páginas anteriores à primeira dele), do
-    tamanho da maior janela: só para as guardas de seção da ancoragem. Não vai ao modelo, não
-    entra na chave do cache e nunca é lastro de trecho."""
-    # O dobrado colapsa espaços: com folga, a janela longa continua inteira depois de dobrar.
-    return "\n".join(paginas[: max(0, pagina_inicial - 1)])[-2 * JANELA_LONGA :]
 
 
 # Atestado citado com uma palavra trocada no fim ("item(ns) oferecido(s)" por "ofertado(s)",
@@ -1076,7 +1083,9 @@ def ancorar(
         if achado.campo == "atestado_tecnico" and not _com_linguagem_de_habilitacao(
             dobrado, inicio, fim, contexto
         ):
-            if not _linguagem_na_janela_longa(dobrado, inicio, fim, contexto):
+            if not _linguagem_na_janela_longa(dobrado, inicio, fim, contexto) and not _em_quadro(
+                dobrado, inicio, fim, contexto
+            ):
                 descartados += 1
                 _descartar("atestado_sem_habilitacao", achado.campo)
                 continue
