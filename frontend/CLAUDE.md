@@ -9,6 +9,7 @@ Antes de criar um componente: `astryx search`, depois `src/componentes/`; compon
 - **Rotas (lista fechada da v1)**, todas em `src/rotas.tsx`, que também gera o menu:
   - `/`: painel (primeiro no menu)
   - `/editais`: lista de editais (no menu)
+  - `/mercado`: mapa de prospecção, indicadores de água (SINISA) por município (no menu)
   - `/edital/:id`: detalhe
   - `/entrar`: login por código no e-mail (Cognito, `src/dados/sessao.ts`); com a fonte de exemplo é só visual
   - `*`: 404 ("Página não encontrada", com link para a lista (`/editais`)); captura o resto, fica por último e fora do menu

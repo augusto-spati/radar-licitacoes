@@ -306,6 +306,9 @@ export function criarFonteExemplo(
     // Nem preços de referência: o detalhe mostra "sem preços".
     precos: async () => null,
     status: async () => ({atualizado_em: dados.atualizado_em}),
+    // O exemplo é público e não traz os indicadores do SINISA: tabela vazia e sem selo.
+    mercado: async () => ({total: 0, municipios: []}),
+    mercadoDoEdital: async () => null,
     // Triagem só em memória: some ao recarregar a página.
     triar: async (id, estado, motivo) => {
       exigir(id);

@@ -8,6 +8,9 @@ import type {
   Historico,
   Linha,
   Lista,
+  Mercado,
+  MercadoEdital,
+  OrdenacaoMercado,
   Painel,
   Precos,
   Preferencias,
@@ -34,6 +37,13 @@ export type Filtros = {
   ordem?: Criterio[];
 };
 
+export type FiltrosMercado = {
+  ufs?: UF[];
+  ordenar?: OrdenacaoMercado;
+  /** Só delegação que termina em até N anos (as vencidas entram). */
+  venceEmAnos?: number;
+};
+
 export interface Fonte {
   listar(f: Filtros): Promise<Lista>;
   obter(id: string): Promise<EditalDetalhe | null>;
@@ -44,6 +54,10 @@ export interface Fonte {
   /** Preços de referência das linhas do edital (lista vazia sem casos); null se o edital não existe. */
   precos(id: string): Promise<Precos | null>;
   status(): Promise<Status>;
+  /** Mapa de prospecção: indicadores de água (SINISA) dos municípios das UFs. */
+  mercado(f: FiltrosMercado): Promise<Mercado>;
+  /** Indicadores do município do edital (`municipio` nulo sem dados); null se o edital não existe. */
+  mercadoDoEdital(id: string): Promise<MercadoEdital | null>;
   /** Grava (ou troca) a triagem do edital; devolve o que ficou gravado. */
   triar(id: string, estado: EstadoTriagem, motivo?: string | null): Promise<Triagem>;
   /** Volta o edital a "sem triagem". */

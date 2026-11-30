@@ -6,6 +6,7 @@ import type {
   FiltroVeredito,
   FonteEdital,
   Linha,
+  MunicipioMercado,
   Triagem,
   UF,
 } from './tipos';
@@ -319,3 +320,47 @@ export const ordemAplicavel = (
   prioridade: readonly Criterio[],
   disponiveis: readonly Criterio[],
 ): Criterio[] => prioridade.filter(c => disponiveis.includes(c));
+
+/** Percentual que a API já manda de 0 a 100 ("48.5") em inteiro ("49%"); nulo vira travessão. */
+export function formatarPercentual100(v: string | null): string {
+  const n = v === null || v.trim() === '' ? NaN : Number(v);
+  return Number.isFinite(n) ? `${Math.round(n + FOLGA_ARREDONDAMENTO)}%` : '—';
+}
+
+/** "1,2 mi", "250 mil" ou "9.000" habitantes; nulo vira travessão. */
+export function formatarPopulacao(n: number | null): string {
+  if (n === null) return '—';
+  if (n >= LIMIAR_MILHAO) return `${numero(n / 1_000_000, 1)} mi`;
+  if (n >= 10_000) return `${numero(n / 1_000, 0)} mil`;
+  return numero(n, 0);
+}
+
+/** Perdas por ligação ("520.3") em "520 l/lig/dia"; nulo vira travessão. */
+export function formatarPerdasLigacao(v: string | null): string {
+  const n = v === null || v.trim() === '' ? NaN : Number(v);
+  return Number.isFinite(n) ? `${numero(n, 0)} l/lig/dia` : '—';
+}
+
+type IndicadoresMercado = Pick<
+  MunicipioMercado,
+  'perdas_distribuicao' | 'perdas_por_ligacao' | 'hidrometracao' | 'termino_delegacao' | 'fonte'
+>;
+
+/**
+ * Uma linha dos indicadores do município: "Perdas 48% (SINISA 2023) · 520 l/lig/dia ·
+ * hidrometração 72% · delegação até 06/2028". O que não tem dado fica de fora.
+ */
+export function resumoMercado(m: IndicadoresMercado): string {
+  const perdas =
+    m.perdas_distribuicao === null
+      ? `Sem perdas medidas (${m.fonte})`
+      : `Perdas ${formatarPercentual100(m.perdas_distribuicao)} (${m.fonte})`;
+  return [
+    perdas,
+    m.perdas_por_ligacao === null ? null : formatarPerdasLigacao(m.perdas_por_ligacao),
+    m.hidrometracao === null ? null : `hidrometração ${formatarPercentual100(m.hidrometracao)}`,
+    m.termino_delegacao === null ? null : `delegação até ${formatarMesAno(m.termino_delegacao)}`,
+  ]
+    .filter(p => p !== null)
+    .join(' · ');
+}

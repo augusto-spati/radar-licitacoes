@@ -31,3 +31,8 @@ export type ReferenciaPreco = components['schemas']['ReferenciaOut'];
 // Prioridade da ordenação (etapa 8c): critérios fechados e a preferência de quem usa.
 export type Criterio = components['schemas']['Criterio'];
 export type Preferencias = components['schemas']['PreferenciasOut'];
+// Mapa de prospecção: indicadores de água (SINISA) por município e os do município do edital.
+export type Mercado = components['schemas']['MercadoOut'];
+export type MunicipioMercado = components['schemas']['MunicipioMercadoOut'];
+export type MercadoEdital = components['schemas']['MercadoEditalOut'];
+export type OrdenacaoMercado = components['schemas']['OrdenacaoMercado'];

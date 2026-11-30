@@ -11,7 +11,7 @@ import {neutralTheme} from '@astryxdesign/theme-neutral/built';
 import {LinkDoRoteador} from '../App';
 import type {Fonte} from '../dados/fonte';
 import {FonteContext} from '../dados/FonteContext';
-import type {Criterio, EditalDetalhe} from '../dados/tipos';
+import type {Criterio, EditalDetalhe, MunicipioMercado} from '../dados/tipos';
 
 /** Relógio parado em `agora` em cada teste (só o Date; os timers seguem reais), com limpeza da tela. */
 export function fixarRelogio(agora: Date) {
@@ -64,6 +64,8 @@ export function fonteFalsa(parcial: Partial<Fonte> = {}): Fonte {
       disponiveis: TODOS_OS_CRITERIOS,
     }),
     salvarPrioridade: async prioridade => ({prioridade, disponiveis: TODOS_OS_CRITERIOS}),
+    mercado: async () => ({total: 0, municipios: []}),
+    mercadoDoEdital: async () => null,
     ...parcial,
   };
 }
@@ -95,6 +97,33 @@ export function edital(parcial: Partial<EditalDetalhe> = {}): EditalDetalhe {
     valor_do_edital: false,
     municipio_do_edital: false,
     orcamento_sigiloso: false,
+    ...parcial,
+  };
+}
+
+/** Indicadores FICTÍCIOS de um município (o repositório é público). */
+export function municipioMercado(parcial: Partial<MunicipioMercado> = {}): MunicipioMercado {
+  return {
+    codigo_ibge: 3599901,
+    ano: 2023,
+    uf: 'SP',
+    municipio: 'Holambra',
+    fonte: 'SINISA 2023',
+    prestador: 'Serviço Autônomo de Água do Exemplo',
+    sigla_prestador: 'SAAE-EX',
+    natureza_juridica: 'Autarquia',
+    populacao_total: 250000,
+    populacao_atendida: 240000,
+    perdas_distribuicao: '48.5',
+    perdas_por_ligacao: '520.3',
+    hidrometracao: '72.1',
+    perdas_faturamento: '41.0',
+    instrumento_delegacao: 'Contrato de Programa',
+    termino_delegacao: '2028-06-01',
+    anos_ate_termino: '1.5',
+    potencial: 82,
+    editais_abertos: 1,
+    editais_total: 3,
     ...parcial,
   };
 }

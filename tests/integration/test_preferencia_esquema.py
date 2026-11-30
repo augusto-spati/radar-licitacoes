@@ -25,6 +25,8 @@ LEITURA_API = (
 ESCRITA_API = {
     "triagem": {"SELECT", "INSERT", "UPDATE", "DELETE"},
     "preferencia_usuario": {"SELECT", "INSERT", "UPDATE"},
+    # 0031: mapa de prospecção, só leitura.
+    "indicador_municipio": {"SELECT"},
 }
 
 _INSERIR = text(

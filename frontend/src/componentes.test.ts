@@ -29,6 +29,7 @@ const COMPONENTES = [
   'ReguaDesconto.tsx',
   'SecaoPainel.tsx',
   'SeloFonte.tsx',
+  'SeloMercado.tsx',
   'Shell.tsx',
   'TokensLinhas.tsx',
   'TriagemEdital.tsx',

@@ -16,6 +16,7 @@ import {Aderencia} from '../componentes/Aderencia';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {HistoricoOrgao} from '../componentes/HistoricoOrgao';
 import {PrecosReferencia} from '../componentes/PrecosReferencia';
+import {SeloMercado} from '../componentes/SeloMercado';
 import {TokensLinhas} from '../componentes/TokensLinhas';
 import {TriagemEdital} from '../componentes/TriagemEdital';
 import {useFonte} from '../dados/FonteContext';
@@ -118,6 +119,20 @@ function PrecosDoEdital({id}: {id: string}) {
   return <PrecosReferencia carga={carga} onTentarDeNovo={tentarDeNovo} />;
 }
 
+// Indicadores do município (SINISA): uma linha nos dados do edital, só quando há dado.
+// Carregando, com erro ou sem indicador, a linha não aparece (não é informação do edital).
+function MercadoDoEdital({id}: {id: string}) {
+  const fonte = useFonte();
+  const {carga} = useCarga(() => fonte.mercadoDoEdital(id), id);
+  const municipio = carga.estado === 'pronto' ? (carga.dados?.municipio ?? null) : null;
+  if (municipio === null) return null;
+  return (
+    <MetadataListItem label="Mercado do município">
+      <SeloMercado municipio={municipio} />
+    </MetadataListItem>
+  );
+}
+
 // O mesmo limite do back (o `htmlMaxLength` conta em UTF-16, então nunca passa dele).
 const MAX_MOTIVO = 200;
 const FALHA_MOTIVO: Partial<Record<ResultadoTriagem, string>> = {
@@ -206,6 +221,7 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
             <MetadataListItem label="Órgão">{edital.orgao_nome}</MetadataListItem>
             <MetadataListItem label="CNPJ do órgão">{formatarCnpj(edital.orgao_cnpj)}</MetadataListItem>
             <MetadataListItem label="Município/UF">{localidadeComOrigem(edital)}</MetadataListItem>
+            <MercadoDoEdital id={edital.id_publico} />
             <MetadataListItem label="Modalidade">{edital.modalidade_nome}</MetadataListItem>
             <MetadataListItem label="Situação">{edital.situacao_nome}</MetadataListItem>
             <MetadataListItem label="Valor estimado">{valorComOrigem(edital)}</MetadataListItem>
