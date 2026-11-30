@@ -11,9 +11,13 @@ from pydantic import BaseModel, StringConstraints, model_validator
 
 from radar.analise import (
     AnaliseLida,
+    CampoRisco,
     SituacaoItem,
     StatusDocumento,
+    TipoPrazo,
     Veredito,
+    data_hora_iso,
+    ler_ficha,
     pagina_no_documento,
 )
 from radar.api.identidade import nome_de_exibicao
@@ -268,6 +272,46 @@ class DocumentoAnaliseOut(BaseModel):
     status: StatusDocumento
 
 
+class RiscoOut(BaseModel):
+    """Item da ficha "Riscos e pagamento": informativo, não entra no veredito."""
+
+    campo: CampoRisco
+    # Categoria do item quando o campo tem (multa, rescisao, prazo, equipe, gps...).
+    tipo: str
+    # Linha pronta em pt-BR ("medição mensal; prazo de 30 dias").
+    texto: str
+    numero: str | None
+    unidade: str
+    # O edital traz mais de um valor (critério de julgamento, modo de disputa).
+    conflito: bool
+    # O número que a IA citou não está no trecho: confira no trecho.
+    numero_a_conferir: bool
+    trecho: str
+    documento: str | None
+    pagina: int | None
+
+
+class PrazoProcessoOut(BaseModel):
+    """Prazo do processo, com datas ISO (base de um futuro .ics). `data` e `hora` saem do
+    trecho do edital; `data_hora` junta as duas no horário de Brasília."""
+
+    tipo: TipoPrazo
+    # AAAA-MM-DD.
+    data: str | None
+    # HH:MM, horário de Brasília.
+    hora: str | None
+    # ISO 8601 com fuso (2026-12-10T09:30:00-03:00); só quando há data e hora.
+    data_hora: str | None
+    # Fim do período (visita técnica), AAAA-MM-DD.
+    data_fim: str | None
+    # Prazo relativo: dias antes da abertura ("até 3 dias úteis antes").
+    dias_antes: int | None
+    dias_uteis: bool
+    trecho: str
+    documento: str | None
+    pagina: int | None
+
+
 class AnaliseOut(BaseModel):
     id_publico: str
     modelo: str
@@ -277,19 +321,67 @@ class AnaliseOut(BaseModel):
     incompleta: bool
     aviso: str
     itens: list[ItemAnaliseOut]
+    # Ficha de risco e caixa e prazos do processo: informativos, fora do veredito.
+    riscos: list[RiscoOut]
+    prazos_processo: list[PrazoProcessoOut]
     documentos: list[DocumentoAnaliseOut]
 
 
-def _item_out(item: dict[str, object], lida: AnaliseLida) -> ItemAnaliseOut:
+def _local(lida: AnaliseLida, pagina: object) -> tuple[str | None, int | None]:
     """A página gravada é a do texto juntado dos documentos; a API devolve a do PDF."""
-    pagina = item.get("pagina")
-    local = pagina_no_documento(lida.documentos, pagina if isinstance(pagina, int) else None)
-    documento, no_pdf = (None, pagina) if local is None else (local[0].titulo, local[1])
+    numero = pagina if isinstance(pagina, int) else None
+    local = pagina_no_documento(lida.documentos, numero)
+    return (None, numero) if local is None else (local[0].titulo, local[1])
+
+
+def _item_out(item: dict[str, object], lida: AnaliseLida) -> ItemAnaliseOut:
+    documento, no_pdf = _local(lida, item.get("pagina"))
     return ItemAnaliseOut.model_validate({**item, "documento": documento, "pagina": no_pdf})
+
+
+def _ficha_out(lida: AnaliseLida) -> tuple[list[RiscoOut], list[PrazoProcessoOut]]:
+    riscos, prazos = ler_ficha(lida.analise.exigencias)
+    riscos_out: list[RiscoOut] = []
+    for lido in riscos:
+        item = lido.item
+        documento, pagina = _local(lida, item.pagina)
+        riscos_out.append(
+            RiscoOut(
+                campo=item.campo,
+                tipo=item.tipo,
+                texto=lido.texto,
+                numero=_decimal(item.numero),
+                unidade=item.unidade,
+                conflito=item.conflito,
+                numero_a_conferir=item.numero_sem_lastro,
+                trecho=item.trecho,
+                documento=documento,
+                pagina=pagina,
+            )
+        )
+    prazos_out: list[PrazoProcessoOut] = []
+    for prazo in prazos:
+        documento, pagina = _local(lida, prazo.pagina)
+        prazos_out.append(
+            PrazoProcessoOut(
+                tipo=prazo.tipo,
+                data=None if prazo.data is None else prazo.data.isoformat(),
+                hora=prazo.hora,
+                data_hora=data_hora_iso(prazo.data, prazo.hora),
+                data_fim=None if prazo.data_fim is None else prazo.data_fim.isoformat(),
+                dias_antes=prazo.dias_antes,
+                dias_uteis=prazo.dias_uteis,
+                trecho=prazo.trecho,
+                documento=documento,
+                pagina=pagina,
+            )
+        )
+    return riscos_out, prazos_out
 
 
 def analise_out(lida: AnaliseLida) -> AnaliseOut:
     analise = lida.analise
+    riscos, prazos = _ficha_out(lida)
     return AnaliseOut(
         id_publico=id_publico(analise.fonte, analise.id_na_fonte),
         modelo=analise.modelo,
@@ -299,6 +391,8 @@ def analise_out(lida: AnaliseLida) -> AnaliseOut:
         incompleta=analise.incompleta,
         aviso=AVISO_ANALISE,
         itens=[_item_out(i, lida) for i in analise.comparacao.get("itens", [])],
+        riscos=riscos,
+        prazos_processo=prazos,
         documentos=[
             DocumentoAnaliseOut(
                 titulo=d.titulo,
