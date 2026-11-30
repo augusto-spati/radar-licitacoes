@@ -1,7 +1,8 @@
 """Exigências × perfil por regras determinísticas. O LLM não decide a aptidão."""
 
+from collections.abc import Mapping
 from decimal import Decimal
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel
 
@@ -15,6 +16,7 @@ from radar.analise.exigencias import (
     ValorEvidencia,
     Verificacao,
 )
+from radar.analise.medicao import campos_medidos, medido
 from radar.analise.modelos import Veredito
 from radar.analise.normalizacao import (
     alternativa_por_patrimonio,
@@ -38,6 +40,9 @@ class ItemComparacao(BaseModel):
     # releu às cegas e achou o mesmo), "divergente" (o item virou `verificar`) ou vazio (sem
     # selo).
     verificacao: Verificacao = ""
+    # O campo tem acerto medido e aprovado (`[campos_medidos]` de config/ia.toml)? `False`:
+    # lido pela IA, ainda não conferido; nunca fica em `nao_atende` (`conter`).
+    medido: bool = True
 
 
 class Comparacao(BaseModel):
@@ -499,10 +504,16 @@ def _atestado(exigido: Atestado, perfil: Perfil) -> ItemComparacao:
     )  # fmt: skip
 
 
-def comparar(exigencias: Exigencias, perfil: Perfil, incompleta: bool) -> Comparacao:
+def comparar(
+    exigencias: Exigencias,
+    perfil: Perfil,
+    incompleta: bool,
+    medidos: frozenset[str] | None = None,
+) -> Comparacao:
     """Um item por exigência presente e o veredito, segundo o que foi extraído.
 
-    A ficha de risco e caixa (`riscos`, `prazos_processo`) não entra: é informativa."""
+    A ficha de risco e caixa (`riscos`, `prazos_processo`) não entra: é informativa. Campo
+    fora de `medidos` (padrão: o registro de config/ia.toml) no máximo dá `verificar`."""
     itens: list[ItemComparacao] = []
     e = exigencias
     if e.capital_social_minimo is not None:
@@ -552,12 +563,38 @@ def comparar(exigencias: Exigencias, perfil: Perfil, incompleta: bool) -> Compar
         itens.append(_qualificacao(e.qualificacao_pessoal, perfil))
     itens.extend(_atestado(a, perfil) for a in e.atestados)
 
+    if medidos is None:
+        medidos = campos_medidos()
+    itens = conter(itens, medidos, e.model_dump(mode="json"))
+    return Comparacao(veredito=veredito_dos_itens(itens, incompleta), itens=itens)
+
+
+MOTIVO_NAO_MEDIDO = (
+    "campo lido pela IA, ainda sem acerto medido: não elimina sozinho, confira no trecho"
+)
+
+
+def conter(
+    itens: list[ItemComparacao], medidos: frozenset[str], exigencias: Mapping[str, Any]
+) -> list[ItemComparacao]:
+    """Marca `medido` em cada item e tira do `nao_atende` o que não tem acerto medido: no
+    máximo `verificar`. `atende` e `informativo` não mudam (não pesam contra o veredito)."""
+    contidos: list[ItemComparacao] = []
+    for item in itens:
+        if medido(item.campo, medidos, exigencias):
+            contidos.append(item.model_copy(update={"medido": True}))
+            continue
+        mudanca: dict[str, Any] = {"medido": False}
+        if item.situacao == "nao_atende":
+            mudanca |= {"situacao": "verificar", "motivo": f"{item.motivo} ({MOTIVO_NAO_MEDIDO})"}
+        contidos.append(item.model_copy(update=mudanca))
+    return contidos
+
+
+def veredito_dos_itens(itens: list[ItemComparacao], incompleta: bool) -> Veredito:
     situacoes = {i.situacao for i in itens}
-    veredito: Veredito
     if "nao_atende" in situacoes:
-        veredito = "inapto"
-    elif "verificar" in situacoes or incompleta:
-        veredito = "verificar"
-    else:
-        veredito = "apto"
-    return Comparacao(veredito=veredito, itens=itens)
+        return "inapto"
+    if "verificar" in situacoes or incompleta:
+        return "verificar"
+    return "apto"

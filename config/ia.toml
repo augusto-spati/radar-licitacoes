@@ -47,6 +47,33 @@ caracteres_por_trecho = 30000
 max_trechos = 34
 max_tokens = 4096
 
+# Registro único dos campos da extração que a tela mostra como dado firme
+# (src/radar/analise/medicao.py). Campo fora da lista é "lido pela IA, ainda não conferido": a
+# tela o recolhe numa seção à parte com o selo "a conferir", a comparação nunca o deixa em
+# `nao_atende` (no máximo `verificar`) e ponto contestável que depende dele vira hipótese.
+# Os nomes são os de `Campo` (exigencias.py), mais `capital_pl_percentual`: o capital ou o
+# patrimônio exigido em % (o `percentual` ao lado do valor em reais). Nome desconhecido falha.
+#
+# 30/11/2026 (contenção): nenhum campo tem acerto medido e aprovado por gabarito conferido
+# (`evals/linha_de_base.json` vazio). Ficam na lista, por decisão, os campos antigos que já
+# decidem o veredito desde a etapa 6 e passaram pelas rodadas de guardas (trecho literal,
+# número no trecho, categórico só no encaixe exato, conflito e dúvida viram `verificar`). Ficam
+# fora: os 13 campos novos do PR #72 e os antigos que não decidem o veredito (prazo de
+# execução, valor estimado e município). Campo só entra aqui com F1 medido nos evals e aprovado
+# pelo Augusto.
+[campos_medidos]
+medidos = [
+    "atestado_tecnico",
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta",
+    "garantia_contratual",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "documento_habilitacao",
+]
+
 [modelos."amazon.nova-lite-v1:0"]
 modo_saida = "ferramenta"
 entrada_usd_mtok = 0.06

@@ -3,11 +3,17 @@ página, a ficha de risco não entra na comparação e o Bedrock não é chamado
 
 import json
 from decimal import Decimal
+from functools import partial
 
-from radar.analise.comparacao import comparar
+from radar.analise.comparacao import comparar as _comparar
 from radar.analise.extrator import SISTEMA, extrair_exigencias
+from radar.analise.medicao import TODOS
 from radar.analise.perfil import IndicesPerfil, Perfil
 from radar.analise.provedor import ConfigIA, Pedido, PrecoModelo, Resposta
+
+# Estes testes medem a regra de cada campo; a contenção dos campos sem acerto medido tem
+# teste próprio (test_contencao_campos_ia.py).
+comparar = partial(_comparar, medidos=TODOS)
 
 MODELO = "amazon.nova-lite-v1:0"
 CONFIG = ConfigIA(
