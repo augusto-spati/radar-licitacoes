@@ -24,6 +24,13 @@ from radar.editais import limite_inexequivel, regime_do_orgao
         ("pncp", "SANEAMENTO TESTE S/A", "lei_13303"),
         ("pncp", "DAE S/A - AGUA E ESGOTO", "lei_13303"),
         ("pncp", "EMPRESA MUNICIPAL DE SANEAMENTO", "lei_13303"),
+        # Os mesmos nomes do catálogo de pontos contestáveis (auditoria de 30/11/2026).
+        ("pncp", "CIA URBANIZADORA DA NOVA CAPITAL DO BRASIL - NOVACAP", "lei_13303"),
+        ("pncp", "Companhia de Habitação da Baixada Santista/SP", "lei_13303"),
+        ("pncp", "COHAB SANTISTA", "lei_13303"),
+        ("pncp", "SERVICO DE AGUA E ESGOTO DE PIRASSUNUNGA", "lei_14133"),
+        ("pncp", "SAEP", "lei_14133"),
+        ("pncp", "Secretaria de Habitação e Urbanização", "lei_14133"),
         ("pncp", "SERVIÇO AUTÔNOMO DE ÁGUA E ESGOTO", "lei_14133"),
         ("pncp", "SAAE DE S.A. DO SUL", "lei_14133"),
         ("pncp", "MUNICIPIO DE ASSIS", "lei_14133"),

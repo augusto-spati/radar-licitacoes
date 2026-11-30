@@ -194,7 +194,13 @@ def test_pontos_com_evidencia_na_pagina_do_pdf_e_minuta(
     assert cliente.get(ROTA.replace("/2026", "%2F2026")).json() == corpo
 
 
-CONSORCIO_VEDADO = {"consorcio": {"valor": "vedado", "trecho": "vedado", "pagina": 5}}
+CONSORCIO_VEDADO = {
+    "consorcio": {
+        "valor": "vedado",
+        "trecho": "É vedada a participação de empresas reunidas em consórcio.",
+        "pagina": 5,
+    }
+}
 
 
 def test_edital_que_nao_esta_aberto_nao_tem_minuta_e_a_resposta_diz_por_que(
@@ -208,6 +214,34 @@ def test_edital_que_nao_esta_aberto_nao_tem_minuta_e_a_resposta_diz_por_que(
     assert [p["id"] for p in corpo["pontos_contestaveis"]] == ["consorcio-vedado"]
     assert corpo["minuta"] is None
     assert corpo["minuta_indisponivel"] == "Minuta indisponível: o edital não está aberto."
+
+
+def test_prazo_vencido_nao_gera_minuta_e_a_resposta_diz_quando_encerrou(
+    sessao: Session, tmp_path: Path
+) -> None:
+    """Produção, 30/11/2026: três minutas saíam com o prazo já vencido, e o aviso ficava só
+    nas notas internas. Sessão em 09/12, limite estimado em 04/12; no dia 07/12 não há peça."""
+    filtro = tmp_path / "filtro.toml"
+    filtro.write_text('ufs = ["SP"]\nmodalidades = [6]\n\n[linhas]\nx = ["y"]\n', encoding="utf-8")
+    fabrica = cast(Callable[[], Session], lambda: _SessaoEmprestada(sessao))
+    depois = datetime(2026, 12, 7, 9, 0, tzinfo=ZoneInfo("America/Sao_Paulo"))
+    no_dia = datetime(2026, 12, 4, 18, 0, tzinfo=ZoneInfo("America/Sao_Paulo"))
+    _registrar(sessao)
+    _analisar(sessao, CONSORCIO_VEDADO)
+
+    corpo = TestClient(criar_app(fabrica, filtro, relogio=lambda: depois)).get(ROTA).json()
+
+    assert corpo["prazo"]["vencido"] is True and corpo["prazo"]["data_limite"] == "2026-12-04"
+    assert [p["id"] for p in corpo["pontos_contestaveis"]] == ["consorcio-vedado"]
+    assert corpo["minuta"] is None
+    assert corpo["minuta_indisponivel"].startswith(
+        "Minuta indisponível: o prazo estimado para impugnar ou pedir esclarecimento encerrou"
+        " em 04/12/2026."
+    )
+    # No último dia do prazo a peça ainda sai.
+    ainda = TestClient(criar_app(fabrica, filtro, relogio=lambda: no_dia)).get(ROTA).json()
+    assert ainda["prazo"]["vencido"] is False
+    assert ainda["minuta"] is not None and ainda["minuta_indisponivel"] is None
 
 
 def test_minuta_reprovada_pelo_validador_aparece_na_resposta(

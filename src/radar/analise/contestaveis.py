@@ -23,14 +23,14 @@ import unicodedata
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
-from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal, InvalidOperation
 from importlib import resources
 from pathlib import Path
 from typing import Any, Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from radar.analise.normalizacao import base_do_percentual
+from radar.analise.normalizacao import base_do_percentual, classe_da_vedacao_de_consorcio
 
 # Os dois regimes que o catálogo conhece (chaves de força, prazo e texto)...
 Regime = Literal["lei_14133", "lei_13303"]
@@ -875,6 +875,168 @@ _IMPOE_PISO = re.compile(
 )
 ClasseDoAtestado = Literal["quantidade", "fracao"]
 
+# Numeral como o edital escreve: "4.500.000", "1.202,50", "414,4", "01".
+_NUMERAL = re.compile(r"\d+(?:\.\d+)*(?:,\d+)?")
+_MILHAR = re.compile(r"\d{1,3}(?:\.\d{3})+")
+# A extração guarda comprimento em km ("4.500.000 m" vira 4500 km, para comparar com o
+# perfil). Na tela e na minuta vale o que o edital escreveu.
+_FATOR_DA_UNIDADE_GRAVADA = {"km": Decimal(1000)}
+_COMPRIMENTO_ESCRITO = re.compile(
+    r"(?: \([^)]*\))? ?(km|quilometros?|metros?(?: lineares)?|ml|m)(?![\w²³/])"
+)
+# O que vem colado ao número: "m", "m³", "t", "un", "l/s" (nunca outro número ou "%").
+_UNIDADE_COLADA = re.compile(r" ?([a-z²³/]{1,8}[23]?)(?![\w%])")
+
+
+@dataclass(frozen=True)
+class _Escrito:
+    """A quantidade do atestado como está no trecho (plano): o numeral e onde ele fica."""
+
+    texto: str
+    numeral: str
+    inicio: int
+    fim: int
+
+
+def _valores(numeral: str) -> set[Decimal]:
+    """Os valores que o numeral pode ter ("4.500" é milhar ou decimal; com vírgula, um só)."""
+    if "," in numeral:
+        candidatos = [numeral.replace(".", "").replace(",", ".")]
+    elif _MILHAR.fullmatch(numeral):
+        candidatos = [numeral.replace(".", ""), numeral]
+    else:
+        candidatos = [numeral]
+    valores: set[Decimal] = set()
+    for candidato in candidatos:
+        try:
+            valores.add(Decimal(candidato))
+        except InvalidOperation:  # "22.2.2.1" é número de item, não quantidade
+            continue
+    return valores
+
+
+def _escrito(atestado: Mapping[str, Any]) -> _Escrito | None:
+    """Onde a quantidade gravada está escrita no trecho, na unidade do edital."""
+    quantidade = _decimal(atestado.get("quantidade"))
+    trecho = atestado.get("trecho")
+    if quantidade is None or not isinstance(trecho, str):
+        return None
+    aceitos = {quantidade}
+    fator = _FATOR_DA_UNIDADE_GRAVADA.get(_plano(str(atestado.get("unidade") or "")))
+    if fator is not None:
+        aceitos.add(quantidade * fator)
+    texto = _plano(trecho)
+    for m in _NUMERAL.finditer(texto):
+        if _valores(m[0]) & aceitos:
+            return _Escrito(texto, m[0], m.start(), m.end())
+    return None
+
+
+def _quantidade_do_atestado(atestado: Mapping[str, Any], exigido: Decimal) -> str:
+    """Número e unidade como o edital escreve. Comprimento gravado em km sai na unidade do
+    trecho ("4.500.000 m", não "4.500 km"); se o trecho não traz a unidade ao lado do número
+    (o modelo pode ter lido "M3" como metro), sai só o número, nunca uma unidade convertida."""
+    unidade = atestado.get("unidade")
+    if _plano(str(unidade or "")) not in _FATOR_DA_UNIDADE_GRAVADA:
+        return _quantidade(exigido, unidade)
+    escrito = _escrito(atestado)
+    if escrito is None:
+        return _quantidade(exigido, unidade)
+    colada = _COMPRIMENTO_ESCRITO.match(escrito.texto, escrito.fim)
+    return f"{escrito.numeral} {colada[1]}" if colada else escrito.numeral
+
+
+# "No mínimo 01 (um) Atestado de Capacidade Técnica", "01 (uma) certidão ou atestado": o
+# número conta documentos, não serviço (Louveira e Boa Esperança do Sul, 30/11/2026).
+_CONTAGEM_DE_DOCUMENTOS = re.compile(
+    r"\b(\d+)(?: \(\w+\))? (?:atestados?|certid(?:ao|oes)|declarac(?:ao|oes)|comprovantes?)\b"
+)
+_UNIDADE_DE_CONTAGEM = re.compile(r"(?:un|und|unid|unidades?|documentos?)?\.?")
+# Capacidade de uma unidade (vazão, potência, diâmetro), e não quantidade de parcela: "com
+# capacidade de tratamento igual ou superior a 300 L/s" (OE-211), "potência igual ou superior a
+# 20 CV" (OE-263). Metade do quantitativo não faz sentido para ela.
+_UNIDADE_DE_CAPACIDADE = re.compile(
+    r"(?:l/s|l/h|l/min|m[3³]/[hsd]|m[3³]/dia|cv|hp|kw|kva|mva|mca|mm|pol|bar|kgf/cm[2²]|mpa)\.?"
+)
+_FALA_DE_CAPACIDADE = re.compile(
+    r"\b(?:capacidade(?! tecnic| operacional)|potencia|vazao|diametro|dn"
+    # Sem número nem vírgula no meio: em "DN 200 mm, em quantitativo mínimo de 114,70 m" a
+    # quantidade é da rede, não do diâmetro.
+    r"|volume (?:util|nominal|de reserv\w*)|altura manometrica)\b[^.;,\d]{0,60}$"
+)
+_ALCANCE_DA_CAPACIDADE = 90
+
+
+def _conta_documentos(atestado: Mapping[str, Any], texto: str) -> bool:
+    exigido = _decimal(atestado.get("quantidade"))
+    unidade = _plano(str(atestado.get("unidade") or ""))
+    if exigido is None or not _UNIDADE_DE_CONTAGEM.fullmatch(unidade):
+        return False
+    return any(Decimal(m[1]) == exigido for m in _CONTAGEM_DE_DOCUMENTOS.finditer(texto))
+
+
+def _e_capacidade(atestado: Mapping[str, Any]) -> bool:
+    if _UNIDADE_DE_CAPACIDADE.fullmatch(_plano(str(atestado.get("unidade") or ""))):
+        return True
+    escrito = _escrito(atestado)
+    if escrito is None:
+        return False
+    antes = escrito.texto[max(0, escrito.inicio - _ALCANCE_DA_CAPACIDADE) : escrito.inicio]
+    return bool(_FALA_DE_CAPACIDADE.search(antes))
+
+
+def _e_faixa_de_produto(atestado: Mapping[str, Any]) -> bool:
+    """ "FITA NUMERADA DE 50 A 400 METROS" (Turvo): o número abre uma faixa de especificação
+    de produto, não é quantidade mínima de serviço."""
+    escrito = _escrito(atestado)
+    if escrito is None:
+        return False
+    abre = escrito.texto[: escrito.inicio].endswith("de ")
+    return abre and re.match(r" a \d", escrito.texto[escrito.fim :]) is not None
+
+
+def _dentro_da_fracao(exigido: Decimal, total: Decimal, fracao: Decimal) -> bool:
+    """Exigido até a fração do total. Quantidade inteira pode ser a metade arredondada para
+    cima (26 de 51 m, NOVACAP): não passa do limite por isso."""
+    teto = total * fracao
+    if exigido == exigido.to_integral_value():
+        teto = teto.to_integral_value(rounding=ROUND_CEILING)
+    return exigido <= teto
+
+
+_ANTES_DO_TOTAL = re.compile(r"(?:\bdn|\bdiametro|ø) ?$")
+
+
+def _trecho_ja_responde(atestado: Mapping[str, Any], fracao: Decimal) -> bool:
+    """O próprio trecho mostra que a exigência não passa da fração: diz "correspondente a 50%
+    do quantitativo" (São Simão), ou traz o total e o exigido lado a lado, na mesma unidade
+    ("1.848,00 m 924,00 m", NOVACAP; quadro "QTDE ORÇADA / 50%" da FDE)."""
+    percentuais = [_decimal(m[1]) for m in _PERCENTUAL_DO_QUANTITATIVO.finditer(_texto(atestado))]
+    if percentuais and all(p is not None and p / 100 <= fracao for p in percentuais):
+        return True
+    escrito = _escrito(atestado)
+    if escrito is None:
+        return False
+    anteriores = list(_NUMERAL.finditer(escrito.texto, 0, escrito.inicio))
+    if not anteriores:
+        return False
+    anterior = anteriores[-1]
+    if _ANTES_DO_TOTAL.search(escrito.texto[: anterior.start()]):
+        return False
+    # Entre o total e o exigido, só a unidade do total, igual à do exigido (ou nenhuma nas
+    # duas, em quadro com a unidade em outra coluna).
+    entre = escrito.texto[anterior.end() : escrito.inicio].strip()
+    if entre and not _UNIDADE_COLADA.fullmatch(entre):
+        return False
+    depois = _UNIDADE_COLADA.match(escrito.texto, escrito.fim)
+    if entre != (depois[1] if depois else ""):
+        return False
+    return any(
+        total > 0 and _dentro_da_fracao(exigido, total, fracao)
+        for total in _valores(anterior[0])
+        for exigido in _valores(escrito.numeral)
+    )
+
 
 def _classe_do_atestado(atestado: Mapping[str, Any]) -> ClasseDoAtestado | None:
     """`quantidade`: exigência de habilitação com quantidade física de serviço. `fracao`: o
@@ -886,7 +1048,9 @@ def _classe_do_atestado(atestado: Mapping[str, Any]) -> ClasseDoAtestado | None:
         return None
     unidade = _plano(str(atestado.get("unidade") or ""))
     if not _UNIDADE_NAO_FISICA.fullmatch(unidade):
-        return "quantidade"
+        if _conta_documentos(atestado, texto) or _e_capacidade(atestado):
+            return None
+        return None if _e_faixa_de_produto(atestado) else "quantidade"
     if (
         _UNIDADE_PERCENTUAL.fullmatch(unidade)
         and de_habilitacao
@@ -927,7 +1091,9 @@ def atestado_acima_da_fracao(ctx: Contexto, entrada: Entrada) -> list[Disparo]:
         unidade = atestado.get("unidade")
         unidade_total = atestado.get("unidade_total") or unidade
         if total is None or total <= 0 or _plano(str(unidade_total)) != _plano(str(unidade)):
-            sem_total.append((atestado, exigido))
+            # Sem o total gravado: hipótese, salvo se o trecho já mostra que não passa.
+            if not _trecho_ja_responde(atestado, fracao_maxima):
+                sem_total.append((atestado, exigido))
             continue
         razao = exigido / total
         if razao <= fracao_maxima:
@@ -949,7 +1115,9 @@ def atestado_acima_da_fracao(ctx: Contexto, entrada: Entrada) -> list[Disparo]:
             )
         )
     if sem_total and entrada.texto_condicional:
-        exigidos = "; ".join(_quantidade(q, a.get("unidade")) for a, q in sem_total)
+        # O mesmo quadro costuma vir duas vezes (edital e termo de referência): uma evidência.
+        sem_total = list({(_texto(a), q): (a, q) for a, q in reversed(sem_total)}.values())[::-1]
+        exigidos = "; ".join(dict.fromkeys(_quantidade_do_atestado(a, q) for a, q in sem_total))
         disparos.append(
             Disparo(
                 resumo=(
@@ -1256,7 +1424,39 @@ def visita_obrigatoria_sem_declaracao(ctx: Contexto, entrada: Entrada) -> list[D
 _JUSTIFICA = re.compile(
     r"\bjustific\w*|\btendo em vista\b|\bem razao d|\bem virtude d|\bconsiderando\b"
     r"|\b(?:baixa|pequena|reduzida|menor) complexidade\b|\bpor motivo\b|\bmotivad[oa]\b"
+    # Pains ("pelas seguintes razões: I – o objeto ...", "pelas razões expostas no item 5-A"),
+    # CESAMA ("entende-se que é conveniente a vedação") e COHAB Santista ("já que se contrapõe
+    # ao objetivo da licitação"), auditoria de produção de 30/11/2026.
+    r"|\bpel[ao]s (?:seguintes )?(?:razoes|motivos)\b|\bpel[ao] (?:seguinte )?(?:razao|motivo)\b"
+    r"|\bentende-se\b|\bconvenien\w*|\bja que\b|\buma vez que\b|\bvisto que\b"
+    r"|\bhaja vista\b|\bdado que\b|\bporquanto\b|\bpois\b|\bem funcao d"
 )
+# Outro item extraído mostra que o edital admite consórcio: regra para consorciadas, soma das
+# consorciadas, "isoladamente ou sob o regime de consórcio". Quem admite não veda.
+_CONSORCIO_ADMITIDO = re.compile(
+    r"\b(?:isoladamente|individualmente) ou (?:sob o regime de |reunid[ao]s em |na forma de |em )"
+    r"consorcio"
+    r"|\b(?:sera|e|fica|sendo) (?:permitida|admitida) a participacao de [^.;]{0,40}?consorcio"
+    r"|\bconsorciad[ao]s?\b|\b(?:no|em) caso de consorcio|\bempresa lider\b"
+    r"|\b(?:termo|compromisso) de (?:compromisso de )?constituicao d[eo] consorcio"
+)
+_VEDA_O_CONSORCIO = re.compile(r"\bvedad|\bproibid|\bnao (?:sera|serao|e|se|podera|poderao) ")
+
+
+def _admite_consorcio_em_outro_item(exigencias: Mapping[str, Any]) -> bool:
+    """Algum trecho extraído, fora do campo `consorcio`, só existe porque o edital admite
+    consórcio (OE-269/26: 12.1.1 admite, e o "vedado" veio da cláusula de subcontratação)."""
+    if _lista(exigencias.get("soma_em_consorcio")):
+        return True
+    for campo, valor in exigencias.items():
+        if campo == "consorcio":
+            continue
+        itens = _lista(valor) if isinstance(valor, list) else [m for m in [_mapa(valor)] if m]
+        for item in itens:
+            for frase in _frases(item):
+                if _CONSORCIO_ADMITIDO.search(frase) and not _VEDA_O_CONSORCIO.search(frase):
+                    return True
+    return False
 
 
 @_regra
@@ -1264,7 +1464,14 @@ def consorcio_vedado(ctx: Contexto, entrada: Entrada) -> list[Disparo]:
     consorcio = _mapa(ctx.exigencias.get("consorcio"))
     if consorcio is None or consorcio.get("valor") != "vedado" or not _confiavel(consorcio):
         return []
+    # O trecho tem de vedar o consórcio em si: "A subcontratação não é permitida." (OE-269/26)
+    # e trecho que fala de consórcio sem frase de vedação não sustentam o ponto. É a mesma
+    # classificação da extração, refeita na leitura (análise gravada antes da guarda).
+    if classe_da_vedacao_de_consorcio(str(consorcio.get("trecho") or "")) != "vedacao":
+        return []
     if _JUSTIFICA.search(_texto(consorcio)):
+        return []
+    if _admite_consorcio_em_outro_item(ctx.exigencias):
         return []
     return [
         Disparo(
@@ -1474,6 +1681,11 @@ def _percentual_e_do_capital(texto: str, percentual: Decimal) -> bool:
     return False
 
 
+# Tolerância de arredondamento do valor em reais: até um real acima do teto não é excesso (o
+# edital arredonda o teto no centavo). Só em reais: em percentual, 0,05 ponto de um contrato
+# de R$ 100 milhões seriam R$ 50 mil.
+_TOLERANCIA_EM_REAIS = Decimal("1.00")
+
 _BASES_DO_PERCENTUAL = {
     "": ("valor estimado da contratação", "do valor estimado"),
     "lote": ("valor estimado do lote ou item", "do valor do lote ou item"),
@@ -1556,6 +1768,11 @@ def capital_ou_pl_acima_do_teto(ctx: Contexto, entrada: Entrada) -> list[Disparo
             continue
         if razao <= limite:
             continue
+        if do_edital is None and numero is not None and estimado is not None:
+            # Valor em reais: o teto arredondado no centavo passa do limite por frações (10%
+            # de R$ 445.737,47 são R$ 44.573,747, e Bituruna escreve R$ 44.573,75).
+            if numero - limite * estimado <= _TOLERANCIA_EM_REAIS:
+                continue
         percentual = _percentual(razao, limite)
         disparos.append(
             Disparo(
