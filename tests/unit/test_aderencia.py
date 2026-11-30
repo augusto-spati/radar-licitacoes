@@ -1,4 +1,4 @@
-"""Pontuação de aderência: cada critério, as portas, a distância e os pesos do perfil."""
+"""Pontuação de encaixe: cada critério, as portas, a distância, os pesos e os estimados."""
 
 from decimal import Decimal
 from pathlib import Path
@@ -11,15 +11,19 @@ from radar.analise.perfil import carregar_perfil, ler_perfil
 from radar.analise.perfil_resumo import parametros_aderencia
 from radar.editais.aderencia import (
     CRITERIOS_ADERENCIA,
+    Aderencia,
     DadosEdital,
     carregar_parametros,
     coordenadas,
     distancia_km,
     ler_config_aderencia,
+    ordenar_por_aderencia,
     pontuar,
     portas,
     tipo_de_cliente,
+    uf_mais_proxima,
 )
+from radar.editais.filtro import EditalResumo
 
 RAIZ = Path(__file__).resolve().parents[2]
 CONFIG = ler_config_aderencia(RAIZ / "config" / "aderencia.toml")
@@ -32,6 +36,11 @@ PERFIL: dict[str, Any] = {
     "depende_de_consorcio": False,
 }
 P = carregar_parametros(CONFIG, PERFIL)
+COM_TUDO = {
+    "itens": [{"campo": "prazo_execucao_dias", "exigido": "365 dias"}],
+    "desconto_mediano": Decimal("0.05"),
+    "casos_desconto": 5,
+}
 
 
 def _dados(**campos: Any) -> DadosEdital:
@@ -42,6 +51,7 @@ def _dados(**campos: Any) -> DadosEdital:
         "municipio": "Limeira",
         "valor": Decimal("800000"),
         "veredito": "apto",
+        "linhas": ["comercial"],
     }
     return DadosEdital(**(padrao | campos))
 
@@ -54,61 +64,65 @@ def test_listas_de_criterios_iguais_na_analise_e_em_editais() -> None:
     assert CRITERIOS_DO_PERFIL == CRITERIOS_ADERENCIA
 
 
-def test_pesos_padrao_somam_cem_e_o_caso_ideal_tira_quase_tudo() -> None:
-    assert sum(P.pesos.values()) == 100
-    dados = _dados(objeto="Corte e religação, registro de preços por 24 meses")
-    aderencia = pontuar(dados, P)
+def test_caso_ideal_tira_cem_sem_estimados() -> None:
+    aderencia = pontuar(_dados(**COM_TUDO), P)
 
     assert [c.criterio for c in aderencia.criterios] == list(CRITERIOS_ADERENCIA)
+    assert (aderencia.pontos, aderencia.estimados, aderencia.baixa_confianca) == (100, 0, False)
     assert aderencia.portas == []
-    assert aderencia.pontos >= 90
     assert all(c.motivo for c in aderencia.criterios)
 
 
-# --- linha de serviço
+# --- linha de serviço: a mesma do filtro
 
 
 @pytest.mark.parametrize(
-    ("objeto", "pontos", "trecho"),
+    ("linhas", "pontos", "trecho"),
     [
-        ("Substituição de hidrômetros", 30, "hidrometria"),
-        ("Programa de redução de perdas com metas de desempenho", 30, "perdas"),
-        ("Recomposição de calçadas danificadas", 21, "pavimento"),
-        ("Implantação de rede de água", 20, "redes"),
-        ("Pesquisa de vazamentos não visíveis", 18, "vazamentos"),
-        ("Elaboração do plano municipal de saneamento", 6, "consultoria"),
-        ("Compra de material de escritório", 3, "nenhuma linha"),
+        (["comercial"], 30, "linha comercial"),
+        (["perdas"], 30, "linha perdas"),
+        (["redes"], 22, "linha redes"),
+        (["consultoria"], 8, "linha consultoria"),
+        (["redes", "comercial"], 30, "também redes"),
+        ([], 0, "nenhuma linha"),
     ],
 )
-def test_linha_de_servico(objeto: str, pontos: int, trecho: str) -> None:
-    criterio = _criterio(_dados(objeto=objeto), "linha_servico")
+def test_linha_de_servico_vem_das_linhas_do_filtro(
+    linhas: list[str], pontos: int, trecho: str
+) -> None:
+    criterio = _criterio(_dados(linhas=linhas, **COM_TUDO), "linha_servico")
 
     assert criterio.pontos == pontos
     assert criterio.maximo == 30
     assert trecho in criterio.motivo
 
 
-def test_linha_vale_a_categoria_de_maior_fracao() -> None:
-    criterio = _criterio(_dados(objeto="Rede de água e corte e religação"), "linha_servico")
+def test_linha_ignora_o_texto_do_objeto() -> None:
+    """A supressão vegetal de uma obra de rede é redes (o filtro decide), não comercial."""
+    dados = _dados(objeto="Rede de esgoto com supressão vegetal", linhas=["redes"], **COM_TUDO)
 
-    assert criterio.pontos == 30
+    assert _criterio(dados, "linha_servico").pontos == 22
 
 
 # --- habilitação
 
 
 @pytest.mark.parametrize(
-    ("veredito", "pontos"), [("apto", 25), ("verificar", 10), (None, 10), ("inapto", 0)]
+    ("veredito", "pontos", "estimado"),
+    [("apto", 25, False), ("verificar", 12, False), (None, 12, True), ("inapto", 0, False)],
 )
-def test_habilitacao_pelo_veredito(veredito: str | None, pontos: int) -> None:
-    assert _criterio(_dados(veredito=veredito), "habilitacao").pontos == pontos
+def test_habilitacao_pelo_veredito(veredito: str | None, pontos: int, estimado: bool) -> None:
+    criterio = _criterio(_dados(veredito=veredito), "habilitacao")
+
+    assert abs(criterio.pontos - pontos) <= 1  # 12,5 vira 12 ou 13 pelo maior resto
+    assert criterio.estimado is estimado
 
 
-def test_habilitacao_com_perfil_de_exemplo_nao_conta_o_veredito() -> None:
+def test_habilitacao_com_perfil_de_exemplo_e_estimada() -> None:
     aderencia = pontuar(_dados(veredito="inapto"), P, considerar_veredito=False)
     criterio = next(c for c in aderencia.criterios if c.criterio == "habilitacao")
 
-    assert criterio.pontos == 10
+    assert criterio.estimado
     assert "exemplo" in criterio.motivo
 
 
@@ -120,23 +134,25 @@ def test_habilitacao_com_perfil_de_exemplo_nao_conta_o_veredito() -> None:
     [
         (Decimal("800000"), 15, "na faixa"),
         (Decimal("100000"), 4, "abaixo"),
-        (Decimal("10000000"), 9, "consórcio"),
-        (Decimal("90000000"), 2, "acima da faixa"),
+        (Decimal("10000000"), 8, "consórcio"),
+        (Decimal("90000000"), 4, "acima da faixa"),
         (None, 8, "sem valor"),
     ],
 )
 def test_valor(valor: Decimal | None, pontos: int, trecho: str) -> None:
-    criterio = _criterio(_dados(valor=valor), "valor")
+    dados = _dados(valor=valor, **COM_TUDO)
+    criterio = _criterio(dados, "valor")
 
-    assert criterio.pontos == pontos
+    assert abs(criterio.pontos - pontos) <= 1  # o maior resto pode mover 1 ponto
     assert trecho in criterio.motivo
+    assert criterio.estimado is (valor is None)
 
 
-def test_valor_sem_faixa_usa_valor_maximo_obra_ou_fica_neutro() -> None:
+def test_valor_sem_faixa_usa_valor_maximo_obra_ou_fica_estimado() -> None:
     sem_faixa = carregar_parametros(CONFIG, {})
     com_teto = carregar_parametros(CONFIG, {"valor_maximo_obra": "500000"})
 
-    assert _criterio(_dados(), "valor", sem_faixa).pontos == 8
+    assert _criterio(_dados(), "valor", sem_faixa).estimado
     assert "acima" in _criterio(_dados(), "valor", com_teto).motivo
 
 
@@ -161,10 +177,11 @@ def test_tipo_de_cliente(orgao: str, tipo: str) -> None:
 
 def test_cliente_com_tipos_preferidos_do_perfil() -> None:
     preferindo = carregar_parametros(CONFIG, PERFIL | {"tipos_cliente": ["prefeitura"]})
+    prefeitura = _dados(orgao_nome="Prefeitura de Limeira", **COM_TUDO)
 
-    assert _criterio(_dados(orgao_nome="Prefeitura de Limeira"), "cliente", preferindo).pontos == 10
-    assert _criterio(_dados(), "cliente", preferindo).pontos == 4
-    assert _criterio(_dados(), "cliente").pontos == 9
+    assert _criterio(prefeitura, "cliente", preferindo).pontos == 10
+    assert _criterio(_dados(**COM_TUDO), "cliente", preferindo).pontos == 5
+    assert _criterio(_dados(**COM_TUDO), "cliente").pontos == 10
 
 
 # --- geografia e distância
@@ -186,98 +203,137 @@ def test_coordenadas_aceitam_variacoes_do_nome() -> None:
 
 
 @pytest.mark.parametrize(
-    ("municipio", "uf", "pontos", "trecho"),
+    ("municipio", "uf", "pontos", "trecho", "estimado"),
     [
-        ("Limeira", "SP", 10, "base Sede"),
-        ("Uberlândia", "MG", 5, "dobro"),
-        ("Recife", "PE", 2, "longe"),
-        ("Lugar Nenhum", "SP", 5, "UF de uma base"),
-        (None, "PE", 3, "não localizado"),
+        ("Limeira", "SP", 10, "base Sede", False),
+        ("Uberlândia", "MG", 5, "dobro", False),
+        ("Recife", "PE", 2, "longe", False),
+        ("Lugar Nenhum", "SP", 5, "mesma UF", True),
+        (None, "PE", 2, "não localizado", True),
     ],
 )
-def test_geografia(municipio: str | None, uf: str, pontos: int, trecho: str) -> None:
+def test_geografia(
+    municipio: str | None, uf: str, pontos: int, trecho: str, estimado: bool
+) -> None:
     criterio = _criterio(_dados(municipio=municipio, uf=uf), "geografia")
 
-    assert criterio.pontos == pontos
+    assert abs(criterio.pontos - pontos) <= 1
     assert trecho in criterio.motivo
+    assert criterio.estimado is estimado
 
 
-def test_geografia_longe_mas_contrato_grande_e_longo() -> None:
+def test_geografia_prefere_o_municipio_do_edital_ao_do_orgao() -> None:
+    orgao = _criterio(_dados(municipio="Recife", uf="SP"), "geografia")
+    do_edital = _criterio(
+        _dados(municipio="São Paulo", municipio_edital="Itapetininga", **COM_TUDO), "geografia"
+    )
+    so_orgao = _criterio(_dados(municipio="São Paulo", **COM_TUDO), "geografia")
+
+    assert orgao.estimado  # "Recife/SP" não existe
+    assert "Itapetininga" in do_edital.motivo and "local do edital" in do_edital.motivo
+    assert "distância até o órgão" in so_orgao.motivo
+
+
+def test_base_em_lat_lon_tem_uf_para_o_caso_sem_municipio() -> None:
+    assert uf_mais_proxima((-25.43, -49.27)) == "PR"
+    curitiba = carregar_parametros(
+        CONFIG, {"bases": [{"nome": "Escritório", "lat": -25.43, "lon": -49.27}]}
+    )
+    criterio = _criterio(_dados(municipio=None, uf="PR"), "geografia", curitiba)
+
+    assert "mesma UF" in criterio.motivo
+
+
+def test_base_sem_municipio_na_tabela_aparece_no_motivo() -> None:
+    errada = carregar_parametros(
+        CONFIG, {"bases": [{"nome": "Sede", "municipio": "X", "uf": "SP"}]}
+    )
+
+    assert "Sede" in _criterio(_dados(), "geografia", errada).motivo
+
+
+def test_geografia_longe_grande_so_com_ajuste_do_perfil() -> None:
     dados = _dados(
         municipio="Recife",
         uf="PE",
         valor=Decimal("30000000"),
         objeto="Global service de perdas por 60 meses",
+        **{k: v for k, v in COM_TUDO.items() if k != "itens"},
     )
-
-    assert _criterio(dados, "geografia").pontos == 6
-
-
-def test_geografia_vale_a_base_mais_proxima_e_o_raio_dela() -> None:
-    duas = carregar_parametros(
+    ajustado = carregar_parametros(
         CONFIG,
         PERFIL
         | {
-            "bases": [
-                {"nome": "Sede", "municipio": "Campinas", "uf": "SP"},
-                {"nome": "Filial", "lat": -8.05, "lon": -34.9, "raio_km": 100},
-            ]
+            "ajustes": {
+                "geografia": {"longe_grande": 0.6, "valor_grande": 20000000, "meses_grande": 24}
+            }
         },
     )
-    criterio = _criterio(_dados(municipio="Olinda", uf="PE"), "geografia", duas)
 
-    assert criterio.pontos == 10
-    assert "Filial" in criterio.motivo
+    assert "longe" in _criterio(dados, "geografia").motivo
+    assert _criterio(dados, "geografia", ajustado).pontos == 6
 
 
-def test_geografia_sem_bases_e_neutra() -> None:
-    criterio = _criterio(_dados(), "geografia", carregar_parametros(CONFIG, {}))
-
-    assert criterio.pontos == 5
+def test_geografia_sem_bases_e_estimada() -> None:
+    assert _criterio(_dados(), "geografia", carregar_parametros(CONFIG, {})).estimado
 
 
 # --- duração e concorrência
 
 
 @pytest.mark.parametrize(
-    ("objeto", "itens", "pontos"),
+    ("objeto", "itens", "fracao"),
     [
-        ("Corte e religação", [{"campo": "prazo_execucao_dias", "exigido": "365 dias"}], 5),
-        ("Corte e religação", [{"campo": "prazo_execucao_dias", "exigido": "90 dias"}], 2),
-        ("Corte e religação pelo prazo de 12 (doze) meses", [], 5),
-        ("Registro de preços para corte e religação", [], 5),
-        ("Corte e religação", [], 3),
+        ("Corte e religação", [{"campo": "prazo_execucao_dias", "exigido": "365 dias"}], 1.0),
+        ("Corte e religação", [{"campo": "prazo_execucao_dias", "exigido": "90 dias"}], 0.5),
+        ("Corte e religação pelo prazo de 12 (doze) meses", [], 1.0),
+        ("Registro de preços para corte e religação", [], 1.0),
+        ("Corte e religação", [], 0.5),
     ],
 )
-def test_duracao(objeto: str, itens: list[dict[str, str]], pontos: int) -> None:
-    assert _criterio(_dados(objeto=objeto, itens=itens), "duracao").pontos == pontos
+def test_duracao(objeto: str, itens: list[dict[str, str]], fracao: float) -> None:
+    assert _criterio(_dados(objeto=objeto, itens=itens), "duracao").fracao == fracao
 
 
 @pytest.mark.parametrize(
-    ("desconto", "casos", "pontos"),
+    ("desconto", "casos", "fracao", "estimado"),
     [
-        (Decimal("0.05"), 5, 5),
-        (Decimal("0.15"), 5, 3),
-        (Decimal("0.35"), 5, 1),
-        (Decimal("0.35"), 2, 3),  # poucos casos: sem histórico
-        (None, 0, 3),
+        (Decimal("0.05"), 5, 1.0, False),
+        (Decimal("0.15"), 5, 0.5, False),
+        (Decimal("0.35"), 5, 0.25, False),
+        (Decimal("0.35"), 2, 0.5, True),  # poucos casos: sem histórico
+        (None, 0, 0.5, True),
     ],
 )
-def test_concorrencia(desconto: Decimal | None, casos: int, pontos: int) -> None:
-    dados = _dados(desconto_mediano=desconto, casos_desconto=casos)
+def test_concorrencia(desconto: Decimal | None, casos: int, fracao: float, estimado: bool) -> None:
+    criterio = _criterio(_dados(desconto_mediano=desconto, casos_desconto=casos), "concorrencia")
 
-    assert _criterio(dados, "concorrencia").pontos == pontos
+    assert (criterio.fracao, criterio.estimado) == (fracao, estimado)
+
+
+# --- estimados
+
+
+def test_edital_sem_dados_tem_baixa_confianca() -> None:
+    aderencia = pontuar(_dados(veredito=None, valor=None), P)
+
+    assert aderencia.estimados == 4  # habilitação, valor, duração, concorrência
+    assert aderencia.baixa_confianca
 
 
 # --- portas
 
 
-def test_porta_me_epp_exclusivo() -> None:
+def test_porta_me_epp_exclusivo_limita_a_nota_e_vai_no_motivo() -> None:
     dados = _dados(veredito="inapto", itens=[{"campo": "me_epp", "situacao": "nao_atende"}])
     aderencia = pontuar(dados, P)
+    habilitacao = next(c for c in aderencia.criterios if c.criterio == "habilitacao")
 
     assert [(p.chave, p.fora) for p in aderencia.portas] == [("me_epp", True)]
-    assert next(c for c in aderencia.criterios if c.criterio == "habilitacao").pontos == 0
+    assert aderencia.pontos <= 30
+    assert sum(c.pontos for c in aderencia.criterios) == aderencia.pontos
+    assert habilitacao.pontos == 0
+    assert "limitada a 30" in habilitacao.motivo
 
 
 def test_porta_consorcio_vedado_sem_atestado_proprio() -> None:
@@ -302,9 +358,10 @@ def test_consorcio_vedado_com_atestado_e_valor_na_faixa_nao_fecha() -> None:
 
 def test_porta_so_em_consorcio_pelo_valor_rebaixa_a_habilitacao() -> None:
     aderencia = pontuar(_dados(valor=Decimal("10000000")), P)
+    habilitacao = next(c for c in aderencia.criterios if c.criterio == "habilitacao")
 
     assert [(p.chave, p.fora) for p in aderencia.portas] == [("so_consorcio", False)]
-    assert next(c for c in aderencia.criterios if c.criterio == "habilitacao").pontos == 18
+    assert habilitacao.fracao == 0.75
 
 
 def test_porta_so_em_consorcio_pelo_perfil() -> None:
@@ -313,7 +370,62 @@ def test_porta_so_em_consorcio_pelo_perfil() -> None:
     assert [p.chave for p in portas(_dados(), dependente)] == ["so_consorcio"]
 
 
-# --- pesos sobrescritos
+def _resumo(id_na_fonte: str) -> EditalResumo:
+    return EditalResumo(
+        fonte="pncp",
+        id_na_fonte=id_na_fonte,
+        objeto="x",
+        orgao_nome="o",
+        uf="SP",
+        municipio=None,
+        modalidade_id=6,
+        modalidade_nome="Pregão",
+        valor_estimado=None,
+        data_encerramento_proposta=None,
+        link_origem=None,
+        linhas=[],
+        veredito=None,
+        motivo_verificar=None,
+        primeiro_visto_em=None,
+        triagem=None,
+        prazo_a_confirmar=False,
+    )
+
+
+def test_ordenar_manda_porta_fora_para_depois_dos_elegiveis() -> None:
+    fora = pontuar(_dados(itens=[{"campo": "me_epp", "situacao": "nao_atende"}]), P)
+    fora_alto = Aderencia(71, fora.criterios, fora.portas)  # mesmo sem o teto, vai para o fim
+    elegivel = Aderencia(66, [], [])
+    notas = {("pncp", "fora"): fora_alto, ("pncp", "eleg"): elegivel}
+    editais = [_resumo("fora"), _resumo("eleg"), _resumo("sem")]
+
+    assert [e.id_na_fonte for e in ordenar_por_aderencia(editais, notas)] == [
+        "eleg",
+        "sem",
+        "fora",
+    ]
+    assert [e.id_na_fonte for e in ordenar_por_aderencia(editais, notas, 1)] == ["eleg"]
+
+
+# --- pesos sobrescritos: a quebra soma a nota
+
+
+@pytest.mark.parametrize(
+    "pesos",
+    [
+        {},
+        {"geografia": 15},
+        {"linha_servico": 7, "habilitacao": 3, "valor": 3, "cliente": 1},
+    ],
+)
+def test_quebra_soma_a_nota_e_maximos_somam_cem(pesos: dict[str, float]) -> None:
+    parametros = carregar_parametros(CONFIG, PERFIL | {"pesos": pesos})
+    for dados in (_dados(), _dados(veredito=None, valor=Decimal("90000000"), uf="PE")):
+        aderencia = pontuar(dados, parametros)
+
+        assert sum(c.maximo for c in aderencia.criterios) == 100
+        assert sum(c.pontos for c in aderencia.criterios) == aderencia.pontos
+        assert all(c.pontos <= c.maximo for c in aderencia.criterios)
 
 
 def test_pesos_do_perfil_sobrescrevem_e_a_nota_normaliza() -> None:
@@ -324,34 +436,25 @@ def test_pesos_do_perfil_sobrescrevem_e_a_nota_normaliza() -> None:
     longe = pontuar(_dados(municipio="Recife", uf="PE"), so_geografia)
 
     assert [c.criterio for c in perto.criterios] == ["geografia"]
-    assert perto.criterios[0].maximo == 40
-    assert (perto.pontos, longe.pontos) == (100, 20)
+    assert perto.criterios[0].maximo == 100
+    assert (perto.pontos, longe.pontos) == (100, 25)
 
 
-def test_linha_do_perfil_sobrescreve_fracao_e_cria_categoria() -> None:
+def test_linhas_e_ajustes_do_perfil_sobrescrevem() -> None:
     perfil = PERFIL | {
-        "linhas": {
-            "vazamento": {"fracao": 1.0},
-            "limpeza": {"rotulo": "limpeza de reservatório", "fracao": 0.5, "termos": ["limpeza"]},
-        }
+        "linhas": {"redes": 1.0},
+        "ajustes": {"habilitacao": {"apto_em_consorcio": 0.72}},
     }
     parametros = carregar_parametros(CONFIG, perfil)
 
-    assert (
-        _criterio(_dados(objeto="Pesquisa de vazamentos"), "linha_servico", parametros).pontos == 30
-    )
-    criterio = _criterio(_dados(objeto="Limpeza de reservatórios"), "linha_servico", parametros)
-    assert criterio.pontos == 15
-    assert "reservatório" in criterio.motivo
+    assert _criterio(_dados(linhas=["redes"]), "linha_servico", parametros).fracao == 1.0
+    caro = _dados(valor=Decimal("10000000"))
+    assert _criterio(caro, "habilitacao", parametros).fracao == 0.72
 
 
 @pytest.mark.parametrize(
     "perfil",
-    [
-        {"pesos": {"inventado": 10}},
-        {"pesos": {"valor": -1}},
-        {"linhas": {"redes": {"fracao": 2}}},
-    ],
+    [{"pesos": {"inventado": 10}}, {"pesos": {"valor": -1}}, {"linhas": {"redes": 2}}],
 )
 def test_parametros_invalidos(perfil: dict[str, Any]) -> None:
     with pytest.raises(ValueError):
@@ -366,7 +469,7 @@ def test_perfil_de_exemplo_vira_parametros_com_bases() -> None:
     parametros = carregar_parametros(CONFIG, bloco)
 
     assert [b.nome for b in parametros.bases] == ["Sede (exemplo)", "Escritório (exemplo)"]
-    assert all(b.coordenadas is not None for b in parametros.bases)
+    assert [b.uf for b in parametros.bases] == ["SP", "PR"]
     assert parametros.valor_max == Decimal("2000000")
 
 
@@ -386,14 +489,24 @@ def test_perfil_sem_bloco_aderencia_grava_so_o_consorcio() -> None:
     }
 
 
+def test_perfil_com_ajustes_validos() -> None:
+    bloco = "[aderencia.ajustes.geografia]\nlonge_grande = 0.6\nvalor_grande = 20000000\n"
+    dados = parametros_aderencia(ler_perfil((PERFIL_MINIMO + bloco).encode()))
+
+    assert dados["ajustes"] == {"geografia": {"longe_grande": 0.6, "valor_grande": 20000000}}
+
+
 @pytest.mark.parametrize(
     "bloco",
     [
         "[aderencia.pesos]\ninventado = 3\n",
         '[[aderencia.bases]]\nnome = "sem lugar"\n',
         '[aderencia]\ntipos_cliente = ["igreja"]\n',
+        "[aderencia.linhas]\nredes = 1.5\n",
+        "[aderencia.ajustes.inventada]\nx = 1\n",
     ],
 )
-def test_perfil_com_bloco_aderencia_invalido(bloco: str) -> None:
+def test_perfil_com_bloco_aderencia_invalido_falha_ao_carregar(bloco: str) -> None:
+    """Falha cedo: a análise para em vez de a API ficar neutra sem dizer por quê."""
     with pytest.raises(ValueError):
         ler_perfil((PERFIL_MINIMO + bloco).encode())

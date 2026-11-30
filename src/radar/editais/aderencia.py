@@ -11,6 +11,7 @@ da comparação da análise e desconto do órgão), numa consulta por pedaço, e
 """
 
 import csv
+import heapq
 import logging
 import math
 import re
@@ -18,7 +19,7 @@ import tomllib
 import unicodedata
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from functools import cache
 from pathlib import Path
@@ -126,15 +127,14 @@ def distancia_km(a: tuple[float, float], b: tuple[float, float]) -> float:
     return 2 * 6371.0 * math.asin(math.sqrt(h))
 
 
+@cache
+def uf_mais_proxima(ponto: tuple[float, float]) -> str:
+    """UF do município da tabela mais perto do ponto (para base dada em lat/lon)."""
+    (uf, _), _coords = min(_municipios().items(), key=lambda par: distancia_km(ponto, par[1]))
+    return uf
+
+
 # --- parâmetros ------------------------------------------------------------------------------
-
-
-@dataclass(frozen=True)
-class Categoria:
-    nome: str
-    rotulo: str
-    fracao: float
-    termos: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -142,6 +142,7 @@ class Base:
     nome: str
     coordenadas: tuple[float, float] | None
     raio_km: float
+    uf: str | None
     origem: str  # "município/UF" ou "lat, lon": vai para o motivo
 
 
@@ -151,16 +152,17 @@ class Parametros:
 
     pesos: dict[str, float]
     secoes: dict[str, Any]
-    categorias: tuple[Categoria, ...]
+    fracoes_linha: dict[str, float]
     bases: tuple[Base, ...] = ()
+    bases_sem_coordenadas: tuple[str, ...] = ()
     valor_min: Decimal | None = None
     valor_max: Decimal | None = None
     valor_consorcio_max: Decimal | None = None
     tipos_cliente: tuple[str, ...] = ()
     depende_de_consorcio: bool = False
 
-    def fracao(self, secao: str, chave: str) -> float:
-        return float(self.secoes[secao][chave])
+    def fracao(self, secao: str, chave: str, padrao: float = 0.5) -> float:
+        return float(self.secoes.get(secao, {}).get(chave, padrao))
 
 
 def ler_config_aderencia(caminho: Path) -> dict[str, Any]:
@@ -168,12 +170,25 @@ def ler_config_aderencia(caminho: Path) -> dict[str, Any]:
         return tomllib.load(arquivo)
 
 
+def _juntar(base: dict[str, Any], por_cima: Mapping[str, Any]) -> dict[str, Any]:
+    """Junta dicionários em profundidade; o de cima vence."""
+    junto = dict(base)
+    for chave, valor in por_cima.items():
+        if isinstance(valor, Mapping) and isinstance(junto.get(chave), dict):
+            junto[chave] = _juntar(junto[chave], valor)
+        else:
+            junto[chave] = valor
+    return junto
+
+
 def carregar_parametros(
     config: Mapping[str, Any], perfil: Mapping[str, Any] | None = None
 ) -> Parametros:
     """Parâmetros da config com o bloco `aderencia` do perfil (o resumo gravado) por cima.
 
-    Peso de critério desconhecido, fração fora de [0, 1] ou peso negativo é ValueError.
+    `ajustes` do perfil sobrescreve as seções da config (frações, limites); `linhas`, as frações
+    das linhas do filtro. Peso de critério desconhecido, peso negativo ou fração de linha fora
+    de [0, 1] é ValueError.
     """
     perfil = dict(perfil or {})
     pesos = {c: float(config["pesos"].get(c, 0)) for c in CRITERIOS_ADERENCIA}
@@ -184,22 +199,28 @@ def carregar_parametros(
     if any(p < 0 for p in pesos.values()) or sum(pesos.values()) <= 0:
         raise ValueError("pesos precisam ser ≥ 0 e somar mais que zero")
     secoes = {nome: dict(valor) for nome, valor in config.items() if isinstance(valor, dict)}
+    secoes = _juntar(secoes, dict(perfil.get("ajustes") or {}))
     geografia = secoes.setdefault("geografia", {})
     if perfil.get("raio_km") is not None:
         geografia["raio_km"] = float(perfil["raio_km"])
-    categorias = _categorias(
-        dict(config.get("linha_servico", {}).get("categorias", {})),
-        dict(perfil.get("linhas") or {}),
-    )
+    fracoes_linha = {
+        nome: float(f) for nome, f in secoes.get("linha_servico", {}).get("fracoes", {}).items()
+    }
+    fracoes_linha |= {nome: float(f) for nome, f in dict(perfil.get("linhas") or {}).items()}
+    for nome, fracao in fracoes_linha.items():
+        if not 0 <= fracao <= 1:
+            raise ValueError(f"fração da linha {nome} fora de [0, 1]: {fracao}")
     raio_padrao = float(geografia.get("raio_km", 300))
+    bases = tuple(_base(b, raio_padrao) for b in perfil.get("bases") or [])
     valor_max = _decimal(perfil.get("valor_max"))
     if valor_max is None:
         valor_max = _decimal(perfil.get("valor_maximo_obra"))
     return Parametros(
         pesos=pesos,
         secoes=secoes,
-        categorias=categorias,
-        bases=tuple(_base(b, raio_padrao) for b in perfil.get("bases") or []),
+        fracoes_linha=fracoes_linha,
+        bases=tuple(b for b in bases if b.coordenadas is not None),
+        bases_sem_coordenadas=tuple(b.nome for b in bases if b.coordenadas is None),
         valor_min=_decimal(perfil.get("valor_min")),
         valor_max=valor_max,
         valor_consorcio_max=_decimal(perfil.get("valor_consorcio_max")),
@@ -208,31 +229,18 @@ def carregar_parametros(
     )
 
 
-def _categorias(padrao: dict[str, Any], do_perfil: dict[str, Any]) -> tuple[Categoria, ...]:
-    juntas = {nome: dict(valor) for nome, valor in padrao.items()}
-    for nome, valor in do_perfil.items():
-        juntas.setdefault(nome, {}).update(dict(valor))
-    categorias = []
-    for nome, dados in juntas.items():
-        fracao = float(dados.get("fracao", 0))
-        if not 0 <= fracao <= 1:
-            raise ValueError(f"fração da linha {nome} fora de [0, 1]: {fracao}")
-        termos = tuple(sem_acento(t) for t in dados.get("termos", []))
-        categorias.append(Categoria(nome, str(dados.get("rotulo", nome)), fracao, termos))
-    return tuple(categorias)
-
-
 def _base(dados: Mapping[str, Any], raio_padrao: float) -> Base:
     nome = str(dados.get("nome") or "base")
     raio = float(dados.get("raio_km") or raio_padrao)
     if dados.get("lat") is not None and dados.get("lon") is not None:
-        lat, lon = float(dados["lat"]), float(dados["lon"])
-        return Base(nome, (lat, lon), raio, f"{lat:.2f}, {lon:.2f}")
+        latlon = (float(dados["lat"]), float(dados["lon"]))
+        uf = dados.get("uf") or uf_mais_proxima(latlon)
+        return Base(nome, latlon, raio, uf, f"{latlon[0]:.2f}, {latlon[1]:.2f}")
     municipio, uf = dados.get("municipio"), dados.get("uf")
     ponto = coordenadas(municipio, uf)
     if ponto is None:
         logger.warning("aderencia_base_sem_coordenadas", extra={"base": nome})
-    return Base(nome, ponto, raio, f"{municipio}/{uf}")
+    return Base(nome, ponto, raio, uf, f"{municipio}/{uf}")
 
 
 # --- cálculo ---------------------------------------------------------------------------------
@@ -248,10 +256,16 @@ class DadosEdital:
     municipio: str | None
     valor: Decimal | None
     veredito: str | None
+    # As linhas do filtro que o edital casa (a mesma regra da lista: uma fonte só).
+    linhas: Sequence[str] = ()
     # Itens da comparação da análise mais nova: dicts com campo, situacao e exigido.
     itens: Sequence[Mapping[str, Any]] = ()
     desconto_mediano: Decimal | None = None
     casos_desconto: int = 0
+    # Município tirado do texto do edital pela análise (o local do serviço); sem ele, o
+    # `municipio` é o da unidade do órgão.
+    municipio_edital: str | None = None
+    municipio_e_do_edital: bool = False
 
 
 @dataclass(frozen=True)
@@ -261,6 +275,8 @@ class PontoCriterio:
     pontos: int
     maximo: int
     motivo: str
+    # Sem o dado, o critério vale um meio-termo da config: é estimado.
+    estimado: bool = False
     fracao: float = field(repr=False, default=0.0)
 
 
@@ -274,9 +290,24 @@ class Porta:
 
 @dataclass(frozen=True)
 class Aderencia:
+    """Nota 0-100; a soma dos `pontos` dos critérios é a nota, e a dos `maximo` é 100."""
+
     pontos: int
     criterios: list[PontoCriterio]
     portas: list[Porta]
+    estimados: int = 0
+    baixa_confianca: bool = False
+
+    @property
+    def fora(self) -> bool:
+        return any(p.fora for p in self.portas)
+
+
+@dataclass(frozen=True)
+class _Calculo:
+    fracao: float
+    motivo: str
+    estimado: bool = False
 
 
 def _itens(dados: DadosEdital, campo: str) -> list[Mapping[str, Any]]:
@@ -298,6 +329,7 @@ def portas(dados: DadosEdital, p: Parametros) -> list[Porta]:
     atestados = _itens(dados, "atestados")
     sem_atestado = any(i.get("situacao") != "atende" for i in atestados)
     acima = _acima_do_solo(dados, p)
+    teto = f"valor acima do teto para ir sozinha ({_reais(p.valor_max or Decimal(0))})"
     if vedado:
         razoes = []
         if p.depende_de_consorcio:
@@ -305,9 +337,7 @@ def portas(dados: DadosEdital, p: Parametros) -> list[Porta]:
         if sem_atestado:
             razoes.append("atestado exigido sem atestado próprio confirmado")
         if acima:
-            razoes.append(
-                f"valor acima do teto para ir sozinha ({_reais(p.valor_max or Decimal(0))})"
-            )
+            razoes.append(teto)
         if razoes:
             achadas.append(
                 Porta(
@@ -318,61 +348,57 @@ def portas(dados: DadosEdital, p: Parametros) -> list[Porta]:
                 )
             )
     elif p.depende_de_consorcio or acima:
-        motivo = (
-            "o perfil depende de consórcio"
-            if p.depende_de_consorcio
-            else f"valor acima do teto para ir sozinha ({_reais(p.valor_max or Decimal(0))})"
-        )
+        motivo = "o perfil depende de consórcio" if p.depende_de_consorcio else teto
         achadas.append(Porta("so_consorcio", "Só em consórcio", motivo, fora=False))
     return achadas
 
 
-def _linha_servico(dados: DadosEdital, p: Parametros) -> tuple[float, str]:
-    texto = sem_acento(dados.objeto)
-    melhor: tuple[Categoria, str] | None = None
-    for categoria in p.categorias:
-        termo = next((t for t in categoria.termos if _casa_prefixo(texto, t)), None)
-        if termo is not None and (melhor is None or categoria.fracao > melhor[0].fracao):
-            melhor = (categoria, termo)
-    if melhor is None:
-        return p.fracao("linha_servico", "fracao_sem_linha"), "nenhuma linha do perfil no objeto"
-    categoria, termo = melhor
-    return categoria.fracao, f"{categoria.rotulo} (termo “{termo}”)"
+def _linha_servico(dados: DadosEdital, p: Parametros) -> _Calculo:
+    """A linha do filtro (a mesma da lista) de maior fração; sem linha, `sem_linha`."""
+    if not dados.linhas:
+        return _Calculo(p.fracao("linha_servico", "sem_linha", 0.0), "nenhuma linha do filtro")
+    melhor = max(dados.linhas, key=lambda linha: p.fracoes_linha.get(linha, 0.0))
+    fracao = p.fracoes_linha.get(melhor, 0.0)
+    outras = [linha for linha in dados.linhas if linha != melhor]
+    texto = f"linha {melhor}" + (f" (também {', '.join(outras)})" if outras else "")
+    return _Calculo(fracao, texto)
 
 
 def _habilitacao(
     dados: DadosEdital, p: Parametros, achadas: list[Porta], considerar_veredito: bool
-) -> tuple[float, str]:
+) -> _Calculo:
     h = "habilitacao"
-    if not considerar_veredito:
-        return p.fracao(h, "perfil_exemplo"), "perfil de exemplo: o veredito não conta"
     if any(a.fora for a in achadas):
-        return 0.0, "porta fechada: " + "; ".join(a.rotulo for a in achadas if a.fora)
+        return _Calculo(0.0, "porta fechada: " + "; ".join(a.rotulo for a in achadas if a.fora))
+    if not considerar_veredito:
+        return _Calculo(
+            p.fracao(h, "perfil_exemplo"), "perfil de exemplo: o veredito não conta", True
+        )
     if dados.veredito == "apto":
         if any(a.chave == "so_consorcio" for a in achadas):
-            return p.fracao(h, "apto_em_consorcio"), "apto, mas só em consórcio"
-        return p.fracao(h, "apto"), "apto pela análise do edital"
+            return _Calculo(p.fracao(h, "apto_em_consorcio"), "apto, mas só em consórcio")
+        return _Calculo(p.fracao(h, "apto", 1.0), "apto pela análise do edital")
     if dados.veredito == "inapto":
-        return p.fracao(h, "inapto"), "inapto pela análise do edital"
+        return _Calculo(p.fracao(h, "inapto", 0.0), "inapto pela análise do edital")
     if dados.veredito == "verificar":
-        return p.fracao(h, "verificar"), "a análise pede para verificar exigências"
-    return p.fracao(h, "sem_analise"), "edital ainda sem análise"
+        return _Calculo(p.fracao(h, "verificar"), "a análise pede para verificar exigências")
+    return _Calculo(p.fracao(h, "sem_analise"), "edital ainda sem análise", True)
 
 
-def _valor(dados: DadosEdital, p: Parametros) -> tuple[float, str]:
+def _valor(dados: DadosEdital, p: Parametros) -> _Calculo:
     v = "valor"
     if dados.valor is None:
-        return p.fracao(v, "sem_valor"), "sem valor estimado (ou sigiloso)"
+        return _Calculo(p.fracao(v, "sem_valor"), "sem valor estimado (ou sigiloso)", True)
     valor = _reais(dados.valor)
     if p.valor_max is None and p.valor_min is None:
-        return p.fracao(v, "sem_faixa"), f"{valor}; o perfil não tem faixa de valor"
+        return _Calculo(p.fracao(v, "sem_faixa"), f"{valor}; o perfil não tem faixa", True)
     if p.valor_min is not None and dados.valor < p.valor_min:
-        return p.fracao(v, "abaixo"), f"{valor}, abaixo do mínimo ({_reais(p.valor_min)})"
+        return _Calculo(p.fracao(v, "abaixo"), f"{valor}, abaixo do mínimo ({_reais(p.valor_min)})")
     if p.valor_max is None or dados.valor <= p.valor_max:
-        return p.fracao(v, "na_faixa"), f"{valor}, na faixa preferida"
+        return _Calculo(p.fracao(v, "na_faixa", 1.0), f"{valor}, na faixa preferida")
     if p.valor_consorcio_max is not None and dados.valor <= p.valor_consorcio_max:
-        return p.fracao(v, "em_consorcio"), f"{valor}, acima do teto sozinha: faixa de consórcio"
-    return p.fracao(v, "acima"), f"{valor}, acima da faixa do perfil"
+        return _Calculo(p.fracao(v, "em_consorcio"), f"{valor}, acima do teto sozinha: consórcio")
+    return _Calculo(p.fracao(v, "acima"), f"{valor}, acima da faixa do perfil")
 
 
 def tipo_de_cliente(orgao_nome: str, p: Parametros) -> str:
@@ -392,17 +418,17 @@ _NOMES_TIPO = {
 }
 
 
-def _cliente(dados: DadosEdital, p: Parametros) -> tuple[float, str]:
+def _cliente(dados: DadosEdital, p: Parametros) -> _Calculo:
     tipo = tipo_de_cliente(dados.orgao_nome, p)
     secao = p.secoes.get("cliente", {})
     fracao = float(secao.get("fracoes", {}).get(tipo, 0))
     nome = _NOMES_TIPO.get(tipo, tipo)
     if p.tipos_cliente:
         if tipo in p.tipos_cliente:
-            return float(secao.get("preferido", 1)), f"{nome}: tipo preferido do perfil"
+            return _Calculo(float(secao.get("preferido", 1)), f"{nome}: tipo preferido do perfil")
         teto = float(secao.get("nao_preferido", fracao))
-        return min(fracao, teto), f"{nome}: fora dos preferidos"
-    return fracao, nome
+        return _Calculo(min(fracao, teto), f"{nome}: fora dos preferidos")
+    return _Calculo(fracao, nome)
 
 
 def _prazo_meses(dados: DadosEdital) -> float | None:
@@ -414,69 +440,107 @@ def _prazo_meses(dados: DadosEdital) -> float | None:
     return float(achado.group(1)) if achado else None
 
 
-def _duracao(dados: DadosEdital, p: Parametros) -> tuple[float, str]:
-    d = p.secoes.get("duracao", {})
+def _duracao(dados: DadosEdital, p: Parametros) -> _Calculo:
+    d = "duracao"
     meses = _prazo_meses(dados)
     if meses is not None:
         texto = f"{meses:.0f} meses"
-        if meses >= float(d.get("meses_longo", 12)):
-            return float(d.get("longo", 1)), f"{texto}: contrato longo"
-        return float(d.get("curto", 0.4)), f"{texto}: contrato curto"
+        if meses >= p.fracao(d, "meses_longo", 12):
+            return _Calculo(p.fracao(d, "longo", 1.0), f"{texto}: contrato longo")
+        return _Calculo(p.fracao(d, "curto"), f"{texto}: contrato curto")
     texto = sem_acento(dados.objeto)
-    termo = next((t for t in d.get("termos_continuado", []) if _casa_prefixo(texto, t)), None)
+    termos = p.secoes.get(d, {}).get("termos_continuado", [])
+    termo = next((t for t in termos if _casa_prefixo(texto, t)), None)
     if termo is not None:
-        return float(d.get("longo", 1)), f"serviço continuado ou registro de preços (“{termo}”)"
-    return float(d.get("sem_prazo", 0.6)), "prazo não informado"
+        motivo = f"serviço continuado ou registro de preços (“{termo}”)"
+        return _Calculo(p.fracao(d, "longo", 1.0), motivo)
+    return _Calculo(p.fracao(d, "sem_prazo"), "prazo não informado", True)
 
 
-def _geografia(dados: DadosEdital, p: Parametros) -> tuple[float, str]:
-    g = p.secoes.get("geografia", {})
-    bases = [b for b in p.bases if b.coordenadas is not None]
-    if not bases:
-        return float(g.get("sem_bases", 0.5)), "o perfil não tem bases com localização"
-    ponto = coordenadas(dados.municipio, dados.uf)
+def _geografia(dados: DadosEdital, p: Parametros) -> _Calculo:
+    g = "geografia"
+    if not p.bases:
+        motivo = "o perfil não tem bases com localização"
+        if p.bases_sem_coordenadas:
+            motivo = f"base sem município na tabela do IBGE: {', '.join(p.bases_sem_coordenadas)}"
+        return _Calculo(p.fracao(g, "sem_bases"), motivo, True)
+    # O local do serviço tirado do edital vale mais que a sede do órgão.
+    municipio: str | None = dados.municipio_edital or dados.municipio
+    do_edital = bool(dados.municipio_edital) or dados.municipio_e_do_edital
+    ponto = coordenadas(municipio, dados.uf)
     if ponto is None:
-        ufs_bases = {b.origem.rsplit("/", 1)[-1] for b in bases}
-        if dados.uf and dados.uf in ufs_bases:
-            fracao = float(g.get("sem_municipio_mesma_uf", 0.5))
-            return fracao, "município não localizado; UF de uma base"
-        return float(g.get("sem_municipio", 0.3)), "município não localizado"
-    fator = float(g.get("fator_rodoviario", 1.0))
-    medidas = [(distancia_km(ponto, b.coordenadas) * fator, b) for b in bases if b.coordenadas]
+        if dados.uf and dados.uf in {b.uf for b in p.bases}:
+            motivo = "município não localizado; mesma UF de uma base"
+            return _Calculo(p.fracao(g, "sem_municipio_mesma_uf"), motivo, True)
+        return _Calculo(p.fracao(g, "sem_municipio", 0.25), "município não localizado", True)
+    fator = p.fracao(g, "fator_rodoviario", 1.0)
+    medidas = [(distancia_km(ponto, b.coordenadas) * fator, b) for b in p.bases if b.coordenadas]
     km, base = min(medidas, key=lambda m: m[0] / m[1].raio_km)
-    texto = f"~{km:.0f} km da base {base.nome} (raio {base.raio_km:.0f} km)"
+    ate = "do local do edital" if do_edital else "distância até o órgão"
+    texto = f"~{km:.0f} km da base {base.nome} (raio {base.raio_km:.0f} km; {ate}, {municipio})"
     if km <= base.raio_km:
-        return float(g.get("no_raio", 1)), texto
+        return _Calculo(p.fracao(g, "no_raio", 1.0), texto)
     if km <= 2 * base.raio_km:
-        return float(g.get("ate_o_dobro", 0.5)), f"{texto}: até o dobro do raio"
+        return _Calculo(p.fracao(g, "ate_o_dobro"), f"{texto}: até o dobro do raio")
+    # Exceção opcional (só do perfil): longe, mas contrato grande e longo.
+    grande = _decimal(p.secoes.get(g, {}).get("valor_grande"))
+    meses_grande = p.secoes.get(g, {}).get("meses_grande")
     meses = _prazo_meses(dados)
-    grande = _decimal(g.get("valor_grande"))
     if (
         grande is not None
+        and meses_grande is not None
         and dados.valor is not None
         and dados.valor >= grande
         and meses is not None
-        and meses >= float(g.get("meses_grande", 24))
+        and meses >= float(meses_grande)
     ):
-        return float(g.get("longe_grande", 0.6)), f"{texto}: longe, mas contrato grande e longo"
-    return float(g.get("longe", 0.2)), f"{texto}: longe"
+        return _Calculo(p.fracao(g, "longe_grande"), f"{texto}: longe, mas grande e longo")
+    return _Calculo(p.fracao(g, "longe", 0.25), f"{texto}: longe")
 
 
-def _concorrencia(dados: DadosEdital, p: Parametros) -> tuple[float, str]:
-    c = p.secoes.get("concorrencia", {})
-    if dados.desconto_mediano is None or dados.casos_desconto < int(c.get("minimo_casos", 3)):
-        return float(c.get("sem_historico", 0.6)), "sem histórico de desconto do órgão"
+def _concorrencia(dados: DadosEdital, p: Parametros) -> _Calculo:
+    c = "concorrencia"
+    minimo = int(p.fracao(c, "minimo_casos", 3))
+    if dados.desconto_mediano is None or dados.casos_desconto < minimo:
+        return _Calculo(p.fracao(c, "sem_historico"), "sem histórico de desconto do órgão", True)
     desconto = float(dados.desconto_mediano)
     texto = f"desconto mediano do órgão {desconto:.0%} em {dados.casos_desconto} contratações"
-    if desconto < float(c.get("desconto_baixo", 0.10)):
-        return float(c.get("baixo", 1)), texto
-    if desconto <= float(c.get("desconto_alto", 0.25)):
-        return float(c.get("medio", 0.6)), texto
-    return float(c.get("alto", 0.2)), f"{texto}: disputa acirrada"
+    if desconto < p.fracao(c, "desconto_baixo", 0.10):
+        return _Calculo(p.fracao(c, "baixo", 1.0), texto)
+    if desconto <= p.fracao(c, "desconto_alto", 0.30):
+        return _Calculo(p.fracao(c, "medio"), texto)
+    return _Calculo(p.fracao(c, "alto", 0.25), f"{texto}: disputa acirrada")
+
+
+def _repartir(valores: list[float], total: int, tetos: list[int] | None = None) -> list[int]:
+    """Arredonda `valores` para inteiros que somam `total` (maior resto), sem passar dos tetos."""
+    inteiros = [math.floor(v) for v in valores]
+    if tetos is not None:
+        inteiros = [min(i, t) for i, t in zip(inteiros, tetos, strict=True)]
+    falta = total - sum(inteiros)
+    ordem = sorted(
+        range(len(valores)), key=lambda i: valores[i] - math.floor(valores[i]), reverse=True
+    )
+    while falta > 0:
+        mudou = False
+        for i in ordem:
+            if falta == 0:
+                break
+            if tetos is None or inteiros[i] < tetos[i]:
+                inteiros[i] += 1
+                falta -= 1
+                mudou = True
+        if not mudou:
+            break
+    return inteiros
 
 
 def pontuar(dados: DadosEdital, p: Parametros, considerar_veredito: bool = True) -> Aderencia:
-    """Nota 0-100, a quebra por critério (pontos, máximo e motivo) e as portas."""
+    """Nota 0-100, a quebra por critério (pontos, máximo e motivo) e as portas.
+
+    Os pesos viram a escala de 100 (os máximos somam 100 e os pontos somam a nota). Com porta
+    "Fora", a nota fica no máximo `[portas] teto_fora` (os pontos encolhem na mesma proporção).
+    """
     achadas = portas(dados, p)
     calculos = {
         "linha_servico": _linha_servico(dados, p),
@@ -487,27 +551,40 @@ def pontuar(dados: DadosEdital, p: Parametros, considerar_veredito: bool = True)
         "duracao": _duracao(dados, p),
         "concorrencia": _concorrencia(dados, p),
     }
+    soma_pesos = sum(p.pesos.values())
+    ativos = [c for c in CRITERIOS_ADERENCIA if p.pesos[c] > 0]
+    maximos_exatos = [100 * p.pesos[c] / soma_pesos for c in ativos]
+    fracoes = [min(1.0, max(0.0, calculos[c].fracao)) for c in ativos]
+    pontos_exatos = [m * f for m, f in zip(maximos_exatos, fracoes, strict=True)]
+    total_exato = sum(pontos_exatos)
+    motivo_teto = ""
+    teto_fora = p.fracao("portas", "teto_fora", 30)
+    if any(a.fora for a in achadas) and total_exato > teto_fora:
+        escala = teto_fora / total_exato
+        pontos_exatos = [x * escala for x in pontos_exatos]
+        total_exato = teto_fora
+        motivo_teto = f"; nota limitada a {teto_fora:.0f} pela porta"
+    maximos = _repartir(maximos_exatos, 100)
+    total = round(total_exato)
+    pontos = _repartir(pontos_exatos, total, maximos)
     criterios = []
-    soma = 0.0
-    for criterio in CRITERIOS_ADERENCIA:
-        peso = p.pesos[criterio]
-        if peso <= 0:
-            continue
-        fracao, motivo = calculos[criterio]
-        fracao = min(1.0, max(0.0, fracao))
-        soma += peso * fracao
+    for i, criterio in enumerate(ativos):
+        calculo = calculos[criterio]
+        motivo = calculo.motivo + (motivo_teto if criterio == "habilitacao" else "")
         criterios.append(
             PontoCriterio(
                 criterio,
                 ROTULOS_CRITERIO[criterio],
-                round(peso * fracao),
-                round(peso),
+                pontos[i],
+                maximos[i],
                 motivo,
-                fracao,
+                calculo.estimado,
+                fracoes[i],
             )
         )
-    total = round(100 * soma / sum(p.pesos.values()))
-    return Aderencia(total, criterios, achadas)
+    estimados = sum(1 for c in criterios if c.estimado)
+    baixa = estimados >= int(p.fracao("confianca", "estimados_baixa", 3))
+    return Aderencia(sum(pontos), criterios, achadas, estimados, baixa)
 
 
 # --- banco -----------------------------------------------------------------------------------
@@ -519,12 +596,14 @@ _PEDACO = 500
 class _Extra:
     orgao_cnpj: str | None
     itens: list[dict[str, Any]]
+    municipio_edital: str | None = None
 
 
 def _extras(
     sessao: Session, chaves: Sequence[tuple[str, str]], modelo: str | None
 ) -> dict[tuple[str, str], _Extra]:
-    """CNPJ do órgão e itens (me_epp, consórcio, atestados, prazo) da análise mais nova."""
+    """CNPJ do órgão, itens (me_epp, consórcio, atestados, prazo) e município do edital da
+    análise mais nova."""
     extras: dict[tuple[str, str], _Extra] = {}
     for inicio in range(0, len(chaves), _PEDACO):
         pedaco = list(chaves[inicio : inicio + _PEDACO])
@@ -538,7 +617,12 @@ def _extras(
         if modelo is None:
             continue
         ultimas = (
-            select(_ANALISE.c.fonte, _ANALISE.c.id_na_fonte, _ANALISE.c.comparacao)
+            select(
+                _ANALISE.c.fonte,
+                _ANALISE.c.id_na_fonte,
+                _ANALISE.c.comparacao,
+                _ANALISE.c.municipio_edital,
+            )
             .where(
                 tuple_(_ANALISE.c.fonte, _ANALISE.c.id_na_fonte).in_(pedaco),
                 _ANALISE.c.modelo == modelo,
@@ -551,7 +635,7 @@ def _extras(
                 _ANALISE.c.id.desc(),
             )
         )
-        for fonte, id_na_fonte, comparacao in sessao.execute(ultimas):
+        for fonte, id_na_fonte, comparacao, municipio in sessao.execute(ultimas):
             itens = (comparacao or {}).get("itens") or []
             uteis = [
                 {k: i.get(k) for k in ("campo", "situacao", "exigido")}
@@ -559,7 +643,9 @@ def _extras(
                 if isinstance(i, dict) and i.get("campo") in _CAMPOS_COMPARACAO
             ]
             atual = extras.get((fonte, id_na_fonte))
-            extras[(fonte, id_na_fonte)] = _Extra(atual.orgao_cnpj if atual else None, uteis)
+            extras[(fonte, id_na_fonte)] = _Extra(
+                atual.orgao_cnpj if atual else None, uteis, municipio or None
+            )
     return extras
 
 
@@ -592,6 +678,30 @@ def descontos_por_orgao(
     }
 
 
+class CacheDescontos:
+    """Descontos por órgão guardados por `ttl` (no container da API): o histórico muda por dia.
+
+    CNPJ sem histórico também fica guardado (como ausente), para não repetir a consulta.
+    """
+
+    def __init__(self, ttl: timedelta = timedelta(minutes=10)) -> None:
+        self._ttl = ttl
+        self._guardados: dict[str, tuple[datetime, tuple[Decimal, int] | None]] = {}
+
+    def obter(
+        self, sessao: Session, criterios: Criterios, agora: datetime, cnpjs: Iterable[str]
+    ) -> dict[str, tuple[Decimal, int]]:
+        pedidos = {c for c in cnpjs if c}
+        validos = {c: v for c, (quando, v) in self._guardados.items() if agora - quando < self._ttl}
+        faltam = pedidos - set(validos)
+        if faltam:
+            novos = descontos_por_orgao(sessao, criterios, agora, faltam)
+            for cnpj in faltam:
+                self._guardados[cnpj] = (agora, novos.get(cnpj))
+                validos[cnpj] = novos.get(cnpj)
+        return {c: v for c in pedidos if (v := validos.get(c)) is not None}
+
+
 def aderencias(
     sessao: Session,
     editais: Sequence[EditalResumo],
@@ -600,12 +710,17 @@ def aderencias(
     parametros: Parametros,
     modelo_analise: str | None = None,
     considerar_veredito: bool = True,
+    cache: CacheDescontos | None = None,
 ) -> dict[tuple[str, str], Aderencia]:
-    """A aderência de cada edital, calculada na leitura (duas consultas por pedaço de 500)."""
+    """A aderência de cada edital, calculada na leitura (duas consultas por pedaço de 500 e,
+    sem `cache` ou com ele vencido, a dos descontos)."""
     chaves = [(e.fonte, e.id_na_fonte) for e in editais]
     extras = _extras(sessao, chaves, modelo_analise)
-    descontos = descontos_por_orgao(
-        sessao, criterios, agora, (x.orgao_cnpj for x in extras.values() if x.orgao_cnpj)
+    cnpjs = [x.orgao_cnpj for x in extras.values() if x.orgao_cnpj]
+    descontos = (
+        cache.obter(sessao, criterios, agora, cnpjs)
+        if cache is not None
+        else descontos_por_orgao(sessao, criterios, agora, cnpjs)
     )
     resultado: dict[tuple[str, str], Aderencia] = {}
     for edital in editais:
@@ -618,9 +733,12 @@ def aderencias(
             municipio=edital.municipio,
             valor=edital.valor_estimado,
             veredito=edital.veredito,
+            linhas=edital.linhas,
             itens=extra.itens,
             desconto_mediano=None if desconto is None else desconto[0],
             casos_desconto=0 if desconto is None else desconto[1],
+            municipio_edital=extra.municipio_edital,
+            municipio_e_do_edital=edital.municipio_do_edital,
         )
         resultado[(edital.fonte, edital.id_na_fonte)] = pontuar(
             dados, parametros, considerar_veredito
@@ -629,12 +747,18 @@ def aderencias(
 
 
 def ordenar_por_aderencia[T: EditalResumo](
-    editais: Sequence[T], notas: Mapping[tuple[str, str], Aderencia]
+    editais: Sequence[T], notas: Mapping[tuple[str, str], Aderencia], limite: int | None = None
 ) -> list[T]:
-    """Da maior nota para a menor; o empate mantém a ordem que veio (a da prioridade)."""
+    """Elegíveis da maior nota para a menor e, depois deles, os de porta "Fora"; o empate
+    mantém a ordem que veio (a da prioridade). Com `limite`, só os primeiros (heap)."""
+    posicao = {(e.fonte, e.id_na_fonte): i for i, e in enumerate(editais)}
 
-    def nota(edital: T) -> int:
+    def chave(edital: T) -> tuple[int, int, int]:
         aderencia = notas.get((edital.fonte, edital.id_na_fonte))
-        return -1 if aderencia is None else aderencia.pontos
+        fora = 1 if aderencia is not None and aderencia.fora else 0
+        pontos = -1 if aderencia is None else aderencia.pontos
+        return (fora, -pontos, posicao[(edital.fonte, edital.id_na_fonte)])
 
-    return sorted(editais, key=nota, reverse=True)
+    if limite is None:
+        return sorted(editais, key=chave)
+    return heapq.nsmallest(limite, editais, key=chave)

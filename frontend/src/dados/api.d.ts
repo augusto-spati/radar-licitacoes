@@ -37,7 +37,8 @@ export interface paths {
          *
          *     `ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os
          *     critérios disponíveis na ordem padrão. `ordenar=aderencia`: maior nota de aderência
-         *     primeiro (a prioridade desempata), também antes do `limite`.
+         *     primeiro (a prioridade desempata; porta "Fora" por último), antes do `limite`, entre os
+         *     primeiros 1000 da prioridade.
          */
         get: operations["listar_api_editais_get"];
         put?: never;
@@ -202,11 +203,15 @@ export interface components {
     schemas: {
         /**
          * AderenciaOut
-         * @description Aderência à empresa, 0 a 100, sem IA, calculada na leitura (aderencia.toml + perfil).
+         * @description Encaixe com a empresa, 0 a 100, sem IA, calculado na leitura (aderencia.toml + perfil).
          */
         AderenciaOut: {
+            /** Baixa Confianca */
+            baixa_confianca: boolean;
             /** Criterios */
             criterios: components["schemas"]["CriterioAderenciaOut"][];
+            /** Estimados */
+            estimados: number;
             /** Pontos */
             pontos: number;
             /** Portas */
@@ -285,6 +290,8 @@ export interface components {
         CriterioAderenciaOut: {
             /** Criterio */
             criterio: string;
+            /** Estimado */
+            estimado: boolean;
             /** Maximo */
             maximo: number;
             /** Motivo */

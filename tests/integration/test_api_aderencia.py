@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from radar.analise import AnaliseEdital, carregar_config_ia, carregar_perfil, gravar_perfil_resumo
@@ -224,3 +225,61 @@ def test_sem_config_de_aderencia_a_nota_vem_nula(sessao: Session, tmp_path: Path
     editais = _editais(cliente.get("/api/editais", params={"ordenar": "aderencia"}))
 
     assert [e["aderencia"] for e in editais] == [None, None]
+
+
+def test_lista_traz_estimados_e_soma_da_quebra(cliente: TestClient, sessao: Session) -> None:
+    _base(sessao)
+    _perfil(sessao)
+
+    for edital in _editais(cliente.get("/api/editais")):
+        aderencia = edital["aderencia"]
+        assert sum(c["pontos"] for c in aderencia["criterios"]) == aderencia["pontos"]
+        assert sum(c["maximo"] for c in aderencia["criterios"]) == 100
+        estimados = sum(1 for c in aderencia["criterios"] if c["estimado"])
+        assert aderencia["estimados"] == estimados
+        # Sem análise e sem histórico do órgão: habilitação, duração e concorrência.
+        assert estimados >= 3 and aderencia["baixa_confianca"]
+
+
+def test_ordenar_por_encaixe_manda_porta_fora_para_o_fim(
+    cliente: TestClient, sessao: Session
+) -> None:
+    _base(sessao)
+    _perfil(sessao)
+    # b/2026 seria o primeiro pela nota; exclusivo ME/EPP, vai para depois do a/2026.
+    _analise(sessao, "b/2026", "inapto", [{"campo": "me_epp", "situacao": "nao_atende"}])
+
+    editais = _editais(cliente.get("/api/editais", params={"ordenar": "aderencia"}))
+
+    assert [e["id_publico"] for e in editais] == ["pncp~a/2026", "pncp~b/2026"]
+    assert editais[1]["aderencia"]["pontos"] <= 30
+
+
+def test_ordenar_por_encaixe_avalia_so_o_teto_da_prioridade(
+    cliente: TestClient, sessao: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import radar.api.app as app
+
+    _base(sessao)
+    _perfil(sessao)
+    monkeypatch.setattr(app, "TETO_ORDENAR_ENCAIXE", 1)
+
+    editais = _editais(
+        cliente.get("/api/editais", params={"ordenar": "aderencia", "todos": "true"})
+    )
+
+    # Só o primeiro da prioridade (a/2026) entra na conta, mesmo com b/2026 de nota maior.
+    assert [e["id_publico"] for e in editais] == ["pncp~a/2026"]
+
+
+def test_banco_sem_a_coluna_0029_nao_derruba_a_lista(cliente: TestClient, sessao: Session) -> None:
+    _base(sessao)
+    _perfil(sessao)
+    sessao.execute(text("ALTER TABLE perfil_resumo DROP COLUMN aderencia"))
+    sessao.expire_all()
+
+    resposta = cliente.get("/api/editais")
+    detalhe = cliente.get("/api/editais/pncp~b/2026")
+
+    assert [e["aderencia"] for e in _editais(resposta)] == [None, None]
+    assert detalhe.status_code == 200 and detalhe.json()["aderencia"] is None

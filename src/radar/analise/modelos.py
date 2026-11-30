@@ -112,7 +112,9 @@ class PerfilResumo(Base):
     uf_sede: Mapped[str | None] = mapped_column(CHAR(2))
     valor_maximo_obra: Mapped[Decimal | None] = mapped_column(Numeric)
     # Bloco `[aderencia]` do perfil e `depende_de_consorcio` (a pontuação de aderência da API).
-    aderencia: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    # Adiada: `sessao.get` não a seleciona, e a leitura dela (perfil_resumo) aguenta o banco
+    # ainda sem a migração 0029.
+    aderencia: Mapped[dict[str, Any] | None] = mapped_column(JSONB, deferred=True)
     atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 

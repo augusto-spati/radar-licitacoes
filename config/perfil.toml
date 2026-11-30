@@ -69,8 +69,14 @@ lat = -25.43
 lon = -49.27
 raio_km = 200
 
-# Também sobrescrevem config/aderencia.toml (descomente para usar):
+# Também sobrescrevem config/aderencia.toml (descomente para usar): pesos, frações das linhas
+# do filtro e `ajustes` de qualquer seção (frações finas, exceções). A calibração real fica só
+# no perfil privado.
 # [aderencia.pesos]
 # geografia = 15
-# [aderencia.linhas.vazamento]
-# fracao = 1.0
+# [aderencia.linhas]
+# redes = 0.6
+# [aderencia.ajustes.geografia]
+# longe_grande = 0.5      # longe, mas contrato grande e longo:
+# valor_grande = 10000000 # valor mínimo
+# meses_grande = 12       # e prazo mínimo

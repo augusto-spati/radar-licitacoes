@@ -44,6 +44,7 @@ from radar.coleta import falhas_de_coleta, ultima_atualizacao
 from radar.comum import criar_engine, fabrica_sessao, obter_config
 from radar.editais import (
     Aderencia,
+    CacheDescontos,
     EditalResumo,
     Fonte,
     Parametros,
@@ -69,6 +70,8 @@ from radar.editais import (
 from radar.precos import referencias
 
 FUSO = ZoneInfo("America/Sao_Paulo")
+# Com `ordenar=aderencia`, quantos editais (na ordem da prioridade) entram na conta da nota.
+TETO_ORDENAR_ENCAIXE = 1000
 logger = logging.getLogger(__name__)
 
 
@@ -184,9 +187,13 @@ def criar_app(
 
     SessaoDep = Annotated[Session, Depends(sessao_da_requisicao)]
 
+    cache_descontos = CacheDescontos()
+
     def notas(
         sessao: Session, editais: list[EditalResumo], resumo: ResumoDoPerfil | None
     ) -> dict[tuple[str, str], Aderencia]:
+        if resumo is not None and not resumo.aderencia_disponivel:
+            return {}  # banco sem a migração 0029: sem nota (o log saiu na leitura do resumo)
         parametros = _parametros(config_aderencia, resumo)
         if parametros is None or not editais:
             return {}
@@ -198,6 +205,7 @@ def criar_app(
             parametros,
             modelo_analise=modelo_padrao,
             considerar_veredito=_considerar_veredito(resumo),
+            cache=cache_descontos,
         )
 
     def identidade_da_requisicao(request: Request) -> Identidade:
@@ -234,7 +242,8 @@ def criar_app(
 
         `ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os
         critérios disponíveis na ordem padrão. `ordenar=aderencia`: maior nota de aderência
-        primeiro (a prioridade desempata), também antes do `limite`.
+        primeiro (a prioridade desempata; porta "Fora" por último), antes do `limite`, entre os
+        primeiros 1000 da prioridade.
         """
         resumo = ler_perfil_resumo(sessao)
         prioridade = prioridade_da_requisicao(resumo, ordem)
@@ -257,15 +266,16 @@ def criar_app(
             escolhidos,
             relogio(),
             somente_abertos=not todos,
-            # Por aderência, a nota de todos decide quem fica no corte.
-            limite=None if por_aderencia else limite,
+            # Por encaixe, a nota decide quem fica no corte: avalia os primeiros
+            # TETO_ORDENAR_ENCAIXE da prioridade (também com `todos=true`).
+            limite=TETO_ORDENAR_ENCAIXE if por_aderencia else limite,
             modelo_analise=modelo_padrao,
             recorte=recorte,
             prioridade=prioridade,
         )
         calculadas = notas(sessao, editais, resumo)
         if por_aderencia:
-            editais = ordenar_por_aderencia(editais, calculadas)[:limite]
+            editais = ordenar_por_aderencia(editais, calculadas, limite)
         return ListaOut(
             atualizado_em=iso_com_fuso(ultima_atualizacao(sessao)),
             perfil_exemplo=resumo is None or resumo.exemplo,

@@ -119,6 +119,8 @@ class CriterioAderenciaOut(BaseModel):
     pontos: int
     maximo: int
     motivo: str
+    # Sem o dado (sem análise, sem valor, sem histórico...): vale o meio-termo da config.
+    estimado: bool
 
 
 class PortaAderenciaOut(BaseModel):
@@ -132,11 +134,15 @@ class PortaAderenciaOut(BaseModel):
 
 
 class AderenciaOut(BaseModel):
-    """Aderência à empresa, 0 a 100, sem IA, calculada na leitura (aderencia.toml + perfil)."""
+    """Encaixe com a empresa, 0 a 100, sem IA, calculado na leitura (aderencia.toml + perfil)."""
 
+    # A soma dos `pontos` dos critérios é esta nota; a dos `maximo`, 100.
     pontos: int
     criterios: list[CriterioAderenciaOut]
     portas: list[PortaAderenciaOut]
+    # Quantos critérios foram estimados por falta de dado, e se são muitos.
+    estimados: int
+    baixa_confianca: bool
 
 
 def aderencia_out(aderencia: Aderencia | None) -> AderenciaOut | None:
@@ -151,6 +157,7 @@ def aderencia_out(aderencia: Aderencia | None) -> AderenciaOut | None:
                 pontos=c.pontos,
                 maximo=c.maximo,
                 motivo=c.motivo,
+                estimado=c.estimado,
             )
             for c in aderencia.criterios
         ],
@@ -158,6 +165,8 @@ def aderencia_out(aderencia: Aderencia | None) -> AderenciaOut | None:
             PortaAderenciaOut(chave=p.chave, rotulo=p.rotulo, motivo=p.motivo, fora=p.fora)  # type: ignore[arg-type]
             for p in aderencia.portas
         ],
+        estimados=aderencia.estimados,
+        baixa_confianca=aderencia.baixa_confianca,
     )
 
 

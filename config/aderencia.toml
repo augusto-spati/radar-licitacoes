@@ -1,11 +1,10 @@
-# Pontuação de aderência 0-100 (radar.editais.aderencia), sem IA, no estilo "Smart Fit".
+# Pontuação de encaixe 0-100 (radar.editais.aderencia), sem IA, no estilo "Smart Fit".
 #
-# Valores PADRÃO E GENÉRICOS de uma empresa de serviços de saneamento. O perfil privado da
-# empresa (o real fica fora do repositório; o de exemplo é config/perfil.toml) sobrescreve
-# pelo bloco `[aderencia]`: pesos, frações das linhas, bases, raio, faixa de valor e tipos de
-# cliente. Cada critério dá uma fração de 0 a 1 do seu peso e o motivo em texto; a nota é
-# 100 x (soma dos pontos) / (soma dos pesos). As portas (ME/EPP exclusivo, consórcio vedado,
-# só em consórcio) mudam o rótulo do edital, nunca o escondem.
+# Só valores PADRÃO, GENÉRICOS E REDONDOS: os 7 pesos e frações simples. A calibração de uma
+# empresa (frações finas, faixa de valor, bases, exceções) vai no bloco `[aderencia]` do perfil
+# privado, fora do repositório; o de exemplo é config/perfil.toml. Cada critério dá uma fração
+# de 0 a 1 do seu peso, com o motivo em texto; os pesos viram a escala de 100 (a quebra soma a
+# nota). Critério sem dado vale o meio-termo daqui e sai marcado como estimado.
 
 [pesos]
 linha_servico = 30
@@ -16,90 +15,49 @@ geografia = 10
 duracao = 5
 concorrencia = 5
 
-# Linha de serviço: vale a categoria de maior fração que casa no objeto. Termo sem acento e em
-# minúsculas, casando no começo de uma palavra ("religa" casa "religação" e "religações").
+# Linha de serviço: as linhas que o config/filtro.toml casa (a mesma regra da lista); vale a de
+# maior fração.
 [linha_servico]
-fracao_sem_linha = 0.1
+sem_linha = 0.0
 
-[linha_servico.categorias.comercial]
-rotulo = "serviços comerciais e hidrometria"
-fracao = 1.0
-termos = [
-    "corte e religa", "religa", "supress", "restabelecimento", "hidromet", "micromedi",
-    "medidores de agua", "fraude", "irregularidade", "ligacoes clandestinas", "leitura de",
-    "entrega de contas", "servicos comerciais", "servicos tecnicos e comerciais",
-    "cadastro comercial", "inadimpl",
-]
-
-[linha_servico.categorias.perdas]
-rotulo = "redução de perdas e manutenção de rede com metas"
-fracao = 1.0
-termos = [
-    "perdas reais", "perdas aparentes", "perdas fisicas", "perdas comerciais", "perdas de agua",
-    "reducao de perdas", "controle de perdas", "combate a perdas", "global service",
-    "contrato de performance", "metas de desempenho", "macromedi", "pitometr", "setoriza",
-]
-
-[linha_servico.categorias.pavimento]
-rotulo = "reposição de pavimento e calçada"
-fracao = 0.7
-termos = [
-    "reposicao de pavimento", "recomposicao de pavimento", "reposicao asfalt",
-    "recomposicao asfalt", "calcada", "reposicao de passeio", "recomposicao de passeio",
-]
-
-[linha_servico.categorias.redes]
-rotulo = "redes e ligações de água e esgoto"
-fracao = 0.65
-termos = [
-    "rede de agua", "redes de agua", "rede de distribuicao", "rede de esgoto", "redes de esgoto",
-    "rede coletora", "redes coletoras", "adutora", "assentamento de tubula", "implantacao de rede",
-    "ligacao de agua", "ligacoes de agua", "ligacao de esgoto", "ligacoes de esgoto", "ramal",
-    "ramais", "intradomiciliar",
-]
-
-[linha_servico.categorias.vazamento]
-rotulo = "pesquisa de vazamentos"
-fracao = 0.6
-termos = ["vazamento", "geofone"]
-
-[linha_servico.categorias.consultoria]
-rotulo = "consultoria e planos"
-fracao = 0.2
-termos = ["consultoria", "plano municipal de saneamento", "plano de saneamento"]
+[linha_servico.fracoes]
+comercial = 1.0
+perdas = 1.0
+redes = 0.75
+consultoria = 0.25
 
 # Habilitação: o veredito da análise por IA contra o perfil.
 [habilitacao]
 apto = 1.0
-apto_em_consorcio = 0.72  # apto, mas a porta "só em consórcio" acendeu
-verificar = 0.4
-sem_analise = 0.4
+apto_em_consorcio = 0.75  # apto, mas a porta "só em consórcio" acendeu
+verificar = 0.5
+sem_analise = 0.5  # estimado
 inapto = 0.0
-perfil_exemplo = 0.4  # com o perfil de exemplo o veredito não conta
+perfil_exemplo = 0.5  # estimado: com o perfil de exemplo o veredito não conta
 
 # Valor: a faixa preferida vem do perfil (`valor_min`, `valor_max` sozinha e
 # `valor_consorcio_max`). Sem faixa no perfil, `valor_maximo_obra` faz de `valor_max`.
 [valor]
 na_faixa = 1.0
-em_consorcio = 0.6  # acima de valor_max, até valor_consorcio_max
-abaixo = 0.27
-acima = 0.13
-sem_valor = 0.5
-sem_faixa = 0.5
+em_consorcio = 0.5  # acima de valor_max, até valor_consorcio_max
+abaixo = 0.25
+acima = 0.25
+sem_valor = 0.5  # estimado
+sem_faixa = 0.5  # estimado
 
 # Tipo de cliente pelo nome do órgão (palavra inteira, sem acento): o primeiro tipo que casa.
 # Com `tipos_cliente` no perfil, os listados valem `preferido` e os outros no máximo
 # `nao_preferido`.
 [cliente]
 preferido = 1.0
-nao_preferido = 0.4
+nao_preferido = 0.5
 
 [cliente.fracoes]
 estatal_saneamento = 1.0
-autarquia_saneamento = 0.9
-consorcio_publico = 0.6
-prefeitura = 0.4
-outro = 0.2
+autarquia_saneamento = 1.0
+consorcio_publico = 0.5
+prefeitura = 0.5
+outro = 0.25
 
 [cliente.termos]
 estatal_saneamento = [
@@ -116,38 +74,45 @@ autarquia_saneamento = [
 consorcio_publico = ["consorcio intermunicipal", "consorcio publico"]
 prefeitura = ["prefeitura", "municipio de", "secretaria municipal", "camara municipal"]
 
-# Geografia: distância do município do edital à base mais próxima do perfil, em linha reta
-# vezes `fator_rodoviario` (coordenadas: src/radar/editais/dados/municipios.csv). A base pode
-# trazer o próprio `raio_km`; sem ele vale o `raio_km` do perfil e, sem esse, o daqui.
+# Geografia: distância do local do serviço (o município tirado do edital pela análise; sem
+# ele, o da unidade do órgão, e o motivo diz "distância até o órgão") à base mais próxima do
+# perfil, em linha reta vezes `fator_rodoviario` (coordenadas em
+# src/radar/editais/dados/municipios.csv). A base pode trazer o próprio `raio_km`.
 [geografia]
 raio_km = 300
 fator_rodoviario = 1.25
 no_raio = 1.0
 ate_o_dobro = 0.5
-longe = 0.2
-longe_grande = 0.6  # fora do dobro, mas valor >= valor_grande e prazo >= meses_grande
-valor_grande = 20000000
-meses_grande = 24
-sem_bases = 0.5
-sem_municipio_mesma_uf = 0.5
-sem_municipio = 0.3
+longe = 0.25
+sem_bases = 0.5  # estimado
+sem_municipio_mesma_uf = 0.5  # estimado
+sem_municipio = 0.25  # estimado
 
 # Duração: prazo de execução da análise (dias) ou "N meses" no objeto; sem prazo, serviço
 # continuado ou registro de preços conta como longo.
 [duracao]
 meses_longo = 12
 longo = 1.0
-curto = 0.4
-sem_prazo = 0.6
+curto = 0.5
+sem_prazo = 0.5  # estimado
 termos_continuado = ["registro de preco", "continuad", "sob demanda", "por demanda"]
 
 # Concorrência esperada: desconto mediano das contratações homologadas do mesmo órgão (24
 # meses, linhas do filtro). Desconto baixo = disputa mais branda.
 [concorrencia]
 desconto_baixo = 0.10
-desconto_alto = 0.25
+desconto_alto = 0.30
 baixo = 1.0
-medio = 0.6
-alto = 0.2
-sem_historico = 0.6
+medio = 0.5
+alto = 0.25
+sem_historico = 0.5  # estimado
 minimo_casos = 3
+
+# Portas: com porta "Fora" (ME/EPP exclusivo, consórcio vedado sem atestado próprio) a nota
+# fica no máximo `teto_fora`, e na ordenação por encaixe o edital vai depois dos elegíveis.
+[portas]
+teto_fora = 30
+
+# A partir de quantos critérios estimados (sem dado) o encaixe é de baixa confiança.
+[confianca]
+estimados_baixa = 3

@@ -2,14 +2,22 @@
   "components": {
     "schemas": {
       "AderenciaOut": {
-        "description": "Aderência à empresa, 0 a 100, sem IA, calculada na leitura (aderencia.toml + perfil).",
+        "description": "Encaixe com a empresa, 0 a 100, sem IA, calculado na leitura (aderencia.toml + perfil).",
         "properties": {
+          "baixa_confianca": {
+            "title": "Baixa Confianca",
+            "type": "boolean"
+          },
           "criterios": {
             "items": {
               "$ref": "#/components/schemas/CriterioAderenciaOut"
             },
             "title": "Criterios",
             "type": "array"
+          },
+          "estimados": {
+            "title": "Estimados",
+            "type": "integer"
           },
           "pontos": {
             "title": "Pontos",
@@ -26,7 +34,9 @@
         "required": [
           "pontos",
           "criterios",
-          "portas"
+          "portas",
+          "estimados",
+          "baixa_confianca"
         ],
         "title": "AderenciaOut",
         "type": "object"
@@ -256,6 +266,10 @@
             "title": "Criterio",
             "type": "string"
           },
+          "estimado": {
+            "title": "Estimado",
+            "type": "boolean"
+          },
           "maximo": {
             "title": "Maximo",
             "type": "integer"
@@ -278,7 +292,8 @@
           "rotulo",
           "pontos",
           "maximo",
-          "motivo"
+          "motivo",
+          "estimado"
         ],
         "title": "CriterioAderenciaOut",
         "type": "object"
@@ -1727,7 +1742,7 @@
     },
     "/api/editais": {
       "get": {
-        "description": "Sem `triagem`, esconde \"Não vamos\" (`nao_vamos=true` traz de volta).\n\n`ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os\ncritérios disponíveis na ordem padrão. `ordenar=aderencia`: maior nota de aderência\nprimeiro (a prioridade desempata), também antes do `limite`.",
+        "description": "Sem `triagem`, esconde \"Não vamos\" (`nao_vamos=true` traz de volta).\n\n`ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os\ncritérios disponíveis na ordem padrão. `ordenar=aderencia`: maior nota de aderência\nprimeiro (a prioridade desempata; porta \"Fora\" por último), antes do `limite`, entre os\nprimeiros 1000 da prioridade.",
         "operationId": "listar_api_editais_get",
         "parameters": [
           {

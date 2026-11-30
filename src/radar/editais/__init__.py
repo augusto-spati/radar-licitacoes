@@ -2,6 +2,7 @@
 
 from radar.editais.aderencia import (
     Aderencia,
+    CacheDescontos,
     DadosEdital,
     Parametros,
     PontoCriterio,
@@ -107,6 +108,7 @@ from radar.editais.triagem import EstadoTriagem, TriagemResumo, apagar_triagem, 
 
 __all__ = [
     "Aderencia",
+    "CacheDescontos",
     "DadosEdital",
     "Parametros",
     "PontoCriterio",

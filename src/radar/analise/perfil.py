@@ -10,7 +10,7 @@ import logging
 import tomllib
 from decimal import Decimal
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -29,6 +29,11 @@ CRITERIOS_ADERENCIA = (
     "duracao",
     "concorrencia",
 )
+# As seções de config/aderencia.toml que o perfil pode ajustar.
+SECOES_ADERENCIA = (
+    "linha_servico", "habilitacao", "valor", "cliente", "geografia", "duracao", "concorrencia",
+    "portas", "confianca",
+)  # fmt: skip
 
 
 class AtestadoPerfil(BaseModel):
@@ -57,19 +62,15 @@ class BasePerfil(BaseModel):
         return self
 
 
-class LinhaAderencia(BaseModel):
-    """Sobrescreve (ou cria) uma categoria de linha de serviço de config/aderencia.toml."""
-
-    rotulo: str | None = None
-    fracao: float | None = Field(default=None, ge=0, le=1)
-    termos: list[str] | None = None
-
-
 class AderenciaPerfil(BaseModel):
     """Bloco opcional `[aderencia]`: o que a pontuação 0-100 usa do perfil (tudo opcional)."""
 
     pesos: dict[str, float] = {}
-    linhas: dict[str, LinhaAderencia] = {}
+    # Fração (0 a 1) de cada linha do filtro no critério linha de serviço.
+    linhas: dict[str, Annotated[float, Field(ge=0, le=1)]] = {}
+    # Sobrescreve seções de config/aderencia.toml (frações finas, limites, exceções), por
+    # exemplo `[aderencia.ajustes.habilitacao] apto_em_consorcio = 0.72`.
+    ajustes: dict[str, dict[str, Any]] = {}
     bases: list[BasePerfil] = []
     raio_km: float | None = Field(default=None, gt=0)
     # Faixa preferida para ir sozinha e teto em consórcio, em reais.
@@ -81,6 +82,14 @@ class AderenciaPerfil(BaseModel):
             "estatal_saneamento", "autarquia_saneamento", "consorcio_publico", "prefeitura", "outro"
         ]
     ] = []
+
+    @field_validator("ajustes")
+    @classmethod
+    def _ajustes(cls, ajustes: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+        desconhecidas = sorted(set(ajustes) - set(SECOES_ADERENCIA))
+        if desconhecidas:
+            raise ValueError(f"seção de ajuste desconhecida: {', '.join(desconhecidas)}")
+        return ajustes
 
     @field_validator("pesos")
     @classmethod
