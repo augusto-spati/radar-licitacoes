@@ -797,6 +797,14 @@
             "title": "Orgao Nome",
             "type": "string"
           },
+          "regime": {
+            "enum": [
+              "lei_13303",
+              "lei_14133"
+            ],
+            "title": "Regime",
+            "type": "string"
+          },
           "reguas": {
             "items": {
               "$ref": "#/components/schemas/ReguaOut"
@@ -831,6 +839,7 @@
           "ultimas",
           "vencedores",
           "reguas",
+          "regime",
           "limite_inexequivel"
         ],
         "title": "HistoricoOut",

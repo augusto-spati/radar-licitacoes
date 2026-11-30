@@ -9,11 +9,12 @@ vencedores ficam no mesmo CNPJ do órgão; a régua usa todos os órgãos. Um ed
 os processos dele no TCE-PE.
 """
 
+import re
 import statistics
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import (
@@ -49,8 +50,14 @@ MESES_RECORTE = 24
 ULTIMAS = 10
 TOP_VENCEDORES = 5
 MINIMO_CASOS = 5
-# Estatais da Lei 13.303 (limite 0,70); o resto segue a Lei 14.133 (0,75).
-ESTATAIS_13303 = frozenset({"76484013000145", "09769035000164"})
+# Regime de licitação do órgão, de forma genérica: estatal (Lei 13.303) quando a fonte é o
+# portal de uma companhia estadual ou o nome do órgão é de sociedade ("COMPANHIA", "CIA",
+# "S.A.", "S/A"); o resto, Lei 14.133. Sem lista de CNPJ.
+type Regime = Literal["lei_13303", "lei_14133"]
+FONTES_ESTATAIS = frozenset({"sanepar", "compesa", "caesb"})
+_NOME_ESTATAL = re.compile(r"\b(?:COMPANHIA|CIA)\b|\bS\s*[./]\s*A\b\.?", re.IGNORECASE)
+# 14.133 art. 59 § 4º (obras e engenharia, presunção relativa); 13.303 art. 56 § 3º: 70% do
+# menor entre o orçamento e a média das propostas acima de 50% dele (teto do piso).
 LIMITE_14133 = Decimal("0.75")
 LIMITE_13303 = Decimal("0.70")
 UM_MILHAO = Decimal(1_000_000)
@@ -102,12 +109,20 @@ class HistoricoOrgao:
     ultimas: list[ContratacaoPassada]
     vencedores: list[Vencedor]
     reguas: list[Regua]
+    regime: Regime
     limite_inexequivel: Decimal
 
 
-def limite_inexequivel(orgao_cnpj: str | None) -> Decimal:
-    """0,70 do estimado para estatal da Lei 13.303 (Sanepar, Compesa); 0,75 para o resto."""
-    return LIMITE_13303 if orgao_cnpj in ESTATAIS_13303 else LIMITE_14133
+def regime_do_orgao(fonte: str, orgao_nome: str | None) -> Regime:
+    """`lei_13303` para companhia estatal (pela fonte ou pelo nome do órgão); senão `lei_14133`."""
+    if fonte in FONTES_ESTATAIS or _NOME_ESTATAL.search(orgao_nome or ""):
+        return "lei_13303"
+    return "lei_14133"
+
+
+def limite_inexequivel(regime: Regime) -> Decimal:
+    """0,70 (teto do piso da 13.303) ou 0,75 (presunção da 14.133) do estimado."""
+    return LIMITE_13303 if regime == "lei_13303" else LIMITE_14133
 
 
 def faixa_de_valor(valor: Decimal | None) -> str | None:
@@ -448,6 +463,7 @@ def historico_do_edital(
         reguas.append(regua)
         if regua.poucos_casos and (regua.uf is not None or regua.faixa is not None):
             reguas.append(_regua(sessao, casos, criterios, proprios, linha, None, None))
+    regime = regime_do_orgao(fonte, edital.orgao_nome)
     return HistoricoOrgao(
         orgao_cnpj=edital.orgao_cnpj,
         orgao_nome=edital.orgao_nome,
@@ -456,5 +472,6 @@ def historico_do_edital(
         ultimas=_ultimas(sessao, casos, filtro),
         vencedores=_vencedores(sessao, casos, filtro),
         reguas=reguas,
-        limite_inexequivel=limite_inexequivel(edital.orgao_cnpj),
+        regime=regime,
+        limite_inexequivel=limite_inexequivel(regime),
     )

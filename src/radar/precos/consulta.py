@@ -46,6 +46,9 @@ CASOS_MINIMOS = 3
 CASOS_SEM_BDI_DESCONHECIDO = 5
 _CENTAVO = Decimal("0.01")
 _QUATRO_CASAS = Decimal("0.0001")
+# Desconto por item plausível: contratado até o dobro do estimado e acima de 10% dele.
+DESCONTO_MINIMO = Decimal("-1")
+DESCONTO_MAXIMO = Decimal("0.9")
 
 type _Chave = tuple[str, str | None, int | None, str | None, str | None]
 
@@ -147,11 +150,18 @@ def _dispersao(valores: Sequence[Decimal]) -> _Dispersao:
 
 
 def _desconto_mediano(contratados: Iterable[_Caso]) -> Decimal | None:
-    """Mediana por processo de 1 − contratado ÷ estimado, nos itens que têm os dois."""
-    medianas = _medianas_por_processo(
+    """Mediana por processo de 1 − contratado ÷ estimado, nos itens que têm os dois.
+
+    Desconto fora de [`DESCONTO_MINIMO`, `DESCONTO_MAXIMO`] é erro de carga (contratado zero,
+    fator de unidade trocado) e fica de fora.
+    """
+    descontos = (
         (c.processo, 1 - c.contratado / c.estimado)
         for c in contratados
         if c.contratado is not None and c.estimado is not None and c.estimado > 0
+    )
+    medianas = _medianas_por_processo(
+        (processo, d) for processo, d in descontos if DESCONTO_MINIMO <= d <= DESCONTO_MAXIMO
     )
     if not medianas:
         return None

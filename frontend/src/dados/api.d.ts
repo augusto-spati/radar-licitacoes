@@ -450,6 +450,11 @@ export interface components {
             orgao_cnpj: string | null;
             /** Orgao Nome */
             orgao_nome: string;
+            /**
+             * Regime
+             * @enum {string}
+             */
+            regime: "lei_13303" | "lei_14133";
             /** Reguas */
             reguas: components["schemas"]["ReguaOut"][];
             /** Total */

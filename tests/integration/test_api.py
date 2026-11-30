@@ -467,7 +467,7 @@ def test_historico_do_orgao(cliente: TestClient, sessao: Session) -> None:
     corpo = resposta.json()
     assert corpo["contagens"] == {"homologada": 1}
     assert corpo["total"] == 1
-    assert corpo["limite_inexequivel"] == "0.75"
+    assert (corpo["regime"], corpo["limite_inexequivel"]) == ("lei_14133", "0.75")
     [passada] = corpo["ultimas"]
     assert passada["id_publico"] == "pncp~velho/2025"
     assert passada["data"] == "2026-09-10T10:00:00-03:00"
@@ -535,7 +535,7 @@ def test_historico_da_compesa_vem_do_tcepe(cliente: TestClient, sessao: Session)
     assert passada["data"] == "2026-04-15T00:00:00-03:00"
     assert passada["desconto"] == "0.0703"
     assert corpo["vencedores"][0]["nome"].startswith("EMCOSA")
-    assert corpo["limite_inexequivel"] == "0.70"
+    assert (corpo["regime"], corpo["limite_inexequivel"]) == ("lei_13303", "0.70")
     # Régua redes × PE × acima de 5 mi? O edital vale 3 mi: faixa 1–5 mi, sem o caso de 21 mi;
     # com poucos casos vem a régua só da linha, que tem o caso do TCE-PE.
     assert [r["casos"] for r in corpo["reguas"]] == [0, 1]

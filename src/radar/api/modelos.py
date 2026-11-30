@@ -357,6 +357,8 @@ class HistoricoOut(BaseModel):
     ultimas: list[ContratacaoPassadaOut]
     vencedores: list[VencedorOut]
     reguas: list[ReguaOut]
+    # `lei_13303` (estatal: fonte de companhia ou nome "Companhia"/"S.A.") ou `lei_14133`.
+    regime: Literal["lei_13303", "lei_14133"]
     limite_inexequivel: str
 
 
@@ -405,6 +407,7 @@ def historico_out(historico: HistoricoOrgao) -> HistoricoOut:
             )
             for r in historico.reguas
         ],
+        regime=historico.regime,
         limite_inexequivel=str(historico.limite_inexequivel),
     )
 

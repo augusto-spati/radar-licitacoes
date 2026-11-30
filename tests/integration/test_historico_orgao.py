@@ -131,7 +131,7 @@ def test_contagens_ultimas_e_vencedores(sessao: Session) -> None:
     # O nome vem do resultado mais recente (h1, pela data do resultado), como em `ultimas`.
     assert [(v.nome, v.vitorias) for v in historico.vencedores] == [("Acme", 2), ("Beta", 1)]
     assert historico.vencedores[0].desconto_mediano == Decimal("0.2000")
-    assert historico.limite_inexequivel == Decimal("0.75")
+    assert (historico.regime, historico.limite_inexequivel) == ("lei_14133", Decimal("0.75"))
 
 
 def test_desempate_de_vencedores_pela_soma_homologada(sessao: Session) -> None:
@@ -232,7 +232,7 @@ def test_edital_sem_linha_usa_regua_de_todas_as_linhas(sessao: Session) -> None:
     ]
 
 
-def test_edital_da_sanepar_usa_o_cnpj_e_limite_de_estatal(sessao: Session) -> None:
+def test_edital_da_sanepar_usa_o_cnpj_e_regime_de_estatal(sessao: Session) -> None:
     _edital(sessao, "OBR-1/2026", cnpj=SANEPAR, uf="PR", dias=-5, fonte="sanepar")
     _edital(sessao, "pregao", cnpj=SANEPAR, uf="PR")
     _resultado(sessao, "pregao", ni="111", nome="Acme")
@@ -242,7 +242,7 @@ def test_edital_da_sanepar_usa_o_cnpj_e_limite_de_estatal(sessao: Session) -> No
 
     assert historico is not None
     assert historico.orgao_cnpj == SANEPAR
-    assert historico.limite_inexequivel == Decimal("0.70")
+    assert (historico.regime, historico.limite_inexequivel) == ("lei_13303", Decimal("0.70"))
     assert historico.total == 1
     assert [u.id_publico for u in historico.ultimas] == ["pncp~pregao"]
 
@@ -456,7 +456,7 @@ def test_edital_da_compesa_ve_os_processos_do_tcepe(sessao: Session) -> None:
         ("OUTRA LTDA", 1),
     ]
     assert historico.vencedores[0].desconto_mediano == Decimal("0.1500")
-    assert historico.limite_inexequivel == Decimal("0.70")
+    assert (historico.regime, historico.limite_inexequivel) == ("lei_13303", Decimal("0.70"))
     # Régua redes × PE × 1–5 mi: os 3 da Compesa e o do outro órgão (régua usa todos).
     [regua, *_] = historico.reguas
     assert (regua.linha, regua.uf, regua.faixa, regua.casos) == ("redes", "PE", "1m_a_5m", 4)
