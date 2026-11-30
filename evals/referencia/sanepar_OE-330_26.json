@@ -16,7 +16,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 4 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 4 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 7 acrescenta, 36 confirma, 2 corrige, 2 duvida, 4 remove. Removido pela auditoria: riscos.bdi_referencia: 32.0 (32% é limite máximo do BDI do licitante, não BDI do orçamento.). Removido pela auditoria: riscos.bdi_referencia: 18.0 (18% é limite máximo do licitante, não BDI do orçamento.). Removido pela auditoria: riscos.penalidade: multa (0.1) (Multa de 0,1%/dia é sanção à Sanepar por atraso no pagamento (33.4), não penalidade da contratada.). Removido pela auditoria: riscos.mobilizacao: prazo (5.0) (5 dias úteis é prazo do Plano de Trabalho, não de início/mobilização.). Nota do auditor: Edital quase idêntico ao 345 (mesmo TR). Erro mais sério: consórcio vedado ausente; multa de 0,1%/dia é contra a Sanepar (atraso de pagamento), não contra a contratada. BDI 32/18% é limite do licitante. Sem visita técnica, sem garantia de proposta.",
   "exigencias": {
     "atestados": [
       {
@@ -30,10 +30,10 @@
         "verificacao": ""
       },
       {
-        "descricao": "QUADRO B • Execução de pesquisa e detecção de vazamentos em redes de distribuição de água.",
+        "descricao": "CAT profissional: execução de pesquisa e detecção de vazamentos em redes de distribuição de água",
         "quantidade": null,
-        "unidade": null,
-        "trecho": "QUADRO B • Execução de pesquisa e detecção de vazamentos em redes de distribuição de água.",
+        "unidade": "un",
+        "trecho": "Execução de pesquisa e detecção de vazamentos em redes de distribuição de água.",
         "pagina": 13,
         "quantidade_sem_lastro": false,
         "descricao_sem_lastro": true,
@@ -85,7 +85,16 @@
       "verificacao": ""
     },
     "visita_tecnica": null,
-    "consorcio": null,
+    "consorcio": {
+      "valor": "vedado",
+      "trecho": "e) que estejam constituídas sob a forma de consórcio.",
+      "pagina": 5,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
     "me_epp": {
       "valor": "ampla",
       "trecho": "No caso de microempresas e/ou empresas de pequeno porte ficarem com o percentual de até 10% (dez por cento) superior ao menor preço, será considerado empate.",
@@ -146,6 +155,36 @@
         "origem": "",
         "divergencia": "",
         "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Prova de inscrição no Cadastro Nacional da Pessoa Jurídica (CNPJ).",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "para fins do disposto no inciso XXXIII do art. 7° da Constituição Federal, que não emprega menor de dezoito anos em trabalho noturno, perigoso ou insalubre",
+        "pagina": 39,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Registro comercial, no caso de empresa individual e cédula de identidade, no caso de pessoa física.",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
       }
     ],
     "valor_estimado": {
@@ -198,8 +237,8 @@
       },
       {
         "valor": "registro_crea",
-        "trecho": "A Proponente deverá comprovar na data estipulada para a entrega desta documentação, a experiência de um ou mais profissionais aptos a executar o objeto, com registro no órgão profissional competente, por meio de CAT emitida pelo CREA ou pelo respectivo conselho de classe",
-        "pagina": 13,
+        "trecho": "Certidão de Registro de Regularidade de Situação junto ao CREA, ou junto ao respectivo órgão de classe, da Proponente e dos profissionais de seu quadro que não estejam relacionados na Certidão de Pessoa Jurídica, envolvidos diretamente na presente Licitação.",
+        "pagina": 12,
         "conflito": false,
         "duvida": false,
         "origem": "",
@@ -291,28 +330,6 @@
         "numero_sem_lastro": false
       },
       {
-        "campo": "bdi_referencia",
-        "tipo": "",
-        "descricao": "",
-        "numero": "32.0",
-        "unidade": "%",
-        "trecho": "Serão admitidos os seguintes limites máximos: 118% para EST, 32% para BDI de Serviços e 18% para BDI de Materiais, Equipamentos e Serviços de Terceiros, sob pena de desclassificação.",
-        "pagina": 10,
-        "conflito": false,
-        "numero_sem_lastro": false
-      },
-      {
-        "campo": "bdi_referencia",
-        "tipo": "",
-        "descricao": "",
-        "numero": "18.0",
-        "unidade": "%",
-        "trecho": "Serão admitidos os seguintes limites máximos: 118% para EST, 32% para BDI de Serviços e 18% para BDI de Materiais, Equipamentos e Serviços de Terceiros, sob pena de desclassificação.",
-        "pagina": 10,
-        "conflito": false,
-        "numero_sem_lastro": false
-      },
-      {
         "campo": "mobilizacao",
         "tipo": "prazo",
         "descricao": "",
@@ -331,17 +348,6 @@
         "unidade": "dias",
         "trecho": "O prazo de pagamento será de 30 (trinta) dias contados a partir da apresentação do processo de faturamento, devidamente protocolado, correspondente aos serviços realizados pela Contratada no período.",
         "pagina": 26,
-        "conflito": false,
-        "numero_sem_lastro": false
-      },
-      {
-        "campo": "penalidade",
-        "tipo": "multa",
-        "descricao": "",
-        "numero": "0.1",
-        "unidade": "%",
-        "trecho": "Multa de 0,1% ao dia sobre o valor pago em atraso, incidentes a partir do primeiro dia subsequente ao vencimento da obrigação, limitada a 2%.",
-        "pagina": 27,
         "conflito": false,
         "numero_sem_lastro": false
       },
@@ -468,17 +474,6 @@
       },
       {
         "campo": "mobilizacao",
-        "tipo": "prazo",
-        "descricao": "",
-        "numero": "5.0",
-        "unidade": "dias úteis",
-        "trecho": "Após a assinatura da Ordem de Serviço pela CONTRATADA, no prazo máximo de 5 (cinco) dias úteis, a CONTRATADA deve apresentar, à área gestora do empreendimento, um Plano de Trabalho descrevendo de forma sucinta e objetiva, como pretende desenvolver suas atividades no cumprimento do Contrato firmado.",
-        "pagina": 77,
-        "conflito": false,
-        "numero_sem_lastro": false
-      },
-      {
-        "campo": "mobilizacao",
         "tipo": "equipe",
         "descricao": "",
         "numero": null,
@@ -487,6 +482,39 @@
         "pagina": 82,
         "conflito": false,
         "numero_sem_lastro": true
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "INCC",
+        "numero": null,
+        "unidade": "",
+        "trecho": "A = INCC - Índice Nacional da Construção Civil - Mão de Obra - Código 1465152",
+        "pagina": 32,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "IPCA",
+        "numero": null,
+        "unidade": "",
+        "trecho": "B = IPCA - Índice de Preços ao Consumidor Amplo – IBGE",
+        "pagina": 32,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "aplicativo",
+        "descricao": "app com desenho do trecho percorrido no mapa",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Será definida sistemática para registro e comprovação dos trechos percorridos pela equipe de pesquisa, por meio de app com desenho no mapa, independente da forma de remuneração adotada.",
+        "pagina": 78,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -522,7 +550,7 @@
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -550,5 +578,243 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "7744eca882a8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Quadro A: 2.500.000 m = 2500 km; admite somatório."
+    },
+    "4d65103efa92": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "CAT profissional do Quadro B, sem quantidade; descrição traz o rótulo 'QUADRO B •' e falta unidade/indicação de que é atestado profissional. (antes: QUADRO B • Execução de pesquisa e detecção de vazamentos em redes de distribuição de água.)"
+    },
+    "2c764eac6625": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "PL >= 20% da proposta; teto 20% x 6.296.423,40 = 1.259.284,68."
+    },
+    "8044ad5f84f6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "5% do contrato."
+    },
+    "2ef47b816b8a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "915 dias."
+    },
+    "ba07a0eee2fd": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Sem reserva; só empate ficto."
+    },
+    "85a038399fab": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.1.2."
+    },
+    "96d965fced36": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.2.1.2."
+    },
+    "2fdd2feb44df": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.3.1."
+    },
+    "c43ccafd8591": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.4.2."
+    },
+    "184866f3cf3b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.4.3."
+    },
+    "c262be618d99": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "R$ 6.296.423,40."
+    },
+    "94c59de01af6": {
+      "fonte": "auditoria",
+      "veredito": "duvida",
+      "motivo": "Trecho fala da Gerência Regional de Maringá (área regional, pode abranger vários municípios), não do município de Maringá em si."
+    },
+    "989cc3a706f7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Vedada."
+    },
+    "68b39e8dcf1e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "22.2.1."
+    },
+    "ee9544b98022": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "Trecho é o da CAT; registro dos profissionais no CREA está em 22.2.1.2. (antes: registro_crea)"
+    },
+    "305d075b6545": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Vínculo do RT na reunião de início."
+    },
+    "018b001a2b81": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "RT certificado ABENDI nível 3 (TR 8.6; dispensável conforme a tecnologia, 8.6 c)."
+    },
+    "e4668513e668": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "LG >= 1,00."
+    },
+    "083c3b5a573e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "LC >= 1,00."
+    },
+    "695eee369136": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "EG <= 1,00."
+    },
+    "58a3337d170c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Maior desconto por lote."
+    },
+    "f1835f847269": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Modo fechado."
+    },
+    "c5d5bc37b725": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Início em até 30 dias."
+    },
+    "58ba97bcc03a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Pagamento 30 dias."
+    },
+    "8c837e546dba": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 2%."
+    },
+    "dbdcc57f9233": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 2%."
+    },
+    "9e01bdd5ae32": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 5%."
+    },
+    "da3a2cab3973": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 5% da garantia."
+    },
+    "877a9b25a4e3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Duplicata do pagamento (minuta)."
+    },
+    "cca43295fd2a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Duplicata (minuta)."
+    },
+    "448705d927c9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Inexecução parcial, sanção pela IT/ENG/0065."
+    },
+    "458cbd7ea4b9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Inexecução com rescisão."
+    },
+    "f254abae2a87": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Relatório em até 10 dias úteis após retirada dos equipamentos."
+    },
+    "eb71f0a6293e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Registro de trechos por aplicativo de celular."
+    },
+    "c51262fdcdc5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Lista de equipamentos mínimos para detecção acústica."
+    },
+    "1a0a45d637c5": {
+      "fonte": "auditoria",
+      "veredito": "duvida",
+      "motivo": "Equipe mínima de 2 profissionais vale só para o item remunerado por hora de equipe (9.9), não para todo o contrato; se mantido, numero deveria ser 2."
+    },
+    "0bd5225860ac": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "5º dia útil."
+    },
+    "5164e8f48203": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "5º dia útil."
+    },
+    "f308582b5aab": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "11/12/2026 11h."
+    },
+    "e24264435e5e": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "12.2 e): consórcio vedado; gabarito deixou null."
+    },
+    "1cc3b3c26f0f": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "22.4.1."
+    },
+    "b6539ff8273d": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Modelo E (22.5.2)."
+    },
+    "232c5dabb234": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "22.1.1."
+    },
+    "a8c5f76c2149": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Gabarito não tem nenhum item de reajuste."
+    },
+    "cbe4e246fc66": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Idem."
+    },
+    "9be52feeeb61": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Rastreamento de trajeto obrigatório."
+    }
+  },
+  "fora_da_metrica": ""
 }

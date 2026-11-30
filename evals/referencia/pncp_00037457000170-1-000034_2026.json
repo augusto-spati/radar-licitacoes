@@ -11,17 +11,17 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 5 acrescenta, 35 confirma, 5 corrige, 1 remove. Removido pela auditoria: qualificacao_pessoal: registro_crea (o trecho trata de assinatura das planilhas/cronograma da proposta (itens 8.3.1, 8.3.4, 8.9) com número do CREA, não é exigência de habilitação do profissional; o registro no CREA já decorre da CAT de qualificacao_pessoal[0]). Nota do auditor: Obra de drenagem NOVACAP-DF, R$ 39,1 mi, Lei 13.303. Atestados operacionais = 50% das quantidades orçadas, somatório permitido. Capital OU PL de 10% do estimado (R$ 3,9 mi). Faltou a garantia contratual de 5% (item decisivo de caixa). O texto tem duas datas-base de reajuste diferentes (15/07/2026 no 27.2.1 e 05/01/2026 no 27.2.5). Cooperativas vedadas (6.5 c). O item de pagamento está no TR (item 23), que não faz parte do texto auditado.",
   "exigencias": {
     "atestados": [
       {
-        "descricao": "O Responsável Técnico da PROPONENTE deverá comprovar ter executado, a qualquer tempo, serviços compatíveis com o objeto desta licitação, por meio de certidão(ões) e atestado(s), em nome do próprio RT",
+        "descricao": "Acervo técnico do RT (CAT) com execução de BSCC, base/sub-base de brita graduada, lagoa de detenção, tunnel liner D>=3,0 m e CBUQ, sem quantidade mínima",
         "quantidade": null,
-        "unidade": "km",
+        "unidade": null,
         "trecho": "O Responsável Técnico da PROPONENTE deverá comprovar ter executado, a qualquer tempo, serviços compatíveis com o objeto desta licitação, por meio de certidão(ões) e atestado(s), em nome do próprio RT",
         "pagina": 12,
-        "quantidade_sem_lastro": true,
-        "descricao_sem_lastro": true,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
         "verificacao": ""
       },
       {
@@ -91,7 +91,20 @@
     },
     "patrimonio_liquido_minimo": null,
     "garantia_proposta_percentual": null,
-    "garantia_contratual_percentual": null,
+    "garantia_contratual_percentual": {
+      "numero": "5.0",
+      "trecho": "correspondente a 5% (cinco por cento) do valor atribuído ao contrato",
+      "pagina": 21,
+      "conflito": false,
+      "observacao": "caução em dinheiro, seguro garantia ou fiança bancária; garantia adicional se proposta < 85% do orçado (15.10.1)",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
     "prazo_execucao_dias": {
       "numero": "360.0",
       "trecho": "O prazo de execução da obra será de 360 (trezentos e sessenta) dias, contados a partir do recebimento da respectiva Ordem de Serviço.",
@@ -126,7 +139,16 @@
       "divergencia": "",
       "verificacao": ""
     },
-    "me_epp": null,
+    "me_epp": {
+      "valor": "ampla",
+      "trecho": "Como critério de desempate, será assegurada preferência de contratação para as microempresas e empresas de pequeno porte",
+      "pagina": 7,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
     "documentos": [
       {
         "valor": "contrato_social",
@@ -217,6 +239,36 @@
         "origem": "",
         "divergencia": "",
         "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "Declaração, que em cumprimento ao Inciso XXXIII, do Art. 7º da Constituição Federal, não contratará, caso seja vencedora da presente licitação",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Certidão Negativa de Débito - CND, com o INSS ou instrumento equivalente, em plena validade;",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Declaração de Conhecimento, conforme modelo “Anexo III” deste Edital, assinada por Responsável Técnico da empresa",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
       }
     ],
     "valor_estimado": {
@@ -271,16 +323,6 @@
         "valor": "vinculo_profissional",
         "trecho": "Declaramos, outrossim, que o(s) Responsável(eis) técnico(s) indicado(s) faz(em) parte do quadro permanente da Empresa (funcionários ou sócios), comprovada essa condição por meio de cópia autenticada da CTPS - Carteira de Trabalho e previdência Social, Contrato de Prestação de Serviços, sem vínculo trabalhista e regido pela legislação civil comum ou qualquer documento revestido de fé pública, para o empregado, ou do Contrato Social da Empresa, para o sócio ou proprietário",
         "pagina": 32,
-        "conflito": false,
-        "duvida": false,
-        "origem": "",
-        "divergencia": "",
-        "verificacao": ""
-      },
-      {
-        "valor": "registro_crea",
-        "trecho": "Os documentos referentes aos itens 8.3.1, 8.3.4 e 8.9 deverão estar assinados pelo profissional habilitado, indicando o número de registro no CREA.",
-        "pagina": 11,
         "conflito": false,
         "duvida": false,
         "origem": "",
@@ -420,7 +462,7 @@
       {
         "campo": "penalidade",
         "tipo": "rescisao",
-        "descricao": "multa por recusa em assinar contrato ou rescisão",
+        "descricao": "multa por recusa em assinar contrato, recusa na entrega ou rescisão",
         "numero": "15.0",
         "unidade": "%",
         "trecho": "15% (quinze por cento) em caso de recusa injustificada do adjudicatário em assinar o contrato ou retirar o instrumento equivalente, dentro do prazo estabelecido pela NOVACAP, recusa parcial ou total na entrega do serviço, recusa na conclusão do serviço, ou rescisão do contrato ou da nota de empenho, calculado sobre a parte inadimplente;",
@@ -473,7 +515,7 @@
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -501,5 +543,218 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "bacd60c5d21c": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "é o acervo do RT (capacidade profissional, item b.1) sem quantidade; a unidade 'km' não tem lastro e deve ficar nula. Os serviços exigidos são os mesmos 5 da tabela (BSCC, brita graduada, lagoa de detenção, tunnel liner, CBUQ) (antes: O Responsável Técnico da PROPONENTE deverá comprovar ter executado, a qualquer tempo, serviços compatíveis com o objeto desta licitação, por meio de certidão(ões) e atestado(s), em nome do próprio RT)"
+    },
+    "11b45c8c5e6a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "capacidade operativa exigida = 924,00 m (50% de 1.848 m); 0,924 km correto"
+    },
+    "6ca1a87bc0db": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "5dc9d1ed1ce9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "c6b8f77eac89": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "tunnel liner: exigido 26,00 m (50% de 51 m); 0,026 km correto"
+    },
+    "54019edec5b9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "fbcb28aab428": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10% do valor estimado (R$ 3.909.155,94), mas o texto admite capital social OU patrimônio líquido: qualquer dos dois atende"
+    },
+    "b02e6c4d0062": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "002768d2f8bc": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "5d8971cfc21e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "8162c014f535": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "135d42a993c9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "54e44626a5be": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "d610220ae5a7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "b3f0be86d6e8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "e0fb2aae89a6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "ff8f24a3b9bb": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "600cf290a42e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "86f52b3315e4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "ac9247c8ff02": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "4444ce693ef1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "887c42f2bca6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "37ae27af3e0e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "modelo da Declaração de Responsabilidade Técnica (Anexo IV); vínculo só é exigido do vencedor na contratação (9.1.4 d.1)"
+    },
+    "8b0a68b81383": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "72d34fb10be5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "b42c308059f1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "cdaaa85e4764": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "a6b389dc2280": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "1ef59645631a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "reajuste anual (12 meses) a partir da data do orçamento 15/07/2026; índices DNIT/FGV (27.2.3 e 27.2.4)"
+    },
+    "a12e44bacaaf": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "índice DNIT de drenagem para insumos não betuminosos"
+    },
+    "d75856968102": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "é multa moratória; tipo deveria ser 'multa' (antes: multa por dia de atraso na entrega (até 30 dias) (0.33))"
+    },
+    "b4f566a5f8c6": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "é multa; tipo deveria ser 'multa' (antes: multa por descumprimento do prazo de entrega (5.0))"
+    },
+    "2e76a61ce5e9": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "é multa de 15% (por recusa em assinar, recusa na entrega ou rescisão), não a rescisão em si; tipo deveria ser 'multa' (antes: multa por recusa em assinar contrato ou rescisão (15.0))"
+    },
+    "b2d09fccfad4": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "é multa (até 20%); tipo deveria ser 'multa' (antes: multa por descumprimento de cláusula contratual (exceto prazo) (20.0))"
+    },
+    "b18308a7e9d5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "9b844ba434ee": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "f10fad95f1ed": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "trecho na página e valor conferem"
+    },
+    "88603d87c4ed": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "item 15.10: garantia de execução de 5% do valor do contrato, ausente no gabarito (o gabarito só pegou a multa por atraso na garantia)"
+    },
+    "cf8dcaceab01": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "só há tratamento favorecido/empate ficto, sem cota nem exclusividade"
+    },
+    "a0d6bc593f96": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "9.1.5"
+    },
+    "2be88f46a6a7": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "9.1.2 e) CND do INSS (pode ser coberta pela certidão federal conjunta)"
+    },
+    "c3c0f3492963": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "9.1.4 c)"
+    }
+  },
+  "fora_da_metrica": ""
 }

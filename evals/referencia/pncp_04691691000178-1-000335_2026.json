@@ -11,19 +11,9 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 5 trechos, 14 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 5 trechos, 14 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 6 acrescenta, 38 confirma, 3 corrige, 3 duvida, 7 remove. Removido pela auditoria: atestados: leitura de medidores com impressão e entrega simultânea do resultado e rastreamento dos leituristas através de aplicativo (1120000.0) (Duplicata: mesma exigência (A, leitura 1.120.000/ano) está no item 4, tirado do Anexo 12 (documentos de habilitação). Se preferir manter a versão do Memorial, remova o 4 em vez deste; não manter as duas.). Removido pela auditoria: atestados: atendimento de usuários (40.0) (Duplicata do item 6 (D, 40 postos simultâneos/mês, Anexo 12).). Removido pela auditoria: atestados: Leitura de medidores com impressão e entrega simultânea do resultado e rastreamento dos leituristas através de aplicativo que permita a gestão on-line das atividades de campo (1120000.0) (Duplicata exata do item 4 (mesmo trecho, mesma página).). Removido pela auditoria: atestados: Vistoria para negociação de débitos com possibilidade de corte e arrecadação no local com utilização de máquina POS com desenvolvimento e fornecimento de solução de software integrado ao banco de dados da contratante via API (12000.0) (Duplicata exata do item 5 (mesmo trecho, mesma página).). Removido pela auditoria: riscos.pagamento: medição mensal (Linha de tabela do cronograma físico-financeiro com valores; não é condição de pagamento.). Removido pela auditoria: riscos.exigencia_operacional: gps (Linha da tabela de custos unitários (preço de software de rastreamento, fonte Banco de Preços); não é exigência operacional.). Removido pela auditoria: riscos.exigencia_operacional: aplicativo (Trecho é da descrição do atestado (Anexo 12 F 1.1) e duplica o item 6.). Nota do auditor: Edital grande (SeMAE São José do Rio Preto, R$ 29,9 mi). Atestados: o gabarito tem 9 itens para 4 exigências reais (A leitura 1.120.000/ano; B negociação POS; C vistorias 20.000/ano; D 40 postos) por duplicar Memorial e Anexo 12; e a exigência B diverge entre os dois (6.000 x 12.000/ano), o que exige decisão humana. Não há exigência de balanço, índices, capital ou PL (só certidão de falência): ausência no gabarito está correta. Sem garantia de proposta ('Não' na capa). Atestados podem ser somados e, para a parcela de software, apresentados em nome de subcontratada. Exige seguro de RC de 10% do contrato (sem campo no esquema). O edital 7.1 remete ao 'Anexo 10' para habilitação, mas a lista está no Anexo 12 (erro de remissão do órgão).",
   "exigencias": {
     "atestados": [
-      {
-        "descricao": "leitura de medidores com impressão e entrega simultânea do resultado e rastreamento dos leituristas através de aplicativo",
-        "quantidade": "1120000.0",
-        "unidade": "leitura",
-        "trecho": "A - Leitura de medidores com impressão e entrega simultânea do resultado e rastreamento dos leituristas através de aplicativo que permita a gestão on-line das atividades de campo e o estabelecimento de “cercas eletrônicas” e alertas. Comprovação mínima: 1.120.000/ano.",
-        "pagina": 63,
-        "quantidade_sem_lastro": false,
-        "descricao_sem_lastro": false,
-        "verificacao": ""
-      },
       {
         "descricao": "vistoria para negociação de débitos com possibilidade de corte e arrecadação no local com utilização de máquina POS, com desenvolvimento e fornecimento de solução de software integrado ao banco de dados da contratante via API",
         "quantidade": "6000.0",
@@ -40,16 +30,6 @@
         "unidade": "un",
         "trecho": "C - Vistorias técnicas com remoção de medidores para verificação de fraude em ligações de água, com troca de medidor, lacres, anéis de vedação. Comprovação mínima: 20.000/ano",
         "pagina": 63,
-        "quantidade_sem_lastro": false,
-        "descricao_sem_lastro": false,
-        "verificacao": ""
-      },
-      {
-        "descricao": "atendimento de usuários",
-        "quantidade": "40.0",
-        "unidade": "postos",
-        "trecho": "D - Atendimento de usuários. Comprovação mínima: 40 postos de atendimento simultâneos/mês",
-        "pagina": 64,
         "quantidade_sem_lastro": false,
         "descricao_sem_lastro": false,
         "verificacao": ""
@@ -79,26 +59,6 @@
         "quantidade": "40.0",
         "unidade": "postos de atendimento simultaneos/mes",
         "trecho": "Atendimento de usuários. Comprovação mínima: 40 postos de atendimento simultâneos/mês.",
-        "pagina": 204,
-        "quantidade_sem_lastro": false,
-        "descricao_sem_lastro": false,
-        "verificacao": ""
-      },
-      {
-        "descricao": "Leitura de medidores com impressão e entrega simultânea do resultado e rastreamento dos leituristas através de aplicativo que permita a gestão on-line das atividades de campo",
-        "quantidade": "1120000.0",
-        "unidade": "leitura",
-        "trecho": "Leitura de medidores com impressão e entrega simultânea do resultado e rastreamento dos leituristas através de aplicativo que permita a gestão on-line das atividades de campo e o estabelecimento de “cercas eletrônicas” e alertas. Comprovação mínima: 1.120.000/ano.",
-        "pagina": 204,
-        "quantidade_sem_lastro": false,
-        "descricao_sem_lastro": false,
-        "verificacao": ""
-      },
-      {
-        "descricao": "Vistoria para negociação de débitos com possibilidade de corte e arrecadação no local com utilização de máquina POS com desenvolvimento e fornecimento de solução de software integrado ao banco de dados da contratante via API",
-        "quantidade": "12000.0",
-        "unidade": "un",
-        "trecho": "Vistoria para negociação de débitos com possibilidade de corte e arrecadação no local com utilização de máquina POS nas modalidades débito, crédito à vista ou crédito parcelado, das contas de água, esgoto e serviços com desenvolvimento e fornecimento de solução de software integrado ao banco de dados da contratante via API e repasse dos valores em D+2. Comprovação mínima: 12.000/ano.",
         "pagina": 204,
         "quantidade_sem_lastro": false,
         "descricao_sem_lastro": false,
@@ -179,7 +139,7 @@
       },
       {
         "valor": "certidao_municipal",
-        "trecho": "Prova de inscrição no cadastro de contribuintes municipal.",
+        "trecho": "Certidão negativa de débitos municipais ou positiva com efeitos de negativa, pertinente ao objeto licitado e válida na data da apresentação",
         "pagina": 68,
         "conflito": false,
         "duvida": false,
@@ -251,6 +211,36 @@
         "valor": "declaracao_menor",
         "trecho": "não emprega menor de 18 anos em trabalho noturno, perigoso ou insalubre e não emprega menor de 16 anos, salvo menor, a partir de 14 anos, na condição de aprendiz, nos termos do art. 7º, XXXIII, da Constituição Federal (art. 68, VI da Lei nº 14.133/2021);",
         "pagina": 203,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "Certidão de Regularidade de ISSQN - Imposto sobre Serviço de Qualquer Natureza",
+        "pagina": 202,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Prova de regularidade perante o Sistema de Seguridade Social – INSS mediante a apresentação da CND",
+        "pagina": 202,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Prova de inscrição no Cadastro de Contribuintes Estadual ou Municipal, relativo ao domicílio ou sede da licitante",
+        "pagina": 202,
         "conflito": false,
         "duvida": false,
         "origem": "",
@@ -467,39 +457,6 @@
       {
         "campo": "pagamento",
         "tipo": "",
-        "descricao": "medição mensal",
-        "numero": null,
-        "unidade": "",
-        "trecho": "Medição Mensal 2.080.283,72 256.557,02R$      150.971,58 2.080.283,72 256.557,02 150.971,58 2.080.283,72 256.557,02 150.971,58",
-        "pagina": 127,
-        "conflito": false,
-        "numero_sem_lastro": false
-      },
-      {
-        "campo": "exigencia_operacional",
-        "tipo": "gps",
-        "descricao": "",
-        "numero": null,
-        "unidade": "",
-        "trecho": "2.16 Software de monitoramento de jornada e rastreamento mês 5.850,00R$                  BANCO DE PREÇOS 10/09/2026",
-        "pagina": 156,
-        "conflito": false,
-        "numero_sem_lastro": false
-      },
-      {
-        "campo": "exigencia_operacional",
-        "tipo": "aplicativo",
-        "descricao": "",
-        "numero": null,
-        "unidade": "",
-        "trecho": "rastreamento dos leituristas através de aplicativo que permita a gestão on-line das atividades de campo e o estabelecimento de “cercas eletrônicas” e alertas.",
-        "pagina": 204,
-        "conflito": false,
-        "numero_sem_lastro": false
-      },
-      {
-        "campo": "pagamento",
-        "tipo": "",
         "descricao": "",
         "numero": "30.0",
         "unidade": "dias",
@@ -533,8 +490,8 @@
       {
         "campo": "penalidade",
         "tipo": "outra",
-        "descricao": "",
-        "numero": "10.0",
+        "descricao": "multa compensatória, alíneas e a h do 10.1, até 20% do valor do contrato",
+        "numero": "20",
         "unidade": "%",
         "trecho": "Compensatória, para as infrações descritas nas alíneas “e” a “h” do subitem 10.1, de 10% a 20% do valor do Contrato.",
         "pagina": 214,
@@ -544,11 +501,44 @@
       {
         "campo": "penalidade",
         "tipo": "outra",
-        "descricao": "multa compensatória por inexecução total do contrato",
-        "numero": "10.0",
+        "descricao": "multa compensatória por inexecução total do contrato, até 20%",
+        "numero": "20",
         "unidade": "%",
         "trecho": "Compensatória, para a inexecução total do contrato prevista na alínea “c” do subitem 10.1, de 10% a 20% do valor do Contrato.",
         "pagina": 214,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "licitação na modalidade PREGÃO (ELETRÔNICO), do tipo Menor Preço Global",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Modo de Disputa  Aberto ☐ Aberto/Fechado ☐ Fechado/Aberto",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "bdi_referencia",
+        "tipo": "",
+        "descricao": "",
+        "numero": "27.58",
+        "unidade": "%",
+        "trecho": "BDI 27,58% 39.133,02R$",
+        "pagina": 131,
         "conflito": false,
         "numero_sem_lastro": false
       }
@@ -576,7 +566,7 @@
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -604,5 +594,258 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "bb2289bf6bca": {
+      "fonte": "auditoria",
+      "veredito": "duvida",
+      "motivo": "Conflito real no edital: Memorial Descritivo (Anexo 2, 21.1 B) pede 6.000/ano; Anexo 12 (F 1.2, documentos de habilitação) pede 12.000/ano. O item 5 já traz 12.000. Um humano precisa decidir qual vale (o Anexo 12 é a lista de habilitação; a cláusula 12.8 faz prevalecer o Edital, mas ambos são anexos). Sugestão: um único item com 12.000 marcado com conflito."
+    },
+    "ced6f12866ca": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "C, vistorias técnicas com remoção de medidores, 20.000/ano; igual no Anexo 12 (F 1.3, p. 204)."
+    },
+    "f0fdecc2c725": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Anexo 12 F 1.1: leitura com impressão simultânea e rastreamento por aplicativo, 1.120.000/ano."
+    },
+    "38d8941b32b4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Anexo 12 F 1.2: vistoria/negociação com POS e software via API, 12.000/ano (diverge do Memorial: 6.000; ver item 1)."
+    },
+    "38812a83f0a1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Anexo 12 F 1.4: 40 postos de atendimento simultâneos/mês."
+    },
+    "d23a32507433": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Garantia de execução de 5% do valor do contrato (Anexo 12 G 1)."
+    },
+    "c03a168e0235": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "12 meses a partir da OES (360 dias)."
+    },
+    "142172885e8d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "'poderá realizar visita', substituível por declaração: facultativa."
+    },
+    "b9fa4cf89dab": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Capa: 'Permitida a participação de consórcio: Sim'; Memorial 4.1 confirma."
+    },
+    "2c5ca0c4bf90": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Sem benefícios ME/EPP (art. 4º §1º I); nada reservado: ampla."
+    },
+    "0d059fc0d127": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "CNPJ (Memorial 22)."
+    },
+    "be54777cdd59": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "Inscrição no cadastro de contribuintes não é certidão de regularidade municipal; a certidão municipal está na mesma página. (antes: certidao_municipal)"
+    },
+    "5c575e9f501c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Certidão conjunta federal."
+    },
+    "9f300f7e797f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "CRF FGTS."
+    },
+    "f3dd36b23856": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "CNDT."
+    },
+    "3080706a2772": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Anexo 12 A 2."
+    },
+    "d7223f95df52": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Anexo 12 B 3.2 (ICMS)."
+    },
+    "b076485519e7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Anexo 12 C 1, única exigência econômico-financeira."
+    },
+    "cb9375413ac1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Anexo 12 D 1.4."
+    },
+    "06c0430db95c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "R$ 29.853.747,76."
+    },
+    "1ab3d099b1d1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "São José do Rio Preto (mais distritos de Talhado e Engenheiro Schmitt)."
+    },
+    "73d25ec8bd89": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Só a parcela de software POS/API, com autorização: parcial."
+    },
+    "c36be55062a7": {
+      "fonte": "auditoria",
+      "veredito": "duvida",
+      "motivo": "NR35 é requisito mínimo de uma função da equipe de execução (leiturista, Memorial 29.9.x), não exigência de habilitação nem do responsável técnico. Tende a remover, salvo se o campo também cobre requisitos de pessoal de execução."
+    },
+    "324c535d485e": {
+      "fonte": "auditoria",
+      "veredito": "duvida",
+      "motivo": "O trecho é a declaração substitutiva da visita, assinada 'pelo responsável técnico'; só pressupõe um RT, não exige indicação de RT nem qualificação dele. Tende a remover."
+    },
+    "70993a287067": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa de 15% a 30% (edital 10.x)."
+    },
+    "16dbdea38db9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Início em até 30 dias da OS."
+    },
+    "5bb9f27d7552": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Pagamento em até 30 dias da NF."
+    },
+    "b59c54d06121": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "IPCA anual, interregno de 12 meses."
+    },
+    "286bbbe42ea7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Software de gestão/ponto eletrônico dos leituristas."
+    },
+    "0d77e10e8774": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "4 veículos leves."
+    },
+    "d2e9b8003bf5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Aplicativo de rastreamento com geolocalização (poderia ser 'gps')."
+    },
+    "b5a3b73d08fb": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Fórmula da multa pela matriz (sem percentual)."
+    },
+    "624c7a84e2af": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa moratória genérica."
+    },
+    "1728cbfc860e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa compensatória genérica."
+    },
+    "97c0672485e6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "SLA de 15 dias para demandas."
+    },
+    "567768b30685": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Emergenciais em 12 horas."
+    },
+    "9de68e84fe20": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "SLA de equipamento (sem número)."
+    },
+    "08968ffa7274": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Minuta: pagamento mensal em até 30 dias."
+    },
+    "d92e7aa22d9d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Moratória 0,5%/dia até 60 dias."
+    },
+    "f2444d9d64e1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "0,1%/dia pela garantia, até 3%."
+    },
+    "c555038b74bd": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "Faixa 10% a 20%: pela convenção do próprio gabarito (item 0 usa o teto, 30%), o número é 20. (antes: outra (10.0))"
+    },
+    "a01fa67b02c6": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "Inexecução total: 10% a 20%, teto 20. (antes: multa compensatória por inexecução total do contrato (10.0))"
+    },
+    "6141791292e1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Impugnação até 3 dias úteis antes."
+    },
+    "4e239c108732": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Abertura 01/12/2026 às 08h35."
+    },
+    "0a218953ef72": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Critério de julgamento (menor preço global) não registrado."
+    },
+    "36dba37f74c2": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Modo aberto: a opção Aberto vem marcada com o caractere de caixa assinalada (U+F0FE) no quadro da capa."
+    },
+    "6a3c2755cbae": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "BDI do orçamento do SeMAE é 27,58% (único valor em todas as composições)."
+    },
+    "1689c79a2119": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Anexo 12 B 3.3 (regularidade municipal no Anexo de habilitação)."
+    },
+    "6bb0140f721e": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Anexo 12 B 4."
+    },
+    "2c59cb898fbe": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Anexo 12 B 2 (era o que o item documentos[1] tentava capturar)."
+    }
+  },
+  "fora_da_metrica": ""
 }

@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 6 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 6 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 5 acrescenta, 40 confirma, 2 corrige, 1 remove. Removido pela auditoria: consorcio: permitido (Trecho é a lista de impedidos do art. 14 ('isoladamente ou em consórcio' = autor do projeto); o edital não admite nem veda consórcio em nenhum outro ponto.). Nota do auditor: Erros: consórcio 'permitido' tirado da lista de impedidos do art. 14 (o edital é silente); garantia contratual sem o número 5%; subcontratação na verdade é admitida com autorização prévia; faltaram me_epp e a sessão (26/11/2026 08h00). Garantia de proposta de 1% obrigatória e garantia adicional se proposta < 85% (9.4.8). Atestado de visita OU declaração de pleno conhecimento (10.6.1) é documento de habilitação. Recursos OGU/MCidades. Não há PL nem capital mínimo.",
   "exigencias": {
     "atestados": [
       {
@@ -132,12 +132,12 @@
       "verificacao": ""
     },
     "garantia_contratual_percentual": {
-      "numero": null,
+      "numero": "5",
       "trecho": "Recolher na tesouraria da Prefeitura Municipal de Vermelho Novo, antes do início das obras, o valor correspondente a 5% (cinco por cento) do valor contratual, observadas as disposições do Artigo 96 da Lei Federal nº 14.133/21.",
       "pagina": 18,
       "conflito": false,
       "observacao": "",
-      "numero_sem_lastro": true,
+      "numero_sem_lastro": false,
       "percentual": null,
       "base_percentual": "",
       "teto_do_edital": false,
@@ -169,17 +169,17 @@
       "divergencia": "",
       "verificacao": ""
     },
-    "consorcio": {
-      "valor": "permitido",
-      "trecho": "3.5.8 Empresa, isoladamente ou em consórcio, responsável pela elaboração do projeto básico ou do projeto executivo, ou empresa da qual o autor do projeto seja dirigente, gerente, controlador, acionista ou detentor de mais de 5% (cinco por cento) do capital com direito a voto, responsável técnico ou subcontratado, quando a licitação versar sobre serviços ou fornecimento de bens a ela necessários.",
-      "pagina": 3,
+    "consorcio": null,
+    "me_epp": {
+      "valor": "ampla",
+      "trecho": "Licitação Exclusiva para ME e EPP: ☐ Sim ☒ Não – Ampla Concorrência",
+      "pagina": 1,
       "conflito": false,
       "duvida": false,
       "origem": "",
       "divergencia": "",
       "verificacao": ""
     },
-    "me_epp": null,
     "documentos": [
       {
         "valor": "contrato_social",
@@ -298,11 +298,11 @@
       "verificacao": ""
     },
     "subcontratacao": {
-      "valor": "vedada",
+      "valor": "permitida",
       "trecho": "É vedada a subcontratação parcial ou total do objeto sem o expresso consentimento da Administração, bem como a participação de estranhos ao processo licitatório, exceto nos casos de atendimentos às diretrizes da LC nº 123/2006.",
       "pagina": 23,
       "conflito": false,
-      "duvida": false,
+      "duvida": true,
       "origem": "",
       "divergencia": "",
       "verificacao": "",
@@ -314,6 +314,26 @@
         "valor": "registro_crea",
         "trecho": "Certidão de regularidade dos Profissionais Responsáveis no Conselho Regional de Engenharia e Agronomia – CREA e/ou Conselho de Arquitetura e Urbanismo – CAU.",
         "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "responsavel_tecnico",
+        "trecho": "Apresentação de profissional acompanhado de DECLARAÇÃO DE ANUÊNCIA DE PARTICIPAÇÃO, detentor de atestado emitido para profissional(is) de nível superior",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "vinculo_profissional",
+        "trecho": "A declaração contida no item 10.9.1 será dispensada, caso os profissionais constem no quadro funcional, permanente ou societário da licitante.",
+        "pagina": 12,
         "conflito": false,
         "duvida": false,
         "origem": "",
@@ -471,6 +491,17 @@
         "pagina": 38,
         "conflito": false,
         "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "equipe",
+        "descricao": "engenheiro civil/arquiteto, engenheiro ou técnico de segurança do trabalho e 1 encarregado geral",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Engenheiro ou Técnico de segurança do trabalho com registro e regularidade no conselho de classe competente;",
+        "pagina": 12,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -493,10 +524,20 @@
         "dias_uteis": true,
         "trecho": "Até 03 (três) dias úteis antes da data fixada para a entrega das propostas e documentos, qualquer interessado poderá solicitar esclarecimentos sobre a Concorrência Eletrônica",
         "pagina": 3
+      },
+      {
+        "tipo": "sessao",
+        "data": "2026-11-26",
+        "hora": "08:00",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "Realização: 26/11/2026 Horário: 08h00min",
+        "pagina": 1
       }
     ]
   },
-  "origem": "referencia:us.anthropic.claude-sonnet-4-6",
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -524,5 +565,243 @@
     "prazos_processo"
   ],
   "itens_conferidos": [],
-  "campos_conferidos": []
+  "campos_conferidos": [],
+  "auditoria": {
+    "225a21191b4d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.8.1.1: 1451 m de coletor PVC JEI DN 150 = 1,451 km."
+    },
+    "7dc415256a0e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.8.1.2: 32 tampões FoFo D400."
+    },
+    "f42504188f59": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.8.1.3: 32 PVs."
+    },
+    "69621c22e72f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.8.1.4: 2.150 m³ de escavação."
+    },
+    "e288dbefe663": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.8.1.5: 1.744 m³ de reaterro."
+    },
+    "29c16a535aeb": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.9.1.1 técnico-profissional sem quantidade."
+    },
+    "75713f27e32a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.9.1.2 sem quantidade."
+    },
+    "9facf3e70703": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.9.1.3 sem quantidade."
+    },
+    "03dbbea969df": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.9.1.4 sem quantidade."
+    },
+    "15c0c8645e09": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.9.1.5 sem quantidade."
+    },
+    "a88077496be5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "6.2: garantia de participação obrigatória de 1% (art. 58)."
+    },
+    "d7444d3c2b33": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "O trecho traz '5% (cinco por cento) do valor contratual'; o número foi zerado indevidamente (numero_sem_lastro). (antes: )"
+    },
+    "7613d1e17271": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "16.2: 10 meses (= 300 dias)."
+    },
+    "ffc675603d45": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "11.1; alternativa por declaração (10.6.1, Anexo VII)."
+    },
+    "d87e104ba1d6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.4.1."
+    },
+    "9b795d0f6991": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.5.2.1."
+    },
+    "585c1c9dc16a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.5.2.2."
+    },
+    "eb10fd393e12": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.5.2.3."
+    },
+    "664109b184c0": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.5.3."
+    },
+    "ecf9f57508f3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.5.4."
+    },
+    "3c5f0de56970": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.7.1."
+    },
+    "0e352ae156b6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.11.1, dois exercícios."
+    },
+    "5d65eddc2604": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.12.1."
+    },
+    "500cee2e0989": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "R$ 4.698.907,35."
+    },
+    "a3c4da17b7fc": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Vermelho Novo (área urbana)."
+    },
+    "1da4d3538506": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "29.8 veda subcontratar 'sem o expresso consentimento da Administração' e a minuta (4.14, 6.18) admite com autorização prévia por escrito, sem limite: é permitida mediante autorização, não vedada. (antes: vedada)"
+    },
+    "973a20c9cc63": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.7.2 registro dos profissionais no CREA/CAU."
+    },
+    "1c50df751564": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "ILG >= 1,30."
+    },
+    "10e15a750537": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "ILC >= 1,30."
+    },
+    "8c187101be7e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "IEG <= 0,80."
+    },
+    "34770fe24983": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Menor preço global."
+    },
+    "20b6ade38cb1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Aberto e fechado."
+    },
+    "c28f8a3c63d7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa de até 30% sobre o valor contratado."
+    },
+    "9d03a3481f5b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Pagamento por evento do cronograma, até 15 dias da liquidação."
+    },
+    "6939cfccfaeb": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "1%/dia de atraso."
+    },
+    "db715f292325": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "3% conduta culposa."
+    },
+    "beca03998eb6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "5% conduta dolosa."
+    },
+    "fb86dbcf6585": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10% desistência."
+    },
+    "335ddb9ada6e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Mobilização em até 30 dias da OS."
+    },
+    "2ee0ba272b89": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Até 10% por atraso > 30 dias."
+    },
+    "c0c88c85fdec": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Impugnação até 3 dias úteis antes."
+    },
+    "8070d899f860": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Esclarecimento até 3 dias úteis antes (2.1)."
+    },
+    "8a1bbf05ee20": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Preâmbulo declara ampla concorrência; sem cota (art. 48, III marcado 'Não')."
+    },
+    "9d738d167c41": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Data/hora da sessão no preâmbulo não registradas."
+    },
+    "90345acf7b17": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "10.9.1 exige indicar profissional de nível superior (engenheiro civil/arquiteto) com CAT."
+    },
+    "2c22962b8d13": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Vínculo: quadro permanente/societário ou declaração de anuência (aceita profissional externo)."
+    },
+    "364ac8a986f2": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Equipe técnica mínima exigida na habilitação (10.10.1)."
+    }
+  },
+  "fora_da_metrica": ""
 }
