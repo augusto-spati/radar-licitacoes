@@ -362,6 +362,11 @@ describe('fonteApi', () => {
     expect(await fonteApi.painel()).toEqual({secoes: []});
     expect(mock).toHaveBeenCalledWith('/api/painel');
   });
+  it('talvezInteresse lê /api/talvez-interesse com a janela em dias', async () => {
+    const mock = simular(resposta({itens: []}));
+    expect(await fonteApi.talvezInteresse(30)).toEqual({itens: []});
+    expect(mock).toHaveBeenCalledWith('/api/talvez-interesse?dias=30');
+  });
   it('status lê /api/status', async () => {
     const mock = simular(resposta({atualizado_em: '2026-11-26T13:09:37-03:00'}));
     expect((await fonteApi.status()).atualizado_em).toBe('2026-11-26T13:09:37-03:00');

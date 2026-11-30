@@ -1,7 +1,10 @@
 import {Navigate, useSearchParams} from 'react-router';
+import {Collapsible} from '@astryxdesign/core/Collapsible';
 import {Grid} from '@astryxdesign/core/Grid';
 import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
+import {Link} from '@astryxdesign/core/Link';
 import {VStack} from '@astryxdesign/core/Stack';
+import {Table, type TableColumn} from '@astryxdesign/core/Table';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {AvisoColeta} from '../componentes/AvisoColeta';
 import {ContadorPainel} from '../componentes/ContadorPainel';
@@ -9,8 +12,21 @@ import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {PrioridadeCriterios} from '../componentes/PrioridadeCriterios';
 import {SecaoPainel} from '../componentes/SecaoPainel';
 import {useFonte} from '../dados/FonteContext';
-import {DIAS_DECIDIR, DIAS_RETA_FINAL} from '../dados/formatos';
-import type {Painel as DadosPainel, SecaoDoPainel} from '../dados/tipos';
+import {
+  DIAS_DECIDIR,
+  DIAS_RETA_FINAL,
+  ROTULOS_TRIAGEM,
+  formatarDataHora,
+  formatarPrazo,
+  idNaFonte,
+  localidade,
+} from '../dados/formatos';
+import type {
+  Painel as DadosPainel,
+  ItemTalvez,
+  SecaoDoPainel,
+  TalvezInteresse,
+} from '../dados/tipos';
 import {useCarga} from '../dados/useCarga';
 import {type UsoPrioridade, usePrioridade} from '../dados/usePrioridade';
 import {type UsoTriagem, useTriagem} from '../dados/useTriagem';
@@ -134,6 +150,121 @@ function Conteudo({
           />
         ))}
       </VStack>
+      <SecaoTalvez agora={agora} />
+    </VStack>
+  );
+}
+
+// Janela do "Talvez interesse": a mesma do `radar talvez calcular` (config/ia.toml).
+const DIAS_TALVEZ = 30;
+const hrefEdital = (id: string) => `/edital/${encodeURIComponent(id)}`;
+
+const colunasTalvez = (agora: Date): TableColumn<ItemTalvez>[] => [
+  {
+    key: 'edital',
+    header: 'Edital',
+    renderCell: ({edital}) => (
+      <VStack gap={1}>
+        <Link href={hrefEdital(edital.id_publico)}>{edital.objeto}</Link>
+        <Text type="supporting" color="secondary">
+          {`${edital.orgao_nome} · ${localidade(edital.municipio, edital.uf)}`}
+        </Text>
+      </VStack>
+    ),
+  },
+  {
+    key: 'parecido',
+    header: 'Parecido com',
+    renderCell: ({parecido}) => (
+      <VStack gap={1}>
+        <Link href={hrefEdital(parecido.id_publico)}>
+          {parecido.objeto ?? idNaFonte(parecido.id_publico)}
+        </Link>
+        <Text type="supporting" color="secondary">
+          {parecido.triagem === null ? 'pego pelo filtro' : ROTULOS_TRIAGEM[parecido.triagem]}
+        </Text>
+      </VStack>
+    ),
+  },
+  {
+    key: 'similaridade',
+    header: 'Semelhança',
+    align: 'end',
+    renderCell: ({similaridade}) => `${Math.round(Math.max(0, similaridade) * 100)}%`,
+  },
+  {
+    key: 'prazo',
+    header: 'Prazo',
+    renderCell: ({edital}) =>
+      formatarPrazo(edital.data_encerramento_proposta, agora, edital.prazo_a_confirmar),
+  },
+];
+
+/** De onde vem a comparação: sementes do filtro (sem triagem ainda) ou os editais triados. */
+function origemTalvez(dados: TalvezInteresse): string {
+  const quando = `calculado em ${formatarDataHora(dados.calculado_em)}`;
+  if (dados.metodo === 'sementes') {
+    return `Ainda sem triagem: comparados com os editais que o filtro pega (${quando}).`;
+  }
+  return `Comparados com ${dados.rotulos} editais triados (${quando}).`;
+}
+
+function ConteudoTalvez({dados, agora}: {dados: TalvezInteresse; agora: Date}) {
+  if (dados.calculado_em === null) {
+    return (
+      <Text type="body" color="secondary">
+        A lista ainda não foi calculada.
+      </Text>
+    );
+  }
+  return (
+    <VStack gap={3}>
+      <Text type="supporting" color="secondary">
+        {origemTalvez(dados)}
+      </Text>
+      <Table
+        data={dados.itens}
+        columns={colunasTalvez(agora)}
+        idKey={item => item.edital.id_publico}
+        density="compact"
+        verticalAlign="top"
+        emptyState={
+          <Text type="body" color="secondary">
+            Nada parecido fora do filtro agora.
+          </Text>
+        }
+      />
+    </VStack>
+  );
+}
+
+// Editais que as palavras do filtro não pegaram, mas que lembram os triados. É só sugestão:
+// nada some da Lista por causa dela. A triagem fica no detalhe do edital (link da linha).
+function SecaoTalvez({agora}: {agora: Date}) {
+  const fonte = useFonte();
+  const {carga, tentarDeNovo} = useCarga(
+    () => fonte.talvezInteresse(DIAS_TALVEZ),
+    `talvez-${DIAS_TALVEZ}`,
+  );
+  return (
+    <VStack gap={3}>
+      <VStack gap={1}>
+        <Heading level={2}>Talvez interesse</Heading>
+        <Text type="supporting" color="secondary">
+          {`Fora das palavras do filtro, publicados nos últimos ${DIAS_TALVEZ} dias, parecidos com o que já foi triado`}
+        </Text>
+      </VStack>
+      <Collapsible trigger="Mostrar talvez interesse" defaultIsOpen={false}>
+        {carga.estado === 'carregando' && <Carregando rotulo="Carregando" alturas={[96]} />}
+        {carga.estado === 'erro' && (
+          <ErroAoCarregar
+            titulo="Não foi possível carregar o talvez interesse"
+            descricao="Verifique a conexão e tente de novo."
+            onTentarDeNovo={tentarDeNovo}
+          />
+        )}
+        {carga.estado === 'pronto' && <ConteudoTalvez dados={carga.dados} agora={agora} />}
+      </Collapsible>
     </VStack>
   );
 }
