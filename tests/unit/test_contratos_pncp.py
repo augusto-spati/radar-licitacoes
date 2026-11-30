@@ -87,6 +87,10 @@ def test_termo_extra_casa_sem_linha() -> None:
             ["perdas", "comercial"],
         ),
         ("Serviços de corte e religação de água", ["comercial"]),
+        ("Substituição de ramais prediais de água", ["redes"]),
+        # Exclusão fraca não vale com termo forte de saneamento no objeto.
+        ("Manutenção de redes de água e esgoto e rede elétrica da ETA", ["redes"]),
+        ("Corte e religação de água, inclusive energia da elevatória", ["comercial"]),
     ],
 )
 def test_filtro_acha_as_formas_comuns_do_objeto(objeto: str, linhas: list[str]) -> None:
@@ -321,3 +325,36 @@ def test_retry_after_longo_demais_desiste_da_rodada() -> None:
     with pytest.raises(ErroContratos, match="Retry-After"):
         cliente.termos("1", 2026, 1)
     assert len(pedidos) == 1
+
+
+def test_vigencia_implausivel_do_termo_e_descartada(caplog: pytest.LogCaptureFixture) -> None:
+    resumo = resumir_termos(
+        [
+            {
+                "sequencialTermoContrato": 1,
+                "tipoTermoContratoNome": "Termo Aditivo",
+                "dataAssinatura": "2026-01-10",
+                "dataVigenciaFim": "2027-01-10",
+            },
+            {  # ano digitado errado: 2205
+                "sequencialTermoContrato": 2,
+                "tipoTermoContratoNome": "Termo Aditivo",
+                "dataAssinatura": "2026-06-10",
+                "dataVigenciaFim": "2205-06-10",
+            },
+            {  # abaixo de 1990
+                "sequencialTermoContrato": 3,
+                "tipoTermoContratoNome": "Termo Aditivo",
+                "dataVigenciaFim": "0026-06-10",
+            },
+            {  # 15 anos à frente da assinatura ainda vale
+                "sequencialTermoContrato": 4,
+                "tipoTermoContratoNome": "Termo Aditivo",
+                "dataAssinatura": "2012-01-01",
+                "dataVigenciaFim": "2027-01-01",
+            },
+        ]
+    )
+    assert resumo.vigencia_fim == date(2027, 1, 10)
+    descartes = [r for r in caplog.records if r.message == "contratos_termo_vigencia_descartada"]
+    assert len(descartes) == 2

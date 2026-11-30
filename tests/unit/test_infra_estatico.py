@@ -578,4 +578,8 @@ def test_contratos_tem_agenda_propria_0230_longe_da_coleta_do_pncp() -> None:
     # 02:30: longe dos resultados (05:00) e das Lambdas da 4b (06:00 a ~09:00).
     assert 'schedule_expression = "cron(30 2 * * ? *)"' in bloco
     assert 'command = ["contratos", "atualizar"]' in coletor
+    # Desligada por padrão: o controlador liga depois de conferir a primeira carga.
+    assert 'state = var.contratos_agendado ? "ENABLED" : "DISABLED"' in bloco
+    variaveis = re.sub(r"\s+", " ", _tf("variables.tf"))
+    assert re.search(r'variable "contratos_agendado" \{[^}]*default = false', variaveis)
     assert "pncp_contratos" not in "".join(re.findall(r"command\s*=\s*\[[^\]]*\]", coletor))

@@ -9,16 +9,19 @@ consultoria = ["consultoria em saneamento", "plano de saneamento", "plano munici
 
 # Só a coleta de contratos (contratos a vencer). Casa por palavra inteira, depois da mesma
 # normalização dos editais (sem acento, singular, sem "de/da/do"). Regras fixas no código:
-# "rede" só conta com água, esgoto, coletora, distribuição ou adutora no objeto; "religação" só
-# sem energia; "rede" ou "ligação" com água ou esgoto já é `redes`.
+# "rede" só conta com água, esgoto, coletora, distribuição ou adutora no objeto; "religação"
+# com energia só se o objeto também fala de água ou esgoto; "rede" ou "ligação" com água ou esgoto já é `redes`.
 [contratos]
 # Termos que entram sem linha de serviço.
 termos_extras = ["saneamento basico", "engenharia sanitaria"]
 # Objeto com qualquer um destes fica de fora.
-exclusoes = ["rede logica", "rede eletrica", "energia eletrica", "cabeamento", "curso", "telhado", "pluvial", "frigorigena"]
+exclusoes = ["rede logica", "cabeamento", "curso", "telhado", "pluvial", "frigorigena"]
+# Estes só tiram o objeto quando nenhum termo de linha casou ("redes de água e esgoto e rede
+# elétrica da ETA" fica; "manutenção da rede elétrica" sai).
+exclusoes_fracas = ["rede eletrica", "energia eletrica"]
 
 # Termos a mais por linha (somam aos de [linhas]): as formas comuns do objeto de contrato.
 [contratos.linhas]
-redes = ["rede coletora", "rede de distribuicao", "abastecimento de agua", "sistema de abastecimento", "ligacao domiciliar", "esgotamento sanitario", "estacao elevatoria"]
+redes = ["rede coletora", "rede de distribuicao", "abastecimento de agua", "sistema de abastecimento", "ligacao domiciliar", "ramal predial", "esgotamento sanitario", "estacao elevatoria"]
 perdas = ["pesquisa de vazamento", "deteccao de vazamento", "controle de perdas", "reducao de perdas", "hidrometria", "micromedicao", "geofone"]
 comercial = ["leitura de hidrometro", "corte e religacao", "leiturista"]

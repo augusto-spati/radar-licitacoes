@@ -425,6 +425,7 @@ def _criterios_contrato(criterios: Criterios) -> CriteriosContrato:
         ufs=criterios.ufs,
         extras=criterios.contratos_extras,
         exclusoes=criterios.contratos_exclusoes,
+        exclusoes_fracas=criterios.contratos_exclusoes_fracas,
     )
 
 

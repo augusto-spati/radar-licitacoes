@@ -90,6 +90,7 @@ class Criterios:
     contratos_extras: list[str] = field(default_factory=list)
     contratos_linhas: dict[str, list[str]] = field(default_factory=dict)
     contratos_exclusoes: list[str] = field(default_factory=list)
+    contratos_exclusoes_fracas: list[str] = field(default_factory=list)
 
 
 SEPARADOR_ID = "~"
@@ -158,6 +159,7 @@ def carregar_criterios(caminho: Path) -> Criterios:
         contratos_extras=list(contratos.get("termos_extras", [])),
         contratos_linhas={n: list(t) for n, t in contratos.get("linhas", {}).items()},
         contratos_exclusoes=list(contratos.get("exclusoes", [])),
+        contratos_exclusoes_fracas=list(contratos.get("exclusoes_fracas", [])),
     )
 
 

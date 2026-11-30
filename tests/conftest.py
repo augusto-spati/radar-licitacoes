@@ -26,6 +26,9 @@ class RedeBloqueada(RuntimeError):
 _CONECTAR = socket.socket.connect
 _CONECTAR_EX = socket.socket.connect_ex
 _LOCAIS = frozenset({"localhost", "host.docker.internal"})
+_VARIAVEIS_PROXY = tuple(
+    grafia for nome in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY") for grafia in (nome, nome.lower())
+)
 
 
 def _destino_local(endereco: object) -> bool:
@@ -62,6 +65,9 @@ def _sem_rede_real(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPat
     """
     if request.node.get_closest_marker("rede") is not None:
         return
+    # Proxy em loopback (Fiddler, mitmproxy) levaria a requisição para fora sem a guarda ver.
+    for variavel in _VARIAVEIS_PROXY:
+        monkeypatch.delenv(variavel, raising=False)
     monkeypatch.setattr(socket.socket, "connect", _conectar_guardado)
     monkeypatch.setattr(socket.socket, "connect_ex", _conectar_ex_guardado)
 

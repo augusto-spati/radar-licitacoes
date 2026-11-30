@@ -1,5 +1,6 @@
 """A guarda do conftest barra a rede real nos testes (e deixa o loopback)."""
 
+import os
 import socket
 
 import httpx
@@ -22,6 +23,12 @@ def test_guarda_barra_o_pncp_pelo_httpx() -> None:
         vistos.append(cadeia)
         cadeia = cadeia.__cause__ or cadeia.__context__
     assert any(isinstance(e, RedeBloqueada) for e in vistos), vistos
+
+
+def test_guarda_tira_o_proxy_do_ambiente() -> None:
+    # Um proxy em loopback passaria pela guarda; o fixture o tira do ambiente.
+    for nome in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy"):
+        assert nome not in os.environ
 
 
 def test_guarda_deixa_o_loopback() -> None:

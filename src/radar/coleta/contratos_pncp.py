@@ -105,6 +105,8 @@ class CriteriosContrato:
     ufs: list[str]
     extras: list[str] = field(default_factory=list)
     exclusoes: list[str] = field(default_factory=list)
+    # Só valem sem termo forte de saneamento no objeto (rede elétrica, energia elétrica).
+    exclusoes_fracas: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -281,19 +283,21 @@ def _tem(texto: str, termo: str) -> bool:
 
 
 def _termo_vale(termo: str, palavras: set[str]) -> bool:
-    """Regras de contexto: "rede" só com água/esgoto/coletora/distribuição; "religacao" sem
-    energia."""
+    """Regras de contexto: "rede" só com água/esgoto/coletora/distribuição; "religacao" com
+    energia só se o objeto também fala de água ou esgoto."""
     partes = set(termo.split())
     if REDE in partes and not (CONTEXTO_REDE & palavras):
         return False
-    return not (RELIGACAO in partes and SEM_ENERGIA & palavras)
+    return not (RELIGACAO in partes and SEM_ENERGIA & palavras and not AGUA_ESGOTO & palavras)
 
 
 def linhas_do_objeto(objeto: str, criterios: CriteriosContrato) -> list[str] | None:
     """Linhas cujo termo casa no objeto; [] se só um extra casou; None: fica de fora.
 
     Casa por palavra inteira, depois da normalização (sem acento, singular, sem palavras vazias).
-    Uma exclusão (rede lógica, telhado, curso...) tira o objeto de vez.
+    Uma exclusão (rede lógica, telhado, curso...) tira o objeto de vez; uma exclusão fraca (rede
+    elétrica, energia elétrica) só tira quando nenhum termo de linha (termo forte de saneamento)
+    casou: "redes de água e esgoto e rede elétrica da ETA" fica.
     """
     texto = _normalizar(objeto)
     palavras = set(texto.split())
@@ -304,6 +308,8 @@ def linhas_do_objeto(objeto: str, criterios: CriteriosContrato) -> list[str] | N
         normalizados = (_normalizar(t) for t in termos)
         if any(_tem(texto, t) and _termo_vale(t, palavras) for t in normalizados):
             linhas.append(nome)
+    if not linhas and any(_tem(texto, _normalizar(e)) for e in criterios.exclusoes_fracas):
+        return None
     # "redes de distribuição de água", "ligações domiciliares de esgoto": sem termo exato.
     if (
         "redes" in criterios.linhas
@@ -437,6 +443,32 @@ def _data_rescisao(termo: dict[str, Any]) -> date | None:
     return min(datas) if datas else None
 
 
+# Data de vigência de termo fora disto é erro de digitação (ano 2205, 0026): descartada.
+ANO_MINIMO_VIGENCIA = 1990
+ANOS_MAXIMOS_A_FRENTE = 15
+
+
+def _vigencia_plausivel(termo: dict[str, Any]) -> date | None:
+    """`dataVigenciaFim` do termo, ou None se antes de 1990 ou mais de 15 anos depois da data
+    do termo (assinatura, senão início de vigência); o descarte vai para o log."""
+    fim = _data(termo.get("dataVigenciaFim"))
+    if fim is None:
+        return None
+    base = _data(termo.get("dataAssinatura")) or _data(termo.get("dataVigenciaInicio"))
+    teto = None if base is None else somar_meses(base, 12 * ANOS_MAXIMOS_A_FRENTE)
+    if fim.year < ANO_MINIMO_VIGENCIA or (teto is not None and fim > teto):
+        logger.warning(
+            "contratos_termo_vigencia_descartada",
+            extra={
+                "sequencial": termo.get("sequencialTermoContrato"),
+                "vigencia_fim": fim.isoformat(),
+                "data_termo": None if base is None else base.isoformat(),
+            },
+        )
+        return None
+    return fim
+
+
 def resumir_termos(termos: Iterable[dict[str, Any]]) -> ResumoTermos:
     """Aditivos, vigência (a maior das prorrogações), rescisão, valor e fornecedor atuais.
 
@@ -452,7 +484,7 @@ def resumir_termos(termos: Iterable[dict[str, Any]]) -> ResumoTermos:
         for t in ordenados
         if not _eh_rescisao(t)
         and t.get("qualificacaoVigencia") is not False
-        and (fim := _data(t.get("dataVigenciaFim"))) is not None
+        and (fim := _vigencia_plausivel(t)) is not None
     ]
     rescisoes = [d for t in ordenados if _eh_rescisao(t) and (d := _data_rescisao(t))]
     cnpj: str | None = None
@@ -812,9 +844,14 @@ def contratos_a_vencer(
         )
         .label("ordem")
     )
+    # Os dois ramos filtram pela vigência efetiva (com rescisão, ela é a própria rescisão):
+    # a consulta usa o índice de expressão `ix_contrato_vigencia_efetiva`.
     filtro = [
         or_(
-            Contrato.rescindido_em >= somar_meses(hoje, -MESES_RESCINDIDOS),
+            and_(
+                Contrato.rescindido_em.is_not(None),
+                efetiva >= somar_meses(hoje, -MESES_RESCINDIDOS),
+            ),
             and_(efetiva >= hoje, efetiva <= somar_meses(hoje, meses)),
         )
     ]

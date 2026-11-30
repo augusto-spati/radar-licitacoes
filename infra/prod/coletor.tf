@@ -308,6 +308,9 @@ resource "aws_scheduler_schedule" "contratos_diario" {
   name                         = "radar-contratos-diario"
   schedule_expression          = "cron(30 2 * * ? *)"
   schedule_expression_timezone = "America/Sao_Paulo"
+  # Nasce desligada: o controlador liga (contratos_agendado = true) depois de conferir a
+  # primeira carga feita a mao.
+  state = var.contratos_agendado ? "ENABLED" : "DISABLED"
 
   flexible_time_window {
     mode = "OFF"
