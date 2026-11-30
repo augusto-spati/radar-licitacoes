@@ -1,12 +1,15 @@
 """Os termos reais do config/filtro.toml contra objetos típicos: o que casa e o que não casa.
 
 Mudou um termo do filtro.toml, rode este teste. Cada caso positivo diz a linha esperada; os
-negativos são o ruído que um termo ambíguo traria sem a exigência de contexto.
+negativos são o ruído que um termo ambíguo traria sem a exigência de contexto (ou sem os
+termos de fora).
 """
 
 import copy
 import json
+from dataclasses import replace
 from datetime import datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -15,6 +18,7 @@ import pytest
 from sqlalchemy.orm import Session
 
 from radar.editais import carregar_criterios, filtrar, registrar
+from radar.editais.filtro import Dispensa
 from radar.editais.modelos import MODALIDADE_DISPENSA, MODO_DISPENSA_COM_DISPUTA
 
 RAIZ = Path(__file__).resolve().parent.parent.parent
@@ -44,6 +48,8 @@ POSITIVOS = [
     ("Reparo de calçadas após conserto de vazamentos", "redes"),
     ("Execução de ramais prediais e ligações intradomiciliares de esgoto", "redes"),
     ("Pesquisa de vazamentos não visíveis com geofone", "perdas"),
+    ("Serviço de substituição de medidores de água", "comercial"),
+    ("Supressão de ramais inativos de abastecimento", "comercial"),
 ]
 
 NEGATIVOS = [
@@ -58,6 +64,18 @@ NEGATIVOS = [
     "Recomposição de pavimento em galerias de águas pluviais",
     "Contrato de performance para eficiência energética em iluminação pública",
     "Atendimento comercial em agência de turismo",
+    # Água para beber (contexto_fora).
+    "Fornecimento de água mineral e restabelecimento de bebedouros",
+    "Fornecimento de água mineral em garrafões de 20 litros e cavaletes para garrafão",
+    # Dentro do saneamento, mas não a linha: supressão/restabelecimento só de ligação.
+    "Poda e supressão de árvores na área da ETE do SAAE",
+    "Restabelecimento de energia na estação elevatória de esgoto",
+    "Supressão de incêndio na estação de tratamento de água do SAAE",
+    "Detecção de vazamento de gás e supressão de incêndio",
+    # Irregularidade só de ligação ou hidrômetro.
+    "Apuração de irregularidades no contrato de coleta de esgoto",
+    # Medidor só como serviço.
+    "Aquisição de medidores de água e conexões",
 ]
 
 
@@ -89,6 +107,13 @@ def test_termo_ambiguo_sem_contexto_nao_casa(sessao: Session, objeto: str) -> No
     assert filtrar(sessao, CRITERIOS, AGORA) == []
 
 
+def test_supressao_vegetal_em_obra_de_rede_e_redes_e_nao_comercial(sessao: Session) -> None:
+    objeto = "Supressão vegetal para implantação de rede coletora de esgoto e ramal"
+    registrar(sessao, [_registro("v/2026", objeto)])
+
+    assert [r.linhas for r in filtrar(sessao, CRITERIOS, AGORA)] == [["redes"]]
+
+
 OBJETO_DISPENSA = "Recomposição de calçadas após reparos de rede de água"
 
 
@@ -103,9 +128,13 @@ def _dispensa(numero: str, modo: int, valor: float | None) -> dict[str, Any]:
     )
 
 
+COM_DISPENSA = replace(
+    CRITERIOS, dispensa=Dispensa(modalidades=[MODALIDADE_DISPENSA], valor_minimo=Decimal(50000))
+)
+
+
 def test_dispensa_com_disputa_e_valor_minimo_entra(sessao: Session) -> None:
-    assert CRITERIOS.dispensa is not None
-    minimo = float(CRITERIOS.dispensa.valor_minimo)
+    minimo = 50000.0
     registrar(
         sessao,
         [
@@ -115,7 +144,8 @@ def test_dispensa_com_disputa_e_valor_minimo_entra(sessao: Session) -> None:
         ],
     )
 
-    assert [r.id_na_fonte for r in filtrar(sessao, CRITERIOS, AGORA)] == ["ok/2026"]
+    assert [r.id_na_fonte for r in filtrar(sessao, COM_DISPENSA, AGORA)] == ["ok/2026"]
+    assert filtrar(sessao, CRITERIOS, AGORA) == []  # desligada no filtro.toml
 
 
 def test_dispensa_sem_disputa_nem_e_gravada(sessao: Session) -> None:
@@ -125,6 +155,8 @@ def test_dispensa_sem_disputa_nem_e_gravada(sessao: Session) -> None:
     assert filtrar(sessao, CRITERIOS, AGORA, somente_abertos=False) == []
 
 
-def test_coleta_pede_tambem_a_dispensa() -> None:
-    assert CRITERIOS.modalidades_coleta == [4, 5, 6, 7, MODALIDADE_DISPENSA]
+def test_dispensa_desligada_ate_existir_retencao_da_pagina_bruta() -> None:
+    assert CRITERIOS.dispensa is None
+    assert CRITERIOS.modalidades_coleta == [4, 5, 6, 7]
+    assert COM_DISPENSA.modalidades_coleta == [4, 5, 6, 7, MODALIDADE_DISPENSA]
     assert "supressao" in CRITERIOS.todos_os_termos()

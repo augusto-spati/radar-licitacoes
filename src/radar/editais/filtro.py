@@ -96,19 +96,35 @@ class Dispensa:
 
 
 @dataclass(frozen=True)
+class Regra:
+    """Termos ambíguos de uma linha: contam só com contexto e sem nenhum termo de fora.
+
+    `contexto` None = o `contexto` padrão dos critérios; vazio = não exige contexto (só o
+    `fora` vale). `fora` soma-se ao `contexto_fora` dos critérios.
+    """
+
+    linha: str
+    termos: list[str]
+    contexto: list[str] | None = None
+    fora: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
 class Criterios:
     """Linhas de serviço, UFs e modalidades do filtro.
 
-    `linhas`: termos que bastam sozinhos. `linhas_com_contexto`: termos ambíguos (fraude,
-    supressão, pavimento...) que só contam se o objeto também casar algum termo de `contexto`
-    (água, esgoto, saneamento...). `dispensa`: as dispensas eletrônicas que entram (None: não).
+    `linhas`: termos que bastam sozinhos. `regras`: termos ambíguos (fraude, supressão,
+    pavimento...) que só contam com um termo de contexto (o da regra ou `contexto`, de
+    saneamento) e sem termo de fora (o da regra e `contexto_fora`, como "água mineral").
+    `dispensa`: as dispensas eletrônicas que entram (None: não).
     """
 
     linhas: dict[str, list[str]]
     ufs: list[str]
     modalidades: list[int]
-    linhas_com_contexto: dict[str, list[str]] = field(default_factory=dict)
+    regras: list[Regra] = field(default_factory=list)
     contexto: list[str] = field(default_factory=list)
+    contexto_fora: list[str] = field(default_factory=list)
     dispensa: Dispensa | None = None
 
     @property
@@ -118,9 +134,9 @@ class Criterios:
         return [*self.modalidades, *(m for m in extras if m not in self.modalidades)]
 
     def todos_os_termos(self) -> list[str]:
-        """Todos os termos (soltos, com contexto e de contexto): superconjunto para pré-filtro."""
+        """Todos os termos (soltos e das regras): superconjunto para pré-filtro."""
         termos = {t for lista in self.linhas.values() for t in lista}
-        termos |= {t for lista in self.linhas_com_contexto.values() for t in lista}
+        termos |= {t for regra in self.regras for t in regra.termos}
         return sorted(termos)
 
 
@@ -183,15 +199,21 @@ def carregar_criterios(caminho: Path) -> Criterios:
     with caminho.open("rb") as arquivo:
         dados = tomllib.load(arquivo)
     linhas = {nome: list(termos) for nome, termos in dados["linhas"].items()}
-    com_contexto = {
-        nome: list(termos) for nome, termos in dados.get("linhas_com_contexto", {}).items()
-    }
-    sobrando = sorted(set(com_contexto) - set(linhas))
+    regras = [
+        Regra(
+            linha=str(r["linha"]),
+            termos=list(r["termos"]),
+            contexto=None if "contexto" not in r else list(r["contexto"]),
+            fora=list(r.get("fora", [])),
+        )
+        for r in dados.get("regras", [])
+    ]
+    sobrando = sorted({r.linha for r in regras} - set(linhas))
     if sobrando:
-        raise ValueError(f"linhas_com_contexto sem linha: {', '.join(sobrando)}")
+        raise ValueError(f"regra de linha desconhecida: {', '.join(sobrando)}")
     contexto = list(dados.get("contexto", []))
-    if com_contexto and not contexto:
-        raise ValueError("linhas_com_contexto sem a lista contexto")
+    if any(r.contexto is None for r in regras) and not contexto:
+        raise ValueError("regra sem contexto próprio e sem a lista contexto")
     secao = dados.get("dispensa", {})
     dispensa = (
         Dispensa(
@@ -205,8 +227,9 @@ def carregar_criterios(caminho: Path) -> Criterios:
         linhas=linhas,
         ufs=list(dados["ufs"]),
         modalidades=list(dados["modalidades"]),
-        linhas_com_contexto=com_contexto,
+        regras=regras,
         contexto=contexto,
+        contexto_fora=list(dados.get("contexto_fora", [])),
         dispensa=dispensa,
     )
 
@@ -245,13 +268,22 @@ _COLUNAS_RESUMO: list[Any] = [
 ]
 
 
+def _casa_regra(criterios: Criterios, regra: Regra) -> ColumnElement[bool]:
+    condicoes = [_casa_termos(regra.termos)]
+    contexto = criterios.contexto if regra.contexto is None else regra.contexto
+    if contexto:
+        condicoes.append(_casa_termos(contexto))
+    fora = [*regra.fora, *criterios.contexto_fora]
+    if fora:
+        condicoes.append(_casa_termos(fora).is_(false()))
+    return and_(*condicoes)
+
+
 def _casa_linha(criterios: Criterios, nome: str) -> ColumnElement[bool]:
-    """Termo solto da linha, ou termo com contexto junto de algum termo de `contexto`."""
+    """Termo solto da linha, ou alguma regra da linha (termo + contexto, sem termo de fora)."""
     soltos = _casa_termos(criterios.linhas[nome])
-    com_contexto = criterios.linhas_com_contexto.get(nome, [])
-    if not com_contexto or not criterios.contexto:
-        return soltos
-    return or_(soltos, and_(_casa_termos(com_contexto), _casa_termos(criterios.contexto)))
+    regras = [_casa_regra(criterios, r) for r in criterios.regras if r.linha == nome]
+    return or_(soltos, *regras) if regras else soltos
 
 
 def _casamentos(criterios: Criterios) -> list[ColumnElement[bool]]:
