@@ -86,9 +86,11 @@ function Documento({documento}: {documento: DocumentoAnalise}) {
 
 function Resultado({analise}: {analise: Analise}) {
   const {status, titulo} = VEREDITOS[analise.veredito];
+  const {documentos_lidos: lidos, documentos_disponiveis: disponiveis} = analise;
+  const parcial = lidos < disponiveis ? ` Lidos ${lidos} de ${disponiveis} documentos.` : '';
   const incompleta = analise.incompleta
-    ? ' Análise incompleta: algum documento não pôde ser lido.'
-    : '';
+    ? ` Análise incompleta: algum documento não pôde ser lido.${parcial}`
+    : parcial;
   return (
     <VStack gap={3}>
       <Banner
