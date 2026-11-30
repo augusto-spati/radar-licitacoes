@@ -79,7 +79,12 @@ class Sinal:
 # 2026-11-30.5: faturamento e rentabilidade (`faturamento_ou_rentabilidade`) ficam um por trecho;
 # atestado sem linguagem de habilitação é descartado (`atestado_sem_habilitacao`), com ela só
 # na janela longa fica marcado; a janela atravessa o começo do pedaço.
-VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.5"
+# 2026-11-30.6: travas genéricas. Pertinência por campo (`PERTINENCIA`, motivo `fora_do_campo`,
+# que absorve `atestado_sem_habilitacao`); resumo do modelo só com palavras do trecho
+# (`resumo_sustentado`); trecho sem hifenização de fim de linha. O texto que vai ao modelo
+# também perdeu a hifenização (`pipeline.preparar_paginas`), e isso muda a chave do cache por
+# outro caminho: a primeira análise depois do deploy chama a IA de novo.
+VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.6"
 
 
 def sem_acento(texto: str) -> str:
