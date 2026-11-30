@@ -22,6 +22,8 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from radar import __version__
 from radar.coleta import (
+    LOTE_PADRAO,
+    RETENCAO_PADRAO_DIAS,
     ClienteEducado,
     ClientePNCP,
     ClienteResultadosPNCP,
@@ -42,6 +44,8 @@ from radar.coleta import (
     janelas_com_lease_vivo,
     janelas_paradas,
     liberar_trava,
+    limpar_paginas,
+    medir_banco,
     meses_ate,
     obter_trava,
     paginas_publicadas_sem_processar,
@@ -51,12 +55,6 @@ from radar.coleta import (
 )
 from radar.coleta import (
     auditar as auditar_cobertura,
-)
-from radar.coleta.retencao import (
-    LOTE_PADRAO,
-    RETENCAO_PADRAO_DIAS,
-    limpar_paginas,
-    medir_banco,
 )
 from radar.comum import (
     RAIZ_REPOSITORIO,
@@ -431,13 +429,24 @@ def _frescor(sessao: Session, fontes: list[str]) -> dict[str, float]:
     return dict(horas)
 
 
-def _limpar_paginas_na_rodada(sessao: Session, dias: int) -> None:
-    """Retenção das páginas brutas no fim da rodada; um erro vira log e não falha a coleta."""
+def _limpar_paginas_na_rodada(sessao: Session, dias_texto: str) -> None:
+    """Retenção das páginas brutas no fim da rodada; um erro vira log e não falha a coleta.
+
+    Os lotes commitados antes de um erro ficam apagados (cada lote é seguro sozinho).
+    """
+    try:
+        dias = int(dias_texto)
+        if dias < 1:
+            raise ValueError
+    except ValueError:
+        logger.error("limpeza_paginas_config_invalida", extra={"retencao_dias": dias_texto})
+        typer.echo(f"paginas brutas: retencao invalida ({dias_texto!r}), limpeza pulada")
+        return
     try:
         resumo = limpar_paginas(sessao, _agora(), dias=dias)
     except Exception:
-        sessao.rollback()
         logger.exception("limpeza_paginas_erro")
+        _desfazer(sessao)
         return
     typer.echo(f"paginas brutas: {resumo.linhas} apagadas (~{_mb(resumo.bytes_estimados)} MB)")
 
@@ -447,8 +456,16 @@ def _medir_banco(sessao: Session) -> None:
     try:
         medir_banco(sessao)
     except Exception:
-        sessao.rollback()
         logger.exception("banco_tamanho_erro")
+        _desfazer(sessao)
+
+
+def _desfazer(sessao: Session) -> None:
+    """Rollback que não levanta: com a conexão caída, o próprio rollback pode falhar."""
+    try:
+        sessao.rollback()
+    except Exception:
+        logger.exception("rollback_erro")
 
 
 def _mb(bytes_: int) -> str:
@@ -535,15 +552,16 @@ def atualizar(
             help="Depois da coleta, apaga as páginas brutas do PNCP fora da retenção.",
         ),
     ] = False,
+    # Texto, não int: um valor ruim na task não pode derrubar a coleta (só vale com a limpeza
+    # ligada, e lá vira log de erro).
     retencao_dias: Annotated[
-        int,
+        str,
         typer.Option(
             "--retencao-dias",
-            min=1,
             envvar="RADAR_RETENCAO_PAGINAS_DIAS",
-            help="Dias de páginas brutas mantidos pela limpeza.",
+            help="Dias de páginas brutas mantidos pela limpeza (inteiro >= 1).",
         ),
-    ] = RETENCAO_PADRAO_DIAS,
+    ] = str(RETENCAO_PADRAO_DIAS),
 ) -> None:
     """Atualiza o PNCP (janelas do recuo até hoje) e lê o retrato das outras fontes.
 

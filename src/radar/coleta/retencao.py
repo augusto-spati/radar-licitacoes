@@ -14,9 +14,20 @@ apagar, lido do código que usa as páginas:
 - O resto (página processada, coletada antes do corte, de janela concluída e sem lease) não
   é lido por ninguém. A idempotência do consumidor não depende da página: mensagem repetida
   de página apagada sai `pagina_inexistente` e é confirmada; a do edital é o upsert por
-  chave com `hash_conteudo`, e o registro bruto de cada edital fica em `edital.bruto`.
-  Janela concluída que o planejador reabre (`_concluida_cedo`) recomeça da página 1 e
-  regrava tudo pelo upsert.
+  chave com `hash_conteudo`. Janela concluída que o planejador reabre (`_concluida_cedo`)
+  recomeça da página 1 e regrava tudo pelo upsert.
+
+O que se perde depois de `dias`: `edital.bruto` guarda só a versão vencedora de cada edital
+**válido**. O registro que falhou na validação (log `registro_invalido`) e as versões antigas
+de um edital existiam só na página; depois do corte, refazê-los exige chamar o PNCP de novo.
+Com `registro_invalido` no log, desligue a limpeza (ou aumente `dias`) até corrigir e
+reprocessar (o procedimento está em `docs/etapas/01-carga-incremental.md`).
+
+Invariante de que a limpeza depende: **toda janela que sai de `concluida` recomeça da
+página 1** (`_reabrir`; `_reivindicar` não aceita `concluida`). O `EXISTS` lê a janela sem
+trava, então uma reabertura que commita durante o `DELETE` ainda perde as páginas velhas;
+isso é inofensivo só porque a coleta reaberta regrava 1..T antes da completude. Quem mudar
+isso (retomar do meio) precisa travar a janela aqui (`FOR SHARE`).
 
 Cada lote é um `DELETE` curto com commit próprio; as condições da página são repetidas no
 `DELETE` (não só na subconsulta), então uma página regravada no meio do caminho
