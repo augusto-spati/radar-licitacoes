@@ -45,16 +45,19 @@ def engine_da_sessao(sessao: Session) -> Engine:
     return bind if isinstance(bind, Engine) else bind.engine
 
 
-def gasto_do_mes(sessao: Session | Connection, agora: datetime) -> Decimal:
-    """Soma de `resposta_llm.custo_usd` no mês UTC de `agora`."""
+def gasto_do_mes(
+    sessao: Session | Connection, agora: datetime, modelo: str | None = None
+) -> Decimal:
+    """Soma de `resposta_llm.custo_usd` no mês UTC de `agora` (só do `modelo`, se dado)."""
     inicio = _inicio_do_mes(agora)
     fim = (inicio.replace(year=inicio.year + 1, month=1) if inicio.month == 12
            else inicio.replace(month=inicio.month + 1))  # fmt: skip
-    total = sessao.scalar(
-        select(func.coalesce(func.sum(RespostaLLM.custo_usd), 0)).where(
-            RespostaLLM.criada_em >= inicio, RespostaLLM.criada_em < fim
-        )
+    consulta = select(func.coalesce(func.sum(RespostaLLM.custo_usd), 0)).where(
+        RespostaLLM.criada_em >= inicio, RespostaLLM.criada_em < fim
     )
+    if modelo is not None:
+        consulta = consulta.where(RespostaLLM.modelo == modelo)
+    total = sessao.scalar(consulta)
     return Decimal(total or 0)
 
 

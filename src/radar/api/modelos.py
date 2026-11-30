@@ -265,6 +265,9 @@ class ItemAnaliseOut(BaseModel):
     # Título do documento (PDF) onde está o trecho e a página dentro dele.
     documento: str | None
     pagina: int | None
+    # Verificação cruzada: "confirmada" (um 2º modelo releu às cegas e achou o mesmo valor),
+    # "divergente" (o segundo modelo não confirma: o item já vem `verificar`) ou vazio.
+    verificacao: Literal["", "confirmada", "divergente"] = ""
 
 
 class DocumentoAnaliseOut(BaseModel):

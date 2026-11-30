@@ -664,6 +664,12 @@ export interface components {
             situacao: "atende" | "nao_atende" | "verificar" | "informativo";
             /** Trecho */
             trecho: string | null;
+            /**
+             * Verificacao
+             * @default
+             * @enum {string}
+             */
+            verificacao: "" | "confirmada" | "divergente";
         };
         /**
          * Linha

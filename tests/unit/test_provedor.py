@@ -109,6 +109,32 @@ def test_converse_ferramenta_le_fixture() -> None:
     assert ferramenta["inputSchema"]["json"] == esquema_resposta()
     assert chamada["toolConfig"]["toolChoice"] == {"tool": {"name": ferramenta["name"]}}
     assert "outputConfig" not in chamada
+    assert ferramenta["name"] == "registrar_achados"
+    assert ferramenta["description"] == "Registra os achados do trecho do edital"
+
+
+def test_ferramenta_com_outro_nome_vai_no_tool_choice() -> None:
+    """A verificação cruzada usa ferramenta própria; o nome vai igual no toolChoice."""
+    falso = BedrockFalso(
+        {
+            "output": {"message": {"content": [{"toolUse": {"input": {"sustenta": True}}}]}},
+            "usage": {"inputTokens": 10, "outputTokens": 2},
+        }
+    )
+    pedido = replace(_pedido(), ferramenta="registrar_verificacao", descricao="Confere")
+    resposta = ProvedorBedrock(_config("ferramenta"), cliente=falso).gerar(pedido)
+    assert json.loads(resposta.texto) == {"sustenta": True}
+    config = falso.chamadas[0]["toolConfig"]
+    assert config["tools"][0]["toolSpec"]["name"] == "registrar_verificacao"
+    assert config["tools"][0]["toolSpec"]["description"] == "Confere"
+    assert config["toolChoice"] == {"tool": {"name": "registrar_verificacao"}}
+
+
+def test_json_schema_da_extracao_mantem_nome_e_descricao() -> None:
+    falso = BedrockFalso(_fixture("converse_json_schema.json"))
+    ProvedorBedrock(_config("json_schema"), cliente=falso).gerar(_pedido())
+    esquema = falso.chamadas[0]["outputConfig"]["textFormat"]["structure"]["jsonSchema"]
+    assert (esquema["name"], esquema["description"]) == ("extracao", "Achados do trecho do edital")
 
 
 def test_bloco_de_raciocinio_ignorado() -> None:

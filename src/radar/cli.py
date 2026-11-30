@@ -136,6 +136,7 @@ if TYPE_CHECKING:
         ClienteArquivosPNCP,
         ConfigIA,
         ConfigPlanilhas,
+        ConfigVerificacao,
         DocumentoPlanilha,
         DocumentosCaesb,
         DocumentosCompesa,
@@ -934,6 +935,7 @@ def _alvos_analise(
     refazer: bool,
     limite: int,
     fontes: tuple[str, ...],
+    verificacao: "ConfigVerificacao | None" = None,
 ) -> tuple[list["AlvoAnalise"], int]:
     """Os editais a analisar e quantos foram pulados por já terem análise."""
     from radar.analise import (
@@ -943,7 +945,7 @@ def _alvos_analise(
         versao_prompt_atual,
     )
 
-    versao = versao_prompt_atual()
+    versao = versao_prompt_atual(verificacao)
     if edital is not None:
         chave = separar_id_publico(edital)
         detalhe = None if chave is None else obter_edital(sessao, *chave, criterios)
@@ -1016,6 +1018,7 @@ def analisar(
         TetoAtingido,
         analisar_edital,
         carregar_config_ia,
+        carregar_config_verificacao,
         carregar_perfil_de,
         criar_armazem,
         gravar_perfil_resumo,
@@ -1037,6 +1040,12 @@ def analisar(
     if modelo not in config_ia.modelos:
         typer.echo(f"modelo fora de config/ia.toml: {modelo}", err=True)
         raise typer.Exit(code=2)
+    try:
+        # A família é comparada com o modelo que de fato extrai nesta rodada (`--modelo`).
+        verificacao = carregar_config_verificacao(ambiente.config_ia, config_ia, modelo)
+    except ValueError as erro:
+        typer.echo(f"config da verificação cruzada inválida: {erro}", err=True)
+        raise typer.Exit(code=2) from erro
     perfil = carregar_perfil_de(ambiente.config_perfil)
     criterios = carregar_criterios(config)
     analisados = falhas = adiados = sem_documentos = 0
@@ -1074,6 +1083,7 @@ def analisar(
                         refazer,
                         limite or config_ia.max_editais_por_rodada,
                         fontes_pedidas,
+                        verificacao,
                     )
                     sessao.rollback()  # só leitura: nada aberto durante rede e Bedrock
                     # O cache no banco commita cada resposta paga na hora, em conexão própria:
@@ -1103,6 +1113,7 @@ def analisar(
                         config=config_ia,
                         perfil=perfil,
                         modelo=modelo,
+                        verificacao=verificacao,
                     )
                     inicio = _relogio_rodada()
                     try:

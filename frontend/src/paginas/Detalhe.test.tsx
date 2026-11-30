@@ -251,6 +251,7 @@ const analise = (parcial: Partial<Analise> = {}): Analise => ({
       trecho: 'capital social mínimo de R$ 100.000,00',
       documento: 'Edital',
       pagina: 12,
+      verificacao: 'confirmada',
     },
     {
       campo: 'atestados',
@@ -261,6 +262,7 @@ const analise = (parcial: Partial<Analise> = {}): Analise => ({
       trecho: null,
       documento: null,
       pagina: null,
+      verificacao: '',
     },
   ],
   riscos: [],
@@ -315,6 +317,22 @@ describe('Detalhe: aderência (análise por IA)', () => {
     expect(
       screen.getByText(/Analisado em 27\/11\/2026 09:05 por amazon.nova-lite-v1:0/),
     ).toBeTruthy();
+  });
+
+  it('selo da verificação cruzada: conferido, divergência e nada sem verificação', async () => {
+    const [capital, atestado] = analise().itens;
+    abrirCom(async () =>
+      analise({
+        itens: [
+          capital,
+          {...capital, campo: 'consorcio', situacao: 'verificar', verificacao: 'divergente'},
+          atestado,
+        ],
+      }),
+    );
+    expect(await screen.findByText('Conferido por um 2º modelo')).toBeTruthy();
+    expect(screen.getByText('Divergência entre modelos — verificar')).toBeTruthy();
+    expect(screen.getAllByText(/2º modelo|entre modelos/)).toHaveLength(2);
   });
 
   it('veredito inapto e análise incompleta aparecem no aviso', async () => {

@@ -208,6 +208,11 @@ class ProvedorComCache:
         self.custo_usd = Decimal(0)
         self.chamadas_reais = 0
 
+    def tem_em_cache(self, pedido: Pedido) -> bool:
+        """A resposta já está guardada: `gerar` a devolve sem chamar nem gastar."""
+        chave = chave_cache(pedido, self._config.preco(pedido.modelo).modo_saida)
+        return self._cache.ler(chave) is not None
+
     def gerar(self, pedido: Pedido) -> Resposta:
         preco = self._config.preco(pedido.modelo)
         chave = chave_cache(pedido, preco.modo_saida)
