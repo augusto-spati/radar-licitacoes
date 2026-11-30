@@ -159,6 +159,7 @@ from radar.analise.contestaveis import (  # isort: skip
     data_do_certame,
 )
 from radar.analise.contestaveis import Evidencia as EvidenciaContestavel  # isort: skip
+from radar.analise.contestaveis import Origem as OrigemContestavel  # isort: skip
 from radar.analise.contestaveis import Prazo as PrazoContestavel  # isort: skip
 from radar.analise.contestaveis import avaliar as avaliar_contestaveis  # isort: skip
 from radar.analise.minuta_contestaveis import (  # isort: skip
@@ -167,6 +168,7 @@ from radar.analise.minuta_contestaveis import (  # isort: skip
     gerar_minuta,
 )
 from radar.analise.minuta_contestaveis import CABECALHO as CABECALHO_MINUTA  # isort: skip
+from radar.analise.minuta_contestaveis import pontos_da_peca  # isort: skip
 
 __all__ = [
     "AnaliseParaEval",
@@ -307,6 +309,7 @@ __all__ = [
     "EvidenciaContestavel",
     "Forca",
     "FundamentoPonto",
+    "OrigemContestavel",
     "OrigemRegime",
     "OrigemSessao",
     "OpcaoDePrazo",
@@ -320,6 +323,7 @@ __all__ = [
     "citacoes_fora_do_catalogo",
     "data_do_certame",
     "CABECALHO_MINUTA",
+    "pontos_da_peca",
     "CitacaoForaDoCatalogo",
     "DadosMinuta",
     "gerar_minuta",

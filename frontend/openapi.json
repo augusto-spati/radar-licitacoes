@@ -3716,6 +3716,26 @@
             "title": "Id",
             "type": "string"
           },
+          "origem": {
+            "enum": [
+              "lei",
+              "tcu",
+              "analogia"
+            ],
+            "title": "Origem",
+            "type": "string"
+          },
+          "ressalva": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ressalva"
+          },
           "resumo": {
             "title": "Resumo",
             "type": "string"
@@ -3737,10 +3757,12 @@
           "id",
           "titulo",
           "forca",
+          "origem",
           "condicional",
           "tipo_pedido",
           "resumo",
           "argumento",
+          "ressalva",
           "fundamentos",
           "evidencias"
         ],

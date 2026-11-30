@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
+import {Collapsible} from '@astryxdesign/core/Collapsible';
 import {List, ListItem} from '@astryxdesign/core/List';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Heading, Text} from '@astryxdesign/core/Text';
@@ -18,16 +19,36 @@ import {Carregando, ErroAoCarregar} from './EstadoCarga';
 
 type CorToken = 'green' | 'yellow' | 'gray';
 
-const FORCAS: Record<PontoContestavel['forca'], {rotulo: string; cor: CorToken}> = {
-  forte: {rotulo: 'Tese forte', cor: 'green'},
-  media: {rotulo: 'Tese média', cor: 'yellow'},
-  fraca: {rotulo: 'Tese fraca', cor: 'gray'},
+/** De onde vem o argumento: é o que o cartão mostra, no lugar de "tese forte/média". */
+const ORIGENS: Record<PontoContestavel['origem'], {rotulo: string; cor: CorToken}> = {
+  lei: {rotulo: 'Limite da lei', cor: 'green'},
+  tcu: {rotulo: 'Entendimento do TCU', cor: 'yellow'},
+  analogia: {rotulo: 'Analogia (estatal)', cor: 'gray'},
 };
 
-const PEDIDOS: Record<PontoContestavel['tipo_pedido'], string> = {
-  impugnacao: 'impugnação',
-  esclarecimento: 'pedido de esclarecimento',
+type Grupos = {
+  impugnar: PontoContestavel[];
+  perguntar: PontoContestavel[];
+  hipoteses: PontoContestavel[];
+  fracas: number;
 };
+
+/**
+ * Vale impugnar: limite violado no texto do edital. Vale perguntar: a exigência é legítima se
+ * justificada no processo, que o Radar não vê. Hipótese: o Radar não tem o dado que decide.
+ * Tese fraca de impugnação não aparece (só é contada), nem na tela nem na minuta: a API
+ * aplica a mesma regra (`pontos_da_peca`).
+ */
+export function agrupar(pontos: PontoContestavel[]): Grupos {
+  const firmes = pontos.filter(p => !p.condicional);
+  const deImpugnar = firmes.filter(p => p.tipo_pedido === 'impugnacao');
+  return {
+    impugnar: deImpugnar.filter(p => p.forca !== 'fraca'),
+    perguntar: firmes.filter(p => p.tipo_pedido === 'esclarecimento'),
+    hipoteses: pontos.filter(p => p.condicional),
+    fracas: deImpugnar.filter(p => p.forca === 'fraca').length,
+  };
+}
 
 const REGIMES: Record<Contestaveis['regime'], string> = {
   'lei_14133': 'Lei 14.133/2021',
@@ -123,22 +144,21 @@ function Evidencia({evidencia}: {evidencia: EvidenciaContestavel}) {
 }
 
 function Ponto({ponto}: {ponto: PontoContestavel}) {
-  const {rotulo, cor} = FORCAS[ponto.forca];
-  const verificados = ponto.fundamentos.filter(f => f.status === 'verificado');
-  const aConferir = ponto.fundamentos.filter(f => f.status !== 'verificado');
+  // Hipótese não tem "fundamento": o Radar não decidiu se há o que contestar.
+  const fundamentos = ponto.condicional ? [] : ponto.fundamentos;
+  const verificados = fundamentos.filter(f => f.status === 'verificado');
+  const aConferir = fundamentos.filter(f => f.status !== 'verificado');
+  const {rotulo, cor} = ponto.condicional
+    ? {rotulo: 'A conferir', cor: 'gray' as const}
+    : ORIGENS[ponto.origem];
   return (
     <ListItem
       align="start"
       label={ponto.titulo}
-      endContent={
-        <Token label={ponto.condicional ? 'A verificar' : rotulo} size="sm" color={cor} />
-      }
+      endContent={<Token label={rotulo} size="sm" color={cor} />}
       description={
         <VStack gap={1}>
           <Text type="supporting">{ponto.resumo}</Text>
-          {!ponto.condicional && (
-            <Text type="supporting">Caminho sugerido: {PEDIDOS[ponto.tipo_pedido]}.</Text>
-          )}
           {verificados.length > 0 && (
             <Text type="supporting">Fundamento: {citar(verificados)}.</Text>
           )}
@@ -147,12 +167,79 @@ function Ponto({ponto}: {ponto: PontoContestavel}) {
               A conferir no inteiro teor antes de citar: {citar(aConferir)}.
             </Text>
           )}
+          {!ponto.condicional && ponto.ressalva !== null && (
+            <Text type="supporting" color="secondary">
+              Ressalva: {ponto.ressalva}
+            </Text>
+          )}
           {ponto.evidencias.map((evidencia, i) => (
             <Evidencia key={i} evidencia={evidencia} />
           ))}
         </VStack>
       }
     />
+  );
+}
+
+type PropsGrupo = {titulo: string; explicacao: string; pontos: PontoContestavel[]};
+
+function Grupo({titulo, explicacao, pontos}: PropsGrupo) {
+  if (pontos.length === 0) return null;
+  return (
+    <List
+      hasDividers
+      header={
+        <VStack gap={1}>
+          <Heading level={3}>{titulo}</Heading>
+          <Text type="supporting" color="secondary">
+            {explicacao}
+          </Text>
+        </VStack>
+      }
+    >
+      {pontos.map(ponto => (
+        <Ponto key={`${ponto.id}-${String(ponto.condicional)}`} ponto={ponto} />
+      ))}
+    </List>
+  );
+}
+
+function Triagem({pontos}: {pontos: PontoContestavel[]}) {
+  const {impugnar, perguntar, hipoteses, fracas} = agrupar(pontos);
+  return (
+    <VStack gap={3}>
+      {impugnar.length + perguntar.length === 0 && (
+        <Text type="body" color="secondary">
+          Nenhum ponto firme para impugnar ou perguntar neste edital.
+        </Text>
+      )}
+      <Grupo
+        titulo="Vale impugnar"
+        explicacao="O trecho parece passar de um limite: confira o trecho no edital e leve à revisão jurídica."
+        pontos={impugnar}
+      />
+      <Grupo
+        titulo="Vale perguntar"
+        explicacao="A exigência é legítima quando justificada no processo, que o Radar não vê: o caminho é o pedido de esclarecimento."
+        pontos={perguntar}
+      />
+      {fracas > 0 && (
+        <Text type="supporting" color="secondary">
+          {fracas === 1
+            ? 'Mais 1 tese fraca de impugnação ficou fora desta tela e da minuta.'
+            : `Mais ${fracas} teses fracas de impugnação ficaram fora desta tela e da minuta.`}
+        </Text>
+      )}
+      {hipoteses.length > 0 && (
+        <Collapsible trigger={`Hipóteses a conferir (${hipoteses.length})`} defaultIsOpen={false}>
+          <Grupo
+            titulo="Hipóteses a conferir"
+            explicacao="O Radar não tem o dado que decide (a quantidade total da parcela, o preço da proposta). Não são achados: são itens para a equipe conferir."
+            pontos={hipoteses}
+          />
+        </Collapsible>
+      )}
+    </VStack>
   );
 }
 
@@ -228,11 +315,7 @@ function Resultado({dados}: {dados: Contestaveis}) {
             description={dados.aviso}
             collapsible={false}
           />
-          <List hasDividers header={<Heading level={3}>O que dá para contestar</Heading>}>
-            {pontos.map(ponto => (
-              <Ponto key={`${ponto.id}-${String(ponto.condicional)}`} ponto={ponto} />
-            ))}
-          </List>
+          <Triagem pontos={pontos} />
           {dados.minuta !== null && (
             <Minuta
               minuta={dados.minuta}

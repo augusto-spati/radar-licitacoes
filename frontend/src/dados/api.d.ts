@@ -1588,6 +1588,13 @@ export interface components {
             fundamentos: components["schemas"]["FundamentoPonto"][];
             /** Id */
             id: string;
+            /**
+             * Origem
+             * @enum {string}
+             */
+            origem: "lei" | "tcu" | "analogia";
+            /** Ressalva */
+            ressalva: string | null;
             /** Resumo */
             resumo: string;
             /**
