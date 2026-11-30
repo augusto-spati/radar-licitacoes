@@ -232,11 +232,12 @@ data "aws_iam_policy_document" "scheduler_coletor" {
   statement {
     actions = ["iam:PassRole"]
     # analisador_task: override de TaskRoleArn das agendas radar-analisar-diario e
-    # radar-planilhas-diario (analise.tf).
+    # radar-planilhas-diario (analise.tf). resumo_task: radar-resumo-diario (resumo.tf).
     resources = [
       aws_iam_role.coletor_execucao.arn,
       aws_iam_role.coletor_task.arn,
       aws_iam_role.analisador_task.arn,
+      aws_iam_role.resumo_task.arn,
     ]
 
     condition {

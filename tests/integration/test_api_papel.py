@@ -56,6 +56,8 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
         f"/api/triagem/{ID_PUB}",
         {"json": {"estado": "participar"}},
     ),
+    # Depois do PUT: o edital triado entra na agenda (lê edital, triagem e analise_edital).
+    ("agenda", "GET", "/api/agenda.ics", "/api/agenda.ics", {}),
     ("delete", "DELETE", "/api/triagem/{id_publico:path}", f"/api/triagem/{ID_PUB}", {}),
     ("preferencias", "GET", "/api/preferencias", "/api/preferencias", {}),
     ("preferencias_put", "PUT", "/api/preferencias", "/api/preferencias", {"json": PRIORIDADE}),
@@ -105,6 +107,7 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     assert respostas["contestaveis"].json()["analisado"] is True
     assert respostas["precos"].json()["referencias"]
     assert respostas["preferencias_put"].json()["prioridade"][0] == "local"
+    assert respostas["agenda"].text.count("BEGIN:VEVENT") == 1
     assert respostas["preferencias"].json()["disponiveis"] == [
         "prazo",
         "aderencia",

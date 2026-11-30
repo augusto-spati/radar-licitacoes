@@ -6,3 +6,7 @@ email_remetente = "voce@exemplo.com"
 # A API conecta como o papel radar_api (parametro database_url_api). false volta ao papel do
 # dono (rollback).
 api_papel_proprio = true
+# Resumo diario por e-mail (resumo.tf): desligado ate o controlador conferir um --dry-run.
+# Vazio = emails_com_acesso; precisa estar entre as identidades SES (sandbox).
+resumo_agendado = false
+emails_resumo   = []

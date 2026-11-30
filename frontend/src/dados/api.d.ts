@@ -4,6 +4,31 @@
  */
 
 export interface paths {
+    "/api/agenda.ics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Agenda
+         * @description Prazos dos editais acompanhados em iCalendar (RFC 5545), para baixar e importar.
+         *
+         *     Acompanhados: triados como Avaliando ou Vamos participar; sem nenhum triado, apto e
+         *     verificar (perfil real). O triado que saiu dos abertos por situação anormal vem com
+         *     STATUS:CANCELLED. Atrás do mesmo JWT das outras rotas: não serve para assinatura
+         *     por URL no calendário (o app de calendário não manda o token).
+         */
+        get: operations["agenda_api_agenda_ics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/analises/{id_publico}": {
         parameters: {
             query?: never;
@@ -964,6 +989,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    agenda_api_agenda_ics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": string;
+                };
+            };
+        };
+    };
     analise_api_analises__id_publico__get: {
         parameters: {
             query?: never;
