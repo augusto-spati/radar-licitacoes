@@ -62,6 +62,7 @@ from radar.editais import (
     gravar_triagem,
     historico_do_edital,
     ler_prioridade,
+    mudancas_do_edital,
     obter_edital,
     resolver_prioridade,
     separar_id_publico,
@@ -269,7 +270,7 @@ def criar_app(
         edital = None if chave is None else obter_edital(sessao, *chave, criterios, modelo_padrao)
         if edital is None:
             raise HTTPException(status_code=404, detail="edital não encontrado")
-        return detalhe_out(edital)
+        return detalhe_out(edital, mudancas_do_edital(sessao, edital.fonte, edital.id_na_fonte))
 
     @app.get("/api/historicos/{id_publico:path}")
     def historico(id_publico: str, sessao: SessaoDep) -> HistoricoOut:

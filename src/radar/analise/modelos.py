@@ -98,6 +98,10 @@ class AnaliseEdital(Base):
     valor_estimado_edital: Mapped[Decimal | None] = mapped_column(Numeric)
     orcamento_sigiloso: Mapped[bool] = mapped_column(Boolean, server_default=sa_false())
     municipio_edital: Mapped[str | None] = mapped_column(Text)
+    # A coleta marca (pelo nome da tabela: `editais` não importa `analise`) quando os documentos
+    # do edital podem ter mudado. A rodada seguinte refaz a análise só se o hash dos documentos
+    # mudou; senão só limpa a marca. Gravar a análise também limpa.
+    desatualizada_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

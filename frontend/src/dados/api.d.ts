@@ -430,6 +430,13 @@ export interface components {
             modalidade_nome: string;
             /** Motivo Verificar */
             motivo_verificar: string | null;
+            /**
+             * Mudancas
+             * @default []
+             */
+            mudancas: components["schemas"]["MudancaOut"][];
+            /** Mudou Em */
+            mudou_em?: string | null;
             /** Municipio */
             municipio: string | null;
             /**
@@ -492,6 +499,8 @@ export interface components {
             modalidade_nome: string;
             /** Motivo Verificar */
             motivo_verificar: string | null;
+            /** Mudou Em */
+            mudou_em?: string | null;
             /** Municipio */
             municipio: string | null;
             /**
@@ -674,6 +683,35 @@ export interface components {
             editais: components["schemas"]["EditalResumoOut"][];
             /** Perfil Exemplo */
             perfil_exemplo: boolean;
+        };
+        /**
+         * MudancaOut
+         * @description Uma mudança do edital. Datas sem fuso (Brasília, como as do edital); valor decimal em
+         *     texto; em `documento_novo`, `valor_novo` é o nome do anexo e `tipo_documento` a classe tirada
+         *     dele ou nula. `relevante` falso: ciclo normal (abertura → julgamento) ou fechamento pela
+         *     reconciliação, que ficam no histórico sem acender o selo "alterado".
+         */
+        MudancaOut: {
+            /**
+             * Campo
+             * @enum {string}
+             */
+            campo: "data_encerramento_proposta" | "data_abertura_proposta" | "situacao" | "valor_estimado" | "objeto" | "modalidade" | "documento_novo";
+            /** Momento */
+            momento: string;
+            /**
+             * Origem
+             * @enum {string}
+             */
+            origem: "coleta" | "reconciliacao";
+            /** Relevante */
+            relevante: boolean;
+            /** Tipo Documento */
+            tipo_documento: ("resposta" | "errata" | "retificacao" | "adendo" | "republicacao") | null;
+            /** Valor Anterior */
+            valor_anterior: string | null;
+            /** Valor Novo */
+            valor_novo: string | null;
         };
         /**
          * OpcaoDePrazo

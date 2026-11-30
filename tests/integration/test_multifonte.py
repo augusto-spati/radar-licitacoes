@@ -15,7 +15,7 @@ import pytest
 from alembic import command
 from alembic.config import Config as AlembicConfig
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, inspect, select, text, update
+from sqlalchemy import Engine, MetaData, Table, inspect, select, text, update
 from sqlalchemy.orm import Session
 
 from radar.api.app import criar_app
@@ -28,6 +28,7 @@ from radar.editais import (
     registrar_normalizados,
 )
 from radar.editais.modelos import Edital
+from radar.editais.registro import EditalNormalizado, RegistroPNCP
 
 RAIZ = Path(__file__).resolve().parent.parent.parent
 AMOSTRA: dict[str, Any] = json.loads(
@@ -153,10 +154,20 @@ def test_migracao_preenche_pncp(banco_migracao: tuple[AlembicConfig, Engine]) ->
 def test_downgrade_volta(banco_migracao: tuple[AlembicConfig, Engine]) -> None:
     config, alvo = banco_migracao
     command.upgrade(config, "0003")
-    with Session(alvo) as sessao:
-        registrar(sessao, [_pncp("00394460000141-1-000123/2026", "Conserto de vazamento")])
-        registrar_normalizados(sessao, [_normalizado()])
-        sessao.commit()
+    # O registro de hoje lê colunas que a 0003 ainda não tem (anexos, da 0020): as linhas
+    # entram direto na tabela refletida, só com as colunas que existem nela.
+    edital = Table("edital", MetaData(), autoload_with=alvo)
+    pncp = _pncp("00394460000141-1-000123/2026", "Conserto de vazamento")
+    registros_0003 = [
+        RegistroPNCP.model_validate(pncp).para_linha(pncp),
+        EditalNormalizado.model_validate(_normalizado()).para_linha()
+        | {"data_atualizacao": datetime(2026, 11, 26)},
+    ]
+    with alvo.begin() as conexao:
+        for linha in registros_0003:
+            conexao.execute(
+                edital.insert().values({k: v for k, v in linha.items() if k in edital.c})
+            )
 
     command.downgrade(config, "0002")
 

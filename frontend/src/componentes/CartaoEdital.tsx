@@ -11,6 +11,7 @@ import {
 } from '../dados/formatos';
 import type {EditalResumo} from '../dados/tipos';
 import type {UsoTriagem} from '../dados/useTriagem';
+import {SeloAlterado} from './SeloAlterado';
 import {SeloFonte} from './SeloFonte';
 import {TokensLinhas} from './TokensLinhas';
 import {TriagemEdital} from './TriagemEdital';
@@ -64,6 +65,7 @@ export function CartaoEdital({edital, href, agora, comAderencia = false, triagem
           {atual === null && ehNovo(edital.primeiro_visto_em, agora) && (
             <Token label="novo" size="sm" color="blue" />
           )}
+          <SeloAlterado mudouEm={edital.mudou_em} agora={agora} />
           {comAderencia && (
             <SeloAderencia veredito={edital.veredito} motivo={edital.motivo_verificar} />
           )}

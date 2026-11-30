@@ -703,6 +703,25 @@
             ],
             "title": "Motivo Verificar"
           },
+          "mudancas": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/MudancaOut"
+            },
+            "title": "Mudancas",
+            "type": "array"
+          },
+          "mudou_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mudou Em"
+          },
           "municipio": {
             "anyOf": [
               {
@@ -916,6 +935,17 @@
               }
             ],
             "title": "Motivo Verificar"
+          },
+          "mudou_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mudou Em"
           },
           "municipio": {
             "anyOf": [
@@ -1464,6 +1494,91 @@
           "editais"
         ],
         "title": "ListaOut",
+        "type": "object"
+      },
+      "MudancaOut": {
+        "description": "Uma mudança do edital. Datas sem fuso (Brasília, como as do edital); valor decimal em\ntexto; em `documento_novo`, `valor_novo` é o nome do anexo e `tipo_documento` a classe tirada\ndele ou nula. `relevante` falso: ciclo normal (abertura → julgamento) ou fechamento pela\nreconciliação, que ficam no histórico sem acender o selo \"alterado\".",
+        "properties": {
+          "campo": {
+            "enum": [
+              "data_encerramento_proposta",
+              "data_abertura_proposta",
+              "situacao",
+              "valor_estimado",
+              "objeto",
+              "modalidade",
+              "documento_novo"
+            ],
+            "title": "Campo",
+            "type": "string"
+          },
+          "momento": {
+            "title": "Momento",
+            "type": "string"
+          },
+          "origem": {
+            "enum": [
+              "coleta",
+              "reconciliacao"
+            ],
+            "title": "Origem",
+            "type": "string"
+          },
+          "relevante": {
+            "title": "Relevante",
+            "type": "boolean"
+          },
+          "tipo_documento": {
+            "anyOf": [
+              {
+                "enum": [
+                  "resposta",
+                  "errata",
+                  "retificacao",
+                  "adendo",
+                  "republicacao"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo Documento"
+          },
+          "valor_anterior": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Anterior"
+          },
+          "valor_novo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Novo"
+          }
+        },
+        "required": [
+          "momento",
+          "campo",
+          "valor_anterior",
+          "valor_novo",
+          "tipo_documento",
+          "origem",
+          "relevante"
+        ],
+        "title": "MudancaOut",
         "type": "object"
       },
       "OpcaoDePrazo": {
