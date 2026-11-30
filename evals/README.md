@@ -12,6 +12,10 @@ feito à mão. O CI roda em replay (respostas commitadas, sem rede e sem custo).
 - `gabarito/<slug>.json`: `{edital, documentos, conjunto, conferido, conferido_por, conferido_em,
   observacoes, exigencias}`. `exigencias` tem o mesmo formato que o pipeline grava, com o trecho
   literal e a página de cada valor. Campo ausente (`null` ou lista vazia) = o edital não exige.
+- `casos/<nome>.json`: `{nome, origem, observacoes, paginas, maximo}`. Um trecho curto que fixa
+  um erro conhecido: `maximo` diz quantos itens cada campo-lista de `Exigencias` pode ter (ex.:
+  `{"atestados": 0}` na cláusula de segurança do cabo de aço). Roda junto do conjunto `ajuste`;
+  caso que passa do máximo faz o `rodar` sair com erro.
 - `respostas/<modelo>/<chave>.json`: respostas do modelo em cache (geradas por `--modo gravar`).
 - `linha_de_base.json`: F1 por campo do modelo padrão no conjunto `ajuste`; o CI falha se algum
   cair mais de 0,05, se a base for de outro modelo, se o conjunto `ajuste` sumir do relatório ou

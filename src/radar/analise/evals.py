@@ -76,6 +76,29 @@ class Gabarito(BaseModel):
     exigencias: Exigencias
 
 
+# Campos de `Exigencias` que são listas: os que um caso pode limitar (`CasoEval.maximo`).
+CAMPOS_LISTA = tuple(
+    nome
+    for nome, info in Exigencias.model_fields.items()
+    if getattr(info.annotation, "__origin__", None) is list
+)
+
+
+class CasoEval(BaseModel):
+    """`evals/casos/<nome>.json`: um trecho curto com o que a extração NÃO pode devolver.
+
+    O gabarito mede um edital inteiro; o caso fixa um erro conhecido (cláusula de execução
+    lida como atestado). `maximo`: campo-lista de `Exigencias` → quantos itens no máximo
+    (0 = nenhum). Entra junto do conjunto `ajuste` (pode olhar ao mexer no prompt).
+    """
+
+    nome: str
+    origem: str
+    observacoes: str
+    paginas: list[str]
+    maximo: dict[str, int]
+
+
 class TextoEval(BaseModel):
     """`evals/textos/<slug>.json`: as páginas extraídas (dado público) e o valor estimado."""
 
@@ -206,6 +229,12 @@ class Relatorio:
     trechos_invalidos: int = 0
     ausentes: list[str] = field(default_factory=list)
     editais: dict[str, int] = field(default_factory=dict)
+    # nome do caso → o que passou do máximo ("atestados: 1 > 0"); lista vazia = passou.
+    casos: dict[str, list[str]] = field(default_factory=dict)
+
+    @property
+    def casos_falhos(self) -> list[str]:
+        return [nome for nome, falhas in self.casos.items() if falhas]
 
 
 class _Medidor:
@@ -242,6 +271,24 @@ def _gabaritos(raiz: Path) -> Iterator[tuple[Path, Gabarito]]:
 def ler_texto(raiz: Path, id_publico: str) -> TextoEval:
     caminho = raiz / "textos" / f"{slug(id_publico)}.json"
     return TextoEval.model_validate_json(caminho.read_text(encoding="utf-8"))
+
+
+def ler_casos(raiz: Path) -> list[CasoEval]:
+    return [
+        CasoEval.model_validate_json(c.read_text(encoding="utf-8"))
+        for c in sorted((raiz / "casos").glob("*.json"))
+    ]
+
+
+def conferir_caso(caso: CasoEval, previsto: Exigencias) -> list[str]:
+    """O que passou do máximo do caso; vazio = passou."""
+    falhas: list[str] = []
+    for campo, maximo in sorted(caso.maximo.items()):
+        itens = getattr(previsto, campo)
+        if len(itens) > maximo:
+            trechos = "; ".join(getattr(i, "trecho", "")[:80] for i in itens)
+            falhas.append(f"{campo}: {len(itens)} > {maximo} ({trechos})")
+    return falhas
 
 
 def _sem_texto(paginas: list[str]) -> bool:
@@ -290,6 +337,13 @@ def avaliar(
             destino.setdefault(campo, Contagem()).somar(contagem)
         chave_editais = gabarito.conjunto if gabarito.conferido else "nao_conferido"
         relatorio.editais[chave_editais] = relatorio.editais.get(chave_editais, 0) + 1
+    if conjunto != "teste":
+        for caso in ler_casos(raiz):
+            faltas_antes = len(medidor.ausentes)
+            extracao = extrair_exigencias(caso.paginas, medidor, modelo, config, None)
+            if len(medidor.ausentes) > faltas_antes:
+                continue
+            relatorio.casos[caso.nome] = conferir_caso(caso, extracao.exigencias)
     relatorio.custo_usd = medidor.custo_usd
     relatorio.latencias_ms = medidor.latencias_ms
     relatorio.ausentes = medidor.ausentes
@@ -353,6 +407,10 @@ def para_markdown(r: Relatorio) -> str:
             "",
             *_tabela(r.nao_conferidos),
         ]
+    if r.casos:
+        linhas += ["", f"## Casos ({len(r.casos_falhos)} de {len(r.casos)} falharam)", ""]
+        for nome, falhas in r.casos.items():
+            linhas.append(f"- {nome}: " + ("ok" if not falhas else "FALHOU: " + "; ".join(falhas)))
     if r.ausentes:
         linhas += [
             "",
@@ -409,6 +467,19 @@ def validar_gabaritos(raiz: Path) -> list[str]:
                 onde = [i for i, p in enumerate(paginas, start=1) if alvo in p]
                 dica = f" (está na página {onde[0]})" if onde else " (não existe no texto)"
                 erros.append(f"{nome}: {campo}: trecho não está na página {pagina}{dica}")
+    for caminho in sorted((raiz / "casos").glob("*.json")):
+        try:
+            caso = CasoEval.model_validate_json(caminho.read_text(encoding="utf-8"))
+        except ValidationError as erro:
+            erros.append(f"casos/{caminho.name}: esquema inválido: {erro}")
+            continue
+        if caso.nome != caminho.stem:
+            erros.append(f"casos/{caminho.name}: nome não bate com o arquivo ({caso.nome})")
+        if not caso.paginas:
+            erros.append(f"casos/{caminho.name}: sem páginas")
+        for campo in caso.maximo:
+            if campo not in CAMPOS_LISTA:
+                erros.append(f"casos/{caminho.name}: campo que não é lista: {campo}")
     return erros
 
 

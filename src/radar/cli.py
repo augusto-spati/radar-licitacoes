@@ -2899,6 +2899,9 @@ def avaliar_rodar(
         faltam = len(relatorio.ausentes)
         typer.echo(f"{faltam} respostas ausentes: {INSTRUCAO_GRAVAR} --modelo {modelo}")
         raise typer.Exit(code=1)
+    if relatorio.casos_falhos:
+        typer.echo(f"casos que falharam: {', '.join(relatorio.casos_falhos)}")
+        raise typer.Exit(code=1)
 
 
 @app.command()
