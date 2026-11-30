@@ -20,10 +20,14 @@ from radar.precos import (
     PlanilhaLinha,
     PlanilhaLinhaNova,
     TipoLinha,
+    bdi_do_rodape,
     gravar_linhas,
+    ler_planilha,
+    linhas_completas,
     planilha_do_edital,
     planilhas_para_regravar,
     registrar_planilha,
+    total_declarado,
 )
 
 ALVO = "alvo/2026"
@@ -237,3 +241,49 @@ def test_bdi_do_rodape_nao_se_aplica_quando_a_soma_ja_bate(sessao: Session) -> N
     assert tabela.bdi_nos_precos == "desconhecido"
     assert tabela.soma_confere is True
     assert tabela.total_com_bdi == Decimal(1000)
+
+
+# N1 (re-revisão): BDI no cabeçalho, PU já com BDI, sem total declarado.
+CABECALHO_COM_BDI = """PLANILHA ORCAMENTARIA - PRECOS COM BDI DE 25%
+ITEM DESCRICAO UN QTD PU TOTAL
+1.1 ESCAVACAO MECANICA DE VALA M3 10,00 150,00 1.500,00
+1.2 PLACA DE OBRA EM CHAPA M2 10,00 100,00 1.000,00
+"""
+
+
+def test_bdi_citado_sem_total_declarado_e_so_dica(sessao: Session) -> None:
+    paginas = [CABECALHO_COM_BDI]
+    assert total_declarado(paginas) is None
+    assert bdi_do_rodape(paginas) == Decimal("0.2500")
+    registrar_planilha(sessao, ALVO, "extraida", metodo="deterministico", documento="PO.pdf")
+    gravar_linhas(
+        sessao,
+        ALVO,
+        documento="PO.pdf",
+        sha256="a" * 64,
+        metodo="deterministico",
+        linhas=linhas_completas("obra", ler_planilha(paginas)),
+        total_declarado=total_declarado(paginas),
+        bdi_rodape=bdi_do_rodape(paginas),
+    )
+
+    tabela = planilha_do_edital(sessao, ALVO, Decimal(2500))
+
+    assert tabela.total_planilha == Decimal("2500.00")
+    assert tabela.bdi_nos_precos == "desconhecido"
+    assert tabela.bdi_fora_das_linhas is None
+    assert tabela.bdi_citado == Decimal("0.2500")
+    assert tabela.total_com_bdi == Decimal("2500.00")
+    assert tabela.razao_estimado == Decimal(1)
+    assert tabela.soma_confere is None
+
+
+def test_bdi_citado_que_nao_fecha_com_o_total_declarado_nao_se_aplica(sessao: Session) -> None:
+    # Soma 1.000, declarado 1.100: nem a soma nem soma × 1,25 batem; o BDI fica desconhecido.
+    _gravar_com_rodape(sessao, [_sem_bdi(1, "1000")], total_declarado="1100", bdi_rodape="0.25")
+
+    tabela = planilha_do_edital(sessao, ALVO, None)
+
+    assert (tabela.bdi_nos_precos, tabela.bdi_fora_das_linhas) == ("desconhecido", None)
+    assert tabela.total_com_bdi == Decimal(1000)
+    assert tabela.soma_confere is False

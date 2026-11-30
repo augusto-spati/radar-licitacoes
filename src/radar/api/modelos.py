@@ -546,10 +546,13 @@ class PlanilhaOut(BaseModel):
     # das linhas, se houver). Nulos sem total declarado.
     total_declarado: str | None
     soma_confere: bool | None
-    # `sim`: as linhas declaram BDI; `nao`: o BDI está fora das linhas (`bdi_fora_das_linhas`);
+    # `sim`: as linhas declaram BDI; `nao`: fora das linhas, conferido pelo total declarado
+    # (soma × (1 + BDI) bate a ±1%; `bdi_fora_das_linhas`);
     # `desconhecido`: nada diz.
     bdi_nos_precos: Literal["sim", "nao", "desconhecido"]
     bdi_fora_das_linhas: str | None
+    # BDI que o documento cita (cabeçalho, rodapé, cláusula), conferido ou não: só dica.
+    bdi_citado: str | None
     # Soma × (1 + BDI de fora das linhas); a soma quando não há.
     total_com_bdi: str
     valor_estimado: str | None
@@ -610,6 +613,7 @@ def planilha_out(tabela: TabelaCustos) -> PlanilhaOut:
         soma_confere=tabela.soma_confere,
         bdi_nos_precos=tabela.bdi_nos_precos,
         bdi_fora_das_linhas=_fixo(tabela.bdi_fora_das_linhas),
+        bdi_citado=_fixo(tabela.bdi_citado),
         total_com_bdi=format(tabela.total_com_bdi, "f"),
         valor_estimado=_fixo(tabela.valor_estimado),
         razao_estimado=_fixo(tabela.razao_estimado),

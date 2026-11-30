@@ -16,8 +16,10 @@ Tabela de custos (`planilha_do_edital`):
 - Soma dos itens contra o total que o documento declara ("TOTAL GERAL"): `soma_confere` a ±1%
   (nulo sem total declarado). É o que pega linha contada em dobro ou faltando.
 - BDI: o que as linhas declaram (o `%` da linha ou com ÷ sem − 1, plausível), com quantas
-  linhas cada. Sem BDI nas linhas e com BDI no rodapé, o BDI está fora das linhas (a não ser
-  que a soma já bata com o total declarado): o total com BDI é a soma × (1 + BDI do rodapé).
+  linhas cada. Sem BDI nas linhas, o BDI que o documento cita só é "fora das linhas" com
+  evidência: há total declarado, a soma sozinha não bate com ele e soma × (1 + BDI) bate
+  (±1%); aí o total com BDI é soma × (1 + BDI). Sem a conferência, o BDI citado (cabeçalho
+  "PREÇOS COM BDI DE 25%", cláusula do edital) é só dica (`bdi_citado`) e nada muda.
   `bdi_nos_precos` diz o que se sabe: `sim` (as linhas declaram), `nao` (fora das linhas) ou
   `desconhecido`; a tela não afirma "preço com BDI" sem evidência.
 - Total com BDI contra o valor estimado do edital: razão e se confere (±2%). Acima de 1 sugere
@@ -74,9 +76,15 @@ def conta_ao_centavo(quantidade: Decimal, unitario: Decimal, total: Decimal) -> 
 
 def tipo_das_linhas(linhas: Sequence[LinhaPlanilha]) -> list[TipoLinha]:
     """O papel de cada linha (ver docstring do módulo), na mesma ordem."""
-    itens = {li.item for li in linhas if li.item}
+    # Pai só agrupa filhos da mesma seção (lote): o item "1" do lote 1 não é pai do "1.1" do
+    # lote 2.
+    itens = {(li.secao, li.item) for li in linhas if li.item}
     pais = {
-        pai for pai in itens if any(outro != pai and outro.startswith(f"{pai}.") for outro in itens)
+        (secao, pai)
+        for secao, pai in itens
+        if any(
+            s == secao and outro != pai and outro.startswith(f"{pai}.") for s, outro in itens
+        )
     }
     tipos: list[TipoLinha] = []
     for linha in linhas:
@@ -85,7 +93,7 @@ def tipo_das_linhas(linhas: Sequence[LinhaPlanilha]) -> list[TipoLinha]:
             tipos.append("bdi")
         elif _DESCRICAO_TOTAL.match(descricao):
             tipos.append("total")
-        elif (linha.item is not None and linha.item in pais) or not coerente(
+        elif (linha.item is not None and (linha.secao, linha.item) in pais) or not coerente(
             linha.quantidade, linha.preco_com_bdi, linha.total
         ):
             tipos.append("agrupadora")
@@ -294,6 +302,8 @@ class TabelaCustos:
     bdi_nos_precos: BdiNosPrecos
     # BDI do rodapé quando ele está fora das linhas; `total_com_bdi` = soma × (1 + ele).
     bdi_fora_das_linhas: Decimal | None
+    # BDI que o documento cita, conferido ou não (dica para a tela quando não se confirma).
+    bdi_citado: Decimal | None
     total_com_bdi: Decimal
     valor_estimado: Decimal | None
     # total com BDI ÷ estimado; None sem estimado (ou estimado zero).
@@ -341,11 +351,16 @@ def planilha_do_edital(
     declarado = None if resumo is None else resumo.total_declarado
     rodape = None if resumo is None else resumo.bdi_rodape
     bdi_nas_linhas = bool(bdis) or any(li.preco_sem_bdi is not None for li in itens)
+    # BDI fora das linhas só com evidência: existe total declarado, a soma sozinha não bate
+    # com ele e soma × (1 + BDI do documento) bate (±1%). Sem isso, o BDI citado ("PREÇOS COM
+    # BDI DE 25%" no cabeçalho, "BDI máximo de 25%" no edital) é só uma dica.
     bdi_fora = (
         rodape
         if rodape is not None
         and not bdi_nas_linhas
-        and not (declarado is not None and _perto(soma, declarado, FOLGA_DECLARADO))
+        and declarado is not None
+        and not _perto(soma, declarado, FOLGA_DECLARADO)
+        and _perto(soma * (1 + rodape), declarado, FOLGA_DECLARADO)
         else None
     )
     total_com_bdi = soma if bdi_fora is None else (soma * (1 + bdi_fora)).quantize(_CENTAVO)
@@ -377,6 +392,7 @@ def planilha_do_edital(
         soma_confere=soma_confere,
         bdi_nos_precos="sim" if bdi_nas_linhas else "nao" if bdi_fora else "desconhecido",
         bdi_fora_das_linhas=bdi_fora,
+        bdi_citado=rodape,
         total_com_bdi=total_com_bdi,
         valor_estimado=valor_estimado,
         razao_estimado=razao,

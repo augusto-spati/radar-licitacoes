@@ -181,7 +181,11 @@ export function textoBdi(p: Planilha): string {
     return `BDI declarado ${percentual1(bdi.bdi)} em ${bdi.linhas} de ${itens} itens`;
   }
   if (p.bdi_nos_precos === 'sim') return 'Preços com e sem BDI nas linhas';
-  return 'BDI não identificado nas linhas: os preços podem estar sem BDI';
+  // O BDI citado no documento só vira "fora das linhas" quando o total declarado confirma;
+  // sem isso é só dica (pode ser o BDI já embutido nos preços, ou uma cláusula do edital).
+  return p.bdi_citado === null
+    ? 'BDI não identificado nas linhas: os preços podem estar sem BDI'
+    : `BDI não identificado nas linhas; o documento menciona BDI de ${percentual1(p.bdi_citado)}`;
 }
 
 function textoDeclarado(p: Planilha): string | null {

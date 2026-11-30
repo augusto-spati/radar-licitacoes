@@ -610,6 +610,8 @@ export interface components {
         PlanilhaOut: {
             /** Abc */
             abc: components["schemas"]["ClasseAbcOut"][];
+            /** Bdi Citado */
+            bdi_citado: string | null;
             /** Bdi Fora Das Linhas */
             bdi_fora_das_linhas: string | null;
             /**

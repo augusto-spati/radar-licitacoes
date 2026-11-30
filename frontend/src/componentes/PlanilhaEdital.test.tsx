@@ -53,6 +53,7 @@ const PLANILHA: Planilha = {
   soma_confere: true,
   bdi_nos_precos: 'sim',
   bdi_fora_das_linhas: null,
+  bdi_citado: null,
   total_com_bdi: '1000',
   valor_estimado: '1000',
   razao_estimado: '1.0000',
@@ -149,6 +150,10 @@ describe('texto da razão e do BDI', () => {
   it('não afirma BDI sem evidência; com BDI no rodapé, mostra o total com ele', () => {
     const semBdi = {...PLANILHA, bdis: [], bdi_nos_precos: 'desconhecido' as const};
     expect(textoBdi(semBdi)).toBe('BDI não identificado nas linhas: os preços podem estar sem BDI');
+    // N1: BDI citado sem o total declarado confirmar é só dica.
+    expect(textoBdi({...semBdi, bdi_citado: '0.2500'})).toBe(
+      'BDI não identificado nas linhas; o documento menciona BDI de 25,0%',
+    );
     const fora = {
       ...semBdi,
       bdi_nos_precos: 'nao' as const,

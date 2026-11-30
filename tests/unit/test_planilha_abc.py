@@ -1,5 +1,6 @@
 """Curva ABC, BDI declarado e as linhas completas da planilha (sem banco)."""
 
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 
@@ -162,3 +163,17 @@ def test_lotes_com_o_mesmo_item_nao_somem() -> None:
     lote_2 = f"2 - LOTE 02 REDE DE ESGOTO\n{linha}\n"
     assert len(ler_planilha([lote_1 + lote_2])) == 2
     assert len(ler_planilha([lote_1, lote_1])) == 1
+
+
+def test_pai_so_agrupa_filhos_da_mesma_secao() -> None:
+    """N2: "1" e "2" são folhas do lote 1; "1.1" e "1.2" são do lote 2. Nada é agrupadora."""
+    linhas = [
+        _lida("1", "Placa de obra em chapa galvanizada", "m2", "100.00", secao="LOTE 1"),
+        _lida("2", "Locação de container", "un", "100.00", secao="LOTE 1"),
+        _lida("1.1", "Escavação mecânica de vala", "m3", "100.00", secao="LOTE 2"),
+        _lida("1.2", "Reaterro compactado de vala", "m3", "100.00", secao="LOTE 2"),
+    ]
+    assert [n.tipo for n in linhas_completas("obra", linhas)] == ["item"] * 4
+    # Na mesma seção, o "1" com "1.1" continua agrupadora.
+    mesma = [replace(li, secao="LOTE 1") for li in linhas]
+    assert [n.tipo for n in linhas_completas("obra", mesma)][0] == "agrupadora"

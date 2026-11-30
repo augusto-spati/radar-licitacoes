@@ -1268,6 +1268,17 @@
             "title": "Abc",
             "type": "array"
           },
+          "bdi_citado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bdi Citado"
+          },
           "bdi_fora_das_linhas": {
             "anyOf": [
               {
@@ -1440,6 +1451,7 @@
           "soma_confere",
           "bdi_nos_precos",
           "bdi_fora_das_linhas",
+          "bdi_citado",
           "total_com_bdi",
           "valor_estimado",
           "razao_estimado",
