@@ -286,18 +286,6 @@ _LASTRO_DO_PRAZO = {
     "sessao": re.compile(r"sessao|abertura|disputa|lances"),
     "visita_tecnica": re.compile(r"visita|vistoria"),
 }
-_LASTRO_DO_RISCO = {
-    "pagamento": re.compile(r"pagament|\bpag[oa]s?\b|medic|fatura|nota fiscal"),
-    # "Suspensão" e "impedimento" soltos são da operação no saneamento ("suspensão do
-    # abastecimento", "impedimento de acesso ao local"): só a sanção de licitar ou contratar.
-    "penalidade": re.compile(
-        r"multa|rescis|penalidade|sanc|advertencia|glosa|inidon"
-        r"|(?:impedimento|suspensao)(?: temporaria)?(?: d[eo] direito)? de (?:licitar|contratar"
-        r"|participa)|suspensao temporaria"
-    ),
-    "reajuste": re.compile(r"reajust|repactua"),
-    "bdi_referencia": re.compile(r"\bbdi\b|bonificacao e despesas indiretas"),
-}
 TIPOS_DE_MOBILIZACAO = ("prazo", "equipe", "equipamento", "veiculo")
 TIPOS_OPERACIONAIS = (
     "aplicativo",
@@ -326,14 +314,13 @@ _LASTRO_POR_VALOR: dict[str, dict[str, re.Pattern[str]]] = {
 }
 
 
-# Pagamento: o lastro do assunto (`_LASTRO_DO_RISCO`) aceita "medição" sozinha, e "efetuar a
-# medição das pressões através de manômetros portáteis" (cláusula técnica do SeMAE São Carlos,
-# 30/11/2026) virou condição de pagamento. Vale o trecho com vocabulário de pagamento, ou a
-# medição dos serviços com periodicidade ou base de quantidades ("As medições serão em
-# período mensal, contemplando somente os serviços efetivamente executados"): na obra
-# pública a medição periódica é a base do pagamento, e a periodicidade dela é o fluxo de
-# caixa de quem executa. Medição de grandeza física (pressão, vazão, nível) sem nada disso
-# no trecho é descartada (`pagamento_sem_condicao_de_pagamento`).
+# Pagamento: "medição" sozinha não basta, e "efetuar a medição das pressões através de
+# manômetros portáteis" (cláusula técnica do SeMAE São Carlos, 30/11/2026) virava condição de
+# pagamento. Vale o vocabulário de pagamento, ou a medição dos serviços com periodicidade ou
+# base de quantidades ("As medições serão em período mensal, contemplando somente os serviços
+# efetivamente executados"): na obra pública a medição periódica é a base do pagamento, e a
+# periodicidade dela é o fluxo de caixa de quem executa. Medição de grandeza física (pressão,
+# vazão, nível) sem nada disso é `fora_do_campo`.
 _VOCABULARIO_DE_PAGAMENTO = re.compile(
     r"pagament|\bpag[oa]s?\b|\bpag(?:ar|ara|arao|avel|aveis)\b|fatura|nota fiscal|\bnf-?e\b"
     r"|liquidac|adimplemento|\b(?:credit|deposit)\w* em conta|ordem bancaria|\bremunera|desembolso"
@@ -348,12 +335,6 @@ _MEDICAO_DOS_SERVICOS = re.compile(
 )
 
 
-def trata_de_pagamento(trecho: str) -> bool:
-    """O trecho (sem acento, minúsculo) é condição de pagamento: vocabulário de pagamento ou a
-    medição periódica dos serviços."""
-    return bool(_VOCABULARIO_DE_PAGAMENTO.search(trecho) or _MEDICAO_DOS_SERVICOS.search(trecho))
-
-
 def _modo_tem_lastro(valor: str, trecho: str) -> bool:
     aberto = re.search(r"\babert[oa]\b", trecho) is not None
     fechado = re.search(r"\bfechad[oa]\b", trecho) is not None
@@ -365,8 +346,6 @@ def _modo_tem_lastro(valor: str, trecho: str) -> bool:
 def _campo_novo_tem_lastro(campo: str, valor: str, trecho: str) -> bool:
     """Campos de habilitação novos e ficha de risco: o trecho fala do que o achado diz. Valor
     fora do vocabulário passa aqui e cai na junção (`fora_do_vocabulario`)."""
-    if campo == "subcontratacao":
-        return "subcontrat" in re.sub(r"-\s*|\s", "", trecho)
     if campo == "indice_contabil":
         mencao = _MENCAO_DO_INDICE.get(_nome_do_indice(valor))
         return mencao is None or mencao.search(trecho) is not None
@@ -374,9 +353,8 @@ def _campo_novo_tem_lastro(campo: str, valor: str, trecho: str) -> bool:
         return valor not in MODOS_DE_DISPUTA or _modo_tem_lastro(valor, trecho)
     if campo in _LASTRO_POR_VALOR:
         padrao = _LASTRO_POR_VALOR[campo].get(valor)
-    else:
-        padrao = _LASTRO_DO_RISCO.get(campo)
-    return padrao is None or padrao.search(trecho) is not None
+        return padrao is None or padrao.search(trecho) is not None
+    return True
 
 
 # Vedação do consórcio em si: "vedada a participação de empresas reunidas em consórcio", "não
@@ -496,19 +474,15 @@ def _sigiloso_tem_lastro(trecho: str) -> bool:
 
 
 def _dado_tem_lastro(achado: Achado) -> bool:
-    """Valor estimado, orçamento sigiloso e município: o trecho precisa sustentar o dado.
+    """Valor estimado, orçamento sigiloso e município: o trecho precisa sustentar o dado
+    (que o trecho é do campo, a tabela `PERTINENCIA` já conferiu).
 
-    Consórcio: o trecho fala de consórcio.
     Valor: o trecho fala do valor da contratação (`_TRECHO_DE_VALOR`) e de nenhum outro valor
     (garantia, capital, BDI...; "com BDI" é só menção). Sigiloso: o orçamento é o que é
     sigiloso. Município: o nome está no trecho, que não é de sede, foro ou endereço de sessão,
     e é um município só.
     """
     trecho = sem_acento(_colapsar(achado.trecho))
-    if achado.campo == "consorcio":
-        # "A subcontratação não será permitida" não é vedação de consórcio (OE-345/26). A
-        # hifenização e os espaços do pypdf ("consór-\ncios", "con sórcio") não contam.
-        return "consorci" in re.sub(r"-\s*|\s", "", trecho)
     if achado.campo == "municipio_execucao":
         nome = sem_acento(nome_municipio(achado.valor))
         return (
@@ -955,6 +929,11 @@ _COMPROVACAO_DE_HABILITACAO = re.compile(
 )
 
 
+def _vocabulario_do_atestado() -> re.Pattern[str]:
+    """O vocabulário do atestado na tabela de pertinência (definida mais abaixo)."""
+    return PERTINENCIA["atestado_tecnico"].vocabulario
+
+
 def _com_linguagem_de_habilitacao(texto: _Texto, inicio: int, fim: int, anterior: str = "") -> bool:
     """Há linguagem de comprovação de habilitação no trecho ou na janela antes dele (a mesma
     da guarda de seção, mais longa em quadro por lotes)? A janela atravessa o começo do
@@ -962,11 +941,11 @@ def _com_linguagem_de_habilitacao(texto: _Texto, inicio: int, fim: int, anterior
     página do pedaço em diante não está em nenhum outro pedaço, e o título ficou no
     anterior). Sem `anterior` (começo do documento, ou texto curto), conta o que houver."""
     janela, _ = _janela(texto, inicio, fim, JANELA_DE_HABILITACAO, anterior)
-    if _COMPROVACAO_DE_HABILITACAO.search(janela):
+    if _vocabulario_do_atestado().search(janela):
         return True
     if _CABECALHO_DE_LOTE.search(janela):
         janela, _ = _janela(texto, inicio, fim, JANELA_COM_LOTES, anterior)
-        return bool(_COMPROVACAO_DE_HABILITACAO.search(janela))
+        return bool(_vocabulario_do_atestado().search(janela))
     return False
 
 
@@ -985,7 +964,167 @@ def _em_quadro(texto: _Texto, inicio: int, fim: int, anterior: str = "") -> bool
 
 def _linguagem_na_janela_longa(texto: _Texto, inicio: int, fim: int, anterior: str = "") -> bool:
     janela, _ = _janela(texto, inicio, fim, JANELA_LONGA, anterior)
-    return bool(_COMPROVACAO_DE_HABILITACAO.search(janela))
+    return bool(_vocabulario_do_atestado().search(janela))
+
+
+# Pertinência: o trecho (ou a janela antes dele) fala do campo? Um lugar só, campo a campo,
+# com o vocabulário mínimo e a janela. O modelo devolve cláusula de outro assunto com o campo
+# errado (medição de pressão como pagamento, cláusula de execução como atestado, "suspensão
+# do abastecimento" como penalidade); sem o vocabulário do campo, o achado é descartado
+# (`fora_do_campo`, com o campo no log). O vocabulário é o mínimo que todo trecho verdadeiro
+# do campo tem: o lastro de cada valor (`_dado_tem_lastro`, `_LASTRO_POR_VALOR`) continua
+# depois, mais estrito. Calibrado nos 12 gabaritos e nas respostas gravadas dos evals
+# (relatório da frente "travas genéricas", 30/11/2026).
+#
+# `janela`: quantos caracteres antes do trecho também valem (o título "DA GARANTIA" acima de
+# "5% do valor do contrato"). Zero onde a vizinhança engana: pagamento, penalidade, reajuste e
+# BDI ficam ao lado uns dos outros nas cláusulas do contrato, e a medição de pressão do SeMAE
+# fica a poucas linhas de "pagamento". As janelas atravessam o começo do pedaço pelo texto
+# anterior (`Trecho.antes`), como a do atestado. `compacto`: confere também sem espaços nem
+# hífens ("con sórcio" do pypdf). O atestado usa a mesma entrada, com a gradação própria
+# (janela com lotes, janela longa e quadro: `_com_linguagem_de_habilitacao`).
+@dataclass(frozen=True)
+class Pertinencia:
+    vocabulario: re.Pattern[str]
+    janela: int = 0
+    compacto: bool = False
+    # O que, no próprio trecho, diz que ele é de outro assunto mesmo com o vocabulário.
+    excecao: re.Pattern[str] | None = None
+
+
+_VOCABULARIO_DE_GARANTIA = re.compile(r"garantia|cauca|seguro|fianca|titulos? da divida")
+_JANELA_CURTA = 400
+PERTINENCIA: dict[str, Pertinencia] = {
+    "atestado_tecnico": Pertinencia(_COMPROVACAO_DE_HABILITACAO, JANELA_DE_HABILITACAO),
+    "capital_social_minimo": Pertinencia(re.compile(r"\bcapita(?:l|is)\b"), _JANELA_CURTA),
+    "patrimonio_liquido_minimo": Pertinencia(re.compile(r"patrimonio|\bpl\b"), _JANELA_CURTA),
+    "garantia_proposta": Pertinencia(_VOCABULARIO_DE_GARANTIA, _JANELA_CURTA),
+    "garantia_contratual": Pertinencia(_VOCABULARIO_DE_GARANTIA, _JANELA_CURTA),
+    "prazo_execucao": Pertinencia(
+        re.compile(
+            r"prazo|execu|entreg|conclu|cronograma|duracao|vigencia|fornec|realiza|ordem de servico"
+            r"|periodo d[aeo] (?:obra|projeto|servico|contrato)"
+        ),
+        _JANELA_CURTA,
+    ),
+    "visita_tecnica": Pertinencia(
+        re.compile(
+            r"visita|vistoria|conhecimento d[aeo]s? (?:local|locais|condicoes)"
+            r"|(?:avaliacao|inspecao) previa do local"
+        ),
+        _JANELA_CURTA,
+    ),
+    "consorcio": Pertinencia(re.compile(r"consorci"), compacto=True),
+    "me_epp": Pertinencia(
+        re.compile(
+            r"\bme\b|\bepp?\b|\bmei\b|microempre|pequeno porte|123/2006|complementar n?\W*123"
+            r"|tratamento (?:diferenciado|favorecido)|cota|exclusiv|ampla (?:participacao"
+            r"|concorrencia)|participacao ampla"
+        ),
+        _JANELA_CURTA,
+    ),
+    "documento_habilitacao": Pertinencia(
+        re.compile(
+            r"certid|certificad|\bprova\b|comprova|declarac|balanc|demonstrac|registr|inscric"
+            r"|contrato social|estatut|ato constitutivo|regularidade|habilita|\bcrf\b|\bcndt\b"
+            r"|faturamento|rentabilidade|alvara|\bcnpj\b|cadastr|\bsicaf\b|document|falenc"
+            r"|fgts|trabalhist|tribut|fiscal|fazenda|receita|menor|cedula|\bcpf\b|\brg\b"
+            r"|procurac|empresari|sociedade|junta comercial|conselho|crea\b|indice|liquidez"
+            r"|fundo de garantia|xxxiii"
+        ),
+        _JANELA_CURTA,
+    ),
+    "valor_estimado": Pertinencia(
+        re.compile(r"valor|orcament|preco|r\$|sigil|estimad|montante|import|custo|dotac"),
+        _JANELA_CURTA,
+    ),
+    # O nome do município no trecho já é exigido (`_dado_tem_lastro`).
+    "subcontratacao": Pertinencia(re.compile(r"subcontrat"), compacto=True),
+    "qualificacao_pessoal": Pertinencia(
+        re.compile(
+            r"profission|responsav|tecnic|\bcrea\b|\bcau\b|conselho|engenh|arquitet|certifica"
+            r"|abendi|vincul|quadro permanente|empregad|\bsocio|contrato de prestacao|carteira"
+            r"|\bctps\b|registr|equipe|pessoal|habilitad"
+        ),
+        _JANELA_CURTA,
+    ),
+    "indice_contabil": Pertinencia(
+        re.compile(
+            r"liquidez|solvencia|endividamento|indice|\bi?(?:lg|lc|sg|eg|ge|iet)\b|ativo"
+            r"|passivo|balanc|contab"
+        ),
+        _JANELA_CURTA,
+    ),
+    "pagamento": Pertinencia(
+        re.compile(f"{_VOCABULARIO_DE_PAGAMENTO.pattern}|{_MEDICAO_DOS_SERVICOS.pattern}")
+    ),
+    # "Suspensão" e "impedimento" soltos são da operação no saneamento ("suspensão do
+    # abastecimento", "impedimento de acesso ao local"): só a sanção de licitar ou contratar.
+    # Com janela: as alíneas da multa ("a) de 0,5% ao dia, para atraso de até 15 dias") não
+    # repetem a palavra. A atualização do valor pago com atraso pela Administração não é
+    # penalidade da contratada.
+    "penalidade": Pertinencia(
+        re.compile(
+            r"multa|rescis|rescin|penalidade|sanc|advertencia|glosa|inidon|morator"
+            r"|compensatori|inexecu|infrac|descumpri|fraud|declaracao falsa"
+            r"|(?:impedimento|suspensao)(?: temporaria)?(?: d[eo] direito)? de (?:licitar"
+            r"|contratar|participa)|suspensao temporaria"
+        ),
+        300,
+        excecao=re.compile(
+            r"atualiza\w* monetari|correcao pel[oa]|compensacao financeira"
+            r"|atraso (?:no|do) pagamento|atraso pel[oa] (?:contratante|administracao|municipio)"
+        ),
+    ),
+    "mobilizacao": Pertinencia(
+        re.compile(
+            r"mobiliza|inici|ordem de servico|equipe|equipament|veicul|caminh|maquin|pessoal"
+            r"|profission|mao de obra|frota|dispo|motociclet|utilitario|\bcarros?\b|empregad"
+        ),
+        _JANELA_CURTA,
+    ),
+    "exigencia_operacional": Pertinencia(
+        re.compile(
+            r"aplicativo|\bapp\b|software|sistema|plataforma|\bgps\b|rastre|georref|geolocal"
+            r"|relatorio|\bsla\b|nivel de servico|acordo de nivel|atendiment|produtividade"
+            r"|\bmeta|\bkm\b|quilomet|tempo de resposta|prazo de (?:atendimento|resposta|reparo)"
+        ),
+        _JANELA_CURTA,
+    ),
+    # "IPCA ... após a ocorrência da anualidade" é reajuste; "atraso no pagamento acarretará a
+    # correção pelo IPCA" não (fica sem vocabulário, e é descartado).
+    "reajuste": Pertinencia(re.compile(r"reajust|repactua|anualidade|interregno")),
+    "criterio_julgamento": Pertinencia(
+        re.compile(r"julgament|criterio|menor|maior|melhor|desconto|tecnica e preco"),
+        _JANELA_CURTA,
+    ),
+    "modo_disputa": Pertinencia(re.compile(r"disputa|abert|fechad|lance"), _JANELA_CURTA),
+    "prazo_processo": Pertinencia(
+        re.compile(
+            r"impugn|esclarec|sessao|abertura|disputa|lance|visita|vistoria|prazo|\bdata\b"
+            r"|horario|propostas"
+        ),
+        _JANELA_CURTA,
+    ),
+    "bdi_referencia": Pertinencia(re.compile(r"\bbdi\b|bonificacao e despesas indiretas")),
+}
+
+
+def _pertinente(campo: str, texto: _Texto, inicio: int, fim: int, anterior: str = "") -> bool:
+    """O trecho [inicio, fim) (ou a janela da tabela antes dele) tem o vocabulário do campo?
+    Campo fora da tabela passa."""
+    regra = PERTINENCIA.get(campo)
+    if regra is None:
+        return True
+    if regra.janela:
+        alvo, _ = _janela(texto, inicio, fim, regra.janela, anterior)
+    else:
+        alvo = texto.dobrado[inicio:fim]
+    if regra.excecao is not None and regra.excecao.search(texto.dobrado[inicio:fim]):
+        return False
+    if regra.vocabulario.search(alvo):
+        return True
+    return regra.compacto and bool(regra.vocabulario.search(re.sub(r"[-\s]", "", alvo)))
 
 
 # Atestado citado com uma palavra trocada no fim ("item(ns) oferecido(s)" por "ofertado(s)",
@@ -1141,15 +1280,15 @@ def ancorar(
                     continue
                 inicio = negacao
                 achado = achado.model_copy(update={"trecho": dobrado.literal(inicio, fim)})
+        if achado.campo != "atestado_tecnico" and not _pertinente(
+            achado.campo, dobrado, inicio, fim, contexto
+        ):
+            descartados += 1
+            _descartar("fora_do_campo", achado.campo)
+            continue
         if not _dado_tem_lastro(achado):
             descartados += 1
             _descartar("dado_sem_lastro", achado.campo)
-            continue
-        if achado.campo == "pagamento" and not trata_de_pagamento(
-            sem_acento(_colapsar(achado.trecho))
-        ):
-            descartados += 1
-            _descartar("pagamento_sem_condicao_de_pagamento", achado.campo)
             continue
         fora_da_habilitacao = False
         so_na_janela_longa = False
@@ -1160,7 +1299,7 @@ def ancorar(
                 dobrado, inicio, fim, contexto
             ):
                 descartados += 1
-                _descartar("atestado_sem_habilitacao", achado.campo)
+                _descartar("fora_do_campo", achado.campo)
                 continue
             so_na_janela_longa = True
         if achado.campo == "atestado_tecnico":

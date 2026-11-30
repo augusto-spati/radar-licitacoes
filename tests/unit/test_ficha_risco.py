@@ -12,10 +12,10 @@ from radar.analise.datas import datas_do_texto, horas_do_texto
 from radar.analise.exigencias import Achado, Exigencias, ItemRisco
 from radar.analise.normalizacao import (
     MAX_RISCOS_POR_CAMPO,
+    PERTINENCIA,
     ancorar,
     juntar,
     sem_acento,
-    trata_de_pagamento,
 )
 from radar.analise.perfil import Perfil
 
@@ -392,7 +392,7 @@ def test_pagamento_sem_condicao_de_pagamento_e_descartado(caplog: pytest.LogCapt
     assert descartados == 1
     assert [r.trecho for r in exigencias.riscos] == [MEDICAO_MENSAL, PRAZO_DE_PAGAMENTO]
     motivos = [getattr(r, "motivo", None) for r in caplog.records if r.msg == "achado_descartado"]
-    assert motivos == ["pagamento_sem_condicao_de_pagamento"]
+    assert motivos == ["fora_do_campo"]
 
 
 @pytest.mark.parametrize(
@@ -406,8 +406,8 @@ def test_pagamento_sem_condicao_de_pagamento_e_descartado(caplog: pytest.LogCapt
         "A medição das quantidades efetivamente executadas no período.",
     ],
 )
-def test_trata_de_pagamento(trecho: str) -> None:
-    assert trata_de_pagamento(sem_acento(trecho))
+def test_vocabulario_de_pagamento(trecho: str) -> None:
+    assert PERTINENCIA["pagamento"].vocabulario.search(sem_acento(trecho))
 
 
 @pytest.mark.parametrize(
@@ -418,8 +418,8 @@ def test_trata_de_pagamento(trecho: str) -> None:
         "O nível do reservatório será objeto de medição contínua por telemetria.",
     ],
 )
-def test_nao_trata_de_pagamento(trecho: str) -> None:
-    assert not trata_de_pagamento(sem_acento(trecho))
+def test_fora_do_vocabulario_de_pagamento(trecho: str) -> None:
+    assert not PERTINENCIA["pagamento"].vocabulario.search(sem_acento(trecho))
 
 
 def test_suspensao_da_operacao_nao_e_penalidade() -> None:

@@ -110,7 +110,7 @@ def so_marcado_fora_da_habilitacao(exigencias: dict[str, Any]) -> bool:
 
 def descartado_pela_trava(exigencias: dict[str, Any], descartados: int) -> bool:
     """Sem nenhuma linguagem de habilitação no trecho nem na janela, a ancoragem descarta o
-    atestado (`atestado_sem_habilitacao`, rodada 2 do P3)."""
+    atestado (`fora_do_campo`, antes `atestado_sem_habilitacao`, rodada 2 do P3)."""
     return descartados == 1 and exigencias["atestados"] == []
 
 
@@ -1117,7 +1117,7 @@ def test_holdout_ponta_a_ponta(
     catalogo: Catalogo, achado: Achado, esperado: dict[str, str]
 ) -> None:
     # Com o título de habilitação antes: o holdout mede as regras, não a trava da ancoragem
-    # (bullet sem nenhum contexto de habilitação é descartado, `atestado_sem_habilitacao`).
+    # (bullet sem nenhum contexto de habilitação é descartado, `fora_do_campo`).
     exigencias, _ = extrair([achado], TITULO_DO_QUADRO + achado.trecho)
 
     assert avaliado(catalogo, exigencias) == esperado
@@ -1155,7 +1155,11 @@ def test_holdout_unidade_fisica_em_clausula_de_execucao_e_descartada_na_ancorage
         exigencias, descartados = extrair([achado], SECAO_DE_EXECUCAO + trecho)
 
     assert descartado_pela_trava(exigencias, descartados)
-    assert any(getattr(r, "motivo", None) == "atestado_sem_habilitacao" for r in caplog.records)
+    assert any(
+        (getattr(r, "motivo", None), getattr(r, "campo", None))
+        == ("fora_do_campo", "atestado_tecnico")
+        for r in caplog.records
+    )
     assert avaliado(catalogo, exigencias) == {}
 
 
