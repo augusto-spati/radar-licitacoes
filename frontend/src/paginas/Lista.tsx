@@ -11,6 +11,7 @@ import {CartaoEdital} from '../componentes/CartaoEdital';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {FiltrosEditais} from '../componentes/FiltrosEditais';
 import {PrioridadeCriterios} from '../componentes/PrioridadeCriterios';
+import {trocarNaConsulta} from '../dados/consulta';
 import type {Filtros} from '../dados/fonte';
 import {useFonte} from '../dados/FonteContext';
 import {ROTULOS_TRIAGEM, ehFiltroTriagem, ehFiltroVeredito, ehLinha, ehUF} from '../dados/formatos';
@@ -87,12 +88,7 @@ export function Lista() {
   const sufixo = texto === '' ? '' : `?${texto}`;
 
   const mudar = (chave: string, valores: string[]) =>
-    setConsulta(atual => {
-      const nova = new URLSearchParams(atual);
-      nova.delete(chave);
-      for (const v of valores) nova.append(chave, v);
-      return nova;
-    });
+    setConsulta(atual => trocarNaConsulta(atual, chave, valores));
 
   const mostrarTodos = () =>
     setConsulta(atual => {

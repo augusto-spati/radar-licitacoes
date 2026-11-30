@@ -319,3 +319,24 @@ export const ordemAplicavel = (
   prioridade: readonly Criterio[],
   disponiveis: readonly Criterio[],
 ): Criterio[] => prioridade.filter(c => disponiveis.includes(c));
+
+/** Data sem hora da API ("2027-08-11") em "dd/mm/aaaa"; nulo vira travessão. */
+export const formatarDia = (dia: string | null): string =>
+  dia === null ? '—' : formatarData(`${dia}T12:00:00`);
+
+/** Hoje no calendário de Brasília, como "aaaa-mm-dd". */
+export const hojeEmBrasilia = (agora: Date): string =>
+  paredeBrasilia(agora.getTime()).toISOString().slice(0, 10);
+
+/**
+ * "aaaa-mm-dd" mais `meses` (o dia cai no último do mês quando não existe: 31/01 + 1 = 28/02),
+ * a mesma regra de radar.coleta.contratos_pncp.somar_meses.
+ */
+export function somarMeses(dia: string, meses: number): string {
+  const [ano, mes, d] = dia.split('-').map(Number);
+  const total = mes - 1 + meses;
+  const alvoAno = ano + Math.floor(total / 12);
+  const alvoMes = (total % 12) + 1;
+  const ultimo = new Date(Date.UTC(alvoAno, alvoMes, 0)).getUTCDate();
+  return `${alvoAno}-${dois(alvoMes)}-${dois(Math.min(d, ultimo))}`;
+}

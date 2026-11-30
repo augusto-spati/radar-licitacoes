@@ -7,28 +7,31 @@ import type {Linha, UF} from '../dados/tipos';
 const TODAS = 'todas';
 
 type Props = {
-  linha: Linha | null;
   ufs: UF[];
-  onLinha: (linha: Linha | null) => void;
   onUfs: (ufs: UF[]) => void;
+  /** Sem `onLinha`, só o seletor de UF (a página de contratos não filtra por linha). */
+  linha?: Linha | null;
+  onLinha?: (linha: Linha | null) => void;
 };
 
 // Abas de filtro do template `library`: os botões quebram linha no celular
 // (HStack com wrap no lugar do OverflowList) e a UF vem num multisseletor.
-export function FiltrosEditais({linha, ufs, onLinha, onUfs}: Props) {
+export function FiltrosEditais({linha = null, ufs, onLinha, onUfs}: Props) {
   return (
     <VStack gap={3}>
-      <ToggleButtonGroup
-        label="Linha de serviço"
-        value={linha ?? TODAS}
-        onChange={v => onLinha(typeof v === 'string' && ehLinha(v) ? v : null)}>
-        <HStack gap={1} wrap="wrap">
-          <ToggleButton label="Todas" value={TODAS} size="lg" />
-          {Object.entries(LINHAS).map(([valor, nome]) => (
-            <ToggleButton key={valor} label={nome} value={valor} size="lg" />
-          ))}
-        </HStack>
-      </ToggleButtonGroup>
+      {onLinha !== undefined && (
+        <ToggleButtonGroup
+          label="Linha de serviço"
+          value={linha ?? TODAS}
+          onChange={v => onLinha(typeof v === 'string' && ehLinha(v) ? v : null)}>
+          <HStack gap={1} wrap="wrap">
+            <ToggleButton label="Todas" value={TODAS} size="lg" />
+            {Object.entries(LINHAS).map(([valor, nome]) => (
+              <ToggleButton key={valor} label={nome} value={valor} size="lg" />
+            ))}
+          </HStack>
+        </ToggleButtonGroup>
+      )}
       <MultiSelector
         label="UF"
         isLabelHidden

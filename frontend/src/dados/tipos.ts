@@ -31,3 +31,6 @@ export type ReferenciaPreco = components['schemas']['ReferenciaOut'];
 // Prioridade da ordenação (etapa 8c): critérios fechados e a preferência de quem usa.
 export type Criterio = components['schemas']['Criterio'];
 export type Preferencias = components['schemas']['PreferenciasOut'];
+// Contratos do PNCP que vencem na janela (contratos a vencer): vigência efetiva, aditivos e link.
+export type ContratosAVencer = components['schemas']['ContratosAVencerOut'];
+export type ContratoAVencer = components['schemas']['ContratoAVencerOut'];

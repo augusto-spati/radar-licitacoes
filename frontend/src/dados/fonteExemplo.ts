@@ -1,3 +1,4 @@
+import contratosExemplo from './contratos-exemplo.json';
 import exemplo from './exemplo.json';
 import {ErroFonte} from './fonteApi';
 import type {Fonte, Filtros} from './fonte';
@@ -7,9 +8,12 @@ import {
   ORDEM_PADRAO,
   diasAteEncerrar,
   ehNovo,
+  hojeEmBrasilia,
   instante,
+  somarMeses,
 } from './formatos';
 import type {
+  ContratoAVencer,
   Criterio,
   EditalDetalhe,
   EditalResumo,
@@ -306,6 +310,17 @@ export function criarFonteExemplo(
     // Nem preços de referência: o detalhe mostra "sem preços".
     precos: async () => null,
     status: async () => ({atualizado_em: dados.atualizado_em}),
+    // Contratos FICTÍCIOS (o exemplo é público); mesma janela, UF e ordem da API.
+    contratosAVencer: async ({meses, ufs}) => {
+      const hoje = hojeEmBrasilia(agora());
+      const fim = somarMeses(hoje, meses);
+      const pedidas = ufs && ufs.length > 0 ? new Set<string>(ufs) : null;
+      const contratos = (contratosExemplo.contratos as ContratoAVencer[])
+        .filter(c => c.vigencia_fim_efetiva >= hoje && c.vigencia_fim_efetiva <= fim)
+        .filter(c => pedidas === null || (c.uf !== null && pedidas.has(c.uf)))
+        .sort((a, b) => a.vigencia_fim_efetiva.localeCompare(b.vigencia_fim_efetiva));
+      return {hoje, meses, contratos};
+    },
     // Triagem só em memória: some ao recarregar a página.
     triar: async (id, estado, motivo) => {
       exigir(id);

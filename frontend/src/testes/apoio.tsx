@@ -64,6 +64,7 @@ export function fonteFalsa(parcial: Partial<Fonte> = {}): Fonte {
       disponiveis: TODOS_OS_CRITERIOS,
     }),
     salvarPrioridade: async prioridade => ({prioridade, disponiveis: TODOS_OS_CRITERIOS}),
+    contratosAVencer: async ({meses}) => ({hoje: '2026-11-26', meses, contratos: []}),
     ...parcial,
   };
 }
