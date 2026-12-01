@@ -329,9 +329,7 @@ def test_config_do_repositorio_tem_os_modelos_da_comparacao() -> None:
     assert set(config.grupos_divididos) == {"habilitacao", "economico", "execucao"}
 
 
-@pytest.mark.parametrize(
-    "modelo", ["us.anthropic.claude-sonnet-4-6", "claude-api:claude-opus-5-5"]
-)
+@pytest.mark.parametrize("modelo", ["us.anthropic.claude-sonnet-4-6", "claude-api:claude-opus-5-5"])
 def test_modelo_padrao_so_de_avaliacao_recusado(tmp_path: Path, modelo: str) -> None:
     texto = (RAIZ / "config" / "ia.toml").read_text(encoding="utf-8")
     trocado, trocas = re.subn(
