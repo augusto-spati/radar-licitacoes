@@ -128,6 +128,8 @@ A permissão também é lida do texto por código ("a participação se dará is
 
 O impedimento do art. 14, II, da Lei 14.133 na lista de quem não pode participar ("empresa, isoladamente ou em consórcio, responsável pela elaboração do projeto básico ou do projeto executivo") não é permissão nem vedação: o consórcio ali qualifica o autor do projeto. Achado de `consorcio` cuja frase só fala de consórcio nesse impedimento é descartado (`consorcio_do_autor_do_projeto`), e a frase não vira sinal de permitido. Veio da auditoria do gabarito de referência (30/11/2026), que achou o "permitido" em 6 editais.
 
+Consórcio citado só em hipótese ou condição também não é permissão: o atestado de contrato executado em consórcio ("No caso de a Proponente utilizar ... atestado(s) de obras, referente(s) a contratos executados sob o regime de consórcio", Sanepar 22.2.2.1.3), a Resolução de habilitação econômico-financeira anexada ("Na hipótese de participação sob o regime de consórcio") e o texto-padrão "Quando permitida a participação de consórcio". Achado `permitido` cuja frase só traz isso, sem uma admissão com todas as letras, é descartado (`consorcio_hipotetico`); a vedação não passa por essa guarda. Sem ela, o "permitido" do Haiku 5.5 punha em conflito a vedação do 12.2 e da Sanepar (01/12/2026), e o edital ia a `verificar` em vez de `inapto`.
+
 ### Sinais lidos do texto por código
 
 `sinais_do_texto` roda em todo trecho enviado, com ou sem resposta válida do modelo, e não custa IA. Hoje lê três coisas: consórcio permitido, soma de patrimônio ou capital em consórcio e alternativa aos índices. Cada sinal guarda a frase literal e a página, como os achados.
