@@ -33,6 +33,9 @@ from radar.api.modelos import analise_out
 
 RAIZ = Path(__file__).resolve().parents[2]
 MEDIDOS = ler_campos_medidos(RAIZ / "config" / "ia.toml")
+# Para testar o mecanismo da contenção com campos ainda reais do PR #72: o registro sem os três
+# liberados em 01/12/2026 (índices, qualificação do profissional e subcontratação).
+CONTENCAO = MEDIDOS - {"subcontratacao", "qualificacao_pessoal", "indice_contabil"}
 # Os 12 campos novos do PR #72 e o capital/PL em %: nenhum tem acerto medido.
 NOVOS = {
     "subcontratacao",
@@ -70,7 +73,10 @@ def _perfil(**extras: object) -> Perfil:
 
 def test_registro_do_repositorio_contem_os_campos_novos() -> None:
     assert NOVOS <= TODOS
-    assert not NOVOS & MEDIDOS
+    # 01/12/2026: os três medidos contra o gabarito arbitrado e aprovados pelo Augusto.
+    liberados = {"subcontratacao", "qualificacao_pessoal", "indice_contabil"}
+    assert liberados <= MEDIDOS
+    assert not (NOVOS - liberados) & MEDIDOS
     # Antigos que decidem o veredito há tempo, com guardas: ficam como dado firme.
     assert {"atestado_tecnico", "capital_social_minimo", "consorcio", "me_epp"} <= MEDIDOS
     # Antigos que não decidem o veredito: contidos (na dúvida, conter).
@@ -116,7 +122,7 @@ def test_subcontratacao_vedada_nao_elimina_sem_acerto_medido() -> None:
     )
     perfil = _perfil(subcontratacao_percentual=Decimal("20"))
 
-    contida = comparar(exigencias, perfil, False, medidos=MEDIDOS)
+    contida = comparar(exigencias, perfil, False, medidos=CONTENCAO)
     [item] = contida.itens
     assert (item.situacao, item.medido, contida.veredito) == ("verificar", False, "verificar")
     assert "ainda sem acerto medido" in item.motivo
@@ -141,7 +147,7 @@ def test_indice_fora_do_limite_e_pl_em_percentual_ficam_em_verificar() -> None:
     perfil = _perfil(depende_de_consorcio=False, indices_contabeis=IndicesPerfil(lg=Decimal("1")))
 
     assert comparar(exigencias, perfil, False, medidos=TODOS).veredito == "inapto"
-    contida = comparar(exigencias, perfil, False, medidos=MEDIDOS)
+    contida = comparar(exigencias, perfil, False, medidos=CONTENCAO)
     assert contida.veredito == "verificar"
     assert {(i.campo, i.situacao, i.medido) for i in contida.itens} == {
         ("patrimonio_liquido_minimo", "verificar", False),
@@ -157,7 +163,7 @@ def test_campo_medido_continua_decidindo_e_atende_nao_muda() -> None:
         }
     )
     comparacao = comparar(exigencias, _perfil(subcontratacao_percentual=Decimal("0")), False,
-                          medidos=MEDIDOS)  # fmt: skip
+                          medidos=CONTENCAO)  # fmt: skip
     situacoes = {i.campo: (i.situacao, i.medido) for i in comparacao.itens}
     assert situacoes == {"consorcio": ("nao_atende", True), "subcontratacao": ("atende", False)}
     assert comparacao.veredito == "inapto"
@@ -168,7 +174,8 @@ def test_registro_padrao_vem_do_config_ia() -> None:
         {"subcontratacao": {"valor": "vedada", "trecho": "t", "pagina": 1}}
     )
     perfil = _perfil(subcontratacao_percentual=Decimal("20"))
-    assert comparar(exigencias, perfil, False).veredito == "verificar"
+    # Desde 01/12/2026 a subcontratação é medida: vedada com o perfil precisando de 20% elimina.
+    assert comparar(exigencias, perfil, False).veredito == "inapto"
 
 
 # --- Pontos contestáveis ---------------------------------------------------------------------
@@ -221,7 +228,7 @@ def test_ponto_de_campo_sem_acerto_medido_vira_hipotese(
     [firme] = [p for p in avaliar(exigencias, EDITAL, catalogo, HOJE, TODOS).pontos]
     assert (firme.id, firme.condicional) == (id_ponto, False)
 
-    [contido] = avaliar(exigencias, EDITAL, catalogo, HOJE, MEDIDOS).pontos
+    [contido] = avaliar(exigencias, EDITAL, catalogo, HOJE, CONTENCAO).pontos
     assert (contido.id, contido.condicional, contido.forca) == (id_ponto, True, "fraca")
     assert contido.fundamentos == [] and "ainda não tem acerto medido" in contido.resumo
     # Texto de hipótese: sem pedido, sem lacuna de fato e sem o título da hipótese da proposta.
@@ -238,7 +245,7 @@ def test_ponto_de_campo_medido_continua_firme(catalogo: Catalogo) -> None:
             "pagina": 3,
         }
     }
-    [ponto] = avaliar(exigencias, EDITAL, catalogo, HOJE, MEDIDOS).pontos
+    [ponto] = avaliar(exigencias, EDITAL, catalogo, HOJE, CONTENCAO).pontos
     assert (ponto.id, ponto.condicional) == ("capital-pl-acima-10", False)
 
 
@@ -280,7 +287,7 @@ def test_api_contem_a_analise_gravada_antes_do_registro() -> None:
         "trecho": "t",
         "pagina": 1,
     }
-    saida = analise_out(_lida(exigencias, {"itens": [item]}, "inapto"), MEDIDOS)
+    saida = analise_out(_lida(exigencias, {"itens": [item]}, "inapto"), CONTENCAO)
 
     assert saida.veredito == "verificar"
     [contido] = saida.itens
@@ -302,9 +309,9 @@ def test_api_mantem_inapto_de_campo_medido() -> None:
         "trecho": "É vedado o consórcio.",
         "pagina": 1,
     }
-    saida = analise_out(_lida(exigencias, {"itens": [item]}, "inapto"), MEDIDOS)
+    saida = analise_out(_lida(exigencias, {"itens": [item]}, "inapto"), CONTENCAO)
     assert saida.veredito == "inapto" and saida.itens[0].medido is True
-    assert medido("consorcio", MEDIDOS)
+    assert medido("consorcio", CONTENCAO)
 
 
 def test_atende_de_campo_sem_acerto_medido_nao_leva_a_apto() -> None:
@@ -321,7 +328,7 @@ def test_atende_de_campo_sem_acerto_medido_nao_leva_a_apto() -> None:
     perfil = _perfil(
         subcontratacao_percentual=Decimal("0"), indices_contabeis=IndicesPerfil(lg=Decimal("2"))
     )
-    contida = comparar(exigencias, perfil, False, medidos=MEDIDOS)
+    contida = comparar(exigencias, perfil, False, medidos=CONTENCAO)
     assert {(i.campo, i.situacao, i.medido) for i in contida.itens} == {
         ("indice_lg", "atende", False),
         ("subcontratacao", "atende", False),
@@ -334,7 +341,7 @@ def test_informativo_nao_medido_nao_tira_o_apto() -> None:
     exigencias = Exigencias.model_validate(
         {"prazo_execucao_dias": {"numero": "180", "trecho": "180 dias", "pagina": 1}}
     )
-    comparacao = comparar(exigencias, _perfil(), False, medidos=MEDIDOS)
+    comparacao = comparar(exigencias, _perfil(), False, medidos=CONTENCAO)
     assert [(i.situacao, i.medido) for i in comparacao.itens] == [("informativo", False)]
     assert comparacao.veredito == "apto"
 
@@ -352,7 +359,7 @@ def test_api_tira_o_apto_gravado_por_campo_sem_acerto_medido() -> None:
         "trecho": "t",
         "pagina": 1,
     }
-    saida = analise_out(_lida(exigencias, {"itens": [item]}, "apto"), MEDIDOS)
+    saida = analise_out(_lida(exigencias, {"itens": [item]}, "apto"), CONTENCAO)
     assert saida.veredito == "verificar" and saida.itens[0].situacao == "atende"
     assert analise_out(_lida(exigencias, {"itens": [item]}, "apto"), TODOS).veredito == "apto"
 
@@ -375,7 +382,7 @@ def test_prazo_de_impugnacao_lido_pela_ia_nao_vira_limite_nem_ja_passou(
     )
     assert medido_.limite_lido_a_conferir is None
 
-    contido = avaliar(exigencias, EDITAL, catalogo, HOJE, MEDIDOS).prazo
+    contido = avaliar(exigencias, EDITAL, catalogo, HOJE, CONTENCAO).prazo
     assert contido.origem == "lei" and contido.vencido is False
     assert contido.data_limite is not None and contido.data_limite > HOJE
     assert contido.limite_lido_a_conferir == date(2026, 11, 25)
@@ -393,9 +400,9 @@ def test_capital_em_reais_sobre_valor_lido_pela_ia_vira_hipotese(catalogo: Catal
         }
     }
     da_ia = replace(EDITAL, valor_do_edital=True)
-    [firme] = avaliar(exigencias, EDITAL, catalogo, HOJE, MEDIDOS).pontos
-    [contido] = avaliar(exigencias, da_ia, catalogo, HOJE, MEDIDOS).pontos
+    [firme] = avaliar(exigencias, EDITAL, catalogo, HOJE, CONTENCAO).pontos
+    [contido] = avaliar(exigencias, da_ia, catalogo, HOJE, CONTENCAO).pontos
     assert (firme.condicional, contido.condicional) == (False, True)
     assert contido.argumento == TEXTO_NAO_MEDIDO and contido.fundamentos == []
-    medido_ = avaliar(exigencias, da_ia, catalogo, HOJE, MEDIDOS | {"valor_estimado"}).pontos
+    medido_ = avaliar(exigencias, da_ia, catalogo, HOJE, CONTENCAO | {"valor_estimado"}).pontos
     assert [p.condicional for p in medido_] == [False]
