@@ -104,7 +104,11 @@ class Sinal:
 # prazo; manifestação ou análise do órgão é resposta; remissão que nomeia índices só vale
 # para eles; "1 CAT" sem extenso não é contagem de atestados; unidade com "%" nunca é garantia
 # em reais.
-VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.11"
+# 2026-12-01.1: consórcio "permitido" do modelo em frase só hipotética ou condicional (atestado
+# de contrato executado em consórcio, "na hipótese de participação sob o regime de consórcio",
+# "quando permitida a participação de consórcio") é descartado (`consorcio_hipotetico`): não
+# põe mais em conflito a vedação do 12.2 e da Sanepar.
+VERSAO_DO_POS_PROCESSAMENTO = "2026-12-01.1"
 
 
 def sem_acento(texto: str) -> str:
@@ -507,6 +511,29 @@ def consorcio_so_do_autor_do_projeto(texto: str) -> bool:
     return bool(_CONSORCIO_DO_AUTOR_DO_PROJETO.search(plano)) and (
         "consorci" not in _CONSORCIO_DO_AUTOR_DO_PROJETO.sub(" ", plano)
     )
+
+
+# Consórcio só em hipótese ou condição, que não diz se ele é admitido (Haiku 5.5, 01/12/2026,
+# lido como "permitido"; com a vedação do 12.2 e da Sanepar, o campo ia a conflito e o edital a
+# `verificar`): o atestado de contrato executado em consórcio ("No caso de a Proponente
+# utilizar ... atestado(s) de obras, referente(s) a contratos executados sob o regime de
+# consórcio", Sanepar 22.2.2.1.3), a Resolução de habilitação anexada ("Na hipótese de
+# participação sob o regime de consórcio", OE-337) e o texto-padrão "Quando permitida a
+# participação de consórcio" (pncp 001039, 7.3, que veda no 2.6.8).
+_CONSORCIO_HIPOTETICO = re.compile(
+    r"\b(?:quando|caso|se) (?:for |forem |seja |sejam |estiver )?(?:permitid|admitid|aceit)\w*"
+    r"[^.;]{0,80}consorci"
+    r"|\b(?:na hipotese|no caso|em caso|em se tratando)\b[^.;]{0,160}consorci"
+    r"|\bexecutad[ao]s?[^.;]{0,40}(?:sob o regime de|sob a forma de|em) consorcio"
+)
+
+
+def consorcio_so_hipotetico(texto: str) -> bool:
+    """O texto só fala de consórcio em hipótese ou condição, sem admiti-lo com todas as
+    letras ("isoladamente ou sob o regime de consórcio", "será permitida a participação de
+    empresas em consórcio")."""
+    plano = _juntar_consorcio(texto)
+    return bool(_CONSORCIO_HIPOTETICO.search(plano)) and not _CONSORCIO_PERMITIDO.search(plano)
 
 
 # A justificativa da vedação costuma estar na mesma frase, fora do pedaço que o modelo cita:
@@ -1619,6 +1646,10 @@ def ancorar(
             if consorcio_so_do_autor_do_projeto(frase):
                 descartados += 1
                 _descartar("consorcio_do_autor_do_projeto", achado.campo)
+                continue
+            if _categoria(achado.valor) == "permitido" and consorcio_so_hipotetico(frase):
+                descartados += 1
+                _descartar("consorcio_hipotetico", achado.campo)
                 continue
         if achado.campo == "consorcio" and _categoria(achado.valor) == "vedado":
             classe = classe_da_vedacao_de_consorcio(achado.trecho)
