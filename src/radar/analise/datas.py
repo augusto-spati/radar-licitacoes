@@ -23,8 +23,12 @@ _DATA_NUMERICA = re.compile(
     r"(?<![\d/.])(\d{1,2})(?:/(\d{1,2})/(\d{4}|\d{2})|\.(\d{1,2})\.(\d{4}))(?![\d/])"
 )
 _DATA_POR_EXTENSO = re.compile(rf"(?<!\d)(\d{{1,2}})o? de ({'|'.join(_MESES)}) de (\d{{4}})(?!\d)")
-# "09:00", "9h", "14h30min", "10:00:00". "12 horas" e "24 h" (duração) não são hora do dia.
-_HORA = re.compile(r"(?<![\d/.,:])([01]?\d|2[0-3])\s?(?:h|:)\s?([0-5]\d)?(?:min)?(?![\da-z/])")
+# "09:00", "9h", "14h30min", "08h00m", "10:00:00". "12 horas" e "24 h" (duração) não são hora
+# do dia. Colada nos dois-pontos do rótulo ("sessão pública:10h", Sanepar OE-299/26) vale; os
+# dois-pontos depois de algarismo ("10:00:00", segundos) não.
+_HORA = re.compile(
+    r"(?<![\d/.,])(?<!\d:)([01]?\d|2[0-3])\s?(?:h|:)\s?([0-5]\d)?(?:min|m)?(?![\da-z/])"
+)
 
 
 def _plano(texto: str) -> str:

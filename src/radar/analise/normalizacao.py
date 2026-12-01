@@ -84,7 +84,17 @@ class Sinal:
 # (`resumo_sustentado`); trecho sem hifenização de fim de linha. O texto que vai ao modelo
 # também perdeu a hifenização (`pipeline.preparar_paginas`), e isso muda a chave do cache por
 # outro caminho: a primeira análise depois do deploy chama a IA de novo.
-VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.6"
+# 2026-11-30.7: achados da auditoria do gabarito de referência. Consórcio do impedimento do
+# autor do projeto (art. 14, II) não é permitido nem vedado (`consorcio_do_autor_do_projeto`);
+# metro de altura, profundidade ou diâmetro não vira km; penalidade em percentual é multa;
+# quantidade com lastro em km e m trocados e por extenso.
+# 2026-11-30.8: armadilhas do código. Soma em consórcio do texto condicional ("quando permitida
+# a participação de consórcio") só com consórcio permitido; "custo estimado ... sigiloso" é
+# orçamento sigiloso; hora colada no rótulo ("pública:10h") e "08H00M" (`datas.horas_do_texto`).
+# 2026-11-30.9: revisão do PR #85. Diâmetro citado ao lado da extensão não deixa a rede em
+# metros; "250 mil" não dá lastro a 1000 e "cinco e dez" não é 15; "responsável pelo projeto"
+# também é o impedimento do art. 14.
+VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.9"
 
 
 def sem_acento(texto: str) -> str:
@@ -143,17 +153,92 @@ def _leituras(numeral: str) -> set[Decimal]:
     return valores
 
 
-def numeros_do_texto(texto: str) -> set[Decimal]:
-    """Todo número escrito com algarismos no texto: "R$ 250.000,00", "250 mil", "6 (seis)"."""
+_POR_EXTENSO = {
+    "um": 1, "uma": 1, "dois": 2, "duas": 2, "tres": 3, "quatro": 4, "cinco": 5, "seis": 6,
+    "sete": 7, "oito": 8, "nove": 9, "dez": 10, "onze": 11, "doze": 12, "treze": 13,
+    "quatorze": 14, "catorze": 14, "quinze": 15, "dezesseis": 16, "dezessete": 17,
+    "dezoito": 18, "dezenove": 19, "vinte": 20, "trinta": 30, "quarenta": 40, "cinquenta": 50,
+    "sessenta": 60, "setenta": 70, "oitenta": 80, "noventa": 90, "cem": 100, "cento": 100,
+    "duzentos": 200, "duzentas": 200, "trezentos": 300, "trezentas": 300,
+    "quatrocentos": 400, "quatrocentas": 400, "quinhentos": 500, "quinhentas": 500,
+    "seiscentos": 600, "seiscentas": 600, "setecentos": 700, "setecentas": 700,
+    "oitocentos": 800, "oitocentas": 800, "novecentos": 900, "novecentas": 900,
+}  # fmt: skip
+_ESCALAS_POR_EXTENSO = {"mil": 1000, "milhao": 1_000_000, "milhoes": 1_000_000}
+_PALAVRA = re.compile(r"[a-z]+")
+
+
+# Palavra que faz do número por extenso uma fração: "0,5% (cinco décimos por cento)" não é 5.
+_FRACAO_POR_EXTENSO = re.compile(r"^(?:decim|centesim|milesim|inteir|virgula)")
+
+
+def _numeros_por_extenso(plano: str) -> set[Decimal]:
+    """Números escritos só com palavras ("mil e quinhentos metros", "quinhentos metros"). Só
+    espaço separa as palavras de um número ("6 (seis) e mil" são dois); depois do "e" vem parte
+    menor que a anterior ("mil e quinhentos", "trinta e cinco"; "cinco e dez" são dois), nunca
+    "mil". "Mil" logo depois de algarismo é o multiplicador de `numeros_do_texto` ("250 mil"),
+    não 1000. "Um" ou "uma" sozinho é artigo, "cento" sozinho é o "por cento", e o número de
+    uma fração ("cinco décimos", "vírgula cinco") não conta."""
     achados: set[Decimal] = set()
-    for casamento in _NUMERO_NO_TEXTO.finditer(sem_acento(texto)):
+    total = grupo = 0
+    palavras: list[str] = []
+    fim_anterior = ordem = 0
+    depois_do_e = fracao = False
+
+    def fechar(seguinte: str = "") -> None:
+        nonlocal total, grupo, depois_do_e
+        inteiro = not fracao and not _FRACAO_POR_EXTENSO.match(seguinte)
+        if palavras and palavras not in (["um"], ["uma"], ["cento"]) and inteiro:
+            achados.add(Decimal(total + grupo))
+        total = grupo = 0
+        depois_do_e = False
+        palavras.clear()
+
+    for casamento in _PALAVRA.finditer(plano):
+        palavra = casamento.group()
+        if palavras and plano[fim_anterior : casamento.start()].strip():
+            fechar()
+        fim_anterior = casamento.end()
+        if palavra == "e" and palavras and not depois_do_e:
+            depois_do_e = True
+            continue
+        if depois_do_e and palavra in _ESCALAS_POR_EXTENSO:
+            fechar()  # "seis e mil e quinhentos": o "mil" começa outro número
+        elif depois_do_e and _POR_EXTENSO.get(palavra, 0) >= ordem:
+            fechar()  # "entre cinco e dez": a parte depois do "e" não é menor
+        multiplicador = not palavras and re.search(r"\d\s*$", plano[: casamento.start()])
+        if palavra in _POR_EXTENSO:
+            grupo += _POR_EXTENSO[palavra]
+            ordem = _POR_EXTENSO[palavra]
+        elif (
+            palavra in _ESCALAS_POR_EXTENSO and (palavras or palavra == "mil") and not multiplicador
+        ):
+            total += (grupo or 1) * _ESCALAS_POR_EXTENSO[palavra]
+            grupo = 0
+            ordem = _ESCALAS_POR_EXTENSO[palavra]
+        else:
+            fechar(palavra)
+            fracao = palavra == "virgula"
+            continue
+        depois_do_e = False
+        palavras.append(palavra)
+    fechar()
+    return achados
+
+
+def numeros_do_texto(texto: str) -> set[Decimal]:
+    """Todo número escrito no texto: "R$ 250.000,00", "250 mil", "6 (seis)", "mil e
+    quinhentos"."""
+    plano = sem_acento(texto)
+    achados: set[Decimal] = set()
+    for casamento in _NUMERO_NO_TEXTO.finditer(plano):
         leituras = _leituras(casamento.group(1))
         achados |= leituras
         if casamento.group(2):
             palavra = casamento.group(2).strip()
             fator = next(v for k, v in _MULTIPLICADORES.items() if palavra.startswith(k))
             achados |= {valor * fator for valor in leituras}
-    return achados
+    return achados | _numeros_por_extenso(plano)
 
 
 def _numero_tem_lastro(achado: Achado) -> bool:
@@ -165,7 +250,12 @@ def _numero_tem_lastro(achado: Achado) -> bool:
         return _numero_do_indice_tem_lastro(achado.valor, numero, achado.trecho)
     aceitos = {numero}
     if achado.campo == "atestado_tecnico" and achado.unidade.strip():
-        aceitos.add(numero * normalizar_unidade(achado.unidade)[1])
+        unidade, fator = normalizar_unidade(achado.unidade)
+        aceitos.add(numero * fator)
+        if unidade == "km":
+            # O prompt aceita km para o que o edital escreve em metros ("5.038,50 m" vem como
+            # 5,0385 km), e o contrário.
+            aceitos |= {numero * 1000, numero / 1000}
     escritos = numeros_do_texto(achado.trecho)
     return any(a == e for a in aceitos for e in escritos)
 
@@ -240,9 +330,12 @@ _MENCAO_DE_BDI = re.compile(
 )
 # Orçamento sigiloso: o orçamento (ou valor estimado) vem antes de "sigiloso", sem ";" no meio.
 # O sigilo da proposta, da oferta ou do lance ("sigilo das propostas", "preços ofertados
-# sigilosos") não conta; a proposta citada como o momento da divulgação, sim.
+# sigilosos") não conta; a proposta citada como o momento da divulgação, sim. "O custo estimado
+# da contratação possui caráter sigiloso" (pncp 002388, TR 9.1) é o orçamento; o "valor final
+# mínimo parametrizado ... sigiloso" (o mesmo edital, 3.12) é do lance e fica de fora.
 _ORCAMENTO_SIGILOSO = re.compile(
     r"(orcament|valor(es)? (estimado|de referencia|global|total|maximo)"
+    r"|custos? (estimado|de referencia|global|total)"
     r"|precos? (estimado|de referencia|maximo))[^;]{0,200}?sigilos"
 )
 _PROPOSTA_SIGILOSA = re.compile(
@@ -385,6 +478,25 @@ _REGRA_DE_CONSORCIADA = re.compile(
     r"|consorciad[ao]s?[^.;]{0,60}isoladamente"
 )
 _ORACAO = re.compile(r"[.;]\s+")
+# Impedimento do art. 14, II, da Lei 14.133 na lista de quem não pode participar: "empresa,
+# isoladamente ou em consórcio, responsável pela elaboração do projeto básico ou do projeto
+# executivo" (pncp 000070, 3.5.8; 000677, 2.6.3; 000249, 3.2.4; 000284, 2.5.3; 001007, 3.3.5;
+# 000076, 2.8.3). O consórcio ali qualifica o autor do projeto: não diz se o consórcio é
+# admitido nem o veda. Lido como "permitido", dava "apto" a quem depende de consórcio em
+# edital que não trata do assunto (auditoria do gabarito de referência, 30/11/2026).
+_CONSORCIO_DO_AUTOR_DO_PROJETO = re.compile(
+    r"\b(?:isoladamente|individualmente) ou (?:em|reunid[ao]s? em|sob a forma de) consorcio,?"
+    r" (?:e |que (?:seja|for|tenha sido) )?responsave(?:l|is)"
+    r" pel[ao] (?:elaboracao|autoria|projeto)"
+)
+
+
+def consorcio_so_do_autor_do_projeto(texto: str) -> bool:
+    """O texto só fala de consórcio no impedimento do autor do projeto (art. 14, II)."""
+    plano = _juntar_consorcio(texto)
+    return bool(_CONSORCIO_DO_AUTOR_DO_PROJETO.search(plano)) and (
+        "consorci" not in _CONSORCIO_DO_AUTOR_DO_PROJETO.sub(" ", plano)
+    )
 
 
 # A justificativa da vedação costuma estar na mesma frase, fora do pedaço que o modelo cita:
@@ -1362,6 +1474,14 @@ def ancorar(
                 # pontos contestáveis ainda conferem o vocabulário e a unidade do trecho).
                 logger.info("atestado_sem_janela_de_habilitacao", extra={"campo": achado.campo})
         duvida = fora_marcado
+        if achado.campo == "consorcio":
+            # O modelo pode citar só "isoladamente ou em consórcio": vale a frase do edital.
+            comeco, termino = _frase(dobrado.dobrado, inicio, fim)
+            frase = dobrado.dobrado[min(comeco, inicio) : max(termino, fim)]
+            if consorcio_so_do_autor_do_projeto(frase):
+                descartados += 1
+                _descartar("consorcio_do_autor_do_projeto", achado.campo)
+                continue
         if achado.campo == "consorcio" and _categoria(achado.valor) == "vedado":
             classe = classe_da_vedacao_de_consorcio(achado.trecho)
             if classe == "consorciada":
@@ -1422,6 +1542,38 @@ def normalizar_unidade(unidade: str) -> tuple[str, Decimal]:
     """Unidade canônica e o fator que converte a quantidade para ela."""
     chave = _ESPACOS.sub(" ", sem_acento(unidade)).rstrip(".")
     return _UNIDADES.get(chave, (chave, Decimal("1")))
+
+
+# Metro que não é extensão: "barragem de nível: mínimo de 2,90 m de altura" (pncp 000039,
+# 14.9.2), profundidade de poço, diâmetro de travessia. Só extensão (rede, adutora, linha) vira
+# km; o resto fica em metros, e "0,0029 km" de altura não aparece na tela nem no CSV. A
+# palavra vem logo depois da unidade, no máximo com "de" no meio ("2,90 m de altura"), ou
+# antes do número, sem outro número nem "extensão", "comprimento" ou "rede" no meio. Diâmetro
+# citado ao lado da extensão ("2.500 metros de qualquer diâmetro", "1.200 m com diâmetro
+# mínimo de 150 mm", "diâmetro variável extensão de 1.500 m") não faz dela medida. Na dúvida,
+# converte.
+_MEDIDA_SEM_EXTENSAO = r"(?:altura|profundidade|diametro|largura|espessura|desnivel)"
+_MEDIDA_DEPOIS = re.compile(
+    rf"^\s*(?:m|metros?|mts?)\b\.?\s*(?:de |da |do )?{_MEDIDA_SEM_EXTENSAO}\b"
+)
+_MEDIDA_ANTES = re.compile(
+    rf"\b{_MEDIDA_SEM_EXTENSAO}\b(?:(?!extensao|comprimento|rede)[^,;.\d]){{0,30}}$"
+)
+
+
+def _metro_sem_extensao(numero: Decimal | None, trecho: str) -> bool:
+    """O número em metros do trecho é altura, profundidade, diâmetro (não extensão)."""
+    if numero is None:
+        return False
+    plano = sem_acento(_colapsar(trecho))
+    for casamento in _NUMERO_NO_TEXTO.finditer(plano):
+        if numero not in _leituras(casamento.group(1)):
+            continue
+        depois = plano[casamento.end() : casamento.end() + 40]
+        antes = plano[max(0, casamento.start() - 40) : casamento.start()]
+        if _MEDIDA_DEPOIS.search(depois) or _MEDIDA_ANTES.search(antes):
+            return True
+    return False
 
 
 def _decimal(numero: float | None) -> Decimal | None:
@@ -1895,9 +2047,16 @@ def _item_de_risco(item: AchadoAncorado) -> ItemRisco | None:
         unidade = "" if numero is None else _unidade_de_tempo(a.unidade, a.trecho)
     elif a.campo == "penalidade":
         descricao = _resumo(a.valor, a.trecho, a.campo)
-        tipo = "rescisao" if "rescis" in plano else "multa" if "multa" in plano else "outra"
+        percentual = "%" in a.unidade or sem_acento(a.unidade).startswith("percent")
+        # Percentual é multa: "15% ... em caso de recusa ... ou rescisão do contrato" (pncp
+        # 000034) cita a rescisão como hipótese da multa, e a moratória "0,5% ao dia ... pelo
+        # atraso" (pncp 001039) não escreve a palavra. Rescisão e impedimento não têm
+        # percentual. Sem ele, vale a palavra do trecho.
+        if percentual:
+            tipo = "multa"
+        else:
+            tipo = "rescisao" if "rescis" in plano else "multa" if "multa" in plano else "outra"
         if numero is not None:
-            percentual = "%" in a.unidade or sem_acento(a.unidade).startswith("percent")
             unidade = "%" if percentual else _unidade_do_trecho(a.unidade, a.trecho)
     elif a.campo in ("mobilizacao", "exigencia_operacional"):
         tipo = _categoria(a.valor)
@@ -2036,6 +2195,14 @@ _CONSORCIO_PERMITIDO = re.compile(
 )
 _NEGA_OU_CONDICIONA = re.compile(r"\b(nao|nem|vedad\w*|proibid\w*|quando|caso)\b")
 _SOMA = re.compile(r"\bsomatorio\b|\bsoma d|\bsomad[oa]s\b|\bsomar\b")
+# Soma no texto padrão condicional ("7.3. Quando permitida a participação de consórcio de
+# empresas, ... será observado o somatório dos valores de cada consorciado", pncp 001039, que
+# veda consórcio no 2.6.8; "Se for permitida a participação de pessoas jurídicas em consórcio",
+# pncp 000224). Só vale quando o edital admite consórcio (`juntar`).
+_SOMA_CONDICIONAL = re.compile(
+    r"\b(?:quando|caso|se) (?:for |forem |seja |sejam |estiver )?(?:permitid|admitid|aceit)\w*"
+    r"[^.;]{0,80}consorci"
+)
 _MENCAO_DE_INDICES = re.compile(
     r"liquidez|solvencia|endividamento|\bindices?\b|\bi?l[gc]\b|\bi?sg\b"
 )
@@ -2102,6 +2269,8 @@ def sinais_do_texto(texto_trecho: str, pagina_inicial: int) -> list[Sinal]:
         if _NEGA_OU_CONDICIONA.search(dobrado[inicio : casamento.start()]):
             continue
         if _REGRA_DE_CONSORCIADA.search(frase):
+            continue
+        if _CONSORCIO_DO_AUTOR_DO_PROJETO.match(dobrado, casamento.start()):
             continue
         sinal("consorcio", "permitido", inicio, fim)
     vistos: set[tuple[int, int]] = set()
@@ -2384,6 +2553,8 @@ def juntar(
         unidade: str | None = None
         if a.unidade.strip():
             unidade, fator = normalizar_unidade(a.unidade)
+            if unidade == "km" and fator != 1 and _metro_sem_extensao(numero, a.trecho):
+                unidade, fator = "m", Decimal(1)
             numero = None if numero is None else numero * fator
         chave = (sem_acento(a.valor), numero, unidade)
         novo = Atestado(
@@ -2497,16 +2668,29 @@ def juntar(
     por_codigo: dict[tuple[str, ...], str] = {}
     somas: dict[str, CategoriaEvidencia] = {}
     alternativa: CategoriaEvidencia | None = None
+    condicionais: list[Sinal] = []
     for s in sinais:
         evidencia = CategoriaEvidencia(valor=s.valor, trecho=s.trecho, pagina=s.pagina)
         if s.tipo == "consorcio":
             categorias["consorcio"].append(evidencia)
             so_de_comunicado.discard(("consorcio",))  # o texto do edital também diz
             por_codigo[("consorcio",)] = s.valor
+        elif s.tipo == "soma_em_consorcio" and _SOMA_CONDICIONAL.search(
+            sem_acento(_colapsar(s.trecho))
+        ):
+            condicionais.append(s)
         elif s.tipo == "soma_em_consorcio":
             somas.setdefault(s.valor, evidencia)
         elif s.tipo == "alternativa_aos_indices" and alternativa is None:
             alternativa = evidencia
+    consorcio = _juntar_categorias("consorcio", categorias["consorcio"])
+    if consorcio is not None and consorcio.valor == "permitido" and not consorcio.conflito:
+        for s in condicionais:
+            somas.setdefault(
+                s.valor, CategoriaEvidencia(valor=s.valor, trecho=s.trecho, pagina=s.pagina)
+            )
+    elif condicionais:
+        logger.info("soma_condicional_sem_consorcio", extra={"campo": "soma_em_consorcio"})
 
     exigencias = Exigencias(
         atestados=list(atestados.values()),
@@ -2516,7 +2700,7 @@ def juntar(
         garantia_contratual_percentual=_juntar_valores(monetarios["garantia_contratual"]),
         prazo_execucao_dias=_juntar_valores(monetarios["prazo_execucao"]),
         visita_tecnica=_juntar_categorias("visita_tecnica", categorias["visita_tecnica"]),
-        consorcio=_juntar_categorias("consorcio", categorias["consorcio"]),
+        consorcio=consorcio,
         me_epp=_juntar_categorias("me_epp", categorias["me_epp"]),
         documentos=list(documentos.values()),
         valor_estimado=dados.valor_estimado,

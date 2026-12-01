@@ -44,7 +44,7 @@ Ficam em `Exigencias.riscos` (uma lista de `ItemRisco`) e `Exigencias.prazos_pro
 | Campo do achado | O que guarda | Observação |
 |---|---|---|
 | `pagamento` | forma em poucas palavras e prazo em dias | |
-| `penalidade` | resumo, percentual da multa e o tipo (`multa`, `rescisao`, `outra`), tirado do trecho | até 8 por edital |
+| `penalidade` | resumo, percentual da multa e o tipo (`multa`, `rescisao`, `outra`): com percentual é `multa`; sem ele, a palavra do trecho decide | até 8 por edital |
 | `mobilizacao` | `prazo` (dias), `equipe`, `equipamento`, `veiculo`, com quantidade | |
 | `exigencia_operacional` | `aplicativo`, `gps`, `relatorio`, `sla`, `produtividade`, `quilometragem`, com número e unidade | |
 | `reajuste` | índice, periodicidade em meses e data-base | a data-base (`orcamento`, `proposta`, `assinatura`) sai do trecho por código |
@@ -113,7 +113,7 @@ Uma auditoria leu à mão os editais OE-306/26 e OE-269/26 da Sanepar, e uma rev
 
 - **Percentual sobre a proposta ou sobre o lote.** "Patrimônio líquido inferior a 20% do valor da sua proposta" (Sanepar, 22.3.3) e "10% do valor estimado do lote" não são percentuais do valor estimado total. Valem como lote: "do lote", "dos lotes", "do(s) lote(s)", "de cada item", "para o respectivo lote", "referente ao lote", "relativo ao lote", "correspondente ao(s) lote(s)" e ", por lote". Não valem "..., vedada a soma de parcelas", "conforme item 9.3" nem "referente ao lote 2". O código lê a base no trecho (`base_do_percentual`) e guarda em `ValorEvidencia.base_percentual` (`proposta` ou `lote`). O número em reais passa a ser o teto (percentual do valor estimado total). Perfil acima do teto atende; abaixo, `verificar`. Para a proposta, o item mostra a faixa: o teto e a referência com a proposta a 75% do estimado (`CORTE_PROVAVEL_DA_PROPOSTA`, o limiar de inexequibilidade de obras da Lei 14.133, art. 59, § 4º; é só referência), e até que valor de proposta o patrimônio do perfil cobre.
 - **Teto com valor tirado do edital.** Sem valor da fonte, o teto usa o valor estimado que o modelo leu, que pode ser o de um lote. Nesse caso nem o perfil acima do teto atende: fica `verificar`.
-- **Consórcio.** Capital ou patrimônio abaixo do exigido dá `verificar`, com "possível via consórcio", quando o consórcio não está vedado sem dúvida e (a) o perfil tem `depende_de_consorcio = true` (em consórcio os valores se somam, Lei 14.133, art. 15, III) ou (b) o edital diz que soma ("o Patrimônio Líquido ... poderá ser comprovado pelo somatório do Patrimônio Líquido das empresas consorciadas"). A cláusula de soma é lida do texto por código (`Exigencias.soma_em_consorcio`). Índices não se somam e ficam fora da regra.
+- **Consórcio.** Capital ou patrimônio abaixo do exigido dá `verificar`, com "possível via consórcio", quando o consórcio não está vedado sem dúvida e (a) o perfil tem `depende_de_consorcio = true` (em consórcio os valores se somam, Lei 14.133, art. 15, III) ou (b) o edital diz que soma ("o Patrimônio Líquido ... poderá ser comprovado pelo somatório do Patrimônio Líquido das empresas consorciadas"). A cláusula de soma é lida do texto por código (`Exigencias.soma_em_consorcio`). A do texto padrão condicional ("Quando permitida a participação de consórcio de empresas, ... somatório dos valores de cada consorciado") só vale quando o edital admite consórcio, sem conflito: no pncp 001039, que veda no 2.6.8, ela dava soma num edital sem consórcio. Índices não se somam e ficam fora da regra.
 - **Índice com alternativa.** "As licitantes com LG inferior a 1,00 deverão comprovar patrimônio líquido mínimo de 10%": o índice abaixo do limite dá `verificar`. A frase de alternativa é procurada no trecho do índice e no texto inteiro (`Exigencias.alternativa_aos_indices`).
 
 ### Consórcio: vedação do consórcio em si
@@ -125,6 +125,8 @@ Uma auditoria leu à mão os editais OE-306/26 e OE-269/26 da Sanepar, e uma rev
 - fala de consórcio sem frase de vedação: fica com `duvida` e a comparação dá `verificar`.
 
 A permissão também é lida do texto por código ("a participação se dará isoladamente ou sob o regime de consórcio", "será permitida a participação de empresas em consórcio"), sem depender do modelo. Vedação num trecho e permissão em outro é conflito, e conflito é `verificar`.
+
+O impedimento do art. 14, II, da Lei 14.133 na lista de quem não pode participar ("empresa, isoladamente ou em consórcio, responsável pela elaboração do projeto básico ou do projeto executivo") não é permissão nem vedação: o consórcio ali qualifica o autor do projeto. Achado de `consorcio` cuja frase só fala de consórcio nesse impedimento é descartado (`consorcio_do_autor_do_projeto`), e a frase não vira sinal de permitido. Veio da auditoria do gabarito de referência (30/11/2026), que achou o "permitido" em 6 editais.
 
 ### Sinais lidos do texto por código
 
@@ -162,6 +164,7 @@ Os PDFs da Sanepar trazem em toda página o título do edital no alto e três li
 ### Outras guardas
 
 - **Garantia.** `garantia_proposta` cujo trecho traz expressão de execução do contrato ("garantia de execução", "garantia contratual", "do valor do contrato") vira `garantia_contratual`. Só mencionar o contrato não basta: "garantia de 1% para participar, devolvida após a assinatura do contrato" continua de proposta.
+- **Metro e quilômetro.** A quantidade do atestado em metros vira km na junção só quando é extensão. Metro logo antes de "altura", "profundidade", "diâmetro", "largura", "espessura" ou "desnível" ("barragem de nível: mínimo de 2,90 m de altura"), ou com essa palavra logo antes do número sem outro número no meio, fica em metros. O lastro do número aceita km e m trocados ("5.038,50 m" citado como 5,0385 km) e número por extenso ("mil e quinhentos metros"; fração como "cinco décimos" não conta).
 - **Atestados.** Os atestados do perfil que casam pelo termo e têm a mesma unidade são somados. Um sozinho que cobre atende; só a soma cobre, `verificar` ("confira se o edital aceita somatório"); a soma não cobre, `verificar` com o saldo ("tem 1500 km de 4500 km; faltam 3000 km"). "Nenhum atestado do perfil casa" só aparece quando nenhum termo casa.
 - **Subcontratação.** "Vedada a subcontratação total" ou "da parcela de maior relevância" é parcial sem teto (`verificar`), não vedação.
 - **Índices.** As siglas ILG, ILC, ISG e IEG valem; "LC 123/2006" não é liquidez corrente; "superior a 1,00", sem "igual", vira `>` mesmo que o modelo devolva `>=`.
