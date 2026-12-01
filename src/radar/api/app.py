@@ -16,16 +16,19 @@ from sqlalchemy.orm import Session
 from radar.analise import (
     Catalogo,
     CatalogoInvalido,
+    ConfigIA,
     ResumoDoPerfil,
     carregar_catalogo,
     carregar_config_embeddings,
     carregar_config_ia,
+    carregar_config_verificacao,
     ler_campos_medidos,
     ler_perfil_resumo,
     medido,
     obter_analise,
     saude_da_ia,
     versao_prompt_atual,
+    versao_prompt_configurada,
 )
 from radar.api.contestaveis import ContestaveisOut, contestaveis_out
 from radar.api.identidade import Identidade, identidade_do_evento
@@ -213,8 +216,10 @@ def criar_app(
         config.config_aderencia or arquivo_filtro.parent / "aderencia.toml"
     )
     # Sem config/ia.toml (ex.: Lambda sem RADAR_CONFIG_IA), só a rota da análise fica fora.
+    config_ia: ConfigIA | None = None
     try:
-        modelo_padrao: str | None = carregar_config_ia(config.config_ia).modelo_padrao
+        config_ia = carregar_config_ia(config.config_ia)
+        modelo_padrao: str | None = config_ia.modelo_padrao
     except FileNotFoundError:
         logger.warning("config_ia_ausente", extra={"caminho": str(config.config_ia)})
         modelo_padrao = None
@@ -224,6 +229,20 @@ def criar_app(
             "config_ia_invalida", extra={"caminho": str(config.config_ia), "erro": repr(erro)}
         )
         modelo_padrao = None
+    # A versão da análise da rodada com o modelo padrão (com a verificação e a arbitragem como
+    # estão no ia.toml): a saúde da IA conta quem está em outra. Seção quebrada: a de sempre.
+    versao_atual = versao_prompt_atual()
+    if config_ia is not None:
+        try:
+            versao_atual = versao_prompt_configurada(config.config_ia, config_ia)
+        except (KeyError, TypeError, ValueError, ArithmeticError) as erro:
+            logger.error("versao_da_analise_indisponivel", extra={"erro": repr(erro)})
+            # Só a arbitragem quebrada: a verificação continua na versão.
+            try:
+                verificacao = carregar_config_verificacao(config.config_ia, config_ia)
+                versao_atual = versao_prompt_atual(verificacao)
+            except (KeyError, TypeError, ValueError, ArithmeticError):
+                pass
     # Campos da extração com acerto medido (`[campos_medidos]`): sem o arquivo, nenhum (tudo
     # sai "a conferir"); seção quebrada não derruba a API, contém tudo.
     try:
@@ -690,7 +709,7 @@ def criar_app(
         """
         if modelo_padrao is None:
             raise HTTPException(status_code=503, detail="análise indisponível")
-        saude = saude_da_ia(sessao, relogio(), modelo_padrao, versao_prompt_atual())
+        saude = saude_da_ia(sessao, relogio(), modelo_padrao, versao_atual)
         return saude_ia_out(saude)
 
     @app.put("/api/triagem/{id_publico:path}")

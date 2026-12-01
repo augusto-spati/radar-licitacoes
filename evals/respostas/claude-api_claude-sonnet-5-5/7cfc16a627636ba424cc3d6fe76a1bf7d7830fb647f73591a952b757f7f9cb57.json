@@ -1,0 +1,9 @@
+{
+  "chave": "7cfc16a627636ba424cc3d6fe76a1bf7d7830fb647f73591a952b757f7f9cb57",
+  "custo_usd": "0.00739",
+  "latencia_ms": 2700,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 0, \"motivo\": \"O candidato 0 fixa o patrimônio líquido mínimo do edital; o 1 é frase condicional (\\\"quando exigido... até 10%\\\") que só indica o teto de referência, no mesmo valor arredondado.\", \"trecho_decisivo\": \"Patrimônio líquido mínimo: R$ 44.573,75;\"}",
+  "tokens_entrada": 1765,
+  "tokens_saida": 386
+}

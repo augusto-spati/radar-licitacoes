@@ -20,6 +20,7 @@ from radar.analise import (
     ArmazemLocal,
     CacheBanco,
     ClienteArquivosPNCP,
+    ConfigArbitragem,
     ConfigVerificacao,
     Dependencias,
     DocumentoEdital,
@@ -33,6 +34,7 @@ from radar.analise import (
     carregar_config_ia,
     carregar_perfil,
     gasto_do_mes,
+    ja_analisado,
     obter_analise,
     pagina_no_documento,
     versao_prompt_atual,
@@ -759,6 +761,172 @@ def test_verificacao_cruzada_com_modelo_fora_do_ar_nao_bloqueia(
 
     assert analise.veredito == "apto"
     assert analise.exigencias["capital_social_minimo"]["verificacao"] == ""
+
+
+# --- Arbitragem de conflitos (2º modelo escolhe entre os valores do edital) ---
+
+ARBITRAGEM = ConfigArbitragem(
+    ativa=True,
+    modelo="claude-api:claude-sonnet-5-5",
+    teto_mensal_usd=Decimal("3"),
+    teto_edital_usd=Decimal("0.10"),
+    max_tokens=1024,
+    max_itens_por_edital=10,
+)
+_GARANTIA_5 = "A garantia de execução do contrato será de 5% do valor do contrato"
+_GARANTIA_85 = "proposta inferior a 85% do valor orçado, será exigida garantia adicional"
+_GARANTIA_10 = "Para o lote 2, a garantia de execução será de 10% do valor do contrato"
+PDF_GARANTIA_EM_CONFLITO = pdf_com_texto(
+    [
+        [
+            f"12.1. {_GARANTIA_5}.",
+            f"12.2. Na {_GARANTIA_85}.",
+            f"12.3. {_GARANTIA_10}.",
+            "Texto do edital para passar do mínimo de caracteres por página. " * 3,
+        ]
+    ]
+)
+
+
+def _responder_com_arbitragem(arbitragem: dict[str, object]) -> Callable[[Pedido], str]:
+    def responder(pedido: Pedido) -> str:
+        if pedido.modelo == ARBITRAGEM.modelo:
+            return json.dumps(arbitragem, ensure_ascii=False)
+        return _resposta_com(
+            [
+                ("garantia_contratual", "", 5, "%", _GARANTIA_5),
+                ("garantia_contratual", "", 85, "%", _GARANTIA_85),
+                ("garantia_contratual", "", 10, "%", _GARANTIA_10),
+            ]
+        )
+
+    return responder
+
+
+def test_arbitragem_resolve_conflito_e_entra_no_custo(sessao: Session, tmp_path: Path) -> None:
+    falso = ProvedorFalso(
+        _responder_com_arbitragem(
+            {
+                "ambiguo": False,
+                "valor_escolhido_indice": 1,
+                "motivo": "o 10% vale só para o lote 2; a regra geral é 5%",
+                "trecho_decisivo": _GARANTIA_10,
+            }
+        )
+    )
+    provedor = ProvedorComCache(falso, CacheBanco(sessao), "gravar", CONFIG)
+    dep = replace(
+        _dep(Rede({1: PDF_GARANTIA_EM_CONFLITO}), tmp_path, provedor), arbitragem=ARBITRAGEM
+    )
+
+    analise = analisar_edital(sessao, ALVO, dep, AGORA)
+
+    garantia = analise.exigencias["garantia_contratual_percentual"]
+    # O 85% (limiar da garantia adicional) nem chega a candidato: passa do teto legal.
+    assert [c["numero"] for c in garantia["candidatos"]] == ["10.0", "5.0"]
+    assert (garantia["numero"], garantia["conflito"]) == ("5.0", False)
+    assert garantia["arbitragem"].startswith("o 10% vale só para o lote 2")
+    itens = {i["campo"]: i for i in analise.comparacao["itens"]}
+    item = itens["garantia_contratual_percentual"]
+    assert item["situacao"] == "atende"
+    assert "conflito resolvido por 2º modelo: o 10% vale só" in item["motivo"]
+    assert analise.versao_prompt == versao_prompt_atual(arbitragem=ARBITRAGEM)
+    assert analise.versao_prompt != versao_prompt_atual()
+    assert falso.chamadas == 2
+    with sessao.get_bind().engine.connect() as conexao:
+        gasto = gasto_do_mes(conexao, datetime.now(UTC), ARBITRAGEM.modelo)
+        total = gasto_do_mes(conexao, datetime.now(UTC))
+    assert gasto > 0
+    assert analise.custo_usd == total
+
+
+def test_arbitragem_ambigua_ou_desligada_deixa_o_mais_restritivo(
+    sessao: Session, tmp_path: Path
+) -> None:
+    falso = ProvedorFalso(_responder_com_arbitragem({"ambiguo": True}))
+    dep = replace(_dep(Rede({1: PDF_GARANTIA_EM_CONFLITO}), tmp_path, falso), arbitragem=ARBITRAGEM)
+    analise = analisar_edital(sessao, ALVO, dep, AGORA)
+    garantia = analise.exigencias["garantia_contratual_percentual"]
+    assert (garantia["numero"], garantia["conflito"], garantia["arbitragem"]) == (
+        "10.0",
+        True,
+        "",
+    )
+    itens = {i["campo"]: i for i in analise.comparacao["itens"]}
+    assert itens["garantia_contratual_percentual"]["situacao"] == "verificar"
+    assert falso.chamadas == 2
+
+    desligada = ProvedorFalso(_responder_com_arbitragem({"ambiguo": True}))
+    dep = replace(dep, provedor=desligada, arbitragem=replace(ARBITRAGEM, ativa=False))
+    analisar_edital(sessao, ALVO, dep, AGORA)
+    assert desligada.chamadas == 1
+
+
+def test_arbitragem_com_modelo_fora_do_ar_nao_bloqueia(sessao: Session, tmp_path: Path) -> None:
+    def responder(pedido: Pedido) -> str:
+        if pedido.modelo == ARBITRAGEM.modelo:
+            raise ConnectionError("API da Anthropic fora do ar")
+        return _responder_com_arbitragem({})(pedido)
+
+    dep = replace(
+        _dep(Rede({1: PDF_GARANTIA_EM_CONFLITO}), tmp_path, ProvedorFalso(responder)),
+        arbitragem=ARBITRAGEM,
+    )
+    analise = analisar_edital(sessao, ALVO, dep, AGORA)
+    assert analise.exigencias["garantia_contratual_percentual"]["conflito"] is True
+    # Gravada sem a arbitragem na versão: a próxima rodada não a pula e tenta de novo.
+    com_arbitragem = versao_prompt_atual(arbitragem=ARBITRAGEM)
+    assert analise.versao_prompt == versao_prompt_atual() != com_arbitragem
+    assert not ja_analisado(sessao, ALVO, MODELO, com_arbitragem)
+
+    de_volta = ProvedorFalso(_responder_com_arbitragem(_ESCOLHE_5))
+    analise = analisar_edital(sessao, ALVO, replace(dep, provedor=de_volta), AGORA)
+    assert analise.versao_prompt == com_arbitragem
+    assert analise.exigencias["garantia_contratual_percentual"]["numero"] == "5.0"
+    assert ja_analisado(sessao, ALVO, MODELO, com_arbitragem)
+
+
+_ESCOLHE_5 = {
+    "ambiguo": False,
+    "valor_escolhido_indice": 1,
+    "motivo": "o 10% vale só para o lote 2; a regra geral é 5%",
+    "trecho_decisivo": _GARANTIA_10,
+}
+
+
+def test_teto_mensal_da_arbitragem_nao_carimba_a_versao(sessao: Session, tmp_path: Path) -> None:
+    falso = ProvedorFalso(_responder_com_arbitragem(_ESCOLHE_5))
+    sem_folga = replace(ARBITRAGEM, teto_mensal_usd=Decimal("0.000001"))
+    dep = replace(_dep(Rede({1: PDF_GARANTIA_EM_CONFLITO}), tmp_path, falso), arbitragem=sem_folga)
+    analise = analisar_edital(sessao, ALVO, dep, AGORA)
+    assert falso.chamadas == 1  # só a extração
+    assert analise.exigencias["garantia_contratual_percentual"]["conflito"] is True
+    assert analise.versao_prompt == versao_prompt_atual()
+    assert not ja_analisado(sessao, ALVO, MODELO, versao_prompt_atual(arbitragem=sem_folga))
+
+
+def test_edital_sem_conflito_carimba_a_versao_com_arbitragem(
+    sessao: Session, tmp_path: Path
+) -> None:
+    falso = ProvedorFalso()
+    dep = replace(_dep(Rede({1: PDF_TEXTO}), tmp_path, falso), arbitragem=ARBITRAGEM)
+    analise = analisar_edital(sessao, ALVO, dep, AGORA)
+    assert falso.chamadas == 1
+    assert analise.versao_prompt == versao_prompt_atual(arbitragem=ARBITRAGEM)
+
+
+def test_extracao_com_o_modelo_da_arbitragem_nao_arbitra(sessao: Session, tmp_path: Path) -> None:
+    falso = ProvedorFalso(_responder_com_arbitragem(_ESCOLHE_5))
+    dep = replace(
+        _dep(Rede({1: PDF_GARANTIA_EM_CONFLITO}), tmp_path, falso),
+        modelo=ARBITRAGEM.modelo,
+        arbitragem=ARBITRAGEM,
+    )
+    # O falso responde como árbitro a todo pedido do Sonnet: a extração vem de outro jeito.
+    falso.responder = lambda pedido: _responder_com_arbitragem({})(replace(pedido, modelo=MODELO))
+    analise = analisar_edital(sessao, ALVO, dep, AGORA)
+    assert falso.chamadas == 1
+    assert analise.exigencias["garantia_contratual_percentual"]["conflito"] is True
 
 
 # --- Leitura parcial de PDF grande (extração com prazo) -----------------------------------

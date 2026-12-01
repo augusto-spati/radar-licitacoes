@@ -1,0 +1,9 @@
+{
+  "chave": "c262c3c0310d56721992fe66824dde8bfdc446b12028d25730ae06dcf74a408b",
+  "custo_usd": "0.007054",
+  "latencia_ms": 1787,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": true, \"valor_escolhido_indice\": null, \"motivo\": \"Os valores valem para lotes diferentes (LOTE 01 e LOTE 02) e nenhum é regra geral do edital.\", \"trecho_decisivo\": \"patrimônio líquido mínimo no valor de R$ 155.000,00 (cento e cinquenta mil reais) para o LOTE 01 e R$ 45.000,00 (quarenta e cinco mil reais) para o LOTE 02\"}",
+  "tokens_entrada": 2227,
+  "tokens_saida": 260
+}

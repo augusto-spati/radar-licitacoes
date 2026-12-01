@@ -1,0 +1,9 @@
+{
+  "chave": "2a0c732d1def501c21920276d1ca47986352b10c08332a499fbebabbd681bd69",
+  "custo_usd": "0.007264",
+  "latencia_ms": 2021,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 1, \"motivo\": \"A cláusula 40.1 fixa a regra do edital (subcontratação parcial até 30%); o item 40.8 só veda subcontratar empresa que participou da licitação ou do projeto, não proíbe a subcontratação em geral.\", \"trecho_decisivo\": \"A Proponente vencedora da licitação, após a assinatura do contrato, poderá subcontratar até 30% (trinta por cento) do valor global do contrato.\"}",
+  "tokens_entrada": 2292,
+  "tokens_saida": 268
+}

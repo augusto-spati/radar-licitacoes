@@ -1,0 +1,9 @@
+{
+  "chave": "debc34818aa16bfe4823f407927d505ac818274acc6f723c84f1a5272a06f533",
+  "custo_usd": "0.006134",
+  "latencia_ms": 1915,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 0, \"motivo\": \"A capa declara a licitação toda exclusiva para ME/EPP; o item 9.9.1 só garante tratamento diferenciado da LC 123 na habilitação e não torna a disputa ampla.\", \"trecho_decisivo\": \"PROCESSO DESTINADO A PARTICIPAÇÃO EXCLUSIVA DE MICROEMPRESAS, EMPRESAS DE PEQUENO PORTE OU EQUIPARADAS.\"}",
+  "tokens_entrada": 1667,
+  "tokens_saida": 280
+}

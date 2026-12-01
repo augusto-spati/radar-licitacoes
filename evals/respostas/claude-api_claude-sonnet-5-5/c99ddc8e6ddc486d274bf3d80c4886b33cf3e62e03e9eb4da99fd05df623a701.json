@@ -1,0 +1,9 @@
+{
+  "chave": "c99ddc8e6ddc486d274bf3d80c4886b33cf3e62e03e9eb4da99fd05df623a701",
+  "custo_usd": "0.00711",
+  "latencia_ms": 2821,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 1, \"motivo\": \"O 10% é a regra geral para a licitante; o 13% vale só para empresas reunidas em consórcio, caso específico que não é a regra geral.\", \"trecho_decisivo\": \"9.9.5 A licitante deverá comprovar patrimônio líquido de no mínimo 10% (dez por cento) do valor estimado da contratação.\"}",
+  "tokens_entrada": 1600,
+  "tokens_saida": 391
+}

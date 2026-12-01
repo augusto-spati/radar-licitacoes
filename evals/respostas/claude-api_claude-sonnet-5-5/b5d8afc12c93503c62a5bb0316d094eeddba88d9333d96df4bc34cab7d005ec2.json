@@ -1,0 +1,9 @@
+{
+  "chave": "b5d8afc12c93503c62a5bb0316d094eeddba88d9333d96df4bc34cab7d005ec2",
+  "custo_usd": "0.01087",
+  "latencia_ms": 4796,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": true, \"valor_escolhido_indice\": null, \"motivo\": \"O candidato 0 é frase hipotética sobre itens não exclusivos e o 1 só remete aos arts. 42 a 49 da LC 123, sem dizer se há exclusividade, cota ou competição ampla.\", \"trecho_decisivo\": \"Considerando o valor estimado do item/grupo objeto desta licitação, aplicam a ele as regras de tratamento favorecido constantes dos arts. 42 a 49 da Lei Complementar nº 123, de 2006\"}",
+  "tokens_entrada": 2005,
+  "tokens_saida": 686
+}

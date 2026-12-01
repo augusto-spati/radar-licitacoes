@@ -1,0 +1,9 @@
+{
+  "chave": "3f5b60d66843c601128fb012de6943de3228a0207a21081222126167b79473e8",
+  "custo_usd": "0.008994",
+  "latencia_ms": 4468,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": true, \"valor_escolhido_indice\": null, \"motivo\": \"O corpo do edital (cláusula 22.3.2) exige EG ≤ 1,00. O trecho da p. 87 traz EG ≤ 0,50 só para uma categoria (obras e serviços de grande porte), em texto que parece anexo ou política. Nada diz qual regra vale para este objeto nem se uma corrige a outra.\", \"trecho_decisivo\": \"1) Para licitações com valor máximo até R$ 5.143.000,00 será de: LC - Liquidez Corrente ≥ 1,50; EG - Endividamento Geral ≤ 0,50; LG - Liquidez Geral ≥ 1,50.\"}",
+  "tokens_entrada": 1677,
+  "tokens_saida": 564
+}

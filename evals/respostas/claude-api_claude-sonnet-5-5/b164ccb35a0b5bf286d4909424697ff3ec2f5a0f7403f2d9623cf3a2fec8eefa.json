@@ -1,0 +1,9 @@
+{
+  "chave": "b164ccb35a0b5bf286d4909424697ff3ec2f5a0f7403f2d9623cf3a2fec8eefa",
+  "custo_usd": "0.01476",
+  "latencia_ms": 6655,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 1, \"motivo\": \"A subcontratação é parcial: o item 4.5 do TR admite parcelas acessórias até 30% e veda só as de maior relevância (cand. 2, compatível); o cand. 0 é vedação de conflito de interesses.\", \"trecho_decisivo\": \"é admitida a subcontratação de parcelas acessórias e especializadas até 30% do valor do contrato (item 4.5 do Termo de Referência)\"}",
+  "tokens_entrada": 3215,
+  "tokens_saida": 833
+}

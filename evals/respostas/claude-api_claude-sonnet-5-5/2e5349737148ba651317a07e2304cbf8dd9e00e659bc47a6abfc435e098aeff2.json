@@ -1,0 +1,9 @@
+{
+  "chave": "2e5349737148ba651317a07e2304cbf8dd9e00e659bc47a6abfc435e098aeff2",
+  "custo_usd": "0.010856",
+  "latencia_ms": 5899,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 1, \"motivo\": \"O 1,00 está na cláusula de habilitação do edital; o 1,50 é de um quadro de critérios da Companhia para outras categorias de contratação (obras e serviços estratégicos), não da regra desta licitação.\", \"trecho_decisivo\": \"-LC - Liquidez Corrente = Ativo Circulante sobre Passivo Circulante, igual ou superior a 1,00.\"}",
+  "tokens_entrada": 1718,
+  "tokens_saida": 742
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "06b3df3cdd530a69a73d7c448c4b1c04298de18bc6c59ebb0f047dff03cd9c1b",
+  "custo_usd": "0.01138",
+  "latencia_ms": 4751,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 1, \"motivo\": \"O item 22.3.2 da habilitação do edital fixa LG ≥ 1,00 para esta licitação; os valores 1,50 e 0,90 são de categorias de contratação de outro objeto (obras/manutenção estratégica e instituições financeiras/telecom) numa tabela de justificativas.\", \"trecho_decisivo\": \"-LG - Índice de Liquidez Geral = (Ativo Circulante + Realizável a Longo Prazo) sobre (Passivo Circulante + Passivo não Circulante), igual ou superior a 1,00.\"}",
+  "tokens_entrada": 2550,
+  "tokens_saida": 628
+}

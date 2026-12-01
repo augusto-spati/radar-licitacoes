@@ -1,0 +1,9 @@
+{
+  "chave": "d5a6373d5816dbe8620cdac7e63a0b615ecde37fe1a0c186b1e38f7651615329",
+  "custo_usd": "0.00633",
+  "latencia_ms": 1892,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 1, \"motivo\": \"O item 14.9.7.1 diz expressamente que a vistoria é facultativa e a declaração de conhecimento a substitui; o candidato 0 é só modelo de declaração, que remete ao art. 63, §3º, e não impõe vistoria.\", \"trecho_decisivo\": \"14.9.7.1. A vistoria técnica ao local de execução é facultativa.\"}",
+  "tokens_entrada": 1930,
+  "tokens_saida": 247
+}

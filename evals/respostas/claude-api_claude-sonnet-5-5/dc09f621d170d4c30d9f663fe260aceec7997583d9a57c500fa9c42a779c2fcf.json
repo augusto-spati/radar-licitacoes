@@ -1,0 +1,9 @@
+{
+  "chave": "dc09f621d170d4c30d9f663fe260aceec7997583d9a57c500fa9c42a779c2fcf",
+  "custo_usd": "0.01088",
+  "latencia_ms": 4716,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 0, \"motivo\": \"O edital é misto: cota principal aberta, cota reservada a ME/EPP e demais itens exclusivos; o item 14 só manda informar a condição de ME/EPP, sem definir ampla.\", \"trecho_decisivo\": \"7.4.1 – SOMENTE PODERÃO OFERTAR PROPOSTA DE PREÇOS PARA A COTA RESERVA – ITEM 2, 4 e 7 – MICROEMPRESA - ME, EMPRESA DE PEQUENO PORTE – EPP, MICROEMPREENDEDOR INDIVIDUAL – MEI E/OU COOPERATIVAS - COOP\"}",
+  "tokens_entrada": 2260,
+  "tokens_saida": 636
+}

@@ -186,6 +186,7 @@ if TYPE_CHECKING:
     from radar.analise import (
         AlvoAnalise,
         ClienteArquivosPNCP,
+        ConfigArbitragem,
         ConfigEmbeddings,
         ConfigIA,
         ConfigPlanilhas,
@@ -1174,6 +1175,18 @@ def _exigir_chave_se_claude_api(modelo: str) -> None:
         raise typer.Exit(code=2) from erro
 
 
+def _versao_configurada(caminho_ia: Path, config_ia: "ConfigIA") -> str:
+    """A versão da análise da rodada de produção (`versao_prompt_configurada`); seção
+    `[verificacao]` ou `[arbitragem_conflitos]` quebrada sai com 2 e a mensagem, sem traceback."""
+    from radar.analise import versao_prompt_configurada
+
+    try:
+        return versao_prompt_configurada(caminho_ia, config_ia)
+    except (KeyError, TypeError, ValueError, ArithmeticError) as erro:
+        typer.echo(f"ia.toml inválido ({caminho_ia}): {erro}", err=True)
+        raise typer.Exit(code=2) from erro
+
+
 def _criar_provedor_ia(config: "ConfigIA") -> "Provedor":
     from radar.analise import ProvedorRoteado
 
@@ -1254,6 +1267,7 @@ def _alvos_analise(
     limite: int,
     fontes: tuple[str, ...],
     verificacao: "ConfigVerificacao | None" = None,
+    arbitragem: "ConfigArbitragem | None" = None,
 ) -> tuple[list["AlvoAnalise"], int]:
     """Os editais a analisar e quantos foram pulados por já terem análise."""
     from radar.analise import (
@@ -1263,7 +1277,7 @@ def _alvos_analise(
         versao_prompt_atual,
     )
 
-    versao = versao_prompt_atual(verificacao)
+    versao = versao_prompt_atual(verificacao, arbitragem)
     if edital is not None:
         chave = separar_id_publico(edital)
         detalhe = None if chave is None else obter_edital(sessao, *chave, criterios)
@@ -1335,6 +1349,7 @@ def analisar(
         SemDocumentos,
         TetoAtingido,
         analisar_edital,
+        carregar_config_arbitragem,
         carregar_config_ia,
         carregar_config_verificacao,
         carregar_perfil_de,
@@ -1367,6 +1382,11 @@ def analisar(
         verificacao = carregar_config_verificacao(ambiente.config_ia, config_ia, modelo)
     except ValueError as erro:
         typer.echo(f"config da verificação cruzada inválida: {erro}", err=True)
+        raise typer.Exit(code=2) from erro
+    try:
+        arbitragem = carregar_config_arbitragem(ambiente.config_ia, config_ia)
+    except ValueError as erro:
+        typer.echo(f"config da arbitragem de conflitos inválida: {erro}", err=True)
         raise typer.Exit(code=2) from erro
     perfil = carregar_perfil_de(ambiente.config_perfil)
     criterios = carregar_criterios(config)
@@ -1406,6 +1426,7 @@ def analisar(
                         limite or config_ia.max_editais_por_rodada,
                         fontes_pedidas,
                         verificacao,
+                        arbitragem,
                     )
                     sessao.rollback()  # só leitura: nada aberto durante rede e Bedrock
                     # O cache no banco commita cada resposta paga na hora, em conexão própria:
@@ -1436,6 +1457,7 @@ def analisar(
                         perfil=perfil,
                         modelo=modelo,
                         verificacao=verificacao,
+                        arbitragem=arbitragem,
                         prazo_extracao_max_s=ambiente.prazo_extracao_max_s,
                         orcamento_documentos_s=ambiente.orcamento_documentos_edital_s,
                     )
@@ -3341,13 +3363,14 @@ def avaliar_amostra(
         amostra_para_markdown,
         analises_recentes,
         carregar_config_ia,
-        versao_prompt_atual,
     )
     from radar.analise import Exigencias as ExigenciasAnalise
 
     configurar_logs("WARNING")
-    modelo = modelo or carregar_config_ia(obter_config().config_ia).modelo_padrao
-    versao = None if todas_versoes else versao_prompt_atual()
+    caminho_ia = obter_config().config_ia
+    config_ia = carregar_config_ia(caminho_ia)
+    modelo = modelo or config_ia.modelo_padrao
+    versao = None if todas_versoes else _versao_configurada(caminho_ia, config_ia)
     with _criar_sessao() as sessao:
         analises = [
             AnaliseAmostra(
@@ -3576,15 +3599,17 @@ def ia_saude(
         carregar_config_ia,
         saude_da_ia,
         saude_para_texto,
-        versao_prompt_atual,
     )
     from radar.api.modelos import saude_ia_out
 
     configurar_logs("WARNING")
-    modelo = modelo or carregar_config_ia(obter_config().config_ia).modelo_padrao
+    caminho_ia = obter_config().config_ia
+    config_ia = carregar_config_ia(caminho_ia)
+    modelo = modelo or config_ia.modelo_padrao
+    versao = _versao_configurada(caminho_ia, config_ia)
     sessao = _criar_sessao()
     try:
-        saude = saude_da_ia(sessao, _agora(), modelo, versao_prompt_atual())
+        saude = saude_da_ia(sessao, _agora(), modelo, versao)
     finally:
         sessao.close()
     if como_json:
@@ -3616,7 +3641,6 @@ def evals_relatorio(
         gravadas_para_texto,
         obter_analise,
         relatorio_gravadas,
-        versao_prompt_atual,
     )
 
     if conjunto not in ("ajuste", "teste"):
@@ -3624,7 +3648,8 @@ def evals_relatorio(
         raise typer.Exit(code=2)
     configurar_logs("WARNING")
     ambiente = obter_config()
-    modelo = modelo or carregar_config_ia(ambiente.config_ia).modelo_padrao
+    config_ia = carregar_config_ia(ambiente.config_ia)
+    modelo = modelo or config_ia.modelo_padrao
     gabaritos = [g for g in gabaritos_conferidos(raiz) if g.conjunto == conjunto]
     if not gabaritos:
         typer.echo(gravadas_para_texto(RelatorioGravadas(conjunto=conjunto), modelo), nl=False)
@@ -3652,7 +3677,9 @@ def evals_relatorio(
         gabaritos,
         analises,
         perfil,
-        versao_prompt_atual(),
+        # A versão da rodada de produção (com a verificação e a arbitragem do ia.toml): com a
+        # de sempre, toda análise feita com a arbitragem ligada saía "incomparável".
+        _versao_configurada(ambiente.config_ia, config_ia),
         conjunto,  # type: ignore[arg-type]  # validado acima
     )
     typer.echo(gravadas_para_texto(relatorio, modelo))

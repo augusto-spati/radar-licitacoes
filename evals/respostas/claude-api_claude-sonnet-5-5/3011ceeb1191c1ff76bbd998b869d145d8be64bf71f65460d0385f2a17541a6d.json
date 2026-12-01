@@ -1,0 +1,9 @@
+{
+  "chave": "3011ceeb1191c1ff76bbd998b869d145d8be64bf71f65460d0385f2a17541a6d",
+  "custo_usd": "0.007306",
+  "latencia_ms": 1870,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 0, \"motivo\": \"O candidato 0 é a cláusula do edital que fixa a garantia de execução em 5%; o candidato 1 só cita o art. 92, XVI, da lei, sem percentual, e trata da manutenção das condições de habilitação.\", \"trecho_decisivo\": \"Será exigida da adjudicatária, para garantia do fiel cumprimento das obrigações decorrentes da contratação, garantia contratual correspondente a 5% (cinco por cento) do valor inicial do contrato\"}",
+  "tokens_entrada": 2223,
+  "tokens_saida": 286
+}
