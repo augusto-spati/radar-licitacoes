@@ -35,6 +35,7 @@ from radar.analise.verificacao import (
     carregar_config_verificacao,
     contexto,
     divergencia_por_campo,
+    familia,
     montar_pedido,
     verificar_exigencias,
     verificaveis,
@@ -572,7 +573,8 @@ def _secao(modelo: str = MODELO, ativa: str = "true", teto: str = "1.0") -> str:
 @pytest.mark.parametrize(
     ("modelo", "mensagem"),
     [
-        ("amazon.nova-lite-v1:0", "outra família"),
+        # O próprio modelo_padrao do config (Claude pela API da Anthropic) não confere a si mesmo.
+        (CONFIG_IA.modelo_padrao, "outra família"),
         ("us.anthropic.claude-haiku-5-5", "cross-region"),
         ("qwen.qwen3-999b", "não está em config/ia.toml"),
     ],
@@ -582,11 +584,29 @@ def test_config_recusa_modelo(tmp_path: Path, modelo: str, mensagem: str) -> Non
         carregar_config_verificacao(_toml(tmp_path, _secao(modelo)), CONFIG_IA)
 
 
+def test_familia_ignora_perfil_geografico_e_api_da_anthropic() -> None:
+    # Claude pela API da Anthropic e Claude no Bedrock (direto ou perfil `us.`) são a mesma família.
+    claude = {
+        familia("claude-api:claude-haiku-5-5"),
+        familia("claude-api:claude-opus-5-5"),
+        familia("us.anthropic.claude-sonnet-4-6"),
+        familia("anthropic.claude-3-haiku-20240307-v1:0"),
+    }
+    assert claude == {"anthropic"}
+    assert familia("us.amazon.nova-pro-v1:0") == familia("amazon.nova-lite-v1:0") == "amazon"
+    assert familia("qwen.qwen3-32b-v1:0") == "qwen"
+
+
 def test_familia_e_a_do_modelo_que_extrai(tmp_path: Path) -> None:
     caminho = _toml(tmp_path, _secao())
     carregar_config_verificacao(caminho, CONFIG_IA, "amazon.nova-lite-v1:0")
     with pytest.raises(ValueError, match="outra família"):
         carregar_config_verificacao(caminho, CONFIG_IA, "qwen.qwen3-32b-v1:0")
+    # Claude da API da Anthropic conferindo um Claude extraído no Bedrock: mesma família.
+    claude_api = _toml(tmp_path, _secao("claude-api:claude-haiku-5-5"))
+    with pytest.raises(ValueError, match="outra família"):
+        carregar_config_verificacao(claude_api, CONFIG_IA, "us.anthropic.claude-sonnet-4-6")
+    carregar_config_verificacao(claude_api, CONFIG_IA, "amazon.nova-lite-v1:0")
 
 
 @pytest.mark.parametrize("ativa", ['"false"', '"true"', "0", "1"])

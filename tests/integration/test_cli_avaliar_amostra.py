@@ -12,9 +12,13 @@ from typer.testing import CliRunner
 from radar import cli
 from radar.analise import analises_recentes, versao_prompt_atual
 from radar.analise.modelos import AnaliseEdital
+from radar.analise.provedor import carregar_config_ia
 from radar.comum import Base, fabrica_sessao
 
-MODELO = "amazon.nova-lite-v1:0"
+# O `avaliar amostra` lê as análises do modelo_padrao do config/ia.toml.
+MODELO = carregar_config_ia(
+    Path(__file__).resolve().parents[2] / "config" / "ia.toml"
+).modelo_padrao
 runner = CliRunner()
 
 

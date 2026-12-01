@@ -28,6 +28,7 @@ from radar.analise import (
 )
 from radar.analise.custos import gasto_do_mes
 from radar.analise.modelos import RespostaLLM
+from radar.analise.provedor import carregar_config_ia
 from radar.coleta.trava import obter_trava
 from radar.comum import Base, fabrica_sessao
 from radar.editais import registrar, registrar_normalizados
@@ -425,7 +426,11 @@ def test_falha_no_meio_mantem_as_respostas_pagas_e_o_gasto(
         assert sessao.scalar(select(func.count()).select_from(RespostaLLM)) == len(pagas) == 1
         # `criada_em` vem do relógio do banco (server_default now()): o mês é o de agora, não o
         # de AGORA (fixo em novembro de 2026; a partir de dezembro o teste quebrava).
-        assert gasto_do_mes(sessao, datetime.now(UTC)) == Decimal("0.000084")
+        # 1000 tokens de entrada e 100 de saída (ProvedorFalso) ao preço do modelo_padrao.
+        ia = carregar_config_ia(RAIZ / "config" / "ia.toml")
+        preco = ia.preco(ia.modelo_padrao)
+        esperado = (1000 * preco.entrada_usd_mtok + 100 * preco.saida_usd_mtok) / 1_000_000
+        assert gasto_do_mes(sessao, datetime.now(UTC)) == esperado
         assert sessao.scalar(select(func.count()).select_from(AnaliseEdital)) == 0
 
 

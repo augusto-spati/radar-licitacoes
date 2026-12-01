@@ -134,7 +134,9 @@ def test_falha_no_meio_do_edital_mantem_respostas_pagas_e_gasto(
         assert sessao.scalar(select(func.count()).select_from(RespostaLLM)) == 1
         # `criada_em` vem do relógio do banco (server_default now()): o mês é o de agora, não o
         # de AGORA (fixo em novembro de 2026; a partir de dezembro o teste quebrava).
-        assert gasto_do_mes(sessao, datetime.now(UTC)) == Decimal("0.000084")
+        preco = CONFIG.preco(MODELO)  # 1000 tokens de entrada e 100 de saída, uma resposta paga
+        esperado = (1000 * preco.entrada_usd_mtok + 100 * preco.saida_usd_mtok) / 10**6
+        assert gasto_do_mes(sessao, datetime.now(UTC)) == esperado
         assert sessao.scalar(select(func.count()).select_from(AnaliseEdital)) == 0
         [documento] = sessao.scalars(select(DocumentoEdital)).all()
         assert documento.status == "extraido"

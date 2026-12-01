@@ -61,7 +61,14 @@ from radar.analise.normalizacao import (
     numeros_do_texto,
     sem_acento,
 )
-from radar.analise.provedor import ConfigIA, Pedido, Provedor, validar_modelo
+from radar.analise.provedor import (
+    PREFIXO_CLAUDE_API,
+    PREFIXOS_PROIBIDOS,
+    ConfigIA,
+    Pedido,
+    Provedor,
+    validar_modelo,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -125,6 +132,14 @@ class ConfigVerificacao:
 
 
 def familia(modelo: str) -> str:
+    """Fornecedor do modelo: `anthropic` para Claude pela API da Anthropic (`claude-api:`) ou
+    no Bedrock; sem o perfil geográfico (`us.amazon.nova-pro` é `amazon`)."""
+    if modelo.startswith(PREFIXO_CLAUDE_API):
+        return "anthropic"
+    for prefixo in PREFIXOS_PROIBIDOS:
+        if modelo.startswith(prefixo):
+            modelo = modelo.removeprefix(prefixo)
+            break
     return modelo.split(".", 1)[0]
 
 

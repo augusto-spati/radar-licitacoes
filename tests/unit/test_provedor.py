@@ -1,4 +1,5 @@
 import json
+import re
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
@@ -328,16 +329,17 @@ def test_config_do_repositorio_tem_os_modelos_da_comparacao() -> None:
     assert set(config.grupos_divididos) == {"habilitacao", "economico", "execucao"}
 
 
-def test_modelo_padrao_so_de_avaliacao_recusado(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "modelo", ["us.anthropic.claude-sonnet-4-6", "claude-api:claude-sonnet-5-5"]
+)
+def test_modelo_padrao_so_de_avaliacao_recusado(tmp_path: Path, modelo: str) -> None:
     texto = (RAIZ / "config" / "ia.toml").read_text(encoding="utf-8")
-    arquivo = tmp_path / "ia.toml"
-    arquivo.write_text(
-        texto.replace(
-            'modelo_padrao = "amazon.nova-lite-v1:0"',
-            'modelo_padrao = "us.anthropic.claude-sonnet-4-6"',
-        ),
-        encoding="utf-8",
+    trocado, trocas = re.subn(
+        r'^modelo_padrao = ".*"$', f'modelo_padrao = "{modelo}"', texto, flags=re.MULTILINE
     )
+    assert trocas == 1
+    arquivo = tmp_path / "ia.toml"
+    arquivo.write_text(trocado, encoding="utf-8")
     with pytest.raises(ValueError, match="só de avaliação"):
         carregar_config_ia(arquivo)
 
