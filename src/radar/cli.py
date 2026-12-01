@@ -1160,6 +1160,20 @@ def filtrar(
     typer.echo(f"{len(editais)} editais")
 
 
+def _exigir_chave_se_claude_api(modelo: str) -> None:
+    """Modelo pela API da Anthropic sem chave: sai com código 2 antes de baixar documentos (sem
+    isso cada edital da rodada falharia depois do download)."""
+    from radar.analise.provedor import PREFIXO_CLAUDE_API, ChaveAnthropicAusente, chave_anthropic
+
+    if not modelo.startswith(PREFIXO_CLAUDE_API):
+        return
+    try:
+        chave_anthropic()
+    except ChaveAnthropicAusente as erro:
+        typer.echo(str(erro), err=True)
+        raise typer.Exit(code=2) from erro
+
+
 def _criar_provedor_ia(config: "ConfigIA") -> "Provedor":
     from radar.analise.provedor import ProvedorRoteado
 
@@ -1347,6 +1361,7 @@ def analisar(
     if config_ia.preco(modelo).so_avaliacao:
         typer.echo(f"modelo só de avaliação (radar avaliar): {modelo}", err=True)
         raise typer.Exit(code=2)
+    _exigir_chave_se_claude_api(modelo)
     try:
         # A família é comparada com o modelo que de fato extrai nesta rodada (`--modelo`).
         verificacao = carregar_config_verificacao(ambiente.config_ia, config_ia, modelo)

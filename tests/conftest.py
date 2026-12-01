@@ -72,6 +72,17 @@ def _sem_rede_real(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPat
     monkeypatch.setattr(socket.socket, "connect_ex", _conectar_ex_guardado)
 
 
+@pytest.fixture(autouse=True)
+def _chave_anthropic_de_teste(monkeypatch: pytest.MonkeyPatch) -> None:
+    """O modelo padrão é da API da Anthropic e `radar analisar` exige a chave antes de começar.
+    Nenhum teste chama a API (a rede está bloqueada): a chave falsa só passa da checagem, e o
+    arquivo da máquina do Augusto nunca é lido em teste."""
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-teste")
+    monkeypatch.setattr(
+        "radar.analise.provedor.ARQUIVO_CHAVE_ANTHROPIC", Path("/nao/existe/anthropic-api-key")
+    )
+
+
 @pytest.fixture(scope="session")
 def engine() -> Iterator[Engine]:
     with PostgresContainer("postgres:17", driver="psycopg") as postgres:

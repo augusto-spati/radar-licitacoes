@@ -18,8 +18,8 @@ PREFIXOS_PROIBIDOS = ("us.", "global.", "eu.", "apac.")
 # e o da verificação não podem ser `so_avaliacao`, e a role do analisador só invoca
 # `foundation-model/` de us-east-2.
 PREFIXO_AVALIACAO = "us."
-# Claude pela API direta da Anthropic (créditos da conta de API), só avaliação: os Claude 5.x não
-# existem no Bedrock desta conta. Id no config: "claude-api:<id da Anthropic>".
+# Claude pela API direta da Anthropic (os Claude 5.x não existem no Bedrock deste projeto). Id no
+# config: "claude-api:<id da Anthropic>". Produção desde 01/12/2026 (Haiku 5.5).
 PREFIXO_CLAUDE_API = "claude-api:"
 NOME_FERRAMENTA = "registrar_achados"
 TIMEOUT_LEITURA_S = 300
@@ -321,6 +321,51 @@ INSTRUCAO_FERRAMENTA = (
 FOLGA_RACIOCINIO = 24000
 
 
+TENTATIVAS_CLAUDE = 3
+ARQUIVO_CHAVE_ANTHROPIC = Path.home() / ".config" / "radar" / "anthropic-api-key"
+# Placeholder do parâmetro write-only do SSM antes de a chave real ser posta (infra/prod/ssm.tf).
+CHAVE_NAO_PREENCHIDA = "preencher"
+
+
+class ChaveAnthropicAusente(RuntimeError):
+    """Sem chave da Anthropic: a rodada para antes de baixar documentos (não é falha de edital)."""
+
+
+def chave_anthropic() -> str:
+    """ANTHROPIC_API_KEY (produção: segredo do SSM na task) ou o arquivo da máquina do Augusto."""
+    import os
+
+    chave = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    if not chave and ARQUIVO_CHAVE_ANTHROPIC.is_file():
+        chave = ARQUIVO_CHAVE_ANTHROPIC.read_text(encoding="utf-8").strip()
+    if not chave or chave == CHAVE_NAO_PREENCHIDA:
+        raise ChaveAnthropicAusente(
+            "chave da Anthropic ausente: ANTHROPIC_API_KEY (SSM /radar/prod/anthropic_api_key) "
+            f"ou {ARQUIVO_CHAVE_ANTHROPIC}"
+        )
+    return chave
+
+
+def _chamar(cliente: Any, argumentos: dict[str, Any]) -> Any:
+    """Uma chamada em stream. Falha transitória depois das novas tentativas do SDK (429, 529,
+    5xx, rede, timeout) vira `ErroProvedor`: perde o trecho, não o edital. Chave inválida (401/403)
+    e pedido inválido (400) sobem como estão: é erro de configuração, não do trecho."""
+    import anthropic
+
+    try:
+        with cliente.messages.stream(**argumentos) as fluxo:
+            return fluxo.get_final_message()
+    except (
+        anthropic.RateLimitError,
+        anthropic.InternalServerError,
+        anthropic.APIConnectionError,
+    ) as erro:
+        # Limite de gasto da conta também é 429, mas não passa sozinho: sobe e falha alto.
+        if "SpendLimit" in type(erro).__name__:
+            raise
+        raise ErroProvedor(f"API da Anthropic indisponível: {type(erro).__name__}") from erro
+
+
 class ProvedorClaudeAPI:
     """Messages API da Anthropic. Chave em ANTHROPIC_API_KEY (produção: segredo do SSM na
     task) ou no arquivo ~/.config/radar/anthropic-api-key (máquina do Augusto, fora do
@@ -333,16 +378,12 @@ class ProvedorClaudeAPI:
 
     @staticmethod
     def _criar_cliente() -> Any:
-        import os
-
         import anthropic
 
-        chave = os.environ.get("ANTHROPIC_API_KEY")
-        if not chave:
-            arquivo = Path.home() / ".config" / "radar" / "anthropic-api-key"
-            chave = arquivo.read_text(encoding="utf-8").strip()
+        # Pior caso por chamada ~ TIMEOUT_LEITURA_S x (TENTATIVAS_CLAUDE + 1) = 20 min, dentro do
+        # orçamento da rodada; o stream só estoura o timeout se a conexão ficar parada.
         return anthropic.Anthropic(
-            api_key=chave, timeout=TIMEOUT_LEITURA_S * 2, max_retries=TENTATIVAS
+            api_key=chave_anthropic(), timeout=TIMEOUT_LEITURA_S, max_retries=TENTATIVAS_CLAUDE
         )
 
     def gerar(self, pedido: Pedido) -> Resposta:
@@ -382,8 +423,7 @@ class ProvedorClaudeAPI:
         parada = None
         usada = Resposta("", 0, 0, 0)
         for _ in range(2):  # em `auto` o modelo pode não chamar a ferramenta: mais uma vez
-            with self._cliente.messages.stream(**argumentos) as fluxo:
-                mensagem = fluxo.get_final_message()
+            mensagem = _chamar(self._cliente, argumentos)
             entrada += _entrada_equivalente(mensagem.usage)
             saida += int(mensagem.usage.output_tokens)
             parada = mensagem.stop_reason
@@ -407,7 +447,7 @@ def _entrada_equivalente(uso: Any) -> int:
 
 
 class ProvedorRoteado:
-    """Bedrock por padrão; modelo `claude-api:` vai para a API da Anthropic (só avaliação)."""
+    """Bedrock por padrão; modelo `claude-api:` vai para a API da Anthropic."""
 
     def __init__(self, config: ConfigIA) -> None:
         self._bedrock = ProvedorBedrock(config)

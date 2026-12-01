@@ -166,3 +166,51 @@ def test_roteado_manda_claude_api_para_a_anthropic_e_o_resto_para_o_bedrock() ->
     roteado.gerar(_pedido())
     roteado.gerar(_pedido("amazon.nova-lite-v1:0"))
     assert chamados == ["claude", "bedrock"]
+
+
+def test_chave_vem_do_ambiente_e_placeholder_do_ssm_nao_vale(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from radar.analise.provedor import ChaveAnthropicAusente, chave_anthropic
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-x")
+    assert chave_anthropic() == "sk-ant-x"
+    for valor in ("", "preencher"):
+        monkeypatch.setenv("ANTHROPIC_API_KEY", valor)
+        with pytest.raises(ChaveAnthropicAusente):
+            chave_anthropic()
+
+
+def test_falha_transitoria_da_api_perde_o_trecho_e_spend_limit_sobe() -> None:
+    import anthropic
+    import httpx2
+
+    from radar.analise.provedor import _chamar
+
+    pedido_http = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
+
+    class Quebra:
+        def __init__(self, erro: Exception) -> None:
+            self.erro = erro
+            self.messages = self
+
+        def stream(self, **_: Any) -> Any:
+            raise self.erro
+
+    def status(classe: type[Exception], codigo: int) -> Exception:
+        resposta = httpx2.Response(codigo, request=pedido_http)
+        return classe("x", response=resposta, body=None)  # type: ignore[call-arg]
+
+    for erro in (
+        status(anthropic.OverloadedError, 529),
+        status(anthropic.RateLimitError, 429),
+        anthropic.APITimeoutError(request=pedido_http),
+    ):
+        with pytest.raises(ErroProvedor):
+            _chamar(Quebra(erro), {})
+    for erro in (
+        status(anthropic.AuthenticationError, 401),
+        status(anthropic.EnforcedSpendLimitReachedError, 429),
+    ):
+        with pytest.raises(type(erro)):
+            _chamar(Quebra(erro), {})

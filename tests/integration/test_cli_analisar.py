@@ -285,6 +285,21 @@ def test_modelo_so_de_avaliacao_sai_2(
     assert ProvedorFalso.chamadas == 0
 
 
+@pytest.mark.parametrize("chave", ["", "preencher"])
+def test_modelo_da_api_da_anthropic_sem_chave_sai_2_antes_de_baixar(
+    rede: tuple[sessionmaker[Session], Rede],
+    config_filtro: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    chave: str,
+) -> None:
+    # "preencher" é o placeholder do parâmetro write-only do SSM antes da chave real.
+    monkeypatch.setenv("ANTHROPIC_API_KEY", chave)
+    resultado = _analisar(config_filtro, "--modelo", "claude-api:claude-haiku-5-5")
+    assert resultado.exit_code == 2
+    assert "chave da Anthropic ausente" in resultado.output
+    assert ProvedorFalso.chamadas == 0
+
+
 @pytest.mark.parametrize(
     ("troca", "argumentos", "mensagem"),
     [
