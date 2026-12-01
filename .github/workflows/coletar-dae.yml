@@ -1,0 +1,55 @@
+# Coleta da DAE S/A Jundiaí (fonte `dae_jundiai`) fora da AWS.
+#
+# Desde 30/11/2026 o site compraeletronica.jundiai.sp.gov.br recusa conexão vinda da AWS
+# (ConnectTimeout no Fargate em dias seguidos, com IPs diferentes), mas responde ao runner do
+# GitHub. Este workflow roda o mesmo `radar atualizar --fontes dae_jundiai` que rodava na tarefa
+# das 06:00, com a mesma cortesia (o código é o da main). A fila é local: o próprio comando grava
+# os editais no banco. A role `radar-coleta-dae` (infra/prod/github_coleta_dae.tf) só lê a URL do
+# banco no SSM, e só este workflow, na main, a assume.
+name: Coletar DAE Jundiaí
+
+on:
+  schedule:
+    # 06:40 em Brasília (09:40 UTC): depois da tarefa das 06:00 na AWS. O GitHub pode atrasar.
+    - cron: "40 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coletar-dae
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v5
+
+      # Dependências instaladas antes de existir credencial no ambiente.
+      - run: uv sync --locked --no-dev
+
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_COLETA_DAE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-2' }}
+
+      # A URL do banco fica só no ambiente deste passo, mascarada no log.
+      - name: radar atualizar --fontes dae_jundiai
+        env:
+          RADAR_DB_NULLPOOL: "true"
+        run: |
+          RADAR_DATABASE_URL="$(aws ssm get-parameter --name /radar/prod/database_url \
+            --with-decryption --query Parameter.Value --output text)"
+          echo "::add-mask::${RADAR_DATABASE_URL}"
+          export RADAR_DATABASE_URL
+          uv run --no-sync radar atualizar --fontes dae_jundiai
