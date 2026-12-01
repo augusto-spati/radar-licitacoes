@@ -1,0 +1,9 @@
+{
+  "chave": "fab92c8c39f492d95386fc9f05939cbd59ffaa9d466bf203d43f3cf9c40d7b34",
+  "custo_usd": "0.00584089",
+  "latencia_ms": 3591,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"5.20.1.1. disputa final, hipótese em que os licitantes empatados poderão apresentar nova proposta em ato contínuo à classificação; \"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"5.20.1.1. disputa final, hipótese em que os licitantes empatados poderão apresentar nova proposta em ato contínuo à classificação; \"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"11.1. Qualquer pessoa é parte legítima para impugnar este Edital por irregularidade na aplicação da Lei nº 14.133, de 2021, devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame. \"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"11.2. A resposta à impugnação ou ao pedido de esclarecimento será divulgado em sítio eletrônico oficial no prazo de até 3 (três) dias úteis, limitado ao último dia útil anterior à data da abertura do certame. \"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"5.20.1.1. disputa final, hipótese em que os licitantes empatados poderão apresentar nova proposta em ato contínuo à classificação; \"}]}",
+  "tokens_entrada": 12883,
+  "tokens_saida": 578
+}

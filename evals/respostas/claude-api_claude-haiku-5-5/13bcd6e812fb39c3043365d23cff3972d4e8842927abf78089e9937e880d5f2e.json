@@ -1,0 +1,9 @@
+{
+  "chave": "13bcd6e812fb39c3043365d23cff3972d4e8842927abf78089e9937e880d5f2e",
+  "custo_usd": "0.0014273",
+  "latencia_ms": 2681,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Igaraçu do Tietê/SP\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"duplicação de trecho da Via Lauro Perazolli, no Município de Igaraçu do Tietê/SP\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: \\nMenor Preço.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: \\nAberto.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DATA DA SESSÃO PÚBLICA \\nDia 11/12/2026, às 09:00 horas (horário de Brasília).\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os interessados deverão atender às condições exigidas no cadastramento no SICAF até o terceiro dia útil anterior à data prevista para o recebimento das propostas.\"}]}",
+  "tokens_entrada": 12083,
+  "tokens_saida": 438
+}

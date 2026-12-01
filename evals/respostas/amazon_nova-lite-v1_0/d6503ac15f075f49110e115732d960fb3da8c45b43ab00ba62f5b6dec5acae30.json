@@ -1,0 +1,9 @@
+{
+  "chave": "d6503ac15f075f49110e115732d960fb3da8c45b43ab00ba62f5b6dec5acae30",
+  "custo_usd": "0.00035334",
+  "latencia_ms": 904,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"credenciamento\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Credenciamento regular na plataforma AMM Licita:\"}]}",
+  "tokens_entrada": 5621,
+  "tokens_saida": 67
+}

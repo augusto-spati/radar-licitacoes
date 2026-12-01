@@ -1,0 +1,9 @@
+{
+  "chave": "6cba9c83e02000eefc3e0f40a9e44ac5e5b534f05d6e2aa95d7d9c3ade5cb266",
+  "custo_usd": "0.00092598",
+  "latencia_ms": 3697,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As regras acerca da execução do objeto são as estabelecidas no Termo de Referência, anexo a este edital.\"}, {\"campo\": \"pagamento\", \"valor\": \"menor preço\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Para julgamento das propostas será adotado o TIPO: MENOR PREÇO, observado o estabelecido nas condições definidas neste Edital e o disposto no Termo de Referência que norteia a contratação, tomando-se como parâmetro, para tanto, o menor preço coletado, ou, na sequência, a média de preços, sempre buscando alcançar a maior vantajosidade.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Para julgamento das propostas será adotado o TIPO: MENOR PREÇO, observado o estabelecido nas condições definidas neste Edital e o disposto no Termo de Referência que norteia a contratação, tomando-se como parâmetro, para tanto, o menor preço coletado, ou, na sequência, a média de preços, sempre buscando alcançar a maior vantajosidade.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A disputa será realizada por ITEM e JULGADOS pelo MENOR VALOR UNITÁRIO DO ITEM.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"Qualquer pessoa poderá impugnar os termos do Edital do pregão, por meio eletrônico na plataforma de lances, até 3 (três) dias úteis antes da data de abertura do certame.\"}]}",
+  "tokens_entrada": 13597,
+  "tokens_saida": 459
+}

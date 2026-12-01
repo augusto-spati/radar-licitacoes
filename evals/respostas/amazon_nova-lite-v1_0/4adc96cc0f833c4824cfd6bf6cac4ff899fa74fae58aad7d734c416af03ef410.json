@@ -1,0 +1,9 @@
+{
+  "chave": "4adc96cc0f833c4824cfd6bf6cac4ff899fa74fae58aad7d734c416af03ef410",
+  "custo_usd": "0.00086892",
+  "latencia_ms": 2574,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"120 dias\", \"numero\": 120, \"unidade\": \"dias\", \"trecho\": \"O prazo de execução é de 120 dias.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Curitiba\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Execução de obra para construção de Simulador Operacional de Manutenção de Redes, Ramais e Ligações de Água e Esgoto, no município de Curitiba,\"}, {\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será realizada em sessão pública, no modo de disputa fechado.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O critério de julgamento será MENOR VALOR DE PREÇO.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que estejam constituídas sob a forma de consórcio.\"}]}",
+  "tokens_entrada": 13190,
+  "tokens_saida": 323
+}

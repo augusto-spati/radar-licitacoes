@@ -1,0 +1,9 @@
+{
+  "chave": "ef70f00372aded7daba67eeb0c6230495afb63dc5426889294c86bec11e81aeb",
+  "custo_usd": "0.032438",
+  "latencia_ms": 4366,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"É vedada a subcontratação total do objeto contratual, admitindo-se a subcontratação parcial de parcelas da obra, desde que previamente autorizada, por escrito, pelo DAE\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução do contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"garantia contratual correspondente a 5% (cinco por cento) do valor inicial do contrato\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 3878443.62, \"unidade\": \"reais\", \"trecho\": \"Considerando o orçamento estimado desta contratação, de R$ 3.878.443,62\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal, parcelas mensais\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O pagamento será realizado no prazo de até 30 (trinta) dias corridos, contado da conclusão da liquidação da despesa\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A execução do objeto ocorrerá sob responsabilidade técnica do profissional indicado pela contratada e aceito pela Administração\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Comprovação de regularidade do registro profissional e das providências exigíveis perante o CREA/MG para execução da obra\"}]}",
+  "tokens_entrada": 13284,
+  "tokens_saida": 587
+}

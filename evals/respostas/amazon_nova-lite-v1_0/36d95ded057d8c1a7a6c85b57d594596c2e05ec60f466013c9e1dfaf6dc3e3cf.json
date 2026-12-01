@@ -1,0 +1,9 @@
+{
+  "chave": "36d95ded057d8c1a7a6c85b57d594596c2e05ec60f466013c9e1dfaf6dc3e3cf",
+  "custo_usd": "0.00092904",
+  "latencia_ms": 2655,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro no CREA ou no CAU\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"registrar, perante o conselho profissional competente, a Anotação de Responsabilidade Técnica – ART (CREA), o Registro de Responsabilidade Técnica – RRT (CAU) ou o Termo de Responsabilidade Técnica – TRT (CFT/CFTA), conforme a atividade: a) de elaboração dos Projetos Básico e Executivo, antes da entrega do respectivo produto; e b) de execução da obra, antes do início das atividades técnicas ou no prazo admitido pela norma do respectivo conselho para obras públicas (no CREA, até 10 dias após a liberação da ordem de serviço – art. 27, §1º, da Resolução CONFEA nº 1.137/2023), apresentando os comprovantes nas medições previstas no item 6.4 do Termo de Referência;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"manter-se, durante toda a execução do contrato, em compatibilidade com as obrigações por ela assumidas, todas as condições de habilitação e qualificação exigidas na licitação, nos termos do inc. XVI, do art. 92, da Lei nº 14.133/2021;\"}]}",
+  "tokens_entrada": 14064,
+  "tokens_saida": 355
+}

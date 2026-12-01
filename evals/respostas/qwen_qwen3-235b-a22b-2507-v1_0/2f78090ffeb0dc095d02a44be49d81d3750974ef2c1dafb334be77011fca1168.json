@@ -1,0 +1,9 @@
+{
+  "chave": "2f78090ffeb0dc095d02a44be49d81d3750974ef2c1dafb334be77011fca1168",
+  "custo_usd": "0.0028644",
+  "latencia_ms": 1210,
+  "modelo": "qwen.qwen3-235b-a22b-2507-v1:0",
+  "resposta": "{\"achados\": []}",
+  "tokens_entrada": 12992,
+  "tokens_saida": 7
+}

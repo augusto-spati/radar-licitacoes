@@ -1,0 +1,9 @@
+{
+  "chave": "854ace703873d7ee2494318e3e380128504170efc161f5f32ec6e7ff6e41d216",
+  "custo_usd": "0.00076392",
+  "latencia_ms": 1605,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITERIO DE JULGAMENTO: Menor Preço.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"abertura da sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A abertura da presente licitação dar-se-á automaticamente ou por permissão do Agente de Contratação em sessão, por meio de sistema eletrônico, na data, horário e local indicados neste Edital.\"}]}",
+  "tokens_entrada": 11964,
+  "tokens_saida": 192
+}

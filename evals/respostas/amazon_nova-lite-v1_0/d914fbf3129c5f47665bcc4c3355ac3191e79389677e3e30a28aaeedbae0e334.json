@@ -1,0 +1,9 @@
+{
+  "chave": "d914fbf3129c5f47665bcc4c3355ac3191e79389677e3e30a28aaeedbae0e334",
+  "custo_usd": "0.00079218",
+  "latencia_ms": 1756,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"18 meses\", \"numero\": 18, \"unidade\": \"meses\", \"trecho\": \"O prazo de execução será de 18 (dezoito) meses, contados da emissão da Ordem de Serviço,\"}, {\"campo\": \"modo_disputa\", \"valor\": \"Aberto-Fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"( x ) Aberto-Fechado\"}, {\"campo\": \"prazo_processo\", \"valor\": \"60 dias\", \"numero\": 60, \"unidade\": \"dias\", \"trecho\": \"O prazo mínimo para apresentação das propostas será de 60 (sessenta) dias úteis, contados da divulgação do edital\"}]}",
+  "tokens_entrada": 12419,
+  "tokens_saida": 196
+}

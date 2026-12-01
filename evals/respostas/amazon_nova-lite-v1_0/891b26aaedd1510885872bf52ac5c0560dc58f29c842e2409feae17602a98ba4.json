@@ -1,0 +1,9 @@
+{
+  "chave": "891b26aaedd1510885872bf52ac5c0560dc58f29c842e2409feae17602a98ba4",
+  "custo_usd": "0.00045714",
+  "latencia_ms": 1581,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"documento pessoal que contenha número de CPF e RG com órgão expedidor;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"contrato_social\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"documentação que comprove a constituição da empresa (CONTRATO SOCIAL/CERTIDÃO SIMPLIFICADA ) com a última alteração contratual, se houver, expedido pela respectiva junta comercial e\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"procuracao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PROCURAÇÃO, quando desta forma se der a representação para assinatura dos Contratos e/ou outros ajustes a serem firmados com a NOVACAP.\"}]}",
+  "tokens_entrada": 6727,
+  "tokens_saida": 223
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "543fdb162d790b2d9b2c88f1cd217a5198f1186aea75af68da985c6ce0c56591",
+  "custo_usd": "0.0016524",
+  "latencia_ms": 1503,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"vedada a participação de empresas reunidas em consórcio, pelas razões expostas no item 5-A do Estudo Técnico Preliminar\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"não se aplicam a esta licitação os benefícios dos arts. 42 a 49 da Lei Complementar nº 123/2006\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não há exigência de visita técnica identificada neste trecho do edital.\"}]}",
+  "tokens_entrada": 15179,
+  "tokens_saida": 269
+}

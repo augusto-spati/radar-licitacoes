@@ -1,0 +1,9 @@
+{
+  "chave": "ccebb8b5a625b8920d5ec311ba90395fbd6d9d32cc674134980e401c85c424f3",
+  "custo_usd": "0.0009317",
+  "latencia_ms": 3029,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os serviços com mais de 50 (cinquenta) funcionários devem ter um Técnico de Segurança do Trabalho em tempo integral no canteiro.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"produtividade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A Contratada não poderá manter mais de 100 m de vala aberta sem o respectivo assentamento da tubulação.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso injustificado na execução, sobre o valor da parcela em atraso\", \"numero\": 0.5, \"unidade\": \"%\", \"trecho\": \"Pelo atraso injustificado na execução, a Contratada ficará sujeita a multa de 0,5% (meio por cento) por dia de atraso, calculada sobre o valor da parcela em atraso.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"maior_retorno_economico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A remuneração variável será devida quando a Contratada atingir a meta de 50% (cinquenta por cento) de redução das perdas na área de atuação.\"}]}",
+  "tokens_entrada": 7037,
+  "tokens_saida": 456
+}

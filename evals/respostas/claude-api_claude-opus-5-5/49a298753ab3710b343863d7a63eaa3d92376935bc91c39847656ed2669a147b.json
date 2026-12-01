@@ -1,0 +1,9 @@
+{
+  "chave": "49a298753ab3710b343863d7a63eaa3d92376935bc91c39847656ed2669a147b",
+  "custo_usd": "0.029464",
+  "latencia_ms": 4926,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.6.8. Pessoas jurídicas reunidas em consórcio;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será verificado se o licitante apresentou no sistema, sob pena de inabilitação, a declaração de que cumpre as exigências de reserva de cargos para pessoa com deficiência e para reabilitado da Previdência Social\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O licitante deverá apresentar, sob pena de desclassificação, declaração de que suas propostas econômicas compreendem a integralidade dos custos para atendimento dos direitos trabalhistas\"}]}",
+  "tokens_entrada": 4561,
+  "tokens_saida": 561
+}

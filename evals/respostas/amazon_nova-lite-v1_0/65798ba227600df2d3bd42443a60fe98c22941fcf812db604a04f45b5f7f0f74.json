@@ -1,0 +1,9 @@
+{
+  "chave": "65798ba227600df2d3bd42443a60fe98c22941fcf812db604a04f45b5f7f0f74",
+  "custo_usd": "0.00096516",
+  "latencia_ms": 2859,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"indice_contabil\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O preço global ofertado corresponde à única remuneração para execução dos serviços, objeto da presente licitação, devendo a licitante verificar todas as condições necessárias à perfeita e total execução do serviço.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 14534,
+  "tokens_saida": 388
+}

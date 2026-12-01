@@ -1,0 +1,9 @@
+{
+  "chave": "11e5f76fd2dfe1e9452202c264961633f60b645f0c72b17f9c3dc4174b2cdfc8",
+  "custo_usd": "0.0015074",
+  "latencia_ms": 2055,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"percentual\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"Estarão inabilitadas as Proponentes que possuírem Patrimônio Líquido inferior a 20% (vinte por cento) do valor da sua proposta.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lc\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"-LC - Liquidez Corrente = Ativo Circulante sobre Passivo Circulante, igual ou superior a 1,00.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"eg\", \"numero\": 1, \"unidade\": \"<=\", \"trecho\": \"-EG – Endividamento Geral = (Passivo Circulante + Passivo não Circulante) sobre Ativo Total igual ou inferior a 1,00.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"-LG - Índice de Liquidez Geral = (Ativo Circulante + Realizável a Longo Prazo) sobre (Passivo Circulante + Passivo não Circulante), igual ou superior a 1,00.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Serão admitidos os seguintes limites máximos: 118% para EST, 32% para BDI de Serviços e 18% para BDI de Materiais, Equipamentos e Serviços de Terceiros, sob pena de desclassificação.\"}]}",
+  "tokens_entrada": 12329,
+  "tokens_saida": 549
+}

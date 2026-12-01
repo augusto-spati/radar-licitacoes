@@ -1,0 +1,9 @@
+{
+  "chave": "237f23065b9bcd49777e99cd485e5639747647b0e58bb2aefefcbc53746ba2f5",
+  "custo_usd": "0.00486453",
+  "latencia_ms": 2664,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução do contrato\", \"numero\": 12, \"unidade\": \"%\", \"trecho\": \"a) Garantia mínima de 12 (doze) meses, a contar da data do recebimento definitivo dos materiais, sem prejuízo de prazo superior oferecido pelo fabricante;\"}, {\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O pagamento será efetuado após a liquidação da despesa\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Ocorrindo atraso no pagamento, e desde que não tenha ocorrido por culpa da contratada, haverá incidência de atualização monetária sobre o valor devido, pela variação acumulada do Índice Nacional de Preços ao Consumidor Amplo (IPCA/IBGE), ocorrida entre a data final prevista para pagamento e a data de sua efetiva realização.\"}]}",
+  "tokens_entrada": 11991,
+  "tokens_saida": 330
+}

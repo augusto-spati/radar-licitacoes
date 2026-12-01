@@ -1,0 +1,9 @@
+{
+  "chave": "c097ca1a7d5df83de5fe3445f5f7faef61166e2956f86c5f8cf3f694e2a77621",
+  "custo_usd": "0.00333828",
+  "latencia_ms": 14437,
+  "modelo": "qwen.qwen3-235b-a22b-2507-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"maior_desconto\", \"unidade\": \"\", \"trecho\": \"O critério de julgamento será MAIOR DESCONTO POR LOTE.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"unidade\": \"\", \"trecho\": \"Licitação Pública na forma eletrônica Nº 345/2026, de maior desconto, no modo de disputa fechado\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 720, \"unidade\": \"dias\", \"trecho\": \"O prazo de execução é de 720 dias.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"unidade\": \"\", \"trecho\": \"O preço máximo admitido é de R$ 5.473.567,68 (cinco milhões, quatrocentos e setenta e três mil, quinhentos e sessenta e sete reais e sessenta e oito centavos).\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"unidade\": \"\", \"trecho\": \"e) que estejam constituídas sob a forma de consórcio.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"unidade\": \"\", \"trecho\": \"No caso de microempresas e/ou empresas de pequeno porte ficarem com o percentual de até 10% (dez por cento) superior ao menor preço, será considerado empate.\"}]}",
+  "tokens_entrada": 13202,
+  "tokens_saida": 493
+}

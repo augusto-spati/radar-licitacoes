@@ -1,0 +1,9 @@
+{
+  "chave": "3ab3a8fea5095240cbf0aa87aa2100a6424e11ec218d70ae8de8c9f18b35f1c7",
+  "custo_usd": "0.0116608",
+  "latencia_ms": 4392,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"para atender às necessidades das Secretarias Municipais de Obras, Urbanismo e Serviços e de Agricultura.\"}, {\"campo\": \"pagamento\", \"valor\": \"ordem bancária\", \"numero\": 5, \"unidade\": \"dias\", \"trecho\": \"O pagamento será realizado por meio de ordem bancária, para crédito no Banco _________________, Agência __________, Conta Corrente ___________ ou em cheque nominal à empresa.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"A contratação se estenderá pelo prazo de 12 (doze) meses, podendo ter a sua duração prorrogada por sucessivos períodos, respeitada a vigência máxima decenal, conforme o art. 107 da Lei Federal n.º 14.133, de 2021, e sua extinção ocorrerá ao fim dos 12 (doze) meses, ou a qualquer tempo, por iniciativa das partes, conjunta ou separadamente.\"}]}",
+  "tokens_entrada": 12904,
+  "tokens_saida": 418
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "9cac3a8599c2972856988f74a776f0cbd0445010c44f54b0a39357ff8a2ae630",
+  "custo_usd": "0.0005313",
+  "latencia_ms": 1897,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"Certidão Negativa de Falência com data de emissão não superior a 90 (noventa) dias contados da data da apresentação da proposta\", \"numero\": 90, \"unidade\": \"dias\", \"trecho\": \"Certidão Negativa de Falência expedida pelo cartório distribuidor da comarca onde está sediado o fornecedor, com data de emissão não superior a 90 (noventa) dias contados da data da apresentação da proposta.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1, \"unidade\": \">\", \"trecho\": \"ILG (Índice de Liquidez Geral), o ILC (Índice de Liquidez Corrente) e o IEG (Índice de Endividamento Geral)\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lc\", \"numero\": 1, \"unidade\": \">\", \"trecho\": \"ILC =\\nAtivo Circulante\\n______________________________\\n\\nPassivo Circulante\\n\\n> 1,00\"}, {\"campo\": \"indice_contabil\", \"valor\": \"eg\", \"numero\": 0.5, \"unidade\": \"<\", \"trecho\": \"IEG =\\nPassivo Circulante + Exigível a\\nLongo Prazo______________________________\\n\\nAtivo Total\\n\\n< 0,50\"}]}",
+  "tokens_entrada": 3003,
+  "tokens_saida": 462
+}

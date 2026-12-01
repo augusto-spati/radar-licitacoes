@@ -1,0 +1,9 @@
+{
+  "chave": "e3510aa07a63a17a68cc77db14dae04086c02f607056fba4f360aa8d1600c5b7",
+  "custo_usd": "0.0016703",
+  "latencia_ms": 2604,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa por descumprimento de obrigação contratual, descontada do pagamento\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As importâncias relativas às multas serão descontadas do pagamento a que tiver direito a Contratada.\"}, {\"campo\": \"penalidade\", \"valor\": \"impedimento de licitar e contratar até 3 anos\", \"numero\": 3, \"unidade\": \"\", \"trecho\": \"pelo prazo máximo de 3 (três) anos\"}, {\"campo\": \"penalidade\", \"valor\": \"declaração de inidoneidade para licitar ou contratar\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Poderá ser aplicada ao responsável a sanção de declaração de inidoneidade para licitar ou contratar, em decorrência da prática das infrações dispostas nos itens 9.1.4, 9.1.5, 9.1.6, 9.1.7 e 9.1.8\"}, {\"campo\": \"penalidade\", \"valor\": \"perda da garantia de proposta por recusa injustificada em assinar o contrato\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A recusa injustificada do adjudicatário em assinar o contrato ou a ata de registro de preço, ou em aceitar ou retirar o instrumento equivalente no prazo estabelecido pela Administração, descrita no item 9.1.3, caracterizará o descumprimento total da obrigação assumida e o sujeitará às penalidades e à imediata perda da garantia de proposta\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnação até 3 dias úteis antes da abertura do certame\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.\"}]}",
+  "tokens_entrada": 13413,
+  "tokens_saida": 658
+}

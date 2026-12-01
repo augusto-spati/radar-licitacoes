@@ -1,0 +1,9 @@
+{
+  "chave": "d10e85ad0c636b488ae19ad9bd0347c6511b1a4b27e15326232e25d1f5ca75b1",
+  "custo_usd": "0.0015778",
+  "latencia_ms": 1110,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"tomou ciência de todas as condições e eventuais dificuldades para sua perfeita e contínua execução\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ANEXO VIII DECLARAÇÃO EM SUBSTITUIÇÃO À VISTORIA\"}]}",
+  "tokens_entrada": 14758,
+  "tokens_saida": 204
+}

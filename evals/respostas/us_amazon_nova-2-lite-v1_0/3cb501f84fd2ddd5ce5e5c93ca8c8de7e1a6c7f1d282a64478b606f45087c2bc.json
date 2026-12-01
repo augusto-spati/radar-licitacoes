@@ -1,0 +1,9 @@
+{
+  "chave": "3cb501f84fd2ddd5ce5e5c93ca8c8de7e1a6c7f1d282a64478b606f45087c2bc",
+  "custo_usd": "0.00547921",
+  "latencia_ms": 7623,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"d) que estejam constituídas sob a forma de consórcio.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"20.4. O procedimento de empate será detectado pelo Coordenador da Disputa, sendo a convocção realizada em ato contínuo ao da abertura das propostas por meio do menu “Opções”, “Listar mensagens”, na página da licitação na plataforma do licitações-e. 20.4.1. Decairá do direito aos benefícios da Lei Complementar nº 123/06 o proponente que não manifestar sua proposta no prazo estabelecido na convocção citada acima. Não havendo manifestação da empresa ou declínio do direito, o Coordenador da disputa verificará se há outra empresa em situação de empate e realizará nova convocção se for o caso. E assim será sucessivamente até não haver empresas em situação de empate ficto nos termos da Lei. 20.4.2. Sendo a empresa vencedora microempresa ou empresa de pequeno porte torna sem efeito o subitem 20.4 e seus subitens.\"}]}",
+  "tokens_entrada": 12787,
+  "tokens_saida": 458
+}

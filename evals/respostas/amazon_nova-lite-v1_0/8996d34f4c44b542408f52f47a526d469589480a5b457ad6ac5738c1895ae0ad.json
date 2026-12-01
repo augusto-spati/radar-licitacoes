@@ -1,0 +1,9 @@
+{
+  "chave": "8996d34f4c44b542408f52f47a526d469589480a5b457ad6ac5738c1895ae0ad",
+  "custo_usd": "0.0009612",
+  "latencia_ms": 3474,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"RAFARD-SP\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"O objeto da presente licitação é a contratação de empresa especializada para a “CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA A REVISÃO DO PLANO DE SANEAMENTO BÁSICO DO MUNICÍPIO DE RAFARD/SP”,\"}, {\"campo\": \"pagamento\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"penalidade\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"mobilizacao\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"tecnica_e_preco\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"O critério de julgamento será o de TÉCNICA E PREÇO, nos termos e condições estabelecidos neste Edital.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"Será adotado o modo de disputa fechado, em que os licitantes apresentarão propostas que permanecerão em sigilo até o início da sessão pública, sendo vedada a apresentação de lances.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 14076,
+  "tokens_saida": 486
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "6698beda691f9e85b01bf449edccdd95f4a40a63e398558524a7010507f983f3",
+  "custo_usd": "0.00554631",
+  "latencia_ms": 3217,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"4.1. Com a finalidade de oportunizar aos licitantes a possibilidade de melhor conhecer os locais e as condições sob as quais será elaborado o projeto, poderá ser realizada VISTORIA TÉCNICA FACULTATIVA, mediante agendamento, através do endereço e-mail engenharia@rafard.sp.gov.br, de segunda a sexta-feira, das 09h00min às 12h00min e das 13h00min às 16h00min, com até 1 (um) dia útil de antecedência data de realização do certame.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"i) no caso de microempresas ou empresas de pequeno porte: a empresa não possui nenhum dos impedimentos previstos nos §§ 4º e seguintes todos do artigo 3º da Lei Complementar n.º 123, de 14 de dezembro de 2006, e alterações, assim como §§ 1º a 4º do art. 4º da Lei 14.133/2021, cujos termos declara conhecer na íntegra;\"}]}",
+  "tokens_entrada": 13357,
+  "tokens_saida": 414
+}

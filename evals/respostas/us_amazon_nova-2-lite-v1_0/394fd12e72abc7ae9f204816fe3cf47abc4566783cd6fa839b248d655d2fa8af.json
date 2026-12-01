@@ -1,0 +1,9 @@
+{
+  "chave": "394fd12e72abc7ae9f204816fe3cf47abc4566783cd6fa839b248d655d2fa8af",
+  "custo_usd": "0.00514173",
+  "latencia_ms": 3388,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"caucao em dinheiro\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A Contratada prestará a título de garantia de execução contratual o correspondente a 5% (cinco por cento) do valor total do contrato e será atualizada, nas mesmas condições, na hipótese de modificação do contrato originalmente pactuado.\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"seguro garantia\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A Contratada prestará a título de garantia de execução contratual o correspondente a 5% (cinco por cento) do valor total do contrato e será atualizada, nas mesmas condições, na hipótese de modificação do contrato originalmente pactuado.\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"fianca bancaria\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A Contratada prestará a título de garantia de execução contratual o correspondente a 5% (cinco por cento) do valor total do contrato e será atualizada, nas mesmas condições, na hipótese de modificação do contrato originalmente pactuado.\"}]}",
+  "tokens_entrada": 12006,
+  "tokens_saida": 429
+}

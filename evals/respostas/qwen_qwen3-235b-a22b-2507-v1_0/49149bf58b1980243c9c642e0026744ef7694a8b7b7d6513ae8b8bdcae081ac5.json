@@ -1,0 +1,9 @@
+{
+  "chave": "49149bf58b1980243c9c642e0026744ef7694a8b7b7d6513ae8b8bdcae081ac5",
+  "custo_usd": "0.00343706",
+  "latencia_ms": 25068,
+  "modelo": "qwen.qwen3-235b-a22b-2507-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"34.1. O prazo de pagamento será de 30 (trinta) dias contados a partir da apresentação do processo de faturamento, devidamente protocolado, correspondente aos serviços realizados pela Contratada no período.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": 0.1, \"unidade\": \"%\", \"trecho\": \"34.4.1. Multa de 0,1% ao dia sobre o valor pago em atraso, incidentes a partir do primeiro dia subsequente ao vencimento da obrigação, limitada a 2%.\"}, {\"campo\": \"penalidade\", \"valor\": \"juros moratórios\", \"unidade\": \"\", \"trecho\": \"34.4.2. Juros moratórios calculados com base na Taxa de Juros de Longo Prazo - TJLP, pró-rata-die, incidentes a partir do primeiro dia subsequente ao vencimento da obrigação até o efetivo adimplemento desta.\"}, {\"campo\": \"penalidade\", \"valor\": \"correção monetária\", \"unidade\": \"\", \"trecho\": \"34.4.3. Correção monetária calculada com base no Índice Preços ao Consumidor Amplo - IPCA, pró-rata-die, incidente a partir do primeiro dia subsequente ao vencimento da obrigação até o efetivo adimplemento desta.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 90, \"unidade\": \"dias\", \"trecho\": \"35.1. As obras serão recebidas: [...] b) definitivamente, pelo Gestor do Contrato, mediante termo circunstanciado, assinado pelas partes, após o decurso do prazo de observação ou vistoria que comprove a adequação do objeto aos termos contratuais, no prazo máximo de 90 (noventa) dias contados do recebimento provisório.\"}]}",
+  "tokens_entrada": 12843,
+  "tokens_saida": 695
+}

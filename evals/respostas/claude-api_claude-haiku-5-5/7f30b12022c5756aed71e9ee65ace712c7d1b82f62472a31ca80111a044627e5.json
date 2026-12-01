@@ -1,0 +1,9 @@
+{
+  "chave": "7f30b12022c5756aed71e9ee65ace712c7d1b82f62472a31ca80111a044627e5",
+  "custo_usd": "0.0014506",
+  "latencia_ms": 1256,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"Para os laboratórios que não possuírem todas as acreditações serão aceitos no máximo 20% dos parâmetros do contrato, desde que a subcontratada comprove possuir as acreditações dos referidos parâmetros, segundo a Norma ABNT NBR ISO/IEC 17025.\"}]}",
+  "tokens_entrada": 13626,
+  "tokens_saida": 176
+}

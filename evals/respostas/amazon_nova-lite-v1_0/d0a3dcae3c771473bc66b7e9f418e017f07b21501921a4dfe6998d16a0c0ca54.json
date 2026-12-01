@@ -1,0 +1,9 @@
+{
+  "chave": "d0a3dcae3c771473bc66b7e9f418e017f07b21501921a4dfe6998d16a0c0ca54",
+  "custo_usd": "0.00085092",
+  "latencia_ms": 2056,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_proposta\", \"valor\": \"garantia de participação\", \"numero\": 1, \"unidade\": \"%\", \"trecho\": \"É obrigatória para participação nesta licitação a apresentação de garantia de participação na licitação, no montante de 1% conforme previsto no art. 58, da Lei Federal nº 14.133/21, e deverá ser efetuada em uma das modalidades previstas no § 1º do art. 96 da mesma Lei.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Licitação Exclusiva para ME e EPP: ☐ Sim ☒ Não – Ampla Concorrência\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Modo de Disputa: ☐ Aberto ☒ Aberto e Fechado ☐ Fechado e Aberto.\"}]}",
+  "tokens_entrada": 13114,
+  "tokens_saida": 267
+}

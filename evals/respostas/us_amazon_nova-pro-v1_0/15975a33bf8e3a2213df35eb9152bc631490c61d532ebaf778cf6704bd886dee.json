@@ -1,0 +1,9 @@
+{
+  "chave": "15975a33bf8e3a2213df35eb9152bc631490c61d532ebaf778cf6704bd886dee",
+  "custo_usd": "0.0115664",
+  "latencia_ms": 5228,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 9000, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL DA CONTRATAÇÃO R$ 9.000,00 (nove mil reais)\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Aguanil\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MUNICÍPIO DE AGUANIL\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O presente certame será processado sob o regime de AMPLA CONCORRÊncia para todos os itens.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"pessoas jurídicas reunidas em consórcio, uma vez que existem empresas do ramo aptas a participar da licitação e o objeto da licitação não demanda o consorcia mento de empresas para o seu atendimento;\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: Menor Preço por Item\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto\"}]}",
+  "tokens_entrada": 12754,
+  "tokens_saida": 426
+}

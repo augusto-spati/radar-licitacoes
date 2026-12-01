@@ -1,0 +1,9 @@
+{
+  "chave": "6bc7c60d6c71dc966e09b37a42f9a078417f2198118e151e9bb7858c112660c9",
+  "custo_usd": "0.040032",
+  "latencia_ms": 9602,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Bituruna\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"destinada à interligação do Loteamento Sonho Meu ao sistema da SANEPAR, no Município de Bituruna/PR\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 4, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução: quatro meses.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 445737.47, \"unidade\": \"reais\", \"trecho\": \"planilha municipal consolidada com BDI de 23,52% (R$ 445.737,47)\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 23.52, \"unidade\": \"%\", \"trecho\": \"BDI REFERENCIAL - REDE COLETORA DE ESGOTO (23,52%)\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"vem, pela presente, indicar a V.Sas. o(s) profissional(is) Responsável(is) Técnico(s) que atuarão na execução do\"}]}",
+  "tokens_entrada": 12416,
+  "tokens_saida": 1520
+}

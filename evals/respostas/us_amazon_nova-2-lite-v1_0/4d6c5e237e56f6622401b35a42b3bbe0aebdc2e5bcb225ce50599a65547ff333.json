@@ -1,0 +1,9 @@
+{
+  "chave": "4d6c5e237e56f6622401b35a42b3bbe0aebdc2e5bcb225ce50599a65547ff333",
+  "custo_usd": "0.00458777",
+  "latencia_ms": 2353,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os recursos orçamentários: As despesas decorrentes do cumprimento deste procedimento licitatório serão empenhadas através da Categoria Econômica nº 44.90.51.00 (Obras e Instalações), da seguinte Unidade: \\n→ Secretaria de Meio Ambiente e Recursos Hídricos - Funcional Programática nº: 17.51203611.538.\"}]}",
+  "tokens_entrada": 12319,
+  "tokens_saida": 190
+}

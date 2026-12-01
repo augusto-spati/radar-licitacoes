@@ -1,0 +1,9 @@
+{
+  "chave": "4ddd94f84fb01a105c27e73c00a5bf1639f1c34df186832e3af82c15e08e57d7",
+  "custo_usd": "0.00499928",
+  "latencia_ms": 2825,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O licitante deverá enviar sua proposta técnica, através do sistema eletrônico, contendo os seguintes requisitos:\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"caução\", \"numero\": 0.05, \"unidade\": \"%\", \"trecho\": \"A nota NT3 a) será atribuída de acordo com a seguinte Tabela 3:\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução do contrato\", \"numero\": 0.1, \"unidade\": \"%\", \"trecho\": \"O Coordenador Técnico, além das comprovações dos profissionais da equipe técnica, que serão os responsáveis técnicos, deverá apresentar no mínimo 02 (dois) atestados, que comprove experiências em coordenação em elaboração de estudos e projetos executivos hidráulicos.\"}]}",
+  "tokens_entrada": 12191,
+  "tokens_saida": 355
+}

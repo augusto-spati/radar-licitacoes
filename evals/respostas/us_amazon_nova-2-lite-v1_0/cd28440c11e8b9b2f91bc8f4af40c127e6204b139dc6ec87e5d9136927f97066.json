@@ -1,0 +1,9 @@
+{
+  "chave": "cd28440c11e8b9b2f91bc8f4af40c127e6204b139dc6ec87e5d9136927f97066",
+  "custo_usd": "0.00485221",
+  "latencia_ms": 1957,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São Manuel\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Rua Dr. Júlio de Faria, nº 518 - Centro | CEP 18650-047 | São Manuel (SP) | +55 14 38124400 \"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"5.21. Após a negociação do preço, o Pregoeiro iniciará a fase de aceitação e julgamento da proposta.\"}]}",
+  "tokens_entrada": 12962,
+  "tokens_saida": 209
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "656e2495e31cef920f6d5e63ae5dd572743b931f40dfd6a263a354955de1192e",
+  "custo_usd": "0.0014389",
+  "latencia_ms": 1144,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"423277.82\", \"numero\": 423277.82, \"unidade\": \"reais\", \"trecho\": \"Valor total estimado desta licitação: R$ 423.277,82 (quatrocentos e vinte e três mil duzentos e setenta e sete reais e oitenta e dois centavos).\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"O valor global dos trabalhos orçados referentes as atividades do presente termo de referência estão estimadas em R$ 423.277,82\"}]}",
+  "tokens_entrada": 13254,
+  "tokens_saida": 227
+}

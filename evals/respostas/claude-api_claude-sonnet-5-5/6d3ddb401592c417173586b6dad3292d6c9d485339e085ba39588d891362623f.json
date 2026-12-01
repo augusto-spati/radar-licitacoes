@@ -1,0 +1,9 @@
+{
+  "chave": "6d3ddb401592c417173586b6dad3292d6c9d485339e085ba39588d891362623f",
+  "custo_usd": "0.007914",
+  "latencia_ms": 2744,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"não empregando menor de 18 anos em trabalho noturno, perigoso ou insalubre e não empregando menor de 16 anos, salvo na condição de aprendiz a partir de 14 anos\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"fornecimento pertinente e compatível em características com o objeto da licitação\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"Apresentação de, no mínimo, 01 (um) atestado de capacidade técnica, fornecido por pessoa jurídica de direito público ou privado, que comprove o fornecimento pertinente e compatível em características com o objeto desta licitação.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Declaração Conjunta da Licitante constando: I - a inexistência de fatos impeditivos para licitar\"}]}",
+  "tokens_entrada": 2012,
+  "tokens_saida": 389
+}

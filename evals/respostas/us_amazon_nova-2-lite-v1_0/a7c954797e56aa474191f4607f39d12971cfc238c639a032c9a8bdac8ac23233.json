@@ -1,0 +1,9 @@
+{
+  "chave": "a7c954797e56aa474191f4607f39d12971cfc238c639a032c9a8bdac8ac23233",
+  "custo_usd": "0.00505296",
+  "latencia_ms": 3571,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"d) que estejam constituídas sob a forma de consórcio.\"}, {\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"20.4. O procedimento de empate será detectado pelo Coordenador da Disputa, sendo a convocção realizada em ato contínuo ao da abertura das propostas por meio do menu “Opções”, “Listar mensagens”, na página da licitação na plataforma do licitações-e.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"1.1.1. Cabe aos licitantes providenciar seu cadastro e credenciamento no referido portal, condições necessárias à sua participação no certame, conforme item 17 do Edital.\"}]}",
+  "tokens_entrada": 12537,
+  "tokens_saida": 333
+}

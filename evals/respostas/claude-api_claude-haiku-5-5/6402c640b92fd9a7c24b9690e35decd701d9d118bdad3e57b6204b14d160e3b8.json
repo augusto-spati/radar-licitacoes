@@ -1,0 +1,9 @@
+{
+  "chave": "6402c640b92fd9a7c24b9690e35decd701d9d118bdad3e57b6204b14d160e3b8",
+  "custo_usd": "0.0002748",
+  "latencia_ms": 806,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_proposta\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"a imediata perda da garantia de proposta em favor do órgão ou entidade promotora da licitação\"}]}",
+  "tokens_entrada": 2203,
+  "tokens_saida": 109
+}

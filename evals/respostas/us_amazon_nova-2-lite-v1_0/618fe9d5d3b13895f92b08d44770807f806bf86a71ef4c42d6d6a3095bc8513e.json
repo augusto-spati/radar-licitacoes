@@ -1,0 +1,9 @@
+{
+  "chave": "618fe9d5d3b13895f92b08d44770807f806bf86a71ef4c42d6d6a3095bc8513e",
+  "custo_usd": "0.00456478",
+  "latencia_ms": 1841,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução do contrato\", \"numero\": 60, \"unidade\": \"meses\", \"trecho\": \"O prazo de garantia contratual dos serviços, complementar à garantia legal, será de, no mínimo 60 (sessenta) meses, contado a partir do 1º (primeiro) dia útil subsequente à data do recebimento definitivo do objeto.\"}]}",
+  "tokens_entrada": 12641,
+  "tokens_saida": 143
+}

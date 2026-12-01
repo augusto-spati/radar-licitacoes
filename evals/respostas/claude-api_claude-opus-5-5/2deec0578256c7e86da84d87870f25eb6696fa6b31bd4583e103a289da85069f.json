@@ -1,0 +1,9 @@
+{
+  "chave": "2deec0578256c7e86da84d87870f25eb6696fa6b31bd4583e103a289da85069f",
+  "custo_usd": "0.049536",
+  "latencia_ms": 8701,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"cancelamento da ata por atraso superior a 25 dias\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O atraso superior a 25 dias autoriza a Administração a promover o cancelamento total da Ata de\"}, {\"campo\": \"penalidade\", \"valor\": \"multa compensatória por inexecução total\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"Compensatória, para a inexecução total do contrato prevista na alínea “c” do subitem 11.1, de 30%\"}, {\"campo\": \"penalidade\", \"valor\": \"multa compensatória de 5% a 30% (alíneas e a h)\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"Compensatória, para as infrações descritas nas alíneas “e” a “h” do subitem 11.1, de 5% a 30% do\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por infração da alínea b\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"Para infração descrita na alínea “b” do subitem 11.1, a multa será de 20% do valor da Ata de Registro\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por infração da alínea a\", \"numero\": 15, \"unidade\": \"%\", \"trecho\": \"Para a infração descrita na alínea “a” do subitem 11.1, a multa será de 15% do valor da Ata de Registro\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por infração da alínea d\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"Para infrações descritas na alínea “d” do subitem 11.1, a multa será de 10% do valor da Ata de Registro\"}]}",
+  "tokens_entrada": 6849,
+  "tokens_saida": 1107
+}

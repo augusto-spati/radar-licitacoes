@@ -1,0 +1,9 @@
+{
+  "chave": "b563b28686c92733f53cbca6b7ab0f1563aaab221179742e9049d167045d63e6",
+  "custo_usd": "0.00077418",
+  "latencia_ms": 27218,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"total das obras\", \"numero\": 3524101.81, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL DAS OBRAS 3.524.101,81\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"6 meses\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"\"}, {\"campo\": \"valor_estimado\", \"valor\": \"total das obras\", \"numero\": 405631.71, \"unidade\": \"reais\", \"trecho\": \"TOTAL OBRA 405.631,71\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_municipal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As informações pessoais dos responsáveis pela contratante e e interessados estão cadastradas no módulo eletrônico do “Cadastro Corporativo TCESP – CadTCESP”, nos termos previstos no Artigo 2º das Instruções nº01/2024, conforme “Declaração(ões) de Atualização Cadastral” anexa(s);\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_municipal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"É obrigatória a observância, por parte das contratadas, das normas de segurança e saúde no trabalho, constantes das NORMAS REGULAMENTADORAS, da Portaria nº 3.214/78, do Ministério do Trabalho, dos itens contidos no CAPÍTULO V - DA SEGURANÇA E DA MEDICINA DO TRABALHO previstos pela Consolidação das Leis do Trabalho e de outras disposições relacionadas com a matéria.\"}]}",
+  "tokens_entrada": 11071,
+  "tokens_saida": 458
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "a20188ab62e807ac90dc17ebb95e6d7a63fd502bafe0521f964d587acf8d7f6f",
+  "custo_usd": "0.030714",
+  "latencia_ms": 3520,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"do tipo Menor Preço Global, através do site https://compras.empro.com.br/\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Permitida a participação de consórcio Sim, observadas as normas constantes no art. 15 da Lei 14.133/2021\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Benefícios ME/EPP Não, conforme inc. I do §1º do art. 4º da Lei nº 14.133/2021\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 29853747.76, \"unidade\": \"reais\", \"trecho\": \"R$ 29.853.747,76 (vinte e nove milhões e oitocentos e\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Em até 12 (doze) meses, conforme cronograma, a contar da\"}, {\"campo\": \"pagamento\", \"valor\": \"mensal, após recebimento e aceitação do objeto\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"Mensalmente, em até 30 (trinta) dias do recebimento e\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 60, \"unidade\": \"dias\", \"trecho\": \"Ordem de Execução de Serviços é de até 60 dias, contados da\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CEP: 15061-020 - São José do Rio Preto - SP\"}]}",
+  "tokens_entrada": 12157,
+  "tokens_saida": 640
+}

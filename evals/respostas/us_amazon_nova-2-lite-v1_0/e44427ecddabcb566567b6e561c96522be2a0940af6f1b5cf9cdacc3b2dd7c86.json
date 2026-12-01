@@ -1,0 +1,9 @@
+{
+  "chave": "e44427ecddabcb566567b6e561c96522be2a0940af6f1b5cf9cdacc3b2dd7c86",
+  "custo_usd": "0.0054373",
+  "latencia_ms": 4604,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Caso o licitante provisoriamente classificado em primeiro lugar enquadre-se no tratamento favorecido às ME/EPPs, a pregoeira obedecerá ao disposto nos arts. 42 e 43 da Lei Complementar nº 123/06.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A pregoeira convocará a licitante para, no prazo mínimo de 2 (duas) horas, prorrogável por igual período, apresentar a documentação de habilitação.\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A pregoeira convocará a licitante para, no prazo mínimo de 2 (duas) horas, prorrogável por igual período, apresentar a documentação de habilitação.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A quantidade de material a ser solicitada poderá não atingir a quantidade total licitada, não garantindo ao licitante o direito de exigir a execução de sua totalidade.\"}]}",
+  "tokens_entrada": 12885,
+  "tokens_saida": 431
+}

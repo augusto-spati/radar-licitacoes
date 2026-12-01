@@ -1,0 +1,9 @@
+{
+  "chave": "80d805831ab0c2fe7458b06127c8eeddce3314cffdbfa5547c29e457bb27af59",
+  "custo_usd": "0.001466",
+  "latencia_ms": 1163,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"A estimativa total da contratação é de R$ 73.255,97 (setenta e três mil, duzentos e cinquenta e cinco reais e noventa e sete centavos)\", \"numero\": 73255.97, \"unidade\": \"reais\", \"trecho\": \"9.1.  A estimativa total da contratação é de R$ 73.255,97 (setenta e três mil, duzentos e cinquenta e cinco reais e noventa e sete centavos), baseada na pesquisa de mercado realizada na fase interna do procedimento licitatório nos termos do artigo 23 da Lei 14.133/2021.\"}]}",
+  "tokens_entrada": 13415,
+  "tokens_saida": 249
+}

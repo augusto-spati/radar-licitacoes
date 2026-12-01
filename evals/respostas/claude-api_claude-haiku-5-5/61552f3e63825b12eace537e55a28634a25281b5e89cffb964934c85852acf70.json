@@ -1,0 +1,9 @@
+{
+  "chave": "61552f3e63825b12eace537e55a28634a25281b5e89cffb964934c85852acf70",
+  "custo_usd": "0.0004022",
+  "latencia_ms": 1710,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"será realizado sorteio em ato público, mediante comunicação no portal do Licitações-e, contendo dia, horário e local de realização da sessão.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 180, \"unidade\": \"dias\", \"trecho\": \"Prazo de execução e de validade da proposta de preços, não inferior a 180 dias, contados a partir da data de abertura da Licitação;\"}, {\"campo\": \"prazo_processo\", \"valor\": \"\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"no prazo de 3 (três) dias úteis, contados a partir da data de abertura das propostas ou da convocação do Agente de Contratação nos casos da desclassificação ou inabilitação de licitantes.\"}]}",
+  "tokens_entrada": 2422,
+  "tokens_saida": 320
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "89a2213aa27a05ed3d4b70a96380461d4f8424322dc4b859d51fb560de35ee24",
+  "custo_usd": "0.052984",
+  "latencia_ms": 15945,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"medição mensal, pagamento após protocolo do processo de faturamento\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"CLÁUSULA DÉCIMA SEGUNDA: PAGAMENTO – O prazo de pagamento será de 30 (trinta) dias\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução do contrato (caução em dinheiro, seguro garantia ou fiança bancária)\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"deverá apresentar à SANEPAR a garantia de execução do contrato, correspondente a 5% (cinco por cento)\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por recursos meramente procrastinatórios\", \"numero\": 2, \"unidade\": \"%\", \"trecho\": \"2% (dois por cento) do valor máximo estabelecido para a licitação em questão;\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por não regularização da documentação de habilitação\", \"numero\": 2, \"unidade\": \"%\", \"trecho\": \"pedido justificado da Licitante, multa correspondente a 2% (dois por cento) do valor\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por atraso na entrega da garantia contratual\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"do contrato, incidirá multa correspondente a 5% (cinco por cento) sobre o valor total da garantia;\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por não pagamento de salário, vale-transporte e auxílio alimentação\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"auxílio alimentação dos empregados na data fixada, o que poderá dar ensejo à rescisão do contrato, sem prejuízo da aplicação das sanções cabíveis.\"}]}",
+  "tokens_entrada": 13177,
+  "tokens_saida": 2663
+}

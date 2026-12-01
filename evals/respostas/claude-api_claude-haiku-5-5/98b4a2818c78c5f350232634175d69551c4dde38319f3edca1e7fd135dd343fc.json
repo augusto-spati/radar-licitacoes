@@ -1,0 +1,9 @@
+{
+  "chave": "98b4a2818c78c5f350232634175d69551c4dde38319f3edca1e7fd135dd343fc",
+  "custo_usd": "0.0006338",
+  "latencia_ms": 867,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Aceitar, nas mesmas condições contratuais, os acréscimos ou supressões que se fizerem nos serviços objeto deste, em até 25% (vinte e cinco por cento) do valor inicial do contrato atualizado\"}]}",
+  "tokens_entrada": 5573,
+  "tokens_saida": 153
+}

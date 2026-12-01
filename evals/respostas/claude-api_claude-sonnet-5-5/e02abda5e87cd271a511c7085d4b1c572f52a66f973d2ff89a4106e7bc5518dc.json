@@ -1,0 +1,9 @@
+{
+  "chave": "e02abda5e87cd271a511c7085d4b1c572f52a66f973d2ff89a4106e7bc5518dc",
+  "custo_usd": "0.060994",
+  "latencia_ms": 15363,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"medição mensal, pagamento após apresentação do processo de faturamento\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O prazo de pagamento será de 30 (trinta) dias contados a partir da apresentação do processo\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por recursos meramente procrastinatórios\", \"numero\": 2, \"unidade\": \"%\", \"trecho\": \"correspondente a 2% (dois por cento) do valor máximo estabelecido para a licitação em questão;\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por não regularização da documentação de habilitação (ME/EPP)\", \"numero\": 2, \"unidade\": \"%\", \"trecho\": \"correspondente a 2% (dois por cento) do valor máximo estabelecido para a licitação em questão;\"}, {\"campo\": \"penalidade\", \"valor\": \"suspensão do direito de licitar e impedimento de contratar por até 2 anos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"IV - suspensão do direito de participar de licitação e impedimento de contratar com a Sanepar,\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por descumprimento de obrigações trabalhistas, previdenciárias e sociais\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"cabíveis, podendo culminar com a rescisão contratual.\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por não apresentação do prontuário NR-10 em obras elétricas\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"sob pena de rescisão contratual\"}]}",
+  "tokens_entrada": 18312,
+  "tokens_saida": 2437
+}

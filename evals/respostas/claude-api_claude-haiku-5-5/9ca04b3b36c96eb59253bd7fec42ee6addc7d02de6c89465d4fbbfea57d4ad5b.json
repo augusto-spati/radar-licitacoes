@@ -1,0 +1,9 @@
+{
+  "chave": "9ca04b3b36c96eb59253bd7fec42ee6addc7d02de6c89465d4fbbfea57d4ad5b",
+  "custo_usd": "0.0016917",
+  "latencia_ms": 1101,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Comprovar, no momento da execução dos serviços, que os profissionais alocados fazem parte do seu quadro;\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Em nenhum momento a empresa CONTRATADA transferirá a terceiros as incumbências do contrato, sem aprovação prévia da CONTRATANTE.\"}]}",
+  "tokens_entrada": 15827,
+  "tokens_saida": 218
+}

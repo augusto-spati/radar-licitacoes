@@ -1,0 +1,9 @@
+{
+  "chave": "959fd9bb7fa1381c0da54487981e0518195785440f3da01ecde1dead671bb458",
+  "custo_usd": "0.0079856",
+  "latencia_ms": 6562,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"mobilizacao\", \"valor\": \"veiculo\", \"numero\": 1, \"unidade\": \"unidade\", \"trecho\": \"A relação acima não exime a Contratada de utilizar outros tipos de equipamentos previstos para a execução dos serviços.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipamento\", \"numero\": 1, \"unidade\": \"unidade\", \"trecho\": \"A relação acima não exime a Contratada de utilizar outros tipos de equipamentos previstos para a execução dos serviços.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipe\", \"numero\": 1, \"unidade\": \"unidade\", \"trecho\": \"A relação acima não exime a Contratada de utilizar outros tipos de equipamentos previstos para a execução dos serviços.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 24, \"unidade\": \"horas\", \"trecho\": \"Para atender à necessidade de eventuais equipamentos adicionais àqueles já previstos nas composições dos serviços, o contrato dispõe de um grupo de itens específicos destinados à disponibilização de equipamentos, com vistas a possibilitar a continuidade da execução dos serviços imprevisíveis e de maior complexidade em relação àqueles previstos nas composições de serviços, como, por exemplo, nas situações que demandem restaurações de áreas extensas do pavimento asfáltico em decorrência de danos causados por grandes vazamentos.\"}]}",
+  "tokens_entrada": 7450,
+  "tokens_saida": 633
+}

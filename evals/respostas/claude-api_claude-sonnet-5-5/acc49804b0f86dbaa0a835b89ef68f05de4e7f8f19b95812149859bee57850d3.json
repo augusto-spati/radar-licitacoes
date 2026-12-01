@@ -1,0 +1,9 @@
+{
+  "chave": "acc49804b0f86dbaa0a835b89ef68f05de4e7f8f19b95812149859bee57850d3",
+  "custo_usd": "0.05134",
+  "latencia_ms": 9235,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"em até 30 dias da entrega do produto, mediante nota fiscal atestada\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O CONTRATANTE efetuará o pagamento em até 30 (trinta) dias da entrega do produto\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"reajustados, mediante a aplicação, pelo contratante, do Índice Nacional de Preços ao Consumidor Amplo - IPCA,\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por paralisação das atividades por iniciativa da contratada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A paralisação das atividades, por iniciativa da CONTRATADA, implicará na rescisão, de pleno direito deste contrato\"}, {\"campo\": \"me_epp\", \"valor\": \"exclusiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A presente Ata tem por objeto o Registro de preço para futura e eventual contratação de microempresa - ME, empresa de pequeno porte - EPP ou equiparadas especializada para\"}]}",
+  "tokens_entrada": 18205,
+  "tokens_saida": 1493
+}

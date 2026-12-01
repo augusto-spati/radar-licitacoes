@@ -1,0 +1,9 @@
+{
+  "chave": "51ef9377f036e9ff7742f260c620d910835589cfd5a74ddcd8571e9a5d2b926e",
+  "custo_usd": "0.00090624",
+  "latencia_ms": 2545,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"12 meses\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução dos serviços será de 12 (doze) meses contados da data constante da emissão da ordem de Serviços pelo setor responsável pela gestão do objeto.\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 1, \"unidade\": \"meses\", \"trecho\": \"Garantia dos serviços prestados, de acordo com a Lei Civil Brasileira;\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"tecnica_e_preco\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"julgamento das propostas será realizada por Equipe Técnica (Comissão Técnica), de acordo com os critérios estabelecidos na Lei nº 14.133/2021, para o tipo “TÉCNICA E PREÇO”, com a atribuição de pontos às diversas partes da “PROPOSTA TÉCNICA” e da “PROPOSTA DE PREÇO”.\"}]}",
+  "tokens_entrada": 13864,
+  "tokens_saida": 310
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "ea964b6b6b57c35148cf1618b0587bea193faf9cd26628eb7a1a8ecae5aa694c",
+  "custo_usd": "0.00082704",
+  "latencia_ms": 1999,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro da empresa e dos profissionais no conselho profissional competente\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"III – registro da empresa e dos profissionais no conselho profissional competente;\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsável técnico com experiência na elaboração de projetos de sistemas de abastecimento de água\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"I – qualificação técnico-operacional e técnico-profissional nas parcelas de maior relevância do objeto (rede de distribuição, barragem de nível e casa de química), observados os limites do art. 67, §§1º e 2º, da Lei nº 14.133/2021, e responsável técnico com experiência na elaboração de projetos de sistemas de abastecimento de água;\"}]}",
+  "tokens_entrada": 12900,
+  "tokens_saida": 221
+}

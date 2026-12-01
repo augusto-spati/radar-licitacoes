@@ -1,0 +1,9 @@
+{
+  "chave": "0e1c219a977c3f30083696266faed805def690efe6dfc66ab5023facefc762c2",
+  "custo_usd": "0.00087792",
+  "latencia_ms": 3072,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"6 meses\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"O prazo para conclusão da obra será de até 6 (seis) meses, contados a partir da emissão da Ordem de Serviço pela Contratante.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Contratação de empresa especializada para pesquisa de vazamentos não visíveis e reparo de vazamentos de água, na macro região da Vila Prado e implantação de macro medidores no município de São Carlos - SP.\"}, {\"campo\": \"pagamento\", \"valor\": \"mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os pagamentos serão efetuados mensalmente, após a aprovação dos boletins de medição pela fiscalização da contratante,\"}, {\"campo\": \"mobilizacao\", \"valor\": \"5 dias\", \"numero\": 5, \"unidade\": \"dias\", \"trecho\": \"Início da execução do objeto: 05 DIAS após a emissão da ordem de serviço;\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"macromedidores\", \"numero\": 2, \"unidade\": \"un\", \"trecho\": \"Execução de serviços de fornecimento, instalação, montagem, configuração, implantação e comissionamento de macromedidores para medição de vazão em redes de abastecimento de água. Quantidade mínima de 2 unidades maiores ou iguais a 300mm;\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12924,
+  "tokens_saida": 427
+}

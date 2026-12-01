@@ -1,0 +1,9 @@
+{
+  "chave": "0ae6f7644f674c7a953cc918429c8221a4dcc81ae35182252d9147a856e7b11a",
+  "custo_usd": "0.0014434",
+  "latencia_ms": 2047,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"pagamento em até 30 dias após recebimento da Nota Fiscal/Fatura, preferencialmente por pix\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O pagamento será efetuado no prazo de até 30 (trinta) dias, a contar do primeiro dia útil após o recebimento da Nota Fiscal/Fatura\"}, {\"campo\": \"penalidade\", \"valor\": \"advertência, multa compensatória e de mora, impedimento de licitar e contratar e declaração de inidoneidade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"I - advertência; II – multa; a) compensatória; b) de mora. III – impedimento de licitar e contratar; IV – declaração de inidoneidade para licitar ou contratar.\"}, {\"campo\": \"penalidade\", \"valor\": \"conversão da multa de mora em compensatória e extinção unilateral do contrato\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A aplicação de multa de mora não impedirá que a Administração a converta em compensatória e promova a extinção unilateral do contrato\"}, {\"campo\": \"pagamento\", \"valor\": \"retenção tributária na fonte conforme legislação; Simples Nacional sem retenção mediante comprovação\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Quando do pagamento, será efetuada a retenção tributária prevista na legislação aplicável.\"}]}",
+  "tokens_entrada": 11874,
+  "tokens_saida": 512
+}

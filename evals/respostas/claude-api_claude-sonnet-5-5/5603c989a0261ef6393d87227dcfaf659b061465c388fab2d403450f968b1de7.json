@@ -1,0 +1,9 @@
+{
+  "chave": "5603c989a0261ef6393d87227dcfaf659b061465c388fab2d403450f968b1de7",
+  "custo_usd": "0.050688",
+  "latencia_ms": 13398,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 15, \"unidade\": \"dias\", \"trecho\": \"A CONTRATADA deverá atender o prazo máximo de 15 (quinze) dias corridos,\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 12, \"unidade\": \"horas\", \"trecho\": \"encaminhadas à CONTRATADA previamente por meio eletrônico e concluídas em até 12\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 10, \"unidade\": \"dias\", \"trecho\": \"A CONTRATADA deverá concluir a entrega, no máximo, até 10 (dez) dias corridos antes do vencimento, salvo prazo\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Faturas devolvidas deverão integrar relatório diário para saneamento\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"gps\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O leiturista deverá efetuar login em software de acompanhamento/rastreamento para início das atividades.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"outra_certificacao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certificado de NR35 - Curso de trabalho em altura.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipe\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"a CONTRATADA deverá apresentar as seguintes quantidades mínimas de mão de obra, na\"}]}",
+  "tokens_entrada": 14679,
+  "tokens_saida": 2133
+}

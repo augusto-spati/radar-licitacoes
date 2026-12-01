@@ -1,0 +1,9 @@
+{
+  "chave": "c77a15b8de9b582b8f00687e492e9ec8222163c24e241e3839ffa3d4cb3da4c0",
+  "custo_usd": "0.0016079",
+  "latencia_ms": 5754,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"percentual\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"Prova de Capital Social ou de Patrimônio Líquido mínimo equivalente a 10% (dez por cento) do valor estimado da contratação\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lc\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"Índice de Liquidez Corrente – ILC – igual ou superior a 1,0\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"Índice de Liquidez Geral – ILG – igual ou superior a 1,0\"}, {\"campo\": \"indice_contabil\", \"valor\": \"eg\", \"numero\": 1, \"unidade\": \"<=\", \"trecho\": \"Índice de Endividamento Geral – IEG – igual ou inferior a 1,0\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"O BDI de referência do orçamento estimado e o detalhamento de suas parcelas constam do Apêndice IV.\"}]}",
+  "tokens_entrada": 13864,
+  "tokens_saida": 443
+}

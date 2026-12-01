@@ -1,0 +1,9 @@
+{
+  "chave": "8e221103de68f7aaefabe2b208d52dd2472bdfbf3b02b2bdb4ddbeb357832b8d",
+  "custo_usd": "0.0015793",
+  "latencia_ms": 1173,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: Menor preço total\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto \"}, {\"campo\": \"prazo_processo\", \"valor\": \"17/12/2026 09h\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DATA DA ABERTURA DA SESSÃO PÚBLICA: 17/12/2026\"}]}",
+  "tokens_entrada": 14598,
+  "tokens_saida": 239
+}

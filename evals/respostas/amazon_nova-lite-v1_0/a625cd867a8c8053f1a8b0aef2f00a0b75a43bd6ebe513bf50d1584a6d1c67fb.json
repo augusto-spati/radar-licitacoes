@@ -1,0 +1,9 @@
+{
+  "chave": "a625cd867a8c8053f1a8b0aef2f00a0b75a43bd6ebe513bf50d1584a6d1c67fb",
+  "custo_usd": "0.00088782",
+  "latencia_ms": 3282,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"180 dias\", \"numero\": 180, \"unidade\": \"dias\", \"trecho\": \"Prazo de execução e de validade da proposta de preços, não inferior a 180 (cento e oitenta) dias, contados a partir da data de abertura da Licitação;\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo para iniciar\", \"numero\": null, \"unidade\": \"dias\", \"trecho\": \"\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"aplicativo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"prazo_processo\", \"valor\": \"24 horas\", \"numero\": 24, \"unidade\": \"horas\", \"trecho\": \"Nas 24 (vinte e quatro) horas posteriores à declaração do vencedor pelo Coordenador da Disputa, qualquer licitante poderá manifestar de forma motivada a intenção de recurso no site do Banco do Brasil S.A. (www.licitacoes-e.com.br).\"}]}",
+  "tokens_entrada": 12853,
+  "tokens_saida": 486
+}

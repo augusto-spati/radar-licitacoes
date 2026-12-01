@@ -1,0 +1,9 @@
+{
+  "chave": "704edb502afb687c8441092e48ec5c7e156b37bd093375bd9ab1a3c0847fb1b5",
+  "custo_usd": "0.00088566",
+  "latencia_ms": 2511,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"indice_contabil\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução do contrato\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A garantia dos materiais consiste na prestação, pela empresa contratada, de todas as obrigações previstas na Lei nº 8.078 de 11/09/1990 – Código de Defesa do Consumidor e alterações subsequentes.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13381,
+  "tokens_saida": 345
+}

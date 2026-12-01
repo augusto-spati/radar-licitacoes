@@ -1,0 +1,9 @@
+{
+  "chave": "d4d420a091a710fb2e1ff680218a0b9f6b6a78058c40a3cc9d1681ea38edb7c2",
+  "custo_usd": "0.00068544",
+  "latencia_ms": 1099,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"3.524.101,81\", \"numero\": 3524101.81, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL DAS OBRAS 3.524.101,81\"}]}",
+  "tokens_entrada": 11044,
+  "tokens_saida": 95
+}

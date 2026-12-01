@@ -1,0 +1,9 @@
+{
+  "chave": "36e43ce99f785ddef561c6a0abc84c8d67a7f55a778962499a1c9ec3fd03005d",
+  "custo_usd": "0.07062",
+  "latencia_ms": 11452,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que não emprega menor de dezoito anos em trabalho noturno, perigoso ou insalubre\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"os vínculos do(s) profissional(ais) responsável(eis) técnico(s) (indicados no Modelo C), no caso de ser a vencedora da presente Licitação\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por prática de corrupção sem medida corretiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Se nenhuma medida corretiva for tomada, a Parte notificante poderá, a seu critério, independentemente das sanções aplicáveis à conduta, proceder à imediata rescisão deste Contrato\"}]}",
+  "tokens_entrada": 12380,
+  "tokens_saida": 1055
+}

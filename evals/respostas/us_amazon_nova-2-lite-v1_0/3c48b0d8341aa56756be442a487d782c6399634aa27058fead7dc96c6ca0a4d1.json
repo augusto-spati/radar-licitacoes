@@ -1,0 +1,9 @@
+{
+  "chave": "3c48b0d8341aa56756be442a487d782c6399634aa27058fead7dc96c6ca0a4d1",
+  "custo_usd": "0.00487311",
+  "latencia_ms": 1868,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os licitantes deverão apresentar os documentos de habilitação exigidos pela Lei Federal nº 14.133/2021 e pelo instrumento convocatório, bem como cumprir requisitos previstos em legislação especial, quando aplicâveis.\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os licitantes deverão apresentar os documentos de habilitação exigidos pela Lei Federal nº 14.133/2021 e pelo instrumento convocatório, bem como cumprir requisitos previstos em legislação especial, quando aplicâveis.\"}]}",
+  "tokens_entrada": 12692,
+  "tokens_saida": 249
+}

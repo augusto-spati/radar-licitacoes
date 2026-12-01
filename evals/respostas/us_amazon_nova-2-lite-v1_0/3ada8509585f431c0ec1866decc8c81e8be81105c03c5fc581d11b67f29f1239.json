@@ -1,0 +1,9 @@
+{
+  "chave": "3ada8509585f431c0ec1866decc8c81e8be81105c03c5fc581d11b67f29f1239",
+  "custo_usd": "0.00519222",
+  "latencia_ms": 5129,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que cumpre plenamente todos os requisitos de habilitação exigidos nesta licitação e inexiste fato impeditivo para tal;\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que assume total responsabilidade pelas informações prestadas e, em qualquer tempo, exime a ora Contratante de qualquer ônus civil e penal que lhe possa acarretar;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"faturamento_ou_rentabilidade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2. A receita bruta, nos termos da Lei Complementar 123/2006 e suas atualizações, auferida no último ano-calendário foi de R$ _________________ (dispensada de declarar se a empresa encontra-se no ano-calendário de início de atividade).\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"12. que se compromete a comprovar, quando da Reunião de Início de Contrato (indicada no Termo de Referência), os vínculos do(s) profissional(ais) responsável(eis) técnico(s) (indicados no Modelo C), no caso de ser a vencedora da presente Licitação, conforme documentos relacionados no item 27.7 deste edital;\"}]}",
+  "tokens_entrada": 12284,
+  "tokens_saida": 414
+}

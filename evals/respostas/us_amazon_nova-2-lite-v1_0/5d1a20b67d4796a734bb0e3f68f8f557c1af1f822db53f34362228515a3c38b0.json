@@ -1,0 +1,9 @@
+{
+  "chave": "5d1a20b67d4796a734bb0e3f68f8f557c1af1f822db53f34362228515a3c38b0",
+  "custo_usd": "0.00466994",
+  "latencia_ms": 1755,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: \\nMenor Preço por Item\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: \\nAberto\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O prazo de validade da proposta não será inferior a 60 (sessenta) dias, a contar da data de sua apresentação.\"}]}",
+  "tokens_entrada": 12443,
+  "tokens_saida": 205
+}

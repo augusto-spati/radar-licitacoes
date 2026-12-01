@@ -1,0 +1,9 @@
+{
+  "chave": "56bd4c20ccd59715b2623f15422526cc57224e2e0e40a8961d6c8d5ea0c89f87",
+  "custo_usd": "0.00035178",
+  "latencia_ms": 950,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"assinatura qualificada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Assinatura Qualificada realizada por: Rui Mendes Junior em 16/10/2026 16:50.\"}]}",
+  "tokens_entrada": 5515,
+  "tokens_saida": 87
+}

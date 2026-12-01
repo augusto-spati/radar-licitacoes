@@ -1,0 +1,9 @@
+{
+  "chave": "0b0eb44880656c8d3009aea793fd2a3b8710b1f2ddc879f6416bae5887d13c0d",
+  "custo_usd": "0.042076",
+  "latencia_ms": 3176,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"X Menor Preço Maior Desconto\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Modo de Disputa X Aberto Aberto/Fechado Fechado/Aberto\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Permitida a participação \\nde consórcio Sim X Não\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 255581.76, \"unidade\": \"reais\", \"trecho\": \"R$ 255.581,76 (Duzentos e cinquenta e cinco mil, quinhentos \\ne oitenta e um reais e setenta e seis centavos).\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Simão\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"interligação de rede de esgotamento sanitário no \\nmunicípio de São Simão/SP\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Abertura da licitação 03/12/2026 às 10:00h (horário de Brasília)\"}]}",
+  "tokens_entrada": 18593,
+  "tokens_saida": 489
+}

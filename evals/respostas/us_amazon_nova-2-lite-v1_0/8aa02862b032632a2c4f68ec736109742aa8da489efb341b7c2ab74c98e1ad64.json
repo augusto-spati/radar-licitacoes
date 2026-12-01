@@ -1,0 +1,9 @@
+{
+  "chave": "8aa02862b032632a2c4f68ec736109742aa8da489efb341b7c2ab74c98e1ad64",
+  "custo_usd": "0.00496507",
+  "latencia_ms": 1956,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 10575882, \"unidade\": \"reais\", \"trecho\": \"O valor teto dos serviços licitados, limitador das propostas dos Licitantes é de R$10.575.882,81 (dez milhões, quinhentos e setenta e cinco mil, oitocentos e oitenta e dois reais e oitenta e um centavos). Serão desclassificadas as propostas que apresentarem preços inexequíveis ou permanecerem acima do orçamento estimado para a contratação.\"}]}",
+  "tokens_entrada": 13429,
+  "tokens_saida": 194
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "5df72c08c512757cf84cf558dc1441d8fa607570dccacb95340062c3424f13e3",
+  "custo_usd": "0.0008789",
+  "latencia_ms": 2453,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa por inexecução total do contrato\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"Até 30% (trinta por cento) sobre o valor total do empenho, no caso de inexecução total\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por inexecução parcial do objeto\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"ou 5% (cinco por cento) no caso da inexecução parcial do objeto contratado sobre o valor da obrigação não cumprida\"}, {\"campo\": \"penalidade\", \"valor\": \"multa de mora de 0,5% ao dia por atraso de até 15 dias corridos\", \"numero\": 0.5, \"unidade\": \"%\", \"trecho\": \"a) de 0,5% (meio por cento) ao dia, para atraso de até 15 (quinze) dias corridos\"}, {\"campo\": \"penalidade\", \"valor\": \"multa de mora de 1% ao dia após o 15º dia de atraso, limitada a 30 dias corridos\", \"numero\": 1, \"unidade\": \"%\", \"trecho\": \"a partir do 16º a multa será de 1% (um por cento) ao dia, limitado a 30 (trinta) dias corridos\"}, {\"campo\": \"penalidade\", \"valor\": \"inexecução total caracterizada após 30 dias corridos de atraso na entrega\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"após 30 (trinta) dias corridos, fica caracterizada a inexecução total\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão unilateral por ato escrito e motivado da CONTRATANTE, sem indenização quando o interesse público o justificar\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Este contrato poderá ser rescindido por ato unilateral, escrito e motivado da CONTRATANTE e, quando o interesse público o justificar, sem indenização à CONTRATADA.\"}]}",
+  "tokens_entrada": 5444,
+  "tokens_saida": 669
+}

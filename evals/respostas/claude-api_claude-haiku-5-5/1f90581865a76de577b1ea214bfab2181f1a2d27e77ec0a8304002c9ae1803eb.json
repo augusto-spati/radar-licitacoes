@@ -1,0 +1,9 @@
+{
+  "chave": "1f90581865a76de577b1ea214bfab2181f1a2d27e77ec0a8304002c9ae1803eb",
+  "custo_usd": "0.0014691",
+  "latencia_ms": 1419,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Considerando o valor estimado do item/grupo objeto desta licitação, aplicam a ele as regras de tratamento favorecido constantes dos arts. 42 a 49 da Lei Complementar nº 123, de 2006\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será admitida a participação de pessoas jurídicas em consórcio, nos termos do art. 15 da Lei nº 14.133, de 2021.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Poderão participar desta Concorrência os interessados que atuarem em atividade compatível com o objeto da licitação\"}]}",
+  "tokens_entrada": 13106,
+  "tokens_saida": 317
+}

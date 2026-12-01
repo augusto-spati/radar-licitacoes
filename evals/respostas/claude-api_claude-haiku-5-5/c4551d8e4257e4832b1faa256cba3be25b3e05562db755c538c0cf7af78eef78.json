@@ -1,0 +1,9 @@
+{
+  "chave": "c4551d8e4257e4832b1faa256cba3be25b3e05562db755c538c0cf7af78eef78",
+  "custo_usd": "0.0015552",
+  "latencia_ms": 1400,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A CONTRATADA responderá pelas ações, omissões ou negligências que deem causa, direta ou indiretamente, a desabamentos, desastres, incêndios ou quaisquer prejuízos causados por ela própria ou por subcontratada à CONTRATANTE ou a terceiros.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A CONTRATADA procederá à matrícula dos serviços junto ao cadastro específico do INSS-CNO, e providenciará outras matrículas e/ou alvará que sejam necessários à execução dos serviços\"}]}",
+  "tokens_entrada": 14087,
+  "tokens_saida": 293
+}

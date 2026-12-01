@@ -1,0 +1,9 @@
+{
+  "chave": "06c4a471a04303f66989e72d087a54942c6eb468accc3ac1ad88d8b5e3c56ded",
+  "custo_usd": "0.00051198",
+  "latencia_ms": 2662,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"pagamento\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"penalidade\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"mobilizacao\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"modo_disputa\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"prazo_processo\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 7233,
+  "tokens_saida": 325
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "dbadb83a8b1c464c3c2bcdf9fc9b46f142e035fcf4b747ca46b5489204ce68e3",
+  "custo_usd": "0.081032",
+  "latencia_ms": 13003,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O prazo de pagamento será de 30 (trinta) dias contados a partir da apresentação do processo de faturamento\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por recurso meramente procrastinatório\", \"numero\": 2, \"unidade\": \"%\", \"trecho\": \"em decorrência da interposição de recursos meramente procrastinatórios, multa correspondente a 2% (dois por cento)\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por não regularização da documentação de habilitação\", \"numero\": 2, \"unidade\": \"%\", \"trecho\": \"dias úteis, prorrogáveis pelo mesmo período, a pedido justificado da Licitante, multa correspondente a 2% (dois por cento) do valor máximo estabelecido para a licitação em questão\"}, {\"campo\": \"penalidade\", \"valor\": \"suspensão de licitar e contratar por até 2 anos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"suspensão do direito de participar de licitação e impedimento de contratar com a Sanepar, por até 02 (dois) anos\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por descumprimento de encargos trabalhistas\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ensejará a aplicação das sanções cabíveis, podendo culminar com a rescisão contratual.\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por não comprovação da NR-10\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"comprovar o cumprimento das exigências da NR-10 quanto a treinamentos, habilitações, qualificações e capacitações de pessoal e dos responsáveis pela obra, sob pena de rescisão contratual\"}]}",
+  "tokens_entrada": 12598,
+  "tokens_saida": 1532
+}

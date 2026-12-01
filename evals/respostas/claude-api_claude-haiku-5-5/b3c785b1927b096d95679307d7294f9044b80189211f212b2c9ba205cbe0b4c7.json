@@ -1,0 +1,9 @@
+{
+  "chave": "b3c785b1927b096d95679307d7294f9044b80189211f212b2c9ba205cbe0b4c7",
+  "custo_usd": "0.001524",
+  "latencia_ms": 2098,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"4.1. Não será admitida a subcontratação do objeto licitado.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"obrigatoria\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A vistoria prévia no local da obra deverá ser efetuada pelo interessado até o dia 10 de dezembro de 2026, no horário normal de expediente da Prefeitura\"}, {\"campo\": \"consorcio\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Contratação de empresa especializada, devidamente registrada no CREA/CAU\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Indicar, antes do início dos serviços, os nomes e respectivas qualificações da sua equipe técnica, exibindo, conforme o caso, a respectiva A.R.T. (Anotação de Responsabilidade Técnica) ou R.R.T. (Registro de Responsabilidade Técnica)\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.\"}]}",
+  "tokens_entrada": 12515,
+  "tokens_saida": 545
+}

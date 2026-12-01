@@ -1,0 +1,9 @@
+{
+  "chave": "9efd28e24a04665ade7a892185d092ac20c872ebeedba146819ea36dd42d6874",
+  "custo_usd": "0.0014941",
+  "latencia_ms": 978,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 1.984.522,15\", \"numero\": 1984522.15, \"unidade\": \"reais\", \"trecho\": \"O valor estimado para o presente procedimento é de R$ 1.984.522,15 (um milhão, novecentos e oitenta e quatro mil, quinhentos e vinte e dois reais e quinze centavos).\"}]}",
+  "tokens_entrada": 14121,
+  "tokens_saida": 164
+}

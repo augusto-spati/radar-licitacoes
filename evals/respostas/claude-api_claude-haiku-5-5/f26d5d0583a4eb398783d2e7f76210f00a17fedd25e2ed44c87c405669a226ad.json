@@ -1,0 +1,9 @@
+{
+  "chave": "f26d5d0583a4eb398783d2e7f76210f00a17fedd25e2ed44c87c405669a226ad",
+  "custo_usd": "0.0004557",
+  "latencia_ms": 1222,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O presente certame será processado sob o regime de AMPLA CONCORRÊNCIA para todos os itens.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"pessoas jurídicas reunidas em consórcio, uma vez que existem empresas do ramo aptas a participar da licitação e o objeto da licitação não demanda o consorcia mento de empresas para o seu atendimento\"}]}",
+  "tokens_entrada": 3452,
+  "tokens_saida": 221
+}

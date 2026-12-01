@@ -1,0 +1,9 @@
+{
+  "chave": "3327dc3cb28aa72565f7bdc657930dfe2850942851ca8f2fd47a592dcbfe6081",
+  "custo_usd": "0.00095172",
+  "latencia_ms": 3793,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipe\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"aplicativo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O critério de julgamento das propostas será o de MENOR PREÇO, AFERIDO DE FORMA GLOBAL, observadas as exigências deste Edital, seus anexos e o valor teto estimado.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 10, \"unidade\": \"dias uteis\", \"trecho\": \"15.2.O Licitante que desejar apresentar recurso em face dos atos de julgamento de Proposta ou de Habilitação deverá manifestar imediatamente a sua intenção de recorrer, através do sistema, no prazo assinalado pelo(a) Agente de Contratação, que não será inferior a 10 (dez) minutos, sob pena de preclusão.\"}]}",
+  "tokens_entrada": 13910,
+  "tokens_saida": 488
+}

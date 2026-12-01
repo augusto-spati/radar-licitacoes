@@ -1,0 +1,9 @@
+{
+  "chave": "b43fc89874a36f5629718a5238b07beb8c655cc0044c374fc1288d42b411b3ec",
+  "custo_usd": "0.045568",
+  "latencia_ms": 6298,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"assegurado a ele o direito de realização de vistoria prévia, ou de apresentar declaração de conhecimento pleno das condições e\"}]}",
+  "tokens_entrada": 18659,
+  "tokens_saida": 825
+}

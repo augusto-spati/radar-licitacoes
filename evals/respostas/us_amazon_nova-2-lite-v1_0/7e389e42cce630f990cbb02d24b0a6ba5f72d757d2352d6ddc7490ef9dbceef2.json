@@ -1,0 +1,9 @@
+{
+  "chave": "7e389e42cce630f990cbb02d24b0a6ba5f72d757d2352d6ddc7490ef9dbceef2",
+  "custo_usd": "0.00580349",
+  "latencia_ms": 6182,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"20.4.1. O procedimento de empate será detectado pelo Coordenador da Disputa, sendo a convocção realizada em ato contínuo ao da abertura das propostas por meio do menu “Opções”, “Listar mensagens”, na página da licitação na plataforma do licitações-e. 20.4.2. Decairá do direito aos benefícios da Lei Complementar nº 123/06 o proponente que não manifestar sua proposta no prazo estabelecido na convocção citada acima. Não havendo manifestação da empresa ou declínio do direito, o Coordenador da disputa verificará se há outra empresa em situação de empate e realizará nova convocção se for o caso. E assim será sucessivamente até não haver empresas em situação de empate ficto nos termos da Lei. 20.4.3. Sendo a empresa vencedora microempresa ou empresa de pequeno porte torna sem efeito o subitem 20.4 e seus subitens.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"12.2. Não poderão participar da presente Licitação empresas: ... d) que estejam constituídas sob a forma de consórcio.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não há menção de visita técnica ou inspeção prévia no Edital.\"}]}",
+  "tokens_entrada": 12753,
+  "tokens_saida": 580
+}

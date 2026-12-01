@@ -1,0 +1,9 @@
+{
+  "chave": "c60301e330791e3aa79d4c3ff53fdc1e7c49eedebb3ef8f634c6fc917b212e55",
+  "custo_usd": "0.00545149",
+  "latencia_ms": 3711,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.9. Serão concedido tratamento favorecido para as microempresas e empresas de pequeno porte, para as sociedades cooperativas mencionadas no art. 16 da Lei nº 14.133/2021 e para o microempreendedor individual - MEI, nos limites previstos da Lei Complementar nº 123/2006 e conforme disposto nos §§ 1º ao 3º do art. 4º da Lei nº 14.133/2021.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.10.4. reunido em consórcio, salvo se autorizado no quadro constante do preâmbulo deste edital.\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"execução de obras e serviços de engenharia destinados à interligação de rede de esgotamento sanitário\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"1.1. O presente Edital tem por objeto a contratação de empresa especializada para execução de obras e serviços de engenharia destinados à interligação de rede de esgotamento sanitário no município de São Simão/SP, com fornecimento de materiais e mão de obra, conforme especificado no Termo de Referência e seus anexos.\"}]}",
+  "tokens_entrada": 12603,
+  "tokens_saida": 470
+}

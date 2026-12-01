@@ -1,0 +1,9 @@
+{
+  "chave": "563d25777cb2382da4d70a56e0e4c346fbd86c488f0bc8654ecce4714063ff82",
+  "custo_usd": "0.0014432",
+  "latencia_ms": 1170,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"No caso de garantia na modalidade de fiança bancária, deverá ser emitida por banco ou instituição financeira devidamente autorizada a operar no País pelo Banco Central do Brasil\"}, {\"campo\": \"penalidade\", \"valor\": \"multa de 0,5% a 30% sobre o valor da contratação\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"Em relação à sanção de multa, será recolhida em percentual de 0,5% a 30% incidente sobre o valor da contratação\"}]}",
+  "tokens_entrada": 13237,
+  "tokens_saida": 239
+}

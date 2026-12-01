@@ -1,0 +1,9 @@
+{
+  "chave": "36508641484e3e6d1cf7ac29f74a2adc027ce3dc732040c5e51b21069f9290b7",
+  "custo_usd": "0.00082488",
+  "latencia_ms": 1501,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"3.1. É vedada a subcontratação.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13272,
+  "tokens_saida": 119
+}

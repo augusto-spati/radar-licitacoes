@@ -1,0 +1,9 @@
+{
+  "chave": "0457876f42b8dff3476e04924413ba0a191266314f4970ded4b00c27b01ee37a",
+  "custo_usd": "0.052548",
+  "latencia_ms": 3680,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 27.58, \"unidade\": \"%\", \"trecho\": \"BDI 27,58% 2.987,76R$\"}]}",
+  "tokens_entrada": 11312,
+  "tokens_saida": 365
+}

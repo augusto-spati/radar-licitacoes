@@ -1,0 +1,9 @@
+{
+  "chave": "b490556472a956b7c1bff81aa9ce379bd22adef0549f97b72222b3c1c8c60865",
+  "custo_usd": "0.00540881",
+  "latencia_ms": 3994,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"percentual\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"16.6.1 - Comprovação de Patrimônio Líquido Mínimo (através de balanço patrimonial) – devidamente registrado na Junta Comercial – igual ou superior a 5% (cinco por cento), do valor estimado da contratação;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"16.6.3.1 - A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lc\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"16.6.3.1 - A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"sg\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"16.6.3.1 - A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.\"}]}",
+  "tokens_entrada": 13107,
+  "tokens_saida": 394
+}

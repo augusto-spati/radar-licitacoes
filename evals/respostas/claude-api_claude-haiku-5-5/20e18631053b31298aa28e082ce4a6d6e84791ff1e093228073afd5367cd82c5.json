@@ -1,0 +1,9 @@
+{
+  "chave": "20e18631053b31298aa28e082ce4a6d6e84791ff1e093228073afd5367cd82c5",
+  "custo_usd": "0.0007415",
+  "latencia_ms": 4132,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.6.8. Pessoas jurídicas reunidas em consórcio;\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.3. Quando permitida a participação de consórcio de empresas, a habilitação técnica, quando exigida, será feita por meio do somatório dos quantitativos de cada consorciado e,\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.8. O licitante deverá apresentar, sob pena de desclassificação, declaração de que suas propostas econômicas compreendem a integralidade dos custos para atendimento dos direitos trabalhistas assegurados na Constituição Federal\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.7. Será verificado se o licitante apresentou no sistema, sob pena de inabilitação, a declaração de que cumpre as exigências de reserva de cargos para pessoa com deficiência e para reabilitado da Previdência Social\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.6. Será verificado se o licitante apresentou no sistema declaração de que atende aos requisitos de habilitação, sendo que responderá pela veracidade das informações prestadas\"}]}",
+  "tokens_entrada": 4685,
+  "tokens_saida": 546
+}

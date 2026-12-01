@@ -1,0 +1,9 @@
+{
+  "chave": "a15f85032a54dca4eb5eaac1fbbd8006ef72be1f0640e6603a0e4ddf8c0159e5",
+  "custo_usd": "0.00515493",
+  "latencia_ms": 2660,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"obrigatoria\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Em atendimento ao que dispõem o presente Edital e seus anexos, no Item (constar), ATESTAMOS  que a EMPRESA  (nome completo), com sede (indicar o endereço completo), por representante legal (indicar nome completo), inscrito no CPF nº (indicar), portador(a) do RG nº (indicar), visitou e conhece o(s) local(is) e as condições da realização do objeto do edital em epígrafe e seus anexos. ATESTAMOS mais que, tomou ciência de todas as condições e eventuais dificuldades para sua perfeita e contínua execução; não constatando erros, omissões ou discrepâncias em relação às peças que compõem o presente Edital.\"}]}",
+  "tokens_entrada": 12996,
+  "tokens_saida": 315
+}

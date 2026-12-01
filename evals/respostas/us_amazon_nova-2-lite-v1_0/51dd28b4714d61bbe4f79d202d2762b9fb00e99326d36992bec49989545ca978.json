@@ -1,0 +1,9 @@
+{
+  "chave": "51dd28b4714d61bbe4f79d202d2762b9fb00e99326d36992bec49989545ca978",
+  "custo_usd": "0.0049819",
+  "latencia_ms": 3070,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execucao\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"9.1.  A contratação conta com garantia de execução, nos moldes dos arts. 96 e ss. da Lei nº 14.133, de 2021, em valor correspondente a 5% (cinco por cento) do valor inicial/total/anual do contrato., na modalidade ________________.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"5.1. O valor total da contratação é de R$ .......... (.....), a ser pago consoante as medições apresentadas, destacando-se que a retenção tributária correspondente será realizada pelo setor competente, no ato de cada pagamento.\"}]}",
+  "tokens_entrada": 12805,
+  "tokens_saida": 275
+}

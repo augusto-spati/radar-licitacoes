@@ -1,0 +1,9 @@
+{
+  "chave": "c80af570188086d2aff745a9269e742128625e7b4c215381f0684c124df151c3",
+  "custo_usd": "0.0111936",
+  "latencia_ms": 4887,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.8 - Será adotado para o envio de lances no pregão eletrônico o modo de disputa “aberto e fechado”, conforme Instrução Normativa SEGES/ME Nº 73, de 30 de Setembro de 2022, que normatiza:\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.13 - O Critério de julgamento adotado será o de MENOR PREÇO GLOBAL conforme definido neste Edital e seus anexos.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_falencia\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"9.6.1. Certidão negativa de falência expedida pelo distribuidor da sede do fornecedor - Lei nº 14.133, de 2021, art. 69, caput, inciso II);\"}]}",
+  "tokens_entrada": 12552,
+  "tokens_saida": 360
+}

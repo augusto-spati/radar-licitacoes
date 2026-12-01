@@ -1,0 +1,9 @@
+{
+  "chave": "07ed569ba00f731f105ee018e7826ce5e35832f18fafc23b8d7236b1ee4abbe8",
+  "custo_usd": "0.00469403",
+  "latencia_ms": 3115,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As propostas de preço serão julgadas com base nos preços delas constantes, nos prazos de execução dos serviços e de validade das propostas, estipulados pela Sanepar.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"c) Prazo de execução e de validade da proposta de preços, não inferior a 180 (cento e oitenta) dias, contados a partir da data de abertura da Licitação;\"}]}",
+  "tokens_entrada": 12316,
+  "tokens_saida": 229
+}

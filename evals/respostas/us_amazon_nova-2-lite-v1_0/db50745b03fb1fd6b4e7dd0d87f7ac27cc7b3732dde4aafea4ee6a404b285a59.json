@@ -1,0 +1,9 @@
+{
+  "chave": "db50745b03fb1fd6b4e7dd0d87f7ac27cc7b3732dde4aafea4ee6a404b285a59",
+  "custo_usd": "0.00723173",
+  "latencia_ms": 5017,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"1.397.565,97R$      1.257.765,22R$   139.800,75R$\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PESQUISA DE VAZAMENTOS NÃO VISÍVEIS E REPARO DE VAZAMENTOS DE ÁGUA, NA MACRO REGIÃO DA VILA PRADO E IMPLANTAÇÃO DE MACRO MEDIDORES NO MUNICÍPIO DE SÃO CARLOS - SP\"}, {\"campo\": \"pagamento\", \"valor\": \"desembolso aprovado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DESEMBOLSO APROVADO  (Preenchido pelo AgenteTécnico, define número e valor de cada parcela) 726.102,50 405.886,20\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por paralisção\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DESEMBOLSO APROVADO  (Preenchido pelo AgenteTécnico, define número e valor de cada parcela) 726.102,50 405.886,20\"}, {\"campo\": \"reajuste\", \"valor\": \"BDI\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O VALOR DO BDI ADOTADO É DE : 25,00\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"O custo inserido na planilha orçamentária corresponde ao valor global dividido pelo período da obra (6 meses).\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A Realizar em (x) Mes(es)    (   ) Bimestre(s)    (   ) Trimestre(s)   ÚLTIMA Total (em R$)\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"O VALOR DO BDI ADOTADO É DE : 25,00\"}]}",
+  "tokens_entrada": 16656,
+  "tokens_saida": 631
+}

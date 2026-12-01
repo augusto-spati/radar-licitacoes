@@ -1,0 +1,9 @@
+{
+  "chave": "069b939998fa053ee2fb4bbdf0bad7363fc293590802a0d814d699704fbbc253",
+  "custo_usd": "0.00319418",
+  "latencia_ms": 15141,
+  "modelo": "qwen.qwen3-235b-a22b-2507-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"A subcontratação de outras parcelas do objeto somente será admitida para serviços acessórios ou especializados, tais como topografia, sondagens, ensaios tecnológicos, estudos ambientais, projetos complementares e fornecimento e montagem de equipamentos pelo respectivo fabricante, limitada, no conjunto e incluídos os serviços do item 12.1, a 30% (trinta por cento) do valor do contrato, e dependerá de prévia análise e autorização da Assessoria de Engenharia do Município\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Pains\", \"unidade\": \"\", \"trecho\": \"a Contratante deverá promover a regularização fundiária e a disponibilidade jurídica das áreas necessárias, nos termos do item 6.1.4 do Termo de Referência, liberando, antes do início da Etapa 03, as áreas objeto de desapropriação, servidão ou autorização de acesso\"}]}",
+  "tokens_entrada": 13419,
+  "tokens_saida": 275
+}

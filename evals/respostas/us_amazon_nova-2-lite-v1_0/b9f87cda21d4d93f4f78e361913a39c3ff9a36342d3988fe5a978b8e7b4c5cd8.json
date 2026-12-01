@@ -1,0 +1,9 @@
+{
+  "chave": "b9f87cda21d4d93f4f78e361913a39c3ff9a36342d3988fe5a978b8e7b4c5cd8",
+  "custo_usd": "0.00536261",
+  "latencia_ms": 5263,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 5000, \"unidade\": \"dias\", \"trecho\": \"CLÁUSULA TERCEIRA: PRAZO - O prazo de execução dos serviços é de ***** (*****) dias e terá inicio no dia imediatamente posterior à data da ordem de serviço, ou, no caso de não assinatura da ordem de serviço, no trigêsimo primeiro dia da data do contrato.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Curitiba\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A COMPANHIA DE SANEAMENTO DO PARANÁ - SANEPAR, pessoa jurídica de direito privado, sociedade de economia mista, com sede em Curitiba, na Rua Engenheiros Rebouças, 1.376, CNPJ/MF N.º 76.484.013/0001-45, neste ato representada por seus Diretores, ________________________________________________________________ e ________________________, e a ____________________________, com sede na Rua ________________________, inscrita no CNPJ/MF sob nº __________________,\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CLÁUSULA NONA: MEDIÇÕES - As medições mensais serão feitas pela fiscalização da CONTRATANTE, devidamente acompanhadas por um representante designado pela CONTRATADA, baseadas nas avaliações dos serviços realmente realizados.\"}]}",
+  "tokens_entrada": 12317,
+  "tokens_saida": 472
+}

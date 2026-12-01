@@ -1,0 +1,9 @@
+{
+  "chave": "f9a28ab4d893793b7529cbcf578bd3d7a337d6929ea8c0cd310289362c970cc9",
+  "custo_usd": "0.00525701",
+  "latencia_ms": 2043,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Esta proposta é válida por 60 (sessenta) dias. \"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 23, \"unidade\": \"%\", \"trecho\": \"BDI = 23,00%\"}]}",
+  "tokens_entrada": 15022,
+  "tokens_saida": 109
+}

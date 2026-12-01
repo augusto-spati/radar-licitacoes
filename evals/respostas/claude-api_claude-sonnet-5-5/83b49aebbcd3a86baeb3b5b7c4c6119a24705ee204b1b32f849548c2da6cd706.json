@@ -1,0 +1,9 @@
+{
+  "chave": "83b49aebbcd3a86baeb3b5b7c4c6119a24705ee204b1b32f849548c2da6cd706",
+  "custo_usd": "0.063692",
+  "latencia_ms": 15190,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"atestados e certidões de acervo técnico (CAT) Profissional e Operacional que comprovem a execução de serviços similares\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"aqui descritas, deverá apresentar, durante o processo de seleção atestados, certidões de\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"registro_conselho\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ativo no respectivo Conselho de Classe profissional pertinente ao objeto do presente\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"contrato_social\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A CONTRATADA deverá ter objeto social (estatuto ou contrato social)\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"TR deverão fazer parte do quadro de funcionários da empresa, e a comprovação deverá\"}, {\"campo\": \"pagamento\", \"valor\": \"após aprovação do relatório de cada produto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O pagamento dos serviços referente ao Produto 01 será realizado após a\"}]}",
+  "tokens_entrada": 19266,
+  "tokens_saida": 2516
+}

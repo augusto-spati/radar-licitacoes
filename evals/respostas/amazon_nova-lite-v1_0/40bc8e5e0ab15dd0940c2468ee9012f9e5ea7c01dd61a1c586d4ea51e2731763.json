@@ -1,0 +1,9 @@
+{
+  "chave": "40bc8e5e0ab15dd0940c2468ee9012f9e5ea7c01dd61a1c586d4ea51e2731763",
+  "custo_usd": "0.0008487",
+  "latencia_ms": 2292,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"20 dias\", \"numero\": 20, \"unidade\": \"dias\", \"trecho\": \"Os reparos devem ser feitos num prazo máximo de 20 dias após sua localização.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ESPECIFICAÇÃO TECNICA PARA PESQUISA DE VAZAMENTOS NÃO VISÍVEIS E REPARO DE VAZAMENTOS DE ÁGUA, NA MACRO REGIÃO DA VILA PRADO E IMPLANTAÇÃO DE MACROMEDIDORES NO MUNICÍPIO DE SÃO CARLOS - SP P.\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13021,
+  "tokens_saida": 281
+}

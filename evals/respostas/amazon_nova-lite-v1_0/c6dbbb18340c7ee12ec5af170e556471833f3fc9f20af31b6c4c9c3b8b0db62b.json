@@ -1,0 +1,9 @@
+{
+  "chave": "c6dbbb18340c7ee12ec5af170e556471833f3fc9f20af31b6c4c9c3b8b0db62b",
+  "custo_usd": "0.00083958",
+  "latencia_ms": 1906,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"10% do valor estimado da contratação\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"b) Prova de capital mínimo ou patrimônio líquido mínimo equivalente a 10% (dez por cento) do valor estimado da contratação;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Índices de Liquidez Geral (LG), Solvência Geral (SG) e Liquidez Corrente (LC)\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"c) Índices de Liquidez Geral (LG), Solvência Geral (SG) e Liquidez Corrente (LC) superiores a 1 (um), calculados a partir do balanço patrimonial apresentado;\"}]}",
+  "tokens_entrada": 13165,
+  "tokens_saida": 207
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "7a729a626f9b6cbefdf9315a4bb2f8fa3bde496ab838d3b1d23dea1a46bbf24a",
+  "custo_usd": "0.0109232",
+  "latencia_ms": 2139,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"exigencia_operacional\", \"valor\": \"aplicativo\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"Deve ser implementada metodologia de registro de trechos percorridos e horários, para fins de fiscalização, acompanhamento dos serviços e evidência para medição, por meio de aplicativo de celular.\"}]}",
+  "tokens_entrada": 13070,
+  "tokens_saida": 146
+}

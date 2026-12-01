@@ -1,0 +1,9 @@
+{
+  "chave": "857744a3f36e076cd9e2625ca5e5863aee77eb2da8898f3879313a452cdac2b8",
+  "custo_usd": "0.05162",
+  "latencia_ms": 10733,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa por recursos meramente procrastinatórios\", \"numero\": 2, \"unidade\": \"%\", \"trecho\": \"2% (dois por cento) do valor máximo estabelecido para a licitação em questão;\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por não regularização da documentação de habilitação\", \"numero\": 2, \"unidade\": \"%\", \"trecho\": \"pelo mesmo período, a pedido justificado da Licitante, multa correspondente a 2% (dois por cento) do valor\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por atraso na entrega da garantia contratual\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"do contrato, incidirá multa correspondente a 5% (cinco por cento) sobre o valor total da garantia;\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por falta grave: não pagamento de salário, vale-transporte e auxílio alimentação\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Constitui falta grave o não pagamento de salário, de vale-transporte e de\"}, {\"campo\": \"reajuste\", \"valor\": \"INCC\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A = INCC - Índice Nacional da Construção Civil - Mão de Obra - Código 1465152\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"B = IPCA - Índice de Preços ao Consumidor Amplo - IBGE\"}]}",
+  "tokens_entrada": 17395,
+  "tokens_saida": 1683
+}

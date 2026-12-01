@@ -1,0 +1,9 @@
+{
+  "chave": "646474b8d91f0886c228cf596301b9befa79b6ef9ef0951c459e8183f6b2720e",
+  "custo_usd": "0.075972",
+  "latencia_ms": 11638,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 18, \"unidade\": \"meses\", \"trecho\": \"o prazo de execução será de 18 (dezoito) meses, contados da emissão da Ordem de\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Pains\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"sistema de abastecimento de água da área urbana do Município de Pains-MG\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"( ) Fechado\\n( x ) Aberto-Fechado\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não se aplica a licitação exclusiva para Microempresas – ME e Empresas de Pequeno Porte – EPP\"}]}",
+  "tokens_entrada": 12318,
+  "tokens_saida": 1335
+}

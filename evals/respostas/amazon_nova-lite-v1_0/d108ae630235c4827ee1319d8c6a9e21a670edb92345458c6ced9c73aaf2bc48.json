@@ -1,0 +1,9 @@
+{
+  "chave": "d108ae630235c4827ee1319d8c6a9e21a670edb92345458c6ced9c73aaf2bc48",
+  "custo_usd": "0.00082188",
+  "latencia_ms": 2027,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"5% do valor total do contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A CONTRATADA deverá apresentar à SANEPAR a garantia de execução do contrato, correspondente a 5% (cinco por cento) do valor total do contrato, impostergável em até 10 (dez) dias úteis após a assinatura do contrato, na Unidade Gestora do contrato, conforme item 28 e subitens do edital e disposto a seguir:\"}, {\"campo\": \"pagamento\", \"valor\": \"30 dias contados a partir da apresentação do processo de faturamento\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O prazo de pagamento será de 30 (trinta) dias contados a partir da apresentação do processo de faturamento, devidamente protocolado, correspondente aos serviços realizados pela Contratada no período.\"}]}",
+  "tokens_entrada": 12758,
+  "tokens_saida": 235
+}

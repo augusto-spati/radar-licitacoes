@@ -1,0 +1,9 @@
+{
+  "chave": "24c545403037b5b3638eeaa07f9a7663b429014ad9e11d31f0f1e46086804b83",
+  "custo_usd": "0.044076",
+  "latencia_ms": 11248,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa moratória por atraso injustificado no início ou na execução\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O atraso injustificado no início ou na execução dos serviços poderá ensejar multa\"}, {\"campo\": \"penalidade\", \"valor\": \"multa compensatória por inexecução parcial ou total\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A inexecução parcial ou total poderá ensejar multa compensatória nos percentuais\"}, {\"campo\": \"penalidade\", \"valor\": \"multa contratual pela matriz de ocorrências (M = N × P × T)\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"multiplicador da faixa aplicável (T), mediante a fórmula M = N × P × T, respeitados o\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"aplicativo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"execução por aplicativo móvel, sincronização de dados,\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"gps\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A plataforma deverá permitir monitoramento em tempo real das equipes,\"}, {\"campo\": \"pagamento\", \"valor\": \"remuneração conforme planilha de composição unitária de preço\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A remuneração dos serviços das vistorias técnicas discriminadas será efetuada de\"}]}",
+  "tokens_entrada": 13513,
+  "tokens_saida": 1705
+}

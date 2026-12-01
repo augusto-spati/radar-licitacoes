@@ -1,0 +1,9 @@
+{
+  "chave": "74002d50fa2e6be0fb3e27e81d2741340127807155a2692fbcf0c53da70ad740",
+  "custo_usd": "0.053488",
+  "latencia_ms": 10459,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução do contrato (caução em dinheiro, seguro garantia ou fiança bancária)\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A Contratada prestará a título de garantia de execução contratual o correspondente a 5% (cinco\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Comprovar o vínculo do(s) profissional(ais) responsável(eis) técnico(s), indicado(s) no Modelo\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"em nome do Responsável Técnico constante da Declaração de\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O início do prazo de execução dos contratos se dará em até 30 (trinta) dias da data do contrato\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 24, \"unidade\": \"horas\", \"trecho\": \"A Contratada compromete-se a atender às determinações da fiscalização da Sanepar no prazo\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por não apresentação da garantia de execução\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"assim como a não apresentação do documento acarretará a rescisão do contrato, com aplicação das penalidades cabíveis.\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por descumprimento de obrigações trabalhistas, previdenciárias e sociais\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ensejará a aplicação das sanções cabíveis, podendo culminar com a rescisão contratual.\"}]}",
+  "tokens_entrada": 18139,
+  "tokens_saida": 1721
+}

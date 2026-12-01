@@ -1,0 +1,9 @@
+{
+  "chave": "d20242cbc79b4b9451247dae6a6b793fdcd697edcd69bfe71593fa2d6a5a7a58",
+  "custo_usd": "0.0004536",
+  "latencia_ms": 1313,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"indice_contabil\", \"valor\": \"lc\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"sg\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.\"}]}",
+  "tokens_entrada": 2961,
+  "tokens_saida": 315
+}

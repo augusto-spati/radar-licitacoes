@@ -1,0 +1,9 @@
+{
+  "chave": "23dba1dbc7a461e939cdbb8353b520ba2e0312e60864806281b01c4efe9f3202",
+  "custo_usd": "0.00048108",
+  "latencia_ms": 882,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 7814,
+  "tokens_saida": 51
+}

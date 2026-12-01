@@ -1,0 +1,9 @@
+{
+  "chave": "3ca44218fafed774ffb1cab0eca59b53f2406663ac2927f708f83a56bc9afa5b",
+  "custo_usd": "0.0005185",
+  "latencia_ms": 1686,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"8.8.2.6. A última auditoria contábil-financeira da cooperativa, conforme dispõe o art. 112 da Lei n. 5.764, de 1971, ou uma declaração, sob as penas da lei, de que tal auditoria não foi exigida pelo órgão fiscalizador\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"8.8.2.4. Edital de convocação e ata da última assembleia geral, e registro de presença dos cooperados presentes nessa assembleia;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"8.8.2.7. Documentação que seja demonstrativa de atuação em regime cooperado, com repartição de receitas e despesas entre os cooperados, caso essa circunstância não esteja evidenciada na documentação a ser apresentada para atendimento aos subitens anteriores.\"}]}",
+  "tokens_entrada": 3175,
+  "tokens_saida": 402
+}

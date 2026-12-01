@@ -1,0 +1,9 @@
+{
+  "chave": "29ffa3598d65976eebc0e8cfb9dc444b37f94adc7d9dd9b5b84c94b24076b5e9",
+  "custo_usd": "0.034044",
+  "latencia_ms": 5063,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"39.1. A subcontratação não será permitida.\"}, {\"campo\": \"reajuste\", \"valor\": \"INCC\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A = INCC - Índice Nacional da Construção Civil - Mão de Obra - Código 1465152\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"B = IPCA - Índice de Preços ao Consumidor Amplo – IBGE\"}]}",
+  "tokens_entrada": 13517,
+  "tokens_saida": 701
+}

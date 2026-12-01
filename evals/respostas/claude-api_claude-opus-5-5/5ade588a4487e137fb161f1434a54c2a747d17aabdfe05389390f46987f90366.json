@@ -1,0 +1,9 @@
+{
+  "chave": "5ade588a4487e137fb161f1434a54c2a747d17aabdfe05389390f46987f90366",
+  "custo_usd": "0.032664",
+  "latencia_ms": 8180,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_municipal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PROVA DE REGULARIDADE para com a FAZENDA MUNICIPAL\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_fgts\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"perante o Gestor do Fundo de Garantia por Tempo de Serviço\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_trabalhista\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prova de inexistência de débitos inadimplidos perante a Justiça do\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prova de inscrição no Cadastro de Contribuintes do Estado ou\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"fornecimento de produtos da natureza e similares com o objeto da licitação (mínimo de 1% da quantidade do(s) item(ns) ofertado(s))\", \"numero\": 1, \"unidade\": \"%\", \"trecho\": \"deverá ser de pelo menos 1% da quantidade ora citada no total do(s) item(ns)\"}]}",
+  "tokens_entrada": 2926,
+  "tokens_saida": 1048
+}

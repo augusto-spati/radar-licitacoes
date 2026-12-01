@@ -1,0 +1,9 @@
+{
+  "chave": "45196d4c5713abb6a432cf60b8b2ee02ede7304460f3222d96eaadbdef81b107",
+  "custo_usd": "0.068332",
+  "latencia_ms": 5916,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"reajuste\", \"valor\": \"fórmula paramétrica (INCC, INCC Mão de Obra, IPA-DI, INCC-DI)\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A = INCC - Índice Nacional da Construção Civil - GERAL - Coluna 06 - Código 1464783\"}]}",
+  "tokens_entrada": 13963,
+  "tokens_saida": 624
+}

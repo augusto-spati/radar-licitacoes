@@ -1,0 +1,9 @@
+{
+  "chave": "3a1ffcecd3c6f70b087535f6468dd1ab5f6d38846a7a1c57cb819a4a1689dbdc",
+  "custo_usd": "0.0007704",
+  "latencia_ms": 1388,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"ART/RRT/TRT de execução da obra e de projeto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ART/TRT/RRT de execução da obra (civil / mecânica / elétrica / pneumática, de comunicação e de Automação, supressão vegetal (florestal, biologia, agronomia), outros serviços especializados que exigem habilitação legal) e de projeto (quando houver).\"}]}",
+  "tokens_entrada": 12316,
+  "tokens_saida": 131
+}

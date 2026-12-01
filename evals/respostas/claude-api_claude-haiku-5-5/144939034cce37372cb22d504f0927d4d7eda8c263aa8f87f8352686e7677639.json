@@ -1,0 +1,9 @@
+{
+  "chave": "144939034cce37372cb22d504f0927d4d7eda8c263aa8f87f8352686e7677639",
+  "custo_usd": "0.0017405",
+  "latencia_ms": 2436,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"2.336.840,73\", \"numero\": null, \"unidade\": \"reais\", \"trecho\": \"DOIS MILHOES E TREZENTOS E TRINTA E SEIS MIL E OITOCENTOS E QUARENTA REAIS E SETENTA E TRES CENTAVOS\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"6.3. Verificadas as condições de participação e de utilização do tratamento favorecido, o pregoeiro examinará a proposta classificada em primeiro lugar quanto à adequação ao objeto e à compatibilidade do preço em relação ao máximo estipulado para contratação neste edital e em seus anexos.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"Qualquer pessoa é parte legítima para impugnar este Edital por irregularidade na aplicação da Lei nº 14.133, de 2021, devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"6.5.1.1. Entende-se por preço unitário o custo unitário acrescido do B.D.I. onde o resultado não poderá ser superior a 10% do preço unitário adotado pela Administração na planilha base desta Licitação.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"faturamento_ou_rentabilidade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.1. Para fins de habilitação, nos termos dos arts. 62 a 70 da Lei n° 14.133/2021, serão exigidos os documentos previstos no Anexo 10 deste edital.\"}]}",
+  "tokens_entrada": 14060,
+  "tokens_saida": 669
+}

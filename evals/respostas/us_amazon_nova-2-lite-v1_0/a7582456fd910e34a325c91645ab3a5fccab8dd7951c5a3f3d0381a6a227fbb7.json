@@ -1,0 +1,9 @@
+{
+  "chave": "a7582456fd910e34a325c91645ab3a5fccab8dd7951c5a3f3d0381a6a227fbb7",
+  "custo_usd": "0.00507672",
+  "latencia_ms": 4441,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"reajuste\", \"valor\": \"INCC\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os preços propostos para a execucão do objeto desta Licitação poderão ser reajustados, desde que observado o disposto abaixo:\"}, {\"campo\": \"reajuste\", \"valor\": \"IPA-DI\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os preços propostos para a execução do objeto desta Licitação poderão ser reajustados, desde que observado o disposto abaixo:\"}, {\"campo\": \"reajuste\", \"valor\": \"INCC-DI\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os preços propostos para a execução do objeto desta Licitação poderão ser reajustados, desde que observado o disposto abaixo:\"}]}",
+  "tokens_entrada": 13034,
+  "tokens_saida": 282
+}

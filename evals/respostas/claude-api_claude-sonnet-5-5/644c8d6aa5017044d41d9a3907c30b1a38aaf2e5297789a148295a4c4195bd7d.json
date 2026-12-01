@@ -1,0 +1,9 @@
+{
+  "chave": "644c8d6aa5017044d41d9a3907c30b1a38aaf2e5297789a148295a4c4195bd7d",
+  "custo_usd": "0.049344",
+  "latencia_ms": 8100,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"específico no CREA /CRT) e emissão de ART;\"}, {\"campo\": \"pagamento\", \"valor\": \"medição por etapas finalizadas conforme Tabela de Medição e Faturamento\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A medição deve ser realizada conforme etapas finalizadas no período, item\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por atraso no cumprimento de marco intermediário\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"com incidência de multa conforme subitem 2 do item V da IT/ENG/0065 em\"}]}",
+  "tokens_entrada": 18987,
+  "tokens_saida": 1137
+}

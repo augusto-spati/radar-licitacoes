@@ -1,0 +1,9 @@
+{
+  "chave": "0df13b909113809125d99685051582f54bb492380a4746cb865688db5249ea1a",
+  "custo_usd": "0.000327",
+  "latencia_ms": 1172,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"até o 3º (terceiro) dia útil que anteceder a data de abertura do certame, isto é, até 27/01/2027 (art. 164 da Lei nº 14.133/2021).\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"registro_conselho\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"devidamente reconhecidas pelo Conselho Regional de Engenharia e Agronomia – CREA ou pelo Conselho de Arquitetura e Urbanismo do Brasil – CAU\"}]}",
+  "tokens_entrada": 1985,
+  "tokens_saida": 257
+}

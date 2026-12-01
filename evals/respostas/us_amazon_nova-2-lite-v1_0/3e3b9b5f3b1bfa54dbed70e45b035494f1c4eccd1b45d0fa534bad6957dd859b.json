@@ -1,0 +1,9 @@
+{
+  "chave": "3e3b9b5f3b1bfa54dbed70e45b035494f1c4eccd1b45d0fa534bad6957dd859b",
+  "custo_usd": "0.00584474",
+  "latencia_ms": 1838,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"1.397.565,97R$      1.257.765,22R$   139.800,75R$\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"O VALOR DO BDI ADOTADO É DE : 25,00\"}]}",
+  "tokens_entrada": 16628,
+  "tokens_saida": 130
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "b881e935065ccabbd335105abe543d3ccb83268723863eaa21d8ca2b300ace81",
+  "custo_usd": "0.00087348",
+  "latencia_ms": 3257,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo para iniciar ou mobilizar\", \"numero\": 0, \"unidade\": \"dias\", \"trecho\": \"\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"aplicativo\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"O prazo para apresentação das razões recursais será de 3 (três) dias úteis contados da manifestação de interpor recurso e/ou do encerramento da sessão.\"}]}",
+  "tokens_entrada": 12918,
+  "tokens_saida": 410
+}

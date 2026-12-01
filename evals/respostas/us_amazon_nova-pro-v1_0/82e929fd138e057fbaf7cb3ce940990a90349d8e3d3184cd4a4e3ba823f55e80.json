@@ -1,0 +1,9 @@
+{
+  "chave": "82e929fd138e057fbaf7cb3ce940990a90349d8e3d3184cd4a4e3ba823f55e80",
+  "custo_usd": "0.0110744",
+  "latencia_ms": 3789,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"dias\", \"trecho\": \"O prazo de execução dos serviços é de ***** (*****) dias e terá início no dia imediatamente posterior à data da ordem de serviço, ou, no caso de não assinatura da ordem de serviço, no trigésimo primeiro dia da data do contrato.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"reais\", \"trecho\": \"O preço total final dos serviços/obras é de R$ __________ (____________________________), tendo como base a data da referência orçamentária (01/06/2025).\"}]}",
+  "tokens_entrada": 12699,
+  "tokens_saida": 286
+}

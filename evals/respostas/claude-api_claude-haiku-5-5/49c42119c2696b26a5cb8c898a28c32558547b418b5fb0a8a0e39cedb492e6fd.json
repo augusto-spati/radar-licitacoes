@@ -1,0 +1,9 @@
+{
+  "chave": "49c42119c2696b26a5cb8c898a28c32558547b418b5fb0a8a0e39cedb492e6fd",
+  "custo_usd": "0.0003674",
+  "latencia_ms": 1429,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 5, \"unidade\": \"dias úteis\", \"trecho\": \"no prazo máximo de 5 (cinco) dias úteis, a CONTRATADA deve apresentar, à área gestora do empreendimento, um Plano de Trabalho\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O Plano de Trabalho deve conter o detalhamento do cronograma físico e financeiro.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será definida sistemática a ser adotada para comunicação entre as partes, bem como meios e procedimento para formalização do início e término de atividades diárias, principalmente para registro dos serviços com remuneração por hora.\"}]}",
+  "tokens_entrada": 1979,
+  "tokens_saida": 339
+}

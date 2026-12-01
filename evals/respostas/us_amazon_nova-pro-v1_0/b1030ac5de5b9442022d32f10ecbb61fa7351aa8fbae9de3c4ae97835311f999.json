@@ -1,0 +1,9 @@
+{
+  "chave": "b1030ac5de5b9442022d32f10ecbb61fa7351aa8fbae9de3c4ae97835311f999",
+  "custo_usd": "0.006428",
+  "latencia_ms": 3645,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.6. O presente certame será processado sob o regime de AMPLA CONCORRÊncia para todos os itens.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.8.9. pessoas jurídicas reunidas em consórcio, uma vez que existem empresas do ramo aptas a participar da licitação e o objeto da licitação não demanda o consorcia mento de empresas para o seu atendimento;\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"3.1. Os licitantes encaminharam, exclusivamente por meio do sistema eletrônico, a proposta com o preço, conforme o critério de julgamento adotado neste Edital, até a data e o horário estabelecidos para abertura da sessão pública.\"}]}",
+  "tokens_entrada": 6583,
+  "tokens_saida": 363
+}

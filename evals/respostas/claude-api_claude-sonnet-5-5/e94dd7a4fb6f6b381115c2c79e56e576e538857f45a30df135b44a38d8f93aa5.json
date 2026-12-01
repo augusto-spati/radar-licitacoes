@@ -1,0 +1,9 @@
+{
+  "chave": "e94dd7a4fb6f6b381115c2c79e56e576e538857f45a30df135b44a38d8f93aa5",
+  "custo_usd": "0.036164",
+  "latencia_ms": 6914,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 27.58, \"unidade\": \"%\", \"trecho\": \"BDI 27,58% 606,76R$                             \\nTotal de Equipamentos e Serviços 2.806,76\"}]}",
+  "tokens_entrada": 13507,
+  "tokens_saida": 915
+}

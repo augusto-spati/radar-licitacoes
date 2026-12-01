@@ -1,0 +1,9 @@
+{
+  "chave": "59c2b33854e7a0323ea917fbd7140a7fd413390fbb5c4cc86fc6e7e9879991cb",
+  "custo_usd": "0.045118",
+  "latencia_ms": 11025,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"medição por quantidades de serviços efetivamente executados\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O valor dos pagamentos será obtido mediante a aplicação dos preços unitários\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"outra_certificacao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Capacitação técnica específica para Trabalho em Altura nos termos da NR-35, com\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"outra_certificacao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Devem possuir idade mínima de 21 anos, CNH compatível e comprovação de\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"produtividade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"e os indicadores de desempenho fixados (eficácia, produtividade e cortesia no trato com\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"aplicativo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CONTRATADA através de software de gestão que monitora as tarefas diárias\"}]}",
+  "tokens_entrada": 13964,
+  "tokens_saida": 1719
+}

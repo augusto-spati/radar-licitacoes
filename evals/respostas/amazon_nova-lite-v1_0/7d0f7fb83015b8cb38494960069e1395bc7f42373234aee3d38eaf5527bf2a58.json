@@ -1,0 +1,9 @@
+{
+  "chave": "7d0f7fb83015b8cb38494960069e1395bc7f42373234aee3d38eaf5527bf2a58",
+  "custo_usd": "0.00097638",
+  "latencia_ms": 3468,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ XX (XX)\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"O valor total da contratação é de R$ XX (XX).\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"14\", \"numero\": 14, \"unidade\": \"meses\", \"trecho\": \"O prazo de vigência do contrato é de 14 (quatorze) meses a contar da sua assinatura,\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"Não será admitida a subcontratação do objeto.\"}, {\"campo\": \"pagamento\", \"valor\": \"ordem bancária\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O pagamento será realizado através de ordem bancária, para crédito em banco, agência e conta-corrente indicados pelo contratado.\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": 1, \"unidade\": \"anos\", \"trecho\": \"Os preços inicialmente contratados serão fixos e irreajustáveis no prazo de um ano contado da data base do orçamento, que é MAR/2026,\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"5%\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A CONTRATADA deverá apresentar no prazo máximo de até 10 (dez) dias úteis a contar da assinatura do contrato, comprovante de prestação de garantia de execução, nos moldes do art. 96 da Lei n.º 14.133/2021, no valor de 5% (cinco por cento) do valor do contrato.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa moratória\", \"numero\": 0.1, \"unidade\": \"%\", \"trecho\": \"PERCENTUAL DIÁRIO: 0,1% (um décimo por cento) ao dia sobre o valor global do contrato;\"}]}",
+  "tokens_entrada": 14277,
+  "tokens_saida": 499
+}

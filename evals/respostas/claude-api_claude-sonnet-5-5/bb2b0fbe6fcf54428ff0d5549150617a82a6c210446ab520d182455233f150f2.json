@@ -1,0 +1,9 @@
+{
+  "chave": "bb2b0fbe6fcf54428ff0d5549150617a82a6c210446ab520d182455233f150f2",
+  "custo_usd": "0.040224",
+  "latencia_ms": 8346,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"reajuste\", \"valor\": \"INCC\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A = INCC - Índice Nacional da Construção Civil - GERAL - Coluna 06 - Código 1464783\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"vem, pela presente, indicar a V.Sas. o(s) profissional(is) responsável(is) técnico(s)\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"os vínculos do(s) profissional(ais) responsável(eis) técnico(s) (indicados no Modelo \\nC), no caso de ser a vencedora da presente Licitação\"}]}",
+  "tokens_entrada": 14047,
+  "tokens_saida": 1213
+}

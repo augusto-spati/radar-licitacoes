@@ -1,0 +1,9 @@
+{
+  "chave": "cc2cac9847b15a132c662fbcfd98572740d160df061d2c0be0c2262b1f3db0c0",
+  "custo_usd": "0.001301",
+  "latencia_ms": 710,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12630,
+  "tokens_saida": 76
+}

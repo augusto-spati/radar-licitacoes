@@ -1,0 +1,9 @@
+{
+  "chave": "ad80848b8f116be12fb66b938387b8e7788cdf38d354b7f99025f88ebb7bd226",
+  "custo_usd": "0.00502403",
+  "latencia_ms": 2045,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"tecnica_e_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Critério de Julgamento \\n Menor Preço Técnica e Preço \\n Por item Por lote Global\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Modo de Disputa Fechado Aberto/Fechado Fechado/Aberto\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O prazo de validade da proposta não será inferior a 60 (sessenta) dias, a contar da data de sua apresentação.\"}]}",
+  "tokens_entrada": 13291,
+  "tokens_saida": 232
+}

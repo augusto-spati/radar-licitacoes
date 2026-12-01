@@ -1,0 +1,9 @@
+{
+  "chave": "9ea3ee30098ba57e1d9d10f4c74ddb516458e8e9f2d33169be19a358f990d5b9",
+  "custo_usd": "0.00520938",
+  "latencia_ms": 2763,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O fornecedor será selecionado por meio da realização de LICITAÇÃO, na modalidade CONCORRÊNCIA, sob a forma ELETRÔNICA, com adoção do critério de julgamento pelo MENOR PREÇO.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O fornecedor será selecionado por meio da realização de LICITAÇÃO, na modalidade CONCORRÊNCIA, sob a forma ELETRÔNICA, com adoção do critério de julgamento pelo MENOR PREÇO.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os pagamentos serão efetuados em conformidade com as medições, correspondendo às etapas concluídas e pagamentos periódicos conforme indicado no item 7.2 neste termo de referência.\"}]}",
+  "tokens_entrada": 12686,
+  "tokens_saida": 372
+}

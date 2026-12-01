@@ -1,0 +1,9 @@
+{
+  "chave": "2706b89c321a8aa6f880940882e5b48ccfde9990bacac678489b01ef60d35516",
+  "custo_usd": "0.0015539",
+  "latencia_ms": 2267,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"considerando o julgamento da licitação na modalidade de pregão, na forma eletrônico, para REGISTRO DE PREÇOS do PREGÃO ELETRÔNICO Nº 064/2026\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Após o interregno de um ano, mediante pedido do contratado, os preços iniciais serão reajustados, mediante a aplicação, pelo contratante, do Índice Nacional de Preços ao Consumidor Amplo - IPCA, exclusivamente para as obrigações iniciadas e concluídas após a ocorrência da anualidade.\"}, {\"campo\": \"pagamento\", \"valor\": \"pagamento em até 30 dias após entrega do produto e recebimento da Nota Fiscal/Fatura atestada\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O CONTRATANTE efetuará o pagamento em até 30 (trinta) dias da entrega do produto, a contar do primeiro dia útil após o recebimento da Nota Fiscal/Fatura (inclusive arquivo XML – Nota Fiscal Eletrônica) devidamente atestada pelo setor competente\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O objetivo do presente é a contratação de empresa para fornecimento parcelado de kit completo varetas aparelho manual e peças para desobstrução de rede de esgoto\"}]}",
+  "tokens_entrada": 12619,
+  "tokens_saida": 584
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "19e8449ff800a0ae0a109acc13f69cb1855f0151b040bd2ab2519ece521d33d2",
+  "custo_usd": "0.0009435",
+  "latencia_ms": 4064,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Manuel\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"do Município de São Manuel\"}, {\"campo\": \"pagamento\", \"valor\": \"em até 30 (trinta) dias\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O pagamento será efetuado em até 30 (trinta) dias, contados da data da entrega efetiva de cada parcela, após a apresentação da nota fiscal/fatura devidamente atestada pelos servidores responsáveis.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": 1, \"unidade\": \"%\", \"trecho\": \"Moraária de 1% (um por cento) por dia de atraso injustificado sobre o valor da parcela inadimplida, até o limite de 20 (vinte) dias;\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo para iniciar\", \"numero\": 0, \"unidade\": \"dias\", \"trecho\": \"\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"nota fiscal\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"A Contratada apresentará à Prefeitura Municipal de São Manuel a nota fiscal/fatura.\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"modo_disputa\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"prazo_processo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13413,
+  "tokens_saida": 578
+}

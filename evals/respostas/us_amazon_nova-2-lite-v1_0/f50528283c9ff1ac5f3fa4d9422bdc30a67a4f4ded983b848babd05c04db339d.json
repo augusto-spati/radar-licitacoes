@@ -1,0 +1,9 @@
+{
+  "chave": "f50528283c9ff1ac5f3fa4d9422bdc30a67a4f4ded983b848babd05c04db339d",
+  "custo_usd": "0.00544698",
+  "latencia_ms": 4272,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"percentual\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Patrimônio Líquido de 5% (cinco por cento) do valor da proposta.\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"percentual\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"Patrimônio Líquido de 10% (dez por cento) do valor da proposta.\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"percentual\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"Patrimônio Líquido de 20% (vinte por cento) do valor da proposta.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"LC - Liquidez Corrente ≥ 1,50;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"LG - Liquidez Geral ≥ 1,50.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"eg\", \"numero\": 0.5, \"unidade\": \"<=\", \"trecho\": \"EG - Endividamento Geral ≤ 0,50;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lc\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"LC - Liquidez Corrente ≥ 1,00;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"LG - Liquidez Geral ≥ 1,00.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"eg\", \"numero\": 1, \"unidade\": \"<=\", \"trecho\": \"EG - Endividamento Geral ≤ 1,00.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 0.9, \"unidade\": \">=\", \"trecho\": \"LG - Liquidez Geral ≥ 0,90.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"eg\", \"numero\": 1, \"unidade\": \"<=\", \"trecho\": \"EG - Endividamento Geral ≤ 1,00.\"}]}",
+  "tokens_entrada": 11406,
+  "tokens_saida": 612
+}

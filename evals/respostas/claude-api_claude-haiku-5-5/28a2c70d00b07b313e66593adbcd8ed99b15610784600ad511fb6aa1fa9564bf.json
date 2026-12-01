@@ -1,0 +1,9 @@
+{
+  "chave": "28a2c70d00b07b313e66593adbcd8ed99b15610784600ad511fb6aa1fa9564bf",
+  "custo_usd": "0.0014539",
+  "latencia_ms": 1527,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Descrever as atividades as quais são de responsabilidade técnica do(s) engº(s) Responsável(eis) Técnico(s) indicado(s) no Modelo C do edital\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Devem ser emitidas as ART/RRT/TRTs de todos os profissionais que participam da execução dos serviços contratados, e as ART/RRT/TRTs devem ser vinculadas à ART principal da contratação\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A reunião deve ser realizada com a presença do(s) engº(s) Responsável(eis) Técnico(s) pela Contratada indicado(s) no Modelo C do edital\"}]}",
+  "tokens_entrada": 12659,
+  "tokens_saida": 376
+}

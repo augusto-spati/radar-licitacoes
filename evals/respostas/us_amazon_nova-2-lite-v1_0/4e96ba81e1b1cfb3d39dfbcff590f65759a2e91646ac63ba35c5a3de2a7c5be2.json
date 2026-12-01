@@ -1,0 +1,9 @@
+{
+  "chave": "4e96ba81e1b1cfb3d39dfbcff590f65759a2e91646ac63ba35c5a3de2a7c5be2",
+  "custo_usd": "0.00458447",
+  "latencia_ms": 2654,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: Menor preço por ITEM\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ABERTURA E ANÁLISE DE PROPOSTAS - INÍCIO DA SESSÃO PÚBLICA: 11/11/2026 às 8h30min.\"}]}",
+  "tokens_entrada": 12109,
+  "tokens_saida": 214
+}

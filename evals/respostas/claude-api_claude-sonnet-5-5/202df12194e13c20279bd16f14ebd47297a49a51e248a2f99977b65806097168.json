@@ -1,0 +1,9 @@
+{
+  "chave": "202df12194e13c20279bd16f14ebd47297a49a51e248a2f99977b65806097168",
+  "custo_usd": "0.028902",
+  "latencia_ms": 5875,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 24, \"unidade\": \"horas\", \"trecho\": \"Veículos, máquinas e equipamentos a serem mobilizados em até 24 horas após solicitação\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 24, \"unidade\": \"horas\", \"trecho\": \"comunicando a fiscalização em até 24 horas do fato que levou a ocorrência.\"}]}",
+  "tokens_entrada": 10426,
+  "tokens_saida": 805
+}

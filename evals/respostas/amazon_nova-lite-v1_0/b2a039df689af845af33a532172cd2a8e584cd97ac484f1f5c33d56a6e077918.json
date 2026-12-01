@@ -1,0 +1,9 @@
+{
+  "chave": "b2a039df689af845af33a532172cd2a8e584cd97ac484f1f5c33d56a6e077918",
+  "custo_usd": "0.00070284",
+  "latencia_ms": 1625,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"registro do contrato de trabalho na CTPS\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O compromisso de não permitir o trabalho de empregados sem registros e em condições contrárias às normas de segurança e saúde no trabalho estende-se às obras executadas por empregados das empresas contratadas pela FDE, ou de suas subcontratadas e empresas especializadas, quando assim ocorrer.\"}]}",
+  "tokens_entrada": 11026,
+  "tokens_saida": 172
+}

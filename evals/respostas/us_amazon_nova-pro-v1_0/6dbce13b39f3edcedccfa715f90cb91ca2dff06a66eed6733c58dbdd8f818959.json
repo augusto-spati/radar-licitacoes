@@ -1,0 +1,9 @@
+{
+  "chave": "6dbce13b39f3edcedccfa715f90cb91ca2dff06a66eed6733c58dbdd8f818959",
+  "custo_usd": "0.0122176",
+  "latencia_ms": 5222,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"obrigatoria\", \"numero\": 3, \"unidade\": \"dias\", \"trecho\": \"A CONTRATADA, em vistorias solicitadas em nossos Postos de Atendimento, (o SeMAE identificará esta caracterização), deverá executar agendamento prévio para a visita ao imóvel, este agendamento deverá ser feito por meio telefônico e poderá contemplar avisos de confirmação via SMS, comparecendo no local designado pela Demanda de vistoria, três vezes, em dias diferentes e em horários diferentes.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 15, \"unidade\": \"dias\", \"trecho\": \"A CONTRATADA deverá atender o prazo máximo de 15 (quinze) dias corridos, contados a partir do recebimento das respectivas Demandas para sua execução eletronicamente no sistema DOL.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"horas\", \"trecho\": \"As Demandas que forem classificadas pelo SeMAE como EMERGENCIAIS serão encaminhadas à CONTRATADA previamente por meio eletrônico e concluídas em até 12 (doze) horas ininterruptas, após o recebimento da Demanda.\"}]}",
+  "tokens_entrada": 13380,
+  "tokens_saida": 473
+}

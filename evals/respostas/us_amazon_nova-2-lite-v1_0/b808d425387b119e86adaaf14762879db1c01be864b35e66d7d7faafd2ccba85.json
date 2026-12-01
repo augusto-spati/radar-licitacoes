@@ -1,0 +1,9 @@
+{
+  "chave": "b808d425387b119e86adaaf14762879db1c01be864b35e66d7d7faafd2ccba85",
+  "custo_usd": "0.00417989",
+  "latencia_ms": 3360,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"15.1 - Não haverá exigência de garantia de execução para a presente licitação.\"}]}",
+  "tokens_entrada": 11733,
+  "tokens_saida": 112
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "c7a3ddd545da7142bc9f2a5bd6aa5c4722d24c1c0485c0f051a66714faeebb3b",
+  "custo_usd": "0.039068",
+  "latencia_ms": 8075,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A Contratada deverá fornecer, mensalmente, relação de todos os empregados utilizados para a \\nexecução dos serviços, comprovando o recolhimento dos encargos sociais e trabalhistas correspondentes.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipamento\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os veículos, máquinas e equipamentos, abaixo indicados, deverão estar disponíveis e distribuídos \\nentre as equipes e o canteiro em quantidades suficientes para atender as necessidades dos serviços.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 24, \"unidade\": \"horas\", \"trecho\": \"a Contratada deverá \\nsubstituir por outro, com as mesmas características dos substituídos, comunicando a fiscalização em até \\n24 horas do fato que levou a ocorrência.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 24, \"unidade\": \"horas\", \"trecho\": \"5.9.3 Veículos, máquinas e equipamentos a serem mobilizados em até 24 horas após solicitação\"}]}",
+  "tokens_entrada": 4712,
+  "tokens_saida": 1011
+}

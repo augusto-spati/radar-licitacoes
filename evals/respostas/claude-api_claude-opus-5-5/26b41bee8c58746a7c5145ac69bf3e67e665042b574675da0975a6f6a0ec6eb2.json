@@ -1,0 +1,9 @@
+{
+  "chave": "26b41bee8c58746a7c5145ac69bf3e67e665042b574675da0975a6f6a0ec6eb2",
+  "custo_usd": "0.098424",
+  "latencia_ms": 7865,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Cambuí\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"destinados à execução de duas adutoras de água tratada do Sistema de Abastecimento Público do Município de Cambuí/MG\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ABERTURA E ANÁLISE DE PROPOSTAS - INÍCIO DA SESSÃO PÚBLICA: 11/11/2026 às 8h30min.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: Menor preço por ITEM\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será concedido tratamento favorecido para as microempresas e empresas de pequeno porte\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não emprega menor de 18 anos em trabalho noturno, perigoso ou insalubre\"}]}",
+  "tokens_entrada": 19701,
+  "tokens_saida": 981
+}

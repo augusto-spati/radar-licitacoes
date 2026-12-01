@@ -1,0 +1,9 @@
+{
+  "chave": "0ba4ea6af59b12fa66a854499b661b32716725e50adc6e0a14bbbaaf376839a7",
+  "custo_usd": "0.00090612",
+  "latencia_ms": 3420,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 114.7, \"unidade\": \"m\", \"trecho\": \"Para fins de qualificação técnico-operacional, deverá ser comprovada a execução de rede coletora de esgoto com tubulação de diâmetro nominal igual ou superior a DN 200 mm, em quantitativo mínimo de 114,70 m (cento e quatorze metros e setenta centímetros).\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"As despesas decorrentes desta licitação onerarão a seguinte dotação orçamentária do corrente exercício:\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por infração\", \"numero\": 0.005, \"unidade\": \"%\", \"trecho\": \"A multa será recolhida em percentual de 0,5% a 30% incidente sobre o valor da proposta do licitante que deu causa a infração, recolhida no prazo máximo de 30 (trinta) dias úteis, a contar da comunicação oficial.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 5, \"unidade\": \"dias\", \"trecho\": \"Havendo alguma restrição na comprovação da regularidade fiscal e trabalhista das microempresas e empresas de pequeno porte, será assegurado o prazo de 5 (cinco) dias úteis, a contar da declaração do vencedor do certame, prorrogáveis por igual período, a critério da Administração, para a regularização da documentação com emissão de certidões negativas ou positivas com efeito de negativas.\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13270,
+  "tokens_saida": 458
+}

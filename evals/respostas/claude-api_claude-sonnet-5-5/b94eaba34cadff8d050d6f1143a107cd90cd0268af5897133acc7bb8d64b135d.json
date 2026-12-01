@@ -1,0 +1,9 @@
+{
+  "chave": "b94eaba34cadff8d050d6f1143a107cd90cd0268af5897133acc7bb8d64b135d",
+  "custo_usd": "0.044568",
+  "latencia_ms": 2909,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: Menor preço\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Para o item 01 (único), a participação é ampla, sendo aplicáveis as regras de tratamento favorecido\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será admitida a participação de pessoas jurídicas em consórcio, nos termos do art. 15 da Lei nº 14.133, de 2021.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DATA DA ABERTURA DA SESSÃO PÚBLICA: 17/12/2026\"}]}",
+  "tokens_entrada": 20184,
+  "tokens_saida": 420
+}

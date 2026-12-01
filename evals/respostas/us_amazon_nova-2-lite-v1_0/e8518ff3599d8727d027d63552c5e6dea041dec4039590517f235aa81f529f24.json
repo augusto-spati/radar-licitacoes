@@ -1,0 +1,9 @@
+{
+  "chave": "e8518ff3599d8727d027d63552c5e6dea041dec4039590517f235aa81f529f24",
+  "custo_usd": "0.00470173",
+  "latencia_ms": 2007,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 9000, \"unidade\": \"reais\", \"trecho\": \"9.1. O valor máximo estimado e aceitável da contratação é de R$ 9.000,00 (nove mil reais), apurado a partir da mediana da pesquisa formal de preços realizada na plataforma Vilarga Sistemas (Mapa de Apuração de Preços ID 175957, de 18/11/2026), compatível com o limite da Emenda Parlamentar Impositiva Individual nº 01/2025.\"}]}",
+  "tokens_entrada": 12581,
+  "tokens_saida": 200
+}

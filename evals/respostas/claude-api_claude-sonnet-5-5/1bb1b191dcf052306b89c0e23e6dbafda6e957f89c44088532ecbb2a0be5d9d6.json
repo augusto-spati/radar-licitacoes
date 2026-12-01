@@ -1,0 +1,9 @@
+{
+  "chave": "1bb1b191dcf052306b89c0e23e6dbafda6e957f89c44088532ecbb2a0be5d9d6",
+  "custo_usd": "0.050106",
+  "latencia_ms": 8184,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"tecnica_e_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A adoção do critério de julgamento Técnica e Preço mostra-se tecnicamente\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução dosserviçosserá de 12 (doze) meses contados da data\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Rafard\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Básico do Município de Rafard/SP é necessária, adequada, conveniente e plenamente\"}, {\"campo\": \"pagamento\", \"valor\": \"medição, após aprovação dos produtos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"atestar as medições para pagamento somente após aprovação dos produtos.\"}]}",
+  "tokens_entrada": 18663,
+  "tokens_saida": 1278
+}

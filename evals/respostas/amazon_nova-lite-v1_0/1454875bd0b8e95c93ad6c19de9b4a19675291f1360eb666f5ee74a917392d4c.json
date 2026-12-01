@@ -1,0 +1,9 @@
+{
+  "chave": "1454875bd0b8e95c93ad6c19de9b4a19675291f1360eb666f5ee74a917392d4c",
+  "custo_usd": "0.00098448",
+  "latencia_ms": 3278,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"análises de cor\", \"numero\": 15, \"unidade\": \"un\", \"trecho\": \"No mínimo 15 análises de cor por mês;\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"análises de turbidez\", \"numero\": 15, \"unidade\": \"un\", \"trecho\": \"No mínimo 15 análises de turbidez por mês;\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"análises de coliformes totais\", \"numero\": 15, \"unidade\": \"un\", \"trecho\": \"No mínimo 15 análises de coliformes totais por mês;\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"análises de E. coli\", \"numero\": 15, \"unidade\": \"un\", \"trecho\": \"No mínimo 15 análises de E. coli por mês;\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"análises de DBO\", \"numero\": 10, \"unidade\": \"un\", \"trecho\": \"No mínimo 10 análises de DBO por ano;\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"análises de DQO\", \"numero\": 10, \"unidade\": \"un\", \"trecho\": \"No mínimo 10 análises de DQO por ano;\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"análises de pH\", \"numero\": 8, \"unidade\": \"un\", \"trecho\": \"No mínimo 08 análises de pH por ano;\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"análises de Óleos e graxas\", \"numero\": 8, \"unidade\": \"un\", \"trecho\": \"No mínimo 08 análises de Óleos e graxas por ano.\"}]}",
+  "tokens_entrada": 14516,
+  "tokens_saida": 473
+}

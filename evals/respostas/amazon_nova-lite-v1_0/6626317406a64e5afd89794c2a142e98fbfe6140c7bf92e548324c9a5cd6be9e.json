@@ -1,0 +1,9 @@
+{
+  "chave": "6626317406a64e5afd89794c2a142e98fbfe6140c7bf92e548324c9a5cd6be9e",
+  "custo_usd": "0.00085548",
+  "latencia_ms": 2446,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"720\", \"numero\": 720, \"unidade\": \"dias\", \"trecho\": \"O prazo de execução é de 720 dias.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que estejam constituídas sob a forma de consórcio.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será realizada em sessão pública, no modo de disputa fechado.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"maior_desconto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O critério de julgamento será o de maior desconto por lote.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"5473567.68\", \"numero\": 5473567.68, \"unidade\": \"reais\", \"trecho\": \"O preço máximo admitido é de R$ 5.473.567,68 (cinco milhões, quatrocentos e setenta e três mil, quinhentos e sessenta e sete reais e sessenta e oito centavos).\"}]}",
+  "tokens_entrada": 12934,
+  "tokens_saida": 331
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "f5f1b3d465104bdb910cfedc3adc59d82c91265f625704fb06c059be8f52b851",
+  "custo_usd": "0.0014814",
+  "latencia_ms": 1318,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não poderão participar da presente Licitação empresas:\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"e) que estejam constituídas sob a forma de consórcio.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"No caso de microempresas e/ou empresas de pequeno porte ficarem com o percentual de até\"}]}",
+  "tokens_entrada": 13719,
+  "tokens_saida": 219
+}

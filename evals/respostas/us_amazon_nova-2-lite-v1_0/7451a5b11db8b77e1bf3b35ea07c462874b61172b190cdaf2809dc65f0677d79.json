@@ -1,0 +1,9 @@
+{
+  "chave": "7451a5b11db8b77e1bf3b35ea07c462874b61172b190cdaf2809dc65f0677d79",
+  "custo_usd": "0.00474144",
+  "latencia_ms": 3236,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O objetivo do presente é a contratação de empresa para fornecimento parcelado de kit completo varetas aparelho manual e peças para desobstrução de rede de esgoto, de acordo com planilha anexa, parte integrante deste contrato.\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"fornecimento parcelado de kit completo varetas aparelho manual e peças para desobstrução de rede de esgoto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O objetivo do presente é a contratação de empresa para fornecimento parcelado de kit completo varetas aparelho manual e peças para desobstrução de rede de esgoto, de acordo com planilha anexa, parte integrante deste contrato.\"}]}",
+  "tokens_entrada": 12068,
+  "tokens_saida": 276
+}

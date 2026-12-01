@@ -1,0 +1,9 @@
+{
+  "chave": "f0fc15660ed46b712bca85bb415febff2c30a416d125a0499fa4c7ab7d00f653",
+  "custo_usd": "0.088628",
+  "latencia_ms": 15391,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"reajuste\", \"valor\": \"INCC\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A = INCC - Índice Nacional da Construção Civil - GERAL - Coluna 06 - Código 1464783\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"vem, pela presente, indicar \\na V.Sas. o(s) profissional(is) responsável(is) técnico(s)\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que se compromete a comprovar, quando da Reunião de Início de Contrato (indicada no Termo de \\nReferência), os vínculos do(s) profissional(ais) responsável(eis) técnico(s)\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que não emprega menor \\nde dezoito anos em trabalho noturno, perigoso ou insalubre\"}]}",
+  "tokens_entrada": 14047,
+  "tokens_saida": 1622
+}

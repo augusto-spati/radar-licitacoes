@@ -1,0 +1,9 @@
+{
+  "chave": "458afa765e55cf7efed342575cef637d43ed93a1e09f69a963a6c8b07b37ffe9",
+  "custo_usd": "0.102272",
+  "latencia_ms": 17959,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Rafard\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Municipal de Saneamento Básico – PMSB do Município de Rafard/SP.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa moratória por dia de atraso\", \"numero\": 0.1, \"unidade\": \"%\", \"trecho\": \"a) PERCENTUAL DIÁRIO: 0,1% (um décimo por cento) ao dia sobre o valor global do contrato;\"}, {\"campo\": \"penalidade\", \"valor\": \"limite máximo da multa moratória\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"A multa moratória não excederá 10% (dez por cento) do valor total do\"}, {\"campo\": \"penalidade\", \"valor\": \"multa compensatória por inexecução total de etapa\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"a) INEXECUÇÃO TOTAL DE UMA ETAPA: 20% (vinte por cento) do valor correspondente a essa\"}, {\"campo\": \"penalidade\", \"valor\": \"multa compensatória por inexecução inferior a 25% da etapa\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"e) INEXECUÇÃO INFERIOR A 25% DA ETAPA: 10% (dez por cento) do valor correspondente a essa\"}, {\"campo\": \"penalidade\", \"valor\": \"limite da soma das multas\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"d) aplicação de multa moratória, ressalvado o limite máximo de 30% (trinta por cento) do valor\"}, {\"campo\": \"penalidade\", \"valor\": \"extinção do contrato por mora da contratada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Poderá a Administração optar pela extinção do contrato e, nesse caso, adotará as medidas\"}]}",
+  "tokens_entrada": 14503,
+  "tokens_saida": 2213
+}

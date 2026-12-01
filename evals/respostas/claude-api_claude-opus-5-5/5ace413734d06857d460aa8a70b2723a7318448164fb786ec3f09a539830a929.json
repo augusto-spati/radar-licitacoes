@@ -1,0 +1,9 @@
+{
+  "chave": "5ace413734d06857d460aa8a70b2723a7318448164fb786ec3f09a539830a929",
+  "custo_usd": "0.07672",
+  "latencia_ms": 10317,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prestação de serviços de atendimento a usuários do Serviço Municipal Autônomo de Água e Esgoto – SeMAE do Município de São José do Rio Preto/SP\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 27.58, \"unidade\": \"%\", \"trecho\": \"V - Composição das Taxas de BDI conforme ANEXO X\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"gps\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.16 Software de monitoramento de jornada e rastreamento mês\"}]}",
+  "tokens_entrada": 13600,
+  "tokens_saida": 1116
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "5513cc6d42023364c38055ecb8d666f7e27715ca203246ffbb0a48cf0efa81e9",
+  "custo_usd": "0.006408",
+  "latencia_ms": 5978,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"tecnico_seguranca_trabalho\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"30.13 Os serviços com mais de 50 (cinquenta) funcionários devem ter um Técnico de Segurança do Trabalho em tempo integral no canteiro.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipe\", \"numero\": 50, \"unidade\": \"funcionarios\", \"trecho\": \"30.13 Os serviços com mais de 50 (cinquenta) funcionários devem ter um Técnico de Segurança do Trabalho em tempo integral no canteiro.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipe\", \"numero\": 100, \"unidade\": \"m\", \"trecho\": \"30.14 A Contratada não poderá manter mais de 100 m de vala aberta sem o respectivo assentamento da tubulação.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": 0.5, \"unidade\": \"%\", \"trecho\": \"31.1 Pelo atraso injustificado na execução, a Contratada ficará sujeita a multa de 0,5% (meio por cento) por dia de atraso, calculada sobre o valor da parcela em atraso.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"produtividade\", \"numero\": 50, \"unidade\": \"%\", \"trecho\": \"32.1 A remuneração variável será devida quando a Contratada atingir a meta de 50% (cinquenta por cento) de redução das perdas na área de atuação.\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"33.1 A Contratada fica obrigada a aceitar, nas mesmas condições contratuais, os acréscimos ou supressões que se fizerem nas obras e serviços, até 25% (vinte e cinco por cento) do valor inicial atualizado do contrato.\"}]}",
+  "tokens_entrada": 5162,
+  "tokens_saida": 712
+}

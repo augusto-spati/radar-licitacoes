@@ -1,0 +1,9 @@
+{
+  "chave": "db57a93ac2dd69ff2b22144bbff0c94dac50372706a251b60614060b2248bf55",
+  "custo_usd": "0.036246",
+  "latencia_ms": 2462,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": []}",
+  "tokens_entrada": 16853,
+  "tokens_saida": 254
+}

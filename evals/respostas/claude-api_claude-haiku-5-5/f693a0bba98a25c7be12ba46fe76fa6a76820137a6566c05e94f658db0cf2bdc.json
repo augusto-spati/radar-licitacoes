@@ -1,0 +1,9 @@
+{
+  "chave": "f693a0bba98a25c7be12ba46fe76fa6a76820137a6566c05e94f658db0cf2bdc",
+  "custo_usd": "0.0015424",
+  "latencia_ms": 1181,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 280979.44, \"unidade\": \"reais\", \"trecho\": \"Valor Estimado da Contratação R$ 280.979,44 (duzentos e oitenta mil novecentos e setenta e nove reais e quarenta e quatro centavos)\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"Sim\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Garantia de Contrato (art. 96 da Lei 14.133/2021) Sim Não\"}]}",
+  "tokens_entrada": 14374,
+  "tokens_saida": 210
+}

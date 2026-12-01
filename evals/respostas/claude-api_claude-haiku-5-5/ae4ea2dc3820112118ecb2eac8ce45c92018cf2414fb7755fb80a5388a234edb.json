@@ -1,0 +1,9 @@
+{
+  "chave": "ae4ea2dc3820112118ecb2eac8ce45c92018cf2414fb7755fb80a5388a234edb",
+  "custo_usd": "0.0012692",
+  "latencia_ms": 1395,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"15.1 - Não haverá exigência de garantia de execução para a presente licitação.\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"15.1 - Não haverá exigência de garantia de execução para a presente licitação.\"}]}",
+  "tokens_entrada": 11872,
+  "tokens_saida": 164
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "033c1c261fb7548da6b00a31c24aa22a3be94ababd2ec75cf8e05ea1779b0ba7",
+  "custo_usd": "0.00556413",
+  "latencia_ms": 3678,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O licitante é o responsável pela fidelidade e legitimidade das informações prestadas e dos documentos apresentados em qualquer fase da licitação.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"Será admitida a subcontratação de parcelas acessórias ou especializadas do objeto, limitada, no conjunto, a 30% (trinta por cento) do valor do contrato, mediante prévia análise e autorização da Administração, nos termos do item 4.5 do Termo de Referência e da Cláusula Décima Segunda da Minuta de Contrato (art. 122 da Lei nº 14.133/2021 e art. 65 do Decreto Municipal nº 010/2024), vedada a subcontratação das parcelas de maior relevância técnica para as quais se exigiu comprovação de capacidade técnico-operacional (art. 65, §2º, do Decreto).\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Todas as referências de tempo no Edital, no aviso e durante a sessão pública observarão o horário de Brasília – DF.\"}]}",
+  "tokens_entrada": 12811,
+  "tokens_saida": 486
+}

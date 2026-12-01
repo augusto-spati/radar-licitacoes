@@ -1,0 +1,9 @@
+{
+  "chave": "a95613637e06436c057593503db6f8a5062c389b01e91355f4ea9f6b67f9616a",
+  "custo_usd": "0.0013919",
+  "latencia_ms": 2672,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 9000, \"unidade\": \"reais\", \"trecho\": \"O valor máximo estimado e aceitável da contratação é de R$ 9.000,00 (nove mil reais)\"}]}",
+  "tokens_entrada": 13359,
+  "tokens_saida": 112
+}

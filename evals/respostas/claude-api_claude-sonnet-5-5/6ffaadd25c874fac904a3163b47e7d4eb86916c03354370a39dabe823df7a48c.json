@@ -1,0 +1,9 @@
+{
+  "chave": "6ffaadd25c874fac904a3163b47e7d4eb86916c03354370a39dabe823df7a48c",
+  "custo_usd": "0.033044",
+  "latencia_ms": 9315,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 27.58, \"unidade\": \"%\", \"trecho\": \"BDI 27,58% -R$                    \"}]}",
+  "tokens_entrada": 10582,
+  "tokens_saida": 1188
+}

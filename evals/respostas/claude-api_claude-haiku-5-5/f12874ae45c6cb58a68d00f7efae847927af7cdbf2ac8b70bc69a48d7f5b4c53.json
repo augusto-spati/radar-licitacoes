@@ -1,0 +1,9 @@
+{
+  "chave": "f12874ae45c6cb58a68d00f7efae847927af7cdbf2ac8b70bc69a48d7f5b4c53",
+  "custo_usd": "0.0015497",
+  "latencia_ms": 1454,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"Engenheiro Civil ou Sanitarista Sênior, experiência em elaboração de Planos Municipais de Saneamento Básico completo em escala Municipal\", \"numero\": 6, \"unidade\": \"atestados\", \"trecho\": \"1 Engenheiro Civil ou Sanitarista Sênior, experiência em elaboração de Planos Municipais de Saneamento Básico completo em escala Municipal. 6 2,5 15,0\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"Coordenador Técnico: estudos e projetos executivos hidráulicos, em coordenação\", \"numero\": 2, \"unidade\": \"atestados\", \"trecho\": \"deverá apresentar no mínimo 02 (dois) atestados, que comprovem experiências em coordenação em elaboração de estudos e projetos executivos hidráulicos.\"}]}",
+  "tokens_entrada": 13832,
+  "tokens_saida": 333
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "445081d086315a483f33ee87b3c62d787bd96dd9a3740577c9471ee5697cc86e",
+  "custo_usd": "0.00079782",
+  "latencia_ms": 1726,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"Anotação de Responsabilidade Técnica - ART no CREA, ou similar no respectivo conselho de classe\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Para os profissionais com registro de Anotação de Responsabilidade Técnica - ART no CREA, ou similar no respectivo conselho de classe, e que integraram a equipe designada na Declaração de Responsabilidade Técnica, na época da licitação ou por substituições autorizadas pela Sanepar, conforme o subitem 27.10.1 deste edital.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12581,
+  "tokens_saida": 179
+}

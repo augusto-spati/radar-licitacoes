@@ -1,0 +1,9 @@
+{
+  "chave": "e54650e8c444c0ab6b5907152e53df11140092afa650d565516f63c86d1ba39d",
+  "custo_usd": "0.0003074",
+  "latencia_ms": 932,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Poderão participar desta licitação os interessados que atendam a todas as exigências constantes neste Edital e seus anexos, inclusive, quanto à documentação e que estiverem previamente credenciados no Sistema de Cadastramento Unificado de Fornecedores - SICAF\"}]}",
+  "tokens_entrada": 2214,
+  "tokens_saida": 172
+}

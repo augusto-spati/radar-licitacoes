@@ -1,0 +1,9 @@
+{
+  "chave": "ea9654011b95774221ee4c97099859526f49586967672a564e125aa961d19acf",
+  "custo_usd": "0.0007932",
+  "latencia_ms": 2594,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"registro no CREA/CAU\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A presente licitação tem por objeto a contratação de empresa especializada, devidamente registrada no CREA/CAU, com fornecimento de materiais, mão de obra e equipamentos necessários à execução de obras necessárias à duplicação de trecho da Via Lauro Perazolli, no Município de Igaraçu do Tietê/SP, sendo: LOTE 01 – Execução das obras de infraestrutura para duplicação de trecho e LOTE 02 – Execução das obras de implantação de rede de energia elétrica e iluminação pública na duplicação de trecho, conforme documentação técnica integrante deste instrumento convocatório.\"}]}",
+  "tokens_entrada": 11928,
+  "tokens_saida": 323
+}

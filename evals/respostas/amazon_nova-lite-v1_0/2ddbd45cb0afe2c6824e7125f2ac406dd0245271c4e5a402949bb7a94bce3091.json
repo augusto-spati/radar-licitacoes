@@ -1,0 +1,9 @@
+{
+  "chave": "2ddbd45cb0afe2c6824e7125f2ac406dd0245271c4e5a402949bb7a94bce3091",
+  "custo_usd": "0.00087048",
+  "latencia_ms": 3100,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"21.5 – A indicação de responsável técnico para fins de comprovação da qualificação técnico-profissional deverá observar as exigências estabelecidas na Cláusula VII deste Edital e no art. 67 da Lei Federal nº 14.133/2021.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"21.4.1 – Na análise dos documentos de habilitação, as diligências observarão o art. 64 da Lei nº 14.133/2021, admitindo-se: a) A complementação de informações relativas a documentos já apresentados, quando necessária à apuração de fatos existentes à época da abertura do certame; b) A atualização de documentos cuja validade tenha expirado após a data de recebimento das propostas; c) O saneamento de erros ou falhas que não alterem a substância dos documentos nem sua validade jurídica, mediante decisão fundamentada e registrada no processo.\"}]}",
+  "tokens_entrada": 13284,
+  "tokens_saida": 306
+}

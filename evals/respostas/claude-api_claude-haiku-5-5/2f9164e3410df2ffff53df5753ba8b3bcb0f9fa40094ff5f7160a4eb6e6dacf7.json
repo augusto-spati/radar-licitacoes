@@ -1,0 +1,9 @@
+{
+  "chave": "2f9164e3410df2ffff53df5753ba8b3bcb0f9fa40094ff5f7160a4eb6e6dacf7",
+  "custo_usd": "0.0011575",
+  "latencia_ms": 1019,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"Esclarecimentos e informações devem ser consultados na GAQC - Gerência de Aquisições e Contratos, conforme definido em Edital.\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Esclarecimentos e informações devem ser consultados na GAQC - Gerência de Aquisições e Contratos, conforme definido em Edital.\"}]}",
+  "tokens_entrada": 10725,
+  "tokens_saida": 170
+}

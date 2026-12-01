@@ -1,0 +1,9 @@
+{
+  "chave": "97c8934472bf738de73f4b869cf09642072742ee7258309276b3976a90397ad2",
+  "custo_usd": "0.00560626",
+  "latencia_ms": 3496,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A execução da obra será realizada através de contratação de empresa especializada em conformidade com o que determina a Lei Federal nº 14.133/21, e alterações, Lei Complementar nº 123/2006 e alterações, assim como as demais cláusulas que serão previstas no Edital de licitações.\"}]}",
+  "tokens_entrada": 15372,
+  "tokens_saida": 194
+}

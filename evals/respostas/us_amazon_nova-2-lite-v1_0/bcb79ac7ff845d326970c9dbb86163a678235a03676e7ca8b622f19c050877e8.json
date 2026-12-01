@@ -1,0 +1,9 @@
+{
+  "chave": "bcb79ac7ff845d326970c9dbb86163a678235a03676e7ca8b622f19c050877e8",
+  "custo_usd": "0.00473132",
+  "latencia_ms": 3041,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"exclusiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PROCESSO DESTINADO A PARTICIPAÇÃO EXCLUSIVA DE MICROEMPRESAS, EMPRESAS DE PEQUENO PORTE OU EQUIPARADAS.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"NOTA EXPLICATIVA: Considerando que é ato discricionário da Administração diante da avaliação de conveniência e oportunidade no caso concreto; e considerando que existem no mercado diversas empresas com potencial técnico, profissional e operacional suficiente para atender satisfatoriamente às exigências previstas neste edital, entende-se que é conveniente a vedação de participação de empresas em “consórcio” no Pregão em tela.\"}]}",
+  "tokens_entrada": 11954,
+  "tokens_saida": 286
+}

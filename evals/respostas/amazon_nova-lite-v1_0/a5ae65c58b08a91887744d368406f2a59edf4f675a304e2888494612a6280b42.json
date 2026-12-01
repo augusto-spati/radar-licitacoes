@@ -1,0 +1,9 @@
+{
+  "chave": "a5ae65c58b08a91887744d368406f2a59edf4f675a304e2888494612a6280b42",
+  "custo_usd": "0.0011613",
+  "latencia_ms": 1695,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1397565.97, \"unidade\": \"reais\", \"trecho\": \"Total Geral 1.397.565,97R$\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"25,00\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"O VALOR DO BDI ADOTADO É DE : 25,00 %\"}]}",
+  "tokens_entrada": 18803,
+  "tokens_saida": 138
+}

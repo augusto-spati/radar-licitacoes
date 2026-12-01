@@ -1,0 +1,9 @@
+{
+  "chave": "f7360e3fa86cfa7ac544aa0e44b8686eff41b18c4d4bd93178681848012f0b13",
+  "custo_usd": "0.00086604",
+  "latencia_ms": 25542,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"atestado de visita\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Caso o licitante opte por realizá-la, o mesmo deverá agendar dia e horário pelo telefone (17) 3641-9500 - Departamento de Engenharia do Serviço Autônomo de Água e Esgoto – falar com os Engenheiros Ariel ou Marcelo, bem como deverá providenciar a juntada do atestado de visita aos seus documentos de habilitacao preliminar.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A visita tecnica NÃO será obrigatória\"}, {\"campo\": \"consorcio\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13378,
+  "tokens_saida": 264
+}

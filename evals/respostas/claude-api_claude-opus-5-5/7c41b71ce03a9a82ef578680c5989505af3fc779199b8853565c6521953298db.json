@@ -1,0 +1,9 @@
+{
+  "chave": "7c41b71ce03a9a82ef578680c5989505af3fc779199b8853565c6521953298db",
+  "custo_usd": "0.090776",
+  "latencia_ms": 15887,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"tecnica_e_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O julgamento pelo critério de Técnica e Preço permitirá avaliar simultaneamente:\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Rafard/SP\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"elaboração da Revisão do Plano Municipal de Saneamento Básico de Rafard/SP\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"elaboração ou revisão de Planos Municipais de Saneamento Básico, planos setoriais ou estudos correlatos\", \"numero\": null, \"unidade\": \"un\", \"trecho\": \"A empresa contratada deverá demonstrar experiência na elaboração ou revisão de \\nPlanos Municipais de Saneamento Básico, planos setoriais ou estudos correlatos, \\ncomprovada mediante atestados de capacidade técnica e respectivos acervos técnicos\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Todos os profissionais responsáveis deverão possuir registro ativo em seus \\nrespectivos conselhos profissionais\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipe\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A equipe técnica deverá possuir formação multidisciplinar, contemplando, no \\nmínimo:\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipamento\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A contratada deverá disponibilizar estrutura técnica, equipamentos, softwares, \\nveículos, recursos de geoprocessamento, equipamentos de levantamento de campo\"}]}",
+  "tokens_entrada": 13629,
+  "tokens_saida": 1813
+}

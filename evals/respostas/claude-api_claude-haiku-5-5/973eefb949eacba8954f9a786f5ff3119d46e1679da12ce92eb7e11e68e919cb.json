@@ -1,0 +1,9 @@
+{
+  "chave": "973eefb949eacba8954f9a786f5ff3119d46e1679da12ce92eb7e11e68e919cb",
+  "custo_usd": "0.001413",
+  "latencia_ms": 1118,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não é permitido o início e/ou andamento dos serviços sem que as equipes de trabalho estejam devidamente qualificadas e dimensionadas\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"certificacao_abendi\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os painéis, cubículos e quadros de comando devem ser inspecionados em fábrica e liberados por inspetores designados pela Sanepar.\"}]}",
+  "tokens_entrada": 13030,
+  "tokens_saida": 220
+}

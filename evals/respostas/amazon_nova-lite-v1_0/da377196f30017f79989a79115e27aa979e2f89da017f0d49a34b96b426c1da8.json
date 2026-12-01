@@ -1,0 +1,9 @@
+{
+  "chave": "da377196f30017f79989a79115e27aa979e2f89da017f0d49a34b96b426c1da8",
+  "custo_usd": "0.0008403",
+  "latencia_ms": 2319,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"o orçamento estimado é sigiloso\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto/SP\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prestação de serviços de atendimento a usuários do Serviço Municipal Autônomo de Água e Esgoto – SeMAE do Município de São José do Rio Preto/SP, incluindo os Distritos de Talhados e de Engenheiro Schimitt, com fornecimento de equipamento e mão de obra necessária para execução do objeto.\"}, {\"campo\": \"pagamento\", \"valor\": \"Medição Mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Medição Mensal 0,00 0,00 0,00 0,00 0,00 0,00 0,00 0,00 0,00\"}, {\"campo\": \"reajuste\", \"valor\": \"BDI\", \"numero\": 27.58, \"unidade\": \"meses\", \"trecho\": \"BDI 27,58% -R$\"}]}",
+  "tokens_entrada": 12753,
+  "tokens_saida": 313
+}

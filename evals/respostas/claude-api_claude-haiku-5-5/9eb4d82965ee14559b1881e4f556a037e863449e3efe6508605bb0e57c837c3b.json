@@ -1,0 +1,9 @@
+{
+  "chave": "9eb4d82965ee14559b1881e4f556a037e863449e3efe6508605bb0e57c837c3b",
+  "custo_usd": "0.0015942",
+  "latencia_ms": 2252,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"percentual\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"capital social ou patrimônio líquido mínimo de 10% (dez por cento) do valor estimado da contratação\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"o edital exigirá Índice de Liquidez Corrente (ILC) e Índice de Liquidez Geral (ILG) iguais ou superiores a 1,0\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lc\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"o edital exigirá Índice de Liquidez Corrente (ILC) e Índice de Liquidez Geral (ILG) iguais ou superiores a 1,0\"}, {\"campo\": \"indice_contabil\", \"valor\": \"eg\", \"numero\": 1, \"unidade\": \"<=\", \"trecho\": \"Índice de Endividamento Geral (IEG) igual ou inferior a 1,0\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 10575882.81, \"unidade\": \"reais\", \"trecho\": \"apresentando, para o empreendimento, o valor total estimado de R$ 10.575.882,81 (dez milhões quinhentos e setenta e cinco mil oitocentos e oitenta e dois reais e oitenta e um centavos)\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 1.81, \"unidade\": \"%\", \"trecho\": \"o componente \\\"Risco\\\" já integrante do BDI da planilha aprovada pela CAIXA (1,81% para obras e serviços e 0,68% para fornecimento de materiais e equipamentos)\"}]}",
+  "tokens_entrada": 12872,
+  "tokens_saida": 614
+}

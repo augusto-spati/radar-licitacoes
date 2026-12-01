@@ -1,0 +1,9 @@
+{
+  "chave": "7639744b05916fbff57e144f0520803baffa76edb4eab0250128da2a7cebf936",
+  "custo_usd": "0.00085542",
+  "latencia_ms": 2004,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"registro ou inscrição do licitante no Conselho Regional de Engenharia e Agronomia – CREA ou no Conselho de Arquitetura e Urbanismo – CAU competente, com o visto do CREA/SP ou do CAU/SP, conforme o caso, se o local do registro ou inscrição for situado em região não compreendida na área de jurisdição da referida entidade, observada a legislação aplicável.\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"a apresentação do registro ou inscrição do licitante no Conselho Regional de Engenharia e Agronomia – CREA ou no Conselho de Arquitetura e Urbanismo – CAU competente, com o visto do CREA/SP ou do CAU/SP, conforme o caso, se o local do registro ou inscrição for situado em região não compreendida na área de jurisdição da referida entidade, observada a legislação aplicável.\"}]}",
+  "tokens_entrada": 13317,
+  "tokens_saida": 235
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "c841796a2a38ca3a01313a94e79a069faf3d7304ed3b8a2dda19f5b9859a9eac",
+  "custo_usd": "0.0013517",
+  "latencia_ms": 2206,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será adotado para o envio de lances no pregão eletrônico o modo de disputa “aberto e fechado”\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O Critério de julgamento adotado será o de MENOR PREÇO GLOBAL conforme definido neste Edital\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"observando o horário fixado para abertura da sessão\"}]}",
+  "tokens_entrada": 12242,
+  "tokens_saida": 255
+}

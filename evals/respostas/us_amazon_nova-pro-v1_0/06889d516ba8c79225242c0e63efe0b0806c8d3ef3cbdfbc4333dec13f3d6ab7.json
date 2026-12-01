@@ -1,0 +1,9 @@
+{
+  "chave": "06889d516ba8c79225242c0e63efe0b0806c8d3ef3cbdfbc4333dec13f3d6ab7",
+  "custo_usd": "0.0125",
+  "latencia_ms": 5129,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"reajuste\", \"valor\": \"INCC-M/FGV\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"variação acumulada nos 12 (doze) meses anteriores a cada aniversário da data-base, contados do início dos efeitos financeiros do último reajuste (art. 88, §§1º e 2º, do Decreto Municipal nº 010/2024).\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"seguro-garantia\", \"numero\": 8, \"unidade\": \"%\", \"trecho\": \"A Contratada deverá prestar garantia contratual correspondente a 8% (oito por cento) do valor inicial do contrato, nos termos dos arts. 96 a 102 da Lei Federal nº 14.133/2021.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Pains-MG\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"IMPLANTAÇÃO, ADEQUAÇÃO E MODERNIZAÇÃO DO SISTEMA DE ABASTECIMENTO DE ÁGUA DA ÁREA URBANA DO MUNICÍPIO DE PAINS-MG\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 18, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução: 18 (dezoito) meses, contados da Ordem de Serviço da Etapa 01.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"responsável técnico [nome e registro CREA/CAU]\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 1, \"unidade\": \"meses\", \"trecho\": \"Etapa 01: 1 mês\"}]}",
+  "tokens_entrada": 13573,
+  "tokens_saida": 513
+}

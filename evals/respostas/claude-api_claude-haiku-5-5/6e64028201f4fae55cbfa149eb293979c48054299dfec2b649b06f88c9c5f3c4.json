@@ -1,0 +1,9 @@
+{
+  "chave": "6e64028201f4fae55cbfa149eb293979c48054299dfec2b649b06f88c9c5f3c4",
+  "custo_usd": "0.001021",
+  "latencia_ms": 836,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 4.53, \"unidade\": \"%\", \"trecho\": \"1 ADMINISTRAÇÃO LOCAL DA OBRA (ALO) 4,53%\"}]}",
+  "tokens_entrada": 9635,
+  "tokens_saida": 115
+}

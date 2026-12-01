@@ -1,0 +1,9 @@
+{
+  "chave": "77bf844354a82af17603c11c853e9f3517ac0358c75ab625ac5f6f41beaa3bcc",
+  "custo_usd": "0.00510279",
+  "latencia_ms": 2527,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Rafard\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O Município de Rafard está localizado na Região Metropolitana de Piracicaba, Estado de São Paulo, possuindo aproximadamente nove mil habitantes e destacando-se pelo crescimento urbano observado na última década.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O presente Estudo Técnico Preliminar – ETP foi elaborado em atendimento ao disposto no artigo 18, inciso I e §1º, da Lei Federal nº 14.133/2021, constituindo documento integrante da fase preparatória da contratação destinada à revisão do Plano Municipal de Saneamento Básico – PMSB do Município de Rafard/SP.\"}]}",
+  "tokens_entrada": 13038,
+  "tokens_saida": 291
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "1309d605dcacc881f5a22a183fb01e40868d36ecb329262e3fb83b204ebf9fad",
+  "custo_usd": "0.00087156",
+  "latencia_ms": 2863,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"A contratada deverá apresentar a sua Equipe Técnica que participará dos trabalhos ora licitados com, no mínimo, os seguintes profissionais: Quadro 6 – Equipe da contratada. Formação Experiência Função Quantidade mínima de Técnico Engenheiro (a) Civil/ Ambiental/ Sanitarista Ampla experiência na coordenação de PMSBs. Coordenador Técnico 1 Engenheiro (a) Civil/ Ambiental/ Sanitarista Especialização na área Sanitarista, ou Engenheiro Sanitarista com experiência no desenvolvimento de estudos/ projetos de Sistema de Abastecimento de Água e Esgotos Sanitários. Equipe Técnica 1 Engenheiro (a) Especialização na área Equipe Técnica 1 Civil/ Ambiental/ Sanitarista Sanitarista, ou Engenheiro Sanitarista com experiência no desenvolvimento de estudos/ projetos de Macrodrenagem Urbana ou Recursos Hídricos. Advogado (a) Experiência na área de saneamento ou em prestação de serviços públicos. Equipe Técnica 1 Engenheiro (a) Civil/ Ambiental/ Sanitarista/ Químico Experiência em elaboração de Planos de Resíduos Sólidos. Equipe Técnica 1 Sociólogo (a)/ Comunicador (a) Social Experiência em projetos e programas sociais voltados para mobilização e envolvimento de comunidades. Equipe Técnica 1 Desenhista Cadista Experiência em projetos de saneamento e elaboração de peças gráficas. Equipe Técnica 1\"}]}",
+  "tokens_entrada": 12954,
+  "tokens_saida": 393
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "351cb4fe3f44f5f5dd2ac41c48c53c6d34b8280ecc5512e8d0849d08b9cef95f",
+  "custo_usd": "0.0014855",
+  "latencia_ms": 1696,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"qualificação técnico-operacional nas parcelas de maior relevância do objeto (rede de distribuição, barragem de nível e casa de química)\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"I – qualificação técnico-operacional e técnico-profissional nas parcelas de maior relevância do objeto (rede de distribuição, barragem de nível e casa de química), observados os limites do art. 67, §§1º e 2º, da Lei nº 14.133/2021\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"responsável técnico com experiência na elaboração de projetos de sistemas de abastecimento de água\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"registro_conselho\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"II – registro da empresa e dos profissionais no conselho profissional competente\"}, {\"campo\": \"consorcio\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12870,
+  "tokens_saida": 397
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "0abe240e8220016f5a68be9785ee64acf1b7876cc2825c00cd5736996ca06f0d",
+  "custo_usd": "0.0046596",
+  "latencia_ms": 2407,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O valor global da contratação é de R$ _______________ (_____________).\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"A dotação relativa aos exercícios financeiros subsequentes será indicada após aprovação da Lei Orçamentária respectiva e liberação dos créditos correspondentes, mediante apostilamento, no caso de permanência do contrato posterior ao exercício de 2026.\"}]}",
+  "tokens_entrada": 12320,
+  "tokens_saida": 216
+}

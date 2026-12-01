@@ -1,0 +1,9 @@
+{
+  "chave": "142c7bf43b5b9960d39577ef471687ba469a04010d68389ac41f22780e7282a9",
+  "custo_usd": "0.00079638",
+  "latencia_ms": 1240,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"meramente estimativo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O valor global da contratação é de R$ _______________ (_____________).\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12877,
+  "tokens_saida": 99
+}

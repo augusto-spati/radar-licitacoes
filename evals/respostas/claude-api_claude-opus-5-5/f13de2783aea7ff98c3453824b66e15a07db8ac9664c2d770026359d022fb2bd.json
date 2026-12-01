@@ -1,0 +1,9 @@
+{
+  "chave": "f13de2783aea7ff98c3453824b66e15a07db8ac9664c2d770026359d022fb2bd",
+  "custo_usd": "0.06184",
+  "latencia_ms": 4701,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 73255.97, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL DA CONTRATAÇÃO: R$ 73.255,97 (setenta e três mil, duzentos e cinquenta e cinco \\nreais e noventa e sete centavos).\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DATA E HORÁRIO DE INÍCIO DA SESSÃO: 19/11/2026 às 13horas 00 minutos\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O Critério de julgamento adotado será o de MENOR PREÇO GLOBAL conforme definido neste Edital\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: ABERTO E FECHADO\"}, {\"campo\": \"me_epp\", \"valor\": \"exclusiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PROCESSO DESTINADO A PARTICIPAÇÃO EXCLUSIVA DE MICROEMPRESAS, EMPRESAS DE \\nPEQUENO PORTE OU EQUIPARADAS.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"entende-se que é conveniente a vedação de \\nparticipação de empresas em “consórcio” no Pregão em tela.\"}]}",
+  "tokens_entrada": 12460,
+  "tokens_saida": 600
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "419efb8cb038554d05f9eae2b14a465d2437cd99187e41b5555f284e1cac6c59",
+  "custo_usd": "0.00090486",
+  "latencia_ms": 2304,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Total de Equipamentos e Serviços -R$\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto/SP\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prestação de serviços de atendimento a usuários do Serviço Municipal Autônomo de Água e Esgoto – SeMAE do Município de São José do Rio Preto/SP, incluindo os Distritos de Talhados e de Engenheiro Schimitt, com fornecimento de equipamento e mão de obra necessária para execução do objeto.\"}]}",
+  "tokens_entrada": 14021,
+  "tokens_saida": 265
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "555690a3de6b948679a649ceb5cabf1a1c5e96d908a9febf18853b45e5c049dc",
+  "custo_usd": "0.0009132",
+  "latencia_ms": 2686,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"Processador\", \"numero\": 4, \"unidade\": \"un\", \"trecho\": \"• Núcleos / Threads (valores mínimos): 4/8;\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"Memória RAM\", \"numero\": 16, \"unidade\": \"GB\", \"trecho\": \"• Mínimo de 16GB de memória DDR5 com frequência máxima compatível com processador ofertado;\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"Placa de Vídeo\", \"numero\": 2, \"unidade\": \"un\", \"trecho\": \"• Capacidade para controlar no mínimo 02 (dois) monitores simultaneamente;\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"Sistema Operacional\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"• Microsoft Windows 11 Pro, versão 24H2 ou a mais recente, devidamente licenciado.\"}]}",
+  "tokens_entrada": 13916,
+  "tokens_saida": 326
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "fe203eecc43e30d0aab877da37b2acff3e4f3e35b4452b610e58c9acf0352976",
+  "custo_usd": "0.0059832",
+  "latencia_ms": 2192,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_autenticidade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DECLARAÇÃO DE AUTENTICIDADE DOS DOCUMENTOS\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"contrato_social\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"documentação que comprove a constituição da empresa (CONTRATO SOCIAL/CERTIDÃO SIMPLIFICADA)\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_situacao_cadastral\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"comprovante de inscrição e situação cadastral do CNPJ\"}]}",
+  "tokens_entrada": 6727,
+  "tokens_saida": 188
+}

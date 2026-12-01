@@ -1,0 +1,9 @@
+{
+  "chave": "5be01fc929609d5c06b0c83cac22a0ed6c16db33db61c3d098190bb54df80a77",
+  "custo_usd": "0.073396",
+  "latencia_ms": 8910,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 3524101.81, \"unidade\": \"reais\", \"trecho\": \"TOTAL 3.524.101,81\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"é permitida a subcontratação parcial do objeto, até o limite de 25 % (vinte e cinco por cento) do valor total do contrato\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo protocolar a impugnação ou o pedido de esclarecimento até 3 (três) dias úteis antes da data da abertura do certame\"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo protocolar a impugnação ou o pedido de esclarecimento até 3 (três) dias úteis antes da data da abertura do certame\"}, {\"campo\": \"penalidade\", \"valor\": \"multa máxima sobre o valor do contrato\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"não poderá ser inferior a 0,5% (cinco décimos por cento) nem superior a 30% (trinta por cento) do valor do contrato\"}, {\"campo\": \"penalidade\", \"valor\": \"impedimento de licitar e contratar por até 3 anos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"impedirá o responsável de licitar ou contratar no âmbito da Administração Pública direta e indireta do Estado de São Paulo, pelo prazo máximo de 3 (três) anos\"}, {\"campo\": \"penalidade\", \"valor\": \"declaração de inidoneidade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A sanção de declaração de inidoneidade para licitar ou contratar será aplicada, após regular processo administrativo\"}]}",
+  "tokens_entrada": 12959,
+  "tokens_saida": 1078
+}

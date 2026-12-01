@@ -1,0 +1,9 @@
+{
+  "chave": "b133d9e78ccca874f70c193d8358626c42ca5615d31f2e6ee64af8adab2c1898",
+  "custo_usd": "0.00493636",
+  "latencia_ms": 4101,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O Critério de julgamento adotado será o de MENOR PREÇO GLOBAL conforme definido neste Edital e seus anexos.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será adotado para o envio de lances no pregão eletrônico o modo de disputa “aberto e fechado”, conforme Instrução Normativa SEGES/ME Nº 73, de 30 de Setembro de 2022, que normatiza:\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os licitantes poderão oferecer lances sucessivos, observando o horário fixado para abertura da sessão\"}, {\"campo\": \"prazo_processo\", \"valor\": \"visita_tecnica\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os licitantes poderão oferecer lances sucessivos, observando o horário fixado para abertura da sessão\"}]}",
+  "tokens_entrada": 11992,
+  "tokens_saida": 356
+}

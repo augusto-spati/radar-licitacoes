@@ -1,0 +1,9 @@
+{
+  "chave": "cb18ad2593a94eaeac3f8fddd7827cbbbc8a277345944bba7485dab4f9e03c48",
+  "custo_usd": "0.063456",
+  "latencia_ms": 6708,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"medição mensal conforme eventograma\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As obras contratadas em regime de empreitada por contratação semi-integrada devem ter as medições mensais compatíveis com os eventogramas dos serviços de maneira que um item só poderá ser medido e faturado quando estiver finalizado\"}, {\"campo\": \"pagamento\", \"valor\": \"90% após conclusão do trecho e 10% após entrega do as built\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"10 % após a entrega dos cadastros (As built) e conferência destes por parte da fiscalização da Sanepar.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": 10, \"unidade\": \"dias\", \"trecho\": \"devem ser entregues impreterivelmente no prazo de 10 (dez) dias calendário, após o protocolo do respectivo processo de faturamento.\"}]}",
+  "tokens_entrada": 12164,
+  "tokens_saida": 740
+}

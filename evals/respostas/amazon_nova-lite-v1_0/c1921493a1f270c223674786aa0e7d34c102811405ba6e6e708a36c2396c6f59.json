@@ -1,0 +1,9 @@
+{
+  "chave": "c1921493a1f270c223674786aa0e7d34c102811405ba6e6e708a36c2396c6f59",
+  "custo_usd": "0.00081846",
+  "latencia_ms": 1475,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"Pesquisa de vazamentos não visíveis nas redes, ramais e cavaletes, do sistema de distribuição de água nos DMC´s estabelecidos\", \"numero\": 1, \"unidade\": \"km\", \"trecho\": \"Pesquisa de vazamentos não visíveis nas redes, ramais e cavaletes, do sistema de distribuição de água nos DMC´s estabelecidos m²\"}]}",
+  "tokens_entrada": 13113,
+  "tokens_saida": 132
+}

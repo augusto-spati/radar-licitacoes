@@ -1,0 +1,9 @@
+{
+  "chave": "9ea43a1196beedeec2e6e9eca46a7dcdc4e1525271cff2425b6b4b641d093a4b",
+  "custo_usd": "0.0014199",
+  "latencia_ms": 1452,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"exclusiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Registro de preço para futura e eventual contratação de microempresa - ME, empresa de pequeno porte - EPP ou equiparadas especializada para fornecimento parcelado de kit completo varetas aparelho manual e peças para desobstrução de rede de esgoto.\"}]}",
+  "tokens_entrada": 13379,
+  "tokens_saida": 164
+}

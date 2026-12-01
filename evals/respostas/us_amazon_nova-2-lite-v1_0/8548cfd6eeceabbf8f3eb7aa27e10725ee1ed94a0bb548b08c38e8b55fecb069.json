@@ -1,0 +1,9 @@
+{
+  "chave": "8548cfd6eeceabbf8f3eb7aa27e10725ee1ed94a0bb548b08c38e8b55fecb069",
+  "custo_usd": "0.00493251",
+  "latencia_ms": 2372,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O SERVIÇO AUTÔNOMO DE ÁGUA E ESGOTO – SAAE SÃO CARLOS, Autarquia Municipal, com sede à Av. Getúlio Vargas, nº 1500, nesta cidade de São Carlos, Estado de São Paulo\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Concluir o processo licitatório e encaminhar cópia ao AGENTE TÉCNICO dentro do prazo estipulado no MPO - Investimento, contados a partir da emissão do CONTRATO, podendo ser prorrogado de acordo com a regra vigente, mediante solicitação e justificativa circunstanciada e parecer favorável do AGENTE TÉCNICO;\"}]}",
+  "tokens_entrada": 12522,
+  "tokens_saida": 291
+}

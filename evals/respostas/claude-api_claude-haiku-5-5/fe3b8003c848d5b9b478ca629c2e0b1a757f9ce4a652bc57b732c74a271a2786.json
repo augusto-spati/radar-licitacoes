@@ -1,0 +1,9 @@
+{
+  "chave": "fe3b8003c848d5b9b478ca629c2e0b1a757f9ce4a652bc57b732c74a271a2786",
+  "custo_usd": "0.0013543",
+  "latencia_ms": 2085,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"percentual\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"Para licitações com valor máximo até R$ 5.143.000,00 será de: LC - Liquidez Corrente ≥ 1,50; EG - Endividamento Geral ≤ 0,50; LG - Liquidez Geral ≥ 1,50. E também atender o Patrimônio Líquido de 10% (dez por cento) do valor da proposta.\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"percentual\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"2) Para licitações com valor máximo acima de R$ 5.143.000,00 será de: LC - Liquidez Corrente ≥ 1,50; EG - Endividamento Geral ≤ 0,50; LG - Liquidez Geral ≥ 1,50. E também atender o Patrimônio Líquido de 20% (vinte por cento) do valor da proposta.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lc\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"LC - Liquidez Corrente ≥ 1,50;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"LG - Liquidez Geral ≥ 1,50.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"eg\", \"numero\": 0.5, \"unidade\": \"<=\", \"trecho\": \"EG - Endividamento Geral ≤ 0,50;\"}]}",
+  "tokens_entrada": 10723,
+  "tokens_saida": 564
+}

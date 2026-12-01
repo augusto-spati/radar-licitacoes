@@ -1,0 +1,9 @@
+{
+  "chave": "76b20d47d160b6711ac91ac792696141dabfe5be072f831ebe99f59d7eda7223",
+  "custo_usd": "0.0008811",
+  "latencia_ms": 2478,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"verificar a manutenção das condições de habilitação exigidas no edital\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_municipal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"comprovação da regularidade fiscal, constatada por meio de consulta on-line ao SICAF ou, na impossibilidade de acesso ao referido Sistema, mediante consulta aos sítios eletrônicos oficiais ou à documentação mencionada no art. 68 da Lei nº 14.133, de 2021\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_municipal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"comprovação de regularidade com o Município, através da apresentação da CND Municipal\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Registro de preço para futura e eventual contratação de microempresa - ME, empresa de pequeno porte - EPP ou equiparadas especializada para fornecimento parcelado de kit completo varetas aparelho manual e peças para desobstrução de rede de esgoto\"}]}",
+  "tokens_entrada": 13397,
+  "tokens_saida": 322
+}

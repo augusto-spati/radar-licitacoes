@@ -1,0 +1,9 @@
+{
+  "chave": "844e65f65d151fe0ab57173f474ee9f84e6c8a5f88446cfe0fb63ad9fe4e90bb",
+  "custo_usd": "0.0005526",
+  "latencia_ms": 1837,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"É vedado à CONTRATADA ceder ou transferir, total ou parcialmente, os direitos, obrigações ou garantias decorrentes deste Contrato, salvo prévia e expressa autorização da CONTRATANTE, permanecendo, em qualquer hipótese, integralmente responsável pelo fiel cumprimento do ajuste.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Fica também expressamente proibido à CONTRATADA subcontratar, no todo ou em parte, a execução do objeto, sem prévia autorização escrita da CONTRATANTE, ficando ressaltado que se concedida essa autorização, obriga-se a CONTRATADA a celebrar essa subcontratação com inteira observância aos termos e condições do presente instrumento, continuando sob sua integral e exclusiva responsabilidade a prestação de serviços contratados.\"}]}",
+  "tokens_entrada": 8214,
+  "tokens_saida": 249
+}

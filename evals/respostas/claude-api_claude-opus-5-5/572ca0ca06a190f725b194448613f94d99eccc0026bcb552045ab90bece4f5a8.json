@@ -1,0 +1,9 @@
+{
+  "chave": "572ca0ca06a190f725b194448613f94d99eccc0026bcb552045ab90bece4f5a8",
+  "custo_usd": "0.065148",
+  "latencia_ms": 7588,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"será facultada às licitantes a realização de vistoria técnica prévia nos locais de execução do objeto\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"limitada, no conjunto e incluídos os serviços do item 4.5.1, a 30% (trinta por cento) do valor do contrato\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Pains\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"posse e os registros das servidões ou da propriedade serão promovidos em nome do Município de Pains.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Manter durante toda a execução do contrato os profissionais legalmente habilitados e responsáveis técnicos necessários à execução dos serviços\"}]}",
+  "tokens_entrada": 11707,
+  "tokens_saida": 916
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "b36f5b9a6a396b3edf610ac3eec7ced61aa4847a4ef67aec82318132994daff1",
+  "custo_usd": "0.0014424",
+  "latencia_ms": 1114,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será concedido tratamento favorecido para as microempresas e empresas de pequeno porte\"}, {\"campo\": \"consorcio\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"empresa, isoladamente ou em consórcio, responsável pela elaboração do projeto básico ou do projeto executivo\"}]}",
+  "tokens_entrada": 13539,
+  "tokens_saida": 177
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "32ef730d44d97577161dd9f059a987806331355af2024b7b8393586cbea3766f",
+  "custo_usd": "0.04095",
+  "latencia_ms": 5786,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 27.58, \"unidade\": \"%\", \"trecho\": \"DESONERAÇÃO - 0% OU 4,5% 0,00%\\nTOTAL 27,58%\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prestação de serviços de atendimento a usuários do Serviço Municipal Autônomo de Água e Esgoto – SeMAE do Município de São José do Rio Preto/SP\"}]}",
+  "tokens_entrada": 15980,
+  "tokens_saida": 899
+}

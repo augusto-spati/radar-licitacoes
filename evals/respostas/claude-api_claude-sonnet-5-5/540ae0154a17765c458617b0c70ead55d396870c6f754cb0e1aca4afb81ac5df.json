@@ -1,0 +1,9 @@
+{
+  "chave": "540ae0154a17765c458617b0c70ead55d396870c6f754cb0e1aca4afb81ac5df",
+  "custo_usd": "0.014202",
+  "latencia_ms": 4057,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"e) que estejam constituídas sob a forma de consórcio.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 5, \"unidade\": \"dias uteis\", \"trecho\": \"até o \\n5º (quinto) dia útil anterior à data fixada para o acolhimento das propostas\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"Execução de reservatório em concreto armado para Sistema de Abastecimento de Água, com capacidade igual ou superior a 300 m³\", \"numero\": 300, \"unidade\": \"m³\", \"trecho\": \"Execução de reservatório em concreto armado para Sistema de Abastecimento de Água, com \\ncapacidade igual ou superior a 300 m³.\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"CAT emitida pelo CREA acompanhada de atestado de execução de obras de mesma natureza e compatível com o objeto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"por meio de CAT emitida pelo CREA ou pelo respectivo conselho de classe, devidamente \\nacompanhada do atestado de execução fornecido por pessoa jurídica de direito público ou privado\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"registro_conselho\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão de Registro de Regularidade de Situação junto ao CREA, ou junto ao respectivo \\nórgão de classe, da Proponente e dos profissionais de seu quadro\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"com registro no órgão profissional \\ncompetente, por meio de CAT emitida pelo CREA ou pelo respectivo conselho de classe\"}]}",
+  "tokens_entrada": 3641,
+  "tokens_saida": 692
+}

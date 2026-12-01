@@ -1,0 +1,9 @@
+{
+  "chave": "86d45b67eabcc4df3f42b9e6dfdfd7680e6b27d6507b04c9854552c7dbbe74d8",
+  "custo_usd": "0.00089988",
+  "latencia_ms": 4163,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: MENOR PREÇO\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MDA - Modo de disputa aberto\"}, {\"campo\": \"valor_estimado\", \"valor\": \"39091559.36\", \"numero\": 39091559.36, \"unidade\": \"reais\", \"trecho\": \"VALOR ESTIMADO PARA A CONTRATAÇÃO (212108016) R$ 39.091.559,36 (trinta e nove milhões, noventa e um mil, quinhentos e cinquenta e nove reais e trinta e seis centavos)\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Região Administrativa de Arniqueira\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Execução de soluções mistas de drenagem pluvial, compreendendo trechos em rede coletora convencional e em galerias executadas por tunnel liner, mediante emprego combinado de método destrutivo e de método não destrutivo (MND), na Região Administrativa de Arniqueira\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Por força da Lei Complementar nº 123/2006, as microempresas – ME e as empresas de pequeno porte – EPP que tenham interesse em participar desta licitação deverão apresentar documentação para habilitação que a classifique como ME ou EPP. Caso a licitante não apresente a documentação pertinente, decairá o direito de ser tratada como tal.\"}]}",
+  "tokens_entrada": 13150,
+  "tokens_saida": 462
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "4e9f6fa094832a22801dc5f5133804f3227d420b06d98e63a9427d87e7681495",
+  "custo_usd": "0.015784",
+  "latencia_ms": 2671,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1398007.5, \"unidade\": \"reais\", \"trecho\": \"1.397.565,97R$      1.257.765,22R$   139.800,75R$\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MUNICÍPIO DE SÃO CARLOS - SP\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 25.0, \"unidade\": \"%\", \"trecho\": \"O VALOR DO BDI ADOTADO É DE : 25,00\"}]}",
+  "tokens_entrada": 18830,
+  "tokens_saida": 225
+}

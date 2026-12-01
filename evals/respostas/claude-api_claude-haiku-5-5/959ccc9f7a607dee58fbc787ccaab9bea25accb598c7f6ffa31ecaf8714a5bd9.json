@@ -1,0 +1,9 @@
+{
+  "chave": "959ccc9f7a607dee58fbc787ccaab9bea25accb598c7f6ffa31ecaf8714a5bd9",
+  "custo_usd": "0.0005352",
+  "latencia_ms": 1677,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será concedido tratamento diferenciado e prioridade de contratação a Microempreendedores Individuais - MEI, Microempresas - ME, Empresas de Pequeno Porte - EPP, Produtor Rural Pessoa Física, Agricultor Familiar e às Sociedades Cooperativas, sediadas local ou regionalmente\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Manuel\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"5.19.2.1. Âmbito local: Município de São Manuel/SP;\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será concedida prioridade de contratação à Microempreendedores Individuais - MEI, Microempresas - ME, Empresas de Pequeno Porte - EPP\"}]}",
+  "tokens_entrada": 3562,
+  "tokens_saida": 358
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "e47cb7aa3071f97a24f4f87fffb606c44e6c9f8066b7ee9c431ce0d8cc924fe0",
+  "custo_usd": "0.00092988",
+  "latencia_ms": 2803,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"horizonte mínimo de vinte anos\", \"numero\": 20, \"unidade\": \"anos\", \"trecho\": \"Elaborar prognósticos para horizonte mínimo de vinte anos.\"}, {\"campo\": \"pagamento\", \"valor\": \"recursos provenientes dos Governos Estadual e Federal\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"A inexistência de um plano atualizado compromete significativamente a capacidade de planejamento da Administração Municipal, dificulta a priorização de investimentos, reduz a eficiência da gestão dos serviços públicos, limita o acesso a recursos financeiros provenientes dos Governos Estadual e Federal, além de inviabilizar o enquadramento em diversos programas de financiamento vinculados ao FEHIDRO, Comitês PCJ, Ministério das Cidades, Caixa Econômica Federal e demais organismos financiadores.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa moratória\", \"numero\": 0.1, \"unidade\": \"%\", \"trecho\": \"PERCENTUAL DIÁRIO: 0,1% (um décimo por cento) ao dia sobre o valor global do contrato;\"}]}",
+  "tokens_entrada": 13898,
+  "tokens_saida": 400
+}

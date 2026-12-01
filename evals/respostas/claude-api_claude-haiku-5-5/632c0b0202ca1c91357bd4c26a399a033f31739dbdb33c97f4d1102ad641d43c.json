@@ -1,0 +1,9 @@
+{
+  "chave": "632c0b0202ca1c91357bd4c26a399a033f31739dbdb33c97f4d1102ad641d43c",
+  "custo_usd": "0.0021017",
+  "latencia_ms": 1401,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"39.1. A subcontratação não será permitida.\"}, {\"campo\": \"reajuste\", \"valor\": \"INCC e IPCA (fórmula R = {[0,53 (An/A0) + 0,47 (Bn/B0) ] - 1} * 100)\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Para a obtenção dos índices de reajuste será utilizado como termo inicial a data da referência orçamentária (01/12/2025) utilizada pela Contratante para a formação do orçamento estimado e como termo final o mesmo mês do ano subsequente.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Obs.: Taxa de EST máximo admitido pela SANEPAR = 118%\"}]}",
+  "tokens_entrada": 19357,
+  "tokens_saida": 332
+}

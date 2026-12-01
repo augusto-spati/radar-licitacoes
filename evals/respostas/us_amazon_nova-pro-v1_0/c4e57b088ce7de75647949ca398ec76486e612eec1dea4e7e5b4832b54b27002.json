@@ -1,0 +1,9 @@
+{
+  "chave": "c4e57b088ce7de75647949ca398ec76486e612eec1dea4e7e5b4832b54b27002",
+  "custo_usd": "0.0126704",
+  "latencia_ms": 6657,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"1.5. Não é admitida a cessão ou transferência, total ou parcial, do objeto contratual, mas é permitida a subcontratação parcial do objeto, até o limite de 25 % (vinte e cinco por cento) do valor total do contrato. Com isso se permite que o contratante traga especialistas para tarefas específicas que exijam competências técnicas ou especializadas.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 3524101.81, \"unidade\": \"reais\", \"trecho\": \"TOTAL 3.524.101,81\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 390, \"unidade\": \"dias\", \"trecho\": \"1.3. O prazo de vigência da contratação é de 390 (trezentos e noventa) dias, contados da assinatura do contrato, na forma do artigo 105 da Lei nº 14.133, de 2021, admitindo-se que a sua prorrogação seja formalizada através de termo aditivo, mediante justificativa aceita pela autoridade competente.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"EE B. JUNDIAIZINHO: execução de contenção e muro de arrimo e nova rede de esgoto; EE PROFA LENITA CORREA CAMARGO: execução de muro de arrimo e solo grampeado, limpeza de talude; EE PROFA IVONE DOS ANJOS DA SILVA CAMPOS: grampeamento de solo, execução de canaletas, limpeza de talude.\"}]}",
+  "tokens_entrada": 13362,
+  "tokens_saida": 619
+}

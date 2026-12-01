@@ -1,0 +1,9 @@
+{
+  "chave": "6b4f35ec7edac76b6ee015603b5e09a6b1938cc049cdf557b20df170fe328f8d",
+  "custo_usd": "0.00086586",
+  "latencia_ms": 2845,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"12 meses\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"A contratação se estenderá pelo prazo de 12 (doze) meses, podendo ter a sua duração prorrogada por sucessivos períodos, respeitada a vigência máxima decenal, conforme o art. 107 da Lei Federal n.º 14.133, de 2021, e sua extinção ocorrerá ao fim dos 12 (doze) meses, ou a qualquer tempo, por iniciativa das partes, conjunta ou separadamente.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"nas comunidades rurais do Município de Trindade/PE,\"}, {\"campo\": \"pagamento\", \"valor\": \"ordem bancária ou cheque\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O pagamento será realizado por meio de ordem bancária, para crédito no Banco ________________, Agência __________, Conta Corrente ___________ ou em cheque nominal à empresa.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 5, \"unidade\": \"dias\", \"trecho\": \"Recebido o Termo de Recebimento Definitivo e a respectiva nota fiscal ou documento de cobrança equivalente, correrá o prazo de 05 (cinco) dias para fins de liquidação, na forma desta seção, prorrogáveis por igual período.\"}]}",
+  "tokens_entrada": 12895,
+  "tokens_saida": 384
+}

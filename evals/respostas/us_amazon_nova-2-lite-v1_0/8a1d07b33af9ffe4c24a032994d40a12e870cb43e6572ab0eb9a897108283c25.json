@@ -1,0 +1,9 @@
+{
+  "chave": "8a1d07b33af9ffe4c24a032994d40a12e870cb43e6572ab0eb9a897108283c25",
+  "custo_usd": "0.00467379",
+  "latencia_ms": 1881,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_proposta\", \"valor\": \"caucao\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A CONTRATADA ofereceu, a título de garantia do contrato e conforme o artigo 98 da Lei Federal nº 14.133/2021, o montante de 5% (cinco por cento) do valor do mesmo.\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"caucao\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A CONTRATADA ofereceu, a título de garantia do contrato e conforme o artigo 98 da Lei Federal nº 14.133/2021, o montante de 5% (cinco por cento) do valor do mesmo.\"}]}",
+  "tokens_entrada": 12413,
+  "tokens_saida": 210
+}

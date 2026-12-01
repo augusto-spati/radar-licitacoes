@@ -1,0 +1,9 @@
+{
+  "chave": "c14642d34056716f2ed8d83f7abd9c8d1a98606a95d8b21fe0db916db74ff6fa",
+  "custo_usd": "0.00079224",
+  "latencia_ms": 2965,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro de responsabilidade tecnica perante os conselhos profissionais competentes\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os projetos básico e executivo deverão ser elaborados por profissionais legalmente habilitados, com os respectivos registros de responsabilidade técnica perante os conselhos profissionais competentes, contemplando todas as disciplinas necessárias à completa definição e execução do empreendimento.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"A subcontratação de outras parcelas do objeto somente será admitida para serviços acessórios ou especializados, tais como topografia, sondagens, ensaios tecnológicos, estudos ambientais, projetos complementares e fornecimento e montagem de equipamentos pelo respectivo fabricante, limitada, no conjunto e incluídos os serviços do item 4.5.1, a 30% (trinta por cento) do valor do contrato, e dependerá de prévia análise e autorização da Engenharia do Município, que deverá avaliar a compatibilidade técnica da subcontratação com o objeto, os projetos, o cronograma físico-financeiro e as condições estabelecidas neste Termo de Referência.\"}]}",
+  "tokens_entrada": 11928,
+  "tokens_saida": 319
+}

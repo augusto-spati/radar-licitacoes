@@ -1,0 +1,9 @@
+{
+  "chave": "6f3e5cb91a22d73872e44713b38d80039bf56b6d00908c6865b3a378e02963a3",
+  "custo_usd": "0.0010501",
+  "latencia_ms": 931,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Fica eleito o Foro da Comarca de Campinas, Estado de São Paulo, para dirimir os litígios que decorrerem da execução deste Termo de Contrato\"}]}",
+  "tokens_entrada": 9826,
+  "tokens_saida": 135
+}

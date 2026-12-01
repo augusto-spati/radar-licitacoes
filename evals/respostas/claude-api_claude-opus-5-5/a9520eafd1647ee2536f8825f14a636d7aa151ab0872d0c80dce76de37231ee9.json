@@ -1,0 +1,9 @@
+{
+  "chave": "a9520eafd1647ee2536f8825f14a636d7aa151ab0872d0c80dce76de37231ee9",
+  "custo_usd": "0.022588",
+  "latencia_ms": 6142,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"não empregando menor de 18 \\nanos em trabalho noturno, perigoso ou insalubre e não empregando menor de 16 anos, salvo na \\ncondição de aprendiz a partir de 14 anos\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"8.14. Declaração Conjunta da Licitante constando: I - a inexistência de fatos impeditivos para licitar \\nou contratar com a Administração Pública em qualquer esfera de governo\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"fornecimento pertinente e compatível em características com o objeto da licitação\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"8.15. Apresentação de, no mínimo, 01 (um) atestado de capacidade técnica, fornecido por pessoa \\njurídica de direito público ou privado, que comprove o fornecimento pertinente e compatível em \\ncaracterísticas com o objeto desta licitação.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"folder técnico, prospecto ou datasheet oficial do \\nfabricante em língua portuguesa do equipamento ofertado (com indicação clara de marca e modelo)\"}]}",
+  "tokens_entrada": 2012,
+  "tokens_saida": 727
+}

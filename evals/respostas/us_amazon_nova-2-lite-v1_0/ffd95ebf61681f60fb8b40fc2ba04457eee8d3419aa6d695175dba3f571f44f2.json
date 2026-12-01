@@ -1,0 +1,9 @@
+{
+  "chave": "ffd95ebf61681f60fb8b40fc2ba04457eee8d3419aa6d695175dba3f571f44f2",
+  "custo_usd": "0.00541266",
+  "latencia_ms": 2975,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O ajuste de que trata este dispositivo se limita a sanar erros ou falhas que não alterem a substância das propostas. A planilha poderá ser ajustada pelo fornecedor, no prazo indicado pelo sistema, desde que não haja majoração do preço e que se comprove que este é o bastante para arcar com todos os custos da contratação; \"}, {\"campo\": \"garantia_proposta\", \"valor\": \"caução\", \"numero\": 0.05, \"unidade\": \"%\", \"trecho\": \"A multa será recolhida em percentual de 0,5% a 30% incidente sobre o valor da proposta do licitante que deu causa a infração, recolhida no prazo máximo de 30 (trinta) dias úteis, a contar da comunicação oficial.\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"caução\", \"numero\": 0.05, \"unidade\": \"%\", \"trecho\": \"A multa será recolhida em percentual de 0,5% a 30% incidente sobre o valor da proposta do licitante que deu causa a infração, recolhida no prazo máximo de 30 (trinta) dias úteis, a contar da comunicação oficial.\"}]}",
+  "tokens_entrada": 12677,
+  "tokens_saida": 447
+}

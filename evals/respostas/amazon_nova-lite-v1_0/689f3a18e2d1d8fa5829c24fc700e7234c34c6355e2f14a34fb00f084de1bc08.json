@@ -1,0 +1,9 @@
+{
+  "chave": "689f3a18e2d1d8fa5829c24fc700e7234c34c6355e2f14a34fb00f084de1bc08",
+  "custo_usd": "0.00091746",
+  "latencia_ms": 2422,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 255.581,76\", \"numero\": 255581.76, \"unidade\": \"reais\", \"trecho\": \"O valor total estimado para a contratação é de R$ 255.581,76 (duzentos e cinquenta e cinco mil, quinhentos e oitenta e um reais e setenta e seis centavos), apurado com base na Planilha Orçamentária elaborada através da Secretaria Municipal de Obras (Anexo I), com preços SINAPI-SP 07/2026 e SABESP 05/2026, BDI de 22,12% (serviços) e 14,02% (materiais), conforme Acórdão TCU nº 2.622/2013.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"22,12% (serviços) e 14,02% (materiais)\", \"numero\": 22.12, \"unidade\": \"%\", \"trecho\": \"BDI de 22,12% (serviços) e 14,02% (materiais), conforme Acórdão TCU nº 2.622/2013.\"}]}",
+  "tokens_entrada": 13975,
+  "tokens_saida": 329
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "ae74338ec4274c2ff61adec80d98e34c6ae1448778ae7df58c89f03aa8998dc6",
+  "custo_usd": "0.001649",
+  "latencia_ms": 2553,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 915, \"unidade\": \"dias\", \"trecho\": \"O prazo de execução é de 915 dias.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 6.296.423,40\", \"numero\": 6296423.4, \"unidade\": \"reais\", \"trecho\": \"O preço máximo admitido é de R$ 6.296.423,40 (seis milhões, duzentos e noventa e seis mil, quatrocentos e vinte e três reais e quarenta centavos).\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"e) que estejam constituídas sob a forma de consórcio.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"maior_desconto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O critério de julgamento será MAIOR DESCONTO POR LOTE.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"no modo de disputa fechado, sendo que os serviços objeto desta Licitação serão contratados em regime unitário.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Dia e hora da Abertura da sessão pública: 11h do dia 11/12/2026.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 5, \"unidade\": \"dias uteis\", \"trecho\": \"A impugnação deverá ser apresentada até o 5º dia útil antes da data fixada para a abertura da licitação.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 32, \"unidade\": \"%\", \"trecho\": \"Serão admitidos os seguintes limites máximos: 118% para EST, 32% para BDI de Serviços e 18% para BDI de Materiais, Equipamentos e Serviços de Terceiros, sob pena de desclassificação.\"}]}",
+  "tokens_entrada": 13030,
+  "tokens_saida": 692
+}

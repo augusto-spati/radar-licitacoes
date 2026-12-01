@@ -1,0 +1,9 @@
+{
+  "chave": "84bace9dc9df58901d2b0b2be9d64acd951d40c2efd52558d7a3b1b9ceb35cdd",
+  "custo_usd": "0.0011701",
+  "latencia_ms": 1808,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"Cronograma físico-financeiro com execução em 12 meses (Mês 1 a Mês 12)\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"CRONOGRAMA FISICO-FINANCEIRO \\nRealizam em: Mes(es)\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Rafard\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PREFEITURA DO MUNICÍPIO DE RAFARD\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal conforme cronograma físico-financeiro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRONOGRAMA FISICO-FINANCEIRO \\nRealizam em: Mes(es)\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipe\", \"numero\": null, \"unidade\": \"Coordenador, Engenheiro Pleno, Sociólogo/Comunicador, Auxiliar Técnico, Desenhista Cadista, Advogado (por produto)\", \"trecho\": \"Responsável por coodenar e orientar a \\nexecução de todos os trabalhos\"}]}",
+  "tokens_entrada": 9551,
+  "tokens_saida": 430
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "9ac7a55786836c1ad97ee88b3d8406058fee4b1c5c66d86e1b1e499be67ebb59",
+  "custo_usd": "0.0003715",
+  "latencia_ms": 1457,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"impugnação até o 3º (terceiro) dia útil que anteceder a data de abertura do certame, isto é, até 27/01/2027\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"até o 3º (terceiro) dia útil que anteceder a data de abertura do certame, isto é, até 27/01/2027 (art. 164 da Lei nº 14.133/2021).\"}, {\"campo\": \"prazo_processo\", \"valor\": \"respostas aos pedidos de esclarecimento e às impugnações em até 3 (três) dias úteis\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"As respostas aos pedidos de esclarecimento e às impugnações serão decididas pelo(a) Agente de Contratação e divulgadas em até 3 (três) dias úteis, limitado ao último dia útil anterior à data de abertura do certame\"}]}",
+  "tokens_entrada": 1985,
+  "tokens_saida": 346
+}

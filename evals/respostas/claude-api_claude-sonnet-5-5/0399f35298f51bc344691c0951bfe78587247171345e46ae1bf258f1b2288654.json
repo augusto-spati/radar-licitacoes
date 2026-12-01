@@ -1,0 +1,9 @@
+{
+  "chave": "0399f35298f51bc344691c0951bfe78587247171345e46ae1bf258f1b2288654",
+  "custo_usd": "0.028228",
+  "latencia_ms": 1364,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"reajuste\", \"valor\": \"INCC-DI\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"O índice adotado para o reajustamento dos preços contratuais será o Índice Nacional de Custo da Construção – Disponibilidade Interna (INCC-DI)\", \"achado\": null}]}",
+  "tokens_entrada": 13334,
+  "tokens_saida": 156
+}

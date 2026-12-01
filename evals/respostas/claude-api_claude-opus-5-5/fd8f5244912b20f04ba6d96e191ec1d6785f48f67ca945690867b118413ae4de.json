@@ -1,0 +1,9 @@
+{
+  "chave": "fd8f5244912b20f04ba6d96e191ec1d6785f48f67ca945690867b118413ae4de",
+  "custo_usd": "0.080832",
+  "latencia_ms": 10544,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 10, \"unidade\": \"dias\", \"trecho\": \"A CONTRATADA deverá iniciar a execução dos serviços no prazo de até 10 (dez) dias corridos, contado do recebimento da Ordem de Serviço\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"meses\", \"trecho\": \"O prazo de execução da obra será de 10 (dez) meses, contado da data de início estabelecida na Ordem de Serviço\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"É vedada a subcontratação total do objeto contratual.\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"caução, seguro-garantia, fiança bancária ou título de capitalização\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"garantia contratual correspondente a 5% (cinco por cento) do valor inicial do contrato\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 3878443.62, \"unidade\": \"reais\", \"trecho\": \"Considerando o orçamento estimado desta contratação, de R$ 3.878.443,62\"}, {\"campo\": \"reajuste\", \"valor\": \"INCC-DI\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Os preços contratuais serão passíveis de reajustamento em sentido estrito após o transcurso do interregno mínimo de 12 (doze) meses, contado da data-base do orçamento estimado da Administração\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A execução do objeto contratado será realizada sob a responsabilidade de profissional legalmente habilitado, indicado pela CONTRATADA e aceito pelo CONTRATANTE\"}]}",
+  "tokens_entrada": 13343,
+  "tokens_saida": 1373
+}

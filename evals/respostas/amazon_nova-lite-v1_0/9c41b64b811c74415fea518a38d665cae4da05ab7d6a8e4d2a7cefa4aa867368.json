@@ -1,0 +1,9 @@
+{
+  "chave": "9c41b64b811c74415fea518a38d665cae4da05ab7d6a8e4d2a7cefa4aa867368",
+  "custo_usd": "0.00084726",
+  "latencia_ms": 3223,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"nenhum atestado técnico exigido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"nenhum atestado técnico exigido\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"nenhuma qualificação pessoal exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"nenhuma qualificação pessoal exigida\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão Negativa de Débitos Federais\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não haverá visita técnica\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"pessoas jurídicas reunidas em consórcio\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Afasta-se a aplicação da cota exclusiva prevista no art. 48, I, da Lei Complementar nº 123/2006\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não poderão disputar esta licitação: [...]\"}]}",
+  "tokens_entrada": 12709,
+  "tokens_saida": 353
+}

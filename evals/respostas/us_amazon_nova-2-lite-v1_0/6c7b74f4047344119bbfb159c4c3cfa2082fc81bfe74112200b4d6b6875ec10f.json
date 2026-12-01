@@ -1,0 +1,9 @@
+{
+  "chave": "6c7b74f4047344119bbfb159c4c3cfa2082fc81bfe74112200b4d6b6875ec10f",
+  "custo_usd": "0.00471603",
+  "latencia_ms": 2197,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não se aplica a licitação exclusiva para Microempresas – ME e Empresas de Pequeno Porte – EPP, uma vez que o valor estimado da contratação supera o limite de R$ 80.000,00 previsto no art. 48, I, da Lei Complementar nº 123/2006\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"O instrumento, celebrado entre o Ministério das Cidades e o Município de Pains e operacionalizado pela CAIXA na qualidade de mandatária da União, corresponde à transferência obrigatória do Novo PAC, regida pela Lei nº 11.578/2007, pelo Decreto nº 11.855/2023 e pela Portaria Conjunta MGI/MF/CGU nº 32/2024.\"}]}",
+  "tokens_entrada": 11816,
+  "tokens_saida": 297
+}

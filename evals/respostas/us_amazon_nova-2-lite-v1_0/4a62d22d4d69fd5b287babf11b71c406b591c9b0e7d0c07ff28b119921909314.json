@@ -1,0 +1,9 @@
+{
+  "chave": "4a62d22d4d69fd5b287babf11b71c406b591c9b0e7d0c07ff28b119921909314",
+  "custo_usd": "0.00511203",
+  "latencia_ms": 3009,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Com base nos elementos fornecidos e levantamentos de campo, é de inteira responsabilidade da contratada a quantificação de serviços (mão de obra / insumos) e materiais / equipamentos hidráulicos / mecânicos / elétricos / pneumáticos / de comunicação e de automação, bem como as respectivas composições de custos, para elaboração da proposta comercial.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"Deve(m) ser atendido(s) o(s) prazo(s) estabelecido(s) a seguir, para a pavimentação e/ou recomposição da pavimentação: 30 dias\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"dias\", \"trecho\": \"Os cadastros das unidades lineares e/ou cadastro das partes de unidades localizadas, conforme construído “as built”, em meio digital, devem ser entregues impreterivelmente no prazo de 10 (dez) dias calendário, após o protocolo do respectivo processo de faturação.\"}]}",
+  "tokens_entrada": 11916,
+  "tokens_saida": 429
+}

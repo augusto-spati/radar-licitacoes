@@ -1,0 +1,9 @@
+{
+  "chave": "212d96ac9f94f8011716e26b216dae10b769b91a4b8888a3d64007a94176b11d",
+  "custo_usd": "0.00095016",
+  "latencia_ms": 4574,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$10.575.882,81\", \"numero\": 10575882.81, \"unidade\": \"reais\", \"trecho\": \"O valor teto dos serviços licitados, limitador das propostas dos Licitantes é de R$10.575.882,81 (dez milhões, quinhentos e setenta e cinco mil, oitocentos e oitenta e dois reais e oitenta e um centavos).\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Pains-MG\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"SISTEMA DE ABASTECIMENTO DE ÁGUA DA ÁREA URBANA DO MUNICÍPIO DE PAINS-MG\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"vedada a participação de empresas reunidas em consórcio\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"sem prejuízo da livre participação de microempresas, empresas de pequeno porte, microempreendedores individuais e sociedades cooperativas, em igualdade de condições com os demais licitantes\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 14036,
+  "tokens_saida": 450
+}

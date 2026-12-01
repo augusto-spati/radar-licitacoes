@@ -1,0 +1,9 @@
+{
+  "chave": "0cfca44302caffd3fc256d8589255bd1661473d3c36d375178bfce163a6d77fc",
+  "custo_usd": "0.00083982",
+  "latencia_ms": 1834,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"6 meses\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução estimado após 1ª Parcela (Meses) 6\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"IMPLANTAÇÃO DE MACRO MEDIDORES NO MUNICÍPIO DE SÃO CARLOS - SP\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"reajustado pelo índice IPCA no período de 4,0978%\"}]}",
+  "tokens_entrada": 13149,
+  "tokens_saida": 212
+}

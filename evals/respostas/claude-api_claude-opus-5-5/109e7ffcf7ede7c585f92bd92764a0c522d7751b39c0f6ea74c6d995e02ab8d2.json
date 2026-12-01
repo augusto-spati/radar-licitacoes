@@ -1,0 +1,9 @@
+{
+  "chave": "109e7ffcf7ede7c585f92bd92764a0c522d7751b39c0f6ea74c6d995e02ab8d2",
+  "custo_usd": "0.069944",
+  "latencia_ms": 8704,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"medição por etapas do cronograma físico-financeiro\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"Banco do Brasil em até 30 (trinta) dias, observado o seguinte procedimento\"}, {\"campo\": \"reajuste\", \"valor\": \"Índice de Preços de Obras Públicas – Índice de Preços de Edificações – Escolas (FIPE)\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"a aplicação, pelo Contratante, do índice de Preços de Obras Públicas – índice de Preços de Edificações\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"a CONTRATADA entregará os relatórios de medição a FDE em até dois dias úteis após a sua\"}]}",
+  "tokens_entrada": 13236,
+  "tokens_saida": 850
+}

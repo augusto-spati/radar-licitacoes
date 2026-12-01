@@ -1,0 +1,9 @@
+{
+  "chave": "045ed42a7439f8d14e2b8db69503c1a73347fe937ecd4f6e6f20b54dc435c8ec",
+  "custo_usd": "0.031668",
+  "latencia_ms": 3781,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"do Município de São José do Rio Preto/SP, incluindo os Distritos de Talhados e de Engenheiro Schimitt\"}]}",
+  "tokens_entrada": 13254,
+  "tokens_saida": 516
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "4eccd78639759a4f8253b764ed804d07f9e7d0881c64e0041b6c321ab7e275cc",
+  "custo_usd": "0.0015609",
+  "latencia_ms": 2186,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"indice_contabil\", \"valor\": \"LC - Liquidez Corrente\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"LC - Liquidez Corrente = Ativo Circulante sobre Passivo Circulante, igual ou superior a 1,50.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"EG – Endividamento Geral\", \"numero\": 0.5, \"unidade\": \"<=\", \"trecho\": \"EG – Endividamento Geral = (Passivo Circulante + Passivo não Circulante) sobre Ativo Total igual ou inferior a 0,50.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"LG - Índice de Liquidez Geral\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"LG - Índice de Liquidez Geral = (Ativo Circulante + Realizável a Longo Prazo) sobre (Passivo Circulante + Passivo não Circulante), igual ou superior a 1,50.\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"percentual\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"Estarão inabilitadas as Proponentes que possuírem Patrimônio Líquido inferior a 10 % (dez por cento) do valor da sua proposta.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 32, \"unidade\": \"%\", \"trecho\": \"Serão admitidos os seguintes limites máximos: 120% para EST, 32% para BDI de Serviços e 18% para BDI de Materiais, Equipamentos e Serviços de Terceiros, sob pena de desclassificação.\"}]}",
+  "tokens_entrada": 12689,
+  "tokens_saida": 584
+}

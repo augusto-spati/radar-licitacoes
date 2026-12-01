@@ -1,0 +1,9 @@
+{
+  "chave": "72ff619db7c734c548cbde6f16193cc929cea2c9ddbbae07f9a7591c905b02be",
+  "custo_usd": "0.068456",
+  "latencia_ms": 7101,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"tecnica_e_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A adoção do critério de julgamento Técnica e Preço mostra-se tecnicamente\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução dosserviçosserá de 12 (doze) meses contados da data\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Rafard\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A execução da contratação permitirá ao Município de Rafard dispor de um Plano\"}, {\"campo\": \"pagamento\", \"valor\": \"medição após aprovação dos produtos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"atestar as medições para pagamento somente após aprovação dos produtos.\"}]}",
+  "tokens_entrada": 12949,
+  "tokens_saida": 833
+}

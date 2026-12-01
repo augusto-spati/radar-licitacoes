@@ -1,0 +1,9 @@
+{
+  "chave": "94cac7bae779fb92e2bfe3726bb0d25c70b9cad172011a1ff9b790881486115e",
+  "custo_usd": "0.0003206",
+  "latencia_ms": 1893,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"caução em dinheiro ou títulos da dívida pública\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Fica a Contratada obrigada a prestar uma caução equivalente a 5% (cinco por cento) sobre o valor do contrato, no ato da assinatura, seja em dinheiro ou títulos da dívida\"}]}",
+  "tokens_entrada": 2361,
+  "tokens_saida": 169
+}

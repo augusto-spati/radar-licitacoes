@@ -1,0 +1,9 @@
+{
+  "chave": "2938bd4798127a23937540668730f9c035d58481365fb1007759129f2f01bc47",
+  "custo_usd": "0.00087726",
+  "latencia_ms": 2196,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": 253246, \"unidade\": \"\", \"trecho\": \"fiscal titular Vinícius Henrique Alves, Engenheiro Civil, CREA-MG 253.246,\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": 89211, \"unidade\": \"\", \"trecho\": \"fiscal substituto Denes Andre da Silveira, Engenheiro Civil, CREA-MG 89.211,\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"Será admitida a subcontratação de parcelas acessórias ou especializadas do objeto, limitada, no conjunto, a 30% (trinta por cento) do valor do contrato,\"}]}",
+  "tokens_entrada": 13533,
+  "tokens_saida": 272
+}

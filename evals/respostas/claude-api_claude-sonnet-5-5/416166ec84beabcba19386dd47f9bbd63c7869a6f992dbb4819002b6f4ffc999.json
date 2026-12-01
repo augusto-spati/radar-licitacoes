@@ -1,0 +1,9 @@
+{
+  "chave": "416166ec84beabcba19386dd47f9bbd63c7869a6f992dbb4819002b6f4ffc999",
+  "custo_usd": "0.007844",
+  "latencia_ms": 2896,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: menor preço\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: aberto\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DATA DA SESSÃO PÚBLICA: 23/03/2026 ÀS 08H00M\"}, {\"campo\": \"me_epp\", \"valor\": \"exclusiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PARTICIPAÇÃO EXCLUSIVA\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Manuel\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"limpeza e desentupimento de tubulações de rede de esgotos, bueiros, fossas, caixas de gorduras, bocas de lobo e galerias de águas pluviais do Município\"}]}",
+  "tokens_entrada": 1837,
+  "tokens_saida": 417
+}

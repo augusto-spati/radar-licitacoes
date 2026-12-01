@@ -1,0 +1,9 @@
+{
+  "chave": "5512906d281da502c08d13f58bcfae6a9106f051afe1f516469c40107e097b1a",
+  "custo_usd": "0.0014329",
+  "latencia_ms": 1465,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"seguro-garantia com cláusula de retomada\", \"numero\": 8, \"unidade\": \"%\", \"trecho\": \"A Contratada prestará garantia de execução correspondente a 8% (oito por cento) do valor inicial do contrato, na modalidade seguro-garantia com cláusula de retomada\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"seguro-garantia com cláusula de retomada\", \"numero\": 8, \"unidade\": \"%\", \"trecho\": \"19.1.A Contratada prestará garantia de execução correspondente a 8% (oito por cento) do valor inicial do contrato\"}]}",
+  "tokens_entrada": 13089,
+  "tokens_saida": 248
+}

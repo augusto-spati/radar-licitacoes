@@ -1,0 +1,9 @@
+{
+  "chave": "3ebb1307aacfbd92fa330f8776666db3d33cd2adcd183c5edfa1feee477194b4",
+  "custo_usd": "0.00452221",
+  "latencia_ms": 1759,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"5.1. O valor total estimado da contratação é de R$.......... (. )\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"não exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"11.1. Não haverá exigência de garantia contratual da execução.\"}]}",
+  "tokens_entrada": 12662,
+  "tokens_saida": 125
+}

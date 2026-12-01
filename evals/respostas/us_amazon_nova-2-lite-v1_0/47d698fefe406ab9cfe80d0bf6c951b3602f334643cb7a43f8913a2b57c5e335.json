@@ -1,0 +1,9 @@
+{
+  "chave": "47d698fefe406ab9cfe80d0bf6c951b3602f334643cb7a43f8913a2b57c5e335",
+  "custo_usd": "0.00473528",
+  "latencia_ms": 2152,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execucao do contrato\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Manter seguro de risco de engenharia no valor deste contrato, cuja apólice (cópia) deverá ser apresentada à Gerência de Contratos da FDE;\"}, {\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O orçamento estimado pela Administração baseou-se nas planilhas referenciais elaboradas pela FIPE do mês de julho do ano de 2026 motivo pelo qual esta é a data do orçamento estimado.\"}]}",
+  "tokens_entrada": 12516,
+  "tokens_saida": 220
+}

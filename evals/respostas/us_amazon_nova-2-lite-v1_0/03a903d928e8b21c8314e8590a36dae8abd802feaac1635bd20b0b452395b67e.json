@@ -1,0 +1,9 @@
+{
+  "chave": "03a903d928e8b21c8314e8590a36dae8abd802feaac1635bd20b0b452395b67e",
+  "custo_usd": "0.00578105",
+  "latencia_ms": 4092,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"f) Prazo de execucão dos serviços será de 12 (doze) meses contados da data constante da emissão da ordem de Serviços pelo setor responsável pela gestão do objeto.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"tecnica_e_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"6.1. Será atribuída a nota NC = 10 à Proposta Comercial da Licitante que apresentar o MENOR VALOR TOTAL, na Carta Proposta Comercial.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.1. A abertura da presente licitação dar-se-á automaticamente em sessão pública, por meio de sistema eletrônico, na data, horário e local indicados neste Edital.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"10.1. O prazo recursal é de 3 (três) dias útteis contados da data de intimação ou de lavratura da ata e observará o disposto no art. 165 da Lei 14.133/2021.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.1. A abertura da presente licitação dar-se-á automaticamente em sessão pública, por meio de sistema eletrônico, na data, horário e local indicados neste Edital.\"}]}",
+  "tokens_entrada": 13085,
+  "tokens_saida": 532
+}

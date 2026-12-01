@@ -1,0 +1,9 @@
+{
+  "chave": "e83cf7d3e0fdf1462d0238ded9ce55f37b03c0f38d24709d216eadeaf8d68fc0",
+  "custo_usd": "0.0923",
+  "latencia_ms": 12774,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 23, \"unidade\": \"%\", \"trecho\": \"A aplicação desses índices na fórmula adotada produz a seguinte taxa: BDI = 23,00%\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"optou por formular a proposta sem realizar a vistoria prévia que lhe havia sido facultada.\"}, {\"campo\": \"penalidade\", \"valor\": \"impedimento de licitar e contratar de 2 a 36 meses, cumulado com multa, por inexecução total ou não assinatura\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"tratamento específico com aplicação direta de impedimento de licitar e contratar pelo\"}, {\"campo\": \"penalidade\", \"valor\": \"impedimento de 36 meses e/ou inidoneidade por prática de ato ilícito\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"contratar por 36 (trinta e seis) meses e/ou a declaração de inidoneidade.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODELO DE DECLARAÇÃO EXIGIDA PARA HABILITAÇÃO\"}]}",
+  "tokens_entrada": 16360,
+  "tokens_saida": 1343
+}

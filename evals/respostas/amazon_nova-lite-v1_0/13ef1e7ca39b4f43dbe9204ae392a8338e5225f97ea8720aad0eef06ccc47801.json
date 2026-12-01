@@ -1,0 +1,9 @@
+{
+  "chave": "13ef1e7ca39b4f43dbe9204ae392a8338e5225f97ea8720aad0eef06ccc47801",
+  "custo_usd": "0.0008943",
+  "latencia_ms": 3051,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"15 (quinze) dias corridos\", \"numero\": 15, \"unidade\": \"dias\", \"trecho\": \"O prazo máximo de entrega do equipamento é de 15 (quinze) dias corridos, a contar do recebimento formal da Autorização de Fornecimento (AF) ou Nota de Empenho.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Aguanil\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A entrega deverá ocorrer na sede da Prefeitura Municipal de Aguanil / Almoxarifado Central ou no Departamento Municipal de Água e Esgoto – DMAE (Praça Francisco José Bernardes / Centro, Aguanil/MG, CEP 37.273-000, ou endereço indicado na Autorização de Fornecimento), em dias úteis, no horário de 07h00 às 16h00.\"}, {\"campo\": \"pagamento\", \"valor\": \"pagamento será efetuado no prazo de até 30 (trinta) dias contados da finalização da liquidação da despesa\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O pagamento será efetuado no prazo de até 30 (trinta) dias contados da finalização da liquidação da despesa, conforme seção anterior.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo máximo de entrega do equipamento\", \"numero\": 15, \"unidade\": \"dias\", \"trecho\": \"O prazo máximo de entrega do equipamento é de 15 (quinze) dias corridos, a contar do recebimento formal da Autorização de Fornecimento (AF) ou Nota de Empenho.\"}]}",
+  "tokens_entrada": 13189,
+  "tokens_saida": 429
+}

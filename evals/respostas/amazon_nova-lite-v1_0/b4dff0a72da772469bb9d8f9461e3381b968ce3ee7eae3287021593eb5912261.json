@@ -1,0 +1,9 @@
+{
+  "chave": "b4dff0a72da772469bb9d8f9461e3381b968ce3ee7eae3287021593eb5912261",
+  "custo_usd": "0.00087966",
+  "latencia_ms": 2737,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"Declaração de Responsabilidade Técnica\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DECLARAÇÃO DE RESPONSABILIDADE TÉCNICA\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro no CREA\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Nome:\\nConselho de Classe / nº de inscrição:\\nAssinatura:\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"Declaração de Enquadramento de Microempresa ou Empresa de Pequeno Porte\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DECLARAÇÃO DE ENQUADRAMENTO\\nDE MICROEMPRESA OU EMPRESA DE PEQUENO PORTE\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"A Proponente vencedora da licitação, após a assinatura do contrato, poderá subcontratar até 30% (trinta por cento) do valor global do contrato.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13157,
+  "tokens_saida": 376
+}

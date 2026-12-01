@@ -1,0 +1,9 @@
+{
+  "chave": "d40c26792444a70634ecd4ea82db0dbd6267a2d18b16cb06bd743441b7258c7e",
+  "custo_usd": "0.00087048",
+  "latencia_ms": 2663,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"indice_contabil\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"5%\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A CONTRATADA ofereceu, a título de garantia do contrato e conforme o artigo 98 da Lei Federal nº 14.133/2021, o montante de 5% (cinco por cento) do valor do mesmo.\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"5% (cinco por cento) do valor do contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A CONTRATADA ofereceu, a título de garantia do contrato e conforme o artigo 98 da Lei Federal nº 14.133/2021, o montante de 5% (cinco por cento) do valor do mesmo.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13032,
+  "tokens_saida": 369
+}

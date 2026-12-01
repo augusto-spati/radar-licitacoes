@@ -1,0 +1,9 @@
+{
+  "chave": "7b5d6c9904ae23b618926e662d3232c96682f3e04057dae66ec61427753af5dd",
+  "custo_usd": "0.0016145",
+  "latencia_ms": 2085,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"9.1.26. Apresentar na assinatura do contrato, a Anotação de responsabilidade Técnica – ART, acompanhada de prova de recolhimento, referente ao objeto do contrato;\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"9.1.31. Elaborar e executar, quando houver necessidade para a execução dos serviços, se definido pela FDE, Projeto Elétrico Provisório, por intermédio de profissional(is) legalmente habilitado(s) e em conformidade com a NR 10 e NBR 5410;\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"outra_certificacao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"9.1.32. Contratar, no mínimo, um (1) Técnico de Segurança do Trabalho fixo para cada obra que tenha previsão de número superior a 100 trabalhadores, considerado o pessoal próprio e das eventuais subcontratadas, nos termos da NR 4;\"}, {\"campo\": \"subcontratacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"9.1.30. Executar o PCMSO e os ASO (Atestados de Saúde Ocupacional) de forma articulada com os riscos previstos no PGR incluindo eventuais subcontratadas;\"}]}",
+  "tokens_entrada": 13360,
+  "tokens_saida": 557
+}

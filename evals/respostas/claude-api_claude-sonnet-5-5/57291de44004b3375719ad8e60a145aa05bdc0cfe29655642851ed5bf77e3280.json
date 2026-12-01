@@ -1,0 +1,9 @@
+{
+  "chave": "57291de44004b3375719ad8e60a145aa05bdc0cfe29655642851ed5bf77e3280",
+  "custo_usd": "0.053518",
+  "latencia_ms": 11142,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Igaraçu do Tietê\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"duplicação de trecho da Via Lauro Perazolli, no Município de Igaraçu do Tietê/SP\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1550920.84, \"unidade\": \"reais\", \"trecho\": \"LOTE 01 - R$ 1.550.920,84 (um milhão e quinhentos e cinquenta mil e novecentos e vinte reais e oitenta e quatro reais).\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 450505.01, \"unidade\": \"reais\", \"trecho\": \"LOTE 02 – R$ 450.505,01 (quatrocentos e cinquenta mil e quinhentos e cinco reais e um centavo).\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Dia 11/12/2026, às 09:00 horas (horário de Brasília).\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: \\nMenor Preço.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: \\nAberto.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Pessoas jurídicas reunidas em consórcio;\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será concedido tratamento favorecido para as Microempresas e Empresas de Pequeno Porte (MEs e EPPs)\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"registro_conselho\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"contratação de empresa especializada, devidamente registrada no CREA/CAU\"}]}",
+  "tokens_entrada": 17669,
+  "tokens_saida": 1818
+}

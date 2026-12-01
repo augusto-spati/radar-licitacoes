@@ -1,0 +1,9 @@
+{
+  "chave": "5389aa7c7718946c855c34aa36843bc71ad10a979be20b84f6698bf4cb53953d",
+  "custo_usd": "0.0022155",
+  "latencia_ms": 2560,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução dosserviçosserá de 12 (doze) meses contados da data constante da emissão da ordem de Serviços pelo setor responsável pela gestão do objeto.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"\", \"numero\": 90, \"unidade\": \"dias\", \"trecho\": \"Prazo de validade da proposta, que não poderá ser inferior a 90 (noventa) dias contados da data da abertura das propostas;\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"tecnica_e_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O julgamento e classificação das propostas será realizada por Equipe Técnica (Comissão Técnica), de acordo com os critérios estabelecidos na Lei nº 14.133/2021, para o tipo “Técnica e Preço”\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Rafard\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Contratação de empresa para a elaboração da Revisão do Plano Municipal de Saneamento Básico de Rafard.\"}, {\"campo\": \"penalidade\", \"valor\": \"sanções administrativas por descumprimento de prazos e inexecução total ou parcial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"19. SANÇÕES ADMINISTRATIVAS ... 19.1. DESCUMPRIMENTO DE PRAZOS ... 19.2. INEXECUÇÃO TOTAL OU PARCIAL\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Engenheiro Civil ou Sanitarista, experiência em elaboração de Plano Diretor de Combate e Redução de Perdas de Águas.\"}]}",
+  "tokens_entrada": 18790,
+  "tokens_saida": 673
+}

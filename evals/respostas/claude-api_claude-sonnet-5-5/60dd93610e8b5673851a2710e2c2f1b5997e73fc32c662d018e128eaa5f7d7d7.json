@@ -1,0 +1,9 @@
+{
+  "chave": "60dd93610e8b5673851a2710e2c2f1b5997e73fc32c662d018e128eaa5f7d7d7",
+  "custo_usd": "0.03451",
+  "latencia_ms": 3021,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"João Monlevade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"entre o Reservatório Principal (Caixa Preta) e o Booster do Bairro Santa Bárbara, no Município de João Monlevade/MG\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O critério de julgamento adotado na licitação foi o de MENOR PREÇO, AFERIDO PELO VALOR GLOBAL DO LOTE ÚNICO\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"meses\", \"trecho\": \"O prazo previsto para execução da obra será de 10 (dez) meses, contado da data definida na Ordem de Serviço emitida pelo CONTRATANTE\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 3878443.62, \"unidade\": \"reais\", \"trecho\": \"O orçamento estimado pela Administração para a contratação foi de R$ 3.878.443,62\"}, {\"campo\": \"pagamento\", \"valor\": \"parcelas mensais conforme medição, pagamento após liquidação\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O pagamento será realizado no prazo de até 30 (trinta) dias corridos, contado da conclusão da liquidação da despesa\"}]}",
+  "tokens_entrada": 14625,
+  "tokens_saida": 526
+}

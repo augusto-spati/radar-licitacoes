@@ -1,0 +1,9 @@
+{
+  "chave": "ab07aff42d5f7a049dc57302a23e9032b3942ba2b1d644ed0ffa24f4923e8897",
+  "custo_usd": "0.062944",
+  "latencia_ms": 8986,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1397565.97, \"unidade\": \"reais\", \"trecho\": \"1.397.565,97 173.246,89 316.766,83\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"SÃO CARLOS\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"IMPLANTAÇÃO DE MACRO MEDIDORES NO MUNICÍPIO DE SÃO CARLOS - SP\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"O VALOR DO BDI ADOTADO É DE : 25,00\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"valor global dividido pelo período da obra (6 meses)\"}]}",
+  "tokens_entrada": 24317,
+  "tokens_saida": 1431
+}

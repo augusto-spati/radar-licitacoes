@@ -1,0 +1,9 @@
+{
+  "chave": "2fea2f87aab0ec2324a2c78ea177662e7c37ff567596f2b6a35c49ec1dc3e1a3",
+  "custo_usd": "0.0014399",
+  "latencia_ms": 967,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"em valor correspondente a 5% (cinco por cento) do valor inicial/total/anual do contrato.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O valor total da contratação é de R$ .......... (.....)\"}]}",
+  "tokens_entrada": 13549,
+  "tokens_saida": 170
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "c08e6c653a6e263b021e45953f25f8604e8d6c5630f50b1646fc124505d26db7",
+  "custo_usd": "0.00473836",
+  "latencia_ms": 1560,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O custo estimado da contratação possui caráter sigiloso e será tornado público apenas e imediatamente após o julgamento das propostas.\"}]}",
+  "tokens_entrada": 13642,
+  "tokens_saida": 86
+}

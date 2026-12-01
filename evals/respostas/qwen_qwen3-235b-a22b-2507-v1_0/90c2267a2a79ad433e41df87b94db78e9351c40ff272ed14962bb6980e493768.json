@@ -1,0 +1,9 @@
+{
+  "chave": "90c2267a2a79ad433e41df87b94db78e9351c40ff272ed14962bb6980e493768",
+  "custo_usd": "0.00135278",
+  "latencia_ms": 4799,
+  "modelo": "qwen.qwen3-235b-a22b-2507-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execucao do contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Fica a Contratada obrigada a prestar uma caução equivalente a 5% (cinco por cento) sobre o valor do contrato, no ato da assinatura, seja em dinheiro ou títulos da dívida\"}]}",
+  "tokens_entrada": 5745,
+  "tokens_saida": 101
+}

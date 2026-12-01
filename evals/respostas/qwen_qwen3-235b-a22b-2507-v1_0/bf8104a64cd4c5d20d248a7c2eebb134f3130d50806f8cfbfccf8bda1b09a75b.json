@@ -1,0 +1,9 @@
+{
+  "chave": "bf8104a64cd4c5d20d248a7c2eebb134f3130d50806f8cfbfccf8bda1b09a75b",
+  "custo_usd": "0.0031471",
+  "latencia_ms": 14520,
+  "modelo": "qwen.qwen3-235b-a22b-2507-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"unidade\": \"\", \"trecho\": \"Será adotado para o envio de lances no pregão eletrônico o modo de disputa “aberto e fechado”, conforme Instrução Normativa SEGES/ME Nº 73, de 30 de Setembro de 2022, que normatiza:\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"unidade\": \"\", \"trecho\": \"O Critério de julgamento adotado será o de MENOR PREÇO GLOBAL conforme definido neste Edital e seus anexos.\"}, {\"campo\": \"me_epp\", \"valor\": \"cota\", \"unidade\": \"\", \"trecho\": \"7.15 - Se houver itens não exclusivos para participação de microempresas e empresas de pequeno porte, uma vez encerrada a etapa de lances, será efetivada a verificação automática, junto à Receita Federal, do porte da entidade empresarial.\"}]}",
+  "tokens_entrada": 12857,
+  "tokens_saida": 362
+}

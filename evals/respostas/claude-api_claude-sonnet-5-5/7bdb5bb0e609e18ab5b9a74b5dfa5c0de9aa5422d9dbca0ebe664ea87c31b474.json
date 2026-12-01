@@ -1,0 +1,9 @@
+{
+  "chave": "7bdb5bb0e609e18ab5b9a74b5dfa5c0de9aa5422d9dbca0ebe664ea87c31b474",
+  "custo_usd": "0.050768",
+  "latencia_ms": 6935,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"REGIÃO DA VILA PRADO E IMPLANTAÇÃO DE MACRO MEDIDORES NO MUNICÍPIO DE SÃO\\nCARLOS - SP\"}]}",
+  "tokens_entrada": 20609,
+  "tokens_saida": 955
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "689ddda0e93ca23bb7e87d3fd14e59dfdbc52017f68bd7d857a98cb19b974717",
+  "custo_usd": "0.053342",
+  "latencia_ms": 9765,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"reajuste\", \"valor\": \"INCC-M/FGV\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"os reajustes seguintes aplicarão a variação acumulada nos 12 (doze) \\nmeses anteriores a cada aniversário da data-base\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"seguro-garantia com cláusula de retomada\", \"numero\": 8, \"unidade\": \"%\", \"trecho\": \"A Contratada deverá prestar garantia contratual correspondente a 8% (oito por cento) do valor inicial do \\ncontrato\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 18, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução: 18 (dezoito) meses, contados da Ordem de \\nServiço da Etapa 01.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"PAINS-MG\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"SISTEMA DE ABASTECIMENTO DE ÁGUA DA \\nÁREA URBANA DO MUNICÍPIO DE PAINS-MG\"}]}",
+  "tokens_entrada": 19456,
+  "tokens_saida": 1443
+}

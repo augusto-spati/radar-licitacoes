@@ -1,0 +1,9 @@
+{
+  "chave": "46b207f7096754635b7d1a771fd85511d1884ad727320e9f04dfb25515f3bfe7",
+  "custo_usd": "0.01082",
+  "latencia_ms": 3527,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Altônia\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"LOCALIDADE: ALTÔNIA\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_trabalhista\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Normas Regulamentadoras – NRs aprovadas pela Portaria nº 3.214, de 22/12/1977 e suas alterações posteriores\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"registro_conselho\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A contratada deve apresentar à fiscalização, a ART/TRT/RRT em modo rascunho para análise/ validação do conteúdo da ART/TRT/RRT.\"}]}",
+  "tokens_entrada": 12361,
+  "tokens_saida": 291
+}

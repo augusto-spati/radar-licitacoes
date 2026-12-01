@@ -1,0 +1,9 @@
+{
+  "chave": "366bfd1eb4b60550f497042389869c548e8c7bec9021aa2237a5f71317da2b0a",
+  "custo_usd": "0.0044979",
+  "latencia_ms": 1841,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1550920, \"unidade\": \"reais\", \"trecho\": \"LOTE 01 - R$ 1.550.920,84 (um milhão e quinhentos e cinquenta mil e novecentos e vinte reais e oitenta e quatro reais).\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 450505, \"unidade\": \"reais\", \"trecho\": \"LOTE 02 – R$ 450.505,01 (quatrocentos e cinquenta mil e quinhentos e cinco reais e um centavo).\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"demonstrativo de composição de BDI (Benefícios e Despesas Indiretas)\"}]}",
+  "tokens_entrada": 11630,
+  "tokens_saida": 240
+}

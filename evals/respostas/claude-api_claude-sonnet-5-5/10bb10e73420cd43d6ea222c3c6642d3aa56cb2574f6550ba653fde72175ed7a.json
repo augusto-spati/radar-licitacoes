@@ -1,0 +1,9 @@
+{
+  "chave": "10bb10e73420cd43d6ea222c3c6642d3aa56cb2574f6550ba653fde72175ed7a",
+  "custo_usd": "0.054644",
+  "latencia_ms": 11369,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"medição mensal, pagamento após apresentação do processo de faturamento\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O prazo de pagamento será de 30 (trinta) dias contados a partir da apresentação do processo de faturamento, devidamente protocolado,\"}, {\"campo\": \"penalidade\", \"valor\": \"suspensão do direito de participar de licitação e impedimento de contratar com a Sanepar por até 2 anos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"IV - suspensão do direito de participar de licitação e impedimento de contratar com a Sanepar,\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por descumprimento de obrigações sociais, previdenciárias e trabalhistas\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"cabíveis, podendo culminar com a rescisão contratual.\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por não comprovar exigências da NR-10 em obras elétricas\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"sob pena de rescisão contratual, ficando durante o período da obra estes documentos disponíveis para a fiscalização da Sanepar e dos órgãos\"}]}",
+  "tokens_entrada": 18482,
+  "tokens_saida": 1768
+}

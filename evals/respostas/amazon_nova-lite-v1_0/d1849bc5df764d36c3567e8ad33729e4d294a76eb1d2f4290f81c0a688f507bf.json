@@ -1,0 +1,9 @@
+{
+  "chave": "d1849bc5df764d36c3567e8ad33729e4d294a76eb1d2f4290f81c0a688f507bf",
+  "custo_usd": "0.00092106",
+  "latencia_ms": 26296,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"15 (quinze) dias corridos\", \"numero\": 15, \"unidade\": \"dias\", \"trecho\": \"A CONTRATADA deverá atender o prazo máximo de 15 (quinze) dias corridos, contados a partir do recebimento das respectivas Demandas para sua execução eletronicamente no sistema DOL.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"12 (doze) horas ininterruptas\", \"numero\": 12, \"unidade\": \"horas\", \"trecho\": \"As Demandas que forem classificadas pelo SeMAE como EMERGENCIAIS serão encaminhadas à CONTRATADA previamente por meio eletrônico e concluídas em até 12 (doze) horas ininterruptas, após o recebimento da Demanda.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 15, \"unidade\": \"dias\", \"trecho\": \"A CONTRATADA, quando acionada, através de notificação do SeMAE, deverá ter condições de, no prazo máximo de 15 (quinze) dias, absorver aumentos quantitativos de serviços nos percentuais discriminados na notificação.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13975,
+  "tokens_saida": 344
+}

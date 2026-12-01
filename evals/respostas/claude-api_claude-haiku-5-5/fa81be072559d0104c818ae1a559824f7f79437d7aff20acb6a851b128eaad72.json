@@ -1,0 +1,9 @@
+{
+  "chave": "fa81be072559d0104c818ae1a559824f7f79437d7aff20acb6a851b128eaad72",
+  "custo_usd": "0.0016306",
+  "latencia_ms": 1268,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$10.575.882,81 (dez milhões, quinhentos e setenta e cinco mil, oitocentos e oitenta e dois reais e oitenta e um centavos)\", \"numero\": 10575882.81, \"unidade\": \"reais\", \"trecho\": \"O valor teto dos serviços licitados, limitador das propostas dos Licitantes é de R$10.575.882,81 (dez milhões, quinhentos e setenta e cinco mil, oitocentos e oitenta e dois reais e oitenta e um centavos).\"}]}",
+  "tokens_entrada": 15181,
+  "tokens_saida": 225
+}

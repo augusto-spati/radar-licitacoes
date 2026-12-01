@@ -1,0 +1,9 @@
+{
+  "chave": "bf2aa42b69858ae47f9b7f9223cf818d18add8f13da2647b3562854de2e5c028",
+  "custo_usd": "0.00099678",
+  "latencia_ms": 4004,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"14 (quatorze) meses\", \"numero\": 14, \"unidade\": \"meses\", \"trecho\": \"O prazo de vigência do contrato é de 14 (quatorze) meses a contar da sua assinatura, na forma do artigo 105 da Lei n.º 14.133/2021, estando computados nesse prazo:\"}, {\"campo\": \"pagamento\", \"valor\": \"não especificado\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"penalidade\", \"valor\": \"não especificado\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"mobilizacao\", \"valor\": \"não especificado\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"não especificado\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"reajuste\", \"valor\": \"não especificado\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"não especificado\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"modo_disputa\", \"valor\": \"não especificado\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"prazo_processo\", \"valor\": \"3 (três) dias úteis\", \"numero\": 3, \"unidade\": \"dias úteis\", \"trecho\": \"Qualquer pessoa é parte legítima para impugnar este Edital por irregularidade na aplicação da Lei n.º 14.133/2021, devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.\"}]}",
+  "tokens_entrada": 14301,
+  "tokens_saida": 578
+}

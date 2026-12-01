@@ -1,0 +1,9 @@
+{
+  "chave": "c9ba3d14252d0f210e8906e5d522d1e69b31f3869f39472a34ce2af8be79580e",
+  "custo_usd": "0.058232",
+  "latencia_ms": 12780,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 3524101.81, \"unidade\": \"reais\", \"trecho\": \"VALOR DA CONTRATAÇÃO: - R$ 3.524.101,81\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: - MENOR PREÇO\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: - ABERTO\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será admitida a participação de pessoas jurídicas em consórcio, nos termos do art. 15 da Lei nº 14.133, de 2021.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Considerando o valor estimado do item/grupo objeto desta licitação, aplicam a ele as regras\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Mairiporã\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"OLIMPO - MAIRIPORÃ-SP\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Francisco Morato\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"BELEM CAPELA -\\nFRANCISCO MORATO-SP\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Franco da Rocha\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"COMERCIARIOS - FRANCO DA ROCHA-SP\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DATA DA SESSÃO PÚBLICA: 07/01/2027\"}]}",
+  "tokens_entrada": 18696,
+  "tokens_saida": 2084
+}

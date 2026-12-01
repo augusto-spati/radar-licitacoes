@@ -1,0 +1,9 @@
+{
+  "chave": "005df86dbb07673271c16206004914ff1e938daec71066f3b8c1150550b6b36d",
+  "custo_usd": "0.0060048",
+  "latencia_ms": 4189,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: aberto\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: menor preço\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Manuel\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O objeto da presente licitação é o registro de preços para possível contratação de empresa especializada para eventual prestação de serviço hora de caminhão combinando hidrojato e alto vácuo, deve - se à necessidade de suprir a demanda de limpeza e desentupimento de tubulações de rede de esgotos, bueiros, fossas, caixas de gorduras, bocas de lobo e galerias de águas pluviais do Município, conforme condições, quantidades e exigências estabelecidas neste Edital e seus anexos.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DATA DA SESSÃO PÚBLICA: 23/03/2026 ÀS 08H00M\"}]}",
+  "tokens_entrada": 5586,
+  "tokens_saida": 480
+}

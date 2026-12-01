@@ -1,0 +1,9 @@
+{
+  "chave": "015098926a06c28c28e1f8cb616bc4d18619ead90bfaca98ebab3a33005318e1",
+  "custo_usd": "0.0013979",
+  "latencia_ms": 1244,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CLÁUSULA DÉCIMA QUINTA: SUBCONTRATAÇÃO – Aplicar-se-á o disposto no item 39 do Edital.\"}]}",
+  "tokens_entrada": 13304,
+  "tokens_saida": 135
+}

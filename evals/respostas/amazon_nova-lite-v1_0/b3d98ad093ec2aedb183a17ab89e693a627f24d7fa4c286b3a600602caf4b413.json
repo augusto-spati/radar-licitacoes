@@ -1,0 +1,9 @@
+{
+  "chave": "b3d98ad093ec2aedb183a17ab89e693a627f24d7fa4c286b3a600602caf4b413",
+  "custo_usd": "0.0009618",
+  "latencia_ms": 4575,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"5%\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Comprovação de Patrimônio Líquido Mínimo (através de balanço patrimonial) – devidamente registrado na Junta Comercial – igual ou superior a 5% (cinco por cento) do valor estimado da contratação;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Liquidez Corrente\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"a) Liquidez Corrente LC = AC / PC\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Liquidez Geral\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"b) Liquidez Geral LG = AC + RLP / PC + ELP\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Solvência Geral\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"c) Solvência Geral SG = AT / PC+ELP\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 1.984.522,15\", \"numero\": 1984522.15, \"unidade\": \"reais\", \"trecho\": \"O custo estimado total da contratação é de R$ 1.984.522,15 (um milhão, novecentos e oitenta e quatro mil, quinhentos e vinte e dois reais e quinze centavos), conforme custos unitários constantes no item 1.1 deste termo.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13666,
+  "tokens_saida": 591
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "8e85494ffd39f13bd96fe5b0d5f97b4db43d20c7d6e84ac9084804fc9ce2471f",
+  "custo_usd": "0.0050886",
+  "latencia_ms": 3007,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A PROPOSTA FINAL, deverá ser enviada, em 01 (uma) via, rubricada em todas as folhas e a última assinada pelo representante Legal da Empresa citado nos documentos de habilitação, em linguagem concisa, sem emendas, rasuras ou entrelinhas, contendo os seguintes elementos:\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"12.1. - Os recursos necessários ao atendimento das despesas correrã à conta das seguintes dotações orçamentárias: > 17 512 0019 5.003 CONSTRUÇÃO / AMPL. SISTEMA DE REDES E RAMAIS ÁGUA – 449051 – Obras e instalações. – FICHA 29.\"}]}",
+  "tokens_entrada": 12895,
+  "tokens_saida": 303
+}

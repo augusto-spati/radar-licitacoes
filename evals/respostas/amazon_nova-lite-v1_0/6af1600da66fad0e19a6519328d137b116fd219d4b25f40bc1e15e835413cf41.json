@@ -1,0 +1,9 @@
+{
+  "chave": "6af1600da66fad0e19a6519328d137b116fd219d4b25f40bc1e15e835413cf41",
+  "custo_usd": "0.00084282",
+  "latencia_ms": 26474,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"engenheiro civil ou sanitarista com experiencia em elaboracao de Plano Diretor de Combate e Reducao de Perdas de Aguas\", \"numero\": 2, \"unidade\": \"un\", \"trecho\": \"Engenheiro Civil ou Sanitarista, experiência em elaboração de Plano Diretor de Combate e Redução de Perdas de Águas.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"engenheiro civil ou sanitarista com experiencia na elaboracao de projetos para remocao e desaguamento de lodo de ETA ou ETE\", \"numero\": 2, \"unidade\": \"un\", \"trecho\": \"Engenheiro Civil ou Sanitarista, Experiência na elaboração de projetos para remoção e desaguamento de lodo de ETA ou ETE\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"engenheiro civil ou sanitarista com experiencia na elaboracao de estudos de energia reativas e proposicao de melhorias corretivas visando a eficiencia energetica\", \"numero\": 2, \"unidade\": \"un\", \"trecho\": \"Engenheiro Civil ou Sanitarista, Elaboração de estudos de energia reativas e proposição de melhorias corretivas visando a eficiência energética\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certificado ou diploma reconhecido pelo MEC\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"comprovadamente comprovada por certificado ou diploma reconhecido pelo MEC.\"}]}",
+  "tokens_entrada": 12519,
+  "tokens_saida": 382
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "5ff40200a67acd92b41f96d59ad2160919b6352438a47efae0910a7a8fdc1815",
+  "custo_usd": "0.00032",
+  "latencia_ms": 893,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 32, \"unidade\": \"%\", \"trecho\": \"Serão admitidos os seguintes limites máximos: 118% para EST, 32% para BDI de Serviços e 18% para BDI de Materiais, Equipamentos e Serviços de Terceiros, sob pena de desclassificação.\"}]}",
+  "tokens_entrada": 2420,
+  "tokens_saida": 156
+}

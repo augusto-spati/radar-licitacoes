@@ -1,0 +1,9 @@
+{
+  "chave": "87a19ee87d286e8271dcd77d3716514c2b8ab153f2d802f548234cefd4127a99",
+  "custo_usd": "0.0005387",
+  "latencia_ms": 1665,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"5.20. Encerrada a etapa de envio de lances da sessão pública, na hipótese da proposta do primeiro colocado permanecer acima do preço máximo definido para a contratação, o pregoeiro poderá negociar condições mais vantajosas, após definido o resultado do julgamento.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"5.20.5. O pregoeiro solicitará ao licitante mais bem classificado que, no prazo de 2 (duas) horas, envie a proposta adequada (Anexo II) ao último lance ofertado após a negociação realizada\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Manuel\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"5.19.2.1. Âmbito local: Município de São Manuel/SP;\"}]}",
+  "tokens_entrada": 3562,
+  "tokens_saida": 365
+}

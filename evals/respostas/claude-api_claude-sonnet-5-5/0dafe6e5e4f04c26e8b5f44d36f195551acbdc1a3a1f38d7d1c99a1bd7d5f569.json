@@ -1,0 +1,9 @@
+{
+  "chave": "0dafe6e5e4f04c26e8b5f44d36f195551acbdc1a3a1f38d7d1c99a1bd7d5f569",
+  "custo_usd": "0.055374",
+  "latencia_ms": 9546,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"deverão reservar cota de até 25% (vinte e cinco por cento) do objeto para a contratação de microempresas e empresas de pequeno porte.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"critério de julgamento pelo menor preço unitário\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não é admitida a subcontratação do objeto contratual, vez que não admitida para o fornecimento de bens\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 15, \"unidade\": \"dias\", \"trecho\": \"de 15 (quinze) dias após o recebimento, por parte da FORNECEDORA, da ordem de fornecimento expedida pela Secretaria solicitante\"}, {\"campo\": \"pagamento\", \"valor\": \"ordem bancária após liquidação\", \"numero\": 25, \"unidade\": \"dias\", \"trecho\": \"O pagamento será efetuado no prazo de até 25 (vinte e cinco) dias contados da finalização da liquidação da despesa\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Trindade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"nas comunidades rurais do Município de Trindade/PE\"}]}",
+  "tokens_entrada": 19902,
+  "tokens_saida": 1557
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "5a97a543292c39cf91271d4388d457347493f51b6dc69144b45449d8038b90f6",
+  "custo_usd": "0.0004547",
+  "latencia_ms": 2684,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prazo de execução e de validade da proposta de preços, não inferior a 180 dias, contados a partir da data de abertura da Licitação;\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 32, \"unidade\": \"%\", \"trecho\": \"Serão admitidos os seguintes limites máximos: 118% para EST, 32% para BDI de Serviços e 18% para BDI de Materiais, Equipamentos e Serviços de Terceiros, sob pena de desclassificação.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Tal proposta, juntamente com a habilitação, deverá ser entregue/protocolada ao Agente de Contratação, na sede da Sanepar, na Rua Engenheiros Rebouças n° 1376, Bairro Rebouças, Curitiba, Paraná, CEP 80.215-900, no prazo de 3 (três) dias úteis, contados a partir da data de abertura das propostas\"}]}",
+  "tokens_entrada": 2422,
+  "tokens_saida": 425
+}

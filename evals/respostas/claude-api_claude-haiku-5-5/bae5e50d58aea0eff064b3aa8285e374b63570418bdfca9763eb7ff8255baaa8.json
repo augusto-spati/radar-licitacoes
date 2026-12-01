@@ -1,0 +1,9 @@
+{
+  "chave": "bae5e50d58aea0eff064b3aa8285e374b63570418bdfca9763eb7ff8255baaa8",
+  "custo_usd": "0.0015778",
+  "latencia_ms": 2994,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Para os profissionais designados pela Contratada para comporem a equipe técnica da obra, com correspondente registro de Anotação de Responsabilidade Técnica - ART no CREA, ou similar no respectivo conselho de classe\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"A Proponente vencedora da licitação, após a assinatura do contrato, poderá subcontratar até 30% (trinta por cento) do valor global do contrato.\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"Demonstração de capacidade técnico/operacional por meio de atestados de execução e conclusão bem sucedida de obras de mesma natureza, emitidos em seu nome (subcontratação)\", \"numero\": 50, \"unidade\": \"%\", \"trecho\": \"Demonstração de capacidade técnico/operacional no mínimo igual a 50% (cinquenta por cento) das obras a serem subcontratadas por meio de atestados de execução e conclusão bem sucedida, emitidos em seu nome, fornecidos por pessoa de direito público ou privado, de obras de mesma natureza.\"}]}",
+  "tokens_entrada": 13443,
+  "tokens_saida": 467
+}

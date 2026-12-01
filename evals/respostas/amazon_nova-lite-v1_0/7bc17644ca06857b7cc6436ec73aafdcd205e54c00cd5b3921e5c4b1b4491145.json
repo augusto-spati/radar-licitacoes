@@ -1,0 +1,9 @@
+{
+  "chave": "7bc17644ca06857b7cc6436ec73aafdcd205e54c00cd5b3921e5c4b1b4491145",
+  "custo_usd": "0.00092178",
+  "latencia_ms": 2731,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_proposta\", \"valor\": \"caução\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Fica a Contratada obrigada a prestar uma caução equivalente a 5% (cinco por cento) sobre o valor do contrato, no ato da assinatura, seja em dinheiro ou títulos da dívida pública, seguro garantia, fiança bancária ou título de capitalização, que será devolvida ao término do contrato após as verificações referentes ao recebimento definitivo, e em consonância com os artigos 96 e 97 e parágrafos da Lei nº 14.133/2021 e alterações posteriores, cuja validade estender-se-á por todo o período de vigência.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13815,
+  "tokens_saida": 387
+}

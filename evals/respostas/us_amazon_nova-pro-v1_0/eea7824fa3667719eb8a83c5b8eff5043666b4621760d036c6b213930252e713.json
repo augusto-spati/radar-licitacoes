@@ -1,0 +1,9 @@
+{
+  "chave": "eea7824fa3667719eb8a83c5b8eff5043666b4621760d036c6b213930252e713",
+  "custo_usd": "0.0115688",
+  "latencia_ms": 3425,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"A subcontratação de outras parcelas do objeto somente será admitida para serviços acessórios ou especializados, tais como topografia, sondagens, ensaios tecnológicos, estudos ambientais, projetos complementares e fornecimento e montagem de equipamentos pelo respectivo fabricante, limitada, no conjunto e incluídos os serviços do item 12.1, a 30% (trinta por cento) do valor do contrato, e dependerá de prévia análise e autorização da Assessoria de Engenharia do Município, que deverá avaliar a compatibilidade técnica da subcontratação com o objeto, os projetos, o cronograma físico-financeiro e as condições estabelecidas no Termo de Referência;\"}]}",
+  "tokens_entrada": 13069,
+  "tokens_saida": 348
+}

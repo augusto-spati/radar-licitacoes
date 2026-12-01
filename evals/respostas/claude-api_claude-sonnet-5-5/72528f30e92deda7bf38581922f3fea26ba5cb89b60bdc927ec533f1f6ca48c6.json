@@ -1,0 +1,9 @@
+{
+  "chave": "72528f30e92deda7bf38581922f3fea26ba5cb89b60bdc927ec533f1f6ca48c6",
+  "custo_usd": "0.047336",
+  "latencia_ms": 11009,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 24, \"unidade\": \"horas\", \"trecho\": \"problemas relacionados à segurança em até 24 h.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 48, \"unidade\": \"horas\", \"trecho\": \"ser aplicada ser complexa, o prazo máximo admitido é de 48 horas, a partir da\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 6, \"unidade\": \"horas\", \"trecho\": \"O prazo deve ser reduzido para um máximo de 6 horas se o defeito implicar em\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"apresentar à Sanepar um relatório detalhado sobre o consumo de combustível de\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por atraso na execução da obra e descumprimento de cláusulas contratuais (dias paralisados)\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"para aplicação de multa por atraso na execução da obra e por descumprimento de\"}, {\"campo\": \"pagamento\", \"valor\": \"medição conforme Tabela de Medição e Faturamento\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os serviços devem ser medidos obedecendo aos Critérios de Medição\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipamento\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"disponibilidade de todas as ferramentas e equipamentos necessários (máquina de\"}]}",
+  "tokens_entrada": 15223,
+  "tokens_saida": 1689
+}

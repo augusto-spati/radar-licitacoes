@@ -1,0 +1,9 @@
+{
+  "chave": "4a4cf0395897f0f1d8f311d8ef35c26dc23f8f5fd2e0203f50bf364c09ff4dee",
+  "custo_usd": "0.0006484",
+  "latencia_ms": 2621,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"e) que estejam constituídas sob a forma de consórcio.\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"Execução de reservatório em concreto armado para Sistema de Abastecimento de Água, com capacidade igual ou superior a 300 m³\", \"numero\": 300, \"unidade\": \"m³\", \"trecho\": \"Execução de reservatório em concreto armado para Sistema de Abastecimento de Água, com capacidade igual ou superior a 300 m³.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"registro_conselho\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão de Registro de Regularidade de Situação junto ao CREA, ou junto ao respectivo órgão de classe, da Proponente\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão de Registro de Regularidade de Situação junto ao CREA, ou junto ao respectivo órgão de classe, da Proponente e dos profissionais de seu quadro\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A Proponente deverá comprovar na data estipulada para a entrega desta documentação, a experiência de um ou mais profissionais aptos a executar o objeto, com registro no órgão profissional competente\"}]}",
+  "tokens_entrada": 3769,
+  "tokens_saida": 543
+}

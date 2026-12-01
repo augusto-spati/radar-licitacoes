@@ -1,0 +1,9 @@
+{
+  "chave": "bb8c5634a70dacb9bb292d85c8c22fb0df43297ac92ee2b937c279cc09ebe272",
+  "custo_usd": "0.00097362",
+  "latencia_ms": 4224,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"caminhão equipado com bomba de alta pressão capaz de gerar uma vazão mínima de 150 litros /hora\", \"numero\": 150, \"unidade\": \"litros/hora\", \"trecho\": \"bomba de alta pressão capaz de gerar uma vazão mínima de 150 litros /hora\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"equipamentos de proteção necessários para sua operação\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"oferecer todos os equipamentos de proteção necessários para sua operação\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certificado de movimentação de resíduos de interesse ambiental - CADRI e /ou licença emitida por órgão estadual competente\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"Certificado de Movimentção de Resíduos de Interesse Ambiental - CADRI e /ou licença emitida por órgão estadual competente\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"Não é admitida a subcontratação do objeto contratual.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"Não é admitida a subcontratação do objeto contratual.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13623,
+  "tokens_saida": 651
+}

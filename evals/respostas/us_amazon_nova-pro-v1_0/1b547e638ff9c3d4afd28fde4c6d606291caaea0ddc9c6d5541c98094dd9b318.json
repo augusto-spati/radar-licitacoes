@@ -1,0 +1,9 @@
+{
+  "chave": "1b547e638ff9c3d4afd28fde4c6d606291caaea0ddc9c6d5541c98094dd9b318",
+  "custo_usd": "0.0127312",
+  "latencia_ms": 5484,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"13.4 - Sera  adotado para o envio de lances o modo de disputa “ABERTO E FECHADO”, em que as empresa licitantes apresentara o lances pu blicos e sucessivos, com prorrogaço es.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"16.4.2 - PROVA DE REGULARIDADE com a FAZENDA FEDERAL através de CERTIDÃO NEGATIVA E/OU POSITIVA COM EFEITO NEGATIVA DE DÉBITOS RELATIVOS AOS TRIBUTOS FEDERAIS E À DÍVIDA ATIVA DA UNIÃO expedida pela Secretaria da Receita Federal, abrangendo inclusive as contribuições sociais previstas nas alíneas “a” a “d” do parágrafo único do artigo 11 da Lei Federal no. 8.212/1991.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_estadual\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"16.4.3 - PROVA DE REGULARIDADE para com a FAZENDA ESTADUAL do domicílio ou sede da empresa licitante, através da CERTIDÃO DE REGULARIDADE FISCAL expedido pela Secretaria da Fazenda Estadual (Certidão Negativa e/ou positiva com efeito de negativa).\"}]}",
+  "tokens_entrada": 13926,
+  "tokens_saida": 497
+}

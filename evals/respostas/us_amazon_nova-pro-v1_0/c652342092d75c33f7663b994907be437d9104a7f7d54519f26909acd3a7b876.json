@@ -1,0 +1,9 @@
+{
+  "chave": "c652342092d75c33f7663b994907be437d9104a7f7d54519f26909acd3a7b876",
+  "custo_usd": "0.0068576",
+  "latencia_ms": 5719,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"exclusiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O presente Pregão eletrônico tem por objeto a Registro de preço para futura e eventual contratação de microempresa - ME, empresa de pequeno porte - EPP ou equiparadas especializada para fornecimento parcelado de kit completo varetas aparelho manual e peças para desobstrução de rede de esgoto, de acordo com os termos deste Edital e seus anexos I, II, III, IV e V partes integrantes deste edital.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"NOTA EXPLICATIVA: Considerando que é ato discricionário da Administração diante da avaliação de conveniência e oportunidade no caso concreto; e considerando que existem no mercado diversas empresas com potencial técnico, profissional e operacional suficiente para atender satisfatoriamente às exigências previstas neste edital, entende-se que é conveniente a vedacao de participação de empresas em “consórcio” no Pregão em tela.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Muriaé\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Av. Castelo Branco, s/nº - Gávea - Tel.: 32 3728-2491 – CEP: 36.889-034 – Muriaé / MG\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_falencia\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Que estejam sob falência, concurso de credores, concordata ou em processo de dissolução ou liquidação;\"}]}",
+  "tokens_entrada": 6032,
+  "tokens_saida": 635
+}

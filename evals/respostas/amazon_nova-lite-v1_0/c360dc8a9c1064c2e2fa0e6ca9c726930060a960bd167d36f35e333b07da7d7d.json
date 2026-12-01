@@ -1,0 +1,9 @@
+{
+  "chave": "c360dc8a9c1064c2e2fa0e6ca9c726930060a960bd167d36f35e333b07da7d7d",
+  "custo_usd": "0.00093876",
+  "latencia_ms": 2871,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"indice_contabil\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"seguro-garantia\", \"numero\": 8, \"unidade\": \"%\", \"trecho\": \"A Contratada prestou, como condição para a assinatura deste Contrato, garantia de execução no valor de R$ __________ (__________), correspondente a 8% (oito por cento) do valor inicial do Contrato, na modalidade seguro-garantia com cláusula de retomada (arts. 96 a 102 da Lei nº 14.133/2021 e item 13 do Termo de Referência), apresentada no prazo fixado no item 19 do Edital, não inferior a 1 (um) mês contado da homologação e anterior à assinatura (art. 96, §3º).\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 14082,
+  "tokens_saida": 391
+}

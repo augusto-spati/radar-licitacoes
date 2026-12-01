@@ -1,0 +1,9 @@
+{
+  "chave": "104313d9d9df9627577c54a137cdc6ee959d812b9a8d0ee7dc197b8a1b3f3ecf",
+  "custo_usd": "0.0013407",
+  "latencia_ms": 1440,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"a garantia da execução dada, conforme o caso, pela Contratada será liberada após a emissão do Termo de Recebimento Definitivo\"}]}",
+  "tokens_entrada": 12797,
+  "tokens_saida": 122
+}

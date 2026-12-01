@@ -1,0 +1,9 @@
+{
+  "chave": "820ce9ac274911404ac9912f6d68a0549761c01c6a3aaa2693a01975740173a9",
+  "custo_usd": "0.00513601",
+  "latencia_ms": 2654,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O preço máximo admitido para o presente processo licitatório é sigiloso e poderá ser informado durante a fase de negociação, nos termos do art. 22, parágrafo 4ºdo RILC.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 32.0, \"unidade\": \"%\", \"trecho\": \"Serão admitidos os seguintes limites máximos: 120% para EST, 32% para BDI de Serviços e 18% para BDI de Materiais, Equipamentos e Serviços de Terceiros, sob pena de desclassificação.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 18.0, \"unidade\": \"%\", \"trecho\": \"Serão admitidos os seguintes limites máximos: 120% para EST, 32% para BDI de Serviços e 18% para BDI de Materiais, Equipamentos e Serviços de Terceiros, sob pena de desclassificação.\"}]}",
+  "tokens_entrada": 12547,
+  "tokens_saida": 362
+}

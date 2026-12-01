@@ -1,0 +1,9 @@
+{
+  "chave": "eb56caef0a450e860642a8be8b8d9195cf88f63e0845fa06105932347f42742d",
+  "custo_usd": "0.0015449",
+  "latencia_ms": 1779,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"meses\", \"trecho\": \"O prazo de execução da obra será de 10 (dez) meses, contado da data de início estabelecida na Ordem de Serviço\"}, {\"campo\": \"prazo_processo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Concorrência Eletrônica nº 006/2026\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 10, \"unidade\": \"dias\", \"trecho\": \"a CONTRATADA deverá iniciar a execução dos serviços no prazo de até 10 (dez) dias corridos, contado do recebimento da Ordem de Serviço\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"garantia contratual\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"inclusive quanto à apresentação da garantia contratual, quando exigível\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por descumprimento injustificado das condições de execução\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O descumprimento injustificado das condições de execução poderá ensejar as medidas corretivas e as sanções previstas neste contrato e na Lei nº 14.133/2021\"}]}",
+  "tokens_entrada": 13169,
+  "tokens_saida": 456
+}

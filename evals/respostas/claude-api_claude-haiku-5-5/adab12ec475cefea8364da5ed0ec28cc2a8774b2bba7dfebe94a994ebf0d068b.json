@@ -1,0 +1,9 @@
+{
+  "chave": "adab12ec475cefea8364da5ed0ec28cc2a8774b2bba7dfebe94a994ebf0d068b",
+  "custo_usd": "0.0018528",
+  "latencia_ms": 1751,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"indice_contabil\", \"valor\": \"lc\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"LC - Liquidez Corrente ≥ \\n1,50;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"eg\", \"numero\": 0.5, \"unidade\": \"<=\", \"trecho\": \"EG - Endividamento Geral ≤ 0,50;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"LG - Liquidez Geral ≥ \\n1,50.\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"E também atender o \\nPatrimônio Líquido de \\n10% (dez por cento) do \\nvalor da proposta.\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"E também atender o \\nPatrimônio Líquido de \\n20% (vinte por cento) do \\nvalor da proposta.\"}]}",
+  "tokens_entrada": 16438,
+  "tokens_saida": 418
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "e08f8e4526ffa67f52bcba889f403d056098d070f60def2772dc1592d66921a4",
+  "custo_usd": "0.0015067",
+  "latencia_ms": 1593,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 2961129.97, \"unidade\": \"reais\", \"trecho\": \"2.961.129,97\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Todos os serviços serão executados no Município de São José do Rio Preto e nos distritos de Talhado e Engenheiro Schmitt\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Talhado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"nos distritos de Talhado e Engenheiro Schmitt\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Engenheiro Schmitt\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"nos distritos de Talhado e Engenheiro Schmitt\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"obrigatoria\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"21.6 VISITA TÉCNICA E DECLARAÇÃO DE PLENO CONHECIMENTO\"}]}",
+  "tokens_entrada": 13077,
+  "tokens_saida": 398
+}

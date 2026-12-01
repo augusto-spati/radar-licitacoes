@@ -1,0 +1,9 @@
+{
+  "chave": "c7daa61423a6a05488f4dc0155571ad0e4e889a7e9f708653802564528b823dc",
+  "custo_usd": "0.0017045",
+  "latencia_ms": 1951,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"manter à frente dos trabalhos a equipe técnica e os responsáveis técnicos indicados na habilitação, sob a liderança de profissional qualificado\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"registrar, perante o conselho profissional competente, a Anotação de Responsabilidade Técnica – ART (CREA), o Registro de Responsabilidade Técnica –\\nRRT (CAU) ou o Termo de Responsabilidade Técnica – TRT (CFT/CFTA), conforme a atividade\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_cau\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"o Registro de Responsabilidade Técnica –\\nRRT (CAU) ou o Termo de Responsabilidade Técnica – TRT (CFT/CFTA), conforme a atividade\"}, {\"campo\": \"consorcio\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Concorrência Eletrônica nº 008/2026 (Edital nº 048/2026 – Processo Licitatório nº 107/2026)\"}]}",
+  "tokens_entrada": 14620,
+  "tokens_saida": 485
+}

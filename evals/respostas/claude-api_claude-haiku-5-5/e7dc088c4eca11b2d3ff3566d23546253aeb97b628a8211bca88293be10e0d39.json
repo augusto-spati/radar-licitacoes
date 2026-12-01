@@ -1,0 +1,9 @@
+{
+  "chave": "e7dc088c4eca11b2d3ff3566d23546253aeb97b628a8211bca88293be10e0d39",
+  "custo_usd": "0.0014896",
+  "latencia_ms": 1065,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 255581.76, \"unidade\": \"reais\", \"trecho\": \"O valor total estimado para a contratação é de R$ 255.581,76 (duzentos e cinquenta e cinco mil, quinhentos e oitenta e um reais e setenta e seis centavos)\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 22.12, \"unidade\": \"%\", \"trecho\": \"aplicação de BDI de 22,12% para serviços e 14,02% para materiais\"}]}",
+  "tokens_entrada": 13836,
+  "tokens_saida": 212
+}

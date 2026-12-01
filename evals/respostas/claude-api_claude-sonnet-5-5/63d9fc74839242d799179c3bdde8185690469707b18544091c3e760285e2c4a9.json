@@ -1,0 +1,9 @@
+{
+  "chave": "63d9fc74839242d799179c3bdde8185690469707b18544091c3e760285e2c4a9",
+  "custo_usd": "0.03267",
+  "latencia_ms": 3307,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"meses\", \"trecho\": \"compatível com o valor global da proposta e com o prazo de execução de 10 (dez) meses\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O critério de julgamento da presente licitação será o de MENOR PREÇO, aferido pelo VALOR GLOBAL DO LOTE ÚNICO\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 3878443.62, \"unidade\": \"reais\", \"trecho\": \"O valor máximo admitido para a contratação será de R$ 3.878.443,62 (três milhões, oitocentos e setenta e oito mil, quatrocentos e quarenta e três reais e sessenta e dois centavos), correspondente ao orçamento estimado do lote único\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Nesta Concorrência Eletrônica o modo de disputa adotado é o aberto, assim definido no artigo 561 da Lei 14.133/21.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Se a proposta mais bem classificada não tiver sido ofertada por ME ou EPP, e houver proposta apresentada por ME ou EPP com valor até 10% (dez por cento) superior ao melhor preço, estará configurado o empate previsto no art. 44, § 1º, da Lei Complementar nº 123/06.\"}]}",
+  "tokens_entrada": 13345,
+  "tokens_saida": 598
+}

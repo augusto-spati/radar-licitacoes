@@ -1,0 +1,9 @@
+{
+  "chave": "67fb19122b640fac76a89db4c3a7a895e7a04b4532426260678688956bebd0e6",
+  "custo_usd": "0.034118",
+  "latencia_ms": 3792,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 3524101.81, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL DAS OBRAS 3.524.101,81\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por descumprimento das normas de segurança e saúde no trabalho\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"inclusive com a possibilidade de rescisão de contrato em caso de não cumprimento da referida obrigação\"}]}",
+  "tokens_entrada": 14259,
+  "tokens_saida": 560
+}

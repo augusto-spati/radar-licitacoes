@@ -1,0 +1,9 @@
+{
+  "chave": "bdd684628d2b225bba9a7b03129aa3e228bdc3eb2a53f964a5e30119369fdd05",
+  "custo_usd": "0.046828",
+  "latencia_ms": 7798,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Referência), os vínculos do(s) profissional(ais) responsável(eis) técnico(s) (indicados no Modelo\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por prática contrária à cláusula anticorrupção sem medida corretiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PARÁGRAFO TERCEIRO: Se nenhuma medida corretiva for tomada, a Parte notificante poderá, a seu\"}]}",
+  "tokens_entrada": 18094,
+  "tokens_saida": 1064
+}

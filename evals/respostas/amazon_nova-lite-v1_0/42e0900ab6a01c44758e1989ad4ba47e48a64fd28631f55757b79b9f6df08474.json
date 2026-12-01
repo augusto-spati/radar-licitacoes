@@ -1,0 +1,9 @@
+{
+  "chave": "42e0900ab6a01c44758e1989ad4ba47e48a64fd28631f55757b79b9f6df08474",
+  "custo_usd": "0.00097422",
+  "latencia_ms": 4753,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"Atestado de Visita Técnica\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"Por ocasião da visita, o representante da empresa interessada receberá o Atestado de Visita Técnica devidamente assinado, conforme modelo do ANEXO VII.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"obrigatoria\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"A não realização da visita técnica implicará no reconhecimento de todos os serviços a serem executados, de todas as condições e eventuais dificuldades para sua realização, dos locais de execução das obras para ter uma análise técnica preliminar detalhada, com intuito de entendimento das demandas e dificuldades, bem como de verificar as condições de acesso e dos terrenos; não cabendo posteriormente o direito a qualquer reclamação, alegações de desconhecimento e consequentes erros, omissiões ou discrepância com relação às peças que comço o edital.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"3.2.4  - empresa, isoladamente ou em consórcio, responsável pela elaboração do projeto básico ou do projeto executivo, ou empresa da qual o autor do projeto seja dirigente, gerente, controlador, acionista ou detentor de mais de 5% (cinco por cento) do capital com direito a voto, responsável técnico ou subcontratado, quando a licitação versar sobre obra, serviços ou fornecimento de bens a ela necessários;\"}]}",
+  "tokens_entrada": 13553,
+  "tokens_saida": 671
+}

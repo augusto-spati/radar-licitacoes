@@ -1,0 +1,9 @@
+{
+  "chave": "a667bc2365f6a705661d52095ed3e747dd2ceaf363a432bfe85a7846fd0a5ef7",
+  "custo_usd": "0.00478357",
+  "latencia_ms": 2331,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: \\nMenor Preço.  \"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: \\nAberto.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Igaraçu do Tietê\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A presente licitação tem por objeto a contratação de empresa especializada, devidamente registrada no CREA/CAU, com fornecimento de materiais, mão de obra e equipamentos necessários à execução de obras necessárias à duplicação de trecho da Via Lauro Perazolli, no Município de Igaraçu do Tietê/SP\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 11654,
+  "tokens_saida": 341
+}

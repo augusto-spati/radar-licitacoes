@@ -1,0 +1,9 @@
+{
+  "chave": "e00d93c1846deac680f1791ac434712c3518d90eedfa2a5f93583d321b9f37ed",
+  "custo_usd": "0.00088248",
+  "latencia_ms": 3481,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 29.853.747,76\", \"numero\": 29853747.76, \"unidade\": \"reais\", \"trecho\": \"Valor Estimado da Contratação R$ 29.853.747,76 (vinte e nove milhões e oitocentos e cinquenta e três mil e setecentos e quarenta e sete reais e setenta e seis centavos)\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"12 meses\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Em até 12 (doze) meses, conforme cronograma, a contar da data de recebimento pela contratada da Ordem de Execução de Serviços emitida pelo SeMAE. O prazo da emisão da Ordem de Execução de Serviços é de até 60 dias, contados da assinatura do Contrato.\"}, {\"campo\": \"pagamento\", \"valor\": \"mensalmente\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"Mensalmente, em até 30 (trinta) dias do recebimento e aceitação do objeto pelo SeMAE, conforme item 6 do Memorial Descritivo.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Modo de Disputa ✓ Aberto ✘ Aberto/Fechado ✘ Fechado/Aberto\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12600,
+  "tokens_saida": 527
+}

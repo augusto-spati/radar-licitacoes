@@ -1,0 +1,9 @@
+{
+  "chave": "2e1810c1a532378d0fa5c6ca841738db9f4333e8de3d90beefd9198ea9111561",
+  "custo_usd": "0.0004006",
+  "latencia_ms": 1009,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O presente certame será processado sob o regime de AMPLA CONCORRÊNCIA para todos os itens.\"}]}",
+  "tokens_entrada": 3456,
+  "tokens_saida": 110
+}

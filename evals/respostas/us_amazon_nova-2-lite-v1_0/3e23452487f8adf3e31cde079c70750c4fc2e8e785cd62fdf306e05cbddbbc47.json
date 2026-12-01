@@ -1,0 +1,9 @@
+{
+  "chave": "3e23452487f8adf3e31cde079c70750c4fc2e8e785cd62fdf306e05cbddbbc47",
+  "custo_usd": "0.00529463",
+  "latencia_ms": 4881,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Altônia\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"LOCALIDADE: ALTÔNIA\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"dias\", \"trecho\": \"O processo de entrega, revisão e validação final do Plano de Trabalho e do Cronograma Físico-Financeiro, deve estar obrigatoriamente concluído e aceito em até 10 dias corridos do início do prazo de execução das obras (assinatura da Ordem de Serviço - OS) limitando-se ao prazo de 45 dias corridos a partir da emissão do contrato.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": 10, \"unidade\": \"dias corridos\", \"trecho\": \"Em até 10 (dez) dias corridos contados a partir da data de assinatura do contrato, e obrigatoriamente antes do início do prazo de execução (emissão da Ordem de Serviço - OS), será realizada a primeira reunião de alinhamento contratual.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": 10, \"unidade\": \"dias corridos\", \"trecho\": \"Será agendada a primeira reunião de acompanhamento do Contrato, em até 10 (dez) dias corridos contados a partir da data de início do prazo de execução das obras.\"}]}",
+  "tokens_entrada": 12186,
+  "tokens_saida": 463
+}

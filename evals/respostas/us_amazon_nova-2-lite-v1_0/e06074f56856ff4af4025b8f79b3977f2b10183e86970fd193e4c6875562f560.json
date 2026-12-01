@@ -1,0 +1,9 @@
+{
+  "chave": "e06074f56856ff4af4025b8f79b3977f2b10183e86970fd193e4c6875562f560",
+  "custo_usd": "0.00482394",
+  "latencia_ms": 3011,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CLÁUSULA TERCEIRA: PRAZO - O prazo de execução dos serviços é de ***** (*****) dias e terá início no dia imediatamente posterior à data da ordem de serviço, ou, no caso de não assinatura da ordem de serviço, no trigêsimo primeiro dia da data do contrato.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Curitiba\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Fica eleito o foro da Comarca de Curitiba, Estado do Paraná, com renúncia de qualquer outro, por mais privilegiado que seja, para dirimir quaisquer dúvidas ou controvérsias resultantes da execução deste Instrumento.\"}]}",
+  "tokens_entrada": 12318,
+  "tokens_saida": 276
+}

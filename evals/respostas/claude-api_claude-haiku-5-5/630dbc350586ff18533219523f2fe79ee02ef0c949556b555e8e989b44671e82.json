@@ -1,0 +1,9 @@
+{
+  "chave": "630dbc350586ff18533219523f2fe79ee02ef0c949556b555e8e989b44671e82",
+  "custo_usd": "0.0014904",
+  "latencia_ms": 1398,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 10.575.882,81\", \"numero\": 10575882.81, \"unidade\": \"reais\", \"trecho\": \"apresentando, para o empreendimento, o valor total estimado de R$ 10.575.882,81 (dez milhões quinhentos e setenta e cinco mil oitocentos e oitenta e dois reais e oitenta e um centavos).\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"1,81% para obras e serviços e 0,68% para fornecimento de materiais e equipamentos\", \"numero\": 1.81, \"unidade\": \"%\", \"trecho\": \"componente \\\"Risco\\\" já integrante do BDI da planilha aprovada pela CAIXA (1,81% para obras e serviços e 0,68% para fornecimento de materiais e equipamentos)\"}]}",
+  "tokens_entrada": 13359,
+  "tokens_saida": 309
+}

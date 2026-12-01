@@ -1,0 +1,9 @@
+{
+  "chave": "c18660569fa9a7e9ddaa24b0ee974c9dcdaeba3084de8342e959a26a5937f8ef",
+  "custo_usd": "0.001123",
+  "latencia_ms": 1195,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"SeMAE — cópia para conferência ANEXO V Página 11 de 39\"}]}",
+  "tokens_entrada": 10710,
+  "tokens_saida": 104
+}

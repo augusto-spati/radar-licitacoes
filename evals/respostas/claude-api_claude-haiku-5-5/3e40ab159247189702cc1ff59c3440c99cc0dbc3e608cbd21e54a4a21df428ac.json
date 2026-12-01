@@ -1,0 +1,9 @@
+{
+  "chave": "3e40ab159247189702cc1ff59c3440c99cc0dbc3e608cbd21e54a4a21df428ac",
+  "custo_usd": "0.0015123",
+  "latencia_ms": 1135,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"implantação de macro medidores no município de São Carlos - SP não necessita de comprovante de posse\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 16, \"unidade\": \"meses\", \"trecho\": \"conforme prazo previsto no Cronograma Físico-Financeiro que integra este CONTRATO, cujo início é a data de liberação da primeira parcela.\"}]}",
+  "tokens_entrada": 14073,
+  "tokens_saida": 210
+}

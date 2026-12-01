@@ -1,0 +1,9 @@
+{
+  "chave": "0cc5b759fa3589418ae93cdd3508f2fbfb898857a37c0d4ce3ee5a25a1f5adf0",
+  "custo_usd": "0.0009057",
+  "latencia_ms": 3689,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O valor estimado é sigiloso.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Paraná\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O objeto será executado no estado do Paraná.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A subcontratação não será permitida.\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"As medições mensais serão baseadas nas vistorias e avaliações dos serviços realmente realizados e serão feitas pela fiscalização da Sanepar, devidamente acompanhadas por um representante designado pela Contratada.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": 0.1, \"unidade\": \"%\", \"trecho\": \"Na hipótese de atraso no pagamento, motivado por responsabilidade da Sanepar, esta responderá às seguintes sanções: Multa de 0,1% ao dia sobre o valor pago em atraso, incidentes a partir do primeiro dia subsequente ao vencimento da obrigação, limitada a 2%.\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA e INCC\", \"numero\": 1, \"unidade\": \"meses\", \"trecho\": \"Todos os serviços, materiais e equipamentos inerentes à execução do objeto desta Licitação serão reajustados de acordo com a seguinte fórmula: R = {[0,53 (An/A0) + 0,47 (Bn/B0) ] - 1} * 100 Onde: R = índice de Reajuste de Preços procurado. n = Referente ao mês de direito ao reajuste. 0 = Referente ao mês base para cálculo. A = INCC - Índice Nacional da Construção Civil - Mão de Obra - Código 1465152 B = IPCA - Índice de Preços ao Consumidor Amplo – IBGE\"}]}",
+  "tokens_entrada": 12967,
+  "tokens_saida": 532
+}

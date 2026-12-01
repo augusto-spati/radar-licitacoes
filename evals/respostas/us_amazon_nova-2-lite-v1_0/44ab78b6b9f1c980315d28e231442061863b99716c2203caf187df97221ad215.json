@@ -1,0 +1,9 @@
+{
+  "chave": "44ab78b6b9f1c980315d28e231442061863b99716c2203caf187df97221ad215",
+  "custo_usd": "0.00494175",
+  "latencia_ms": 2762,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"garantia_contratual\", \"numero\": 8, \"unidade\": \"%\", \"trecho\": \"A Contratada deverá prestar garantia contratual correspondente a 8% (oito por cento) do valor inicial do contrato, nos termos dos arts. 96 a 102 da Lei Federal nº 14.133/2021.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PREÇO GLOBAL PROPOSTO: R$ [__] ([por extenso]), referido à data-base de julho de 2025, com BDI de [__]% ([com/sem] desoneração da folha), conforme planilha, composições, encargos sociais e cronograma preliminar anexos.\"}]}",
+  "tokens_entrada": 12925,
+  "tokens_saida": 246
+}

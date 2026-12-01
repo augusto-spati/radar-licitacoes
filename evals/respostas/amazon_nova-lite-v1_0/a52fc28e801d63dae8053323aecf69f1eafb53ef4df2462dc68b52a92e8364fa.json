@@ -1,0 +1,9 @@
+{
+  "chave": "a52fc28e801d63dae8053323aecf69f1eafb53ef4df2462dc68b52a92e8364fa",
+  "custo_usd": "0.00081138",
+  "latencia_ms": 1155,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 1.397.565,97\", \"numero\": 1397565.97, \"unidade\": \"reais\", \"trecho\": \"Valor Total(R$) R$ 1.397.565,97\"}]}",
+  "tokens_entrada": 13131,
+  "tokens_saida": 98
+}

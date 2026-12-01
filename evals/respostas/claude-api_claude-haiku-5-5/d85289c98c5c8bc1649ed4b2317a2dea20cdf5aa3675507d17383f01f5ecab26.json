@@ -1,0 +1,9 @@
+{
+  "chave": "d85289c98c5c8bc1649ed4b2317a2dea20cdf5aa3675507d17383f01f5ecab26",
+  "custo_usd": "0.0014872",
+  "latencia_ms": 1450,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os representantes devem estar efetivamente credenciados pela Contratada, conforme a Declaração de Responsabilidade Técnica apresentada na licitação.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Para os profissionais com registro de Anotação de Responsabilidade Técnica - ART no CREA, ou similar no respectivo conselho de classe, e que integraram a equipe designada na Declaração de Responsabilidade Técnica, na época da licitação\"}, {\"campo\": \"consorcio\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A subcontratação não será permitida.\"}]}",
+  "tokens_entrada": 13102,
+  "tokens_saida": 354
+}

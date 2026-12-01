@@ -1,0 +1,9 @@
+{
+  "chave": "f6da58f193a77d97c000441def8839d6b49589623e38e7168cac420a32c1b895",
+  "custo_usd": "0.0006968",
+  "latencia_ms": 833,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Fica também expressamente proibido à CONTRATADA subcontratar, no todo ou em parte, a execução do objeto, sem prévia autorização escrita da CONTRATANTE\"}]}",
+  "tokens_entrada": 6288,
+  "tokens_saida": 136
+}

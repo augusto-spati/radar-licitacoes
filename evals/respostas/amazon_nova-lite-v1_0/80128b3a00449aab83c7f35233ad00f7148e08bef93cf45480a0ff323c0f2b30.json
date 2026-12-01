@@ -1,0 +1,9 @@
+{
+  "chave": "80128b3a00449aab83c7f35233ad00f7148e08bef93cf45480a0ff323c0f2b30",
+  "custo_usd": "0.00097554",
+  "latencia_ms": 4898,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"mensal\", \"numero\": null, \"unidade\": \"dias\", \"trecho\": \"pagamento de verbas trabalhistas, fundiárias e previdenciárias, quando cabível;\"}, {\"campo\": \"penalidade\", \"valor\": \"multa moratória\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Em caso de atraso na execução do objeto, a CONTRATADA ficará sujeita ao pagamento de multa moratória prevista no artigo 162, da Lei n.º 14.133/21, calculada sobre o valor total do contrato, na forma abaixo:\"}, {\"campo\": \"penalidade\", \"valor\": \"multa compensatória\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Em caso de descumprimento grave das obrigações contratuais, tais como abandono da execução do objeto, inexecução total ou parcial, ou inatividade injustificada, a CONTRATADA ficará sujeita ao pagamento de MULTA COMPENSATÓRIA, prevista no artigo 156, II, da Lei n.º 14.133/21, na forma abaixo:\"}, {\"campo\": \"penalidade\", \"valor\": \"responsabilidade civil\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A aplicação das penalidades previstas neste contrato incluindo as multas moratórias e compensatórias, NÃO EXCLUI A RESPONSABILIDADE CIVIL DA CONTRATADA pela reparação dos prejuízos causados ao erário ou ao interesse público\"}, {\"campo\": \"penalidade\", \"valor\": \"ressarcimento\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ressarcimento da CONTRATANTE por prejuízos decorrentes da não execução;\"}]}",
+  "tokens_entrada": 13907,
+  "tokens_saida": 588
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "dec34427adf974effbc43ff7e8cfd92bddada829a4280e745baa5685a605e9fb",
+  "custo_usd": "0.0015539",
+  "latencia_ms": 1811,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"Prova de capital mínimo ou patrimônio líquido mínimo equivalente a 10% (dez por cento) do valor estimado da contratação;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1, \"unidade\": \">\", \"trecho\": \"Índices de Liquidez Geral (LG), Solvência Geral (SG) e Liquidez Corrente (LC) superiores a 1 (um), calculados a partir do balanço patrimonial apresentado;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"sg\", \"numero\": 1, \"unidade\": \">\", \"trecho\": \"Índices de Liquidez Geral (LG), Solvência Geral (SG) e Liquidez Corrente (LC) superiores a 1 (um), calculados a partir do balanço patrimonial apresentado;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lc\", \"numero\": 1, \"unidade\": \">\", \"trecho\": \"Índices de Liquidez Geral (LG), Solvência Geral (SG) e Liquidez Corrente (LC) superiores a 1 (um), calculados a partir do balanço patrimonial apresentado;\"}]}",
+  "tokens_entrada": 13134,
+  "tokens_saida": 481
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "93341ec5911ada686cd232286f6ffc90ed82abd5f7fbf7f26b500a2546abf34f",
+  "custo_usd": "0.061968",
+  "latencia_ms": 5567,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"É vedada à CONTRATADA a transferência integral da execução do objeto contratual a terceiros, sem prejuízo das hipóteses de subcontratação parcial expressamente autorizadas e disciplinadas neste contrato.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"João Monlevade/MG\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"entre o Reservatório Principal (Caixa Preta) e o Booster do Bairro Santa Bárbara, no Município de João Monlevade/MG\"}]}",
+  "tokens_entrada": 13332,
+  "tokens_saida": 432
+}

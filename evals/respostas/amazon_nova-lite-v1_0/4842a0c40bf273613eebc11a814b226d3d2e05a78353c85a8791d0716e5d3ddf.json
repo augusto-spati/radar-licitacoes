@@ -1,0 +1,9 @@
+{
+  "chave": "4842a0c40bf273613eebc11a814b226d3d2e05a78353c85a8791d0716e5d3ddf",
+  "custo_usd": "0.00079632",
+  "latencia_ms": 1642,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro no CREA ou no CAU, certificação da ABENDI (ou outra certificação), indicação de responsável técnico, e a forma de vínculo exigida com a empresa (sócio, empregado, contrato de prestação de serviço).\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12516,
+  "tokens_saida": 189
+}

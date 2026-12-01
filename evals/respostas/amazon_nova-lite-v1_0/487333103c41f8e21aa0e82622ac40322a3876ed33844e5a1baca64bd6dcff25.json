@@ -1,0 +1,9 @@
+{
+  "chave": "487333103c41f8e21aa0e82622ac40322a3876ed33844e5a1baca64bd6dcff25",
+  "custo_usd": "0.00080748",
+  "latencia_ms": 1480,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 423.277,82\", \"numero\": 423277.82, \"unidade\": \"reais\", \"trecho\": \"Valor total estimado desta licitação: R$ 423.277,82 (quatrocentos e vinte e três mil duzentos e setenta e sete reais e oitenta e dois centavos).\"}]}",
+  "tokens_entrada": 12926,
+  "tokens_saida": 133
+}

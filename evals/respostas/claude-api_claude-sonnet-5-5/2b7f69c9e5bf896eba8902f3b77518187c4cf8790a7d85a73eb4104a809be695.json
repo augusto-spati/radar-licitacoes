@@ -1,0 +1,9 @@
+{
+  "chave": "2b7f69c9e5bf896eba8902f3b77518187c4cf8790a7d85a73eb4104a809be695",
+  "custo_usd": "0.05435",
+  "latencia_ms": 9956,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multas cumulativas limitadas a percentual do valor total da obra, com possível extinção e impedimento de licitar\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"serão aplicadas até o limite de 30% (trinta por cento) do valor total da(s) obra(s) penalizada(s)\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por atraso na obra, calculada por fórmula\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Para o cálculo da multa a que se refere a alínea \\\"b\\\" desta cláusula, será\"}, {\"campo\": \"penalidade\", \"valor\": \"impedimento de licitar e contratar por até 3 anos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"impedimento de licitar e contratar com a Administração Pública direta e indireta do Estado de São Paulo,\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por paralisação da obra\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"13.1.1.5. A paralisação da obra;\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por atraso injustificado para início da obra\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O atraso injustificado para início da obra após a assinatura deste contrato;\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por falência ou insolvência civil\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A decretação de falência ou a instauração de insolvência civil;\"}]}",
+  "tokens_entrada": 19325,
+  "tokens_saida": 1570
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "2ae2fe14407f53e5d04b26a19fd01030d08262c669acb262fdf700a3b0c13bbf",
+  "custo_usd": "0.041198",
+  "latencia_ms": 9690,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A vistoria técnica presencial, caso disponibilizada, terá caráter facultativo\"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"mediante protocolo do pedido até 3 (três) dias úteis antes da data de abertura do certame\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo protocolar o pedido até 3 (três) dias úteis antes da data de abertura do certame\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"meses\", \"trecho\": \"a execução da obra deverá ocorrer no prazo de 10 (dez) meses, contado da data estabelecida na Ordem de Serviço\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Declaração de que não empregam menor de 18 (dezoito) anos em trabalho noturno, perigoso ou\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A contratada deverá manter profissional legalmente habilitado, com atribuições compatíveis com a\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Comprovação de regularidade do registro profissional e das providências exigíveis perante o CREA/MG para execução da obra\"}]}",
+  "tokens_entrada": 12969,
+  "tokens_saida": 1526
+}

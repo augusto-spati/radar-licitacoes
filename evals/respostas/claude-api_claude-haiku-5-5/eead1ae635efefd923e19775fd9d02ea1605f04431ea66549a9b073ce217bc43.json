@@ -1,0 +1,9 @@
+{
+  "chave": "eead1ae635efefd923e19775fd9d02ea1605f04431ea66549a9b073ce217bc43",
+  "custo_usd": "0.0004539",
+  "latencia_ms": 1235,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"3.11. O valor final mínimo parametrizado no sistema poderá ser alterado pelo fornecedor durante a fase de disputa, sendo vedado:\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"3.11.1. valor superior a lance já registrado pelo fornecedor no sistema, quando adotado o critério de julgamento por menor preço; e\"}, {\"campo\": \"pagamento\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Nenhuma cláusula de pagamento.\"}]}",
+  "tokens_entrada": 3179,
+  "tokens_saida": 272
+}

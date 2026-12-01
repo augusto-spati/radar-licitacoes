@@ -1,0 +1,9 @@
+{
+  "chave": "9d9f3cd3f51419675c00945bf917d44966baaeabd0a193e499230523f802a7c9",
+  "custo_usd": "0.00080412",
+  "latencia_ms": 1441,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"A Proponente vencedora da licitação, após a assinatura do contrato, poderá subcontratar até 30% (trinta por cento) do valor global do contrato.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12918,
+  "tokens_saida": 121
+}

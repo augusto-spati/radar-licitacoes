@@ -1,0 +1,9 @@
+{
+  "chave": "70a36a3ac2c90ef7bdd1e3d496e90cc2dac35b0b1dd3fb0dde4c8accef5d3b62",
+  "custo_usd": "0.00103458",
+  "latencia_ms": 2487,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"6 (seis) meses\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"para estimativa dos vazamentos visíveis foram considerados uma quantidade de reparo de 300 vazamentos para o período do projeto de 6 (seis) meses, além dos não visíveis\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PESQUISA DE VAZAMENTOS NÃO VISÍVEIS E REPARO DE VAZAMENTOS DE ÁGUA, NA MACRO REGIÃO DA VILA PRADO E IMPLANTAÇÃO DE MACRO MEDIDORES NO MUNICÍPIO DE SÃO CARLOS - SP\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 16095,
+  "tokens_saida": 287
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "e0efcb92901bfbd53fe169a98db65cf4756de56d5020d695770ec08b2387d8b6",
+  "custo_usd": "0.0009387",
+  "latencia_ms": 3676,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"atestado fornecido por pessoas jurídicas de direito público ou privado\", \"numero\": 1, \"unidade\": \"%\", \"trecho\": \"Apresentação de um ou mais atestado (s) fornecido (s) por pessoas jurídicas de direito público ou privado, que comprove que a empresa licitante forneceu ou está fornecendo, de maneira satisfatória e a contento, produtos da natureza e similares com o objeto da presente licitação. A quantidade fornecida deverá ser de pelo menos 1% da quantidade ora citada no total do(s) item(ns) ofertado(s).\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro no CREA ou CAU\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prova de inscrição no Cadastro Nacional de Pessoas Jurídicas do Ministério da Fazenda (CNPJ) com situação ativa.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13561,
+  "tokens_saida": 521
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "8e272655fff230f048b3234af7b569e78c589924f558a1b7919ec9eaa48f606c",
+  "custo_usd": "0.001292",
+  "latencia_ms": 1256,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Execução física integral do empreendimento, incluindo fornecimento e instalação de equipamentos e sistemas, testes, comissionamento e entrega em condições de operação.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A CONTRATADA deverá elaborar e apresentar à CONTRATANTE, previamente ao início da execução física do empreendimento, Cronograma Físico-Financeiro estruturado por etapas e metas de execução\"}]}",
+  "tokens_entrada": 11675,
+  "tokens_saida": 249
+}

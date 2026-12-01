@@ -1,0 +1,9 @@
+{
+  "chave": "91ea5127aad3c1406523a28764209ebf1814d2ba4094c2f8aeb720706be9f359",
+  "custo_usd": "0.0014459",
+  "latencia_ms": 2434,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"caução em dinheiro, caução em títulos da dívida pública, fiança bancária, seguro-garantia ou título de capitalização\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Será exigida a garantia da contratação de que tratam os arts. 96 e seguintes da Lei nº 14.133, de 2021, de 5% e condições descritas nas cláusulas do instrumento de celebração da contratação\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MV Data Base 07/2026: R$ 736,65\"}]}",
+  "tokens_entrada": 13174,
+  "tokens_saida": 257
+}

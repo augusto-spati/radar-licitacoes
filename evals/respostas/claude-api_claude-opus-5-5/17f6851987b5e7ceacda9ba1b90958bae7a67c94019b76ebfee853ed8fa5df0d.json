@@ -1,0 +1,9 @@
+{
+  "chave": "17f6851987b5e7ceacda9ba1b90958bae7a67c94019b76ebfee853ed8fa5df0d",
+  "custo_usd": "0.085352",
+  "latencia_ms": 15202,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O prazo de pagamento será de 30 (trinta) dias contados a partir da apresentação do processo de faturamento, devidamente protocolado, correspondente aos serviços realizados pela Contratada no período.\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por descumprimento de encargos trabalhistas\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O descumprimento total ou parcial das responsabilidades assumidas pela Contratada, quanto às obrigações e encargos sociais, previdenciários e trabalhistas, ensejará a aplicação das sanções cabíveis, podendo culminar com a rescisão contratual.\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por falta de prontuário NR-10\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"e capacitações de pessoal e dos responsáveis pela obra, sob pena de rescisão contratual\"}, {\"campo\": \"penalidade\", \"valor\": \"suspensão e impedimento de contratar\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"suspensão do direito de participar de licitação e impedimento de contratar com a Sanepar, por até 02 (dois) anos\"}, {\"campo\": \"penalidade\", \"valor\": \"multa moratória e compensatória\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"II - multa moratória;\\nIII - multa compensatória;\"}]}",
+  "tokens_entrada": 12768,
+  "tokens_saida": 1714
+}

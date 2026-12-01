@@ -1,0 +1,9 @@
+{
+  "chave": "e37cd4f45d91543fc6eb8d68b5bf97cb3b07e4b4b06f7561206ce82d2bb81b0d",
+  "custo_usd": "0.0014932",
+  "latencia_ms": 989,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"caução em dinheiro, seguro garantia ou fiança bancária\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A CONTRATADA deverá apresentar à SANEPAR a garantia de execução do contrato, correspondente a 5% (cinco por cento) do valor total do contrato, impostergável em até 10 (dez) dias úteis após a assinatura do contrato\"}]}",
+  "tokens_entrada": 13997,
+  "tokens_saida": 187
+}

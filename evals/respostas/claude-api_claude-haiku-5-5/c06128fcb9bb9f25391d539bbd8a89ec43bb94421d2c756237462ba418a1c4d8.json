@@ -1,0 +1,9 @@
+{
+  "chave": "c06128fcb9bb9f25391d539bbd8a89ec43bb94421d2c756237462ba418a1c4d8",
+  "custo_usd": "0.0012846",
+  "latencia_ms": 1277,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"É vedado à CONTRATADA transferir ou ceder a terceiros, a qualquer título, parcial ou integralmente o presente contrato.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A CONTRATADA fica obrigada a manter, durante a execução do contrato, todas as condições de habilitação e qualificação exigidas na licitação\"}]}",
+  "tokens_entrada": 11776,
+  "tokens_saida": 214
+}

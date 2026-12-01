@@ -1,0 +1,9 @@
+{
+  "chave": "dd3e55d0fa96237c83bdd8822de19fe2542b390051933d22a70fa39866d7b5fd",
+  "custo_usd": "0.0013851",
+  "latencia_ms": 1475,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"LOTE 01 - R$ 1.550.920,84 (um milhão e quinhentos e cinquenta mil e novecentos e vinte reais e oitenta e quatro reais).\", \"numero\": 1550920.84, \"unidade\": \"reais\", \"trecho\": \"LOTE 01 - R$ 1.550.920,84 (um milhão e quinhentos e cinquenta mil e novecentos e vinte reais e oitenta e quatro reais).\"}, {\"campo\": \"valor_estimado\", \"valor\": \"LOTE 02 – R$ 450.505,01 (quatrocentos e cinquenta mil e quinhentos e cinco reais e um centavo).\", \"numero\": 450505.01, \"unidade\": \"reais\", \"trecho\": \"LOTE 02 – R$ 450.505,01 (quatrocentos e cinquenta mil e quinhentos e cinco reais e um centavo).\"}]}",
+  "tokens_entrada": 12081,
+  "tokens_saida": 354
+}

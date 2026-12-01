@@ -1,0 +1,9 @@
+{
+  "chave": "ec0beffe8d12d8a1392675faceea22b95eb822a8ae974c33f1711e4016aad1be",
+  "custo_usd": "0.0014113",
+  "latencia_ms": 1608,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_proposta\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Sem exigência de garantia de proposta identificada no trecho.\"}]}",
+  "tokens_entrada": 13628,
+  "tokens_saida": 97
+}

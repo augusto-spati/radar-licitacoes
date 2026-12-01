@@ -1,0 +1,9 @@
+{
+  "chave": "c0547024273a5e80ccaad8dd43afdb673fbb75893846d076a09615087001dc1b",
+  "custo_usd": "0.0016444",
+  "latencia_ms": 2439,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 120, \"unidade\": \"dias\", \"trecho\": \"4.1. O prazo de execução é de 120 dias.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Curitiba\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Execução de obra para construção de Simulador Operacional de Manutenção de Redes, Ramais e Ligações de Água e Esgoto, no município de Curitiba, com fornecimento de materiais\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"serão contratadas em regime global\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"20.2. O critério de julgamento será MENOR VALOR DE PREÇO.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"No modo de disputa fechada não haverá disputa de lances em sessão pública.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"10h30 do dia 11/12/2026\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 5, \"unidade\": \"dias uteis\", \"trecho\": \"A impugnação deverá ser apresentada até o 5º dia útil antes da data fixada para a abertura da licitação.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 5, \"unidade\": \"dias uteis\", \"trecho\": \"até o 5º (quinto) dia útil anterior à data fixada para o acolhimento das propostas\"}]}",
+  "tokens_entrada": 13389,
+  "tokens_saida": 611
+}

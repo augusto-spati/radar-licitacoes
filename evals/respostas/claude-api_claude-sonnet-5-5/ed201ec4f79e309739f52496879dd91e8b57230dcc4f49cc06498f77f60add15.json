@@ -1,0 +1,9 @@
+{
+  "chave": "ed201ec4f79e309739f52496879dd91e8b57230dcc4f49cc06498f77f60add15",
+  "custo_usd": "0.046518",
+  "latencia_ms": 6528,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Altônia\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ampliação do Sistema de Abastecimento de Água da localidade de Altônia\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A reunião deve ser realizada com a presença do(s) engº(s) Responsável(eis)\"}]}",
+  "tokens_entrada": 18249,
+  "tokens_saida": 1002
+}

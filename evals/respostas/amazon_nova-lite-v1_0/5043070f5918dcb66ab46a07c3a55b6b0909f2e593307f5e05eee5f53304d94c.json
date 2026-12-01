@@ -1,0 +1,9 @@
+{
+  "chave": "5043070f5918dcb66ab46a07c3a55b6b0909f2e593307f5e05eee5f53304d94c",
+  "custo_usd": "0.00081204",
+  "latencia_ms": 1058,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A empresa Contratada deverá: a) Estar registrada no CREA/CAU, com capacidade técnica comprovada;\"}]}",
+  "tokens_entrada": 13210,
+  "tokens_saida": 81
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "9a5b8ced9e01efb8973df538c62c24bce249fee203fd51718688e39d019fa462",
+  "custo_usd": "0.0053658",
+  "latencia_ms": 3138,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"32.6 - Nas licitações para a aquisção de bens de natureza divisível, e desde que não haja prejuízo para o conjunto ou o complexo do objeto, os órgãos e as entidades contratantes deverão reservar cota de até 25% (vinte e cinco por cento) do objeto para a contratação de microempresas e empresas de pequeno porte.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"4.5.1 - Não é admitida a subcontratação do objeto contratual, vez que não admitida para o fornecimento de bens, exceto quando estiver vinculado à prestação de serviços acessórios.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"33.6 - Em caso de divergência entre o Sistema Licitar e o Edital, prevalece o Edital.\"}]}",
+  "tokens_entrada": 13135,
+  "tokens_saida": 375
+}

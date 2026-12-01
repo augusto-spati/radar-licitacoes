@@ -1,0 +1,9 @@
+{
+  "chave": "bc3236ed4affa26462a881f2558ce85a9d4a093ca244afb64474828c119ee4da",
+  "custo_usd": "0.00094008",
+  "latencia_ms": 3525,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Possuir certidão negativa com efeito de positiva de débitos relativos aos tributos federais e à dívida ativa da União, expedida pela Secretaria da Receita Federal, abrangendo inclusive as contribuições sociais previstas nas alíneas “a” a “d” do parágrafo único do artigo 11 da Lei Federal nº 8.212/1991.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_estadual\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PROVA DE REGULARIDADE para com a FAZENDA ESTADUAL do domicílio ou sede da empresa licitante, através da CERTIDÃO DE REGULARIDADE FISCAL expedido pela Secretaria da Fazenda Estadual.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"32.3.5 - O disposto no Decreto Municipal nº 009/2025 se aplica aos consórcios formados exclusivamente por microempresas e empresas de pequeno porte, desde que a soma das receitas brutas anuais não ultrapassem o limite previsto no inciso II do caput do art. 3º da Lei Complementar Federal n.º 123/2006.\"}]}",
+  "tokens_entrada": 13744,
+  "tokens_saida": 481
+}

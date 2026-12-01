@@ -1,0 +1,9 @@
+{
+  "chave": "57d50c1b3a8c59edcc9955736ac4968e1e16922092dddd9bdb3ef85dc54c96be",
+  "custo_usd": "0.00546084",
+  "latencia_ms": 4092,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A Fiscalização liquidará a despesa em até 10 (dez) dias útteis contados da entrega da documentação completa, aprovando a medição e autorizando a emissão da Nota Fiscal/Fatura ou apontando, por escrito, as pendências.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"a Proposta apresentada foi elaborada de maneira independente e o seu conteúdo não foi, no todo ou em parte, direta ou indiretamente, informado, discutido ou recebido de qualquer outro participante desta Licitação, potencial, ou de fato, por qualquer meio ou por qualquer pessoa;\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"a Proposta apresentada foi elaborada de maneira independente e o seu conteúdo não foi, no todo ou em parte, direta ou indiretamente, informado, discutido ou recebido de qualquer outro participante desta Licitação, potencial, ou de fato, por qualquer meio ou por qualquer pessoa;\"}]}",
+  "tokens_entrada": 13498,
+  "tokens_saida": 366
+}

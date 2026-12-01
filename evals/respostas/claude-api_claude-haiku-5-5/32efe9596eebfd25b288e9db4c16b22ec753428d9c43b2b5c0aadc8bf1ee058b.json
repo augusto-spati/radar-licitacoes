@@ -1,0 +1,9 @@
+{
+  "chave": "32efe9596eebfd25b288e9db4c16b22ec753428d9c43b2b5c0aadc8bf1ee058b",
+  "custo_usd": "0.0014096",
+  "latencia_ms": 915,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"caução em dinheiro, seguro garantia ou fiança bancária\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A CONTRATADA deverá apresentar à SANEPAR a garantia de execução do contrato, correspondente a 5% (cinco por cento) do valor total do contrato\"}]}",
+  "tokens_entrada": 13306,
+  "tokens_saida": 158
+}

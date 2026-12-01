@@ -1,0 +1,9 @@
+{
+  "chave": "58a54fcefcfebb1aa1b8664adb9b67c400dee51537eb9ac4332cf5b328f249a7",
+  "custo_usd": "0.00078036",
+  "latencia_ms": 1456,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"não especificado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As obras civil com obra elétrica e de automação para ampliação do Sistema de Abastecimento de Água da localidade de Altônia, com fornecimento total de materiais hidráulicos/equipamentos, insumos e mão de obra necessários, conforme detalhado no Descritivo Técnico dos serviços a serem executados, especificações técnicas, projeto básico/executivo e outros anexos, que compõem os elementos instrutores da licitação, constituem-se das seguintes unidades construtivas:\"}]}",
+  "tokens_entrada": 12334,
+  "tokens_saida": 168
+}

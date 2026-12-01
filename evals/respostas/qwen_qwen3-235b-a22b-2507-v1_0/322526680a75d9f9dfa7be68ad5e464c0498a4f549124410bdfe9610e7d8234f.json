@@ -1,0 +1,9 @@
+{
+  "chave": "322526680a75d9f9dfa7be68ad5e464c0498a4f549124410bdfe9610e7d8234f",
+  "custo_usd": "0.00305778",
+  "latencia_ms": 16780,
+  "modelo": "qwen.qwen3-235b-a22b-2507-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Execução física integral do empreendimento, incluindo fornecimento e instalação de equipamentos e sistemas, testes, comissionamento e entrega em condições de operação.\\n12 Meses\"}, {\"campo\": \"pagamento\", \"valor\": \"medição dos eventos concluídos\", \"unidade\": \"\", \"trecho\": \"O pagamento será realizado após a conclusão e aceitação dos eventos previstos no Eventograma Físico-Financeiro, mediante medição dos serviços efetivamente executados e integralmente concluídos, observados os critérios estabelecidos neste Termo de Referência, no contrato e nos demais documentos da contratação.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Pains\", \"unidade\": \"\", \"trecho\": \"Para comunicações operacionais e contatos relacionados ao acompanhamento da execução, poderá ser utilizado o telefone (37) 3455-0052, sem prejuízo da formalização posterior das decisões, solicitações ou determinações que produzam efeitos contratuais.\"}]}",
+  "tokens_entrada": 12127,
+  "tokens_saida": 443
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "ebc56271306c4e7dd4946b00733ed9548a843b4cee77e831ab114320ba24b29a",
+  "custo_usd": "0.00083322",
+  "latencia_ms": 2484,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"12 meses\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução dos serviços será de 12 (doze) meses contados da data constante da emisão da ordem de Serviços pelo setor responsável pela gestão do objeto.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Rafard/SP\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A contratação de empresa especializada para a revisão do Plano Municipal de Saneamento Básico do Município de Rafard/SP é necessária, adequada, conveniente e plenamente viável.\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12555,
+  "tokens_saida": 333
+}

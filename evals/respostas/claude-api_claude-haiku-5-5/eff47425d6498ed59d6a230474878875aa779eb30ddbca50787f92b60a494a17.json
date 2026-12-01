@@ -1,0 +1,9 @@
+{
+  "chave": "eff47425d6498ed59d6a230474878875aa779eb30ddbca50787f92b60a494a17",
+  "custo_usd": "0.0016999",
+  "latencia_ms": 2309,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"A entrega do material deverá ser feita em até 30 (trinta) dias para cada pedido, a contar da emissão de Autorização de Fornecimento emitida pelo Setor de Compras/ Licitações do DEMSUR.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Muriaé\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Local da entrega: Almoxarifado do DEMSUR localizado na Avenida Castelo Branco, s/nº, bairro Chácara da Gávea, município de Muriaé – MG.\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O pagamento será efetuado no prazo de até 30 (trinta) dias, a contar do primeiro dia útil após o recebimento da Nota Fiscal/Fatura (inclusive arquivo XML – Nota Fiscal Eletrônica) pela Contratada que deverá corresponder aos produtos entregues e devidamente atestada pelo setor competente.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"com adoção do critério de julgamento pelo MENOR PREÇO GLOBAL.\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"A presente Ata de Registro de Preços terá validade por 12 (doze) meses, podendo ser prorrogada conforme Lei 14.133/2021, com respaldo em seu artigo 84, por igual período, desde que comprovado o preço vantajoso.\"}]}",
+  "tokens_entrada": 13889,
+  "tokens_saida": 622
+}

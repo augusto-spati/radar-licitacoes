@@ -1,0 +1,9 @@
+{
+  "chave": "55ac718bec9843638fefa959f318589224ae1945a34285b6b3ff438e2aa5b2cd",
+  "custo_usd": "0.00331056",
+  "latencia_ms": 2794,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Fica também expressamente proibido à CONTRATADA subcontratar, no todo ou em parte, a execução do objeto, sem prévia autorização escrita da CONTRATANTE, ficando ressaltado que se concedida essa autorização, obriga-se a CONTRATADA a celebrar essa subcontratação com inteira observância aos termos e condições do presente instrumento, continuando sob sua integral e exclusiva responsabilidade a prestação de serviços contratados.\"}]}",
+  "tokens_entrada": 8132,
+  "tokens_saida": 228
+}

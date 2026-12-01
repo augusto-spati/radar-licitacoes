@@ -1,0 +1,9 @@
+{
+  "chave": "3adc91313fd8797196a70423acadb5ecb162e0a75c5c9fb55a5bc4848229fe62",
+  "custo_usd": "0.00533753",
+  "latencia_ms": 2800,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São Simão\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA EXECUÇÃO DE OBRAS E SERVIÇOS DE ENGENHARIA DESTINADOS À INTERLIGAÇÃO DE REDE DE ESGOTAMENTO SANITÁRIO NO MUNICÍPIO DE SÃO SIMÃO/SP, COM FORNECIMENTO DE MATERIAIS E MÃO DE OBRA.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O pagamento será realizado conforme as condições estabelecidas no contrato e de acordo com as medições dos serviços efetivamente executados, observadas as etapas e condições previstas nos documentos que integram a contratação, mediante conferência e ateste pela fiscalização.\"}]}",
+  "tokens_entrada": 13391,
+  "tokens_saida": 334
+}

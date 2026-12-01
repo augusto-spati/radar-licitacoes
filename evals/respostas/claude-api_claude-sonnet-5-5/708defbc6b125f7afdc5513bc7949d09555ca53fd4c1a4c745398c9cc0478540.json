@@ -1,0 +1,9 @@
+{
+  "chave": "708defbc6b125f7afdc5513bc7949d09555ca53fd4c1a4c745398c9cc0478540",
+  "custo_usd": "0.04401",
+  "latencia_ms": 9578,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"mobilizacao\", \"valor\": \"equipamento\", \"numero\": 20, \"unidade\": \"smartphones\", \"trecho\": \"Deverão ser disponibilizados 20 (vinte) smartphones com plano de dados\"}, {\"campo\": \"mobilizacao\", \"valor\": \"veiculo\", \"numero\": 4, \"unidade\": \"veículos\", \"trecho\": \"Devem ser disponibilizados 4 veículos leves de quatro portas para supervisão e\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 180, \"unidade\": \"dias\", \"trecho\": \"180 (cento e oitenta) dias do início do contrato.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 1, \"unidade\": \"dia útil\", \"trecho\": \"de reserva e substituição em até 1 (um) dia útil em caso de falha.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 24, \"unidade\": \"horas\", \"trecho\": \"a qual deverá ser providenciada no prazo máximo de 24 (vinte e quatro) horas.\"}]}",
+  "tokens_entrada": 14580,
+  "tokens_saida": 1485
+}

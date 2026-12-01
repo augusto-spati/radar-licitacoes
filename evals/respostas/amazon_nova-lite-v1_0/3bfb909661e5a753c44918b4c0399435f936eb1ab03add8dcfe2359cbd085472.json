@@ -1,0 +1,9 @@
+{
+  "chave": "3bfb909661e5a753c44918b4c0399435f936eb1ab03add8dcfe2359cbd085472",
+  "custo_usd": "0.00093366",
+  "latencia_ms": 3838,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Aguanil\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"PREFEITURA MUNICIPAL DE AGUANIL ESTADO DE MINAS GERAIS\"}, {\"campo\": \"pagamento\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"penalidade\", \"valor\": \"multa\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"10.4. A multa será recolhida em percentual de 0,5% a 30% incidente sobre o valor do contrato licitado, recolhida no prazo máximo de 10 (dez) dias úteis, a contar da comunicação oficial.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"modo_disputa\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"prazo_processo\", \"valor\": \"3 (tês) dias úteis\", \"numero\": 3, \"unidade\": \"dias úteis\", \"trecho\": \"9.2. O prazo recursal é de 3 (três) dias úteis, contado da data de intimação ou de lavratura da ata.\"}]}",
+  "tokens_entrada": 13437,
+  "tokens_saida": 531
+}

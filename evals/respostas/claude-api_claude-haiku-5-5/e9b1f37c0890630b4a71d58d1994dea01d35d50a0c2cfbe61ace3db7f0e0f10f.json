@@ -1,0 +1,9 @@
+{
+  "chave": "e9b1f37c0890630b4a71d58d1994dea01d35d50a0c2cfbe61ace3db7f0e0f10f",
+  "custo_usd": "0.0005344",
+  "latencia_ms": 1771,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"balanco_patrimonial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Por fotocópia do Balanço e da Demonstração Contábil devidamente registrado ou autenticado na Junta Comercial da sede ou domicílio da licitante.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"balanco_patrimonial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Por fotocópia do Balanço Patrimonial e da Demonstração Contábil devidamente registrado ou autenticado na Junta Comercial da sede ou domicílio da licitante;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_falencia\", \"numero\": 90, \"unidade\": \"\", \"trecho\": \"Certidão negativa de falência ou recuperação judicial expedida dentro de um prazo máximo de 90 (noventa) dias anteriores à sessão de entrega e abertura dos envelopes de habilitação\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"contrato_social\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Por fotocópia do livro Diário, inclusive com os Termos de Abertura e de Encerramento, devidamente autenticado na Junta Comercial da sede ou domicílio da licitante\"}]}",
+  "tokens_entrada": 2959,
+  "tokens_saida": 477
+}

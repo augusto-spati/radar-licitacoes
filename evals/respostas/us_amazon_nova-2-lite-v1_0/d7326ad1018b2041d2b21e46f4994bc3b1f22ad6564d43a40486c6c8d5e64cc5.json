@@ -1,0 +1,9 @@
+{
+  "chave": "d7326ad1018b2041d2b21e46f4994bc3b1f22ad6564d43a40486c6c8d5e64cc5",
+  "custo_usd": "0.00605066",
+  "latencia_ms": 6776,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"reajuste\", \"valor\": \"INCC, IPA-DI, INCC-DI\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Para a obtenção dos índices de reajuste será utilizado como termo inicial a data da referência orçamentária (01/06/2025) utilizada pela Contratante para a formação do orçamento estimado e como termo final o mesmo mês do ano subsequente. Reajustamento de Preços:\\n41.4.1. Todos os serviços, materiais e equipamentos inerentes à execução do objeto desta Licitação serão reajustados de acordo com a seguinte fórmula:\\nR = {[0,74(An/A0) + 0,03(Bn/B0) + 0,04(Cn/C0) + 0,02(Dn/D0) + 0,17(En/E0)] - 1} * 100, onde:\\nR = índice de Reajuste de Preços procurado.\\nn = Referente ao mês de direito ao reajuste.\\n0 = Referente ao mês base para cálculo.\\nA = INCC - Índice Nacional da Construção Civil - GERAL - Coluna 06 - Código 1464783\\nB = INCC - Índice Nacional da Construção Civil - Mão de Obra - Código 1465152\\nC = IPA-DI - Metalurgia Básica - Código 1477288 - (Coluna 30)\\nD = IPA-DI - Máquinas, Aparelhos e Materiais Elétricos - Código 1477348 - (Coluna 34)\\nE = INCC-DI - Tubos e Conexões de PVC - Código 1465000\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Concorda com os prazos totais, parciais e marcos intermediários estabelecidos para entrega dos serviços, em dias consecutivos, de acordo com este edital e do Termo de Referência/Anexo “A” dos “ELEMENTOS DO EDITAL”.\"}]}",
+  "tokens_entrada": 12652,
+  "tokens_saida": 682
+}

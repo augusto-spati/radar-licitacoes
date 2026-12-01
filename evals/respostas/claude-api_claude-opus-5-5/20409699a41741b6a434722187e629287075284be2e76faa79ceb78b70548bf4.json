@@ -1,0 +1,9 @@
+{
+  "chave": "20409699a41741b6a434722187e629287075284be2e76faa79ceb78b70548bf4",
+  "custo_usd": "0.075192",
+  "latencia_ms": 8673,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 10575882.81, \"unidade\": \"reais\", \"trecho\": \"apresentando, \\npara o empreendimento, o valor total estimado de R$ 10.575.882,81\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Pains\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"implantação, adequação e modernização do sistema de abastecimento de \\nágua da área urbana do Município de Pains\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não será admitida a participação de empresas reunidas em consórcio\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"é admitida a subcontratação de parcelas acessórias e especializadas \\naté 30% do valor do contrato\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"facultar vistoria prévia às licitantes\"}, {\"campo\": \"pagamento\", \"valor\": \"medição por eventos concluídos (eventograma)\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Eventograma com pagamento apenas de eventos integralmente concluídos\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Exigir responsável técnico com experiência em projetos de sistemas de \\nabastecimento de água\"}]}",
+  "tokens_entrada": 13233,
+  "tokens_saida": 1113
+}

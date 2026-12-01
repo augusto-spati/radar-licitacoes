@@ -1,0 +1,9 @@
+{
+  "chave": "19a45aa0370c0a07d601153fed2f044bf9dbef8efc0e9f80002cd2d1f4fed68f",
+  "custo_usd": "0.082996",
+  "latencia_ms": 12845,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Bituruna\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Esgotamento Sanitário da SANEPAR, em Bituruna/PR\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 120, \"unidade\": \"dias\", \"trecho\": \"inspeção e recebimento em 120 (cento e vinte) dias contados da Ordem de Serviço\"}, {\"campo\": \"pagamento\", \"valor\": \"medição aprovada e nota fiscal\", \"numero\": 5, \"unidade\": \"dias uteis\", \"trecho\": \"O pagamento será realizado em moeda corrente nacional no prazo de até 5 (cinco) dias\"}, {\"campo\": \"reajuste\", \"valor\": \"INCC-DI\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"A periodicidade mínima do reajustamento será de 12 (doze) meses\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 23.52, \"unidade\": \"%\", \"trecho\": \"com custos de referência provenientes da SANEPAR e BDI de 23,52%.\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"modalidades do art. 96 da Lei 14.133/2021\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A garantia de execuça o sera equivalente a 5% (cinco por cento) do valor do contrato\"}, {\"campo\": \"penalidade\", \"valor\": \"extinção do contrato por não conclusão por culpa do contratado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"a Administraça o podera optar pela extinça o do contrato e, nesse caso, adotara as medidas\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A aferição dos serviços será documentada por levantamentos, memória de cálculo,\"}]}",
+  "tokens_entrada": 12609,
+  "tokens_saida": 1628
+}

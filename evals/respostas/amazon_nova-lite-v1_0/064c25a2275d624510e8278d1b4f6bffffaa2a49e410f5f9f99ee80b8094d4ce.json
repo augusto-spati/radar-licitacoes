@@ -1,0 +1,9 @@
+{
+  "chave": "064c25a2275d624510e8278d1b4f6bffffaa2a49e410f5f9f99ee80b8094d4ce",
+  "custo_usd": "0.00093036",
+  "latencia_ms": 3833,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"10%\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"Será exigido para fins de habilitação patrimônio líquido mínimo de 10% (dez porcento) do valor total estimado da contratação.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 3.524.101,81\", \"numero\": 3524101.81, \"unidade\": \"reais\", \"trecho\": \"O valor estimado total da contratação é de R$ 3.524.101,81 (três milhões, quinhentos e vinte e quatro mil, cento e um reais e oitenta e um centavos), conforme custos unitários apostos na tabela FDE – data base: julho/2026.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Paulo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"com sede a Avenida São Luis, 99 – Bairro: República, na cidade de São Paulo,\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"permitida a subcontratação parcial do objeto, até o limite de 25 % (vinte e cinco por cento) do valor total do contrato\"}, {\"campo\": \"pagamento\", \"valor\": \"conforme as medições, correspondendo às etapas concluídas do cronograma físico-financeiro da obra\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os pagamentos serão efetuados em conformidade com as medições, correspondendo às etapas concluídas do cronograma físico-financeiro da obra, nos termos desta Cláusula.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"390\", \"numero\": 390, \"unidade\": \"dias\", \"trecho\": \"O prazo de vigência da contratação é de 390 (trezentos e noventa) dias contados a partir da data de assinatura do contrato\"}]}",
+  "tokens_entrada": 13402,
+  "tokens_saida": 526
+}

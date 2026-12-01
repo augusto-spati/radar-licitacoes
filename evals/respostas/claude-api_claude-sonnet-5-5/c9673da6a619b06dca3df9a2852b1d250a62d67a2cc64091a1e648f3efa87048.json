@@ -1,0 +1,9 @@
+{
+  "chave": "c9673da6a619b06dca3df9a2852b1d250a62d67a2cc64091a1e648f3efa87048",
+  "custo_usd": "0.05772",
+  "latencia_ms": 12732,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"medição, depósito em conta corrente\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"Os pagamentos serão realizados mediante depósito em conta corrente em nome da CONTRATADA no Banco do Brasil em até 30 (trinta) dias, observado o seguinte procedimento:\"}, {\"campo\": \"reajuste\", \"valor\": \"Índice de Preços de Edificações – Escolas (FIPE)\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"índice de Preços de Obras Públicas – índice de Preços de Edificações – Escolas, elaborado pela\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"É previsto reajuste anual dos preços inicialmente ajustados\"}]}",
+  "tokens_entrada": 18950,
+  "tokens_saida": 1982
+}

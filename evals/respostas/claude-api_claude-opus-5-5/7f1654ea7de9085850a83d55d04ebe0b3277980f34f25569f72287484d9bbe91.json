@@ -1,0 +1,9 @@
+{
+  "chave": "7f1654ea7de9085850a83d55d04ebe0b3277980f34f25569f72287484d9bbe91",
+  "custo_usd": "0.088776",
+  "latencia_ms": 14157,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 48, \"unidade\": \"horas\", \"trecho\": \"executada dentro do prazo máximo de 48 horas conforme previsto no Decreto 13.265/06\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 15, \"unidade\": \"dias\", \"trecho\": \"A CONTRATADA deverá atender o prazo máximo de 15 (quinze) dias corridos\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 12, \"unidade\": \"horas\", \"trecho\": \"encaminhadas à CONTRATADA previamente por meio eletrônico e concluídas em até 12\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 144, \"unidade\": \"horas\", \"trecho\": \"máximo total para devolução das três tentativas, de 144 (cento e quarenta quatro) horas\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"aplicativo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A Demanda de Serviço deverá ser efetuada mediante o preenchimento de formulário específico em sistema via smartphone\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"gps\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Cada tentativa deverá ser individualmente registrada no DOL, com data, hora, equipe, geolocalização\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O relatório individual apresentará os dados coletados, tabela e gráfico do perfil de consumo\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipe\", \"numero\": 2, \"unidade\": \"postos\", \"trecho\": \"O quantitativo contratual é de 2 (dois) postos durante 12 (doze) meses\"}]}",
+  "tokens_entrada": 13854,
+  "tokens_saida": 1668
+}

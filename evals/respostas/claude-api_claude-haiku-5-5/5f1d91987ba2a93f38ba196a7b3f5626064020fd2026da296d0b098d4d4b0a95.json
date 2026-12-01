@@ -1,0 +1,9 @@
+{
+  "chave": "5f1d91987ba2a93f38ba196a7b3f5626064020fd2026da296d0b098d4d4b0a95",
+  "custo_usd": "0.0019661",
+  "latencia_ms": 1461,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"dias\", \"trecho\": \"O prazo de execução dos serviços é de ***** (*****) dias\"}, {\"campo\": \"pagamento\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O controle físico do andamento dos serviços será efetuado de acordo com os prazos de execução e marcos intermediários definidos no Termo de Referência\"}, {\"campo\": \"prazo_processo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os serviços a serem executados pela CONTRATADA deverão obedecer fielmente ao RILC, às especificações da CONTRATANTE, constantes do Edital da Licitação n.º ____/___\"}]}",
+  "tokens_entrada": 18221,
+  "tokens_saida": 288
+}

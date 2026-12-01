@@ -1,0 +1,9 @@
+{
+  "chave": "111344d5be0bbcf392c8e9278c8c30d20c57e73a58d605bd4dc38ea4959c6ac3",
+  "custo_usd": "0.0013783",
+  "latencia_ms": 890,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Encerrada a etapa de negociação, o(a) agente/comissão de contratação verificará se o licitante provisoriamente classificado em primeiro lugar atende às condições de participação no certame\"}]}",
+  "tokens_entrada": 13073,
+  "tokens_saida": 142
+}

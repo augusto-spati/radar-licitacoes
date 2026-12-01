@@ -1,0 +1,9 @@
+{
+  "chave": "36d85189d990054cb7e3ae8765f8867a61191ccc681b37b878915d69f5318f17",
+  "custo_usd": "0.0020406",
+  "latencia_ms": 890,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CADASTRO DE PROPOSTAS INICIAIS: ATÉ 11/11/2026 às 08h00min.\"}]}",
+  "tokens_entrada": 19801,
+  "tokens_saida": 121
+}

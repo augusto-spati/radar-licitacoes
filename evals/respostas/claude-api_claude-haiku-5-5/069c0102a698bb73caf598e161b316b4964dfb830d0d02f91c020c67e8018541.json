@@ -1,0 +1,9 @@
+{
+  "chave": "069c0102a698bb73caf598e161b316b4964dfb830d0d02f91c020c67e8018541",
+  "custo_usd": "0.0013918",
+  "latencia_ms": 1332,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O prazo de execução dos serviços é de ***** (*****) dias e terá início no dia imediatamente posterior à data da ordem de serviço\"}, {\"campo\": \"pagamento\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O preço total final dos serviços/obras é de R$ __________ (____________________________), tendo como base a data da referência orçamentária (01/12/2025).\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os prazos do contrato poderão ser prorrogados, observando-se os arts. 165 a 170 do RILC.\"}]}",
+  "tokens_entrada": 12508,
+  "tokens_saida": 282
+}

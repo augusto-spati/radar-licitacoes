@@ -1,0 +1,9 @@
+{
+  "chave": "5f02acd04ff9f95f5ad974a8ef51f32ede44c59f2b92166bdeeb56d16c0e7400",
+  "custo_usd": "0.040472",
+  "latencia_ms": 9666,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"licitação na modalidade PREGÃO ELETRÔNICO, do tipo MENOR PREÇO GLOBAL, nos\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: \\nAberto\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Dia 17/11/2026 às 14h00 (horário de Brasília)\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.5. Será concedido tratamento favorecido para as microempresas e empresas de\"}]}",
+  "tokens_entrada": 13006,
+  "tokens_saida": 1446
+}

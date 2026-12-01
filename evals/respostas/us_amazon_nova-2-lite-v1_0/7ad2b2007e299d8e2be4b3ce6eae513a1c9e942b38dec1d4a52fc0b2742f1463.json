@@ -1,0 +1,9 @@
+{
+  "chave": "7ad2b2007e299d8e2be4b3ce6eae513a1c9e942b38dec1d4a52fc0b2742f1463",
+  "custo_usd": "0.00564608",
+  "latencia_ms": 4108,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"4.1. Não será admitida a subcontratação do objeto.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PREFEITURA DO MUNICÍPIO DE RAFARD, com sede na Praça Independência, N.º 100, bairro Centro, inscrita no CNPJ sob o N.º 44.723.757/0001-89, neste ato representada pelo Sr. XX, doravante denominada CONTRATANTE, e a XX inscrita no CNPJ sob o n.º XX, com sede XX, município de XX, doravante designada CONTRATADA, neste ato representada por XX (nome e função no CONTRATADO), conforme atos constitutivos da empresa OU procuração apresentada nos autos, tendo em vista o que consta no PROCESSO N.º 2367/1/2026 e em observância às disposições da Lei n.º 14.133/2021 e Decreto Municipal n.º 84/2023, resolvem celebrar o presente TERMO DE CONTRATO, decorrente da CONCORRÊNCIA PÚBLICA ELETRÔNICA N.º 05/2026, mediante as cláusulas e condições a seguir enunciadas.\"}]}",
+  "tokens_entrada": 13451,
+  "tokens_saida": 439
+}

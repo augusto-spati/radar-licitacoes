@@ -1,0 +1,9 @@
+{
+  "chave": "f69a12c173a2a4301c449b901fb5084ff181321d4d660a8ebbc18aeeff904072",
+  "custo_usd": "0.00045708",
+  "latencia_ms": 1067,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"1 (um) mês\", \"numero\": 1, \"unidade\": \"mês\", \"trecho\": \"no prazo máximo de 1 (um) mês (art. 132 da Lei nº 14.133, de 2021).\"}]}",
+  "tokens_entrada": 7242,
+  "tokens_saida": 94
+}

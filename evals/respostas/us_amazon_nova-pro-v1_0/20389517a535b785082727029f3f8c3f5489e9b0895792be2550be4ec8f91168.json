@@ -1,0 +1,9 @@
+{
+  "chave": "20389517a535b785082727029f3f8c3f5489e9b0895792be2550be4ec8f91168",
+  "custo_usd": "0.013232",
+  "latencia_ms": 6468,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"5%\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Será exigida a garantia da contratação de que tratam os arts. 96 e seguintes da Lei nº 14.133, de 2021, de 5% e condições descritas nas cláusulas do instrumento de celebração da contratação (definido pela documentação que compõe a presente contratação).\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"obrigatoria\", \"numero\": 5, \"unidade\": \"dias\", \"trecho\": \"A avaliação prévia do local de execução dos serviços é imprescindível para o conhecimento pleno das condições e peculiaridades do objeto a ser contratado, sendo assegurado ao interessado o direito de realização de vistoria prévia, acompanhado por servidor designado para esse fim, de segunda à sexta-feira, em horário comercial.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 5, \"unidade\": \"dias\", \"trecho\": \"Início da execução do objeto: 5 [cinco] dias a contar da assinatura do contrato, ou da ordem do início dos serviços (OIS).\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"Necessidade de a contratada indicar responsável técnico pelas obras perante o CREA, com recolhimento de ART;\"}, {\"campo\": \"pagamento\", \"valor\": \"retencao_ou_glosa\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"Será indicada a retenção ou glosa no pagamento, proporcional à irregularidade verificada, sem prejuízo das sanções cabíveis, caso se constate que o Contratado: não tenha produzido os resultados acordados;\"}]}",
+  "tokens_entrada": 13564,
+  "tokens_saida": 744
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "388d4e94dcfb33e91b7a4300d047a64c80325c71754b0beb6b218a1ef1a1e900",
+  "custo_usd": "0.0015882",
+  "latencia_ms": 1116,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O custo estimado da contratação possui caráter sigiloso e será tornado público apenas e imediatamente após o julgamento das propostas.\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Não haverá exigência da garantia da contratação dos artigos 96 e seguintes da Lei nº 14.133, de 2021.\"}]}",
+  "tokens_entrada": 14827,
+  "tokens_saida": 211
+}

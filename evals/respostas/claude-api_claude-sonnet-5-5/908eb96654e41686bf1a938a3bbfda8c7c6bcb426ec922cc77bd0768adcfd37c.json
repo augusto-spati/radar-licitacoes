@@ -1,0 +1,9 @@
+{
+  "chave": "908eb96654e41686bf1a938a3bbfda8c7c6bcb426ec922cc77bd0768adcfd37c",
+  "custo_usd": "0.040248",
+  "latencia_ms": 2570,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"a declaração de que cumpre as exigências de reserva de cargos para pessoa com deficiência e para reabilitado da Previdência Social\"}]}",
+  "tokens_entrada": 18999,
+  "tokens_saida": 225
+}

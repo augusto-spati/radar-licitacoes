@@ -1,0 +1,9 @@
+{
+  "chave": "6ae93415085b908a854f574480a92c7c186b75474c058a813093e705fff197ee",
+  "custo_usd": "0.001632",
+  "latencia_ms": 1562,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"caução (dinheiro, títulos da dívida pública, seguro garantia, fiança bancária ou título de capitalização)\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Fica a CONTRATADA  obrigada a prestar uma caução equivalente a 5% (cinco por cento) sobre o valor do presente instrumento, no ato da assinatura do mesmo\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 1.397.566,00 (fonte 4 R$ 139.800,75 e fonte 2 R$ 1.257.765,22)\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"sendo R$ 139.800,75 (fonte 4 - Recursos Próprios da Administração Indireta)\"}]}",
+  "tokens_entrada": 14760,
+  "tokens_saida": 312
+}

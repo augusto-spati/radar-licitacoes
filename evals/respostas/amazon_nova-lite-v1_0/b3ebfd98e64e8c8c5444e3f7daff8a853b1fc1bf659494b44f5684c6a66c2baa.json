@@ -1,0 +1,9 @@
+{
+  "chave": "b3ebfd98e64e8c8c5444e3f7daff8a853b1fc1bf659494b44f5684c6a66c2baa",
+  "custo_usd": "0.00090282",
+  "latencia_ms": 4535,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Muriaé\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Departamento Municipal de Saneamento Urbano de Muriaé\"}, {\"campo\": \"pagamento\", \"valor\": \"até 30 (trinta) dias\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O pagamento será efetuado no prazo de até 30 (trinta) dias, a contar do primeiro dia útil após o recebimento da Nota Fiscal/Fatura pela Contratada\"}, {\"campo\": \"penalidade\", \"valor\": \"multa de mora\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A aplicação de multa de mora não impedirá que a Administração a converta em compensatória e promova a extinção unilateral do contrato com a aplicação cumulada de outras sanções previstas no Decreto Municipal 12.041/2023.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"modo_disputa\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"prazo_processo\", \"valor\": \"três dias úteis\", \"numero\": 3, \"unidade\": \"dias úteis\", \"trecho\": \"O recurso e o pedido de reconsideração terão efeito suspensivo do ato ou da decisão recorrida até que sobrevenha decisão final da autoridade competente.\"}]}",
+  "tokens_entrada": 12419,
+  "tokens_saida": 657
+}

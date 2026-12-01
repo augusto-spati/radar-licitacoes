@@ -1,0 +1,9 @@
+{
+  "chave": "c083be22efd1acb38fbb0fb8fa02df1aa19b057f908afb3c5a41468d43cd67f8",
+  "custo_usd": "0.074112",
+  "latencia_ms": 7871,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"coordenação em elaboração de estudos e projetos executivos hidráulicos (Coordenador Técnico)\", \"numero\": 2, \"unidade\": \"atestado\", \"trecho\": \"deverá apresentar no mínimo 02 (dois) atestados, que comprovem experiências em coordenação em elaboração de estudos e projetos executivos hidráulicos\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O Coordenador Técnico, além das comprovações dos profissionais da equipe técnica, que serão os responsáveis técnicos\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"tecnica_e_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"de acordo com os critérios estabelecidos na Lei nº 14.133/2021, para o tipo “TÉCNICA E PREÇO”\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução dos serviços será de 12 (doze) meses contados da data constante da emissão\"}]}",
+  "tokens_entrada": 13708,
+  "tokens_saida": 964
+}

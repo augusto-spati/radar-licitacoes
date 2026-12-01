@@ -1,0 +1,9 @@
+{
+  "chave": "1c0b870f77d9d47e9dc15030097bef885d82ac066efe3b19177004eb8a9c5577",
+  "custo_usd": "0.00083892",
+  "latencia_ms": 1507,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 1.984.522,15\", \"numero\": 1984522.15, \"unidade\": \"reais\", \"trecho\": \"Com base nas cotações juntadas aos autos, o valor global estimado da contratação é de R$ 1.984.522,15 (um milhão, novecentos e oitenta e quatro mil, quinhentos e vinte e dois reais e quinze centavos).\"}]}",
+  "tokens_entrada": 13394,
+  "tokens_saida": 147
+}

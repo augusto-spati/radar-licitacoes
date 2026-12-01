@@ -1,0 +1,9 @@
+{
+  "chave": "3d9abd2ef90c1efbef3af3f0c2bcbf4188fae1289e72432e55faf136a6e95d2f",
+  "custo_usd": "0.0015061",
+  "latencia_ms": 1586,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O orçamento estimado é sigiloso\"}]}",
+  "tokens_entrada": 14596,
+  "tokens_saida": 93
+}

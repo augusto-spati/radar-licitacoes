@@ -1,0 +1,9 @@
+{
+  "chave": "ac2464234ef5e532c1c202bf288481020b0cff1f704cd05605dd21213fad0ea7",
+  "custo_usd": "0.00086202",
+  "latencia_ms": 2292,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"90 (noventa) dias\", \"numero\": 90, \"unidade\": \"dias\", \"trecho\": \"O prazo de vigência do contrato será de 90 (noventa) dias.\"}, {\"campo\": \"pagamento\", \"valor\": \"através de ordem bancária, para crédito em banco, agência e conta corrente indicados pelo contratado\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O pagamento será realizado através de ordem bancária, para crédito em banco, agência e conta corrente indicados pelo contratado.\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": 1, \"unidade\": \"anos\", \"trecho\": \"Os preços inicialmente contratados são fixos e irreajustáveis no prazo de um ano contado da data do orçamento estimado.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"30 (trinta) dias\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O pagamento será efetuado no prazo máximo de até 30 (trinta) dias, contados do recebimento da Nota Fiscal.\"}]}",
+  "tokens_entrada": 13183,
+  "tokens_saida": 296
+}

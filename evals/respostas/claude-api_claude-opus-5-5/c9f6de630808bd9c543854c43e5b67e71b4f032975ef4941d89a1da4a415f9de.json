@@ -1,0 +1,9 @@
+{
+  "chave": "c9f6de630808bd9c543854c43e5b67e71b4f032975ef4941d89a1da4a415f9de",
+  "custo_usd": "0.067536",
+  "latencia_ms": 11142,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"É vedada a subcontratação das parcelas de maior relevância técnica para as quais se exigiu comprovação de capacidade técnico-operacional\"}, {\"campo\": \"penalidade\", \"valor\": \"multa de mora por dia de atraso\", \"numero\": 0.1, \"unidade\": \"%\", \"trecho\": \"0,1% (um décimo por cento) do valor do Contrato por dia corrido de atraso, limitada a 10% (dez por cento) do valor do Contrato\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por atraso superior a 60 dias\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ultrapassados 60 (sessenta) dias de atraso, a Contratante poderá converter a multa de mora em compensatória e promover a extinção do Contrato\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por inexecução total\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"IV – infração do item 13.1, III: 20% (vinte por cento)\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por declaração falsa, fraude ou ato lesivo\", \"numero\": 15, \"unidade\": \"%\", \"trecho\": \"VI – infrações do item 13.1, VI, VII, VIII e IX: 15% (quinze por cento)\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por inexecução parcial com grave dano\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"III – infração do item 13.1, II: 10% (dez por cento)\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por inexecução parcial\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"II – infração do item 13.1, I: 5% (cinco por cento) do valor do Contrato\"}]}",
+  "tokens_entrada": 10819,
+  "tokens_saida": 1213
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "26443294232ced212eb3079d04f077251999f2d1edfc0b045f30847163697cae",
+  "custo_usd": "0.069972",
+  "latencia_ms": 7205,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"nas comunidades rurais do Município de Trindade/PE\"}, {\"campo\": \"pagamento\", \"valor\": \"após recebimento definitivo e nota fiscal atestada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O pagamento deverá ser efetuado após a liquidação da despesa, após o efetivo\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"emprego menor de 18 (dezoito) anos, salvo menor, a partir de 14 (quatorze) anos\"}]}",
+  "tokens_entrada": 13533,
+  "tokens_saida": 792
+}

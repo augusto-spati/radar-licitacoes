@@ -1,0 +1,9 @@
+{
+  "chave": "4da12e780207f7da5455b010effb689972bd89a4b8f56613d6c05ba02800b04e",
+  "custo_usd": "0.0006451",
+  "latencia_ms": 972,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Aceitar, nas mesmas condições contratuais, os acréscimos ou supressões que se fizerem nos serviços objeto deste, em até 25% (vinte e cinco por cento) do valor inicial do contrato atualizado, nos termos do artigo 125 da Lei nº 14.133/2021.\"}]}",
+  "tokens_entrada": 5571,
+  "tokens_saida": 176
+}

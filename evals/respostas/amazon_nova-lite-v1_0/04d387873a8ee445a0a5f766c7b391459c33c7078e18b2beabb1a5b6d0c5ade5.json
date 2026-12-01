@@ -1,0 +1,9 @@
+{
+  "chave": "04d387873a8ee445a0a5f766c7b391459c33c7078e18b2beabb1a5b6d0c5ade5",
+  "custo_usd": "0.00083652",
+  "latencia_ms": 2151,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"indice_contabil\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"5% (cinco por cento) do valor da contratação, conforme item 10.13 do edital.\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Garantia/Caução: 5% (cinco por cento) do valor da contratação, conforme item 10.13 do edital.\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12742,
+  "tokens_saida": 300
+}

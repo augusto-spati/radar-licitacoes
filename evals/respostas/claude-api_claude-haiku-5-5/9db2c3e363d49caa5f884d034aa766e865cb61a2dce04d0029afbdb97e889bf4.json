@@ -1,0 +1,9 @@
+{
+  "chave": "9db2c3e363d49caa5f884d034aa766e865cb61a2dce04d0029afbdb97e889bf4",
+  "custo_usd": "0.0016054",
+  "latencia_ms": 1306,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ASS. CREA. 5061119656\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A execução da obra será realizada através de contratação de empresa especializada em conformidade com o que determina a Lei Federal nº 14.133/21, e alterações, Lei Complementar nº 123/2006 e alterações\"}]}",
+  "tokens_entrada": 15019,
+  "tokens_saida": 207
+}

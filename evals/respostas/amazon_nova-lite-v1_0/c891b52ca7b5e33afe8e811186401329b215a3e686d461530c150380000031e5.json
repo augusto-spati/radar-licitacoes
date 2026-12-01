@@ -1,0 +1,9 @@
+{
+  "chave": "c891b52ca7b5e33afe8e811186401329b215a3e686d461530c150380000031e5",
+  "custo_usd": "0.00091368",
+  "latencia_ms": 2957,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"nas comunidades rurais do Município de Trindade/PE,\"}, {\"campo\": \"pagamento\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"penalidade\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"mobilizacao\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"O critério de julgamento adotado será o MENOR PREÇO POR ITEM,\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"modo de disputa “ABERTO E FECHADO”,\"}, {\"campo\": \"prazo_processo\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13544,
+  "tokens_saida": 421
+}

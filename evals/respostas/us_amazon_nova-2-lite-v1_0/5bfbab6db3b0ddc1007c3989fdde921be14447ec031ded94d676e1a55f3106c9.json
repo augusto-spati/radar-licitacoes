@@ -1,0 +1,9 @@
+{
+  "chave": "5bfbab6db3b0ddc1007c3989fdde921be14447ec031ded94d676e1a55f3106c9",
+  "custo_usd": "0.00388531",
+  "latencia_ms": 1279,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": []}",
+  "tokens_entrada": 11532,
+  "tokens_saida": 29
+}

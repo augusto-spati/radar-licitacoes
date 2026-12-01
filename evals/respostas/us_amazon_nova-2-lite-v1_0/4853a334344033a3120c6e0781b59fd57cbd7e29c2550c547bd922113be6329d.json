@@ -1,0 +1,9 @@
+{
+  "chave": "4853a334344033a3120c6e0781b59fd57cbd7e29c2550c547bd922113be6329d",
+  "custo_usd": "0.00562221",
+  "latencia_ms": 5329,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"indice_contabil\", \"valor\": \"lc\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"LC - Liquidez Corrente = Ativo Circulante sobre Passivo Circulante, igual ou superior a 1,50.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"eg\", \"numero\": 0.5, \"unidade\": \"<=\", \"trecho\": \"EG – Endividamento Geral = (Passivo Circulante + Passivo não Circulante) sobre Ativo Total igual ou inferior a 0,50.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"LG - Índice de Liquidez Geral = (Ativo Circulante + Realizável a Longo Prazo) sobre (Passivo Circulante + Passivo não Circulante), igual ou superior a 1,50.\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"BDI de Serviços\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"O percentual de B.D.I. de Serviços deverá incidir exclusivamente sobre as obras e serviços.\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"BDI de Materiais, Equipamentos e Serviços de Terceiros\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"O percentual de B.D.I. de Materiais, Equipamentos e Serviços de Terceiros deverá incidir exclusivamente sobre os Materiais/Equipamentos e Serviços de Terceiros a serem fornecidos/contratados pela Contratada.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Se, depois de adotadas as providências referidas no subitem 21.6, não for obtido valor igual ou inferior ao orçamento estimado para a contratação, será considerada revogada a licitação.\"}]}",
+  "tokens_entrada": 12312,
+  "tokens_saida": 567
+}

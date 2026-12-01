@@ -1,0 +1,9 @@
+{
+  "chave": "4890a069365953ad523c67e63964ffb715070f397a7df6a3fdea45b6fbe499df",
+  "custo_usd": "0.074276",
+  "latencia_ms": 9263,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"X Menor Preço Maior Desconto\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Modo de Disputa X Aberto Aberto/Fechado Fechado/Aberto\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"de consórcio Sim X Não\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 255581.76, \"unidade\": \"reais\", \"trecho\": \"R$ 255.581,76 (Duzentos e cinquenta e cinco mil, quinhentos\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Simão\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"município de São Simão/SP, com fornecimento de materiais e mão de obra\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Abertura da licitação 03/12/2026 às 10:00h (horário de Brasília)\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será concedido tratamento favorecido para as microempresas e empresas de pequeno\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"não emprega menor de 18 anos em trabalho noturno, perigoso ou insalubre e não\"}]}",
+  "tokens_entrada": 12879,
+  "tokens_saida": 1138
+}

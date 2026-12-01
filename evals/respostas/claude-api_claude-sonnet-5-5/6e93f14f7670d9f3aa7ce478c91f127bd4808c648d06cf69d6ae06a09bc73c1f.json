@@ -1,0 +1,9 @@
+{
+  "chave": "6e93f14f7670d9f3aa7ce478c91f127bd4808c648d06cf69d6ae06a09bc73c1f",
+  "custo_usd": "0.050152",
+  "latencia_ms": 7526,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"SÃO CARLOS\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"IMPLANTAÇÃO DE MACRO MEDIDORES NO MUNICÍPIO DE SÃO CARLOS\"}]}",
+  "tokens_entrada": 19366,
+  "tokens_saida": 1142
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "7da6aab22ac3140fa18c9f7c5b8f5629a559043898b3ebc2025ec29ccf6c025e",
+  "custo_usd": "0.00512622",
+  "latencia_ms": 2334,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Rafard\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O Município de Rafard está localizado na Região Metropolitana de Piracicaba, Estado de São Paulo, possuindo aproximadamente nove mil habitantes e destacando-se pelo crescimento urbano observado na última década.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"tecnica_e_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Em razão da elevada complexidade técnica do objeto e da necessidade de obtenção de estudos consistentes que orientarão os investimentos públicos pelos próximos vinte anos, mostra-se plenamente justificada a futura adoção do critério de julgamento Técnica e Preço, previsto nos arts. 36 e 37 da Lei Federal nº 14.133/2021.\"}]}",
+  "tokens_entrada": 13034,
+  "tokens_saida": 300
+}

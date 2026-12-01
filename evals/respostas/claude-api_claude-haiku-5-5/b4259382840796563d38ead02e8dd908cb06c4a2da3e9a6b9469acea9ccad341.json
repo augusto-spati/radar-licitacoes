@@ -1,0 +1,9 @@
+{
+  "chave": "b4259382840796563d38ead02e8dd908cb06c4a2da3e9a6b9469acea9ccad341",
+  "custo_usd": "0.0015759",
+  "latencia_ms": 1340,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 255581.76, \"unidade\": \"reais\", \"trecho\": \"Valor de Referência R$ 255.581,76 (Duzentos e cinquenta e cinco mil, quinhentos e oitenta e um reais e setenta e seis centavos).\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Este texto não traz percentual de garantia contratual; não há achado.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 22.12, \"unidade\": \"%\", \"trecho\": \"aplicação de BDI de 22,12% para serviços e 14,02% para materiais\"}]}",
+  "tokens_entrada": 14424,
+  "tokens_saida": 267
+}

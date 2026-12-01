@@ -1,0 +1,9 @@
+{
+  "chave": "3c23fa2e1737531eeb4905ffd75723544459e6be1663cf20e02c01a91eb2ddf4",
+  "custo_usd": "0.0014356",
+  "latencia_ms": 1058,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"10.4. A multa será recolhida em percentual de 0,5% a 30% incidente sobre o valor do contrato licitado, recolhida no prazo máximo de 30 (trinta) dias, a contar da comunicação oficial.\"}]}",
+  "tokens_entrada": 13596,
+  "tokens_saida": 152
+}

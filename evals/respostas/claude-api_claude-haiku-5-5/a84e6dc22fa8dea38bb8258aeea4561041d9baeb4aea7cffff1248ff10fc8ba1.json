@@ -1,0 +1,9 @@
+{
+  "chave": "a84e6dc22fa8dea38bb8258aeea4561041d9baeb4aea7cffff1248ff10fc8ba1",
+  "custo_usd": "0.0014753",
+  "latencia_ms": 1150,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"percentual\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"Será exigido para fins de habilitação patrimônio líquido mínimo de 10% (dez porcento) do valor total estimado da contratação.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 3524101.81, \"unidade\": \"reais\", \"trecho\": \"O valor estimado total da contratação é de R$ 3.524.101,81 (três milhões, quinhentos e vinte e quatro mil, cento e um reais e oitenta e um centavos)\"}]}",
+  "tokens_entrada": 13573,
+  "tokens_saida": 236
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "5e0b782c68f8ec115f8e110d906cc34ccf23b00b774cfd46c220d395f9243b34",
+  "custo_usd": "0.0014974",
+  "latencia_ms": 1838,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Município de Aguanil\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Torna-se público que o(a) MUNICÍPIO DE AGUANIL, Estado de Minas Gerais\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: Menor Preço por Item\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DATA DA SESSÃO PÚBLICA Dia 04/12/2026 às 08:00 horas (horário de Brasília)\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O procedimento seguirá de acordo com o modo de disputa ABERTO.\"}]}",
+  "tokens_entrada": 12974,
+  "tokens_saida": 400
+}

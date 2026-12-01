@@ -1,0 +1,9 @@
+{
+  "chave": "c9554724088ae77477397b5afb1ab6984e08cd87d92ebd0d1487348a4a0f7971",
+  "custo_usd": "0.0009327",
+  "latencia_ms": 4146,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"execução de no mínimo 2.000 m de rede\", \"numero\": 2000, \"unidade\": \"m\", \"trecho\": \"Apresentar em planta o “layout” do sistema de abastecimento de água, com indicação das principais unidades que compõem o sistema (manancial, captação, linhas adutoras, estação de tratamento de água);\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro no CREA\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"A comprovação da qualificação da equipe técnica, pela CONTRATADA, deverá ser realizada por meio da apresentação do currículo, cópia autenticada do diploma de graduação e do registro no respectivo conselho que regulamenta o exercício da profissão.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certificado de acervo técnico\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"A comprovação da qualificação da equipe técnica, pela CONTRATADA, deverá ser realizada por meio da apresentação do currículo, cópia autenticada do diploma de graduação e do registro no respectivo conselho que regulamenta o exercício da profissão. A apresentação de tais documentos deverá ocorrer na documentação da licitação.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12909,
+  "tokens_saida": 659
+}

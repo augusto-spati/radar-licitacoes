@@ -1,0 +1,9 @@
+{
+  "chave": "7694f12e4cc8c85b868c528a7e079d712106fb36c266618c335e4b79dfaa6b64",
+  "custo_usd": "0.00087684",
+  "latencia_ms": 2209,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que estejam constituídas sob a forma de consórcio.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"qualquer empresa legalmente estabelecida no país e que atenda às exigências deste Edital.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"390\", \"numero\": 390, \"unidade\": \"dias\", \"trecho\": \"O prazo de execução é de 390 dias.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Seção realizada em sessão pública, no modo de disputa fechado.\"}]}",
+  "tokens_entrada": 13466,
+  "tokens_saida": 287
+}

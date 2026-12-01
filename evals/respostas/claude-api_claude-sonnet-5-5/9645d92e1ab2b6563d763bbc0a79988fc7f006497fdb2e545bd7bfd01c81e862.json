@@ -1,0 +1,9 @@
+{
+  "chave": "9645d92e1ab2b6563d763bbc0a79988fc7f006497fdb2e545bd7bfd01c81e862",
+  "custo_usd": "0.055126",
+  "latencia_ms": 18504,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"30 dias após apresentação do processo de faturamento (medição mensal)\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O prazo de pagamento será de 30 (trinta) dias contados a partir da apresentação do processo\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"poderá subcontratar até 30% (trinta por cento) do valor global do contrato.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por recusa em assinar o contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"multa correspondente a 5% (cinco por cento) do valor máximo estabelecido para a licitação em questão;\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por atraso na entrega da garantia contratual\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"incidirá multa correspondente a 5% (cinco por cento) sobre o valor total\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por recursos meramente procrastinatórios\", \"numero\": 2, \"unidade\": \"%\", \"trecho\": \"correspondente a 2% (dois por cento) do valor máximo estabelecido para a licitação em questão;\"}, {\"campo\": \"penalidade\", \"valor\": \"suspensão do direito de licitar de 1 a 24 meses\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"branda (de 1 a 6 meses), média (de 7 a 12 meses), ou grave (de 13 a 24 meses).\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por inexecução total ou parcial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A inexecução total ou parcial do contrato poderá ensejar a sua rescisão, com as consequências\"}]}",
+  "tokens_entrada": 12958,
+  "tokens_saida": 2921
+}

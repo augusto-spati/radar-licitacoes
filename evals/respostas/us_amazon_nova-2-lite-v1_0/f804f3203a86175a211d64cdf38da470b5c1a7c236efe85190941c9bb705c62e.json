@@ -1,0 +1,9 @@
+{
+  "chave": "f804f3203a86175a211d64cdf38da470b5c1a7c236efe85190941c9bb705c62e",
+  "custo_usd": "0.00589468",
+  "latencia_ms": 4913,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O valor estimado da contratação é sigiloso\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"seguro-garantia\", \"numero\": 8, \"unidade\": \"%\", \"trecho\": \"A Contratada prestará garantia de execução correspondente a 8% (oito por cento) do valor inicial do contrato, na modalidade seguro-garantia com cláusula de retomada\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"seguro de riscos de engenharia\", \"numero\": 100, \"unidade\": \"%\", \"trecho\": \"(a) seguro de riscos de engenharia, com cobertura para a obra e para os materiais e equipamentos a ela incorporados, com importância segurada não inferior a 100% (cem por cento) do valor do contrato\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"seguro de responsabilidade civil\", \"numero\": 1000000, \"unidade\": \"reais\", \"trecho\": \"(b) seguro de responsabilidade civil por danos a terceiros, com limite mínimo de indenização de R$ 1.000.000,00 (um milhão de reais) por sinistro\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Os reajustes subsequentes aplicarão a variação acumulada nos 12 (doze) meses anteriores a cada aniversário da data-base. O reajuste será formalizado por apostila (art. 136, I, da Lei nº 14.133/2021 e art. 84, §2º, do Decreto Municipal nº 010/2024), mediante requerimento da Contratada instruído com a memória de cálculo, e não se confunde com o reequilíbrio econômico-financeiro, restrito às hipóteses do art. 133 da Lei e da Matriz de Alocação de Riscos.\"}]}",
+  "tokens_entrada": 12821,
+  "tokens_saida": 605
+}

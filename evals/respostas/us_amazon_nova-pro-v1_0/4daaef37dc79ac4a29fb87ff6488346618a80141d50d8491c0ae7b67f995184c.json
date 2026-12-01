@@ -1,0 +1,9 @@
+{
+  "chave": "4daaef37dc79ac4a29fb87ff6488346618a80141d50d8491c0ae7b67f995184c",
+  "custo_usd": "0.0123208",
+  "latencia_ms": 4568,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os Serviços de atendimento prestados pelo SeMAE têm como público-alvo os usuários/clientes dos serviços de água e/ou esgoto inseridos no município de São José do Rio Preto, incluindo os Distritos de Talhado e de Engenheiro Schmitt.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"aplicativo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O atendimento também poderá se dar através de aplicativo de mensagens de texto conforme solicitação do SeMAE.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"aplicativo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os totens deverão permitir que o usuário realize, de forma autônoma, segura e intuitiva, no mínimo, as seguintes operações:\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"aplicativo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A CONTRATADA deverá desenvolver ou disponibilizar todas as interfaces necessárias à comunicação dos totens com os sistemas utilizados pela CONTRATANTE.\"}]}",
+  "tokens_entrada": 13489,
+  "tokens_saida": 478
+}

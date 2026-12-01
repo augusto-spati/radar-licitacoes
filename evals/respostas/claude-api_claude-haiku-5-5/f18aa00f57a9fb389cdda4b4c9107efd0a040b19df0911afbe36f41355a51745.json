@@ -1,0 +1,9 @@
+{
+  "chave": "f18aa00f57a9fb389cdda4b4c9107efd0a040b19df0911afbe36f41355a51745",
+  "custo_usd": "0.0013996",
+  "latencia_ms": 1262,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não permitir a utilização de qualquer trabalho do menor de dezesseis anos, exceto na condição de aprendiz para os maiores de quatorze anos\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_conselho\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Estar registrada ou inscrita no Conselho Profissional competente, conforme a(s) área(s) de atuação prevista(s) no Termo de Referência, em plena validade.\"}]}",
+  "tokens_entrada": 12796,
+  "tokens_saida": 240
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "392b521c3288dda84fef19e277cbab140c121b7ae6d537ff3c88d3f2e1d94c00",
+  "custo_usd": "0.0014409",
+  "latencia_ms": 725,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 14069,
+  "tokens_saida": 68
+}

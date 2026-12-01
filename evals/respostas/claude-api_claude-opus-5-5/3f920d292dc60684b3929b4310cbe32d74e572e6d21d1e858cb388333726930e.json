@@ -1,0 +1,9 @@
+{
+  "chave": "3f920d292dc60684b3929b4310cbe32d74e572e6d21d1e858cb388333726930e",
+  "custo_usd": "0.088704",
+  "latencia_ms": 11664,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"reajuste\", \"valor\": \"INCC-M/FGV\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"interregno mínimo de 12 (doze) meses contado da data-base e, nos reajustes seguintes, do início dos efeitos financeiros do último reajuste\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"seguro-garantia\", \"numero\": 8, \"unidade\": \"%\", \"trecho\": \"correspondente a 8% (oito por cento) do valor inicial do Contrato, na modalidade seguro-garantia com cláusula de retomada\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 18, \"unidade\": \"meses\", \"trecho\": \"O prazo de execução do objeto é de 18 (dezoito) meses, contados da emissão da Ordem de Serviço da Etapa 01\"}, {\"campo\": \"pagamento\", \"valor\": \"por evento do Eventograma Físico-Financeiro\", \"numero\": 15, \"unidade\": \"dias\", \"trecho\": \"O pagamento será efetuado em até 15 (quinze) dias corridos contados da apresentação da Nota Fiscal/Fatura regularmente emitida após a aprovação da medição.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Pains\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ABASTECIMENTO DE ÁGUA DA ÁREA URBANA DO MUNICÍPIO DE PAINS-MG\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"manter atualizado, em meio físico ou eletrônico, o Diário de Obra (Relatório Diário de Obra – RDO), nele registrando diariamente as atividades\"}]}",
+  "tokens_entrada": 14496,
+  "tokens_saida": 1536
+}

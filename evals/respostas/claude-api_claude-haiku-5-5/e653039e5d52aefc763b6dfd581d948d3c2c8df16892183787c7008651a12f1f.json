@@ -1,0 +1,9 @@
+{
+  "chave": "e653039e5d52aefc763b6dfd581d948d3c2c8df16892183787c7008651a12f1f",
+  "custo_usd": "0.0013863",
+  "latencia_ms": 1876,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.10.4. reunido em consórcio, salvo se autorizado no quadro constante do preâmbulo deste edital.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"X Sim. Vide condições no Edital e Termo de Referência\"}]}",
+  "tokens_entrada": 13003,
+  "tokens_saida": 172
+}

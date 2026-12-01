@@ -1,0 +1,9 @@
+{
+  "chave": "016bcf6f24eeb5f8ff546854c81c6b4a814ab46324b249d5a4088721f7d58db8",
+  "custo_usd": "0.0009453",
+  "latencia_ms": 3695,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"indice_contabil\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"caução\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Fica a CONTRATADA  obrigada a prestar uma caução equivalente a 5% (cinco por cento) sobre o valor do presente instrumento, no ato da assinatura do mesmo, seja em dinheiro ou títulos da dívida pública, seguro garantia, fiança bancária ou título de capitalização, que será devolvida ao término do contrato após as verificações referentes ao recebimento definitivo, em consonância com os artigos 96 e 97 da Lei nº 14.133/2021.\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13851,
+  "tokens_saida": 476
+}

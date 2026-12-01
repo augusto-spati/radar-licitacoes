@@ -1,0 +1,9 @@
+{
+  "chave": "c7d7b8e478badd8d7b619aaa262e19d27ac183e881f404a85da05799bead329f",
+  "custo_usd": "0.0014523",
+  "latencia_ms": 1297,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 27.58, \"unidade\": \"%\", \"trecho\": \"BDI 27,58% -R$\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Cargo Monitor (Vistoriador)\"}]}",
+  "tokens_entrada": 13728,
+  "tokens_saida": 159
+}

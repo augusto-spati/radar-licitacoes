@@ -1,0 +1,9 @@
+{
+  "chave": "2e10243ed8c61677c0130c3c3874f432ff29af7819c9b2324ea5c2f1c6263ffb",
+  "custo_usd": "0.0012963",
+  "latencia_ms": 893,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"caução em dinheiro, seguro garantia ou fiança bancária\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A Contratada prestará a título de garantia de execução contratual o correspondente a 5% (cinco por cento) do valor total do contrato\"}]}",
+  "tokens_entrada": 12258,
+  "tokens_saida": 141
+}

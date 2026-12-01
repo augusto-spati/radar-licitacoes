@@ -1,0 +1,9 @@
+{
+  "chave": "96774888ca76aff61d58aab0588739efa93ed5c8e6dd25069d74617d5ff9b689",
+  "custo_usd": "0.0015134",
+  "latencia_ms": 1250,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os documentos e certidões deverão estar com sua validade em vigor na data da abertura da sessão.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Caso o licitante provisoriamente classificado em primeiro lugar enquadre-se no tratamento favorecido às ME/EPPs, a pregoeira obedecerá ao disposto nos arts. 42 e 43 da Lei Complementar nº 123/06.\"}, {\"campo\": \"consorcio\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13784,
+  "tokens_saida": 270
+}

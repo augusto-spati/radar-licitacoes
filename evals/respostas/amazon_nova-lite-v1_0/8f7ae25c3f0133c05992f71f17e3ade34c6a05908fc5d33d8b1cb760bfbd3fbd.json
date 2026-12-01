@@ -1,0 +1,9 @@
+{
+  "chave": "8f7ae25c3f0133c05992f71f17e3ade34c6a05908fc5d33d8b1cb760bfbd3fbd",
+  "custo_usd": "0.00056466",
+  "latencia_ms": 1763,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As informações pessoais dos responsáveis pela contratante e e interessados estão cadastradas no módulo eletrônico do “Cadastro Corporativo TCESP – CadTCESP”, nos termos previstos no Artigo 2º das Instruções nº 01/2020, conforme “Declaração(ões) de Atualização Cadastral” anexa(s);\"}]}",
+  "tokens_entrada": 8763,
+  "tokens_saida": 162
+}

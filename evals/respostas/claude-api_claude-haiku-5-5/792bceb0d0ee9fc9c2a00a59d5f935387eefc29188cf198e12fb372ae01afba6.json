@@ -1,0 +1,9 @@
+{
+  "chave": "792bceb0d0ee9fc9c2a00a59d5f935387eefc29188cf198e12fb372ae01afba6",
+  "custo_usd": "0.0014325",
+  "latencia_ms": 1172,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"em moeda corrente ou título da dívida pública, seguro-garantia, fiança bancária ou título de capitalização\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"correspondente a 5% (cinco por cento) do valor total da contratação, equivalente a R$ ________ (         ), que poderá ser efetivada nas seguintes modalidades: em moeda corrente ou título da dívida pública, seguro-garantia, fiança bancária ou título de capitalização.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13085,
+  "tokens_saida": 248
+}

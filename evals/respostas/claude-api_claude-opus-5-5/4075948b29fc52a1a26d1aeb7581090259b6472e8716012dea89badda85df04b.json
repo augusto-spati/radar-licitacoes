@@ -1,0 +1,9 @@
+{
+  "chave": "4075948b29fc52a1a26d1aeb7581090259b6472e8716012dea89badda85df04b",
+  "custo_usd": "0.06868",
+  "latencia_ms": 8159,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Altônia\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Abastecimento de Água da localidade de Altônia, com fornecimento total de\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A reunião deve ser realizada com a presença do(s) engº(s) Responsável(eis)\"}, {\"campo\": \"penalidade\", \"valor\": \"sanção por descumprimento de cláusula contratual (não substituição do profissional)\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Caso a contratada não atenda no prazo\\nestabelecido, devem ser tomadas medidas e aplicada sanção administrativa de\\ndescumprimento de claúsula contratual\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Deve ser apresentado relatório contendo os dados solicitados nas Resoluções do\"}]}",
+  "tokens_entrada": 12535,
+  "tokens_saida": 927
+}

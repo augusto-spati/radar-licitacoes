@@ -1,0 +1,9 @@
+{
+  "chave": "a351500d9207b278d94b0ffdb55adbf2ca49d2136fd5dc3c841f46cea6379cba",
+  "custo_usd": "0.0016117",
+  "latencia_ms": 2044,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prestação de serviços de atendimento a usuários do Serviço Municipal Autônomo de Água e Esgoto – SeMAE do Município de São José do Rio Preto/SP, incluindo os Distritos de Talhados e de Engenheiro Schimitt\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Talhados\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"NO MUNICÍPIO DE SÃO JOSÉ DO RIO PRETO E DISTRITO DE TALHADO E ENGENHEIRO SCHMITT.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Engenheiro Schmitt\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"NO MUNICÍPIO DE SÃO JOSÉ DO RIO PRETO E DISTRITO DE TALHADO E ENGENHEIRO SCHMITT.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"quilometragem\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Deslocamento Motocicleta Vistoria Deslocamento Motocicleta Haste e Drenagem\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"gps\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"3.1 Leitura de Hidrômetro, com Entrega Simultânea do Resultado e rastreamento\"}]}",
+  "tokens_entrada": 13382,
+  "tokens_saida": 547
+}

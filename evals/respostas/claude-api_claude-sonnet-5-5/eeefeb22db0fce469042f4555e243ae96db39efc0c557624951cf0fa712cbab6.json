@@ -1,0 +1,9 @@
+{
+  "chave": "eeefeb22db0fce469042f4555e243ae96db39efc0c557624951cf0fa712cbab6",
+  "custo_usd": "0.04506",
+  "latencia_ms": 6688,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"medição por eventos concluídos (eventograma físico-financeiro)\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"mediante medição dos serviços efetivamente executados e integralmente concluídos\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"c) Relatórios Diários de Obra (RDOs) correspondentes ao período abrangido pela medição, devidamente\"}]}",
+  "tokens_entrada": 17265,
+  "tokens_saida": 1053
+}

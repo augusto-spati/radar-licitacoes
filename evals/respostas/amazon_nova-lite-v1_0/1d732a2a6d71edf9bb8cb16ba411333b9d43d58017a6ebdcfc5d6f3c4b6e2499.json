@@ -1,0 +1,9 @@
+{
+  "chave": "1d732a2a6d71edf9bb8cb16ba411333b9d43d58017a6ebdcfc5d6f3c4b6e2499",
+  "custo_usd": "0.00095664",
+  "latencia_ms": 981,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"o orçamento estimado é sigiloso\"}]}",
+  "tokens_entrada": 15712,
+  "tokens_saida": 58
+}

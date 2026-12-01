@@ -1,0 +1,9 @@
+{
+  "chave": "de12c2df4aefe7e0c3ff19abd175a12813d83d870b0a8922c77b28caa66749d5",
+  "custo_usd": "0.001447",
+  "latencia_ms": 1806,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"caução ou fiança bancária ou seguro-garantia\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Será exigida a garantia da contratação de que trata o Art. 96 e seguintes da Lei nº 14.133, de 2021, no percentual e condições descritas nas cláusulas do contrato.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O regime de execução do objeto será de EMPREITADA POR PREÇO UNITÁRIO .\"}]}",
+  "tokens_entrada": 13285,
+  "tokens_saida": 237
+}

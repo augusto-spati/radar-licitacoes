@@ -1,0 +1,9 @@
+{
+  "chave": "1d63da988f214807c1793aaa428f00facaa2cfa2bcbea660b640697fe7c08075",
+  "custo_usd": "0.06237",
+  "latencia_ms": 16360,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa por descumprimento total das obrigações\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"Em caso de descumprimento total das obrigações pactuadas, será aplicada multa\"}, {\"campo\": \"penalidade\", \"valor\": \"multa para infrações do art. 155, VIII a XII\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"será aplicada multa de 15% a 30% do objeto contratado.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por descumprimento parcial com dano à Administração\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"será aplicada multa de 10% até 20% do valor do contrato.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por descumprimento parcial após advertência\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"será aplicada multa de 5% a 10% do valor do contrato.\"}, {\"campo\": \"penalidade\", \"valor\": \"extinção do contrato por atraso superior a 5 dias\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"será aplicada multa de 0,5% a 5% do valor do objeto licitado. O atraso superior a 5 (cinco) dias autoriza a Administração a promover a extinção do contrato\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por infração administrativa\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"será recolhida em percentual de 0,5% a 30% incidente sobre o valor da contratação\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Santa Fé do Sul\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Plano Municipal de Saneamento Básico da Estância Turística de Santa Fé do Sul-SP\"}]}",
+  "tokens_entrada": 18825,
+  "tokens_saida": 2472
+}

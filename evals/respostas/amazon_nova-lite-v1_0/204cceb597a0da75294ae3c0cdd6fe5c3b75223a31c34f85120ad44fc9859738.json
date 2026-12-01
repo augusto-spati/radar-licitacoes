@@ -1,0 +1,9 @@
+{
+  "chave": "204cceb597a0da75294ae3c0cdd6fe5c3b75223a31c34f85120ad44fc9859738",
+  "custo_usd": "0.0003948",
+  "latencia_ms": 1580,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O preço máximo admitido para o presente processo licitatório é sigiloso e poderá ser informado durante a fase de negociação, nos termos do art. 22, parágrafo 4ºdo RILC.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"No modo de disputa fechada não haverá disputa de lances em sessão pública. As propostas devem ser encaminhadas até a data/hora limite para acolhimento de propostas.\"}]}",
+  "tokens_entrada": 5900,
+  "tokens_saida": 170
+}

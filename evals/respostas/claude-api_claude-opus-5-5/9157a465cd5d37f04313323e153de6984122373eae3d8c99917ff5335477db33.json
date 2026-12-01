@@ -1,0 +1,9 @@
+{
+  "chave": "9157a465cd5d37f04313323e153de6984122373eae3d8c99917ff5335477db33",
+  "custo_usd": "0.06718",
+  "latencia_ms": 7222,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"o licitante deve atestar, sob pena de inabilitação, que conhece o local e as condições de realização do objeto da licitação, assegurado a ele o direito de realização de vistoria prévia, ou de apresentar declaração de conhecimento pleno das condições e peculiaridades da contratação\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será verificado se o licitante apresentou no sistema, sob pena de inabilitação, a declaração de que cumpre as exigências de reserva de cargos para pessoa com deficiência e para reabilitado da Previdência Social\"}]}",
+  "tokens_entrada": 12945,
+  "tokens_saida": 770
+}

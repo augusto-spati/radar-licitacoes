@@ -1,0 +1,9 @@
+{
+  "chave": "6ee5d5ffafadab982e4b26f61e394605f33b5be0a44fb3a2c39170fe62881b45",
+  "custo_usd": "0.0016928",
+  "latencia_ms": 4711,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ABERTURA DAS PROPOSTAS E INÍCIO DA SESSÃO DE DISPUTA DE PREÇOS: às 09h  do dia 08/12/2026.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A etapa de lances da sessão pública será realizada pelo modo de disputa aberto, com duração de 10 (dez) minutos\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"maior_desconto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: MAIOR DESCONTO\"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"até 03 (três) dias úteis anteriores à data fixada para abertura da sessão pública\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução da obra: até 06 (seis) meses contados da data constante da emissão da ordem de Serviços pelo setor responsável pela gestão do objeto.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"implantação de macro medidores no município de São Carlos – SP\"}]}",
+  "tokens_entrada": 14248,
+  "tokens_saida": 536
+}

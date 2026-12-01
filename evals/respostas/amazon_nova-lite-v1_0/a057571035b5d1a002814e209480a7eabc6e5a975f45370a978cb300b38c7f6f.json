@@ -1,0 +1,9 @@
+{
+  "chave": "a057571035b5d1a002814e209480a7eabc6e5a975f45370a978cb300b38c7f6f",
+  "custo_usd": "0.00053262",
+  "latencia_ms": 1023,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"João Monlevade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"João Monlevade\"}]}",
+  "tokens_entrada": 8581,
+  "tokens_saida": 74
+}

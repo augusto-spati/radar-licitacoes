@@ -1,0 +1,9 @@
+{
+  "chave": "311d2b09ce46ef41ba9512deda5e2729be412538af9a96ef613d35248d439349",
+  "custo_usd": "0.001382",
+  "latencia_ms": 970,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_proposta\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Na ocorrência de proposta vencedora com valor inferior a 85% (oitenta e cinco por cento) do valor orçado pela Administração, será exigida do licitante/contratado, a garantia adicional prevista no § 5º do artigo 59 da Lei nº 14.133/2021.\"}]}",
+  "tokens_entrada": 12950,
+  "tokens_saida": 174
+}

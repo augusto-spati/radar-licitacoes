@@ -1,0 +1,9 @@
+{
+  "chave": "2f20f10b6077cb566f85498d0d6056053f1b40348c70209586a4bfd5d135cf94",
+  "custo_usd": "0.03018",
+  "latencia_ms": 7969,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"balanco_patrimonial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A licitante deverá apresentar memorial de cálculo, com base no Balanço do último exercício social, comprovando a boa situação financeira da empresa\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lc\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"sg\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_falencia\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão negativa de falência ou recuperação judicial expedida dentro de um prazo máximo de 90 (noventa) dias anteriores à sessão de entrega e abertura dos envelopes de habilitação\"}]}",
+  "tokens_entrada": 2835,
+  "tokens_saida": 942
+}

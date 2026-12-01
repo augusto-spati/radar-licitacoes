@@ -1,0 +1,9 @@
+{
+  "chave": "4ce87a76eb620fd82e8c88f05aca5c51e44dbd62d3054e8ff0ea7a1b24828797",
+  "custo_usd": "0.076764",
+  "latencia_ms": 8696,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Rafard\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O objetivo deste TR é a contratação de empresa para a elaboração da revisão do PMSB do município de Rafard.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"empregatício deverá ser comprovado através de contrato social (quando o profissional pertence ao quadro societário da empresa) ou carteira de trabalho (quando no regime CLT) ou contrato de prestação de serviço do profissional com a empresa.\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"atestados técnicos devidamente acervados da equipe que irá desenvolver os trabalhos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"os referidos atestados técnicos devidamente acervados conforme exigido na comprovação de capacidade técnica da equipe que irá desenvolver os trabalhos\"}]}",
+  "tokens_entrada": 14326,
+  "tokens_saida": 973
+}

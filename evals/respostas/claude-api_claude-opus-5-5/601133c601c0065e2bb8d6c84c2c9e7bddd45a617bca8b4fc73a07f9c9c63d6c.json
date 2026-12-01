@@ -1,0 +1,9 @@
+{
+  "chave": "601133c601c0065e2bb8d6c84c2c9e7bddd45a617bca8b4fc73a07f9c9c63d6c",
+  "custo_usd": "0.017944",
+  "latencia_ms": 4899,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CONDIÇÕES DE PARTICIPAÇÃO - PARTICIPAÇÃO AMPLA:\"}]}",
+  "tokens_entrada": 2086,
+  "tokens_saida": 480
+}

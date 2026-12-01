@@ -1,0 +1,9 @@
+{
+  "chave": "28589680a1eaa1e0e110972b92aa2ceaa2e7eb493ee2c0c83c5647835f0bf0ee",
+  "custo_usd": "0.0050534",
+  "latencia_ms": 2963,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1984522.15, \"unidade\": \"reais\", \"trecho\": \"Com base nas cotações juntadas aos autos, o valor global estimado da contratação é de R$ 1.984.522,15 (um milhão, novecentos e oitenta e quatro mil, quinhentos e vinte e dois reais e quinze centavos).\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"nas comunidades rurais do Município de Trindade/PE\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os materiais deverão ser entregues de forma parcelada, de acordo com os cronogramas das intervenções e com as ordens de fornecimento emitidas pelas Secretarias Municipais de Obras, Urbanismo e Serviços e de Agricultura, nos prazos definidos no Termo de Referência.\"}]}",
+  "tokens_entrada": 12730,
+  "tokens_saida": 310
+}

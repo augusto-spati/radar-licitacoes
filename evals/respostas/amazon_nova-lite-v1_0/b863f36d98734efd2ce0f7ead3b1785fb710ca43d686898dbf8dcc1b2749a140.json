@@ -1,0 +1,9 @@
+{
+  "chave": "b863f36d98734efd2ce0f7ead3b1785fb710ca43d686898dbf8dcc1b2749a140",
+  "custo_usd": "0.00084486",
+  "latencia_ms": 2174,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será realizada em sessão pública, no modo de disputa fechado.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 570, \"unidade\": \"dias\", \"trecho\": \"O prazo de execução é de 570 dias.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não será permitida a participação em consórcio de empresa que esteja participando como Proponente isolada.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A participação nesta Licitação se dará isoladamente ou sob o regime de consórcio.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O critério de julgamento será MENOR VALOR DE PREÇO.\"}]}",
+  "tokens_entrada": 12981,
+  "tokens_saida": 275
+}

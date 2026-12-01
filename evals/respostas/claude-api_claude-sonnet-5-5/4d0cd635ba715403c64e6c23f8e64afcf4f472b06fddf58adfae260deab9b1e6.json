@@ -1,0 +1,9 @@
+{
+  "chave": "4d0cd635ba715403c64e6c23f8e64afcf4f472b06fddf58adfae260deab9b1e6",
+  "custo_usd": "0.045944",
+  "latencia_ms": 5824,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"reajuste\", \"valor\": \"INCC\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A = INCC - Índice Nacional da Construção Civil - GERAL - Coluna 06 - Código 1464783\"}]}",
+  "tokens_entrada": 19677,
+  "tokens_saida": 659
+}

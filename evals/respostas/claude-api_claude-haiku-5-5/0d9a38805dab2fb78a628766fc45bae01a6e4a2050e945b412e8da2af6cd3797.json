@@ -1,0 +1,9 @@
+{
+  "chave": "0d9a38805dab2fb78a628766fc45bae01a6e4a2050e945b412e8da2af6cd3797",
+  "custo_usd": "0.0003834",
+  "latencia_ms": 1189,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"entende-se que é conveniente a vedação de participação de empresas em “consórcio” no Pregão em tela\"}, {\"campo\": \"me_epp\", \"valor\": \"exclusiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Registro de preço para futura e eventual contratação de microempresa - ME, empresa de pequeno porte - EPP ou equiparadas especializada para fornecimento parcelado de kit completo varetas aparelho manual e peças para desobstrução de rede de esgoto\"}]}",
+  "tokens_entrada": 2609,
+  "tokens_saida": 245
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "1dfe2bab2bcc138d448a4a4eff20e9dbd53d3e0abbabd9342a65c99a21e9ecf4",
+  "custo_usd": "0.052214",
+  "latencia_ms": 8427,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"tecnica_e_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"de acordo com os critérios estabelecidos na Lei nº 14.133/2021, para o tipo “TÉCNICA E\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"f) Prazo de execução dos serviços será de 12 (doze) meses contados da data constante da emissão\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"atestados de experiência em coordenação em elaboração de estudos e projetos executivos hidráulicos (Coordenador Técnico)\", \"numero\": 2, \"unidade\": \"un\", \"trecho\": \"serão os responsáveis técnicos, deverá apresentar no mínimo 02 (dois) atestados, que comprovem\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"serão os responsáveis técnicos, deverá apresentar no mínimo 02 (dois) atestados, que comprovem\"}]}",
+  "tokens_entrada": 19422,
+  "tokens_saida": 1337
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "4702430f648e13764df39e4f5668ce0385bd442a0a64c88ca0710f4c223354d5",
+  "custo_usd": "0.00087606",
+  "latencia_ms": 2631,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"atestado de visita\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Vistoria: É opcional. Contudo, caso haja interesse em realizá-la, o licitante deverá providenciar agendamento prévio junto ao Departamento de Engenharia do Serviço Autônomo de Água, Esgoto e Meio Ambiente de Santa Fé do Sul-SP.-SAAE AMBIENTAL, pelo telefone: (17) 3641-9500. A visita será acompanhada por engenheiro da Autarquia que após a sua realização, emitirá o Atestado de Visita.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"opcional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Vistoria: É opcional. Contudo, caso haja interesse em realizá-la, o licitante deverá providenciar agendamento prévio junto ao Departamento de Engenharia do Serviço Autônomo de Água, Esgoto e Meio Ambiente de Santa Fé do Sul-SP.-SAAE AMBIENTAL, pelo telefone: (17) 3641-9500. A visita será acompanhada por engenheiro da Autarquia que após a sua realização, emitirá o Atestado de Visita.\"}]}",
+  "tokens_entrada": 13293,
+  "tokens_saida": 327
+}

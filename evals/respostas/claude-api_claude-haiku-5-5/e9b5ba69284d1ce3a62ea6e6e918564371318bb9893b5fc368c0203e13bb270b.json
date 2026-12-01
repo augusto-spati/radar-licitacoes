@@ -1,0 +1,9 @@
+{
+  "chave": "e9b5ba69284d1ce3a62ea6e6e918564371318bb9893b5fc368c0203e13bb270b",
+  "custo_usd": "0.0014367",
+  "latencia_ms": 1128,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"5-A.1. Não será admitida a participação de empresas reunidas em consórcio, pelas seguintes razões\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"é admitida a subcontratação de parcelas acessórias e especializadas até 30% do valor do contrato (item 4.5 do Termo de Referência)\"}]}",
+  "tokens_entrada": 13357,
+  "tokens_saida": 202
+}

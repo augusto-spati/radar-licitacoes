@@ -1,0 +1,9 @@
+{
+  "chave": "96671aa5b4215fc833984c81997ea05faf2a64b29cb0ceef7eaecc1404393379",
+  "custo_usd": "0.00461384",
+  "latencia_ms": 5841,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 73255.97, \"unidade\": \"reais\", \"trecho\": \"9.1.  A estimativa total da contratação é de R$ 73.255,97 (setenta e três mil, duzentos e cinquenta e cinco reais e noventa e sete centavos), baseada na pesquisa de mercado realizada na fase interna do procedimento licitatório nos termos do artigo 23 da Lei 14.133/2021.\"}]}",
+  "tokens_entrada": 12648,
+  "tokens_saida": 160
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "b7f84cb403462569c516b53b79f8c0f02100b43ec3f82ffe601d76fbc141c0ef",
+  "custo_usd": "0.00482757",
+  "latencia_ms": 2902,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"c) **  que cumpre os requisitos legais para a qualificação como (indicar se: Microempresa ou Empresa de Pequeno Porte), na forma da Lei Complementar nº 123/2006, em observação ao artigo 4º, parágrafo 2º da Lei 14.133/2021; \\nc.1)  que está apta a usufruir do benefício de tratamento favorecido estabelecido nos artigos 42 a 49 daquela Lei Complementar; e \\nc.2)  não existe qualquer impedimento entre os previstos nos incisos do § 4º, do artigo 3º da Lei Complementar nº 123/2006.\"}]}",
+  "tokens_entrada": 12954,
+  "tokens_saida": 201
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "3489ce6ada1b25cc0d7a292009fa87db249e4f151f4d772ed7d4a49cfe740bc4",
+  "custo_usd": "0.0018073",
+  "latencia_ms": 2415,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 3.878.443,62\", \"numero\": 3878443.62, \"unidade\": \"reais\", \"trecho\": \"O orçamento estimado pela Administração para a contratação foi de R$ 3.878.443,62 (três milhões, oitocentos e setenta e oito mil, quatrocentos e quarenta e três reais e sessenta e dois centavos)\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"João Monlevade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"entre o Reservatório Principal (Caixa Preta) e o Booster do Bairro Santa Bárbara, no Município de João Monlevade/MG\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"meses\", \"trecho\": \"O prazo previsto para execução da obra será de 10 (dez) meses, contado da data definida na Ordem de Serviço emitida pelo CONTRATANTE\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O critério de julgamento adotado na licitação foi o de MENOR PREÇO, AFERIDO PELO VALOR GLOBAL DO LOTE ÚNICO\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O pagamento será realizado no prazo de até 30 (trinta) dias corridos, contado da conclusão da liquidação da despesa\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Declaro que a empresa possui restrição fiscal no(s) documento(s) de habilitação e pretendemos utilizar o prazo previsto no art. 43, § 1º, da Lei Complementar nº. 123/06\"}]}",
+  "tokens_entrada": 14753,
+  "tokens_saida": 664
+}

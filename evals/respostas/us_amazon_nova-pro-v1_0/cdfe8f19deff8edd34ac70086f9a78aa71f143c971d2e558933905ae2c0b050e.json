@@ -1,0 +1,9 @@
+{
+  "chave": "cdfe8f19deff8edd34ac70086f9a78aa71f143c971d2e558933905ae2c0b050e",
+  "custo_usd": "0.0115504",
+  "latencia_ms": 3835,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PESQUISA DE VAZAMENTOS NÃO VIÑVEIS E REPARO DE VAZAMENTOS DE ÁGUA, NA MACRO REGIÃO DA VILA PRADO E IMPLANTAÇÃO DE MACRO MEDIDORES NO MUNICÍPIO DE SÃO CARLOS - SP\"}, {\"campo\": \"valor_estimado\", \"valor\": \"1397565.97\", \"numero\": 1397565.97, \"unidade\": \"reais\", \"trecho\": \"Valor Total(R$) R$ 1.397.565,97\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução estimado após 1ª Parcela (Meses) 6\"}]}",
+  "tokens_entrada": 13158,
+  "tokens_saida": 320
+}

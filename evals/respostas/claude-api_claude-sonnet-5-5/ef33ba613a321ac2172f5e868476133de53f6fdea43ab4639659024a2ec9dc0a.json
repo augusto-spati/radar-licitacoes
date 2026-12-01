@@ -1,0 +1,9 @@
+{
+  "chave": "ef33ba613a321ac2172f5e868476133de53f6fdea43ab4639659024a2ec9dc0a",
+  "custo_usd": "0.042766",
+  "latencia_ms": 3738,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"processo de faturamento protocolado, medição mensal\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O prazo de pagamento será de 30 (trinta) dias contados a partir da apresentação do processo de faturamento, devidamente protocolado, correspondente aos serviços realizados pela Contratada no período.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa da Sanepar por atraso no pagamento, por dia, limitada a 2%\", \"numero\": 0.1, \"unidade\": \"%\", \"trecho\": \"Multa de 0,1% ao dia sobre o valor pago em atraso, incidentes a partir do primeiro dia subsequente ao vencimento da obrigação, limitada a 2%.\"}, {\"campo\": \"penalidade\", \"valor\": \"suspensão do direito de participar de licitação e impedimento de contratar com a Sanepar por até 2 anos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"IV - suspensão do direito de participar de licitação e impedimento de contratar com a Sanepar, por até 02 (dois) anos;\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão contratual por descumprimento de obrigações trabalhistas e previdenciárias\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ensejará a aplicação das sanções cabíveis, podendo culminar com a rescisão contratual.\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão contratual se não apresentar documentos da NR-10 em obras elétricas\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"sob pena de rescisão contratual, ficando durante o período da obra estes documentos disponíveis para a fiscalização da Sanepar\"}]}",
+  "tokens_entrada": 18218,
+  "tokens_saida": 633
+}

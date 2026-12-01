@@ -1,0 +1,9 @@
+{
+  "chave": "b567d8b3ba29970574260a31ab1073dc248b8ca9a225c831b7ea7ac0044b48a1",
+  "custo_usd": "0.00536921",
+  "latencia_ms": 4651,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 300, \"unidade\": \"dias\", \"trecho\": \"O prazo de execucão é de 300 dias.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Nova Esperança\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Lote Único – Execução de obra de ampliação do Sistema de Abastecimento de Água – SAA no município de Nova Esperança, com fornecimento de materiais, conforme detalhado nos anexos do edital, sendo:\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O critério de julgamento será MENOR VALOR DE PREÇO.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Licitação Pública na forma eletrônica Nº 301/2026, de menor preço, no modo de disputa fechado,\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Dia e hora da Abertura da sessão pública: 10h do dia 14/12/2026.\"}]}",
+  "tokens_entrada": 12787,
+  "tokens_saida": 418
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "76a5497133e62ffd0f71e1e847e526980b41f2076f35d3d359ac37ffcc01794a",
+  "custo_usd": "0.071404",
+  "latencia_ms": 9243,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que não emprega menor \\nde dezoito anos em trabalho noturno, perigoso ou insalubre e não emprega menor de dezesseis \\nanos para qualquer trabalho, salvo na condição de aprendiz, a partir de quatorze anos\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que se compromete a comprovar, quando da Reunião de Início de Contrato (indicada no Termo de \\nReferência), os vínculos do(s) profissional(ais) responsável(eis) técnico(s)\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por prática de corrupção\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Se nenhuma medida corretiva for tomada, a Parte notificante poderá, a seu \\ncritério, independentemente das sanções aplicáveis à conduta, proceder à imediata rescisão deste \\nContrato\"}]}",
+  "tokens_entrada": 13401,
+  "tokens_saida": 890
+}

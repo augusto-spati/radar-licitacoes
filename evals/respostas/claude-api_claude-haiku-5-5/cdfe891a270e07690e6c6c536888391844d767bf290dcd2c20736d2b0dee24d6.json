@@ -1,0 +1,9 @@
+{
+  "chave": "cdfe891a270e07690e6c6c536888391844d767bf290dcd2c20736d2b0dee24d6",
+  "custo_usd": "0.0017591",
+  "latencia_ms": 2696,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"reajuste\", \"valor\": \"INCC e IPA-DI (fórmula polinomial)\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"É nula de pleno direito qualquer estipulação de reajuste ou correção monetária de periodicidade inferior a 1 (um) ano.\"}, {\"campo\": \"penalidade\", \"valor\": \"reajuste não aplicado sobre parcelas de obras em atraso por responsabilidade da CONTRATADA\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Havendo atraso ou antecipação na execução das obras em relação ao previsto no cronograma físico/financeiro, que decorram exclusivamente da responsabilidade ou iniciativa da CONTRATADA, o reajuste obedecerá às condições seguintes\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão e demais penalidades previstas em lei\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A CONTRATADA responderá pelas ações, omissões ou negligências que deem causa, direta ou indiretamente, a desabamentos, desastres, incêndios ou quaisquer prejuízos causados por ela própria ou por subcontratada à CONTRATANTE ou a terceiros.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"Laudo de Recebimento Definitivo emitido em até 90 dias após conclusão\", \"numero\": 90, \"unidade\": \"dias\", \"trecho\": \"O Laudo de Recebimento Definitivo de Obras, será emitido em no máximo 90 (noventa) dias após a conclusão e testes finais de funcionamento e aprovação dos serviços e/ou equipamentos contratados\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"apresentação de cópias de matrícula INSS-CNO e alvarás\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"apresentando as cópias desses documentos até 30 (trinta) dias após o recebimento do contrato.\"}]}",
+  "tokens_entrada": 14091,
+  "tokens_saida": 700
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "b1f137108d77de7d794b2261df2a135a4f59f7e2011192b06bca61725ea6a533",
+  "custo_usd": "0.0014235",
+  "latencia_ms": 1496,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Comprovar o vínculo do(s) profissional(ais) responsável(eis) técnico(s), indicado(s) no Modelo C, por meio da apresentação dos documentos\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Deverá ser registrada a Anotação de Responsabilidade Técnica ART matriz, ou similar no respectivo conselho de classe, em nome do Responsável Técnico constante da Declaração de Responsabilidade Técnica conforme Modelo C\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não se admite a apresentação de composição de custo por verba ou global.\"}]}",
+  "tokens_entrada": 12535,
+  "tokens_saida": 340
+}

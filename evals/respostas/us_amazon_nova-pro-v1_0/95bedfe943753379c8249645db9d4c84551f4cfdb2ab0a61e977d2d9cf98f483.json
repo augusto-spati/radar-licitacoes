@@ -1,0 +1,9 @@
+{
+  "chave": "95bedfe943753379c8249645db9d4c84551f4cfdb2ab0a61e977d2d9cf98f483",
+  "custo_usd": "0.0121392",
+  "latencia_ms": 7375,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"exclusiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PROCESSO DESTINADO A PARTICIPAÇÃO EXCLUSIVA DE MICROEMPRESAS, EMPRESAS DE PEQUENO PORTE OU EQUIPARADAS.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"73255.97\", \"numero\": 73255.97, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL DA CONTRATAÇÃO: R$ 73.255,97 (setenta e três mil, duzentos e cinquenta e cinco reais e noventa e sete centavos).\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Muriaé\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Av. Castelo Branco, s/nº - Gávea - Tel.: 32 3728-2491 – CEP: 36.889-034 – Muriaé / MG\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"NOTA EXPLICATIVA: Considerando que é ato discricionário da Administração diante da avaliação de conveniência e oportunidade no caso concreto; e considerando que existem no mercado diversas empresas com potencial técnico, profissional e operacional suficiente para atender satisfatoriamente às exigências previstas neste edital, entende-se que é conveniente a vedacao de participação de empresas em “consórcio” no Pregão em tela.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: MENOR PREÇO GLOBAL\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: ABERTO E FECHADO\"}]}",
+  "tokens_entrada": 12594,
+  "tokens_saida": 645
+}

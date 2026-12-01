@@ -1,0 +1,9 @@
+{
+  "chave": "cdd36ffbab1fcf68ab813f39468d48cca0e3ed13eb2a43f14b8f39898d1040f4",
+  "custo_usd": "0.0015381",
+  "latencia_ms": 1445,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$336.622,80 (trezentos e trinta e seis mil seiscentos e vinte e dois reais e oitenta centavos)\", \"numero\": 336622.8, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL DA CONTRATAÇÃO  R$336.622,80 (trezentos e trinta e seis mil seiscentos e vinte e dois reais e oitenta centavos)\"}, {\"campo\": \"valor_estimado\", \"valor\": \"336.622,80 (trezentos e trinta e seis mil seiscentos e vinte e dois reais e oitenta centavos)\", \"numero\": 336622.8, \"unidade\": \"reais\", \"trecho\": \"O valor global estimado de acordo com a Planilha orçamentária é de 336.622,80 (trezentos e trinta e seis mil seiscentos e vinte e dois reais e oitenta centavos).\"}]}",
+  "tokens_entrada": 13626,
+  "tokens_saida": 351
+}

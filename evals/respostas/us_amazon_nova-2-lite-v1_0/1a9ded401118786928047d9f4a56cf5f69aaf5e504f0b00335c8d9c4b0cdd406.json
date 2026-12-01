@@ -1,0 +1,9 @@
+{
+  "chave": "1a9ded401118786928047d9f4a56cf5f69aaf5e504f0b00335c8d9c4b0cdd406",
+  "custo_usd": "0.00567402",
+  "latencia_ms": 4432,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Com o objetivo de promover o desenvolvimento económico e social no âmbito local e regional e ampliar a eficiência das políticas públicas, previstos nos arts. 42 a 45 e arts. 47 a 49 da Lei Complementar n.º 123/2006, o município de Trindade/PE estabelece neste ato convocatório prioridade de contratação para as microempresas e empresas de pequeno porte, sediadas local ou regionalmente, até o limite de 10% (dez por cento) do melhor preço válido, de acordo com art. 48, § 3º, da Lei Complementar n.º 123/2006.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O licitante é responsável por solicitar seu desenquadramento da condição de microempreendedor individual (MEI) quando houver ultrapassado o limite de faturamento estabelecido no § 1º, do art. 18-A da Lei Complementar Federal n.º 123/2006, no ano fiscal anterior, sob pena de ser declarado inidôneo para licitar e contratar com a Administração Pública, sem prejuízo das demais sanções, caso usufrua ou tente usufruir indevidamente dos benefícios previstos no Decreto Municipal nº 009/2025.\"}]}",
+  "tokens_entrada": 13244,
+  "tokens_saida": 474
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "85eed5feb7fe10330945bbf9caac465594655f253148a2cd8146a67a70f22338",
+  "custo_usd": "0.00521367",
+  "latencia_ms": 6244,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 10575882, \"unidade\": \"reais\", \"trecho\": \"A planilha orçamentária atualizada, juntamente com os demais elementos técnicos que compõem a solução proposta pela Administração, foi submetida à anlise e aprovação da Caixa Econômica Federal – CAIXA, apresentando, para o empreendimento, o valor total estimado de R$ 10.575.882,81 (dez milhões quinhentos e setenta e cinco mil oitocentos e oitenta e dois reais e oitenta e um centavos).\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"O valor acima constitui a estimativa orçamentária de referência da Administração para o empreendimento, elaborada com base na solução técnica atualmente estabelecida, nos quantitativos previstos e nas referências de preços utilizadas na composição da planilha aprovada pela CAIXA.\"}]}",
+  "tokens_entrada": 12774,
+  "tokens_saida": 363
+}

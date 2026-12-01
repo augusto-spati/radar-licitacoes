@@ -1,0 +1,9 @@
+{
+  "chave": "2711416bd46cda91c967786819a1b314b182edf407231c4a49354a83b9ef49e8",
+  "custo_usd": "0.0122088",
+  "latencia_ms": 6190,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ANEXO V - MODELO DE ATESTADO DE VISITA TÉCNICA - FACULTATIVO\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Santa Fé do Sul\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Objeto: “Contratação de empresa especializada para a elaboração da revisão e atualização do Plano Municipal de Saneamento Básico da Estanção Turística de Santa Fé do Sul-SP, na UGRHI 18, (código do empreendimento: 2025-SJD-411), por meio de convênio, contrato nº 181/2025 firmado junto ao FEHIDRO e de acordo com as especificações técnicas e quantidades constantes no Termo de Referência e demais anexos do edital”.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por infração\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Em relação à sanção de multa, será recolhida em percentual de 0,5% a 30% incidente sobre o valor da contratação, e será aplicada ao responsável por qualquer das infrações administrativas previstas no art. 155 da Lei 14.133/21.\"}]}",
+  "tokens_entrada": 12989,
+  "tokens_saida": 568
+}

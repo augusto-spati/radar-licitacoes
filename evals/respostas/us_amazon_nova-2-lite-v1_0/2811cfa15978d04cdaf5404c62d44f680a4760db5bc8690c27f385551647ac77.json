@@ -1,0 +1,9 @@
+{
+  "chave": "2811cfa15978d04cdaf5404c62d44f680a4760db5bc8690c27f385551647ac77",
+  "custo_usd": "0.0053163",
+  "latencia_ms": 4361,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 60, \"unidade\": \"meses\", \"trecho\": \"O prazo de vigência da contratação é de 60 meses, prorrogável por até 10 anos contados da data de assinatura do instrumento contratual, prorrogável por até 10 anos, na forma dos artigos 106 e 107 da Lei nº 14.133, de 2021.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"A subcontratação fica limitada: Para os laboratórios que não possuirem todas as acreditações serão aceitos no máximo 20% dos parâmetros do contrato, desde que a subcontratada comprove possuir as acreditações dos referidos parâmetros, segundo a Norma ABNT NBR ISO/IEC 17025.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Campinas\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"a SANASA, responsável pelo transporte dos efluentes para tratamento na Estação de Tratamento de Esgoto Barão Geraldo.\"}]}",
+  "tokens_entrada": 12910,
+  "tokens_saida": 384
+}

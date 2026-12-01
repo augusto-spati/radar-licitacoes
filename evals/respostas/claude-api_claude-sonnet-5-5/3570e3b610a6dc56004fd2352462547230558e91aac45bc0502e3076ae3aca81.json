@@ -1,0 +1,9 @@
+{
+  "chave": "3570e3b610a6dc56004fd2352462547230558e91aac45bc0502e3076ae3aca81",
+  "custo_usd": "0.047628",
+  "latencia_ms": 11833,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa moratória por dia de atraso\", \"numero\": 4, \"unidade\": \"%\", \"trecho\": \"Moratória de 4% (quatro por cento) por dia de atraso injustificado sobre o\"}, {\"campo\": \"penalidade\", \"valor\": \"multa compensatória por inexecução total\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"Compensatória, para a inexecução total do contrato prevista na alínea “c” do subitem 12.1, de 0,5% a 30% do valor do Contrato.\"}, {\"campo\": \"penalidade\", \"valor\": \"impedimento de licitar e contratar\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Impedimento de licitar e contratar, quando praticadas as condutas descritas nas\"}, {\"campo\": \"penalidade\", \"valor\": \"declaração de inidoneidade para licitar e contratar\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Declaração de inidoneidade para licitar e contratar, quando praticadas as\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Sertãozinho\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"neste Município de Sertãozinho, Estado de São Paulo\"}]}",
+  "tokens_entrada": 14384,
+  "tokens_saida": 1886
+}

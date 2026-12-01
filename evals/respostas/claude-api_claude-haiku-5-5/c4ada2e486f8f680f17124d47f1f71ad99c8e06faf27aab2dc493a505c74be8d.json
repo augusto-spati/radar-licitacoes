@@ -1,0 +1,9 @@
+{
+  "chave": "c4ada2e486f8f680f17124d47f1f71ad99c8e06faf27aab2dc493a505c74be8d",
+  "custo_usd": "0.0016223",
+  "latencia_ms": 1788,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"para atender às necessidades das Secretarias Municipais de Obras, Urbanismo e Serviço de Agricultura, de acordo com as condições, quantidades e exigências estabelecidas neste instrumento e demais adendos.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O critério de julgamento adotado será o MENOR PREÇO POR ITEM, observadas as exigências contidas neste Edital e seus anexos quanto às especificações do objeto.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: ABERTO E FECHADO\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DATA/HORÁRIO PARA INÍCIO DOS LANCES/DEMAIS ATOS:  16/11/2026, às 11h00min.\"}]}",
+  "tokens_entrada": 14123,
+  "tokens_saida": 420
+}

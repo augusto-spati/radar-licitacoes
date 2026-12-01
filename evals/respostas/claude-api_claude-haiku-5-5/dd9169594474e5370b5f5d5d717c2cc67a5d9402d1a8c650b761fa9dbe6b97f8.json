@@ -1,0 +1,9 @@
+{
+  "chave": "dd9169594474e5370b5f5d5d717c2cc67a5d9402d1a8c650b761fa9dbe6b97f8",
+  "custo_usd": "0.0013541",
+  "latencia_ms": 997,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 73.255,97 (setenta e três mil, duzentos e cinquenta e cinco reais e noventa e sete centavos)\", \"numero\": 73255.97, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL DA CONTRATAÇÃO: R$ 73.255,97 (setenta e três mil, duzentos e cinquenta e cinco reais e noventa e sete centavos).\"}]}",
+  "tokens_entrada": 12586,
+  "tokens_saida": 191
+}

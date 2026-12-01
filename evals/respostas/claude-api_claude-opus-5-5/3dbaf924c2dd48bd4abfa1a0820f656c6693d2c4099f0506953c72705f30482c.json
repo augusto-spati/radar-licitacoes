@@ -1,0 +1,9 @@
+{
+  "chave": "3dbaf924c2dd48bd4abfa1a0820f656c6693d2c4099f0506953c72705f30482c",
+  "custo_usd": "0.0774",
+  "latencia_ms": 9580,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: Menor preço\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Para o item 01 (único), a participação é ampla\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será admitida a participação de pessoas jurídicas em consórcio\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DATA DA ABERTURA DA SESSÃO PÚBLICA: 17/12/2026\"}]}",
+  "tokens_entrada": 14470,
+  "tokens_saida": 976
+}

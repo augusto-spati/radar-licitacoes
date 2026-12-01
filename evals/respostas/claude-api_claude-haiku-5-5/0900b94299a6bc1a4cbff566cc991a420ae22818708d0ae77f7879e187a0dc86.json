@@ -1,0 +1,9 @@
+{
+  "chave": "0900b94299a6bc1a4cbff566cc991a420ae22818708d0ae77f7879e187a0dc86",
+  "custo_usd": "0.001743",
+  "latencia_ms": 2654,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"reajuste\", \"valor\": \"INCC-M/FGV\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Para esta contratação, será adotado o INCC-M/FGV, considerada a natureza predominantemente relacionada à execução de obra e serviços de engenharia.\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por inadimplemento grave da contratada, com acionamento do seguro-garantia com cláusula de retomada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Insolvência, abandono da obra ou inadimplemento grave da CONTRATADA.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"18 (dezoito) meses, contados da Ordem de Serviço da Etapa 01\", \"numero\": 18, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução: 18 (dezoito) meses, contados da Ordem de Serviço da Etapa 01.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"Etapa 01: 1 mês; Etapa 02: 5 meses; Etapa 03: 12 meses\", \"numero\": 1, \"unidade\": \"meses\", \"trecho\": \"observados os prazos máximos de cada etapa (Etapa 01: 1 mês; Etapa 02: 5 meses; Etapa 03: 12 meses), conforme o item 6.1.3 do Termo de Referência.\"}, {\"campo\": \"penalidade\", \"valor\": \"garantia de solidez e segurança da obra de no mínimo 5 anos, com responsabilidade objetiva\", \"numero\": 5, \"unidade\": \"anos\", \"trecho\": \"Vícios, defeitos e falhas de projeto ou de execução identificados após o recebimento.\"}, {\"campo\": \"pagamento\", \"valor\": \"atualização monetária por atraso nos pagamentos pela CONTRATANTE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Atraso nos pagamentos pela CONTRATANTE ou na liberação dos recursos do instrumento firmado com a CAIXA.\"}]}",
+  "tokens_entrada": 13870,
+  "tokens_saida": 712
+}

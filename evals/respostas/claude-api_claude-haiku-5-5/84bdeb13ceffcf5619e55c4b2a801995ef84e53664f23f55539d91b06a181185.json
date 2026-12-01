@@ -1,0 +1,9 @@
+{
+  "chave": "84bdeb13ceffcf5619e55c4b2a801995ef84e53664f23f55539d91b06a181185",
+  "custo_usd": "0.0003046",
+  "latencia_ms": 931,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"fornecimento pertinente e compatível em características com o objeto desta licitação\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"Apresentação de, no mínimo, 01 (um) atestado de capacidade técnica, fornecido por pessoa jurídica de direito público ou privado, que comprove o fornecimento pertinente e compatível em características com o objeto desta licitação.\"}]}",
+  "tokens_entrada": 2136,
+  "tokens_saida": 182
+}

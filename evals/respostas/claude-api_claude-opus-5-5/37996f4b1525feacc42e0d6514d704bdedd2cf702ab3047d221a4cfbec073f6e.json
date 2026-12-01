@@ -1,0 +1,9 @@
+{
+  "chave": "37996f4b1525feacc42e0d6514d704bdedd2cf702ab3047d221a4cfbec073f6e",
+  "custo_usd": "0.064476",
+  "latencia_ms": 4998,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"reajuste\", \"valor\": \"INCC-DI\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O índice adotado para o reajustamento dos preços contratuais será o Índice Nacional de Custo \\nda Construção – Disponibilidade Interna (INCC-DI)\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Os preços contratuais serão passíveis de reajustamento em sentido estrito após o transcurso do \\ninterregno mínimo de 12 (doze) meses\"}]}",
+  "tokens_entrada": 13334,
+  "tokens_saida": 557
+}

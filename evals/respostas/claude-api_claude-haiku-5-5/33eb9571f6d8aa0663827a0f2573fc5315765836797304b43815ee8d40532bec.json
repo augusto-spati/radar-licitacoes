@@ -1,0 +1,9 @@
+{
+  "chave": "33eb9571f6d8aa0663827a0f2573fc5315765836797304b43815ee8d40532bec",
+  "custo_usd": "0.0021053",
+  "latencia_ms": 1479,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será concedido tratamento favorecido para as microempresas e empresas de pequeno porte, para as sociedades cooperativas mencionadas no artigo 16 da Lei nº 14.133, de 2021, nos limites previstos da Lei Complementar nº 123, de 2006.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não poderão disputar esta licitação: 1.4.1. Aquele que não atenda às condições deste Edital e seu (s) anexo(s)\"}]}",
+  "tokens_entrada": 19783,
+  "tokens_saida": 254
+}

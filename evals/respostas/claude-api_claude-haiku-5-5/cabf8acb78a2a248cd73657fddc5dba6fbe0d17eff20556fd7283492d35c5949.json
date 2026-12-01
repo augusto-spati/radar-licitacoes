@@ -1,0 +1,9 @@
+{
+  "chave": "cabf8acb78a2a248cd73657fddc5dba6fbe0d17eff20556fd7283492d35c5949",
+  "custo_usd": "0.0014162",
+  "latencia_ms": 1120,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"3.1.É vedada a subcontratação.\"}, {\"campo\": \"consorcio\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13547,
+  "tokens_saida": 123
+}

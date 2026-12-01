@@ -1,0 +1,9 @@
+{
+  "chave": "a32da516586ee7ccdf7db96e0356308fbf334503bfc5aeb0a0efb8c935960449",
+  "custo_usd": "0.0013229",
+  "latencia_ms": 919,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"comprovar, quando da Reunião de Início de Contrato (indicada no Termo de Referência), os vínculos do(s) profissional(ais) responsável(eis) técnico(s)\"}]}",
+  "tokens_entrada": 12504,
+  "tokens_saida": 145
+}

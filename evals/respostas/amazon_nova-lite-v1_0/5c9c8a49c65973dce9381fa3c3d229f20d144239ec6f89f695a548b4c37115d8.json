@@ -1,0 +1,9 @@
+{
+  "chave": "5c9c8a49c65973dce9381fa3c3d229f20d144239ec6f89f695a548b4c37115d8",
+  "custo_usd": "0.00090582",
+  "latencia_ms": 3146,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"30 (trinta) dias\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"A entrega do material deverá ser feita em até 30 (trinta) dias para cada pedido, a contar da emissão de Autorização de Fornecimento emitida pelo Setor de Compras/ Licitações do DEMSUR.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Muriaé\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Local da entrega: Almoxarifado do DEMSUR localizado na Avenida Castelo Branco, s/nº, bairro Chácara da Gávea, município de Muriaé – MG.\"}, {\"campo\": \"pagamento\", \"valor\": \"30 (trinta) dias\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O pagamento será efetuado no prazo de até 30 (trinta) dias, a contar do primeiro dia útil após o recebimento da Nota Fiscal/Fatura (inclusive arquivo XML – Nota Fiscal Eletrônica) pela Contratada.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"até 2 (duas) horas\", \"numero\": 2, \"unidade\": \"horas\", \"trecho\": \"O prazo para apresentação de documentos ou informações solicitados em diligência será de até 2 (duas) horas, contado a partir da convocação realizada pelo sistema eletrônico.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13485,
+  "tokens_saida": 403
+}

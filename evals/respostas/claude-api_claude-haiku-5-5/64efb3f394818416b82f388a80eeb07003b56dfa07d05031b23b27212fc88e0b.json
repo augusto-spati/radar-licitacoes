@@ -1,0 +1,9 @@
+{
+  "chave": "64efb3f394818416b82f388a80eeb07003b56dfa07d05031b23b27212fc88e0b",
+  "custo_usd": "0.0016267",
+  "latencia_ms": 1635,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"seguro-garantia com cláusula de retomada\", \"numero\": 8, \"unidade\": \"%\", \"trecho\": \"correspondente a 8% (oito por cento) do valor inicial do Contrato, na modalidade seguro-garantia com cláusula de retomada\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"seguro-garantia com cláusula de retomada\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"O percentual superior a 5% (cinco por cento) decorre da complexidade técnica, do porte e dos riscos do empreendimento\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Se a proposta vencedora for inferior a 85% (oitenta e cinco por cento) do valor orçado pela Administração\"}]}",
+  "tokens_entrada": 14622,
+  "tokens_saida": 329
+}

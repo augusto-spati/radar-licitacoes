@@ -1,0 +1,9 @@
+{
+  "chave": "93e917eeedabbb7f9f805d729f1a5edcb64ef0e3cd8c9a65c6c9e92f5e847454",
+  "custo_usd": "0.0005987",
+  "latencia_ms": 774,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Até 30% (trinta por cento) sobre o valor total do empenho, no caso de inexecução total\"}]}",
+  "tokens_entrada": 5442,
+  "tokens_saida": 109
+}

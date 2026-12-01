@@ -1,0 +1,9 @@
+{
+  "chave": "de279fdb995b21b8f151c9c7f54575081eb35d93798900672cb4d60624b2926c",
+  "custo_usd": "0.0015595",
+  "latencia_ms": 1839,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os serviços serão desenvolvidos em etapas até se completar o total dos valores contratados.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Pesquisa acústica de vazamentos, com uso de haste de escuta e geofone eletrônico, conforme procedimento ABENDI (Associação Brasileira de Ensaios Não Destrutivos e Inspeção).\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"certificacao_abendi\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Pesquisa acústica de vazamentos, com uso de haste de escuta e geofone eletrônico, conforme procedimento ABENDI (Associação Brasileira de Ensaios Não Destrutivos e Inspeção).\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O dimensionamento das equipes, veículos e equipamentos é de responsabilidade da CONTRATADA, de acordo com a técnica a ser empregada e demanda realizada pela CONTRATANTE.\"}]}",
+  "tokens_entrada": 13225,
+  "tokens_saida": 474
+}

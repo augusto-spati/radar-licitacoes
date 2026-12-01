@@ -1,0 +1,9 @@
+{
+  "chave": "49a31df629b156cd96dbbf0af2088a8ae90e0e0a84ed52cc0b314adfe3be5815",
+  "custo_usd": "0.051778",
+  "latencia_ms": 8799,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: Menor preço por ITEM\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ABERTURA E ANÁLISE DE PROPOSTAS - INÍCIO DA SESSÃO PÚBLICA: 11/11/2026 às\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Cambuí\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Cambuí/MG, sendo a Adutora do Bairro Jardim Américo e a Adutora de Interligação do Reservatório da Pedreira.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será concedido tratamento favorecido para as microempresas e empresas de pequeno porte, para as sociedades\"}]}",
+  "tokens_entrada": 18114,
+  "tokens_saida": 1555
+}

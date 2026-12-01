@@ -1,0 +1,9 @@
+{
+  "chave": "5805cd8a25a846c8556f94723616cfb507d31f2482f1cb343e8c11139a60e3c7",
+  "custo_usd": "0.0008937",
+  "latencia_ms": 27712,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Para os profissionais designados pela Contratada para comporem a equipe técnica da obra, com correspondente registro de Anotção de Responsabilidade Técnica - ART no CREA, ou similar no respectivo conselho de classe, tempestivamente recolhida e devidamente certificada/assinada pela Contratante.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"No caso de subcontratação, devidamente autorizada pela Sanepar e registradas as Anotações de Responsabilidade Técnica - ART no CREA, ou similares no respectivo conselho de classe, a empresa subcontratada terá direito ao atestado de execução da parcela que executou.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"A Proponente vencedora da licitação, após a assinatura do contrato, poderá subcontratar até 30% (trinta por cento) do valor global do contrato.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13163,
+  "tokens_saida": 433
+}

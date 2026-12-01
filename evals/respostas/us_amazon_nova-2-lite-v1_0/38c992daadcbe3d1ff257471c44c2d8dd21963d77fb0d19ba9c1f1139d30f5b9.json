@@ -1,0 +1,9 @@
+{
+  "chave": "38c992daadcbe3d1ff257471c44c2d8dd21963d77fb0d19ba9c1f1139d30f5b9",
+  "custo_usd": "0.00482438",
+  "latencia_ms": 1399,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução do contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A CONTRATADA deverá apresentar no prazo máximo de até 10 (dez) dias úteis a contar da assinatura do contrato, comprovante de prestação de garantia de execução, nos moldes do art. 96 da Lei n.º 14.133/2021, no valor de 5% (cinco por cento) do valor do contrato.\"}]}",
+  "tokens_entrada": 13461,
+  "tokens_saida": 139
+}

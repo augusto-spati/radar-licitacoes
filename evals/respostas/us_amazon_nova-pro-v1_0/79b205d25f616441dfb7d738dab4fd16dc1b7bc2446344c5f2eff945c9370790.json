@@ -1,0 +1,9 @@
+{
+  "chave": "79b205d25f616441dfb7d738dab4fd16dc1b7bc2446344c5f2eff945c9370790",
+  "custo_usd": "0.0115128",
+  "latencia_ms": 6085,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Execução física integral do empreendimento, incluindo fornecimento e instalação de equipamentos e sistemas, testes, comissionamento e entrega em condições de operação.\"}, {\"campo\": \"pagamento\", \"valor\": \"medição dos serviços efetivamente executados e integralmente concluídos\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"O pagamento será realizado após a conclusão e aceitação dos eventos previstos no Eventograma Físico-Financeiro, mediante medição dos serviços efetivamente executados e integralmente concluídos, observados os critérios estabelecidos neste Termo de Referência, no contrato e nos demais documentos da contratação.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 60, \"unidade\": \"dias\", \"trecho\": \"A Ordem de Serviço da Etapa 01 (Projeto Básico) será emitida em até 60 (sessenta) dias contados da assinatura do contrato, período antecedente destinado à verificação de pendências, à liberação de áreas e às demais providências necessárias ao início da execução (art. 92, §2º, da Lei nº 14.133/2021).\"}]}",
+  "tokens_entrada": 11851,
+  "tokens_saida": 635
+}

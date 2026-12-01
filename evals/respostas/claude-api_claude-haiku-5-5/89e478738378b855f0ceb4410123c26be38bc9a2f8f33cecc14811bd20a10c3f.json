@@ -1,0 +1,9 @@
+{
+  "chave": "89e478738378b855f0ceb4410123c26be38bc9a2f8f33cecc14811bd20a10c3f",
+  "custo_usd": "0.0014761",
+  "latencia_ms": 2437,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 18, \"unidade\": \"meses\", \"trecho\": \"o prazo de execução será de 18 (dezoito) meses, contados da emissão da Ordem de Serviço\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Pains\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"sistema de abastecimento de água da área urbana do Município de Pains-MG\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"( x ) Aberto-Fechado\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": 60, \"unidade\": \"dias uteis\", \"trecho\": \"O prazo mínimo para apresentação das propostas será de 60 (sessenta) dias úteis, contados da divulgação do edital\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"cronograma físico-financeiro preliminar por etapas, observado o item 6.3.4, XI.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipe\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ETA pré-fabricada, conforme solução estabelecida pela Administração\"}]}",
+  "tokens_entrada": 12446,
+  "tokens_saida": 463
+}

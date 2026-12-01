@@ -1,0 +1,9 @@
+{
+  "chave": "7f5d02c27da5fb7a980bff528d964980aff6eb4e9edcf093617f91e9063b3d84",
+  "custo_usd": "0.056048",
+  "latencia_ms": 10522,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"aquele que não se manifestar até 03 (três) dias úteis antes da data de abertura da sessão\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"caução\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Fica a Contratada obrigada a prestar uma caução equivalente a 5% (cinco por cento) sobre o valor do contrato\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"até 30 (trinta) dias contados do recebimento do objeto licitado, acompanhado da Nota Fiscal Fatura\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"após 12 meses de vigência inicial do ajuste, o valor poderá ser reajustado com base no índice IPCA/IBGE vigente\"}, {\"campo\": \"penalidade\", \"valor\": \"multa sobre o valor do contrato conforme Art. 156 da Lei 14.133/2021\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A multa será recolhida em percentuais estabelecidos no Art. 156, §§ 2º ao 9º da Lei 14.133/2021, incidente sobre o valor do contrato licitado\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"implantação de macro medidores no município de São Carlos – SP\"}]}",
+  "tokens_entrada": 19629,
+  "tokens_saida": 1679
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "1baeda7675172c1e3c7dc0a77db114f2edb5e030972495d8ed97ac1f073cd4e9",
+  "custo_usd": "0.0006165",
+  "latencia_ms": 1959,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"e) que estejam constituídas sob a forma de consórcio.\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"Execução de reservatório em concreto armado para Sistema de Abastecimento de Água, com capacidade igual ou superior a 300 m³\", \"numero\": 300, \"unidade\": \"m³\", \"trecho\": \"Execução de reservatório em concreto armado para Sistema de Abastecimento de Água, com capacidade igual ou superior a 300 m³.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão de Registro de Regularidade de Situação junto ao CREA, ou junto ao respectivo órgão de classe, da Proponente e dos profissionais de seu quadro\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"outra_certificacao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A Proponente deverá comprovar na data estipulada para a entrega desta documentação, a experiência de um ou mais profissionais aptos a executar o objeto, com registro no órgão profissional competente, por meio de CAT emitida pelo CREA ou pelo respectivo conselho de classe\"}]}",
+  "tokens_entrada": 3765,
+  "tokens_saida": 480
+}

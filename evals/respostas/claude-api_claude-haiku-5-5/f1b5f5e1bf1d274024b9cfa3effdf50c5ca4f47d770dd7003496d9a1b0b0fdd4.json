@@ -1,0 +1,9 @@
+{
+  "chave": "f1b5f5e1bf1d274024b9cfa3effdf50c5ca4f47d770dd7003496d9a1b0b0fdd4",
+  "custo_usd": "0.0017401",
+  "latencia_ms": 2794,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"mobilizacao\", \"valor\": \"Os totens deverão ser registrados nos sistemas corporativos em tempo real\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As operações realizadas nos totens deverão ser registradas nos sistemas corporativos em tempo real ou, quando houver indisponibilidade temporária de comunicação, imediatamente após o restabelecimento da conexão.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os chamados que resultem na indisponibilidade total do equipamento deverão ser atendidos nos prazos definidos no acordo de níveis de serviço.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"gps\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A solução deverá possuir ferramenta centralizada de gerenciamento remoto, acessível exclusivamente aos usuários autorizados pela CONTRATANTE, que permita, no mínimo: a) acompanhar a disponibilidade de cada equipamento\"}]}",
+  "tokens_entrada": 15426,
+  "tokens_saida": 395
+}

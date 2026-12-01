@@ -1,0 +1,9 @@
+{
+  "chave": "5b86d2050bdb28825b36893aa317d3357858f9830925c51c49eeb0526d8a7c97",
+  "custo_usd": "0.00082476",
+  "latencia_ms": 2951,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"indice_contabil\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 1.550.920,84 (um milhão e quinhentos e cinquenta mil e novecentos e vinte reais e oitenta e quatro reais). R$ 450.505,01 (quatrocentos e cinquenta mil e quinhentos e cinco reais e um centavo).\", \"numero\": 2001425.85, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL ESTIMADO DA CONTRATAÇÃO LOTE 01 - R$ 1.550.920,84 (um milhão e quinhentos e cinquenta mil e novecentos e vinte reais e oitenta e quatro reais). LOTE 02 – R$ 450.505,01 (quatrocentos e cinquenta mil e quinhentos e cinco reais e um centavo).\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 11946,
+  "tokens_saida": 450
+}

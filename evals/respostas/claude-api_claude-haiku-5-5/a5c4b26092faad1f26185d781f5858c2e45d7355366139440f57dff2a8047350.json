@@ -1,0 +1,9 @@
+{
+  "chave": "a5c4b26092faad1f26185d781f5858c2e45d7355366139440f57dff2a8047350",
+  "custo_usd": "0.0016494",
+  "latencia_ms": 2905,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.4 – ITEM: 1, 3 e 6 (COTA PRINCIPAL) - será de livre concorrência entre quaisquer interessados.\"}, {\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.4.1 – SOMENTE PODERÃO OFERTAR PROPOSTA DE PREÇOS PARA A COTA RESERVA – ITEM 2, 4 e 7 – MICROEMPRESA - ME, EMPRESA DE PEQUENO PORTE – EPP\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.10.1 - Na licitação será admitida a possibilidade de Consórcio, nos termos do artigo 15 da Lei nº 14.133 de 1º de abril de 2021\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"balanco_patrimonial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.10.3 - VIII - Será exigido do consórcio o acréscimo de 10 % (dez) sobre o valor exigido de licitante individual para a habilitação econômico-financeira.\"}]}",
+  "tokens_entrada": 14119,
+  "tokens_saida": 475
+}

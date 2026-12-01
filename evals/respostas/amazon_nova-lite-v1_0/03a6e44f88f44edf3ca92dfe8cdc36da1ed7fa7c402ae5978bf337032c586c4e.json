@@ -1,0 +1,9 @@
+{
+  "chave": "03a6e44f88f44edf3ca92dfe8cdc36da1ed7fa7c402ae5978bf337032c586c4e",
+  "custo_usd": "0.00082992",
+  "latencia_ms": 24717,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"Os licitantes deverão apresentar os documentos de habilitação exigidos pela Lei Federal nº 14.133/2021 e pelo instrumento convocatório, bem como cumprir requisitos previstos em legislação especial, quando aplicáveis.\"}]}",
+  "tokens_entrada": 13376,
+  "tokens_saida": 114
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "e7b965d0c511aae9e57506895216977b1c64556c0d12bc3aeaddd7c6582041f7",
+  "custo_usd": "0.01908",
+  "latencia_ms": 4691,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O preço máximo admitido para o presente processo licitatório é sigiloso e poderá ser informado durante a \\nfase de negociação\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.3. Dia e hora da Abertura da sessão pública:10h do dia 17/12/2026.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"No modo de disputa fechada não haverá disputa de lances em sessão pública.\"}]}",
+  "tokens_entrada": 2255,
+  "tokens_saida": 503
+}

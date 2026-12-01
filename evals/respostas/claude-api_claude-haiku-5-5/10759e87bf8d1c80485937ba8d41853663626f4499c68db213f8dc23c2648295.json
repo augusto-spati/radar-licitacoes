@@ -1,0 +1,9 @@
+{
+  "chave": "10759e87bf8d1c80485937ba8d41853663626f4499c68db213f8dc23c2648295",
+  "custo_usd": "0.0016402",
+  "latencia_ms": 2459,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 390, \"unidade\": \"dias\", \"trecho\": \"O prazo de vigência da contratação é de 390 (trezentos e noventa) dias, contados da assinatura do contrato\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"EE B. JUNDIAIZINHO\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"EE B. JUNDIAIZINHO: execução de contenção e muro de arrimo e nova rede de esgoto;\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnação ou pedido de esclarecimento até 3 (três) dias úteis antes da data da abertura do certame\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo protocolar a impugnação ou o pedido de esclarecimento até 3 (três) dias úteis antes da data da abertura do certame.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa mínima e máxima sobre o valor do contrato (0,5% a 30%)\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"não poderá ser inferior a 0,5% (cinco décimos por cento) nem superior a 30% (trinta por cento) do valor do contrato\"}, {\"campo\": \"penalidade\", \"valor\": \"impedimento de licitar e contratar por até 3 anos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"impedirá o responsável de licitar ou contratar no âmbito da Administração Pública direta e indireta do Estado de São Paulo, pelo prazo máximo de 3 (três) anos.\"}, {\"campo\": \"penalidade\", \"valor\": \"declaração de inidoneidade para licitar ou contratar\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A sanção de declaração de inidoneidade para licitar ou contratar será aplicada, após regular processo administrativo\"}]}",
+  "tokens_entrada": 13087,
+  "tokens_saida": 663
+}

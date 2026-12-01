@@ -1,0 +1,9 @@
+{
+  "chave": "5a56bd492d37ecffaf3a05a872e88dcef2bc85dee1be5141d5562df5f60ea71a",
+  "custo_usd": "0.00098094",
+  "latencia_ms": 4507,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"conforme Edital\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prazo de execução: conforme Edital\"}, {\"campo\": \"pagamento\", \"valor\": \"mediação mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O pagamento será efetuado no valor apurado em mediação mensal das quantidades efetivamente executadas no período conforme Cronograma Físico-financeiro – Anexo II-A, conforme estabelecido no Item 9 do Termo de Referência – Anexo I, até 30 (trinta) dias contados do recebimento do objeto licitado, acompanhado da Nota Fiscal Fatura, e apresentação dos comprovantes de regularidade perante o INSS e FGTS, desde que devidamente atestado pelo SAAE, através de Termo de Recebimento Provisório/Definitivo (Resolução SAAE 03/2016).\"}, {\"campo\": \"penalidade\", \"valor\": \"multa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A multa será recolhida em percentuais estabelecidos no Art. 156, §§ 2º ao 9º da Lei 14.133/2021, incidente sobre o valor do contrato licitado, recolhida no prazo máximo de 15 (quinze) dias úteis, a contar da comunicação.\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA/IBGE\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"Em caso de prorrogação da contratação, após 12 meses de vigência inicial do ajuste, o valor poderá ser reajustado com base no índice IPCA/IBGE vigente, ou no caso de sua extinção, do seu substituto legal.\"}]}",
+  "tokens_entrada": 13833,
+  "tokens_saida": 629
+}

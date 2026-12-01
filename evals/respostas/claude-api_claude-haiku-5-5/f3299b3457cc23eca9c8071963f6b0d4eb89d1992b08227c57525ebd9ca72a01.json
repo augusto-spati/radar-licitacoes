@@ -1,0 +1,9 @@
+{
+  "chave": "f3299b3457cc23eca9c8071963f6b0d4eb89d1992b08227c57525ebd9ca72a01",
+  "custo_usd": "0.0015024",
+  "latencia_ms": 1264,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PREFERÊNCIA ME/EPP/EQUIPARADAS: Sim\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"3.4.9 pessoas jurídicas reunidas em consórcio;\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Vistoria: É opcional. Contudo, caso haja interesse em realizá-la, o licitante deverá\"}, {\"campo\": \"subcontratacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13624,
+  "tokens_saida": 280
+}

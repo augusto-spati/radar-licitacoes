@@ -1,0 +1,9 @@
+{
+  "chave": "192ef0e0e033183e64bbed217496a027c3c973d6a0045a2091d96d3fd9ede3a2",
+  "custo_usd": "0.00097758",
+  "latencia_ms": 5848,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"até 06 (seis) meses contados da data constante da emissão da ordem de Serviços pelo setor responsável pela gestão do objeto.\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução da obra: até 06 (seis) meses contados da data constante da emissão da ordem de Serviços pelo setor responsável pela gestão do objeto.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Contratação de empresa especializada para pesquisa de vazamentos não visíveis e reparo de vazamentos de água, na macrorregião da Vila Prado e implantação de macro medidores no município de São Carlos – SP (Contrato FEHIDRO 005/2026), tudo em conformidade com as especificações contidas nos Anexos deste Edital.\"}, {\"campo\": \"pagamento\", \"valor\": \"conforme item 13 deste edital e seus subitens\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Condições de pagamento, conforme item 13 deste edital e seus subitens.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"maior desconto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Para julgamento, será adotado o critério de “MAIOR DESCONTO TOTAL DO LOTE”, observados os prazos para execução, as especificações técnicas, parâmetros mínimos de desempenho, qualidade e demais condições definidas neste Edital e seus Anexos.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A etapa de lances da sessão pública será pelo modo de disputa aberto, conforme estabelecido no preâmbulo deste edital.\"}]}",
+  "tokens_entrada": 13589,
+  "tokens_saida": 676
+}

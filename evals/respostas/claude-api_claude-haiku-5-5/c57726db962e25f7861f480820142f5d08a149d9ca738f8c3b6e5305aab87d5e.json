@@ -1,0 +1,9 @@
+{
+  "chave": "c57726db962e25f7861f480820142f5d08a149d9ca738f8c3b6e5305aab87d5e",
+  "custo_usd": "0.001569",
+  "latencia_ms": 1617,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"Prazo de execução estimado após 1ª Parcela (Meses)\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução estimado após 1ª Parcela (Meses)\\n6\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"implantação de macro medidores no município de São Carlos\"}, {\"campo\": \"pagamento\", \"valor\": \"liberação de parcelas mediante parecer favorável do agente técnico e execução das etapas do cronograma físico-financeiro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O desembolso do financiamento é efetuado periodicamente pela DESENVOLVE SP respeitada a disponibilidade financeira do FEHIDRO e o Cronograma Físico-Financeiro do empreendimento objeto de financiamento, e sua liberação fica condicionada à existência de parecer favorável do AGENTE TÉCNICO\"}]}",
+  "tokens_entrada": 13780,
+  "tokens_saida": 382
+}

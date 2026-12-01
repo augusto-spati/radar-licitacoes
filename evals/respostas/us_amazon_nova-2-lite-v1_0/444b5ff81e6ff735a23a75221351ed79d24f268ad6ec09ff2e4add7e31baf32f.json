@@ -1,0 +1,9 @@
+{
+  "chave": "444b5ff81e6ff735a23a75221351ed79d24f268ad6ec09ff2e4add7e31baf32f",
+  "custo_usd": "0.00464497",
+  "latencia_ms": 2935,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"A Proponente vencedora da licitação, após a assinatura do contrato, poderá subcontratar até 30% (trinta por cento) do valor global do contrato.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Declara que se enquadra na condição de Microempresa ou Empresa de Pequeno Porte, nos termos da Lei Complementar 123, de 14/12/2006 e suas atualizações.\"}]}",
+  "tokens_entrada": 12334,
+  "tokens_saida": 209
+}

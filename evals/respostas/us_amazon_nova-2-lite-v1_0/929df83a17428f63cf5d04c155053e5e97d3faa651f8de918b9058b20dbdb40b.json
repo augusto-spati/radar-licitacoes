@@ -1,0 +1,9 @@
+{
+  "chave": "929df83a17428f63cf5d04c155053e5e97d3faa651f8de918b9058b20dbdb40b",
+  "custo_usd": "0.00498311",
+  "latencia_ms": 1787,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 280979, \"unidade\": \"reais\", \"trecho\": \"Valor Estimado da Contratação R$ 280.979,44 (duzentos e oitenta mil novecentos e setenta e nove reais e quarenta e quatro centavos)\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"Sim\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Garantia de Proposta \\n(art. 58 da Lei 14.133/2021) \\n Sim Não \"}, {\"campo\": \"garantia_contratual\", \"valor\": \"Sim\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Garantia de Contrato \\n(art. 96 da Lei 14.133/2021) \\n Sim Não \"}]}",
+  "tokens_entrada": 13267,
+  "tokens_saida": 220
+}

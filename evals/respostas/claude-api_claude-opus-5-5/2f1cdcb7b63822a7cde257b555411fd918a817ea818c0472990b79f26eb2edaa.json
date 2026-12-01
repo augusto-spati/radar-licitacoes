@@ -1,0 +1,9 @@
+{
+  "chave": "2f1cdcb7b63822a7cde257b555411fd918a817ea818c0472990b79f26eb2edaa",
+  "custo_usd": "0.076808",
+  "latencia_ms": 9121,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Na hipótese de renovação do contrato ocorrer após 12 (doze) meses, o reajuste ocorrerá com base na variação do IPCA - Índice Nacional de Preços ao Consumidor Amplo - IBGE\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1984522.15, \"unidade\": \"reais\", \"trecho\": \"o valor global estimado da contratação é de R$ 1.984.522,15\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"nas comunidades rurais do Município de Trindade/PE\"}]}",
+  "tokens_entrada": 13897,
+  "tokens_saida": 1061
+}

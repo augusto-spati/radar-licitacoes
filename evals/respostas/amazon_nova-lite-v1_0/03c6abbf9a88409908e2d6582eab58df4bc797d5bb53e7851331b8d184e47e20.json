@@ -1,0 +1,9 @@
+{
+  "chave": "03c6abbf9a88409908e2d6582eab58df4bc797d5bb53e7851331b8d184e47e20",
+  "custo_usd": "0.00091812",
+  "latencia_ms": 3269,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"12 meses\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"O prazo de vigência do contrato assim como da execução dos serviços será de 12 meses, contados da emissão da Ordem de Início de Serviços, emitida pela Secretaria Municipal de Obras e Serviços Públicos, podendo ser prorrogado nos termos do artigo 105 e ss., da lei nº 14.133/2021.\"}, {\"campo\": \"pagamento\", \"valor\": \"cronograma de desembolso\", \"numero\": 1, \"unidade\": \"relatorio\", \"trecho\": \"O pagamento será realizado conforme cronograma de desembolso (quadro 1) constante no item 15 do Termo de Referência, mediante a entrega de cada relatório especificado neste TR e após a respectiva aprovação.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"até a data da assinatura do contrato\", \"numero\": 1, \"unidade\": \"dias\", \"trecho\": \"O cumprimento do disposto no item anterior deverá ocorrer até a data da assinatura do contrato.\"}, {\"campo\": \"reajuste\", \"valor\": \"não especificado\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"05 – ÍNDICE DE REAJUSTE: _______________.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor preço global\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A Adjudicação será feita pelo menor preço global, à Proponente que, atendendo a todas as condições expressas neste Edital e seus Anexos, for classificada em primeiro lugar de acordo com o critério de julgamento estabelecido neste edital.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"não especificado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13414,
+  "tokens_saida": 472
+}

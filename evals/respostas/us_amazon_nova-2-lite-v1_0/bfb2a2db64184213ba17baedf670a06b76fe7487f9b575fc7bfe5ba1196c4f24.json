@@ -1,0 +1,9 @@
+{
+  "chave": "bfb2a2db64184213ba17baedf670a06b76fe7487f9b575fc7bfe5ba1196c4f24",
+  "custo_usd": "0.00490578",
+  "latencia_ms": 2311,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Santa Fé do Sul\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Objeto: “Contratação de empresa especializada para a elaboração da revisão e atualização do Plano Municipal de Saneamento Básico da Estância Turística de Santa Fé do Sul-SP, na UGRHI 18, (código do empreendimento: 2025-SJD-411), por meio de convênio, contrato nº 181/2025 firmado junto ao FEHIDRO e de acordo com as especificações técnicas e quantidades constantes no Termo de Referência e demais anexos do edital”.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"VALOR: R$   \"}]}",
+  "tokens_entrada": 12391,
+  "tokens_saida": 297
+}

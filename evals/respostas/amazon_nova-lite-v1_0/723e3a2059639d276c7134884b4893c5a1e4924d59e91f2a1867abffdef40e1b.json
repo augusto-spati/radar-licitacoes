@@ -1,0 +1,9 @@
+{
+  "chave": "723e3a2059639d276c7134884b4893c5a1e4924d59e91f2a1867abffdef40e1b",
+  "custo_usd": "0.00085206",
+  "latencia_ms": 2336,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"A subcontratação de outras parcelas do objeto somente será admitida para serviços acessórios ou especializados, tais como topografia, sondagens, ensaios tecnológicos, estudos ambientais, projetos complementares e fornecimento e montagem de equipamentos pelo respectivo fabricante, limitada, no conjunto e incluídos os serviços do item 12.1, a 30% (trinta por cento) do valor do contrato, e dependerá de prévia análise e autorização da Assessoria de Engenharia do Município, que deverá avaliar a compatibilidade técnica da subcontratação com o objeto, os projetos, o cronograma físico-financeiro e as condições estabelecidas no Termo de Referência;\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Pains\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"a imissão provisória na posse e os registros da propriedade ou das servidões serão promovidos em nome do Município de Pains.\"}]}",
+  "tokens_entrada": 13069,
+  "tokens_saida": 283
+}

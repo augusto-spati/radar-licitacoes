@@ -1,0 +1,9 @@
+{
+  "chave": "5ec2f9b5bf541cb8b9b2fbe77bba69adeaba7550f58f3650bc8440f6059330a9",
+  "custo_usd": "0.0009258",
+  "latencia_ms": 3854,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"certidão conjunta relativa aos tributos federais e à Dívida Ativa da União;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_estadual\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"certidões que comprovem regularidade fiscal perante as Fazendas Estadual/Distrital e/ou Municipal/Distrital do domicílio ou sede do contratado que tenham sido exigidas para fins de habilitação na documentação que integra este instrumento;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_municipal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"certidões que comprovem regularidade fiscal perante as Fazendas Estadual/Distrital e/ou Municipal/Distrital do domicílio ou sede do contratado que tenham sido exigidas para fins de habilitação na documentação que integra este instrumento;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_fgts\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão de Regularidade do FGTS – CRF; e\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_trabalhista\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão Negativa, ou positiva com efeitos de negativa, de Débitos Trabalhistas – CNDT;\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_cau\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Estar registrada ou inscrita no Conselho Profissional competente, conforme a(s) área(s) de atuação prevista(s) no Termo de Referência, em plena validade.\"}]}",
+  "tokens_entrada": 13014,
+  "tokens_saida": 604
+}

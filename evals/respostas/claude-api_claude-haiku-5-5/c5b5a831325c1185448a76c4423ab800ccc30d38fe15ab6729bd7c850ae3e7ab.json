@@ -1,0 +1,9 @@
+{
+  "chave": "c5b5a831325c1185448a76c4423ab800ccc30d38fe15ab6729bd7c850ae3e7ab",
+  "custo_usd": "0.0014822",
+  "latencia_ms": 1533,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O preço máximo admitido para o presente processo licitatório é sigiloso e poderá ser informado durante a fase de negociação\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 32, \"unidade\": \"%\", \"trecho\": \"Serão admitidos os seguintes limites máximos: 120% para EST, 32% para BDI de Serviços e\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 18, \"unidade\": \"%\", \"trecho\": \"18% para BDI de Materiais, Equipamentos e Serviços de Terceiros, sob pena de desclassificação.\"}]}",
+  "tokens_entrada": 13387,
+  "tokens_saida": 287
+}

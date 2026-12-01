@@ -1,0 +1,9 @@
+{
+  "chave": "fdf21683759183b7cd6fc1e8c77988ac6746398115777fa2e6290a8a62c49ccb",
+  "custo_usd": "0.0013918",
+  "latencia_ms": 1204,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: MENOR PREÇO GLOBAL\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: ABERTO E FECHADO\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DATA E HORÁRIO DE INÍCIO DA SESSÃO: 19/11/2026 às 13horas 00 minutos\"}]}",
+  "tokens_entrada": 12588,
+  "tokens_saida": 266
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "d2236bf06f5f73244428257cd3500d35d5e3f1024d5302509923d291367df1f9",
+  "custo_usd": "0.00090492",
+  "latencia_ms": 2917,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"vacinação\", \"numero\": 3, \"unidade\": \"un\", \"trecho\": \"A CONTRATADA deveá manter seus funcionários devidamente vacinados em conformidade com as exigências do Ministério do Trabalho e Ministério da Saúde, sendo obrigatória a apresentação dos comprovantes de vacinação dos trabalhadores de Saneamento e Civil contra: Febre Tifóide, Hepatite A e B e Tétano.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"Para os laboratórios que não possúem todas as acreditações serão aceitos no máximo 20% dos parâmetros do contrato, desde que a subcontratada comprove possuir as acreditações dos referidos parâmetros, segundo a Norma ABNT NBR ISO/IEC 17025.\"}]}",
+  "tokens_entrada": 13514,
+  "tokens_saida": 392
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "597722dca47934641e6bf0064944ccdb6776861a11cc99c348bbd47c0665f89e",
+  "custo_usd": "0.102164",
+  "latencia_ms": 20344,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa por infração administrativa\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"Em relação à sanção de multa, será recolhida em percentual de 0,5% a 30% incidente\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por atraso/retardamento\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"14.133/21, será aplicada multa de 0,5% a 5% do valor do objeto licitado.\"}, {\"campo\": \"penalidade\", \"valor\": \"extinção do contrato por atraso superior a 5 dias\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"superior a 5 (cinco) dias autoriza a Administração a promover a extinção do contrato por\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por descumprimento parcial após advertência\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"advertência, será aplicada multa de 5% a 10% do valor do contrato.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por descumprimento parcial com danos\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"10% até 20% do valor do contrato.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por descumprimento total\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"de 20% (vinte por cento) até 30% (trinta por cento) do valor do contrato\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Santa Fé do Sul\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"do Plano Municipal de Saneamento Básico da Estância Turística de Santa Fé do Sul-SP,\"}]}",
+  "tokens_entrada": 13111,
+  "tokens_saida": 2486
+}

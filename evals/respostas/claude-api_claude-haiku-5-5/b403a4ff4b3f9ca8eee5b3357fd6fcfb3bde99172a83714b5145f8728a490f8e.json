@@ -1,0 +1,9 @@
+{
+  "chave": "b403a4ff4b3f9ca8eee5b3357fd6fcfb3bde99172a83714b5145f8728a490f8e",
+  "custo_usd": "0.0015335",
+  "latencia_ms": 1516,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CLÁUSULA TERCEIRA: PRAZO - O prazo de execução dos serviços é de ***** (*****) dias\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CLÁUSULA NONA: MEDIÇÕES - As medições mensais serão feitas pela fiscalização da CONTRATANTE\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Em caso de violação de qualquer disposição constante neste termo será devidamente instaurado processo administrativo\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"tendo como base a data da referência orçamentária (01/06/2025)\"}]}",
+  "tokens_entrada": 13615,
+  "tokens_saida": 344
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "0314b9bd35581a67395c75872f048041add60826cdf599d0c0dbe8c50c15ba3d",
+  "custo_usd": "0.0014896",
+  "latencia_ms": 798,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 3524101.81, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL DAS OBRAS 3.524.101,81\"}]}",
+  "tokens_entrada": 14386,
+  "tokens_saida": 102
+}

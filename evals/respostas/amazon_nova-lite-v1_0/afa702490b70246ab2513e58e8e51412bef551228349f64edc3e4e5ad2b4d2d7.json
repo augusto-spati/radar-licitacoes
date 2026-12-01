@@ -1,0 +1,9 @@
+{
+  "chave": "afa702490b70246ab2513e58e8e51412bef551228349f64edc3e4e5ad2b4d2d7",
+  "custo_usd": "0.00094842",
+  "latencia_ms": 1356,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"Comprovar, no momento da execução dos serviços, que os profissionais alocados fazem parte do seu quadro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Comprovar, no momento da execução dos serviços, que os profissionais alocados fazem parte do seu quadro;\"}]}",
+  "tokens_entrada": 15343,
+  "tokens_saida": 116
+}

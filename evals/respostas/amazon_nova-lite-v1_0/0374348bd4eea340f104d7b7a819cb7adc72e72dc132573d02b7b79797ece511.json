@@ -1,0 +1,9 @@
+{
+  "chave": "0374348bd4eea340f104d7b7a819cb7adc72e72dc132573d02b7b79797ece511",
+  "custo_usd": "0.00093342",
+  "latencia_ms": 3350,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"15.24.1 Além da Declaração de existência de Programa de Integridade citada no subitem anterior, para celebração do contrato será exigida também a apresentação dos seguintes documentos pela empresa a ser contratada:\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 360, \"unidade\": \"dias\", \"trecho\": \"19.1 O prazo de execução da obra será de 360 (trezentos e sessenta) dias, contados a partir do recebimento da respectiva Ordem de Serviço.\"}, {\"campo\": \"reajuste\", \"valor\": \"índices setoriais\", \"numero\": null, \"unidade\": \"anualmente\", \"trecho\": \"27.2.1 O reajuste contratual será aplicado após o interregno do prazo de 12 (doze) meses, automaticamente, a partir da data do Orçamento Estimativo da Novacap (15/07/2026), conforme recomendado pela Decisão nº 3188/2023, do TCDF.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": 0.33, \"unidade\": \"%\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": 0.66, \"unidade\": \"%\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por descumprimento de prazo de entrega\", \"numero\": 5, \"unidade\": \"%\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por descumprimento de cláusula do contrato\", \"numero\": 20, \"unidade\": \"%\"}]}",
+  "tokens_entrada": 13769,
+  "tokens_saida": 447
+}

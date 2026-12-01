@@ -1,0 +1,9 @@
+{
+  "chave": "07821c762bc2e42139578c82e9077d81560854b7a43fde3e4d41b0d1d17af039",
+  "custo_usd": "0.00500533",
+  "latencia_ms": 3222,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A visita técnica NÃO será obrigatória\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Enquadramento ME/EPP (   )\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"cumpre os requisitos estabelecidos no artigo 3º da Lei Complementar nº 123, de 2006, estando apto a usufruir do tratamento favorecido estabelecido em seus arts. 42 a 49, observado o disposto nos §§ 1º ao 3º do art. 4º, da Lei n.º 14.133, de 2021, no caso de licitante enquadrado como microempresa, empresa de pequeno porte ou equiparada;\"}]}",
+  "tokens_entrada": 12776,
+  "tokens_saida": 287
+}

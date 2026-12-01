@@ -1,0 +1,9 @@
+{
+  "chave": "f5ecdc47b34d21ee99531d32e1aa69fc767e87853f5712a2c2895a3f0822ab5a",
+  "custo_usd": "0.00078018",
+  "latencia_ms": 1298,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução do contrato\", \"numero\": 10, \"unidade\": \"dias\", \"trecho\": \"A Contratada deve apresentar à SANEPAR a garantia de execução do contrato, impreterivelmente em até 10 (dez) dias úteis após a assinatura do Contrato, à gestão do contrato.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12455,
+  "tokens_saida": 137
+}

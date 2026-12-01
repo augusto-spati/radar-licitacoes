@@ -1,0 +1,9 @@
+{
+  "chave": "b798690301bc100bf4add3bd0d5c2bb1c67502ba3a7312fe8d2106eb505aa418",
+  "custo_usd": "0.090264",
+  "latencia_ms": 16156,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"39.1. A subcontratação não será permitida.\"}, {\"campo\": \"reajuste\", \"valor\": \"INCC\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A = INCC - Índice Nacional da Construção Civil - Mão de Obra - Código 1465152\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"B = IPCA - Índice de Preços ao Consumidor Amplo - IBGE\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"indicar a V.Sas. o(s) profissional(is) responsável(is) técnico(s)\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que se compromete a comprovar, quando da Reunião de Início de Contrato (indicada no Termo de Referência), os vínculos do(s) profissional(ais) responsável(eis) técnico(s)\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que não emprega menor de dezoito anos em trabalho noturno, perigoso ou insalubre\"}]}",
+  "tokens_entrada": 13516,
+  "tokens_saida": 1810
+}

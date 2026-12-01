@@ -1,0 +1,9 @@
+{
+  "chave": "4cb47b794e86a85ad9b6bfe62011e67c856ce118ff74cd3f8eb3113da6d2c0f9",
+  "custo_usd": "0.00057636",
+  "latencia_ms": 2328,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Descalvado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Contratação de empresa especializada para fornecimento e instalação de hidrômetros no município de Descalvado - SP\"}, {\"campo\": \"penalidade\", \"valor\": \"multa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ensejaára instauração de processo sancionatório, com a aplicação das sanções previstas no artigo 156 da Lei Federal nº 14.133/2021 e Decreto nº 6.540, de 07 de abril de 2025, assegurado o direito ao contraditório e à ampla defesa. As penalidades passíveis de aplicação são: a) advertência; b) multa;\"}]}",
+  "tokens_entrada": 8250,
+  "tokens_saida": 339
+}

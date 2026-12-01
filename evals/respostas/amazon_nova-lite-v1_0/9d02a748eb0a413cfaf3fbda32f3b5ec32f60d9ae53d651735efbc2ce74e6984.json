@@ -1,0 +1,9 @@
+{
+  "chave": "9d02a748eb0a413cfaf3fbda32f3b5ec32f60d9ae53d651735efbc2ce74e6984",
+  "custo_usd": "0.00038052",
+  "latencia_ms": 983,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"3\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"no prazo de 3 (três) dias úteis, contados a partir da data de abertura das propostas ou da convocação do Agente de Contratação nos casos da desclassificação ou inabilitação de licitantes.\"}]}",
+  "tokens_entrada": 5910,
+  "tokens_saida": 108
+}

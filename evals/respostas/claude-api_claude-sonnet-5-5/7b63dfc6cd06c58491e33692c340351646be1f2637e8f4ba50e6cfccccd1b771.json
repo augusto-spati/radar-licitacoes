@@ -1,0 +1,9 @@
+{
+  "chave": "7b63dfc6cd06c58491e33692c340351646be1f2637e8f4ba50e6cfccccd1b771",
+  "custo_usd": "0.010552",
+  "latencia_ms": 3015,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O custo estimado da contratação possui caráter sigiloso\"}]}",
+  "tokens_entrada": 3051,
+  "tokens_saida": 445
+}

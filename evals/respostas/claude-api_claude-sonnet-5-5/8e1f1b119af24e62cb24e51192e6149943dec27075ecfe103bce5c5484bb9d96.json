@@ -1,0 +1,9 @@
+{
+  "chave": "8e1f1b119af24e62cb24e51192e6149943dec27075ecfe103bce5c5484bb9d96",
+  "custo_usd": "0.05267",
+  "latencia_ms": 10307,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As medições deverão ser obrigatoriamente geradas dentro de um determinado mês,\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"aplicativo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"por meio de aplicativo de celular.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": 10, \"unidade\": \"dias uteis\", \"trecho\": \"O prazo para entrega do relatório, não poderá exceder a 10 dias úteis após a\"}, {\"campo\": \"penalidade\", \"valor\": \"paralisação das outras atividades e retenção do faturamento por descumprimento de prazo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"paralisação das outras atividades em andamento e retenção do processo de\"}]}",
+  "tokens_entrada": 18815,
+  "tokens_saida": 1504
+}

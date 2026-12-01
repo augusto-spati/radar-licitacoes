@@ -1,0 +1,9 @@
+{
+  "chave": "b2e0ed08d817354eea3e24c27b9ccba3377ebd05845144e15715627ff2e70f87",
+  "custo_usd": "0.00452771",
+  "latencia_ms": 2638,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"percentual\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"Será exigido para fins de habilitação patrimônio líquido mínimo de 10% (dez porcento) do valor total estimado da contratação.\"}]}",
+  "tokens_entrada": 12662,
+  "tokens_saida": 127
+}

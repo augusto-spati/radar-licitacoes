@@ -1,0 +1,9 @@
+{
+  "chave": "d5873f832f1b7772b25be88722e5b1ebfa68c08f9a6d8db173b39ed45641f674",
+  "custo_usd": "0.0014866",
+  "latencia_ms": 1669,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os representantes efetivamente credenciados pela CONTRATADA são aqueles explicitados na Declaração de Responsabilidade Técnica apresentada na licitação.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"permitida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CLÁUSULA DÉCIMA SEXTA: SUBCONTRATAÇÃO – Aplicar-se-á o disposto no item 40 e subitens do Edital.\"}]}",
+  "tokens_entrada": 13651,
+  "tokens_saida": 243
+}

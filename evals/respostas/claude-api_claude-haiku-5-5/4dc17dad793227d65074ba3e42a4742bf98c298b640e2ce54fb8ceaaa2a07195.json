@@ -1,0 +1,9 @@
+{
+  "chave": "4dc17dad793227d65074ba3e42a4742bf98c298b640e2ce54fb8ceaaa2a07195",
+  "custo_usd": "0.0003817",
+  "latencia_ms": 838,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"9.1. O custo estimado da contratação possui caráter sigiloso e será tornado público apenas e imediatamente após o julgamento das propostas.\"}]}",
+  "tokens_entrada": 3177,
+  "tokens_saida": 128
+}

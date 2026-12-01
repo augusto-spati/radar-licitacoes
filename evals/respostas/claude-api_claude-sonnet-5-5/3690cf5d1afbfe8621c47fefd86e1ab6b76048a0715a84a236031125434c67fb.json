@@ -1,0 +1,9 @@
+{
+  "chave": "3690cf5d1afbfe8621c47fefd86e1ab6b76048a0715a84a236031125434c67fb",
+  "custo_usd": "0.03589",
+  "latencia_ms": 8256,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa por inexecução total do contrato\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"Até 30% (trinta por cento) sobre o valor total do empenho, no caso de inexecução total\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por inexecução parcial do contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"ou 5% (cinco por cento) no caso da inexecução parcial do objeto contratado sobre o valor da obrigação não cumprida.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa de mora por dia de atraso na entrega, até 15 dias\", \"numero\": 0.5, \"unidade\": \"%\", \"trecho\": \"a) de 0,5% (meio por cento) ao dia, para atraso de até 15 (quinze) dias corridos;\"}, {\"campo\": \"penalidade\", \"valor\": \"multa de mora por dia de atraso após 15 dias\", \"numero\": 1, \"unidade\": \"%\", \"trecho\": \"a partir do 16º a multa será de 1% (um por cento) ao dia\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por falência ou concordata da contratada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"d) Se a contratada tiver decretada falência ou concordata;\"}, {\"campo\": \"penalidade\", \"valor\": \"declaração de inidoneidade para licitar e contratar\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será considerado inidôneo para licitar e contratar, nos termos do artigo 156, IV da Lei\"}]}",
+  "tokens_entrada": 11030,
+  "tokens_saida": 1383
+}

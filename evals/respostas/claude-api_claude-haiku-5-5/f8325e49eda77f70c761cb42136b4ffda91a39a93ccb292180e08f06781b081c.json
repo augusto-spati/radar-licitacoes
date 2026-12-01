@@ -1,0 +1,9 @@
+{
+  "chave": "f8325e49eda77f70c761cb42136b4ffda91a39a93ccb292180e08f06781b081c",
+  "custo_usd": "0.0016285",
+  "latencia_ms": 2162,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"19.6 – Encerrada a relação contratual, a contratada deverá, no prazo de até 30 (trinta) dias corridos\"}, {\"campo\": \"penalidade\", \"valor\": \"comunicação ao DAE de incidente de segurança em até 24 horas (obrigação contratual, sem multa)\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"no prazo máximo de 24 (vinte e quatro) horas contado da ciência do fato, a ocorrência de incidente de segurança\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"observado o prazo de até 3 (três) dias úteis anteriores à data de abertura do certame\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A indicação de responsável técnico para fins de comprovação da qualificação técnico-profissional deverá observar as exigências estabelecidas na Cláusula VII deste Edital\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"a empresa vencedora deverá comprovar, no momento contratualmente exigido, a disponibilidade e a vinculação juridicamente admitida do profissional indicado\"}]}",
+  "tokens_entrada": 13630,
+  "tokens_saida": 531
+}

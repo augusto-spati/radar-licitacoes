@@ -1,0 +1,9 @@
+{
+  "chave": "91973e17f5275045db1145d2036fdd01272fff3613d1196bfe219c3ff17099c8",
+  "custo_usd": "0.00082932",
+  "latencia_ms": 1366,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"a ser definido\", \"numero\": 0, \"unidade\": \"meses\", \"trecho\": \"A execução dos serviços a serem contratados deverá satisfazer o cumprimento das etapas estabelecidas no item a seguir, atendendo a seguinte sequência:\"}]}",
+  "tokens_entrada": 13446,
+  "tokens_saida": 94
+}

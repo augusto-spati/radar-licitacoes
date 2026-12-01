@@ -1,0 +1,9 @@
+{
+  "chave": "82c84f49e44961f2b3956a5532cea58411cd612a743e1fffe838994b971b51a4",
+  "custo_usd": "0.0009114",
+  "latencia_ms": 26258,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"certificacao_abendi\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"devidamente acervados conforme exigido na comprovação de capacidade técnica da equipe que irá desenvolver os trabalhos.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"comprovado através de contrato social (quando o profissional pertence ao quadro societário da empresa) ou carteira de trabalho (quando no regime CLT) ou contrato de prestação de serviço do profissional com a empresa.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"diploma_graduacao\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"bem como os referidos diplomas de graduação dos profissionais\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"atestado\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"os respectivos atestados técnicos\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"contrato_social\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"comprovado através de contrato social (quando o profissional pertence ao quadro societário da empresa)\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"carteira_trabalho\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"ou carteira de trabalho (quando no regime CLT)\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"contrato_prestacao_servico\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"ou contrato de prestação de serviço do profissional com a empresa.\"}]}",
+  "tokens_entrada": 13410,
+  "tokens_saida": 445
+}

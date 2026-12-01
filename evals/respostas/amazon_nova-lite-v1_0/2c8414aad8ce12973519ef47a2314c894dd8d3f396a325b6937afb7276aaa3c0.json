@@ -1,0 +1,9 @@
+{
+  "chave": "2c8414aad8ce12973519ef47a2314c894dd8d3f396a325b6937afb7276aaa3c0",
+  "custo_usd": "0.00074694",
+  "latencia_ms": 1256,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"faturamento_ou_rentabilidade\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"9.8. Manter durante toda a vigência do contrato, em compatibilidade com as obrigações assumidas, todas as condições exigidas para habilitação na licitação;\"}]}",
+  "tokens_entrada": 12053,
+  "tokens_saida": 99
+}

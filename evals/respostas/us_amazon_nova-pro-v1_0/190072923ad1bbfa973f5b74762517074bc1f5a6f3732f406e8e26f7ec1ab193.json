@@ -1,0 +1,9 @@
+{
+  "chave": "190072923ad1bbfa973f5b74762517074bc1f5a6f3732f406e8e26f7ec1ab193",
+  "custo_usd": "0.012436",
+  "latencia_ms": 5878,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 20.0, \"unidade\": \"%\", \"trecho\": \"4.1. É permitida a subcontratação parcial do objeto, até o limite de 20% (vinte por cento) dos parâmetros do contrato, nas seguintes condições:\"}, {\"campo\": \"reajuste\", \"valor\": \"IPC-FIPE\", \"numero\": 1.0, \"unidade\": \"anos\", \"trecho\": \"7.1. Os preços inicialmente contratados são fixos e irreajustáveis no prazo de um ano contado da data do orçamento estimado, em (DD/MM/AAAA).\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": 0.0, \"unidade\": \"%\", \"trecho\": \"11.1. Não haverá exigência de garantia contratual da execução.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": 0.4, \"unidade\": \"%\", \"trecho\": \"V. Multa de Mora: calculada progressivamente, por dia de atraso, sobre o valor da obrigação não cumprida, observando-se a relação proporcional dos dias de atraso com o prazo de entrega ou execução contratualmente estabelecido, na forma a seguir disposta: 4. Para atraso superior a 75% (setenta e cinco por cento) do prazo estipulado para o cumprimento da obrigação: multa de 0,4% (zero vírgula quatro por cento) por dia de atraso.\"}]}",
+  "tokens_entrada": 13325,
+  "tokens_saida": 555
+}

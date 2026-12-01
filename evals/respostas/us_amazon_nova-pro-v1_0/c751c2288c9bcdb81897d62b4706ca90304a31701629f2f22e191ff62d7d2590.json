@@ -1,0 +1,9 @@
+{
+  "chave": "c751c2288c9bcdb81897d62b4706ca90304a31701629f2f22e191ff62d7d2590",
+  "custo_usd": "0.0064968",
+  "latencia_ms": 3310,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"Seá concedido tratamento diferenciado e prioridade de contratação a Microempreendedores Individuais - MEI, Microempresas - ME, Empresas de Pequeno Porte - EPP, Produtor Rural Pessoa Física, Agricultor Familiar e às Sociedades Cooperativas, sediadas local ou regionalmente, conforme definidos neste Edital, até o limite de 10% (dez por cento) superior ao melhor preço válido, desde que este seja menor ou igual ao valor de referência indicado no Anexo I, nos termos do art. 3º da Lei Municipal nº 4730, de 8 de abril de 2025.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Manuel\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Entende-se como âmbito local ou regional, sucessivamente: 5.19.2.1. Âmbito local: Município de São Manuel/SP;\"}]}",
+  "tokens_entrada": 6653,
+  "tokens_saida": 367
+}

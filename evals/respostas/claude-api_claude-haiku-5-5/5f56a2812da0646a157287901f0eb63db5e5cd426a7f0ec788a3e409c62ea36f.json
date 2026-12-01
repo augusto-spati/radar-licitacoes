@@ -1,0 +1,9 @@
+{
+  "chave": "5f56a2812da0646a157287901f0eb63db5e5cd426a7f0ec788a3e409c62ea36f",
+  "custo_usd": "0.0013892",
+  "latencia_ms": 2145,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"Atestado técnico com quantidade mínima exigida: não há quantidade exigida no trecho\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.5 – EXCLUSIVIDADE ME – MICROEMPRESA / EPP – EMPRESA DE PEQUENO PORTE (ART. 48, LC 123/2006) ( ) Sim ( x ) Não\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A solução consiste na contratação integrada de empresa especializada para o desenvolvimento\"}]}",
+  "tokens_entrada": 12442,
+  "tokens_saida": 290
+}

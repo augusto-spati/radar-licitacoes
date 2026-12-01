@@ -1,0 +1,9 @@
+{
+  "chave": "a7909f10c818b89672da9219654efaed0b6ee3663c6b80da0a94247bd90e5ab6",
+  "custo_usd": "0.00445192",
+  "latencia_ms": 10540,
+  "modelo": "qwen.qwen3-235b-a22b-2507-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1397565.97, \"unidade\": \"reais\", \"trecho\": \"1.397.565,97R$      1.257.765,22R$   139.800,75R$  \"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"unidade\": \"\", \"trecho\": \"PESQUISA DE VAZAMENTOS NÃO VISÍVEIS E REPARO DE VAZAMENTOS DE ÁGUA, NA MACRO REGIÃO DA VILA PRADO E IMPLANTAÇÃO DE MACRO MEDIDORES NO MUNICÍPIO DE SÃO CARLOS - SP\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"O VALOR DO BDI ADOTADO É DE : 25,00\"}]}",
+  "tokens_entrada": 19264,
+  "tokens_saida": 243
+}

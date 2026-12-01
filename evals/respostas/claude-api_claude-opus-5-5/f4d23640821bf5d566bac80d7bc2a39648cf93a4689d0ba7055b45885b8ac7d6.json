@@ -1,0 +1,9 @@
+{
+  "chave": "f4d23640821bf5d566bac80d7bc2a39648cf93a4689d0ba7055b45885b8ac7d6",
+  "custo_usd": "0.078108",
+  "latencia_ms": 11195,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"caução em dinheiro, seguro garantia ou fiança bancária\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A Contratada prestará a título de garantia de execução contratual o correspondente a 5%\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por descumprimento de prazos e marcos intermediários\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os prazos de execução e os marcos intermediários por Unidade Construtiva deverão ser rigorosamente cumpridos ficando a Contratada sujeita às multas previstas para o caso.\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por não apresentação da garantia\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"assim como a não apresentação do documento acarretará a rescisão do contrato\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por descumprimento de encargos trabalhistas\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ensejará a aplicação das sanções cabíveis, podendo culminar com a rescisão contratual\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por não apresentação do prontuário NR-10\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"sob pena de rescisão contratual\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por não concordância com termo aditivo de extensão de prazo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"sendo instaurado processo administrativo de rescisão contratual para execução da sua garantia\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As medições mensais serão baseadas nas vistorias e avaliações dos serviços realmente realizados\"}]}",
+  "tokens_entrada": 12802,
+  "tokens_saida": 1345
+}

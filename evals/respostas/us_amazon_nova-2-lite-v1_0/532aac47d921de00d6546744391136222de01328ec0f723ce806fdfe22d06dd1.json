@@ -1,0 +1,9 @@
+{
+  "chave": "532aac47d921de00d6546744391136222de01328ec0f723ce806fdfe22d06dd1",
+  "custo_usd": "0.00451418",
+  "latencia_ms": 1441,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1397565, \"unidade\": \"reais\", \"trecho\": \"O custo estimado total da contratação é de R$ 1.397.565,97 (um milhão trezentos e noventa e sete mil, quinhentos e sessenta e cinco reais e noventa e sete centavos), conforme detalhado nas planilhas apresentadas nos ANEXOS.\"}]}",
+  "tokens_entrada": 12571,
+  "tokens_saida": 133
+}
