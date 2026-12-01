@@ -218,7 +218,28 @@ def test_quantidade_de_atestados_nao_e_quantidade_do_servico() -> None:
     )
     exigencias, descartados = _ancorar_e_juntar(UM_ATESTADO, achado)
     assert descartados == 0
-    assert [a.quantidade for a in exigencias.atestados] == [None]
+    assert [(a.quantidade, a.quantidade_sem_lastro) for a in exigencias.atestados] == [
+        (None, False)
+    ]
+
+
+def test_cat_contada_sem_extenso_nao_e_zerada_em_silencio() -> None:
+    # "1 CAT" no fim do item pode ser contagem ou quantidade cortada: a guarda só vale para
+    # "N (extenso) atestado(s)" ou "um atestado"; aqui o número fica como veio (revisão do
+    # d826541, item 4: marcar tirava o item das regras de pontos contestáveis).
+    texto = (
+        "[[pagina 1]]\nQUALIFICAÇÃO TÉCNICA: comprovação de aptidão por atestado: Estação "
+        "Elevatória de Esgoto com vazão mínima de 50 l/s 1 CAT\n"
+    )
+    achado = _achado(
+        "atestado_tecnico",
+        "Estação Elevatória de Esgoto",
+        1,
+        "un",
+        "Estação Elevatória de Esgoto com vazão mínima de 50 l/s 1 CAT",
+    )
+    exigencias, _ = _ancorar_e_juntar(texto, achado)
+    assert [a.quantidade for a in exigencias.atestados] == [Decimal(1)]
 
 
 def test_quantidade_do_servico_ao_lado_da_contagem_de_atestados_fica() -> None:
@@ -284,3 +305,118 @@ def test_garantia_em_percentual_continua() -> None:
     garantia = exigencias.garantia_proposta_percentual
     assert garantia is not None
     assert garantia.numero == Decimal(1)
+
+
+# --- Revisão independente do d826541 ------------------------------------------------------
+# 1) Quebra de linha antes de um rótulo ou item corta a frase: o "Impugnações" da linha de cima
+# não dá lastro à data do recebimento das propostas.
+CRONOGRAMA = (
+    "[[pagina 1]]\nCRONOGRAMA DO CERTAME\nImpugnações e esclarecimentos: até 25/01/2027\n"
+    "Recebimento das propostas: até 28/01/2027 às 09h00\n"
+    "Abertura da sessão pública: 28/01/2027 às 09h00\n"
+)
+
+
+def test_linha_do_cronograma_nao_herda_o_rotulo_da_linha_de_cima() -> None:
+    achado = _achado(
+        "prazo_processo",
+        "impugnacao",
+        None,
+        "",
+        "Recebimento das propostas: até 28/01/2027 às 09h00",
+    )
+    ancorados, descartados = ancorar([achado], CRONOGRAMA, 1)
+    assert (ancorados, descartados) == ([], 1)
+
+
+def test_item_de_lista_corta_a_frase() -> None:
+    texto = (
+        "[[pagina 1]]\n9. DA IMPUGNAÇÃO\na) as impugnações serão dirigidas à comissão\n"
+        "b) os documentos de habilitação serão entregues até 3 (três) dias úteis antes da "
+        "abertura\n"
+    )
+    achado = _achado(
+        "prazo_processo",
+        "impugnacao",
+        3,
+        "dias uteis",
+        "os documentos de habilitação serão entregues até 3 (três) dias úteis antes da abertura",
+    )
+    ancorados, descartados = ancorar([achado], texto, 1)
+    assert (ancorados, descartados) == ([], 1)
+
+
+# 2) A manifestação da Administração também é resposta do órgão.
+def test_manifestacao_da_administracao_nao_e_prazo_do_licitante() -> None:
+    texto = (
+        "[[pagina 1]]\n11.1. Qualquer pessoa é parte legítima para impugnar este Edital, "
+        "devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do "
+        "certame, e a Administração se manifestará até 1 (um) dia útil antes da abertura.\n"
+    )
+    achado = _achado(
+        "prazo_processo", "impugnacao", 1, "dias uteis", "até 1 (um) dia útil antes da abertura"
+    )
+    ancorados, descartados = ancorar([achado], texto, 1)
+    assert (ancorados, descartados) == ([], 1)
+
+
+# 3) Trecho com remissão que nomeia os índices: só esses valem.
+def test_remissao_que_nomeia_indices_nao_da_lastro_a_outro() -> None:
+    texto = (
+        "[[pagina 1]]\n9.4. Índices: LG = (AC+RLP)/(PC+ELP); LC = AC/PC; SG = AT/(PC+ELP); "
+        "GE = (PC+ELP)/AT. 9.5. Os índices LG, LC e SG acima referidos deverão ser maiores que "
+        "1,00.\n"
+    )
+    trecho = "Os índices LG, LC e SG acima referidos deverão ser maiores que 1,00."
+    ancorados, descartados = ancorar([_achado("indice_contabil", "eg", 1, ">", trecho)], texto, 1)
+    assert (ancorados, descartados) == ([], 1)
+    ancorados, descartados = ancorar([_achado("indice_contabil", "lg", 1, ">", trecho)], texto, 1)
+    assert descartados == 0
+
+
+# 5) Unidade com "%" é percentual, mesmo citando reais.
+def test_garantia_com_percentual_na_unidade_nao_e_reais() -> None:
+    texto = "[[pagina 1]]\nA garantia da proposta será de 1% (um por cento) do valor estimado.\n"
+    achado = _achado(
+        "garantia_proposta",
+        "",
+        1,
+        "% do valor estimado em reais",
+        "A garantia da proposta será de 1% (um por cento) do valor estimado.",
+    )
+    exigencias, _ = _ancorar_e_juntar(texto, achado)
+    garantia = exigencias.garantia_proposta_percentual
+    assert garantia is not None
+    assert garantia.numero == Decimal(1)
+
+
+# A quebra do pypdf no meio da frase, antes de maiúscula ("da \nLei nº", "à \nPregoeira"), e o
+# título em caixa alta logo acima do valor ("DATA DA SESSÃO PÚBLICA \nDia 04/12/2026") não
+# cortam: eram achados certos dos editais do ajuste (pncp 000284, 000017 e 000076).
+def test_quebra_antes_de_maiuscula_no_meio_da_frase_nao_corta() -> None:
+    texto = (
+        "[[pagina 1]]\n11.1. Qualquer pessoa é parte legítima para impugnar este Edital por "
+        "irregularidade na aplicação da \nLei nº 14.133, de 2021, devendo protocolar o pedido "
+        "até 3 (três) dias úteis antes da data da abertura do \ncertame. \n"
+    )
+    achado = _achado(
+        "prazo_processo",
+        "impugnacao",
+        3,
+        "dias uteis",
+        "devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.",
+    )
+    _, descartados = ancorar([achado], texto, 1)
+    assert descartados == 0
+
+
+def test_titulo_em_caixa_alta_acima_do_valor_nao_corta() -> None:
+    texto = (
+        "[[pagina 1]]\nVALOR TOTAL DA CONTRATAÇÃO \nR$ 9.000,00 (nove mil reais) \n \n"
+        "DATA DA SESSÃO PÚBLICA \nDia 04/12/2026 às 08:00 horas (horário de Brasília) \n"
+    )
+    achado = _achado(
+        "prazo_processo", "sessao", None, "", "Dia 04/12/2026 às 08:00 horas (horário de Brasília)"
+    )
+    _, descartados = ancorar([achado], texto, 1)
+    assert descartados == 0

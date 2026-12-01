@@ -1,5 +1,6 @@
 """Do achado à exigência: ancoragem no texto, normalização e junção. Código puro, sem LLM."""
 
+import bisect
 import logging
 import re
 import unicodedata
@@ -99,7 +100,11 @@ class Sinal:
 # (`_lastro_antes_do_trecho`); "(LOTE 01)" na descrição não zera a quantidade do atestado;
 # "01 (um) atestado" não é quantidade (`_so_conta_atestados`); garantia em reais ou acima de
 # 100% fica sem número.
-VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.10"
+# 2026-11-30.11: revisão do .10. Quebra de linha antes de rótulo ou item corta a frase do
+# prazo; manifestação ou análise do órgão é resposta; remissão que nomeia índices só vale
+# para eles; "1 CAT" sem extenso não é contagem de atestados; unidade com "%" nunca é garantia
+# em reais.
+VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.11"
 
 
 def sem_acento(texto: str) -> str:
@@ -910,10 +915,13 @@ _REFERENCIA_AO_LOTE = re.compile(
 # Quantos atestados o edital pede ("no mínimo, 01 (um) atestado de capacidade técnica") não é
 # quantidade do serviço: os dois modelos devolviam quantidade 1 "un" (atestado-um-atestado-nao-
 # e-quantidade, Sonnet e Haiku 5.5, 30/11/2026), e a comparação cobrava 1 unidade de quem tem
-# o atestado. Vale só quando o número não aparece em mais nenhum lugar do trecho.
+# o atestado. Vale só quando o número não aparece em mais nenhum lugar do trecho, e só na
+# contagem inequívoca: "N (extenso) atestado(s)" ou "um atestado". "Vazão mínima de 50 l/s
+# 1 CAT" pode ser contagem ou quantidade cortada, e fica como veio (revisão do d826541). O item
+# não é marcado: marcado, sairia das regras de pontos contestáveis ("2 (dois) atestados" é
+# número mínimo de atestados, `contestaveis.atestado_com_numero_minimo`).
 _CONTAGEM_DE_ATESTADOS = re.compile(
-    r"(?:\b\d+\s*(?:\([a-z ]+\)\s*)?|\b(?:um|uma|dois|duas|tres)\s+)"
-    r"(?:atestados?|certidoes|certidao|certificados?|cats?)\b"
+    r"(?:\b\d+\s*\([a-z ]+\)|\b(?:um|uma|dois|duas|tres))\s*atestados?\b"
 )
 
 
@@ -1324,10 +1332,62 @@ def _pertinente(campo: str, texto: _Texto, inicio: int, fim: int, anterior: str 
 # mail:" não), salvo se ele fala da resposta do órgão ("A resposta à impugnação ... no prazo de
 # até 3 dias úteis" é prazo da Administração, não do licitante). Índice: só com remissão no
 # trecho ("acima", "referidos"), e o nome do índice nos `JANELA_DOS_INDICES` caracteres antes.
+#
+# Revisão do d826541: a quebra de linha antes de um rótulo ou de um item também corta a frase
+# (no cronograma "Impugnações e esclarecimentos: até 25/01/2027\nRecebimento das propostas: até
+# 28/01/2027", a linha de cima não dá lastro à de baixo). Corta a linha que começa com número
+# de item ("9.1.", "4.1.Qualquer", "16.6.3.1 -"), alínea ("a)") ou marcador ("•", "-"); e a que
+# começa com maiúscula, salvo quando a linha de cima (a última não vazia) termina em minúscula
+# ou vírgula (a quebra do pypdf no meio da frase: "na aplicação da \nLei nº 14.133", "enviados
+# à \nPregoeira") ou é título em caixa alta ("DATA DA SESSÃO PÚBLICA \nDia 04/12/2026"). Linha
+# que começa com minúscula ou número solto ("na \naplicação", "nº \n14.133, de 2021") não
+# corta. Na dúvida corta, e o achado cai como antes. A manifestação, apreciação ou análise do
+# órgão também é resposta. Remissão que já nomeia índices ("Os índices LG, LC e SG acima
+# referidos") só dá lastro a eles.
 JANELA_DOS_INDICES = 600
 _CORTE_DE_FRASE = re.compile(r"[.;!?]\s")
-_RESPOSTA_DO_ORGAO = re.compile(r"respost|respond|\bdecid|\bdecisao|julgad|julgament")
+_QUEBRA = re.compile(r"\n[ \t]*")
+_INICIO_DE_ITEM = re.compile(
+    r"(?:\d+(?:\.\d+)*[.)]|\d+(?:\.\d+)+|\d+\s*[-–])\s*[A-Za-zÀ-ÿ]|[a-z]\)|[•\-–—*▪]\s"
+)
+_FIM_DE_LINHA_QUEBRADA = re.compile(r"[a-zà-ÿ,]\s*$")
+_RESPOSTA_DO_ORGAO = re.compile(
+    r"respost|respond|\bdecid|\bdecisao|julgad|julgament|manifest|aprecia|analis|examin"
+)
 _REMISSAO = re.compile(r"\bacima\b|\bsupra\b|\bretro\b|\banteriormente\b|referid|mencionad|\bcitad")
+
+
+def _quebra_corta(original: str, quebra: re.Match[str]) -> bool:
+    """A quebra de linha `quebra` começa outra frase (item, alínea, rótulo)?"""
+    if _INICIO_DE_ITEM.match(original, quebra.end()):
+        return True
+    seguinte = original[quebra.end() : quebra.end() + 1]
+    if not (seguinte.isalpha() and seguinte.isupper()):
+        return False
+    antes = original[max(0, quebra.start() - 1000) : quebra.start()]
+    linhas = [linha for linha in antes.split("\n") if linha.strip()]
+    if not linhas:
+        return True
+    de_cima = linhas[-1]
+    titulo = any(c.isalpha() for c in de_cima) and not any(c.islower() for c in de_cima)
+    return not (titulo or _FIM_DE_LINHA_QUEBRADA.search(de_cima))
+
+
+def _comeco_da_linha(texto: _Texto, inicio: int, piso: int) -> int:
+    """Posição dobrada logo depois da última quebra de linha que corta a frase entre `piso` e
+    `inicio`; `piso` se não houver."""
+    if inicio <= 0:
+        return piso
+    fim_original = texto.indices[inicio]
+    piso_original = texto.indices[max(0, piso)]
+    quebras = [
+        q
+        for q in _QUEBRA.finditer(texto.original, piso_original, fim_original)
+        if _quebra_corta(texto.original, q)
+    ]
+    if not quebras:
+        return piso
+    return max(piso, bisect.bisect_left(texto.indices, quebras[-1].end()))
 
 
 def _lastro_antes_do_trecho(achado: Achado, texto: _Texto, inicio: int, anterior: str) -> bool:
@@ -1335,13 +1395,19 @@ def _lastro_antes_do_trecho(achado: Achado, texto: _Texto, inicio: int, anterior
     trecho = sem_acento(_colapsar(achado.trecho))
     valor = _categoria(achado.valor)
     if achado.campo == "prazo_processo":
-        antes, _ = _janela(texto, inicio, inicio, _JANELA_CURTA, anterior)
+        linha = _comeco_da_linha(texto, inicio, inicio - _JANELA_CURTA)
+        if linha > inicio - _JANELA_CURTA:
+            antes = texto.dobrado[linha:inicio]
+        else:
+            antes, _ = _janela(texto, inicio, inicio, _JANELA_CURTA, anterior)
         cortes = list(_CORTE_DE_FRASE.finditer(antes))
         comeco = antes[cortes[-1].end() :] if cortes else antes
         if _RESPOSTA_DO_ORGAO.search(comeco):
             return False
         return _campo_novo_tem_lastro(achado.campo, valor, f"{comeco} {trecho}")
     if achado.campo == "indice_contabil" and _REMISSAO.search(trecho):
+        if any(mencao.search(trecho) for mencao in _MENCAO_DO_INDICE.values()):
+            return False  # o próprio trecho nomeia os índices: o nome deste teria de estar nele
         antes, _ = _janela(texto, inicio, inicio, JANELA_DOS_INDICES, anterior)
         return _campo_novo_tem_lastro(achado.campo, valor, f"{antes} {trecho}")
     return False
@@ -2485,12 +2551,16 @@ def _marcar(exigencias: Exigencias, valores: dict[tuple[str, ...], dict[str, str
 # As garantias só existem em percentual (`garantia_*_percentual`), e a lei as limita a poucos
 # por cento do valor (art. 58 e 98 da Lei 14.133). Valor em reais ("garantia da proposta no
 # valor de R$ 15.509,20", pncp 001039, devolvido como 15509,2 "reais" pelo Haiku 5.5) ou
-# "percentual" acima de 100 fica sem número, a conferir: nunca 15509,2%.
+# "percentual" acima de 100 fica sem número, a conferir: nunca 15509,2%. Unidade com "%" ou
+# "percent" ("% do valor estimado em reais") é percentual, mesmo citando reais.
 _UNIDADE_EM_REAIS = re.compile(r"\breais\b|\breal\b|r\$|\bbrl\b")
+_UNIDADE_PERCENTUAL = re.compile(r"%|percent")
 
 
 def _garantia_em_percentual(numero: Decimal, unidade: str) -> bool:
-    return numero <= 100 and not _UNIDADE_EM_REAIS.search(sem_acento(unidade))
+    plano = sem_acento(unidade)
+    em_reais = bool(_UNIDADE_EM_REAIS.search(plano)) and not _UNIDADE_PERCENTUAL.search(plano)
+    return numero <= 100 and not em_reais
 
 
 def juntar(
