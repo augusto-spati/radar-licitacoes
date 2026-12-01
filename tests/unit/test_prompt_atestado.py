@@ -252,7 +252,8 @@ def test_falha_conhecida_sozinha_nao_faz_o_rodar_sair_com_erro(tmp_path: Path) -
 
 
 def test_so_o_caso_da_cat_e_limite_conhecido() -> None:
-    conhecidos = {c.nome for c in ler_casos(EVALS) if c.limite_conhecido}
+    # Entre os casos de atestado; os limites da bateria de armadilhas têm o teste deles.
+    conhecidos = {c.nome for c in ler_casos(EVALS) if c.limite_conhecido and not c.esperado}
     assert conhecidos == {"cat-profissional"}
 
 

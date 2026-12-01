@@ -2,6 +2,7 @@
 casos. Sem IA: as exigências são montadas à mão."""
 
 import json
+import re
 import shutil
 from datetime import date
 from decimal import Decimal
@@ -9,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from radar.analise.evals import CasoEval, conferir_caso, validar_gabaritos
+from radar.analise.evals import CasoEval, avaliar, conferir_caso, ler_casos, validar_gabaritos
 from radar.analise.exigencias import (
     Atestado,
     CategoriaEvidencia,
@@ -19,9 +20,13 @@ from radar.analise.exigencias import (
     PrazoProcesso,
     ValorEvidencia,
 )
+from radar.analise.extrator import extrair_exigencias
+from radar.analise.provedor import Pedido, Resposta, carregar_config_ia
 
 RAIZ = Path(__file__).resolve().parents[2]
 EVALS = RAIZ / "evals"
+CONFIG = carregar_config_ia(RAIZ / "config" / "ia.toml")
+MODELO = CONFIG.modelo_padrao
 
 
 def _caso(esperado: list[dict[str, object]], **extra: object) -> CasoEval:
@@ -268,3 +273,324 @@ def test_pagina_do_caso_precisa_ser_do_texto_do_edital(tmp_path: Path) -> None:
     assert _erros_do_caso(raiz) == [
         "casos/x.json: página 1 não é cópia de nenhuma página de textos/sanepar_OE-299_26.json"
     ]
+
+
+# --- a bateria do repositório ------------------------------------------------------------------
+
+
+def test_bateria_tem_casos_com_esperado_e_valida() -> None:
+    casos = ler_casos(EVALS)
+    armadilhas = [c for c in casos if c.esperado]
+    assert 12 <= len(armadilhas) <= 20
+    assert all(1 <= len(c.paginas) <= 3 for c in armadilhas)
+    assert all(c.edital for c in armadilhas)  # texto real, de edital do corpus
+    assert [e for e in validar_gabaritos(EVALS) if e.startswith("casos/")] == []
+
+
+def test_bateria_tem_negativos_e_positivos() -> None:
+    regras = [r for c in ler_casos(EVALS) for r in c.esperado]
+    assert any(r.maximo == 0 for r in regras)
+    assert any(r.maximo is None for r in regras)
+
+
+# --- a resposta ideal passa; a vazia passa só nos negativos -----------------------------------
+
+
+def _a(
+    campo: str, valor: str, numero: float | None, unidade: str, *trecho: str
+) -> dict[str, object]:
+    return {
+        "campo": campo,
+        "valor": valor,
+        "numero": numero,
+        "unidade": unidade,
+        "trecho": "".join(trecho),
+    }
+
+
+IMPUGNACAO_076 = (
+    "Qualquer pessoa é parte legítima para impugnar este Edital por irregularidade na aplicação "
+    "da Lei nº 14.133, de 2021, devendo protocolar o pedido até 3 (três) dias úteis antes da "
+    "data da abertura do certame."
+)
+PRAZO_039 = (
+    "Qualquer pessoa poderá impugnar este edital de licitação por irregularidade na aplicação "
+    "da Lei ou para solicitar esclarecimentos sobre os seus termos, através do e- mail: "
+    "licitacao@pains.mg.gov.br ou através de carta protocolizada na Seção de Licitações da "
+    "Prefeitura Municipal de Pains, até o 3º (terceiro) dia útil que anteceder a data de "
+    "abertura do certame, isto é, até 27/01/2027"
+)
+# 017: o nome do índice na p. 29 e o limite na p. 30; o trecho atravessa a quebra de página.
+INDICES_017 = (
+    "{inicio} PC+ELP AC - Ativo Circulante PC - Passivo Circulante RLP - Realizável a Longo "
+    "Prazo ELP - Exigível a Longo Prazo PL - Patrimônio Líquido AT - Ativo Total ET - Exigível "
+    "Total 16.6.3.1 - A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM)"
+)
+# O que um modelo que acerta devolveria em cada armadilha (trechos literais das páginas).
+IDEAIS: dict[str, list[dict[str, object]]] = {
+    "consorcio-art14-sem-clausula": [],
+    "consorcio-art14-e-consorcio-publico": [],
+    "consorcio-vedado-depois-do-art14": [
+        _a(
+            "consorcio",
+            "vedado",
+            None,
+            "",
+            "pessoas jurídicas reunidas em consórcio, uma vez que existem empresas do ramo ",
+            "aptas a participar da licitação",
+        ),
+    ],
+    "consorcio-vedado-sanepar-12-2-e": [
+        _a(
+            "consorcio", "vedado", None, "", "e) que estejam constituídas sob a forma de consórcio."
+        ),
+        _a(
+            "atestado_tecnico",
+            "execução de reservatório em concreto armado",
+            300,
+            "m³",
+            "Execução de reservatório em concreto armado para Sistema de Abastecimento de ",
+            "Água, com capacidade igual ou superior a 300 m³.",
+        ),
+    ],
+    "consorcio-vedado-nota-explicativa": [
+        _a(
+            "consorcio",
+            "vedado",
+            None,
+            "",
+            "entende-se que é conveniente a vedação de participação de empresas em “consórcio” ",
+            "no Pregão em tela.",
+        ),
+    ],
+    "consorcio-vedado-com-soma-condicional": [
+        _a("consorcio", "vedado", None, "", "2.6.8. Pessoas jurídicas reunidas em consórcio;"),
+    ],
+    "garantia-contratual-caucao-5": [
+        _a(
+            "garantia_contratual",
+            "caução",
+            5,
+            "%",
+            "Fica a Contratada obrigada a prestar uma caução equivalente a 5% (cinco por cento) ",
+            "sobre o valor do contrato",
+        ),
+    ],
+    "garantia-em-reais-e-indices-estritos": [
+        _a(
+            "indice_contabil",
+            "lg",
+            1,
+            ">",
+            "ILG = Ativo Circulante + Realizável a Longo Prazo ______________________________ ",
+            "Passivo Circulante + Exigível a Longo Prazo > 1,00",
+        ),
+        _a(
+            "indice_contabil",
+            "lc",
+            1,
+            ">",
+            "ILC = Ativo Circulante ______________________________ Passivo Circulante > 1,00",
+        ),
+        _a(
+            "indice_contabil",
+            "eg",
+            0.5,
+            "<",
+            "IEG = Passivo Circulante + Exigível a Longo Prazo______________________________ ",
+            "Ativo Total < 0,50",
+        ),
+    ],
+    "atestado-quantidades-por-lote": [
+        _a(
+            "atestado_tecnico",
+            "sub base ou base solo brita",
+            530.40,
+            "m³",
+            "Sub base ou base solo brita c/cim. 5% com transp. Jazida até o local da aplicação ",
+            "– espessura 20cm: 530,40m³.",
+        ),
+        _a(
+            "atestado_tecnico",
+            "camada de rolamento em CBUQ",
+            106.08,
+            "m³",
+            "Camada de rolamento em concreto betuminoso usinado quente – CBUQ – espessura 4cm: ",
+            "106,08m³.",
+        ),
+        _a(
+            "atestado_tecnico",
+            "poste de concreto circular",
+            8,
+            "unidades",
+            "Poste de concreto circular, 200Kg, H=9,00m: 8 unidades.",
+        ),
+        _a(
+            "atestado_tecnico",
+            "luminária pública LED",
+            41,
+            "unidades",
+            "potência de 100 W/120 W: 41 unidades.",
+        ),
+    ],
+    "atestado-um-atestado-nao-e-quantidade": [
+        _a(
+            "atestado_tecnico",
+            "fornecimento compatível com o objeto",
+            None,
+            "",
+            "Apresentação de, no mínimo, 01 (um) atestado de capacidade técnica, fornecido por ",
+            "pessoa jurídica de direito público ou privado",
+        ),
+    ],
+    "proposta-tecnica-pontuacao": [],
+    "bdi-maximo-do-licitante": [],
+    "indices-nome-e-limite-separados": [
+        _a("indice_contabil", indice, 1, ">=", INDICES_017.format(inicio=inicio))
+        for indice, inicio in (
+            (
+                "lc",
+                "a) Liquidez Corrente LC = AC PC b) Liquidez Geral LG = AC + RLP PC + ELP c) "
+                "Solvência Geral SG = AT",
+            ),
+            ("lg", "b) Liquidez Geral LG = AC + RLP PC + ELP c) Solvência Geral SG = AT"),
+            ("sg", "c) Solvência Geral SG = AT"),
+        )
+    ],
+    "impugnacao-3-dias-uteis": [
+        _a("prazo_processo", "impugnacao", 3, "dias uteis", IMPUGNACAO_076),
+    ],
+    "impugnacao-3o-dia-util-com-data": [
+        _a("prazo_processo", "impugnacao", 3, "dias uteis", PRAZO_039),
+        _a("prazo_processo", "esclarecimento", 3, "dias uteis", PRAZO_039),
+    ],
+    "sessao-hora-sem-minutos": [
+        _a(
+            "prazo_processo",
+            "sessao",
+            None,
+            "",
+            "Dia e hora da Abertura da sessão pública:10h do dia 17/12/2026.",
+        ),
+    ],
+    "cabecalho-participacao-exclusiva": [
+        _a("me_epp", "exclusiva", None, "", "PARTICIPAÇÃO EXCLUSIVA"),
+        _a("prazo_processo", "sessao", None, "", "DATA DA SESSÃO PÚBLICA: 23/03/2026 ÀS 08H00M"),
+        _a("criterio_julgamento", "menor_preco", None, "", "CRITÉRIO DE JULGAMENTO: menor preço"),
+        _a("modo_disputa", "aberto", None, "", "MODO DE DISPUTA: aberto"),
+    ],
+    "orcamento-sigiloso": [
+        _a(
+            "valor_estimado",
+            "sigiloso",
+            None,
+            "",
+            "O custo estimado da contratação possui caráter sigiloso e será tornado público ",
+            "apenas e imediatamente após o julgamento das propostas.",
+        ),
+    ],
+    "plano-de-trabalho-nao-e-mobilizacao": [],
+    "pagamento-repetido-no-termo": [
+        _a(
+            "pagamento",
+            "após o recebimento da nota fiscal",
+            30,
+            "dias",
+            "O pagamento será efetuado no prazo de até 30 (trinta) dias, a contar do primeiro ",
+            "dia útil após o recebimento da Nota Fiscal/Fatura",
+        ),
+    ],
+}
+
+_MARCADOR = re.compile(r"\[\[pagina \d+\]\]")
+
+
+class Fixo:
+    """Devolve sempre os mesmos achados: os que estão no texto de cada pedido (sem os
+    marcadores de página, como o modelo copiaria um trecho que atravessa a quebra)."""
+
+    def __init__(self, achados: list[dict[str, object]]) -> None:
+        self.achados = achados
+
+    def gerar(self, pedido: Pedido) -> Resposta:
+        texto = " ".join(_MARCADOR.sub(" ", pedido.texto).split())
+        presentes = [a for a in self.achados if " ".join(str(a["trecho"]).split()) in texto]
+        corpo = json.dumps({"achados": presentes}, ensure_ascii=False)
+        return Resposta(texto=corpo, tokens_entrada=1, tokens_saida=1, latencia_ms=1)
+
+
+def _armadilhas() -> dict[str, CasoEval]:
+    return {c.nome: c for c in ler_casos(EVALS) if c.esperado}
+
+
+def test_toda_armadilha_tem_resposta_ideal() -> None:
+    assert set(IDEAIS) == set(_armadilhas())
+
+
+# Armadilhas em que a falha é do código, não do modelo (`limite_conhecido` começa com
+# "código"): nem a resposta ideal passa. Quem corrigir o código vê este teste falhar e tira o
+# limite do caso. Valor: o pedaço da falha que o código causa.
+LIMITES_DO_CODIGO = {
+    "consorcio-art14-sem-clausula": "consorcio: 1 > 0",
+    "consorcio-art14-e-consorcio-publico": "consorcio: 1 > 0",
+    "consorcio-vedado-com-soma-condicional": "soma_em_consorcio: 2 > 0",
+    "sessao-hora-sem-minutos": "hora=None",
+    "orcamento-sigiloso": "orcamento_sigiloso: 0 < 1",
+}
+
+
+def test_limites_do_codigo_batem_com_os_casos() -> None:
+    marcados = {n for n, c in _armadilhas().items() if c.limite_conhecido}
+    assert marcados == set(LIMITES_DO_CODIGO)
+    assert all(_armadilhas()[n].limite_conhecido.startswith("código") for n in marcados)
+
+
+def _conferir(nome: str, achados: list[dict[str, object]]) -> list[str]:
+    caso = _armadilhas()[nome]
+    extracao = extrair_exigencias(caso.paginas, Fixo(achados), MODELO, CONFIG, None)
+    return conferir_caso(caso, extracao.exigencias)
+
+
+@pytest.mark.parametrize("nome", sorted(IDEAIS))
+def test_resposta_ideal_passa(nome: str) -> None:
+    falhas = _conferir(nome, IDEAIS[nome])
+    if nome in LIMITES_DO_CODIGO:
+        assert len(falhas) == 1 and LIMITES_DO_CODIGO[nome] in falhas[0], falhas
+    else:
+        assert falhas == []
+
+
+@pytest.mark.parametrize("nome", sorted(IDEAIS))
+def test_resposta_vazia_so_passa_nos_negativos(nome: str) -> None:
+    """Negativo (o ideal é não devolver nada) passa com a resposta vazia; positivo falha. O
+    negativo com limite do código falha mesmo vazio: o achado errado vem do código."""
+    falhas = _conferir(nome, [])
+    esperado_falhar = bool(IDEAIS[nome]) or nome in LIMITES_DO_CODIGO
+    assert bool(falhas) == esperado_falhar, falhas
+
+
+def test_conjunto_casos_roda_so_a_bateria(tmp_path: Path) -> None:
+    """`--conjunto casos`: só os casos, nenhum edital do corpus (barato a cada troca de prompt)."""
+    raiz = tmp_path / "evals"
+    shutil.copytree(EVALS / "casos", raiz / "casos")
+    shutil.copytree(EVALS / "gabarito", raiz / "gabarito")
+    shutil.copytree(EVALS / "textos", raiz / "textos")
+    provedor = Fixo([])
+    relatorio = avaliar(raiz, provedor, MODELO, CONFIG, "casos", replay=False)
+    assert set(relatorio.casos) == {c.nome for c in ler_casos(EVALS)}
+    assert relatorio.editais_medidos == 0 and relatorio.por_campo == {}
+
+
+def test_cli_aceita_conjunto_casos(tmp_path: Path) -> None:
+    from typer.testing import CliRunner
+
+    from radar import cli
+
+    raiz = tmp_path / "evals"
+    shutil.copytree(EVALS / "casos", raiz / "casos")
+    resultado = CliRunner().invoke(
+        cli.app, ["avaliar", "rodar", "--conjunto", "casos", "--raiz", str(raiz)]
+    )
+    # Replay sem respostas gravadas: sai com erro pelas ausentes, não pela opção.
+    assert "--conjunto ajuste|teste|todos" not in resultado.output
+    assert "respostas ausentes" in resultado.output

@@ -216,8 +216,9 @@ class CasoEval(BaseModel):
     maximo: dict[str, int] = {}
     minimo: dict[str, int] = {}
     esperado: list[Regra] = []
-    # Falha que já se sabe que é do modelo (não da normalização), com o motivo: o relatório a
-    # mostra como "falha conhecida" e o `rodar` não sai com erro por ela. Vazio: sem limite.
+    # Falha que já se sabe de onde vem, com o motivo: do modelo, ou do código ("código, não o
+    # modelo: ...", quando nem a resposta ideal passa). O relatório a mostra como "falha
+    # conhecida" e o `rodar` não sai com erro por ela. Vazio: sem limite.
     limite_conhecido: str = ""
 
 
@@ -764,7 +765,7 @@ def avaliar(
     provedor: Provedor,
     modelo: str,
     config: ConfigIA,
-    conjunto: Literal["ajuste", "teste", "todos"],
+    conjunto: Literal["ajuste", "teste", "todos", "casos"],
     replay: bool = True,
     contra: Contra = "gabarito",
     chamadas: list[Chamada] | None = None,
@@ -781,8 +782,8 @@ def avaliar(
     relatorio = Relatorio(modelo=modelo, contra=contra, estrategia=estrategia)
     medidor = _Medidor(provedor, config, coletar_ausentes=replay)
     for _, gabarito in _gabaritos(raiz, contra):
-        if conjunto != "todos" and gabarito.conjunto != conjunto:
-            continue
+        if conjunto == "casos" or (conjunto != "todos" and gabarito.conjunto != conjunto):
+            continue  # "casos": só a bateria de evals/casos, nenhum edital
         if gabarito.fora_da_metrica:
             relatorio.fora_da_metrica.append(gabarito.edital)
             continue

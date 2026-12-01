@@ -3121,12 +3121,12 @@ def _rodar_avaliacao(
 
     if (
         modo not in ("replay", "gravar")
-        or conjunto not in ("ajuste", "teste", "todos")
+        or conjunto not in ("ajuste", "teste", "todos", "casos")
         or contra not in ("gabarito", "referencia")
         or estrategia not in ("unica", "dividida")
     ):
         typer.echo(
-            "use --modo replay|gravar, --conjunto ajuste|teste|todos, --contra "
+            "use --modo replay|gravar, --conjunto ajuste|teste|todos|casos, --contra "
             "gabarito|referencia e --estrategia unica|dividida",
             err=True,
         )
@@ -3180,7 +3180,9 @@ def _rodar_avaliacao(
 def avaliar_rodar(
     modelo: Annotated[str | None, typer.Option(help="Padrão: modelo_padrao.")] = None,
     modo: Annotated[str, typer.Option(help="replay (sem custo) ou gravar.")] = "replay",
-    conjunto: Annotated[str, typer.Option(help="ajuste, teste ou todos.")] = "todos",
+    conjunto: Annotated[
+        str, typer.Option(help="ajuste, teste, todos ou casos (só a bateria de evals/casos).")
+    ] = "todos",
     teto_usd: Annotated[float, typer.Option("--teto-usd", help="Teto desta rodada.")] = 1.0,
     contra: Annotated[
         str, typer.Option(help="gabarito (feitos à mão) ou referencia (evals/referencia/).")

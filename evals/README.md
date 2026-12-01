@@ -12,7 +12,8 @@ feito à mão. O CI roda em replay (respostas commitadas, sem rede e sem custo).
 - `gabarito/<slug>.json`: `{edital, documentos, conjunto, conferido, conferido_por, conferido_em,
   observacoes, exigencias}`. `exigencias` tem o mesmo formato que o pipeline grava, com o trecho
   literal e a página de cada valor. Campo ausente (`null` ou lista vazia) = o edital não exige.
-- `casos/<nome>.json`: `{nome, origem, observacoes, edital, paginas, maximo, minimo}`. Um trecho
+- `casos/<nome>.json`: `{nome, origem, observacoes, edital, paginas, maximo, minimo, esperado}`
+  (`esperado`: ver "Bateria de armadilhas"). Um trecho
   curto que fixa um erro conhecido: `maximo` diz quantos itens cada campo-lista de `Exigencias`
   pode ter (ex.: `{"atestados": 0}` na cláusula de segurança do cabo de aço) e `minimo`, quantos
   precisa ter (o atestado verdadeiro que uma regra nova não pode derrubar). Roda junto do
@@ -33,6 +34,38 @@ feito à mão. O CI roda em replay (respostas commitadas, sem rede e sem custo).
   roda com a rede bloqueada.
 
 Conjuntos: `ajuste` (pode olhar ao mexer no prompt) e `teste` (só no fim, uma vez).
+
+## Bateria de armadilhas (casos com `esperado`)
+
+Casos pequenos (1 a 3 páginas reais de edital do conjunto `ajuste`), um por padrão de erro já
+visto (auditoria de 2026-11-30): consórcio "permitido" lido do art. 14, vedação de consórcio
+omitida, garantia de 5% omitida, garantia em reais lida como percentual, quantidade de atestado
+zerada, "01 atestado" lido como quantidade, tabela de pontuação lida como habilitação, BDI máximo
+lido como BDI de referência, índices com nome e limite em páginas separadas ou com operador
+estrito, prazo de impugnação, hora da sessão, ME/EPP exclusiva no cabeçalho, orçamento sigiloso,
+prazo de plano de trabalho lido como mobilização e pagamento repetido no termo. Rode a cada troca
+de prompt ou de modelo; custa poucos centavos.
+
+- Só os casos (nenhum edital do corpus): `uv run radar avaliar rodar --conjunto casos
+  [--modelo <id>]`. Em replay, caso sem resposta gravada aparece como ausente: grave antes com
+  `RADAR_IA_PROVEDOR=bedrock uv run radar avaliar rodar --conjunto casos --modo gravar --modelo
+  <id> --teto-usd 0.2` (chama o modelo) e commite `respostas/`. O relatório lista cada caso como
+  "ok", "FALHOU" (com a regra e o que voltou) ou "falha conhecida".
+- `esperado` é uma lista de regras `{"campo": ..., <filtros>, "minimo"?, "maximo"?}`. `campo`:
+  campo de `Exigencias` ou `riscos.<campo>`. Filtros: atributo do item = valor (texto sem acento
+  e sem caixa; número com 1% de tolerância; `null`; lista = um dos valores) ou `<atributo>_min`
+  / `_max`. Nos atestados, `quantidade` e `unidade` são comparadas na unidade canônica (m vira
+  km). Sem `minimo` nem `maximo`, pelo menos 1 item casa; `"maximo": 0` = nenhum item assim.
+  Exemplos: `{"campo": "consorcio", "valor": "vedado"}`, `{"campo": "consorcio", "valor":
+  "permitido", "maximo": 0}`, `{"campo": "atestados", "quantidade": 530.4, "unidade": "m3"}`.
+- Adicionar um: copie páginas inteiras de `textos/<slug>.json` (a validação exige cópia exata de
+  uma página; edital do `teste`, no gabarito ou na referência, é recusado), escreva `origem`
+  (edital, páginas, item) e `observacoes` (a armadilha), ponha a resposta ideal em `IDEAIS`
+  (`tests/unit/test_evals_armadilhas.py`) e rode `uv run radar avaliar validar` e o pytest.
+  Se nem a resposta ideal passa, a falha é do código: marque `limite_conhecido` começando com
+  "código, não o modelo:" e registre em `LIMITES_DO_CODIGO`. Hoje são 5 casos, de 4 causas:
+  art. 14 e soma condicional em consórcio (`sinais_do_texto`), hora colada (`horas_do_texto`)
+  e "custo estimado ... sigiloso" (`_ORCAMENTO_SIGILOSO`).
 
 ## Conferir um gabarito (Augusto)
 

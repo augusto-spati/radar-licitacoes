@@ -1,0 +1,30 @@
+{
+  "nome": "indices-nome-e-limite-separados",
+  "origem": "pncp~11040912000103-1-000017/2026, páginas 29 e 30 (itens 16.6.3 (fórmulas de LC, LG e SG) e 16.6.3.1 (resultado igual ou maior a 1,00)) do texto do eval (evals/textos, conjunto ajuste). Dado público, já com a máscara de CPF/RG.",
+  "observacoes": "Armadilha: os nomes dos índices estão numa página (fórmulas de LC, LG e SG) e o limite na seguinte (\"resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos\"). Os 3 faltaram no gabarito de referência (auditoria de 2026-11-30). Positivo: LC, LG e SG >= 1.",
+  "edital": "pncp~11040912000103-1-000017/2026",
+  "paginas": [
+    " \nObs. As Demonstrações Contábeis compreendem: DMPL (Demonstração das \nMutações do Patrimônio \nLíquido) ou DFC (Demonstração dos Fluxos de Caixa) \n \nSOCIEDADES DE RESPONSABILIDADE LIMITADA (LTDA): \n- Por fotocópia do livro Diário, inclusive com os Termos de Abertura e de \nEncerramento, devidamente autenticado na Junta Comercial da sede ou domicílio \nda licitante ou em outro órgão equivalente, ou \n- Por fotocópia do Balanço e da Demonstração Contábil devidamente registrado ou \nautenticado na Junta Comercial da sede ou domicílio da licitante. \nObs. A Demonstração Contábil compreende: DRE (Demonstração do Resultado do \nExercício). \n \nMICROEMPRESAS E DAS EMPRESAS DE PEQUENO PORTE 'SIMPLES': \n- Por fotocópia do Balanço Patrimonial e da Demonstração Contábil devidamente \nregistrado ou autenticado na Junta Comercial da sede ou domicílio da licitante; \nObs. A Demonstração Contábil compreende: DRE (Demonstração do Resultado do \nExercício) \n \nSOCIEDADE CRIADA NO EXERCÍCIO EM CURSO: \n- Fotocópia do Balanço de Abertura, devidamente registrado ou autenticado na \nJunta Comercial da sede ou domicílio da licitante; \n \n16.6.2.2 - No caso de empresa constituída no exercício social vigente, com menos \nde um exercício financeiro, admite-se a apresentação de Balanço de Abertura ou \ndo último balanço patrimonial levantado, conforme o caso. \n \n16.6.2.3 - É admissível o balanço intermediário, se decorrer de lei ou \ncontrato/estatuto social. \n \n16.6.3 - A licitante deverá apresentar memorial de cálculo, com base no Balanço \ndo último exercício social, comprovando a boa situação financeira da empresa, de \nacordo com os seguintes índices: \n \n a) Liquidez Corrente LC = AC \nPC \n b) Liquidez Geral LG = AC + RLP \nPC + ELP \n c) Solvência Geral SG = AT \nPC+ELP \n  AC - Ativo Circulante   PC - Passivo Circulante \n  RLP - Realizável a Longo Prazo ELP - Exigível a Longo Prazo \n  PL - Patrimônio Líquido  AT - Ativo Total ",
+    " \nET - Exigível Total \n \n16.6.3.1 - A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A \n1,00 (UM), nos índices acima referidos. A empresa licitante que não apresentar o \nmemorial de cálculo dos índices, a pregoeira se reserva o direito de calcular. \n \n16.6.3.2 – O balanço patrimonial e as demonstrações contábeis deverão estar \nassinados por Contador ou por outro profissional equivalente, devidamente \nregistrado no Conselho Regional de Contabilidade e pelo proprietário da empresa \nlicitante. \n \n16.6.3.3 – O balanço emitido via Sistema Público de Escrituração Fiscal Digital - \nSped Fiscal, será aceito devidamente autenticado, mediante recibo de entrega \nemitido pelo Sped, conforme autoriza o art. 78–A, §1.º e § 2.º do Decreto n.º \n1.800/1996, alterado pelo Decreto n.º 8.683/2016. \n \n16.6.4 - Certidão negativa de falência ou recuperação judicial expedida dentro \nde um prazo máximo de 90 (noventa) dias anteriores à sessão de entrega e \nabertura dos envelopes de habilitação, pelo distribuidor da sede da pessoa jurídica, \nou dentro do prazo de validade constante no documento. \n \n16.6.4.1 - Só será permitida a participação de empresas em recuperação judicial e \nextrajudicial se comprovada, respectivamente, a aprovação ou a homologação do \nplano de recuperação pelo juízo competente e apresentada certidão emitida pelo \njuízo da recuperação, que ateste a aptidão econômica e financeira para o certame.  \n \n16.6.4.2 - Nos casos em que a Certidão de Falência apresentada no certame não \nabranger os processos distribuídos de forma eletrônica, a exemplo do Estado de \nPernambuco, a empresa deverá apresentar, na forma do art. 69 da Lei Federal nº \n14.133/2021, a Certidão Negativa também referente aos Processos Eletrônicos. \n \n17 - OUTRAS DISPOSIÇÕES QUANTO À HABILITAÇÃO \n \n17.1 - As empresas licitantes que se enquadrarem na categoria de \nME/EPP/MEI/COOP deverão apresentar toda a documentação requerida, mesmo \nque apresente qualquer restrição quanto à sua REGULARIDADE FISCAL E \nTRABALHISTA, a fim de que possa ser aplicado o disposto do artigo 43 da Lei \nComplementar 123/06, alterada pelas Leis Complementares 128/2008, 147/2014 \ne 155/2016 e Decretos 8.538/2015, 10.273/2020. \n \n17.1.1 – Havendo restrição na regularidade fiscal e trabalhista da \nME/EPP/MEI/COOP, será assegurado o prazo de 05 (cinco) dias úteis, cujo \ntermo inicial corresponderá ao momento em que o proponente for declarado \nvencedor do certame, prorrogável por igual período, a critério da Administração, "
+  ],
+  "esperado": [
+    {
+      "campo": "indices_contabeis",
+      "indice": "lc",
+      "operador": ">=",
+      "numero": 1
+    },
+    {
+      "campo": "indices_contabeis",
+      "indice": "lg",
+      "operador": ">=",
+      "numero": 1
+    },
+    {
+      "campo": "indices_contabeis",
+      "indice": "sg",
+      "operador": ">=",
+      "numero": 1
+    }
+  ]
+}

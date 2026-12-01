@@ -1,0 +1,28 @@
+{
+  "nome": "cabecalho-participacao-exclusiva",
+  "origem": "pncp~46634523000190-1-000284/2026, página 1 (preâmbulo (PARTICIPAÇÃO EXCLUSIVA, data da sessão, critério e modo de disputa)) do texto do eval (evals/textos, conjunto ajuste). Dado público, já com a máscara de CPF/RG.",
+  "observacoes": "Armadilha: o cabeçalho decide quem participa (\"PARTICIPAÇÃO EXCLUSIVA\", item único para ME/EPP) e traz a sessão com hora em formato raro (\"23/03/2026 ÀS 08H00M\"). O gabarito de referência perdeu o ME/EPP e deixou a hora nula (auditoria de 2026-11-30). Positivo: exclusiva, sessão em 23/03/2026, menor preço, modo aberto. A hora fica de fora: `horas_do_texto` não lê \"08H00M\" (limite do código, não do modelo).",
+  "edital": "pncp~46634523000190-1-000284/2026",
+  "paginas": [
+    "Rua Dr. Júlio de Faria, nº 518 - Centro | CEP 18650-047 | São Manuel (SP) | +55 14 38124400 \nSECRETARIA DE \nADMINISTRAÇÃO \nSETOR DE LICITAÇÕES \n municipiodesaomanuel  municipiodesaomanuel licitacao@saomanuel.sp.gov.br  \n \nPREGÃO ELETRÔNICO N° 90025/2026 \nEDITAL Nº 29/2026 \nPROCESSO ADMINISTRATIVO N° 1915/2026 \nCÓDIGO UASG: 987103 \nPARTICIPAÇÃO EXCLUSIVA \n O Município de São Manuel/SP, torna pública a quem possa interessar, a abertura da licitação \nna modalidade PREGÃO, na forma ELETRÔNICA, visando a obtenção de propostas para o objeto licitado, \nconsoante especificações constantes dos Anexos, que passam a fazer parte do presente edital, a qual \nserá processada e julgada em conformidade com a Lei Federal nº 14.133 de 2021, Decreto Federal nº \n11462 de 2023, Decreto Municipal nº 4139 de 2024 e demais dispositivos legais aplicáveis bem como \npelas condições específicas deste edital e dos demais documentos que o integram.  \nDATA DA SESSÃO PÚBLICA: 23/03/2026 ÀS 08H00M \nLOCAL: www.gov.br/compras/pt-br \nCRITÉRIO DE JULGAMENTO: menor preço \nMODO DE DISPUTA: aberto  \nREFERÊNCIA DE TEMPO: Para todas as referências de tempo será observado o horário de Brasília /DF. \nDÚVIDAS EM RELAÇÃO À OPERAÇÃO DO SISTEMA: consultar o sítio  www.gov.br/compras/pt-br. \n1. DO OBJETO \n1.1. O objeto da presente licitação é o registro de preços para possível contratação de empresa \nespecializada para eventual prestação de serviço hora de caminhão combinando hidrojato e alto vácuo, \ndeve - se à necessidade de suprir a demanda de limpeza e desentupimento de tubulações de rede de \nesgotos, bueiros, fossas, caixas de gorduras, bocas de lobo e galerias de águas pluviais do Município, \nconforme condições, quantidades e exigências estabelecidas neste Edital e seus anexos. \n1.2. A licitação será realizada em único item. \n2. DA PARTICIPAÇÃO NA LICITAÇÃO \n2.1. Poderão participar deste Pregão os interessados que estiverem previamente credenciados no \nSistema de Cadastramento Unificado de Fornecedores - SICAF e no Sistema de Compras do Governo \nFederal (www.gov.br/compras) \n2.1.1. Os interessados deverão atender às condições exigidas no cadastramento no Sicaf até o terceiro \ndia útil anterior à data prevista para recebimento das propostas. "
+  ],
+  "esperado": [
+    {
+      "campo": "me_epp",
+      "valor": "exclusiva"
+    },
+    {
+      "campo": "prazos_processo",
+      "tipo": "sessao",
+      "data": "2026-03-23"
+    },
+    {
+      "campo": "riscos.criterio_julgamento",
+      "tipo": "menor_preco"
+    },
+    {
+      "campo": "riscos.modo_disputa",
+      "tipo": "aberto"
+    }
+  ]
+}

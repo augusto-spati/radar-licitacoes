@@ -1,0 +1,21 @@
+{
+  "nome": "impugnacao-3o-dia-util-com-data",
+  "origem": "pncp~20920575000130-1-000039/2026, página 5 (item 4.1 (impugnação e esclarecimento até o 3º dia útil, isto é, até 27/01/2027)) do texto do eval (evals/textos, conjunto ajuste). Dado público, já com a máscara de CPF/RG.",
+  "observacoes": "Armadilha: o prazo de impugnação e de esclarecimento vem como ordinal (\"até o 3º (terceiro) dia útil que anteceder a data de abertura\") e com a data calculada pelo próprio edital (27/01/2027). Faltou no gabarito de referência (auditoria de 2026-11-30). Positivo: impugnação e esclarecimento, 3 dias antes.",
+  "edital": "pncp~20920575000130-1-000039/2026",
+  "paginas": [
+    "3. DOS RECURSOS ORÇAMENTÁRIOS\n3.1.As despesas para atender a esta licitação estão programadas em dotação \norçamentária própria, na classificação abaixo:\nGestão/Unidade: \n02.09.01.17.512.0447.1050.4.4.90.51.00 / 620\nFonte de recurso: 1.700.000.0000\n3.2.Por ultrapassar o exercício financeiro, as despesas dos exercícios subsequentes \ncorrerão à conta das dotações consignadas nas respectivas leis orçamentárias, \nobservada a compatibilidade com o Plano Plurianual (arts. 105 e 150 da Lei nº \n14.133/2021).\n4. PEDIDOS DE ESCLARECIMENTO E IMPUGNAÇÕES\n4.1.Qualquer pessoa poderá impugnar este edital de licitação por irregularidade na \naplicação da Lei ou para solicitar esclarecimentos sobre os seus termos, através do e-\nmail: licitacao@pains.mg.gov.br ou através de carta protocolizada na Seção de Licitações \nda Prefeitura Municipal de Pains, até o 3º (terceiro) dia útil que anteceder a data de \nabertura do certame, isto é, até 27/01/2027 (art. 164 da Lei nº 14.133/2021).\n4.2.Os pedidos protocolados após o prazo do item 4.1 não serão conhecidos como \nimpugnação ou pedido de esclarecimento, sem prejuízo da apuração, pela Administração, \nde eventual irregularidade noticiada.\n4.3.As respostas aos pedidos de esclarecimento e às impugnações serão decididas \npelo(a) Agente de Contratação e divulgadas em até 3 (três) dias úteis, limitado ao último \ndia útil anterior à data de abertura do certame (art. 164, parágrafo único, da Lei nº \n14.133/2021), diretamente na Plataforma AMM Licita, podendo ser acessadas por todos \nos interessados.\n5. CLÁUSULA DE ADESÃO\n5.1.O protocolo da Proposta implica, independentemente de declaração expressa por \nparte do Licitante, a aceitação integral e irretratável dos termos deste Edital, seus anexos \ne instruções, bem como a observância dos regulamentos administrativos e das normas \ntécnicas, gerais ou especiais, aplicáveis. Obriga, ainda, à observância dos preceitos \nlegais e regulamentares em vigor e a responsabilidade pela fidelidade e legitimidade das \ninformações e dos documentos apresentados em qualquer fase do processo.\n6. CONDIÇÕES PARA PARTICIPAÇÃO\n6.1.Poderão participar desta Concorrência interessados cujo ramo de atividade seja a \nexecução de obras e serviços compatível com o objeto desta licitação, devidamente \nreconhecidas pelo Conselho Regional de Engenharia e Agronomia – CREA ou pelo \nConselho de Arquitetura e Urbanismo do Brasil – CAU, e que estejam com \nCredenciamento regular na plataforma AMM Licita:"
+  ],
+  "esperado": [
+    {
+      "campo": "prazos_processo",
+      "tipo": "impugnacao",
+      "dias_antes": 3
+    },
+    {
+      "campo": "prazos_processo",
+      "tipo": "esclarecimento",
+      "dias_antes": 3
+    }
+  ]
+}
