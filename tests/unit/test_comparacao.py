@@ -76,7 +76,7 @@ P = _perfil
         (E(garantia_proposta_percentual=_valor("1")), P(), "garantia_proposta_percentual", "atende"),
         (E(garantia_contratual_percentual=_valor("5")), P(), "garantia_contratual_percentual", "atende"),
         (E(garantia_contratual_percentual=_valor("10")), P(), "garantia_contratual_percentual", "verificar"),
-        (E(garantia_contratual_percentual=_valor(None)), P(), "garantia_contratual_percentual", "verificar"),
+        (E(garantia_contratual_percentual=_valor(None)), P(), "garantia_contratual_percentual", "informativo"),
         (E(visita_tecnica=_cat("obrigatoria")), P(), "visita_tecnica", "atende"),
         (E(visita_tecnica=_cat("obrigatoria")), P(faz_visita_tecnica=False), "visita_tecnica", "nao_atende"),
         (E(visita_tecnica=_cat("facultativa")), P(faz_visita_tecnica=False), "visita_tecnica", "atende"),
@@ -326,3 +326,69 @@ def test_conflito_de_valor_fica_o_mais_restritivo() -> None:
     visita = _cat("obrigatoria", conflito=True)
     comparacao = comparar(Exigencias(visita_tecnica=visita), _perfil(), incompleta=False)
     assert "ficou o mais restritivo" in comparacao.itens[0].motivo
+
+
+# Documentos de rotina e garantia sem percentual não travam o veredito (01/12/2026): qualquer
+# empresa regular tira certidão, contrato social e balanço; a garantia é decisão financeira.
+
+
+def test_so_documentos_de_rotina_faltando_e_informativo() -> None:
+    exigencias = Exigencias(
+        documentos=[
+            _cat("certidao_trabalhista"),
+            _cat("contrato_social"),
+            _cat("balanco_patrimonial"),
+        ]
+    )
+    comparacao = comparar(exigencias, _perfil(documentos=[]), incompleta=False)
+    [item] = comparacao.itens
+    assert item.situacao == "informativo"
+    assert "certidao_trabalhista" in item.motivo and "rotina" in item.motivo
+    assert comparacao.veredito == "apto"
+
+
+def test_documento_fora_da_rotina_faltando_continua_verificar() -> None:
+    exigencias = Exigencias(documentos=[_cat("certidao_federal"), _cat("registro_conselho")])
+    comparacao = comparar(exigencias, _perfil(documentos=[]), incompleta=False)
+    [item] = comparacao.itens
+    assert item.situacao == "verificar"
+    assert "registro_conselho" in item.motivo
+    assert comparacao.veredito == "verificar"
+
+
+def test_documento_outro_continua_verificar() -> None:
+    comparacao = comparar(Exigencias(documentos=[_cat("outro")]), _perfil(), incompleta=False)
+    assert _situacao(comparacao, "documentos") == "verificar"
+
+
+def test_documento_de_rotina_em_duvida_continua_verificar() -> None:
+    duvida = CategoriaEvidencia(valor="certidao_estadual", trecho="t", pagina=2, duvida=True)
+    comparacao = comparar(Exigencias(documentos=[duvida]), _perfil(documentos=[]), incompleta=False)
+    assert _situacao(comparacao, "documentos") == "verificar"
+
+
+def test_documento_de_rotina_em_conflito_continua_verificar() -> None:
+    comparacao = comparar(
+        Exigencias(documentos=[_cat("certidao_estadual", conflito=True)]),
+        _perfil(documentos=[]),
+        incompleta=False,
+    )
+    assert _situacao(comparacao, "documentos") == "verificar"
+
+
+@pytest.mark.parametrize(
+    "campo", ["garantia_proposta_percentual", "garantia_contratual_percentual"]
+)
+def test_garantia_sem_percentual_e_informativa(campo: str) -> None:
+    comparacao = comparar(Exigencias(**{campo: _valor(None)}), _perfil(), incompleta=False)
+    [item] = comparacao.itens
+    assert item.situacao == "informativo"
+    assert "sem percentual" in item.motivo
+    assert comparacao.veredito == "apto"
+
+
+def test_garantia_acima_do_maximo_continua_verificar() -> None:
+    comparacao = comparar(
+        Exigencias(garantia_contratual_percentual=_valor("10")), _perfil(), incompleta=False
+    )
+    assert _situacao(comparacao, "garantia_contratual_percentual") == "verificar"

@@ -224,9 +224,13 @@ def _monetario(
 def _garantia(campo: str, exigido: ValorEvidencia, maxima: Decimal) -> ItemComparacao:
     texto_perfil = f"até {_numero(maxima)}%"
     if exigido.numero is None:
+        # Sem o percentual não há o que comparar, e a garantia é decisão financeira (custo do
+        # seguro-garantia), não requisito de habilitação: não trava o veredito.
         return _item(
-            campo, "verificar", "percentual não informado", texto_perfil,
-            "garantia exigida sem percentual", exigido,
+            campo, "informativo", "percentual não informado", texto_perfil,
+            "garantia exigida sem percentual no trecho (decisão financeira, não habilita nem"
+            " inabilita)",
+            exigido,
         )  # fmt: skip
     texto_exigido = f"{_numero(exigido.numero)}%"
     if exigido.numero <= maxima:
@@ -400,6 +404,37 @@ def _indice(
     return _item(campo, "nao_atende", texto_exigido, texto_perfil, "fora do limite", exigido)
 
 
+# Documentos que qualquer empresa regular tira (certidões de regularidade, contrato social,
+# balanço, declaração do art. 7º XXXIII): faltar no perfil não trava o veredito. Ficam de fora
+# o registro no conselho (depende da empresa), o piso de faturamento e o `outro` (sem saber
+# o que é, não dá para dizer que é rotina).
+DOCUMENTOS_DE_ROTINA: frozenset[str] = frozenset(
+    {
+        "certidao_federal",
+        "certidao_fgts",
+        "certidao_trabalhista",
+        "certidao_estadual",
+        "certidao_municipal",
+        "certidao_falencia",
+        "balanco_patrimonial",
+        "contrato_social",
+        "declaracao_menor",
+    }
+)
+
+
+def _em_disputa(exigidos: list[CategoriaEvidencia]) -> bool:
+    """Algum trecho em conflito, com divergência entre fontes, só de comunicado ou com o 2º
+    modelo discordando: aí o documento de rotina não sai informativo sem conferir."""
+    return any(
+        d.conflito
+        or getattr(d, "divergencia", "")
+        or getattr(d, "origem", "") == "comunicado"
+        or getattr(d, "verificacao", "") == "divergente"
+        for d in exigidos
+    )
+
+
 def _documentos(exigidos: list[CategoriaEvidencia], perfil: Perfil) -> ItemComparacao:
     # O mesmo valor pode vir em mais de um trecho (`DOCUMENTOS_POR_TRECHO`): listado uma vez.
     valores = list(dict.fromkeys(d.valor for d in exigidos))
@@ -407,6 +442,9 @@ def _documentos(exigidos: list[CategoriaEvidencia], perfil: Perfil) -> ItemCompa
     # `verificar`, mesmo com o valor no perfil (o perfil não guarda o faturamento).
     a_conferir = [v for v in valores if v in DOCUMENTOS_POR_TRECHO]
     faltam = [v for v in valores if v not in perfil.documentos and v not in a_conferir]
+    # Documento de rotina que falta no perfil não trava: qualquer empresa regular o tira.
+    faltam_rotina = [v for v in faltam if v in DOCUMENTOS_DE_ROTINA]
+    faltam = [v for v in faltam if v not in DOCUMENTOS_DE_ROTINA]
     exigido = ", ".join(valores)
     primeiro = exigidos[0]
     motivos = []
@@ -417,10 +455,23 @@ def _documentos(exigidos: list[CategoriaEvidencia], perfil: Perfil) -> ItemCompa
     em_duvida = [v for v in valores if any(d.duvida for d in exigidos if d.valor == v)]
     if em_duvida:
         motivos.append(f"trecho sem o assunto do documento: confira {', '.join(em_duvida)}")
+    rotina = (
+        f"documentos de rotina, que qualquer empresa regular tira: {', '.join(faltam_rotina)}"
+        if faltam_rotina
+        else ""
+    )
     if motivos:
         return _item(
             "documentos", "verificar", exigido, ", ".join(perfil.documentos),
-            "; ".join(motivos), primeiro,
+            "; ".join([*motivos, rotina] if rotina else motivos), primeiro,
+        )  # fmt: skip
+    if rotina:
+        # `_item` não leva o informativo a `verificar` por conflito ou divergência: a disputa
+        # entre trechos é checada aqui, e aí o documento de rotina também fica a conferir.
+        situacao: Situacao = "verificar" if _em_disputa(exigidos) else "informativo"
+        return _item(
+            "documentos", situacao, exigido, ", ".join(perfil.documentos),
+            f"o perfil não lista {rotina}", primeiro,
         )  # fmt: skip
     return _item(
         "documentos", "atende", exigido, ", ".join(perfil.documentos),

@@ -378,6 +378,19 @@ No conjunto de teste, que ficou fora da arbitragem e mostra quanto o resultado g
 - Verificação cruzada dos campos decisivos com o Sonnet 5.5, só nos itens de peso 3, dentro do teto.
 - As regras de prompt propostas pelo diagnóstico das armadilhas: BDI máximo do licitante, sessão no preâmbulo, tabela de pontuação e índice por remissão. As 5 falhas que sobram no Haiku são do modelo.
 
+## O que não trava mais o veredito (01/12/2026)
+
+Dos 57 editais abertos reanalisados com o Haiku 5.5, 32 ficaram em `verificar` com 378 itens a conferir. A maior parte vem do perfil quase vazio. Dois tipos de item não dizem nada sobre a empresa poder ou não participar, e passaram a ser `informativo`:
+
+- **Documento de rotina** que falta no perfil: certidões (federal, FGTS, trabalhista, estadual, municipal, falência), contrato social, balanço e a declaração do art. 7º XXXIII. Qualquer empresa regular os tira. Continuam `verificar`:
+  - o registro no conselho;
+  - o piso de faturamento;
+  - o `outro`;
+  - o documento com trecho em dúvida, em conflito, só de comunicado ou com o 2º modelo discordando.
+- **Garantia sem percentual no trecho.** A garantia é decisão financeira, não requisito de habilitação. A garantia acima do máximo do perfil continua `verificar`.
+
+As análises já gravadas mudam com `radar recomparar`, que não chama a IA.
+
 ## O que depende do Augusto
 
 1. **Conferir os 12 gabaritos marcados "não conferido".** Para cada um, ler o edital, corrigir o JSON e mudar `conferido` para `true`, com nome e data. Vários itens estão anotados como "conferir" nas observações. Um ponto já sinalizado: capital e patrimônio alternativos (editais 249, 118 e 119) ficaram com o mesmo valor nos dois campos, e a decisão é dele.
