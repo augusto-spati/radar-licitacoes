@@ -13,11 +13,18 @@ from sqlalchemy.orm import Session, sessionmaker
 from typer.testing import CliRunner
 
 from radar import cli
-from radar.analise import AnaliseEdital, DocumentoEdital, RespostaLLM, saude_da_ia
+from radar.analise import (
+    AnaliseEdital,
+    DocumentoEdital,
+    RespostaLLM,
+    carregar_config_ia,
+    saude_da_ia,
+)
 from radar.analise.saude import TODAS
 from radar.comum import fabrica_sessao
 
 AGORA = datetime(2026, 11, 29, 12, tzinfo=UTC)
+IA_TOML = Path(__file__).resolve().parents[2] / "config" / "ia.toml"
 MODELO = "modelo-teste"
 runner = CliRunner()
 
@@ -205,7 +212,7 @@ def test_cli_evals_relatorio_sem_conferidos_nao_abre_o_banco(
 def test_cli_evals_relatorio_com_um_conferido(
     fabrica: sessionmaker[Session], tmp_path: Path
 ) -> None:
-    from radar.analise import Exigencias, Gabarito, TextoEval, versao_prompt_atual
+    from radar.analise import Exigencias, Gabarito, TextoEval, versao_prompt_configurada
     from radar.analise.evals import hash_dos_documentos
     from radar.analise.exigencias import ValorEvidencia
 
@@ -242,7 +249,9 @@ def test_cli_evals_relatorio_com_um_conferido(
                 "pncp",
                 "1-1-000001/2026",
                 1,
-                versao_prompt_atual(),
+                # A versão da rodada de produção: com a arbitragem (ligada no ia.toml). Com a
+                # versão sem ela, a análise saía "incomparável".
+                versao_prompt_configurada(IA_TOML, carregar_config_ia(IA_TOML)),
                 veredito="inapto",
                 hash_documentos=hash_dos_documentos(texto),
                 exigencias=exigencias.model_dump(mode="json"),
@@ -258,3 +267,20 @@ def test_cli_evals_relatorio_com_um_conferido(
     assert "comparados: 1" in resultado.output
     assert "precisão do lastro: 1.00 (1 de 1" in resultado.output
     assert "falso apto causado pela extração: 0 de 0" in resultado.output
+
+
+@pytest.mark.parametrize("comando", [["ia", "saude"], ["avaliar", "amostra"]])
+def test_secao_da_arbitragem_quebrada_da_erro_claro(
+    comando: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cli, "_criar_sessao", _sem_banco)
+    quebrado = IA_TOML.read_text(encoding="utf-8").replace(
+        "[arbitragem_conflitos]\nativa = true", '[arbitragem_conflitos]\nativa = "sim"'
+    )
+    arquivo = tmp_path / "ia.toml"
+    arquivo.write_text(quebrado, encoding="utf-8")
+    monkeypatch.setenv("RADAR_CONFIG_IA", str(arquivo))
+    resultado = runner.invoke(cli.app, comando)
+    assert resultado.exit_code == 2
+    assert "ia.toml inválido" in resultado.output
+    assert "ativa precisa ser true ou false" in resultado.output

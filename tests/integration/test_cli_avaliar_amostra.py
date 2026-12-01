@@ -10,15 +10,14 @@ from sqlalchemy.orm import Session, sessionmaker
 from typer.testing import CliRunner
 
 from radar import cli
-from radar.analise import analises_recentes, versao_prompt_atual
+from radar.analise import analises_recentes, versao_prompt_configurada
 from radar.analise.modelos import AnaliseEdital
 from radar.analise.provedor import carregar_config_ia
 from radar.comum import Base, fabrica_sessao
 
 # O `avaliar amostra` lê as análises do modelo_padrao do config/ia.toml.
-MODELO = carregar_config_ia(
-    Path(__file__).resolve().parents[2] / "config" / "ia.toml"
-).modelo_padrao
+IA_TOML = Path(__file__).resolve().parents[2] / "config" / "ia.toml"
+MODELO = carregar_config_ia(IA_TOML).modelo_padrao
 runner = CliRunner()
 
 
@@ -59,7 +58,8 @@ def _analise(id_na_fonte: str, dia: int, versao: str, modelo: str = MODELO) -> A
 def test_amostra_le_as_mais_novas_da_versao_atual(
     fabrica: sessionmaker[Session], tmp_path: Path
 ) -> None:
-    atual = versao_prompt_atual()
+    # A versão da rodada de produção, com a arbitragem ligada no ia.toml.
+    atual = versao_prompt_configurada(IA_TOML, carregar_config_ia(IA_TOML))
     with fabrica() as sessao:
         sessao.add_all(
             [

@@ -876,7 +876,13 @@ def analisar_edital(
         if alvo.fonte == "sanepar" and leitura_parcial_de_comunicados(dep.documentos_sanepar):
             # Mais comunicados do que vagas: o que ficou de fora pode alterar a habilitação.
             incompleta = True
-        if dep.arbitragem is not None and dep.arbitragem.ativa and extraidos:
+        if (
+            dep.arbitragem is not None
+            and dep.arbitragem.ativa
+            and extraidos
+            # O mesmo modelo que extraiu (`--modelo` à mão) não é segunda opinião.
+            and dep.arbitragem.modelo != dep.modelo
+        ):
             # Depois da normalização, antes da comparação: os campos que decidem o veredito em
             # conflito vão a um 2º modelo, que escolhe entre os valores do edital (ou deixa o
             # conflito). Nunca levanta por causa do modelo.
@@ -886,7 +892,7 @@ def analisar_edital(
                 with engine_da_sessao(sessao).connect() as conexao:
                     return gasto_do_mes(conexao, agora, config_arbitragem.modelo)
 
-            arbitrar_conflitos(
+            arbitragem = arbitrar_conflitos(
                 exigencias,
                 documentos.paginas,
                 dep.provedor,
@@ -896,6 +902,16 @@ def analisar_edital(
                 documentos.retificacao,
                 documentos.informativas,
             )
+            if arbitragem.incompleta:
+                # Falha, teto ou falta de cache: grava sem a arbitragem na versão, para a
+                # próxima rodada (`ja_analisado` na versão com ela) tentar de novo, com a
+                # extração do cache. Uma queda do Sonnet ou o teto do mês na reanálise em massa
+                # não deixam o edital sem arbitragem para sempre.
+                versao = versao_prompt_atual(dep.verificacao)
+                logger.info(
+                    "arbitragem_a_refazer",
+                    extra={"fonte": alvo.fonte, "id_na_fonte": alvo.id_na_fonte},
+                )
         comparacao = comparar(exigencias, dep.perfil, incompleta)
         if (
             dep.verificacao is not None

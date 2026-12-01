@@ -50,6 +50,26 @@ from radar.analise.extrator import extrair_exigencias
 from radar.analise.provedor import Pedido, ProvedorRoteado, carregar_config_ia
 
 RAIZ = Path(__file__).resolve().parent.parent
+# Conflitos nos campos decisivos que `em_conflito` deixa de fora (candidato sem número conferido,
+# divergência de comunicado, só de comunicado): ficam como hoje, sem chamar o árbitro.
+FORA: list[str] = []
+_DECISIVOS = (
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+)
+
+
+def todos_em_conflito(exigencias: Exigencias) -> list[str]:
+    campos = [c for c in _DECISIVOS if getattr(getattr(exigencias, c), "conflito", False)]
+    return campos + [f"indice_{i.indice}" for i in exigencias.indices_contabeis if i.conflito]
+
+
 TOLERANCIA = Decimal("0.01")
 
 
@@ -196,6 +216,12 @@ def _medir_edital(
         return []
     texto = ler_texto(args.raiz, gabarito.edital)
     conflitos: list[Conflito] = em_conflito(exigencias)
+    arbitraveis = {c.campo for c in conflitos}
+    FORA.extend(
+        f"{gabarito.edital} {campo}"
+        for campo in todos_em_conflito(exigencias)
+        if campo not in arbitraveis
+    )
     antes: dict[str, Linha] = {}
     for conflito in conflitos:
         esperado = do_gabarito(gabarito.exigencias, conflito.campo)
@@ -242,7 +268,11 @@ def _relatorio(linhas: list[Linha], modelo: str, extracao: str, custo: Decimal) 
     saida = [
         f"# Arbitragem de conflitos: {modelo} sobre a extração de {extracao}",
         "",
-        "| Conflitos | Resolvidos | Certos | Errados | Sem gabarito p/ conferir | Ambíguos |"
+        f"Conflitos nos campos decisivos: {len(linhas) + len(FORA)}; fora da arbitragem"
+        f" (candidato sem número conferido, divergência ou só de comunicado): {len(FORA)}"
+        + "".join(f"\n- {f}" for f in FORA),
+        "",
+        "| Arbitrados | Resolvidos | Certos | Errados | Sem gabarito p/ conferir | Ambíguos |"
         " Recusados | Falhas | Custo (US$) |",
         "|---|---|---|---|---|---|---|---|---|",
         f"| {len(linhas)} | {len(resolvidos)} | {certos} | {errados} |"

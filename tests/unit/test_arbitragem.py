@@ -299,17 +299,45 @@ def test_resposta_malformada_nao_decide(texto: str) -> None:
     assert ("garantia_contratual_percentual", "recusada") in resultado.desfechos
 
 
-def test_candidato_sem_numero_conferido_nao_e_escolhido() -> None:
+def test_conflito_com_candidato_sem_numero_conferido_nao_vai_a_arbitragem() -> None:
+    # PL de R$ 200 mil (conferido) contra um número zerado (sem lastro), que pode ser o de
+    # R$ 1,2 milhão: escolher o conferido daria `atende` a um perfil de R$ 500 mil. O conflito
+    # fica (o mais restritivo e `verificar`) e o modelo nem é chamado.
     sem_lastro = ValorEvidencia(numero=None, trecho=DEZ, pagina=3, numero_sem_lastro=True)
-    cinco = ValorEvidencia(numero=Decimal(5), trecho=CINCO, pagina=2)
-    garantia = cinco.model_copy(update={"conflito": True, "candidatos": [cinco, sem_lastro]})
-    conflito = Conflito("garantia_contratual_percentual", garantia)
-    enviado = _enviado(conflito)
-    lida = RespostaArbitragem(
-        ambiguo=False, valor_escolhido_indice=1, motivo="o outro vale", trecho_decisivo=CINCO
+    duzentos = ValorEvidencia(numero=Decimal(200000), trecho=CINCO, pagina=2)
+    exigencias = Exigencias(
+        patrimonio_liquido_minimo=duzentos.model_copy(
+            update={"conflito": True, "candidatos": [duzentos, sem_lastro]}
+        )
     )
-    assert escolha_valida(conflito, lida, enviado) is None
-    assert escolha_valida(conflito, lida.model_copy(update={"valor_escolhido_indice": 0}), enviado)
+    assert em_conflito(exigencias) == []
+    falso = Falso({"patrimônio": _resposta(valor_escolhido_indice=0, motivo="o conferido vale")})
+    _rodar(exigencias, falso)
+    assert falso.pedidos == []
+    pl = exigencias.patrimonio_liquido_minimo
+    assert pl is not None and pl.conflito and not pl.arbitragem
+    item = _item(exigencias, "patrimonio_liquido_minimo")
+    assert item.situacao == "verificar"
+
+
+def test_indice_sem_operador_entre_os_candidatos_tambem_fica() -> None:
+    lg = IndiceContabil(indice="lg", operador=">=", numero=Decimal("1.5"), trecho=CINCO, pagina=2)
+    sem = IndiceContabil(indice="lg", operador=None, numero=Decimal(2), trecho=DEZ, pagina=3)
+    exigencias = Exigencias(
+        indices_contabeis=[lg.model_copy(update={"conflito": True, "candidatos": [lg, sem]})]
+    )
+    assert em_conflito(exigencias) == []
+
+
+@pytest.mark.parametrize(
+    "marca", [{"divergencia": "comunicado (p. 3) diz 10"}, {"origem": "comunicado"}]
+)
+def test_campo_que_a_comparacao_ja_trava_nao_vai_a_arbitragem(marca: dict[str, str]) -> None:
+    exigencias = _exigencias_em_conflito()
+    garantia = exigencias.garantia_contratual_percentual
+    assert garantia is not None
+    exigencias.garantia_contratual_percentual = garantia.model_copy(update=marca)
+    assert [c.campo for c in em_conflito(exigencias)] == ["consorcio"]
 
 
 def test_valor_final_e_sempre_um_dos_candidatos() -> None:
@@ -364,6 +392,51 @@ def test_erro_do_modelo_nao_muda_nada(erro: Exception, desfecho: str) -> None:
     resultado = _rodar(exigencias, Falso(erro=erro))
     assert exigencias.model_dump() == antes
     assert resultado.desfechos[0] == ("garantia_contratual_percentual", desfecho)
+
+
+class CacheQuebrado(Falso):
+    def tem_em_cache(self, pedido: Pedido) -> bool:
+        raise ConnectionError("banco fora do ar")
+
+
+def test_erro_fora_da_chamada_ao_modelo_volta_ao_de_hoje() -> None:
+    exigencias = _exigencias_em_conflito()
+    antes = exigencias.model_dump()
+    resultado = _rodar(exigencias, CacheQuebrado({"garantia contratual": ESCOLHE_CINCO}))
+    assert exigencias.model_dump() == antes
+    assert {d for _, d in resultado.desfechos} == {"falhou"}
+    assert resultado.incompleta
+
+
+def test_escolha_que_quebra_em_codigo_volta_ao_de_hoje(monkeypatch: pytest.MonkeyPatch) -> None:
+    import radar.analise.arbitragem as modulo
+
+    def quebra(*_: Any) -> None:
+        raise RuntimeError("bug")
+
+    monkeypatch.setattr(modulo, "escolha_valida", quebra)
+    exigencias = _exigencias_em_conflito()
+    antes = exigencias.model_dump()
+    resultado = _rodar(exigencias, Falso({"garantia contratual": ESCOLHE_CINCO}))
+    assert exigencias.model_dump() == antes
+    assert ("garantia_contratual_percentual", "falhou") in resultado.desfechos
+
+
+@pytest.mark.parametrize(
+    ("respostas", "erro", "incompleta"),
+    [
+        ({"garantia contratual": ESCOLHE_CINCO}, None, False),
+        ({}, None, False),  # ambíguo é decisão, não falha
+        ({}, ErroProvedor("fora do ar"), True),
+        ({}, RespostaAusente("x"), True),
+        ({}, TetoAtingido("teto"), True),
+    ],
+)
+def test_resultado_incompleto_so_com_falha_teto_ou_sem_cache(
+    respostas: dict[str, str], erro: Exception | None, incompleta: bool
+) -> None:
+    resultado = _rodar(_exigencias_em_conflito(), Falso(respostas, erro))
+    assert resultado.incompleta is incompleta
 
 
 def test_desligada_nao_chama() -> None:

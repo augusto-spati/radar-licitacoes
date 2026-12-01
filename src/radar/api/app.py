@@ -21,6 +21,7 @@ from radar.analise import (
     carregar_catalogo,
     carregar_config_embeddings,
     carregar_config_ia,
+    carregar_config_verificacao,
     ler_campos_medidos,
     ler_perfil_resumo,
     medido,
@@ -236,6 +237,12 @@ def criar_app(
             versao_atual = versao_prompt_configurada(config.config_ia, config_ia)
         except (KeyError, TypeError, ValueError, ArithmeticError) as erro:
             logger.error("versao_da_analise_indisponivel", extra={"erro": repr(erro)})
+            # Só a arbitragem quebrada: a verificação continua na versão.
+            try:
+                verificacao = carregar_config_verificacao(config.config_ia, config_ia)
+                versao_atual = versao_prompt_atual(verificacao)
+            except (KeyError, TypeError, ValueError, ArithmeticError):
+                pass
     # Campos da extração com acerto medido (`[campos_medidos]`): sem o arquivo, nenhum (tudo
     # sai "a conferir"); seção quebrada não derruba a API, contém tudo.
     try:

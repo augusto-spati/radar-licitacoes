@@ -307,9 +307,9 @@ def test_modelo_da_api_da_anthropic_sem_chave_sai_2_antes_de_baixar(
         (("ativa = false", 'ativa = "false"'), (), "ativa precisa ser true ou false"),
         # Ligada, a família é comparada com o modelo que de fato extrai (`--modelo`).
         (("ativa = false", "ativa = true"), ("--modelo", "qwen.qwen3-32b-v1:0"), "outra família"),
-        # Arbitragem ligada com o Sonnet 5.5 ainda marcado só de avaliação: falha alto.
+        # Seção da arbitragem quebrada: falha alto, antes de qualquer chamada.
         (
-            ("[arbitragem_conflitos]\nativa = false", "[arbitragem_conflitos]\nativa = true"),
+            ("[arbitragem_conflitos]\nativa = true", '[arbitragem_conflitos]\nativa = "true"'),
             (),
             "arbitragem de conflitos inválida",
         ),
@@ -345,6 +345,8 @@ def test_teto_sai_1(
     _popular(fabrica)
     ia = (RAIZ / "config" / "ia.toml").read_text(encoding="utf-8")
     arquivo = tmp_path / "ia.toml"
+    # O teto da arbitragem (US$ 3) passaria do geral e a config sairia com 2: desligada aqui.
+    ia = ia.replace("[arbitragem_conflitos]\nativa = true", "[arbitragem_conflitos]\nativa = false")
     arquivo.write_text(ia.replace("teto_mensal_usd = 40.0", "teto_mensal_usd = 0.0001"), "utf-8")
     monkeypatch.setenv("RADAR_CONFIG_IA", str(arquivo))
 

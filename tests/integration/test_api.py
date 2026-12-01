@@ -1340,6 +1340,39 @@ def test_saude_ia_conta_a_analise_mais_nova(
     assert corpo["editais_versao_antiga"] == 1
 
 
+def test_saude_ia_com_arbitragem_quebrada_mantem_a_verificacao_na_versao(
+    sessao: Session, config_filtro: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from radar.analise import (
+        AnaliseEdital,
+        carregar_config_ia,
+        carregar_config_verificacao,
+        versao_prompt_atual,
+    )
+
+    ia = (RAIZ / "config" / "ia.toml").read_text(encoding="utf-8")
+    ia = ia.replace("[verificacao]\nativa = false", "[verificacao]\nativa = true")
+    ia = ia.replace("[arbitragem_conflitos]\nativa = true", '[arbitragem_conflitos]\nativa = "sim"')
+    arquivo = tmp_path / "ia.toml"
+    arquivo.write_text(ia, encoding="utf-8")
+    monkeypatch.setenv("RADAR_CONFIG_IA", str(arquivo))
+    verificacao = carregar_config_verificacao(arquivo, carregar_config_ia(arquivo))
+    assert verificacao.ativa
+    _gravar_analise(sessao, "78200482000110-1-000298/2026")
+    sessao.execute(
+        text("UPDATE analise_edital SET versao_prompt = :v"),
+        {"v": versao_prompt_atual(verificacao)},
+    )
+    assert sessao.query(AnaliseEdital).count() == 1
+    fabrica = cast(Callable[[], Session], lambda: _SessaoEmprestada(sessao))
+    cliente = TestClient(
+        criar_app(fabrica, config_filtro, relogio=lambda: AGORA, identidade_fixa=IDENTIDADE_LOCAL)
+    )
+
+    corpo = cliente.get("/api/saude-ia").json()
+    assert corpo["editais_versao_antiga"] == 0
+
+
 def test_saude_ia_sem_config_ia_da_503(
     sessao: Session, config_filtro: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

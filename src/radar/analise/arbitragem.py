@@ -47,7 +47,7 @@ from radar.analise.exigencias import (
     ValorEvidencia,
 )
 from radar.analise.extrator import delimitar
-from radar.analise.provedor import ConfigIA, Pedido, Provedor, validar_modelo
+from radar.analise.provedor import ConfigIA, Pedido, PrecoModelo, Provedor, validar_modelo
 from radar.analise.verificacao import trecho_valido
 
 logger = logging.getLogger(__name__)
@@ -201,7 +201,14 @@ _CATEGORIAS = ("visita_tecnica", "consorcio", "me_epp", "subcontratacao")
 
 def em_conflito(exigencias: Exigencias) -> list[Conflito]:
     """Os campos que decidem o veredito com `conflito`, dois ou mais candidatos e ainda não
-    arbitrados, na ordem da comparação."""
+    arbitrados, na ordem da comparação. Ficam de fora (o mais restritivo e `verificar`, como
+    sem a arbitragem):
+
+    - campo com algum candidato sem número conferido: o número zerado pode ser a exigência
+      maior (PL de R$ 200 mil conferido contra um zerado que era R$ 1,2 milhão), e escolher o
+      conferido daria `atende` sem lastro;
+    - campo com `divergencia` de comunicado ou só de comunicado (`origem`): a comparação dá
+      `verificar` de qualquer jeito, a chamada não mudaria o veredito."""
     e = exigencias
     pares: list[tuple[str, Evidencia | None]] = [(c, getattr(e, c)) for c in _ESCALARES]
     pares.extend((f"indice_{i.indice}", i) for i in e.indices_contabeis)
@@ -213,6 +220,9 @@ def em_conflito(exigencias: Exigencias) -> list[Conflito]:
         and evidencia.conflito
         and not evidencia.arbitragem
         and len(evidencia.candidatos) >= 2
+        and not evidencia.divergencia
+        and evidencia.origem != "comunicado"
+        and not any(sem_numero_conferido(campo, c) for c in evidencia.candidatos)
     ]
 
 
@@ -377,6 +387,9 @@ def aplicar(exigencias: Exigencias, conflito: Conflito, indice: int, motivo: str
 # --- A rodada de um edital ---
 
 Desfecho = Literal["resolvido", "ambiguo", "recusada", "falhou", "teto", "sem_cache"]
+# Desfechos em que a arbitragem não chegou a decidir: a análise é gravada sem a arbitragem na
+# versão, e a próxima rodada tenta de novo (Sonnet fora do ar, teto do mês na reanálise em massa).
+NAO_DECIDIDOS: frozenset[str] = frozenset({"falhou", "teto", "sem_cache"})
 
 
 @dataclass
@@ -388,6 +401,12 @@ class ResultadoArbitragem:
 
     def contagem(self) -> dict[str, int]:
         return dict(Counter(desfecho for _, desfecho in self.desfechos))
+
+    @property
+    def incompleta(self) -> bool:
+        """Algum conflito ficou sem decisão por falha, teto ou falta de cache (não por
+        `ambiguo` nem por resposta recusada, que são decisão e se repetiriam)."""
+        return any(desfecho in NAO_DECIDIDOS for _, desfecho in self.desfechos)
 
 
 def _em_cache(provedor: Provedor, pedido: Pedido) -> bool:
@@ -416,64 +435,91 @@ def arbitrar_conflitos(
     conflitos = em_conflito(exigencias)[: config.max_itens_por_edital]
     preco = config_ia.preco(config.modelo)
     for conflito in conflitos:
-        montado = montar_pedido(
-            conflito, paginas, config, paginas_de_retificacao, paginas_informativas
-        )
-        pedido = montado.pedido
-        if not _em_cache(provedor, pedido):
-            estimativa = estimar(pedido, preco)
-            if resultado.estimado_usd + estimativa > config.teto_edital_usd:
-                resultado.desfechos.append((conflito.campo, "teto"))
-                logger.warning("arbitragem_teto_edital", extra={"campo": conflito.campo})
-                continue
-            try:
-                gasto = gasto_mes()
-            except Exception:
-                logger.exception("arbitragem_gasto_ilegivel")
-                resultado.desfechos.append((conflito.campo, "falhou"))
-                break
-            if gasto + estimativa > config.teto_mensal_usd:
-                resultado.desfechos.append((conflito.campo, "teto"))
-                logger.warning(
-                    "arbitragem_teto_mensal",
-                    extra={"gasto_mes_usd": str(gasto), "teto_usd": str(config.teto_mensal_usd)},
-                )
-                continue
-            resultado.estimado_usd += estimativa
         try:
-            resposta = provedor.gerar(pedido)
-            lida = RespostaArbitragem.model_validate_json(resposta.texto)
-        except TetoAtingido:
-            resultado.desfechos.append((conflito.campo, "teto"))
-            logger.warning("arbitragem_teto_geral", extra={"campo": conflito.campo})
-            break
-        except RespostaAusente:
-            resultado.desfechos.append((conflito.campo, "sem_cache"))
-            logger.warning("arbitragem_sem_cache", extra={"campo": conflito.campo})
-            continue
-        except ValidationError as erro:
-            resultado.desfechos.append((conflito.campo, "recusada"))
-            logger.warning(
-                "arbitragem_invalida",
-                extra={"campo": conflito.campo, "erros": erro.error_count()},
+            desfecho, parar = _arbitrar_um(
+                exigencias,
+                conflito,
+                paginas,
+                provedor,
+                config,
+                preco,
+                gasto_mes,
+                resultado,
+                paginas_de_retificacao,
+                paginas_informativas,
             )
-            continue
-        except Exception as erro:  # fora do ar, chave ausente, throttling: não bloqueia
-            resultado.desfechos.append((conflito.campo, "falhou"))
+        except Exception as erro:  # banco, cache, bug: o campo fica como estava
+            desfecho, parar = "falhou", False
             logger.warning(
                 "arbitragem_falhou",
                 extra={"campo": conflito.campo, "erro": f"{type(erro).__name__}: {erro}"[:300]},
             )
-            continue
-        escolha = escolha_valida(conflito, lida, montado.enviado)
-        if escolha is None:
-            resultado.desfechos.append((conflito.campo, "ambiguo" if lida.ambiguo else "recusada"))
-            continue
-        aplicar(exigencias, conflito, *escolha)
-        resultado.desfechos.append((conflito.campo, "resolvido"))
+        resultado.desfechos.append((conflito.campo, desfecho))
+        if parar:
+            break
     if resultado.desfechos:
         logger.info(
             "arbitragem_concluida",
             extra={"modelo": config.modelo, "versao": VERSAO_ARBITRAGEM, **resultado.contagem()},
         )
     return resultado
+
+
+def _arbitrar_um(
+    exigencias: Exigencias,
+    conflito: Conflito,
+    paginas: list[str],
+    provedor: Provedor,
+    config: ConfigArbitragem,
+    preco: PrecoModelo,
+    gasto_mes: Callable[[], Decimal],
+    resultado: ResultadoArbitragem,
+    paginas_de_retificacao: frozenset[int],
+    paginas_informativas: frozenset[int],
+) -> tuple[Desfecho, bool]:
+    """Um conflito: (desfecho, parar a rodada). Erro do modelo vira desfecho; erro de outra
+    natureza sobe para `arbitrar_conflitos`, que o trata como falha."""
+    campo = conflito.campo
+    montado = montar_pedido(conflito, paginas, config, paginas_de_retificacao, paginas_informativas)
+    pedido = montado.pedido
+    if not _em_cache(provedor, pedido):
+        estimativa = estimar(pedido, preco)
+        if resultado.estimado_usd + estimativa > config.teto_edital_usd:
+            logger.warning("arbitragem_teto_edital", extra={"campo": campo})
+            return "teto", False
+        try:
+            gasto = gasto_mes()
+        except Exception:
+            logger.exception("arbitragem_gasto_ilegivel")
+            return "falhou", True
+        if gasto + estimativa > config.teto_mensal_usd:
+            logger.warning(
+                "arbitragem_teto_mensal",
+                extra={"gasto_mes_usd": str(gasto), "teto_usd": str(config.teto_mensal_usd)},
+            )
+            # O teto do mês vale para os outros conflitos também: não adianta seguir.
+            return "teto", True
+        resultado.estimado_usd += estimativa
+    try:
+        resposta = provedor.gerar(pedido)
+        lida = RespostaArbitragem.model_validate_json(resposta.texto)
+    except TetoAtingido:
+        logger.warning("arbitragem_teto_geral", extra={"campo": campo})
+        return "teto", True
+    except RespostaAusente:
+        logger.warning("arbitragem_sem_cache", extra={"campo": campo})
+        return "sem_cache", False
+    except ValidationError as erro:
+        logger.warning("arbitragem_invalida", extra={"campo": campo, "erros": erro.error_count()})
+        return "recusada", False
+    except Exception as erro:  # fora do ar, chave ausente, throttling: não bloqueia
+        logger.warning(
+            "arbitragem_falhou",
+            extra={"campo": campo, "erro": f"{type(erro).__name__}: {erro}"[:300]},
+        )
+        return "falhou", False
+    escolha = escolha_valida(conflito, lida, montado.enviado)
+    if escolha is None:
+        return ("ambiguo" if lida.ambiguo else "recusada"), False
+    aplicar(exigencias, conflito, *escolha)
+    return "resolvido", False
