@@ -12,6 +12,5 @@
       "campo": "consorcio",
       "maximo": 0
     }
-  ],
-  "limite_conhecido": "código, não o modelo: `sinais_do_texto` (normalizacao.py, `_CONSORCIO_PERMITIDO`) lê \"isoladamente ou em consórcio\" da lista de impedidos do art. 14 como consórcio permitido, mesmo com a resposta vazia do modelo. Medido em 2026-11-30 com a resposta ideal simulada (tests/unit/test_evals_armadilhas.py)."
+  ]
 }

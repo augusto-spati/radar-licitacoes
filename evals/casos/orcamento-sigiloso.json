@@ -15,6 +15,5 @@
       "campo": "valor_estimado",
       "maximo": 0
     }
-  ],
-  "limite_conhecido": "código, não o modelo: `_ORCAMENTO_SIGILOSO` (normalizacao.py) não reconhece \"custo estimado ... sigiloso\"; o achado com o trecho certo é descartado (dado_sem_lastro). Medido em 2026-11-30 com a resposta ideal simulada (tests/unit/test_evals_armadilhas.py)."
+  ]
 }

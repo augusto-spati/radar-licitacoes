@@ -530,13 +530,8 @@ def test_toda_armadilha_tem_resposta_ideal() -> None:
 # Armadilhas em que a falha é do código, não do modelo (`limite_conhecido` começa com
 # "código"): nem a resposta ideal passa. Quem corrigir o código vê este teste falhar e tira o
 # limite do caso. Valor: o pedaço da falha que o código causa.
-LIMITES_DO_CODIGO = {
-    "consorcio-art14-sem-clausula": "consorcio: 1 > 0",
-    "consorcio-art14-e-consorcio-publico": "consorcio: 1 > 0",
-    "consorcio-vedado-com-soma-condicional": "soma_em_consorcio: 2 > 0",
-    "sessao-hora-sem-minutos": "hora=None",
-    "orcamento-sigiloso": "orcamento_sigiloso: 0 < 1",
-}
+# Corrigidos no PR #85 (normalização e datas); caso novo que falhe por código entra aqui.
+LIMITES_DO_CODIGO: dict[str, str] = {}
 
 
 def test_limites_do_codigo_batem_com_os_casos() -> None:

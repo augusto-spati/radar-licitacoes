@@ -13,6 +13,5 @@
       "data": "2026-12-17",
       "hora": "10:00"
     }
-  ],
-  "limite_conhecido": "código, não o modelo: `horas_do_texto` (datas.py) não lê a hora colada nos dois-pontos (\"pública:10h\"); a hora da sessão sai nula mesmo com o trecho certo. Medido em 2026-11-30 com a resposta ideal simulada (tests/unit/test_evals_armadilhas.py)."
+  ]
 }
