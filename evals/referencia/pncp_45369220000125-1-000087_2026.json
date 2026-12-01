@@ -346,7 +346,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa moratória por dia de atraso injustificado",
         "numero": "0.5",
         "unidade": "%",
@@ -357,7 +357,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa compensatória por inexecução total do objeto",
         "numero": "10.0",
         "unidade": "%",

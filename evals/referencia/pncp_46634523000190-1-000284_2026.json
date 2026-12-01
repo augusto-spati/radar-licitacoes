@@ -201,7 +201,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa moratória por dia de atraso injustificado",
         "numero": "1",
         "unidade": "%",
@@ -212,7 +212,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa compensatória por inexecução total",
         "numero": "30",
         "unidade": "%",
@@ -256,7 +256,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa compensatória de 5% a 30% por fraude ou declaração falsa",
         "numero": "30",
         "unidade": "%",

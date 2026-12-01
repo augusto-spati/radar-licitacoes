@@ -495,7 +495,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "inexecução parcial do contrato",
         "numero": "5.0",
         "unidade": "%",
@@ -506,7 +506,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "inexecução parcial que cause grave dano à Administração ou ao interesse coletivo",
         "numero": "10.0",
         "unidade": "%",
@@ -517,7 +517,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "inexecução total",
         "numero": "20.0",
         "unidade": "%",

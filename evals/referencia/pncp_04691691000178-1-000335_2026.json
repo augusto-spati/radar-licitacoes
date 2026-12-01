@@ -467,7 +467,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa moratória por dia de atraso injustificado sobre o valor da parcela inadimplida",
         "numero": "0.5",
         "unidade": "%",
@@ -478,7 +478,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa moratória por dia de atraso na apresentação/reposição da garantia sobre o valor total do contrato, até 3%",
         "numero": "0.1",
         "unidade": "%",
@@ -489,7 +489,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa compensatória, alíneas e a h do 10.1, até 20% do valor do contrato",
         "numero": "20",
         "unidade": "%",
@@ -500,7 +500,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa compensatória por inexecução total do contrato, até 20%",
         "numero": "20",
         "unidade": "%",

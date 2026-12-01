@@ -400,7 +400,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa compensatória por inexecução total de etapa",
         "numero": "20",
         "unidade": "%",

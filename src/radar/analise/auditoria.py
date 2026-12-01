@@ -94,7 +94,10 @@ def _validar(campo: str, dados: dict[str, Any]) -> Any:
     return TypeAdapter(tipo).validate_python(dados)
 
 
-def _tipo_da_penalidade(trecho: str) -> str:
+def _tipo_da_penalidade(trecho: str, unidade: str = "") -> str:
+    """A regra de `normalizacao` (PR #85): percentual é multa; sem ele, a palavra do trecho."""
+    if "%" in unidade or sem_acento(unidade).startswith("percent"):
+        return "multa"
     plano = sem_acento(" ".join(trecho.split()))
     return "rescisao" if "rescis" in plano else "multa" if "multa" in plano else "outra"
 
@@ -113,7 +116,7 @@ def _convencao(campo: str, item: Any, notas: list[str], rotulo: str) -> Any:
     if campo != "riscos":
         return item
     if item.campo == "penalidade":
-        tipo = _tipo_da_penalidade(item.trecho)
+        tipo = _tipo_da_penalidade(item.trecho, item.unidade or "")
         if tipo != item.tipo:
             notas.append(
                 f"{rotulo}: penalidade tipo {item.tipo!r} → {tipo!r} (o pipeline tira o tipo das "

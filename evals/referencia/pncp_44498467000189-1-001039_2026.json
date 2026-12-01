@@ -444,7 +444,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa por dia de atraso na entrega",
         "numero": "0.5",
         "unidade": "%",
@@ -455,7 +455,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa por dia de atraso na execução",
         "numero": "0.5",
         "unidade": "%",
@@ -466,7 +466,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa diária por execução em desacordo com as especificações",
         "numero": "0.5",
         "unidade": "%",

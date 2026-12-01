@@ -439,7 +439,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa por dia de atraso na entrega (até 30 dias)",
         "numero": "0.33",
         "unidade": "%",
@@ -450,7 +450,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa por descumprimento do prazo de entrega",
         "numero": "5.0",
         "unidade": "%",
@@ -461,7 +461,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "rescisao",
+        "tipo": "multa",
         "descricao": "multa por recusa em assinar contrato, recusa na entrega ou rescisão",
         "numero": "15.0",
         "unidade": "%",
@@ -472,7 +472,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa por descumprimento de cláusula contratual (exceto prazo)",
         "numero": "20.0",
         "unidade": "%",

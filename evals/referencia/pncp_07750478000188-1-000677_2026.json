@@ -300,7 +300,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "rescisao",
+        "tipo": "multa",
         "descricao": "",
         "numero": "20.0",
         "unidade": "%",
@@ -322,7 +322,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "",
         "numero": "4.0",
         "unidade": "%",

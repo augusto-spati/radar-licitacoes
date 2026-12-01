@@ -230,7 +230,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa por inexecução total",
         "numero": "30.0",
         "unidade": "%",
@@ -241,7 +241,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa por inexecução parcial",
         "numero": "5.0",
         "unidade": "%",
@@ -252,7 +252,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "",
         "numero": "0.5",
         "unidade": "%",

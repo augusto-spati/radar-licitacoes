@@ -420,7 +420,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa compensatória por inexecução total do contrato (alínea c)",
         "numero": "25.0",
         "unidade": "%",
@@ -442,7 +442,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "",
         "numero": "30.0",
         "unidade": "%",

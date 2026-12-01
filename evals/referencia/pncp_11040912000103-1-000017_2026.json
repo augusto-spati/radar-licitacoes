@@ -329,7 +329,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa compensatória por infrações dos incisos VIII a XI",
         "numero": "5.0",
         "unidade": "%",
@@ -340,7 +340,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa moratória por dia de atraso injustificado sobre o valor da parcela inadimplida",
         "numero": "0.1",
         "unidade": "%",
@@ -351,7 +351,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa moratória por atraso na apresentação/reposição da garantia, até 10% do contrato",
         "numero": "0.1",
         "unidade": "%",

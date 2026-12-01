@@ -221,7 +221,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa por inexecução parcial do contrato",
         "numero": "20.0",
         "unidade": "%",
@@ -232,7 +232,7 @@
       },
       {
         "campo": "penalidade",
-        "tipo": "outra",
+        "tipo": "multa",
         "descricao": "multa por fraude, declaração falsa ou inexecução total",
         "numero": "20.0",
         "unidade": "%",
