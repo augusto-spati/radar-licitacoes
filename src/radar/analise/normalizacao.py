@@ -10,6 +10,8 @@ from dataclasses import dataclass, replace
 from decimal import Decimal
 from difflib import SequenceMatcher
 
+from pydantic import BaseModel
+
 from radar.analise.datas import datas_do_texto, horas_do_texto
 from radar.analise.exigencias import (
     CAMPOS_RISCO,
@@ -108,7 +110,10 @@ class Sinal:
 # de contrato executado em consórcio, "na hipótese de participação sob o regime de consórcio",
 # "quando permitida a participação de consórcio") é descartado (`consorcio_hipotetico`): não
 # põe mais em conflito a vedação do 12.2 e da Sanepar.
-VERSAO_DO_POS_PROCESSAMENTO = "2026-12-01.1"
+# 2026-12-01.2: garantia acima do teto legal (30%, art. 99 da Lei 14.133) é descartada (o 85%
+# da garantia adicional da proposta inexequível); campo em conflito guarda um candidato por
+# valor (`candidatos`), o que a arbitragem de conflitos (`arbitragem.py`) recebe.
+VERSAO_DO_POS_PROCESSAMENTO = "2026-12-01.2"
 
 
 def sem_acento(texto: str) -> str:
@@ -1794,7 +1799,27 @@ def _juntar_valores(candidatos: list[ValorEvidencia]) -> ValorEvidencia | None:
     distintos = {c.numero for c in com_numero}
     maior = max(com_numero, key=lambda c: c.numero or Decimal(0))
     duvida = any(c.numero_sem_lastro for c in candidatos)
-    return maior.model_copy(update={"conflito": len(distintos) > 1 or duvida})
+    if len(distintos) > 1 or duvida:
+        # Candidato sem número e sem marca de lastro não diz valor nenhum: fica de fora.
+        com_valor = [c for c in candidatos if c.numero is not None or c.numero_sem_lastro]
+        return maior.model_copy(
+            update={
+                "conflito": True,
+                "candidatos": _um_por_valor(
+                    [maior, *com_valor], lambda c: (c.numero, c.numero_sem_lastro)
+                ),
+            }
+        )
+    return maior
+
+
+def _um_por_valor[T: BaseModel](candidatos: list[T], chave: Callable[[T], object]) -> list[T]:
+    """Um candidato por valor (o primeiro que aparece), sem marca de conflito: o que a
+    arbitragem (`arbitragem.py`) recebe para escolher. O vencedor da junção vem primeiro."""
+    vistos: dict[object, T] = {}
+    for candidato in candidatos:
+        vistos.setdefault(chave(candidato), candidato)
+    return [c.model_copy(update={"conflito": False, "candidatos": []}) for c in vistos.values()]
 
 
 def _juntar_categorias(
@@ -1811,7 +1836,15 @@ def _juntar_categorias(
         ordem = ("cota", "exclusiva", "ampla")
     # Entre dois do mesmo valor, o que não tem dúvida.
     vencedor = min(candidatos, key=lambda c: (ordem.index(c.valor), c.duvida))
-    return vencedor.model_copy(update={"conflito": len(distintos) > 1})
+    if len(distintos) > 1:
+        sem_duvida_antes = sorted(candidatos, key=lambda c: c.duvida)
+        return vencedor.model_copy(
+            update={
+                "conflito": True,
+                "candidatos": _um_por_valor([vencedor, *sem_duvida_antes], lambda c: c.valor),
+            }
+        )
+    return vencedor
 
 
 @dataclass(frozen=True)
@@ -2013,7 +2046,9 @@ def _juntar_subcontratacao(candidatos: list[Subcontratacao]) -> Subcontratacao |
     distintos = {c.valor for c in candidatos}
     if "vedada" in distintos:
         vencedor = next(c for c in candidatos if c.valor == "vedada")
-        return vencedor.model_copy(update={"conflito": len(distintos) > 1})
+        if len(distintos) == 1:
+            return vencedor
+        return _subcontratacao_em_conflito(vencedor, candidatos)
     parciais = [c for c in candidatos if c.valor == "parcial"]
     if not parciais:
         return candidatos[0]
@@ -2023,7 +2058,27 @@ def _juntar_subcontratacao(candidatos: list[Subcontratacao]) -> Subcontratacao |
         return next((c for c in parciais if c.numero_sem_lastro), parciais[0])
     menor = min(com_teto, key=lambda c: c.percentual_maximo or Decimal(0))
     tetos = {c.percentual_maximo for c in com_teto}
-    return menor.model_copy(update={"conflito": len(tetos) > 1 or duvida})
+    if len(tetos) > 1 or duvida:
+        return _subcontratacao_em_conflito(menor, parciais)
+    return menor
+
+
+def _subcontratacao_em_conflito(
+    vencedor: Subcontratacao, candidatos: list[Subcontratacao]
+) -> Subcontratacao:
+    """O vencedor com `conflito` e um candidato por (valor, teto). "Permitida" ao lado de
+    "parcial" é a mesma regra dita duas vezes e não entra como valor à parte."""
+    com_parcial = any(c.valor == "parcial" for c in candidatos)
+    distintos = [c for c in candidatos if not (com_parcial and c.valor == "permitida")]
+    return vencedor.model_copy(
+        update={
+            "conflito": True,
+            "candidatos": _um_por_valor(
+                [vencedor, *distintos],
+                lambda c: (c.valor, c.percentual_maximo, c.numero_sem_lastro),
+            ),
+        }
+    )
 
 
 _OPERADORES: dict[str, Operador] = {
@@ -2103,7 +2158,16 @@ def _juntar_indice(candidatos: list[IndiceContabil]) -> IndiceContabil:
     numeros = {c.numero for c in completos}
     escolher = min if completos[0].indice == "eg" else max
     vencedor = escolher(completos, key=lambda c: c.numero or Decimal(0))
-    return vencedor.model_copy(update={"conflito": len(numeros) > 1 or duvida})
+    if len(numeros) > 1 or duvida:
+        return vencedor.model_copy(
+            update={
+                "conflito": True,
+                "candidatos": _um_por_valor(
+                    [vencedor, *candidatos], lambda c: (c.numero, c.operador)
+                ),
+            }
+        )
+    return vencedor
 
 
 MAX_RISCOS_POR_CAMPO = 8
@@ -2586,6 +2650,13 @@ def _marcar(exigencias: Exigencias, valores: dict[tuple[str, ...], dict[str, str
 # "percent" ("% do valor estimado em reais") é percentual, mesmo citando reais.
 _UNIDADE_EM_REAIS = re.compile(r"\breais\b|\breal\b|r\$|\bbrl\b")
 _UNIDADE_PERCENTUAL = re.compile(r"%|percent")
+# Teto legal da garantia em percentual: 30% do valor inicial, no seguro-garantia com cláusula de
+# retomada de obra de grande vulto (Lei 14.133, art. 99); fora dele, 5% ou 10% (art. 98; Lei
+# 13.303, art. 70) e 1% na proposta (art. 58). Acima de 30% (e até 100) é outro número do
+# trecho, nunca a garantia: "proposta inferior a 85% do valor orçado" (garantia adicional da
+# proposta inexequível, art. 59, § 5º) saiu como garantia contratual de 85% com o Haiku 5.5
+# (pncp 60509015000101-1-000224, FDE) e pôs a de 5% em conflito. O achado é descartado.
+TETO_LEGAL_GARANTIA = Decimal(30)
 
 
 def _garantia_em_percentual(numero: Decimal, unidade: str) -> bool:
@@ -2663,6 +2734,9 @@ def juntar(
         em_reais = numero is not None and not _garantia_em_percentual(numero, a.unidade)
         if em_reais:
             logger.info("garantia_em_reais", extra={"campo": a.campo})
+        elif numero is not None and numero > TETO_LEGAL_GARANTIA:
+            descartar(item, "garantia_acima_do_teto_legal")
+            return
         monetarios[a.campo].append(
             ValorEvidencia(
                 numero=None if em_reais else numero,

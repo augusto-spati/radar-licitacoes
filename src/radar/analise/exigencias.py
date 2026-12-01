@@ -181,6 +181,12 @@ class ValorEvidencia(BaseModel):
     divergencia: str = ""
     # Verificação cruzada por um segundo modelo (`Verificacao`). Vazio: não verificado.
     verificacao: Verificacao = ""
+    # Os valores diferentes que a junção achou (um por valor, com trecho e página), só com
+    # `conflito`. A arbitragem (`arbitragem.py`) escolhe entre eles e nunca inventa outro.
+    candidatos: list["ValorEvidencia"] = []
+    # Conflito resolvido pela arbitragem: o motivo do 2º modelo (a comparação o mostra). Vazio:
+    # não arbitrado.
+    arbitragem: str = ""
 
 
 class CategoriaEvidencia(BaseModel):
@@ -199,6 +205,9 @@ class CategoriaEvidencia(BaseModel):
     divergencia: str = ""
     # Verificação cruzada por um segundo modelo (`Verificacao`). Vazio: não verificado.
     verificacao: Verificacao = ""
+    # Os valores diferentes em conflito e o motivo da arbitragem (ver `ValorEvidencia`).
+    candidatos: list["CategoriaEvidencia"] = []
+    arbitragem: str = ""
 
 
 class Atestado(BaseModel):
@@ -222,6 +231,8 @@ class Subcontratacao(CategoriaEvidencia):
     percentual_maximo: Decimal | None = None
     # O percentual citado não confere com o trecho e foi zerado: conferir.
     numero_sem_lastro: bool = False
+    # Os candidatos de subcontratação guardam o teto de cada um.
+    candidatos: list["Subcontratacao"] = []  # type: ignore[assignment]
 
 
 class IndiceContabil(BaseModel):
@@ -244,6 +255,9 @@ class IndiceContabil(BaseModel):
     divergencia: str = ""
     # Verificação cruzada por um segundo modelo (`Verificacao`). Vazio: não verificado.
     verificacao: Verificacao = ""
+    # Os valores diferentes em conflito e o motivo da arbitragem (ver `ValorEvidencia`).
+    candidatos: list["IndiceContabil"] = []
+    arbitragem: str = ""
 
 
 class ItemRisco(BaseModel):

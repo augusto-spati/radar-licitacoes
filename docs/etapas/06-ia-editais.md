@@ -240,6 +240,28 @@ Um segundo modelo, de outra família e in-region (Qwen3 235B A22B 2507, `qwen.qw
 
   O ARN do modelo já está na role do analisador (`infra/prod/variables.tf`, sem `apply`).
 
+## Arbitragem dos conflitos (01/12/2026, desligada até decidir)
+
+Quando a extração acha, no mesmo edital, valores diferentes para um campo que decide o veredito, a junção fica com o mais restritivo, marca `conflito` e o item dá `verificar` ("conflito: o edital traz valores diferentes; ficou o mais restritivo"). Em produção, com o Haiku 5.5, eram ~35 itens pendentes assim, espalhados pela maior parte dos 32 editais em `verificar`. Muitos conflitos são falsos: o outro valor é de outro lote, de uma pergunta de licitante, de uma frase hipotética, do texto que uma retificação trocou, de uma citação de lei ou de uma tabela genérica da estatal.
+
+- **O que a junção guarda.** Cada campo em conflito leva `candidatos`: um por valor, com o trecho literal e a página (o vencedor primeiro). Vale para capital, PL, garantias, índices, visita técnica, consórcio, ME/EPP e subcontratação. Antes, os trechos dos valores que perdiam eram jogados fora.
+- **O pedido** (`src/radar/analise/arbitragem.py`, prompt em `prompts/arbitragem.md`). Só os campos em conflito vão a um 2º modelo (`claude-api:claude-sonnet-5-5`). Ele recebe o campo, os candidatos numerados e, de cada um, o trecho, a página (marcada quando é comunicado ou minuta) e o texto em volta na página (800 caracteres antes e 1.200 depois). A resposta vem pela ferramenta `decidir_conflito`: `valor_escolhido_indice`, `motivo` e `trecho_decisivo`, ou `ambiguo`.
+- **Em código.** A escolha só vale com índice dentro da lista, motivo não vazio, `trecho_decisivo` literal no texto enviado e candidato com número conferido. Nesse caso o campo passa a ser o candidato escolhido, sem `conflito`, com o motivo em `arbitragem`, e o motivo do item diz "conflito resolvido por 2º modelo: <motivo>". O valor é sempre um dos candidatos, nunca outro. `ambiguo`, resposta inválida, modelo fora do ar, chave ausente, teto ou falta de cache deixam como hoje: o mais restritivo e `verificar`.
+- **Custo.** O mesmo `ProvedorComCache` da extração: a chamada entra em `resposta_llm`, no teto mensal geral e no `custo_usd` da análise. A seção `[arbitragem_conflitos]` tem tetos próprios (US$ 3 por mês e US$ 0,10 por edital). Ligar muda a versão da análise.
+
+**Medição** (`scripts/medir_arbitragem.py`): extração do Haiku 5.5 em replay nos 29 editais de `evals/referencia/` (28 com resposta gravada), comparada com o gabarito de referência arbitrado.
+
+| Rodada | Conflitos | Resolvidos | Certos | Errados | Ambíguos | Custo real |
+|---|---|---|---|---|---|---|
+| 1ª (contexto 600/300) | 29 | 28 | 27 | 1 | 1 | US$ 0,20 |
+| 2ª (contexto 800/1.200, regra da vistoria) | 29 | 26 | 26 | 0 | 3 | US$ 0,24 |
+
+Sem a arbitragem, o mais restritivo já era o valor do gabarito em 17 dos 29. O erro da 1ª rodada foi a visita técnica do pncp 001039: a frase que torna a vistoria facultativa ("o licitante que optar pela não realização da vistoria... apresentar declaração") estava 1.000 caracteres depois do trecho, fora do contexto. A 2ª rodada corrigiu isso olhando para esse mesmo caso, então o 0 de 26 é otimista. No conjunto de teste, que não guiou o ajuste, foram 12 de 12 certos nas duas rodadas. As respostas da 2ª rodada estão em `evals/respostas/claude-api_claude-sonnet-5-5/` (replay sem custo).
+
+**Ligar.** O Sonnet 5.5 está `so_avaliacao = true` (a extração com ele não cabe no teto), e a arbitragem recusa modelo só de avaliação. Para ligar: tirar `so_avaliacao` do Sonnet 5.5 (e ajustar `test_modelo_padrao_so_de_avaliacao_recusado`, que usa o Sonnet como exemplo) e pôr `ativa = true`. Os abertos são analisados de novo com a extração do cache, e só os conflitos chamam o Sonnet (~US$ 0,008 cada).
+
+**Garantia acima do teto legal.** O mesmo levantamento achou a garantia contratual de 85% (pncp 000224, FDE): era o limiar da garantia adicional da proposta inexequível ("proposta inferior a 85% do valor orçado", art. 59, § 5º, da Lei 14.133). Garantia em percentual acima de 30% (o maior teto legal, art. 99) é descartada na junção.
+
 ## Evals
 
 - **Gabarito por edital.** `evals/gabarito/<slug>.json`, no mesmo modelo Pydantic que o pipeline produz, com trecho e página de cada valor. O texto extraído de cada edital está em `evals/textos/` (dado público); o PDF não vai para o git.

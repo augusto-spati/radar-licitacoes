@@ -13,12 +13,19 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from decimal import Decimal
 from functools import partial
+from pathlib import Path
 from typing import Any, Protocol
 
 from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from radar.analise.arbitragem import (
+    VERSAO_ARBITRAGEM,
+    ConfigArbitragem,
+    arbitrar_conflitos,
+    carregar_config_arbitragem,
+)
 from radar.analise.armazem import Armazem
 from radar.analise.arquivos_caesb import Anterior, DocumentosCaesb, Tentativa
 from radar.analise.arquivos_compesa import DocumentosCompesa
@@ -62,6 +69,7 @@ from radar.analise.trechos import sem_cabecalho_e_rodape
 from radar.analise.verificacao import (
     VERSAO_VERIFICACAO,
     ConfigVerificacao,
+    carregar_config_verificacao,
     familia,
     verificar_exigencias,
 )
@@ -134,6 +142,9 @@ class Dependencias:
     documentos_caesb: DocumentosCaesb | None = None
     # Verificação cruzada (`[verificacao]` de config/ia.toml). None ou desligada: não roda.
     verificacao: ConfigVerificacao | None = None
+    # Arbitragem dos conflitos (`[arbitragem_conflitos]` de config/ia.toml). None ou desligada:
+    # não roda (o campo em conflito fica com o mais restritivo e dá `verificar`).
+    arbitragem: ConfigArbitragem | None = None
     # Teto do prazo de extração de um PDF (`RADAR_PRAZO_EXTRACAO_MAX_S`); o prazo de cada um é
     # proporcional às páginas (`extracao.prazo_para`).
     prazo_extracao_max_s: float = PRAZO_MAXIMO_S
@@ -263,18 +274,31 @@ def leitura_parcial_de_comunicados(documentos: DocumentosSanepar | None) -> bool
     return documentos is not None and documentos.comunicados_nao_lidos > 0
 
 
-def versao_prompt_atual(verificacao: ConfigVerificacao | None = None) -> str:
+def versao_prompt_atual(
+    verificacao: ConfigVerificacao | None = None, arbitragem: ConfigArbitragem | None = None
+) -> str:
     """A versão da análise: o prompt, o esquema e o pós-processamento (guardas e limpeza em
     código). Mudou qualquer um, os editais abertos são analisados de novo; as respostas pagas
     têm chave própria (`chave_cache`) e continuam valendo quando o prompt não mudou.
 
-    Com a verificação cruzada ligada, o modelo e a versão dela entram também: ligar (ou mudar
-    o prompt dela) reanalisa os abertos, com a extração vinda do cache. Desligada, a versão é a
-    de sempre."""
+    Com a verificação cruzada ou a arbitragem de conflitos ligada, o modelo e a versão dela
+    entram também: ligar (ou mudar o prompt dela) reanalisa os abertos, com a extração vinda do
+    cache. Desligadas, a versão é a de sempre."""
     base = f"{SISTEMA}\n{VERSAO_DO_POS_PROCESSAMENTO}"
     if verificacao is not None and verificacao.ativa:
         base += f"\nverificacao:{verificacao.modelo}:{VERSAO_VERIFICACAO}"
+    if arbitragem is not None and arbitragem.ativa:
+        base += f"\narbitragem:{arbitragem.modelo}:{VERSAO_ARBITRAGEM}"
     return versao_prompt(base, esquema_resposta())
+
+
+def versao_prompt_configurada(caminho_ia: Path, config_ia: ConfigIA) -> str:
+    """A versão da análise com a verificação e a arbitragem como estão em `config/ia.toml`:
+    a da rodada com o modelo padrão, para quem só lê as análises (saúde da IA, amostra)."""
+    return versao_prompt_atual(
+        carregar_config_verificacao(caminho_ia, config_ia),
+        carregar_config_arbitragem(caminho_ia, config_ia),
+    )
 
 
 def ja_analisado(sessao: Session, alvo: AlvoAnalise, modelo: str, versao: str) -> bool:
@@ -798,7 +822,7 @@ def analisar_edital(
     Quem chama não deve ter mudanças pendentes na sessão (elas seriam commitadas). O objeto
     devolvido já foi commitado (com `expire_on_commit`, ler um atributo abre transação nova).
     """
-    versao = versao_prompt_atual(dep.verificacao)
+    versao = versao_prompt_atual(dep.verificacao, dep.arbitragem)
     custo_antes = _custo_da_rodada(dep.provedor)
     try:
         documentos = _documentos(sessao, alvo, dep, agora)
@@ -852,6 +876,26 @@ def analisar_edital(
         if alvo.fonte == "sanepar" and leitura_parcial_de_comunicados(dep.documentos_sanepar):
             # Mais comunicados do que vagas: o que ficou de fora pode alterar a habilitação.
             incompleta = True
+        if dep.arbitragem is not None and dep.arbitragem.ativa and extraidos:
+            # Depois da normalização, antes da comparação: os campos que decidem o veredito em
+            # conflito vão a um 2º modelo, que escolhe entre os valores do edital (ou deixa o
+            # conflito). Nunca levanta por causa do modelo.
+            config_arbitragem = dep.arbitragem
+
+            def gasto_arbitragem() -> Decimal:
+                with engine_da_sessao(sessao).connect() as conexao:
+                    return gasto_do_mes(conexao, agora, config_arbitragem.modelo)
+
+            arbitrar_conflitos(
+                exigencias,
+                documentos.paginas,
+                dep.provedor,
+                dep.config,
+                config_arbitragem,
+                gasto_arbitragem,
+                documentos.retificacao,
+                documentos.informativas,
+            )
         comparacao = comparar(exigencias, dep.perfil, incompleta)
         if (
             dep.verificacao is not None

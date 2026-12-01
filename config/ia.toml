@@ -245,6 +245,23 @@ teto_edital_usd = 0.05
 max_tokens = 512
 max_itens_por_edital = 15
 
+# Arbitragem dos conflitos (src/radar/analise/arbitragem.py). Quando a extração acha valores
+# diferentes para um campo que decide o veredito (garantia, PL, índices, consórcio, visita, ME/
+# EPP, subcontratação...), a junção fica com o mais restritivo e o item dava `verificar`. Ligada,
+# só esses campos vão a um 2º modelo, com os candidatos e o trecho literal (e o texto em volta)
+# de cada um. Ele escolhe um dos candidatos (nunca outro valor), com motivo e a frase que decide
+# (literal no texto enviado), ou diz `ambiguo`; ambíguo, falha ou resposta inválida deixam como
+# estava. Cada chamada vai para `resposta_llm`, entra no teto mensal acima e no custo da
+# análise; o teto daqui soma só o modelo da arbitragem. Ligar muda a versão da análise.
+# Medição e decisão: docs/etapas/06-ia-editais.md, "Arbitragem dos conflitos".
+[arbitragem_conflitos]
+ativa = false
+modelo = "claude-api:claude-sonnet-5-5"
+teto_mensal_usd = 3.0
+teto_edital_usd = 0.10
+max_tokens = 1024
+max_itens_por_edital = 10
+
 # Etapa 7b.2: planilhas orçamentárias dos editais do PNCP (radar planilhas atualizar).
 # A IA só entra quando a leitura determinística acha menos de `minimo_linhas` linhas; os tetos
 # próprios cabem no teto mensal acima (estimativa do pior caso antes de cada chamada). Spike de

@@ -1,5 +1,10 @@
 """Módulo analise: exigências dos editais extraídas com LLM e comparadas com o perfil."""
 
+from radar.analise.arbitragem import (
+    VERSAO_ARBITRAGEM,
+    ConfigArbitragem,
+    carregar_config_arbitragem,
+)
 from radar.analise.armazem import Armazem, ArmazemLocal, ArmazemS3, criar_armazem
 from radar.analise.arquivos_caesb import DocumentosCaesb, criar_documentos_caesb
 from radar.analise.arquivos_compesa import DocumentosCompesa, criar_documentos_compesa
@@ -126,6 +131,7 @@ from radar.analise.pipeline import (
     pagina_no_documento,
     recomparar,
     versao_prompt_atual,
+    versao_prompt_configurada,
 )
 from radar.analise.planilhas import (
     Busca,
@@ -381,6 +387,7 @@ __all__ = [
     "validar_gabaritos",
     "versao_prompt",
     "versao_prompt_atual",
+    "versao_prompt_configurada",
     "Catalogo",
     "CatalogoInvalido",
     "Contestaveis",
@@ -410,4 +417,7 @@ __all__ = [
     "ConfigVerificacao",
     "carregar_config_verificacao",
     "divergencia_por_campo",
+    "VERSAO_ARBITRAGEM",
+    "ConfigArbitragem",
+    "carregar_config_arbitragem",
 ]

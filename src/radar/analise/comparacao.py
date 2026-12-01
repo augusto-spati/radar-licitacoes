@@ -98,6 +98,11 @@ def _item(
         # a pergunta de um licitante ou uma norma citada, não o que o edital exige.
         situacao = "verificar"
         motivo = f"{motivo} (só consta de comunicado, o edital não traz: confira)"
+    arbitragem = getattr(evidencia, "arbitragem", "")
+    if arbitragem and situacao != "informativo":
+        # O edital trazia valores diferentes e um 2º modelo escolheu este entre eles
+        # (`arbitragem.py`): o valor é um dos que o edital traz, com o motivo à vista.
+        motivo = f"{motivo} (conflito resolvido por 2º modelo: {arbitragem})"
     verificacao: Verificacao = getattr(evidencia, "verificacao", "")
     if verificacao == "divergente" and situacao in ("atende", "nao_atende"):
         # O 2º modelo leu outro valor, com trecho válido: nunca troca o número nem promove a

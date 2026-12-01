@@ -307,6 +307,12 @@ def test_modelo_da_api_da_anthropic_sem_chave_sai_2_antes_de_baixar(
         (("ativa = false", 'ativa = "false"'), (), "ativa precisa ser true ou false"),
         # Ligada, a família é comparada com o modelo que de fato extrai (`--modelo`).
         (("ativa = false", "ativa = true"), ("--modelo", "qwen.qwen3-32b-v1:0"), "outra família"),
+        # Arbitragem ligada com o Sonnet 5.5 ainda marcado só de avaliação: falha alto.
+        (
+            ("[arbitragem_conflitos]\nativa = false", "[arbitragem_conflitos]\nativa = true"),
+            (),
+            "arbitragem de conflitos inválida",
+        ),
     ],
 )
 def test_config_da_verificacao_invalida_sai_2(
