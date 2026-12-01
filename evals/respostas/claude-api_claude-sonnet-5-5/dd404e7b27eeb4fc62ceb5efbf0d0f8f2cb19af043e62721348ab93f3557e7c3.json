@@ -1,0 +1,9 @@
+{
+  "chave": "dd404e7b27eeb4fc62ceb5efbf0d0f8f2cb19af043e62721348ab93f3557e7c3",
+  "custo_usd": "0.008068",
+  "latencia_ms": 1882,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 1, \"motivo\": \"O candidato 0 é só título de sumário e o 2 trata de outro serviço (escuta com IA); a cláusula 21.6 diz que a visita é opcional e pode ser substituída por declaração.\", \"trecho_decisivo\": \"Em substituição à visita, será admitida declaração formal, assinada pelo responsável técnico da licitante, atestando o pleno conhecimento das condições locais\"}",
+  "tokens_entrada": 2759,
+  "tokens_saida": 255
+}

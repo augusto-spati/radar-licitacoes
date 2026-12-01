@@ -1,0 +1,9 @@
+{
+  "chave": "360a65bc38b2df4a2406891c167de6907888555e27c517ea932cbe599cf11327",
+  "custo_usd": "0.009404",
+  "latencia_ms": 3126,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 1, \"motivo\": \"O item 1.5 permite substituir a vistoria por declaração de que o licitante formulou a proposta sem fazê-la, o que a torna facultativa apesar do \\\"deverá ser efetuada\\\".\", \"trecho_decisivo\": \"O licitante que optar pela não realização da vistoria prévia deverá, para participar do certame, apresentar Declaração de que decidiu formular a proposta sem fazê-la\"}",
+  "tokens_entrada": 2212,
+  "tokens_saida": 498
+}

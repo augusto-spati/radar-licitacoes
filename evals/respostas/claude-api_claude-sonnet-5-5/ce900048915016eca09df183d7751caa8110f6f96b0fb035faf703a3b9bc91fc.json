@@ -1,0 +1,9 @@
+{
+  "chave": "ce900048915016eca09df183d7751caa8110f6f96b0fb035faf703a3b9bc91fc",
+  "custo_usd": "0.008538",
+  "latencia_ms": 4062,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 0, \"motivo\": \"A cláusula 22.3.3 do corpo do edital fixa 20% do valor da proposta; os 5% são de uma tabela genérica de justificativas por tipo de objeto (aquisição de bens), que não é a exigência desta licitação.\", \"trecho_decisivo\": \"Estarão inabilitadas as Proponentes que possuírem Patrimônio Líquido inferior a 20% (vinte por cento) do valor da sua proposta.\"}",
+  "tokens_entrada": 1659,
+  "tokens_saida": 522
+}

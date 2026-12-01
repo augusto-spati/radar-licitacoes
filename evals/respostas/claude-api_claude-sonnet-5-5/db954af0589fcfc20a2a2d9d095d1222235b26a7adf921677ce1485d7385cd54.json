@@ -1,0 +1,9 @@
+{
+  "chave": "db954af0589fcfc20a2a2d9d095d1222235b26a7adf921677ce1485d7385cd54",
+  "custo_usd": "0.011078",
+  "latencia_ms": 2874,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 0, \"motivo\": \"O item 10 diz que a vistoria não é obrigatória e que o licitante pode fazê-la, mas deve apresentar declaração de visita ou de opção por não realizá-la. Isso é visita facultativa. O candidato 1 é a cláusula 6.4 sobre organização do licitante e não trata de visita técnica.\", \"trecho_decisivo\": \"A vistoria prévia não é obrigatória.\"}",
+  "tokens_entrada": 4239,
+  "tokens_saida": 260
+}

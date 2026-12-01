@@ -1,0 +1,9 @@
+{
+  "chave": "d0e6cef465a99a9192862cb6fe34218dc81b5dd5dd0e9f416023a84572f0e621",
+  "custo_usd": "0.00856",
+  "latencia_ms": 3351,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 0, \"motivo\": \"A cláusula 39.1, específica sobre subcontratação, a veda; o trecho do candidato 1 apenas exclui a pequena empreitada do conceito de subcontratação, sem permiti-la parcialmente.\", \"trecho_decisivo\": \"39. SUBCONTRATAÇÃO 39.1. A subcontratação não será permitida.\"}",
+  "tokens_entrada": 2135,
+  "tokens_saida": 429
+}

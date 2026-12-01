@@ -1,0 +1,9 @@
+{
+  "chave": "3d959f6746d735c38d2d75e1526b59062ef88acb2e33e754f17cc96c2886a007",
+  "custo_usd": "0.006008",
+  "latencia_ms": 1721,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 0, \"motivo\": \"A cláusula 28.1 do edital fixa a garantia de execução em 5% do valor total do contrato; o candidato 1 é só o cabeçalho da minuta, sem percentual.\", \"trecho_decisivo\": \"A Contratada prestará a título de garantia de execução contratual o correspondente a 5% (cinco por cento) do valor total do contrato\"}",
+  "tokens_entrada": 1794,
+  "tokens_saida": 242
+}

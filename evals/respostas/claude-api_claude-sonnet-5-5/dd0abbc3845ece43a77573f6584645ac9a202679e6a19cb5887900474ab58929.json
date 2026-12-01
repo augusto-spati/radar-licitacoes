@@ -1,0 +1,9 @@
+{
+  "chave": "dd0abbc3845ece43a77573f6584645ac9a202679e6a19cb5887900474ab58929",
+  "custo_usd": "0.005976",
+  "latencia_ms": 2254,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 0, \"motivo\": \"O candidato 0 traz a exigência de caução de 5% do valor do contrato no edital; o candidato 1 é um termo de ciência do TCE-SP, sem percentual de garantia.\", \"trecho_decisivo\": \"Fica a Contratada obrigada a prestar uma caução equivalente a 5% (cinco por cento) sobre o valor do contrato, no ato da assinatura\"}",
+  "tokens_entrada": 1723,
+  "tokens_saida": 253
+}

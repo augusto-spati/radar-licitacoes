@@ -1,0 +1,9 @@
+{
+  "chave": "1d7f276a1bd1afd4454521535e15640c97a30673369a6888ff04638884b7433a",
+  "custo_usd": "0.009036",
+  "latencia_ms": 3345,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 0, \"motivo\": \"O 0,50 é a regra geral do item 22.3.2; o 1,00 vale só para empresas fornecedoras de consórcio, caso condicional e restrito.\", \"trecho_decisivo\": \"EG – Endividamento Geral = (Passivo Circulante + Passivo não Circulante) sobre Ativo Total igual ou inferior a 0,50.\"}",
+  "tokens_entrada": 2238,
+  "tokens_saida": 456
+}

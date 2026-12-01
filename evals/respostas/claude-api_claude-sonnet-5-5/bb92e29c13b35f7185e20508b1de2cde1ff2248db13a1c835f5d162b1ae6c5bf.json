@@ -1,0 +1,9 @@
+{
+  "chave": "bb92e29c13b35f7185e20508b1de2cde1ff2248db13a1c835f5d162b1ae6c5bf",
+  "custo_usd": "0.009678",
+  "latencia_ms": 3563,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 0, \"motivo\": \"O 1,50 é a regra geral do item 22.3.2; o 1,00 vale só para empresas fornecedoras dentro de consórcio, e as executoras do consórcio também têm 1,50.\", \"trecho_decisivo\": \"LG - Índice de Liquidez Geral = (Ativo Circulante + Realizável a Longo Prazo) sobre (Passivo Circulante + Passivo não Circulante), igual ou superior a 1,50.\"}",
+  "tokens_entrada": 2359,
+  "tokens_saida": 496
+}

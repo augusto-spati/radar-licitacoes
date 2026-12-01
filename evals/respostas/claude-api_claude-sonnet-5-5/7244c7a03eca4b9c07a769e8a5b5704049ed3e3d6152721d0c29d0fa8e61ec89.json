@@ -1,0 +1,9 @@
+{
+  "chave": "7244c7a03eca4b9c07a769e8a5b5704049ed3e3d6152721d0c29d0fa8e61ec89",
+  "custo_usd": "0.009112",
+  "latencia_ms": 3414,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 0, \"motivo\": \"O 1,50 é a regra geral do subitem 22.3.2; o 1,00 vale só para empresas fornecedoras consorciadas (item 22.6.3.2), enquanto as executoras também seguem 1,50.\", \"trecho_decisivo\": \"22.3.2. Índices Financeiros abaixo descritos: - LC - Liquidez Corrente = Ativo Circulante sobre Passivo Circulante, igual ou superior a 1,50.\"}",
+  "tokens_entrada": 2161,
+  "tokens_saida": 479
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "429cf1a3819dcaff539ab7f2a8bf038e339ce69cc9a6246460d56c8ae28a2ab2",
+  "custo_usd": "0.007364",
+  "latencia_ms": 2197,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 1, \"motivo\": \"O teto geral de subcontratação é 30% do contrato; o 25% é só o máximo da parcela obrigatória para ME/EPP, dentro desse limite global.\", \"trecho_decisivo\": \"A CONTRATADA poderá subcontratar parte do objeto até o limite máximo de 30% (trinta por cento) do valor total do contrato, sendo vedada a subcontratação da parcela principal da obrigação.\"}",
+  "tokens_entrada": 2362,
+  "tokens_saida": 264
+}

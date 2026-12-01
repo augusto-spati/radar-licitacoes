@@ -1,0 +1,9 @@
+{
+  "chave": "143e4b097c5a16d980bc3aee1ee7902dab8dbb7cdd70213d643322d6a35db713",
+  "custo_usd": "0.008368",
+  "latencia_ms": 3009,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"ambiguo\": false, \"valor_escolhido_indice\": 1, \"motivo\": \"A vedação do candidato 0 só atinge a subcontratação completa ou da parcela principal; a regra do edital é subcontratação parcial até 20%, como diz o contrato e o TR.\", \"trecho_decisivo\": \"É permitida a subcontratação parcial do objeto, até o limite de 20% (vinte por cento) dos parâmetros do contrato, nas seguintes condições:\"}",
+  "tokens_entrada": 2084,
+  "tokens_saida": 420
+}
