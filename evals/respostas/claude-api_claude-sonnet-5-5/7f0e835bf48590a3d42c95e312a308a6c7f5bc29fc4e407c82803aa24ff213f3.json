@@ -1,0 +1,9 @@
+{
+  "chave": "7f0e835bf48590a3d42c95e312a308a6c7f5bc29fc4e407c82803aa24ff213f3",
+  "custo_usd": "0.011042",
+  "latencia_ms": 3909,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"entende-se que é conveniente a vedação de participação de empresas em “consórcio” no Pregão em tela.\"}, {\"campo\": \"me_epp\", \"valor\": \"exclusiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"de microempresa - ME, empresa de pequeno porte - EPP ou equiparadas especializada para\"}]}",
+  "tokens_entrada": 2481,
+  "tokens_saida": 608
+}

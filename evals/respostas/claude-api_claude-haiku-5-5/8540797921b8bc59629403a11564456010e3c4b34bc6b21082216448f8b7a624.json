@@ -1,0 +1,9 @@
+{
+  "chave": "8540797921b8bc59629403a11564456010e3c4b34bc6b21082216448f8b7a624",
+  "custo_usd": "0.0014311",
+  "latencia_ms": 2290,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que não emprega menor de dezoito anos em trabalho noturno, perigoso ou insalubre e não emprega menor de dezesseis anos para qualquer trabalho\"}]}",
+  "tokens_entrada": 13611,
+  "tokens_saida": 140
+}

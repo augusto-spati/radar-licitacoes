@@ -1,0 +1,9 @@
+{
+  "chave": "550b96b1e0f113c4f706252686775c9866b8d55b5080754e6af2d012f2ac2ddb",
+  "custo_usd": "0.030242",
+  "latencia_ms": 3314,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 10, \"unidade\": \"dias\", \"trecho\": \"A CONTRATADA deverá iniciar a execução dos serviços no prazo de até 10 (dez) dias corridos, contado do recebimento da Ordem de Serviço\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"meses\", \"trecho\": \"O prazo de execução da obra será de 10 (dez) meses, contado da data de início estabelecida na Ordem de Serviço\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As medições serão realizadas, em regra, mensalmente, conforme os procedimentos estabelecidos neste contrato e nos documentos técnicos integrantes da contratação.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Identificação do responsável técnico e do preposto designado para acompanhamento da execução contratual;\"}]}",
+  "tokens_entrada": 13041,
+  "tokens_saida": 416
+}

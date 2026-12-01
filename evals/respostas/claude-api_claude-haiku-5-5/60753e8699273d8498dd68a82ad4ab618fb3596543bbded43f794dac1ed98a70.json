@@ -1,0 +1,9 @@
+{
+  "chave": "60753e8699273d8498dd68a82ad4ab618fb3596543bbded43f794dac1ed98a70",
+  "custo_usd": "0.0015371",
+  "latencia_ms": 2246,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"entrega da proposta e habilitação no prazo de 3 (três) dias úteis contados da abertura das propostas\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"no prazo de 3 (três) dias úteis, contados a partir da data de abertura das propostas ou da convocação do Agente de Contratação\"}, {\"campo\": \"prazo_processo\", \"valor\": \"recurso no prazo de 5 (cinco) dias úteis\", \"numero\": 5, \"unidade\": \"dias uteis\", \"trecho\": \"observando o prazo de 5 (cinco) dias úteis\"}, {\"campo\": \"prazo_processo\", \"valor\": \"intenção de recurso nas 24 horas posteriores à declaração do vencedor\", \"numero\": 24, \"unidade\": \"dias\", \"trecho\": \"Nas 24 (vinte e quatro) horas posteriores à declaração do vencedor pelo Coordenador da Disputa, qualquer licitante poderá manifestar de forma motivada a intenção de recurso\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"mobilizacao\", \"valor\": \"regularização de documentação fiscal de ME/EPP\", \"numero\": 5, \"unidade\": \"dias uteis\", \"trecho\": \"será assegurado o prazo de 5 (cinco) dias úteis para regularização, prorrogável por mais 5 (cinco) por expressa solicitação da microempresa\"}]}",
+  "tokens_entrada": 12691,
+  "tokens_saida": 536
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "b1a145865d590e87c50f8f4cc1861d70002ee78f82eb96af8447b4e7820b10c6",
+  "custo_usd": "0.061556",
+  "latencia_ms": 17915,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"É vedada a subcontratação das parcelas de maior relevância técnica\"}, {\"campo\": \"penalidade\", \"valor\": \"multa de mora por dia de atraso\", \"numero\": 0.1, \"unidade\": \"%\", \"trecho\": \"0,1% (um décimo por cento) do valor\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por inexecução parcial (item 13.1, I)\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"infração do item 13.1, I: 5% (cinco por cento) do valor do Contrato\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por inexecução parcial com grave dano (item 13.1, II)\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"13.1, II: 10% (dez por cento)\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por inexecução total (item 13.1, III)\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"infração do item 13.1, III: 20% (vinte por cento)\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por declaração falsa, fraude, inidoneidade e ato lesivo (item 13.1, VI a IX)\", \"numero\": 15, \"unidade\": \"%\", \"trecho\": \"e IX: 15% (quinze por cento);\"}, {\"campo\": \"penalidade\", \"valor\": \"extinção do contrato por descumprimento de cláusulas ou prazos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"I – descumprimento de cláusulas, especificações, projetos ou prazos\"}]}",
+  "tokens_entrada": 16533,
+  "tokens_saida": 2849
+}

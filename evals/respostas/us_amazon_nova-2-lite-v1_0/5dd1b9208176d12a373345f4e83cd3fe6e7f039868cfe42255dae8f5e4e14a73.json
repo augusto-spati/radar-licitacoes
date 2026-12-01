@@ -1,0 +1,9 @@
+{
+  "chave": "5dd1b9208176d12a373345f4e83cd3fe6e7f039868cfe42255dae8f5e4e14a73",
+  "custo_usd": "0.00582208",
+  "latencia_ms": 3992,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São Simão\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"São Simão/SP, 11 de novembro de 2026.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"6.4. Verificadas as condições de participação e de utilização do tratamento favorecido, o Agente de Contratação examinará a proposta classificada em primeiro lugar quanto à adequação ao objeto e à compatibilidade do preço em relação ao máximo estipulado para contratação neste edital e em seus anexos.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CONCORRÊNCIA ELETRÔNICA Nº 012/2026\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"11.1. Qualquer pessoa é parte legítima para impugnar este Edital por irregularidade na aplicação da Lei nº 14.133/2021, devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"13.1. Será divulgada ata da sessão pública no sistema eletrônico.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"visita_tecnica\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A realização de visita técnica ao local de execução dos serviços será facultativa.\"}]}",
+  "tokens_entrada": 12701,
+  "tokens_saida": 593
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "37b81e5481e3eeddef80a27624d159cbd632390e44080c27bfafe9464bbd04f7",
+  "custo_usd": "0.067664",
+  "latencia_ms": 6336,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"João Monlevade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"entre o Reservatório Principal (Caixa Preta) e o Booster do Bairro Santa Bárbara, \\nno Município de João Monlevade/MG\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"meses\", \"trecho\": \"O prazo de execução da obra será de 10 (dez) meses, contado da data de início estabelecida na \\nOrdem de Serviço.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 10, \"unidade\": \"dias\", \"trecho\": \"A CONTRATADA deverá iniciar a execução dos serviços em até 10 (dez) dias corridos, contados \\ndo recebimento da Ordem de Serviço\"}, {\"campo\": \"pagamento\", \"valor\": \"medição dos quantitativos executados\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os pagamentos deverão corresponder aos quantitativos efetivamente executados, regularmente \\nmedidos e aceitos pela fiscalização, multiplicados pelos respectivos preços unitários contratuais.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A CONTRATADA deverá manter, nas frentes de serviço, preposto e responsável técnico nos termos \\ne condições estabelecidos neste contrato\"}]}",
+  "tokens_entrada": 13061,
+  "tokens_saida": 771
+}

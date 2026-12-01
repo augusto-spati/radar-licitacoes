@@ -1,0 +1,9 @@
+{
+  "chave": "eb177269b4b48a92706b97f2eb4be0f950faf87f3ad3c8f2d0de928b28e71220",
+  "custo_usd": "0.00092574",
+  "latencia_ms": 4142,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"Execução de reservatório em concreto armado para Sistema de Abastecimento de Água, com capacidade igual ou superior a 300 m³.\", \"numero\": 300, \"unidade\": \"m³\", \"trecho\": \"Execução de reservatório em concreto armado para Sistema de Abastecimento de Água, com capacidade igual ou superior a 300 m³.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro no CREA\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão de Registro de Regularidade de Situação junto ao CREA, ou junto ao respectivo órgão de classe, da Proponente e dos profissionais de seu quadro que não estejam relacionados na Certidão de Pessoa Jurídica, envolvidos diretamente na presente Licitção.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"Balanço Patrimonial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Balanço Patrimonial na forma da Lei, do último Exercício Social exigível, vedada a sua substituição por balancetes ou balanços provisórios, contendo os respectivos termos de abertura e encerramento, devidamente submetidos à autenticação no órgão competente.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12817,
+  "tokens_saida": 653
+}

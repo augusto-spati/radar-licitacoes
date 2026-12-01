@@ -1,0 +1,9 @@
+{
+  "chave": "3992e6ce5cce2b7e0f7a63f66814555ca0007c0f545a1883eb94f46a098758c6",
+  "custo_usd": "0.00079584",
+  "latencia_ms": 2292,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"vistoria prévia\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"A vistoria prévia no local da obra deverá ser efetuada pelo interessado até o dia 10 de dezembro de 2026, no horário normal de expediente da Prefeitura, sendo que a Secretaria Municipal de Obras e Serviços Públicos fornecerá ao interessado um Atestado de Realização de Vistoria Prévia.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"Contratação de empresa especializada, devidamente registrada no CREA/CAU,\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_municipal\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"Inscrição do ato constitutivo, estatuto ou contrato social no Registro Público de Empresas Mercantis, a cargo da Junta Comercial da respectiva sede;\"}]}",
+  "tokens_entrada": 12252,
+  "tokens_saida": 253
+}

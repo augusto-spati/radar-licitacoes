@@ -1,0 +1,9 @@
+{
+  "chave": "121aa3793500ffdc41478f96d1063db91e6d8ce3b5c219a5be067b1c1186f687",
+  "custo_usd": "0.005071",
+  "latencia_ms": 3315,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"balanco_patrimonial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A Situação Financeira será obtida por meio da análise dos indicadores de Liquidez Corrente, Liquidez Geral e de Endividamento Geral colhidos do Balanço Patrimonial do último exercício social exigível na forma da Lei.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"faturamento_ou_rentabilidade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Para casos e/ou objetos específicos ou licitações fracassadas poderão ser adotados os mesmos indicadores com índices diferentes, desde que devidamente justificados pela área Gestora ou pela Gerência de Aquisições e autorizados no processo licitatório pela Autoridade Competente.\"}]}",
+  "tokens_entrada": 13000,
+  "tokens_saida": 284
+}

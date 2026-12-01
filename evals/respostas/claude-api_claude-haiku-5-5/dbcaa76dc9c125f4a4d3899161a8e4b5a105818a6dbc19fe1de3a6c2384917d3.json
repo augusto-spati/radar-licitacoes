@@ -1,0 +1,9 @@
+{
+  "chave": "dbcaa76dc9c125f4a4d3899161a8e4b5a105818a6dbc19fe1de3a6c2384917d3",
+  "custo_usd": "0.0005602",
+  "latencia_ms": 985,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"Se o consórcio não for formado integralmente por microempresas ou empresas de pequeno porte e o termo de referência exigir requisitos de habilitação econômico-financeira, haverá um acréscimo de 30% (trinta por cento) para o consórcio em relação ao valor exigido para os licitantes individuais.\"}]}",
+  "tokens_entrada": 4687,
+  "tokens_saida": 183
+}

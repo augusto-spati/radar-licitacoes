@@ -1,0 +1,9 @@
+{
+  "chave": "a89eb46ea80ab874eb0f1dbbf6aa85783c3bc65e6f6806dfcc9bf0e2d459e867",
+  "custo_usd": "0.0007797",
+  "latencia_ms": 1088,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"faturamento_ou_rentabilidade\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"Existem requisitos mínimos de faturamento ou receita bruta para habilitação?\"}]}",
+  "tokens_entrada": 12679,
+  "tokens_saida": 79
+}

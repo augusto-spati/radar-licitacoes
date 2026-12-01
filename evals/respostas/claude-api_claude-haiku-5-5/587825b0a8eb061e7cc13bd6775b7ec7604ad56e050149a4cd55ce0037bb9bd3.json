@@ -1,0 +1,9 @@
+{
+  "chave": "587825b0a8eb061e7cc13bd6775b7ec7604ad56e050149a4cd55ce0037bb9bd3",
+  "custo_usd": "0.0014972",
+  "latencia_ms": 1552,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"execução de contenção de margem de córrego com construção de muro de arrimo em gabião e adequação de taludes\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Execução de contenção de margem de córrego com construção de muro de arrimo em gabião e adequação de taludes\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Necessidade de a contratada indicar responsável técnico pelas obras perante o CREA, com recolhimento de ART;\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Necessidade de a contratada indicar responsável técnico pelas obras perante o CREA, com recolhimento de ART;\"}, {\"campo\": \"subcontratacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13172,
+  "tokens_saida": 360
+}

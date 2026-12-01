@@ -1,0 +1,9 @@
+{
+  "chave": "4bf7f685d073a17a14d4d483af36d578fa342c90a56b8a2651a1e9fb8b6bb1e5",
+  "custo_usd": "0.0065872",
+  "latencia_ms": 5220,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 180, \"unidade\": \"dias\", \"trecho\": \"Prazo de execução e de validade da proposta de preços, não inferior a 180 dias, contados a partir da data de abertura da Licitacao;\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Se persistir o empate, após aplicação dos critérios estabelecidos no subitem 20.10, será realizado sorteio em ato público, mediante comunicação no portal do Licitações-e, contendo dia, horário e local de realização da sessão.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"Tal proposta, juntamente com a habilitação, deverá ser entregue/protocolada ao Agente de Contratação, na sede da Sanepar, na Rua Engenheiros Rebouças nº 1376, Bairro Rebouças, Curitiba, Paraná, CEP 80.215-900, no prazo de 3 (três) dias úteis, contados a partir da data de abertura das propostas ou da convocação do Agente de Contratação nos casos da desclassificação ou inabilitação de licitantes.\"}]}",
+  "tokens_entrada": 5910,
+  "tokens_saida": 581
+}

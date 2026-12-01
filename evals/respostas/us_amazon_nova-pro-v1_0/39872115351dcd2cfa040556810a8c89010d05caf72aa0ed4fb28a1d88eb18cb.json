@@ -1,0 +1,9 @@
+{
+  "chave": "39872115351dcd2cfa040556810a8c89010d05caf72aa0ed4fb28a1d88eb18cb",
+  "custo_usd": "0.0120168",
+  "latencia_ms": 6179,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"dias\", \"trecho\": \"O prazo de execução dos serviços é de ***** (*****) dias e terá início no dia imediatamente posterior à data da ordem de serviço, ou, no caso de não assinatura da ordem de serviço, no trigésimo primeiro dia da data do contrato.\"}, {\"campo\": \"pagamento\", \"valor\": \"medições mensais\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"As medições mensais serão feitas pela fiscalização da CONTRATANTE, devidamente acompanhadas por um representante designado pela CONTRATADA, baseadas nas avaliações dos serviços realmente realizados.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 0, \"unidade\": \"dias\", \"trecho\": \"O prazo de execução dos serviços é de ***** (*****) dias e terá início no dia imediatamente posterior à data da ordem de serviço, ou, no caso de não assinatura da ordem de serviço, no trigésimo primeiro dia da data do contrato.\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"O preço total final dos serviços/obras é de R$ __________ (____________________________), tendo como base a data da referência orçamentária (01/06/2025).\"}]}",
+  "tokens_entrada": 12705,
+  "tokens_saida": 579
+}

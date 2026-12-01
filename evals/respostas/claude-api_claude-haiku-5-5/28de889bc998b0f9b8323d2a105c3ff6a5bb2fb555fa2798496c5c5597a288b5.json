@@ -1,0 +1,9 @@
+{
+  "chave": "28de889bc998b0f9b8323d2a105c3ff6a5bb2fb555fa2798496c5c5597a288b5",
+  "custo_usd": "0.0012595",
+  "latencia_ms": 731,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_proposta\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12240,
+  "tokens_saida": 71
+}

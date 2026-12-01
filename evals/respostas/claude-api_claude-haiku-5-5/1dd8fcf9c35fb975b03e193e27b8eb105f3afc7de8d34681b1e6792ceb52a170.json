@@ -1,0 +1,9 @@
+{
+  "chave": "1dd8fcf9c35fb975b03e193e27b8eb105f3afc7de8d34681b1e6792ceb52a170",
+  "custo_usd": "0.0015574",
+  "latencia_ms": 1263,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"4.6.1 - Não haverá exigência da garantia da contratação dos artigos 96 e seguintes da Lei nº 14.133, de 2021.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 657.663,48\", \"numero\": 657663.48, \"unidade\": \"reais\", \"trecho\": \"ITEM DESCRIÇÃO CATMAT UNID. QUANT. VALOR UNIT. MÁX. PERMITIDO VALOR TOTAL MÁX. PERMITIDO\"}]}",
+  "tokens_entrada": 14314,
+  "tokens_saida": 252
+}

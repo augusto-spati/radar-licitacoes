@@ -1,0 +1,9 @@
+{
+  "chave": "e00ebc8c467fb3a421cdbc87ada31a5dcb0176733a74b15375b4fbf3fcc6f92e",
+  "custo_usd": "0.077808",
+  "latencia_ms": 11334,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"(ELETRÔNICO), do tipo Menor Preço Global, através do site https://compras.empro.com.br/, pelo\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Modo de Disputa  Aberto ☐ Aberto/Fechado ☐ Fechado/Aberto\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Benefícios ME/EPP Não, conforme inc. I do §1º do art. 4º da Lei nº 14.133/2021\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Permitida a participação de consórcio Sim, observadas as normas constantes no art. 15 da Lei 14.133/2021\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 29853747.76, \"unidade\": \"reais\", \"trecho\": \"R$ 29.853.747,76 (vinte e nove milhões e oitocentos e\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Em até 12 (doze) meses, conforme cronograma, a contar da\"}, {\"campo\": \"pagamento\", \"valor\": \"mensal, após recebimento e aceitação\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"Mensalmente, em até 30 (trinta) dias do recebimento e\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Abertura da licitação 01/12/2026 às 08h35 (horário de Brasília)\"}]}",
+  "tokens_entrada": 12157,
+  "tokens_saida": 1459
+}

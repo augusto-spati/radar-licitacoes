@@ -1,0 +1,9 @@
+{
+  "chave": "a5a7e86cff802722c7fa2156d7e55aee944468881e069a91d3c59c5cb0f9d02e",
+  "custo_usd": "0.00086382",
+  "latencia_ms": 2232,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"nenhum atestado técnico exigido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"nenhuma qualificação pessoal exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"nenhum documento de habilitação exigido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"subcontratacao\", \"valor\": \"nenhuma informação sobre subcontratação\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"me_epp\", \"valor\": \"nenhuma informação sobre ME/EPP\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13265,
+  "tokens_saida": 283
+}

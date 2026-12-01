@@ -1,0 +1,9 @@
+{
+  "chave": "83ca782dce2bb9b6e57554b5241caa878325cd8bd048b16a82b49f5d51b0a76d",
+  "custo_usd": "0.01838",
+  "latencia_ms": 3986,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": 0.5, \"unidade\": \"%\", \"trecho\": \"Pelo atraso injustificado na execução, a Contratada ficará sujeita a multa de 0,5% (meio por cento) por dia de atraso, calculada sobre o valor da parcela em atraso.\"}]}",
+  "tokens_entrada": 6910,
+  "tokens_saida": 456
+}

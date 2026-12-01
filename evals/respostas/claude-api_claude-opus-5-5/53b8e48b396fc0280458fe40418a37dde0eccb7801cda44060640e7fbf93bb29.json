@@ -1,0 +1,9 @@
+{
+  "chave": "53b8e48b396fc0280458fe40418a37dde0eccb7801cda44060640e7fbf93bb29",
+  "custo_usd": "0.065488",
+  "latencia_ms": 9941,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prestação de serviços de atendimento a usuários do Serviço Municipal Autônomo de Água e Esgoto – SeMAE do Município de São José do Rio Preto/SP, incluindo os Distritos de Talhados e de Engenheiro\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 27.58, \"unidade\": \"%\", \"trecho\": \"BDI 27,58% Visto\"}]}",
+  "tokens_entrada": 11482,
+  "tokens_saida": 978
+}

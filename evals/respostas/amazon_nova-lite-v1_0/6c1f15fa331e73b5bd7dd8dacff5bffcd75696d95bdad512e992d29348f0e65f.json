@@ -1,0 +1,9 @@
+{
+  "chave": "6c1f15fa331e73b5bd7dd8dacff5bffcd75696d95bdad512e992d29348f0e65f",
+  "custo_usd": "0.0008976",
+  "latencia_ms": 3330,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"Engenheiro Civil – CREA-MG 253.246\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"faturamento_ou_rentabilidade\", \"numero\": 1, \"unidade\": \"reais\", \"trecho\": \"A planilha orcamentária de referência foi elaborada com base no SINAPI, data-base julho de 2025, com desoneração da folha de pagamento; a planilha, os encargos sociais e o BDI da proposta devem ser coerentes entre si e com o regime tributário da licitante, nos termos do item 8.4 do Edital.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"Proponente: [razão social], CNPJ nº [__], endereco [__], telefone/e-mail [__], responsável técnico [nome e registro CREA/CAU].\"}]}",
+  "tokens_entrada": 13528,
+  "tokens_saida": 358
+}

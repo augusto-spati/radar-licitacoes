@@ -1,0 +1,9 @@
+{
+  "chave": "02dd7a523ad26cb0fda9a97802b5455ecd6fdb28d6a029bf9c5db0383cb80b04",
+  "custo_usd": "0.01228",
+  "latencia_ms": 4775,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 120, \"unidade\": \"dias\", \"trecho\": \"O prazo de execução é de 120 dias.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O preço máximo admitido para o presente processo licitatório é sigiloso e poderá ser informado durante a fase de negociação, nos termos do art. 22, parágrafo 4ºdo RILC.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Curitiba\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Execução de obra para construção de Simulador Operacional de Manutenção de Redes, Ramais e Ligações de Água e Esgoto, no município de Curitiba, com fornecimento de materiais, conforme detalhado nos anexos do edital.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"e) que estejam constituídas sob a forma de consórcio.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"no modo de disputa fechado\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O critério de julgamento será MENOR VALOR DE PREÇO.\"}]}",
+  "tokens_entrada": 13190,
+  "tokens_saida": 540
+}

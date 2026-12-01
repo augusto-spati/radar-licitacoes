@@ -1,0 +1,9 @@
+{
+  "chave": "f72c70db7c3a6c4aece79c7d8bd20e650a6873e9c605a5cdcdff6ddc9e0af0ad",
+  "custo_usd": "0.0008436",
+  "latencia_ms": 1561,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 10.575.882,81\", \"numero\": 10575882.81, \"unidade\": \"reais\", \"trecho\": \"Apresentando, para o empreendimento, o valor total estimado de R$ 10.575.882,81 (dez milhões quinhentos e setenta e cinco mil oitocentos e oitenta e dois reais e oitenta e um centavos).\"}]}",
+  "tokens_entrada": 13476,
+  "tokens_saida": 146
+}

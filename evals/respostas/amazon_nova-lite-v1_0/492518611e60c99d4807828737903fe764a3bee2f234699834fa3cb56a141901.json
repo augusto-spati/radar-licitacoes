@@ -1,0 +1,9 @@
+{
+  "chave": "492518611e60c99d4807828737903fe764a3bee2f234699834fa3cb56a141901",
+  "custo_usd": "0.00089562",
+  "latencia_ms": 2682,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 10.575.882,81\", \"numero\": 10575882.81, \"unidade\": \"reais\", \"trecho\": \"Apresentando, para o empreendimento, o valor total estimado de R$ 10.575.882,81 (dez milhares quinhentos e setenta e cinco mil oitocentos e oitenta e dois reais e oitenta e um centavos).\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Pains\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"implantação, adequação e modernização do sistema de abastecimento de água da área urbana do Município de Pains,\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não será admitida a participação de empresas reunidas em consórcio, pelas seguintes razões:\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"admissão de subcontratação de parcelas acessórias e especializadas, nos limites do Termo de Referência.\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13503,
+  "tokens_saida": 356
+}

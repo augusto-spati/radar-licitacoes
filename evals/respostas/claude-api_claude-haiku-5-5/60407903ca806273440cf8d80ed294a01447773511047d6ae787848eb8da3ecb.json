@@ -1,0 +1,9 @@
+{
+  "chave": "60407903ca806273440cf8d80ed294a01447773511047d6ae787848eb8da3ecb",
+  "custo_usd": "0.0015659",
+  "latencia_ms": 2232,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 720, \"unidade\": \"dias\", \"trecho\": \"4.1. O prazo de execução é de 720 dias.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"maior_desconto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"20.2. O critério de julgamento será MAIOR DESCONTO POR LOTE.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Licitação Pública na forma eletrônica Nº 345/2026, de maior desconto, no modo de disputa fechado\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Dia e hora da Abertura da sessão pública: 10h30 do dia 15/12/2026.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 5, \"unidade\": \"dias uteis\", \"trecho\": \"14.2. A impugnação deverá ser apresentada até o 5º dia útil antes da data fixada para a abertura da licitação.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 5, \"unidade\": \"dias uteis\", \"trecho\": \"Qualquer pessoa física ou jurídica poderá solicitar esclarecimentos acerca desta licitação até o 5º (quinto) dia útil anterior à data fixada para o acolhimento das propostas\"}]}",
+  "tokens_entrada": 13009,
+  "tokens_saida": 530
+}

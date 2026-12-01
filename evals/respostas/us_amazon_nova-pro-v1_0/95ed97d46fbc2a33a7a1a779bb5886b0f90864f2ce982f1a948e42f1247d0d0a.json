@@ -1,0 +1,9 @@
+{
+  "chave": "95ed97d46fbc2a33a7a1a779bb5886b0f90864f2ce982f1a948e42f1247d0d0a",
+  "custo_usd": "0.010204",
+  "latencia_ms": 1117,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": []}",
+  "tokens_entrada": 12679,
+  "tokens_saida": 19
+}

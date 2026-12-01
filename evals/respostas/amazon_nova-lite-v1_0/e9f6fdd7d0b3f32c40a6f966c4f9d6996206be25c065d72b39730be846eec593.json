@@ -1,0 +1,9 @@
+{
+  "chave": "e9f6fdd7d0b3f32c40a6f966c4f9d6996206be25c065d72b39730be846eec593",
+  "custo_usd": "0.00081534",
+  "latencia_ms": 2341,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"exclusiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PROCESSO DESTINADO A PARTICIPAÇÃO EXCLUSIVA DE MICROEMPRESAS, EMPRESAS DE PEQUENO PORTE OU EQUIPARADAS.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_municipal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os documentos de habilitação e proposta final assinada, serão solicitados ao fornecedor mais bem classificado na fase de lances, que deverá anexá-los na plataforma, no prazo máximo de 02 (duas) horas, após a solicitação a ser feita pelo pregoeiro ou pela Comissão de Contratação.\"}]}",
+  "tokens_entrada": 12549,
+  "tokens_saida": 260
+}

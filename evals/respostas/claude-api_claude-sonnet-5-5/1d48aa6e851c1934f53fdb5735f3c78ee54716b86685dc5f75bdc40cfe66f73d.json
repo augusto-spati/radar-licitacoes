@@ -1,0 +1,9 @@
+{
+  "chave": "1d48aa6e851c1934f53fdb5735f3c78ee54716b86685dc5f75bdc40cfe66f73d",
+  "custo_usd": "0.05653",
+  "latencia_ms": 11929,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa por atraso na execução da obra e por descumprimento de cláusulas contratuais\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os dias paralisados sem a devida solução do problema devem ser quantificados para aplicação de multa por atraso na execução da obra e por descumprimento de\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 48, \"unidade\": \"horas\", \"trecho\": \"ser aplicada ser complexa, o prazo máximo admitido é de 48 horas, a partir da notificação de quaisquer defeitos dos serviços executados, sejam eles apontados\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 6, \"unidade\": \"horas\", \"trecho\": \"O prazo deve ser reduzido para um máximo de 6 horas\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Na fase final da obra, deve ser emitido pela Contratada o relatório do registro\"}]}",
+  "tokens_entrada": 18620,
+  "tokens_saida": 1929
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "b11cac2799402dab764f17463896faf8e92d86009921961716a213866a43a6d5",
+  "custo_usd": "0.00088776",
+  "latencia_ms": 2136,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Para fins de preenchimento no sistema eletrônico, o licitante deverá inserir no campo “Valor Unitário” da plataforma, o Valor Total da Proposta, ou seja, deve ser considerado o valor da “unidade” como “valor total para 60 meses”, conforme especificação do objeto no Termo de Referência.\"}]}",
+  "tokens_entrada": 14040,
+  "tokens_saida": 189
+}

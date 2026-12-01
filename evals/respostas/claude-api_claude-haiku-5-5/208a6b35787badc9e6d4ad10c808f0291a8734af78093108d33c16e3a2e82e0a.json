@@ -1,0 +1,9 @@
+{
+  "chave": "208a6b35787badc9e6d4ad10c808f0291a8734af78093108d33c16e3a2e82e0a",
+  "custo_usd": "0.0022184",
+  "latencia_ms": 2298,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 10.575.882,81\", \"numero\": 10575882.81, \"unidade\": \"reais\", \"trecho\": \"apresentando, para o empreendimento, o valor total estimado de R$ 10.575.882,81 (dez milhões quinhentos e setenta e cinco mil oitocentos e oitenta e dois reais e oitenta e um centavos).\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não será admitida a participação de empresas reunidas em consórcio, pelas seguintes razões\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"é admitida a subcontratação de parcelas acessórias e especializadas até 30% do valor do contrato (item 4.5 do Termo de Referência)\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 1.81, \"unidade\": \"%\", \"trecho\": \"componente \\\"Risco\\\" já integrante do BDI da planilha aprovada pela CAIXA (1,81% para obras e serviços e 0,68% para fornecimento de materiais e equipamentos)\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"A estimativa do valor da contratação foi elaborada com data-base de julho de 2025 (07/2025), com base no Sistema Nacional de Pesquisa de Custos e Índices da Construção Civil – SINAPI\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A planilha deverá indicar expressamente sua data-base, que servirá de marco para o reajuste\"}]}",
+  "tokens_entrada": 19074,
+  "tokens_saida": 622
+}

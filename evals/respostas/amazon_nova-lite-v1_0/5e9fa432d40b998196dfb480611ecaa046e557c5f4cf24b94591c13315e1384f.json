@@ -1,0 +1,9 @@
+{
+  "chave": "5e9fa432d40b998196dfb480611ecaa046e557c5f4cf24b94591c13315e1384f",
+  "custo_usd": "0.00091968",
+  "latencia_ms": 2771,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Sertãozinho\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"SERVIÇO AUTÔNOMO DE ÁGUA, ESGOTO E MEIO AMBIENTE DE SERTÃO ZINHO\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": 4, \"unidade\": \"%\", \"trecho\": \"Moratória de 4% (quatro por cento) por dia de atraso injustificado sobre o valor da parcela inadimplida, até o limite de 04 (quatro) dias;\"}, {\"campo\": \"penalidade\", \"valor\": \"multa compensatória\", \"numero\": 0.5, \"unidade\": \"%\", \"trecho\": \"Compensatória, para as infrações descritas nas alíneas “e” a “h” do subitem 12.1, de 0,5% a 30% do valor do Contrato.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13788,
+  "tokens_saida": 385
+}

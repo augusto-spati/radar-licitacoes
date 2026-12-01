@@ -1,0 +1,9 @@
+{
+  "chave": "bc5346d3bb4e5e603eaf493639e9485ee4b22a7a86e0e0e880e074ef1b88c3ab",
+  "custo_usd": "0.029976",
+  "latencia_ms": 2815,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 10, \"unidade\": \"dias\", \"trecho\": \"Iniciar a execução da obra no prazo de até 10 (dez) dias corridos, contado do recebimento da Ordem de Serviço emitida pelo CONTRATANTE\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Manter responsável técnico legalmente habilitado e com atribuições profissionais compatíveis com os serviços executados\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"João Monlevade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"RUA DUQUE DE CAXIAS, 192, BAIRRO JOSÉ ELÓI – JOÃO MONLEVADE – MG CEP.: 35.930-198\"}]}",
+  "tokens_entrada": 13228,
+  "tokens_saida": 352
+}

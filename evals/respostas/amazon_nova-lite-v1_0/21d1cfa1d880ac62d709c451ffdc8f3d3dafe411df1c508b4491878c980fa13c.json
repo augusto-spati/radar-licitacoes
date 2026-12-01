@@ -1,0 +1,9 @@
+{
+  "chave": "21d1cfa1d880ac62d709c451ffdc8f3d3dafe411df1c508b4491878c980fa13c",
+  "custo_usd": "0.00086658",
+  "latencia_ms": 2294,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"indice_contabil\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"valor_estimado\", \"valor\": \"3.524.101,81\", \"numero\": 3524101.81, \"unidade\": \"reais\", \"trecho\": \"TOTAL 3.524.101,81\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13335,
+  "tokens_saida": 277
+}

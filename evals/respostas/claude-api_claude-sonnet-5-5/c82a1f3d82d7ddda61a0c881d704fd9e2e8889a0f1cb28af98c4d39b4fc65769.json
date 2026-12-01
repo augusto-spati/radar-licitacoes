@@ -1,0 +1,9 @@
+{
+  "chave": "c82a1f3d82d7ddda61a0c881d704fd9e2e8889a0f1cb28af98c4d39b4fc65769",
+  "custo_usd": "0.031704",
+  "latencia_ms": 3464,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"João Monlevade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"entre o Reservatório Principal (Caixa Preta) e o Booster do Bairro Santa Bárbara, no Município de João Monlevade/MG\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"É vedada à CONTRATADA a transferência integral da execução do objeto contratual a terceiros, sem prejuízo das hipóteses de subcontratação parcial expressamente autorizadas e disciplinadas neste contrato.\"}]}",
+  "tokens_entrada": 13332,
+  "tokens_saida": 504
+}

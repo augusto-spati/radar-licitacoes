@@ -1,0 +1,9 @@
+{
+  "chave": "b54202253aef57f4a328ae822dbb1ff9c3022e7cc5f827498742ed303b80b352",
+  "custo_usd": "0.051096",
+  "latencia_ms": 9176,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo protocolar a impugnação ou o pedido de esclarecimento até 3 (três) dias úteis antes da data da abertura do certame.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo protocolar a impugnação ou o pedido de esclarecimento até 3 (três) dias úteis antes da data da abertura do certame.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"é permitida a subcontratação parcial do objeto, até o limite de 25 % (vinte e cinco por cento) do valor total do contrato.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 3524101.81, \"unidade\": \"reais\", \"trecho\": \"CAMPOS 22225 405.631,71 405.631,71\\nTOTAL 3.524.101,81\"}, {\"campo\": \"penalidade\", \"valor\": \"multa sobre o valor do contrato\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"não poderá ser inferior a 0,5% (cinco décimos por cento) \\nnem superior a 30% (trinta por cento) do valor do contrato\"}]}",
+  "tokens_entrada": 18673,
+  "tokens_saida": 1375
+}

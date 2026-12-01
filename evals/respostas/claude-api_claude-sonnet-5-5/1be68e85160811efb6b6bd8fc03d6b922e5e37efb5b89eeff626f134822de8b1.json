@@ -1,0 +1,9 @@
+{
+  "chave": "1be68e85160811efb6b6bd8fc03d6b922e5e37efb5b89eeff626f134822de8b1",
+  "custo_usd": "0.026742",
+  "latencia_ms": 4114,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa moratória por dia de atraso injustificado sobre parcela inadimplida\", \"numero\": 0.5, \"unidade\": \"%\", \"trecho\": \"Moratória de 0,5% (cinco décimos por cento) por dia de atraso \\ninjustificado sobre o valor da parcela inadimplida, até o limite de 30 \\n(trinta) dias;\"}, {\"campo\": \"penalidade\", \"valor\": \"multa compensatória infrações alíneas e a h\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"Compensatória, para as infrações descritas nas alíneas “e” a “h” do \\nsubitem 10.1, 30% do valor do Contrato.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa compensatória por inexecução total do contrato\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"Compensatória, para a inexecução total do contrato prevista na alínea “c” \\ndo subitem 10.1, de 25% do valor do Contrato.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa infração alínea b\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"Para infração descrita na alínea “b” do subitem 10.1, a multa será de 20% \\ndo valor do Contrato.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa infração alínea a\", \"numero\": 15, \"unidade\": \"%\", \"trecho\": \"Para a infração descrita na alínea “a” do subitem 10.1, a multa será de \\n15% do valor do Contrato.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa infração alínea d\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"Para infrações descritas na alínea “d” do subitem 10.1, a multa será de \\n10% do valor do Contrato.\"}]}",
+  "tokens_entrada": 10136,
+  "tokens_saida": 647
+}

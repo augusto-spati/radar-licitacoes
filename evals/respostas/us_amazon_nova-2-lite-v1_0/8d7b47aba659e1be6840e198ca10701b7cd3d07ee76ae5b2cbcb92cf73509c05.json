@@ -1,0 +1,9 @@
+{
+  "chave": "8d7b47aba659e1be6840e198ca10701b7cd3d07ee76ae5b2cbcb92cf73509c05",
+  "custo_usd": "0.00324357",
+  "latencia_ms": 1497,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São Manuel\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Rua Dr. Júlio de Faria, nº 518 - Centro | CEP 18650-047 | São Manuel (SP) | +55 14 38124400 \"}, {\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"VALOR: R$ XXXXXXXXX \"}]}",
+  "tokens_entrada": 8529,
+  "tokens_saida": 156
+}

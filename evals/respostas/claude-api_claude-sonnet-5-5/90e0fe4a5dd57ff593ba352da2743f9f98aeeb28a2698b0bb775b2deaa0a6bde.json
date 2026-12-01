@@ -1,0 +1,9 @@
+{
+  "chave": "90e0fe4a5dd57ff593ba352da2743f9f98aeeb28a2698b0bb775b2deaa0a6bde",
+  "custo_usd": "0.038214",
+  "latencia_ms": 8066,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa de 0,5% a 15% do valor do contrato por infrações de documentação, manutenção da proposta e não celebração do contrato\", \"numero\": 15, \"unidade\": \"%\", \"trecho\": \"Para as infrações previstas nos itens 9.1.1, 9.1.2 e 9.1.3, a multa será de 0,5% a 15% do valor do contrato licitado.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa de 15% a 30% do valor do contrato por declaração falsa, fraude e atos ilícitos\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"Para as infrações previstas nos itens 9.1.4, 9.1.5, 9.1.6, 9.1.7 e 9.1.8, a multa será de 15% a 30% do valor do contrato licitado.\"}, {\"campo\": \"penalidade\", \"valor\": \"impedimento de licitar e contratar por até 3 anos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"pelo prazo máximo de 3 (três) anos.\"}, {\"campo\": \"penalidade\", \"valor\": \"declaração de inidoneidade para licitar ou contratar\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"declaração de inidoneidade para licitar ou contratar, enquanto perdurarem os motivos determinantes da punição\"}]}",
+  "tokens_entrada": 12522,
+  "tokens_saida": 1317
+}

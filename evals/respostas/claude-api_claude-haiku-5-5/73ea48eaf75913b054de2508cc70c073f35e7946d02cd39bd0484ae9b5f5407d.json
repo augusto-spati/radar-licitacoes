@@ -1,0 +1,9 @@
+{
+  "chave": "73ea48eaf75913b054de2508cc70c073f35e7946d02cd39bd0484ae9b5f5407d",
+  "custo_usd": "0.0015079",
+  "latencia_ms": 1118,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Rafard\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"cobrança para o município de Rafard.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 14454,
+  "tokens_saida": 125
+}

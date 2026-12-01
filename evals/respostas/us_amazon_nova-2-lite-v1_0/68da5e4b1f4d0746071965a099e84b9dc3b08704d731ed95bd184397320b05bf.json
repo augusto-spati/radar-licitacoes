@@ -1,0 +1,9 @@
+{
+  "chave": "68da5e4b1f4d0746071965a099e84b9dc3b08704d731ed95bd184397320b05bf",
+  "custo_usd": "0.00491788",
+  "latencia_ms": 2667,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O preço registrado, as especificações do objeto, as quantidades de cada item, fornecedor(es) e as demais condições ofertadas na(s) proposta(s) são as que seguem:\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"O valor dos encargos será calculado pela fórmula: EM = I x N x VP \\nOnde: \\nEM= Encargos Moratórios devidos; \\nN= Número de dias entre a data prevista para o pagamento e o do efetivo pagamento; \\nI= Índice de compensação financeira (IPCA acumulado no período); \\nVP= Valor da prestação em atraso.\"}]}",
+  "tokens_entrada": 12711,
+  "tokens_saida": 263
+}

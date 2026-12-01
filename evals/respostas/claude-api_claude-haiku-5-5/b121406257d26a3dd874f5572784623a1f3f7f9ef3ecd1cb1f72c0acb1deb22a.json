@@ -1,0 +1,9 @@
+{
+  "chave": "b121406257d26a3dd874f5572784623a1f3f7f9ef3ecd1cb1f72c0acb1deb22a",
+  "custo_usd": "0.001546",
+  "latencia_ms": 2072,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Os reajustamentos subsequentes, quando cabíveis, observarão o interregno mínimo de 12 (doze) meses contado dos efeitos financeiros do reajustamento anterior\"}, {\"campo\": \"penalidade\", \"valor\": \"multa compensatória por recusa injustificada em assinar o contrato\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"poderá ser aplicada multa compensatória correspondente a 10% (dez por cento) do valor da proposta adjudicada\"}, {\"campo\": \"penalidade\", \"valor\": \"defesa prévia para aplicação de multa, no prazo de 15 dias úteis\", \"numero\": 15, \"unidade\": \"dias uteis\", \"trecho\": \"A aplicação de multa será precedida da oportunidade de defesa do interessado, no prazo de 15 (quinze) dias úteis, contado da intimação\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"acréscimos e supressões contratuais até o limite\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"até o limite de 25% (vinte e cinco por cento) do valor inicial atualizado do contrato\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"sem prejuízo das hipóteses de subcontratação parcial expressamente autorizadas e disciplinadas neste contrato\"}]}",
+  "tokens_entrada": 12795,
+  "tokens_saida": 533
+}

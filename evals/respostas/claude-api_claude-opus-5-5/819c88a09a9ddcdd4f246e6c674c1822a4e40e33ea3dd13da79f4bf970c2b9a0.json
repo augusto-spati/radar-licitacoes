@@ -1,0 +1,9 @@
+{
+  "chave": "819c88a09a9ddcdd4f246e6c674c1822a4e40e33ea3dd13da79f4bf970c2b9a0",
+  "custo_usd": "0.077448",
+  "latencia_ms": 9821,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"reajuste\", \"valor\": \"INCC-M/FGV\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"12.6. Para esta contratação, será adotado o INCC-M/FGV, considerada a natureza predominantemente\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"seguro-garantia com cláusula de retomada\", \"numero\": 8, \"unidade\": \"%\", \"trecho\": \"A Contratada deverá prestar garantia contratual correspondente a 8% (oito por cento) do valor inicial do\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 18, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução: 18 (dezoito) meses, contados da Ordem de\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"PAINS-MG\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ÁREA URBANA DO MUNICÍPIO DE PAINS-MG, COMPREENDENDO, ENTRE OUTRAS\"}]}",
+  "tokens_entrada": 13742,
+  "tokens_saida": 1124
+}

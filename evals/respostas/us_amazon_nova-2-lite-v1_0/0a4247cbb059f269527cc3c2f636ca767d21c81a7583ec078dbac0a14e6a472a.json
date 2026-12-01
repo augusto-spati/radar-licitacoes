@@ -1,0 +1,9 @@
+{
+  "chave": "0a4247cbb059f269527cc3c2f636ca767d21c81a7583ec078dbac0a14e6a472a",
+  "custo_usd": "0.0059488",
+  "latencia_ms": 3288,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"indice_contabil\", \"valor\": \"Liquidez Corrente\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"LC - Liquidez Corrente ≥ 1,50;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Liquidez Geral\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"LG - Liquidez Geral ≥ 1,50.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Endividamento Geral\", \"numero\": 0.5, \"unidade\": \"<=\", \"trecho\": \"EG - Endividamento Geral ≤ 0,50;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Liquidez Corrente\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"LC - Liquidez Corrente ≥ 1,50;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Liquidez Geral\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"LG - Liquidez Geral ≥ 1,50.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Endividamento Geral\", \"numero\": 0.5, \"unidade\": \"<=\", \"trecho\": \"EG - Endividamento Geral ≤ 0,50;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Liquidez Corrente\", \"numero\": 1.0, \"unidade\": \">=\", \"trecho\": \"LC - Liquidez Corrente ≥ 1,00;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Liquidez Geral\", \"numero\": 1.0, \"unidade\": \">=\", \"trecho\": \"LG - Liquidez Geral ≥ 1,00.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Endividamento Geral\", \"numero\": 1.0, \"unidade\": \"<=\", \"trecho\": \"EG - Endividamento Geral ≤ 1,00;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Liquidez Geral\", \"numero\": 0.9, \"unidade\": \">=\", \"trecho\": \"LG - Liquidez Geral ≥ 0,9.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Endividamento Geral\", \"numero\": 1.0, \"unidade\": \"<=\", \"trecho\": \"EG - Endividamento Geral ≤ 1,0;\"}]}",
+  "tokens_entrada": 13010,
+  "tokens_saida": 602
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "a62934e5acaf06e9f35ce0c4b309de2e189b156c7f79b715b917043253df9400",
+  "custo_usd": "0.00158048",
+  "latencia_ms": 5926,
+  "modelo": "qwen.qwen3-235b-a22b-2507-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"unidade\": \"\", \"trecho\": \"2.6. O presente certame será processado sob o regime de AMPLA CONCORRÊNCIA para todos os itens.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"unidade\": \"\", \"trecho\": \"2.8.9. pessoas jurídicas reunidas em consórcio, uma vez que existem empresas do ramo aptas a participar da licitação e o objeto da licitação não demanda o consorcia mento de empresas para o seu atendimento;\"}]}",
+  "tokens_entrada": 6556,
+  "tokens_saida": 157
+}

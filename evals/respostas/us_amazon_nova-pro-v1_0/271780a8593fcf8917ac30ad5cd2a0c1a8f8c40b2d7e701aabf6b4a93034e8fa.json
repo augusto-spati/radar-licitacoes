@@ -1,0 +1,9 @@
+{
+  "chave": "271780a8593fcf8917ac30ad5cd2a0c1a8f8c40b2d7e701aabf6b4a93034e8fa",
+  "custo_usd": "0.0118632",
+  "latencia_ms": 3707,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 2961129.97, \"unidade\": \"reais\", \"trecho\": \"2.961.129,97\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"São José do Rio Preto\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.\"}]}",
+  "tokens_entrada": 13945,
+  "tokens_saida": 221
+}

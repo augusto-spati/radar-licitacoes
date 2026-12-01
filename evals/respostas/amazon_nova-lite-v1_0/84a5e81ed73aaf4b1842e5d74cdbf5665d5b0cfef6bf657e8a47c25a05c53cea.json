@@ -1,0 +1,9 @@
+{
+  "chave": "84a5e81ed73aaf4b1842e5d74cdbf5665d5b0cfef6bf657e8a47c25a05c53cea",
+  "custo_usd": "0.0008514",
+  "latencia_ms": 3164,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"Construção de rede de distribuição de água: mínimo de 5.038,50 m de extensão; Construção de barragem de nível: mínimo de 2,90 m de altura; Construção de Casa de Química: mínimo de 92,00 m² de área construída.\", \"numero\": 5038.5, \"unidade\": \"m\", \"trecho\": \"Construção de rede de distribuição de água: mínimo de 5.038,50 m de extensão; Construção de barragem de nível: mínimo de 2,90 m de altura; Construção de Casa de Química: mínimo de 92,00 m² de área construída.\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"Certidão de Acervo Operacional – CAO emitida pelo CREA em nome da licitante\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão de Acervo Operacional – CAO emitida pelo CREA em nome da licitante\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"Certidão de Acervo Técnico – CAT referente à elaboração de projeto de sistema de abastecimento de água\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão de Acervo Técnico – CAT referente à elaboração de projeto de sistema de abastecimento de água\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"registro ou inscrição da empresa e dos profissionais responsáveis pela execução do objeto no respectivo Conselho Regional competente\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A licitante deverá apresentar registro ou inscrição da empresa e dos profissionais responsáveis pela execução do objeto no respectivo Conselho Regional competente, conforme a legislação profissional aplicável.\"}]}",
+  "tokens_entrada": 12366,
+  "tokens_saida": 456
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "cf9c9681be523175fc7776724be1f63386ca5c8641d7e8a4697ae3a28e970354",
+  "custo_usd": "0.042176",
+  "latencia_ms": 7236,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 29853747.76, \"unidade\": \"reais\", \"trecho\": \"TOTAL GERAL 29.853.747,76R$     100,00%\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"SÃO JOSÉ DO RIO PRETO\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"TOTENS DE AUTO ATENDIMENTO NO MUNICÍPIO DE SÃO JOSÉ DO RIO PRETO E DISTRITO DE TALHADO E ENGENHEIRO SCHMITT.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"g) emitir relatórios gerenciais;\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"atendidos nos prazos definidos no acordo de níveis de serviço\"}]}",
+  "tokens_entrada": 15298,
+  "tokens_saida": 1158
+}

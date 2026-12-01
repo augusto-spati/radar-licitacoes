@@ -1,0 +1,9 @@
+{
+  "chave": "8a8fad4bad1a887eed83f9400c94e74ed83abb2e248dc60635740003a8eae6af",
+  "custo_usd": "0.00489566",
+  "latencia_ms": 1769,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Com base nas cotações juntadas aos autos, o valor global estimado da contratação é de R$ 1.984.522,15 (um milhão, novecentos e oitenta e quatro mil, quinhentos e vinte e dois reais e quinze centavos).\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Com base nas cotações juntadas aos autos, o valor global estimado da contratação é de R$ 1.984.522,15 (um milhão, novecentos e oitenta e quatro mil, quinhentos e vinte e dois reais e quinze centavos).\"}]}",
+  "tokens_entrada": 12702,
+  "tokens_saida": 256
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "c0150dfb9b1d43748ff09b6645f8a8ee8d9726d71d4ee52ded5d87a766865d8b",
+  "custo_usd": "0.00038808",
+  "latencia_ms": 1343,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"caução\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"O(s) fornecedor(es) quando convocado(s) para assinar contrato ou retirar a Nota de Empenho, deverá fazê-lo no prazo de 05 (cinco) dias úteis a contar da notificação. Fica a Contratada obrigada a prestar uma caução equivalente a 5% (cinco por cento) sobre o valor do contrato, no ato da assinatura, seja em dinheiro ou títulos da dívida\"}]}",
+  "tokens_entrada": 5856,
+  "tokens_saida": 153
+}

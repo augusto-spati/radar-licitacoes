@@ -1,0 +1,9 @@
+{
+  "chave": "e410d1411e25a4bc09e752c43139660fcc0583db14c96a24d5a5e0768308fecc",
+  "custo_usd": "0.0016204",
+  "latencia_ms": 1628,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Para elaboração da proposta, é facultada realização de visita ao SAAE de São Carlos, com a finalidade de tomar conhecimento das condições de instalações, aparelhamento e demais condições preexistentes;\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será permitido à Microempresa e Empresa de Pequeno Porte, o exercício de direito de preferência nos termos dos artigos 44, parágrafo segundo, combinado com o artigo 45, da Lei Complementar n° 123/2006\"}, {\"campo\": \"subcontratacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será permitido à Microempresa e Empresa de Pequeno Porte, o exercício de direito de preferência nos termos dos artigos 44, parágrafo segundo, combinado com o artigo 45, da Lei Complementar n° 123/2006\"}]}",
+  "tokens_entrada": 14244,
+  "tokens_saida": 392
+}

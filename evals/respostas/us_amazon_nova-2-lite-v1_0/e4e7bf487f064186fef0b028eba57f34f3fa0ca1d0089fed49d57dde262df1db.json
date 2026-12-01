@@ -1,0 +1,9 @@
+{
+  "chave": "e4e7bf487f064186fef0b028eba57f34f3fa0ca1d0089fed49d57dde262df1db",
+  "custo_usd": "0.00483054",
+  "latencia_ms": 4636,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco_por_item\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: Menor preço por ITEM\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será concedido tratamento favorecido para as microempresas e empresas de pequeno porte, para as sociedades cooperativas mencionadas no artigo 16 da Lei nº 14.133, de 2021, nos limites previstos da Lei Complementar nº 123, de 2006.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O prazo de validade da proposta não será inferior a 60 (sessenta) dias, a contar da data de sua apresentação.\"}]}",
+  "tokens_entrada": 12113,
+  "tokens_saida": 303
+}

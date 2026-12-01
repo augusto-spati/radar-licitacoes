@@ -1,0 +1,9 @@
+{
+  "chave": "a9101b38e6965b02921f09914f8a75035bf77eb0fad1cb9548558752e701d12f",
+  "custo_usd": "0.00080898",
+  "latencia_ms": 1919,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"atestado de capacidade técnica\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"A empresa contratada deverá demonstrar experiência na elaboração ou revisão de Planos Municipais de Saneamento Básico, planos setoriais ou estudos correlatos, comprovada mediante atestados de capacidade técnica e respectivos acervos técnicos emitidos na forma da legislação profissional aplicável.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro ativo em conselhos profissionais\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"Todos os profissionais responsáveis deverão possuir registro ativo em seus respectivos conselhos profissionais, além de experiência comprovada na execução de serviços semelhantes.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"faturamento_ou_rentabilidade\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12523,
+  "tokens_saida": 240
+}

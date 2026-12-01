@@ -1,0 +1,9 @@
+{
+  "chave": "e56163acc8a2e94013000186d6ce332eaa1d0dcc84730fdd8f7aca94dfce2b92",
+  "custo_usd": "0.085772",
+  "latencia_ms": 12290,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ABNT NBR ISO 21138-3. (COTA RESERVADA)\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"nas comunidades rurais do Município de Trindade/PE\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"critério de julgamento pelo menor preço unitário\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não é admitida a subcontratação do objeto contratual, vez que não admitida para o fornecimento de bens\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 15, \"unidade\": \"dias\", \"trecho\": \"de 15 (quinze) dias após o recebimento, por parte da FORNECEDORA, da ordem de fornecimento\"}, {\"campo\": \"pagamento\", \"valor\": \"ordem bancária após liquidação\", \"numero\": 25, \"unidade\": \"dias\", \"trecho\": \"O pagamento será efetuado no prazo de até 25 (vinte e cinco) dias contados da finalização da liquidação da despesa\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 2, \"unidade\": \"dias uteis\", \"trecho\": \"obrigando-se o vencedor a substituí-los no prazo máximo de 02 (dois) dias úteis\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por irregularidade fiscal persistente\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Persistindo a irregularidade, o contratante deverá adotar as medidas necessárias à rescisão contratual\"}]}",
+  "tokens_entrada": 14188,
+  "tokens_saida": 1451
+}

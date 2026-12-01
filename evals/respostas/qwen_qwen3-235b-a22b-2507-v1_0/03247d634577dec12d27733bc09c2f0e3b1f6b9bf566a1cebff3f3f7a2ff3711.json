@@ -1,0 +1,9 @@
+{
+  "chave": "03247d634577dec12d27733bc09c2f0e3b1f6b9bf566a1cebff3f3f7a2ff3711",
+  "custo_usd": "0.0036608",
+  "latencia_ms": 28726,
+  "modelo": "qwen.qwen3-235b-a22b-2507-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"unidade\": \"\", \"trecho\": \"O critério de julgamento será MENOR VALOR DE PREÇO.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"unidade\": \"\", \"trecho\": \"Licitação Pública na forma eletrônica Nº 299/2026, de menor preço, no modo de disputa fechado\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 390, \"unidade\": \"dias\", \"trecho\": \"O prazo de execução é de 390 dias.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"unidade\": \"\", \"trecho\": \"e) que estejam constituídas sob a forma de consórcio.\"}, {\"campo\": \"me_epp\", \"valor\": \"cota\", \"unidade\": \"\", \"trecho\": \"No caso de microempresas e/ou empresas de pequeno porte ficarem com o percentual de até 10% (dez por cento) superior ao menor preço, será considerado empate.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": 17, \"unidade\": \"dias\", \"trecho\": \"10h do dia 17/12/2026, Licitação Pública na forma eletrônica Nº 299/2026\"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 5, \"unidade\": \"dias uteis\", \"trecho\": \"Qualquer pessoa física ou jurídica poderá solicitar esclarecimentos acerca desta licitação até o 5º (quinto) dia útil anterior à data fixada para o acolhimento das propostas\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 5, \"unidade\": \"dias uteis\", \"trecho\": \"A impugnação deverá ser apresentada até o 5º dia útil antes da data fixada para a abertura da licitação.\"}]}",
+  "tokens_entrada": 13776,
+  "tokens_saida": 716
+}

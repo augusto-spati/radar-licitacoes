@@ -1,0 +1,9 @@
+{
+  "chave": "4bf67dbd97ec4a6157c46d4d488dd97bdc65ea3d0a9de7eac1f317b96bdb24c3",
+  "custo_usd": "0.00529518",
+  "latencia_ms": 3642,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 120, \"unidade\": \"dias\", \"trecho\": \"O prazo de execucão é de 120 dias.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Curitiba\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Execução de obra para construção de Simulador Operacional de Manutenção de Redes, Ramais e Ligações de Água e Esgoto, no município de Curitiba, com fornecimento de materiais, conforme detalhado nos anexos do edital.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O critério de julgamento será MENOR VALOR DE PREÇO.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Licitação Pública na forma eletrônica Nº 337/2026, de menor preço, no modo de disputa fechado\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Dia e hora da Abertura da sessão pública: 10h30 do dia 11/12/2026.\"}]}",
+  "tokens_entrada": 12571,
+  "tokens_saida": 417
+}

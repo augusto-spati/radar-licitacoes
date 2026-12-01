@@ -1,0 +1,9 @@
+{
+  "chave": "4888b8d14932a5c22d32b22c19db2aff890be9807a98ac4862681c47a4dc565c",
+  "custo_usd": "0.00476377",
+  "latencia_ms": 1804,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"nas comunidades rurais do Município de Trindade/PE\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"A contratação se estenderá pelo prazo de 12 (doze) meses, podendo ter a sua duração prorrogada por sucessivos períodos, respeitada a vigência máxima decenal, conforme o art. 107 da Lei Federal nº 14.133, de 2021, e sua extinção ocorrerá ao fim dos 12 (doze) meses, ou a qualquer tempo, por iniciativa das partes, conjunta ou separadamente.\"}]}",
+  "tokens_entrada": 12344,
+  "tokens_saida": 251
+}

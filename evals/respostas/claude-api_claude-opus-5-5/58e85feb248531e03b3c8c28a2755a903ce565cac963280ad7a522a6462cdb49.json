@@ -1,0 +1,9 @@
+{
+  "chave": "58e85feb248531e03b3c8c28a2755a903ce565cac963280ad7a522a6462cdb49",
+  "custo_usd": "0.07278",
+  "latencia_ms": 8020,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"meses\", \"trecho\": \"prazo de execução de 10 (dez) meses, contemplando as etapas de execução\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O critério de julgamento da presente licitação será o de MENOR PREÇO, aferido pelo VALOR GLOBAL DO\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 3878443.62, \"unidade\": \"reais\", \"trecho\": \"Considerando o valor estimado da contratação de R$ 3.878.443,62, o parâmetro correspondente a\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Nesta Concorrência Eletrônica o modo de disputa adotado é o aberto\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Se a proposta mais bem classificada não tiver sido ofertada por ME ou EPP, e houver proposta apresentada\"}]}",
+  "tokens_entrada": 13345,
+  "tokens_saida": 970
+}

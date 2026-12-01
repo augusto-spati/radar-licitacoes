@@ -1,0 +1,9 @@
+{
+  "chave": "6b5369a6a0df0e4987aff8fd204e37195b05d149c804bdc81bd174acfb8c52e9",
+  "custo_usd": "0.0013462",
+  "latencia_ms": 1580,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"caução em dinheiro, seguro-garantia ou fiança bancária\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"no montante de 5% (cinco por cento) do valor total do mesmo, podendo optar por uma das seguintes modalidades\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"reais\", \"trecho\": \"R$  \"}]}",
+  "tokens_entrada": 12517,
+  "tokens_saida": 189
+}

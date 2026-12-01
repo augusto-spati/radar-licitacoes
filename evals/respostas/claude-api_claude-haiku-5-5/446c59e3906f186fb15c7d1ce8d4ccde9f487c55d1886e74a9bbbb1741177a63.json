@@ -1,0 +1,9 @@
+{
+  "chave": "446c59e3906f186fb15c7d1ce8d4ccde9f487c55d1886e74a9bbbb1741177a63",
+  "custo_usd": "0.0002685",
+  "latencia_ms": 847,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 5, \"unidade\": \"dias uteis\", \"trecho\": \"no prazo máximo de 5 (cinco) dias úteis, a CONTRATADA deve apresentar, à área gestora do empreendimento, um Plano de Trabalho\"}]}",
+  "tokens_entrada": 1975,
+  "tokens_saida": 142
+}

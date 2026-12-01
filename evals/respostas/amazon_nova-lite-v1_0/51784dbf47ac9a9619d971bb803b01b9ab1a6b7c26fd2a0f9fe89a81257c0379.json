@@ -1,0 +1,9 @@
+{
+  "chave": "51784dbf47ac9a9619d971bb803b01b9ab1a6b7c26fd2a0f9fe89a81257c0379",
+  "custo_usd": "0.00086838",
+  "latencia_ms": 2684,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"indice_contabil\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução do contrato\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A garantia dos produtos consiste na prestação, pela empresa contratada, de todas as obrigações previstas na Lei nº 8.078 de 11/09/1990 – Código de Defesa do Consumidor e alterações subsequentes.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13041,
+  "tokens_saida": 358
+}

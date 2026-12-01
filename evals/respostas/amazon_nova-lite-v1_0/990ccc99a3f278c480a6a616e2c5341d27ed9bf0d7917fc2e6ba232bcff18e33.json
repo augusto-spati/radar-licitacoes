@@ -1,0 +1,9 @@
+{
+  "chave": "990ccc99a3f278c480a6a616e2c5341d27ed9bf0d7917fc2e6ba232bcff18e33",
+  "custo_usd": "0.00078474",
+  "latencia_ms": 1315,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 73.255,97\", \"numero\": 73255.97, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL DA CONTRATAÇÃO: R$ 73.255,97 (setenta e três mil, duzentos e cinquenta e cinco reais e noventa e sete centavos).\"}]}",
+  "tokens_entrada": 12567,
+  "tokens_saida": 128
+}

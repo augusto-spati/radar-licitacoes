@@ -1,0 +1,9 @@
+{
+  "chave": "9c170a3a38d9af63174b80b33c732f1d71a2c216bc2b83beeb462196e6efa36b",
+  "custo_usd": "0.053598",
+  "latencia_ms": 16071,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 15, \"unidade\": \"dias corridos\", \"trecho\": \"A CONTRATADA deverá atender o prazo máximo de 15 (quinze) dias corridos,\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 12, \"unidade\": \"horas\", \"trecho\": \"encaminhadas à CONTRATADA previamente por meio eletrônico e concluídas em até 12\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 48, \"unidade\": \"horas\", \"trecho\": \"máximo de 48 horas conforme previsto no Decreto 13.265/06.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"aplicativo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A vistoria será realizada inicialmente por meio do sistema de gestão de demandas\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"gps\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"definidos pelo SeMAE, registrará fotografias, materiais, data, hora, georreferenciamento\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipe\", \"numero\": 2, \"unidade\": \"postos\", \"trecho\": \"O quantitativo contratual é de 2 (dois) postos durante 12 (doze) meses, totalizando\"}, {\"campo\": \"pagamento\", \"valor\": \"medição por dispositivo cadastrado, validado e aceito\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A medição ocorrerá por dispositivo individualmente cadastrado, validado e aceito.\"}]}",
+  "tokens_entrada": 13854,
+  "tokens_saida": 2589
+}

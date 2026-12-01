@@ -1,0 +1,9 @@
+{
+  "chave": "5cc2ce1b04fb64f7070874c8b646ad13536eb279f9d0cca19bf753d4558b5839",
+  "custo_usd": "0.00086262",
+  "latencia_ms": 2300,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"preferencial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Nos limites previstos no art. 4º da Lei nº 14.133, de 2021, e na Lei Complementar nº 123, de 14 de dezembro de 2006, serão observadas, caso aplicáveis, as regras de tratamento favorecido para as microempresas e empresas de pequeno porte, bem como para as cooperativas que atendam ao disposto no art. 34 da Lei n° 11.488, de 15 de junho de 2007, e no art. 16 da Lei nº 14.133, de 2021, para o agricultor familiar, para o produtor rural pessoa física e para o microempreendedor individual – MEI.\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será admitida a participação de pessoas jurídicas em consórcio, nos termos do art. 15 da Lei nº 14.133, de 2021.\"}]}",
+  "tokens_entrada": 13169,
+  "tokens_saida": 302
+}

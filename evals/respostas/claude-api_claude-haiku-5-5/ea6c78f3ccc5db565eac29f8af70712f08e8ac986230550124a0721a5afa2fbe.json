@@ -1,0 +1,9 @@
+{
+  "chave": "ea6c78f3ccc5db565eac29f8af70712f08e8ac986230550124a0721a5afa2fbe",
+  "custo_usd": "0.0015052",
+  "latencia_ms": 1719,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"A Proponente vencedora da licitação, após a assinatura do contrato, poderá subcontratar até 30% (trinta por cento) do valor global do contrato.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"É vedada a subcontratação de empresa que tenha participado do processo licitatório do qual se originou a contratação, bem como aquela que participou, direta ou indiretamente, da elaboração de projeto básico ou executivo.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"a empresa subcontratada terá direito ao atestado de execução da parcela que executou.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os referidos responsáveis farão as Anotações de Responsabilidade Técnica - ARTs junto ao CREA ou similar registradas no respectivo órgão de classe, no prazo definido no edital e seus anexos\"}]}",
+  "tokens_entrada": 12867,
+  "tokens_saida": 437
+}

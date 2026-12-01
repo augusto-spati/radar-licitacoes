@@ -1,0 +1,9 @@
+{
+  "chave": "b5cebc1d51e14d191acb8a53ffec038c677b0ab153cd5c9183a6ae12c1242c7d",
+  "custo_usd": "0.0004229",
+  "latencia_ms": 1822,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"reunião de início de contrato realizada até no máximo o 10º (décimo) dia útil após a entrega do Plano de Trabalho\", \"numero\": 10, \"unidade\": \"dias uteis\", \"trecho\": \"a ser realizada até no máximo o 10º (décimo) dia útil após a entrega do Plano de Trabalho\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo para apresentar o Plano de Trabalho após a assinatura da Ordem de Serviço\", \"numero\": 5, \"unidade\": \"dias uteis\", \"trecho\": \"Após a assinatura da Ordem de Serviço pela CONTRATADA, no prazo máximo de 5 (cinco) dias úteis, a CONTRATADA deve apresentar, à área gestora do empreendimento, um Plano de Trabalho\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo para reapresentar o Plano de Trabalho alterado\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"a CONTRATADA deve reapresentá-lo em 2 (duas) vias em até 3 (três) dias úteis, para assinatura das partes\"}]}",
+  "tokens_entrada": 1979,
+  "tokens_saida": 450
+}

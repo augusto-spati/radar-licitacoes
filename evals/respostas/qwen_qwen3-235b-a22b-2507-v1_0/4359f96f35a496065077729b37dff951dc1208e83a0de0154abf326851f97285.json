@@ -1,0 +1,9 @@
+{
+  "chave": "4359f96f35a496065077729b37dff951dc1208e83a0de0154abf326851f97285",
+  "custo_usd": "0.00323708",
+  "latencia_ms": 12109,
+  "modelo": "qwen.qwen3-235b-a22b-2507-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 73255.97, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL DA CONTRATAÇÃO: R$ 73.255,97 (setenta e três mil, duzentos e cinquenta e cinco reais e noventa e sete centavos).\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: MENOR PREÇO GLOBAL\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: ABERTO E FECHADO\"}, {\"campo\": \"me_epp\", \"valor\": \"exclusiva\", \"unidade\": \"\", \"trecho\": \"PROCESSO DESTINADO A PARTICIPAÇÃO EXCLUSIVA DE MICROEMPRESAS, EMPRESAS DE PEQUENO PORTE OU EQUIPARADAS.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"unidade\": \"\", \"trecho\": \"DATA DA SESSÃO PÚBLICA: Dia 19/11/2026 às 13horas (horário de Brasília)\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 60, \"unidade\": \"dias\", \"trecho\": \"O prazo de validade da proposta não será inferior a 60 (sessenta) dias, a contar da data de sua apresentação.\"}]}",
+  "tokens_entrada": 12886,
+  "tokens_saida": 457
+}

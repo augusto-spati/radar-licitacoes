@@ -1,0 +1,9 @@
+{
+  "chave": "2171069de754472ce5c6365caaafbbc5475a0bcb238c1bec53bbe2e22216b5cd",
+  "custo_usd": "0.0015822",
+  "latencia_ms": 2375,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"caução em dinheiro, seguro garantia ou fiança bancária\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A Contratada prestará a título de garantia de execução contratual o correspondente a 5% (cinco por cento) do valor total do contrato\"}, {\"campo\": \"subcontratacao\", \"valor\": \"Somente a empreiteira principal poderá contratar serviços especializados mediante prévio conhecimento e aprovação por escrito do Gestor do Contrato\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Somente a empreiteira principal poderá contratar serviços especializados mediante prévio conhecimento e aprovação por escrito do Gestor do Contrato, ficando certo que nessas condições não será caracterizado como sendo subcontratação.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Comprovar o vínculo do(s) profissional(ais) responsável(eis) técnico(s), indicado(s) no Modelo C, por meio da apresentação dos documentos (ou fotocópias autenticadas) abaixo relacionados:\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Deverá ser registrada a Anotação de Responsabilidade Técnica ART matriz, ou similar no respectivo conselho de classe, em nome do Responsável Técnico constante da Declaração de Responsabilidade Técnica conforme Modelo C (anexo)\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"registro_conselho\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A empresa contratada apresentará matrícula específica no INSS, quando da contratação das obras.\"}]}",
+  "tokens_entrada": 12512,
+  "tokens_saida": 662
+}

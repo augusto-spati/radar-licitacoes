@@ -1,0 +1,9 @@
+{
+  "chave": "34c990fca9ce979cbf5e44ff2129fe04d871683e4e507ef971a300c2b0b2c171",
+  "custo_usd": "0.00480645",
+  "latencia_ms": 2393,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"tecnica_e_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"a contratação de empresa especializada, mediante licitação na modalidade prevista pela Lei nº 14.133/2021 e julgamento pelo critério de Técnica e Preço, representa a solução mais vantajosa para o Município de Rafard/SP.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O licitante deverá enviar sua proposta técnica, através do sistema eletrônico, contendo os seguintes requisitos:\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A Comissão de Licitação poderá, a seu exclusivo critério e a qualquer momento, solicitar esclarecimentos adicionais de qualquer participante, referentes aos documentos apresentados na proposta técnica.\"}]}",
+  "tokens_entrada": 12215,
+  "tokens_saida": 282
+}

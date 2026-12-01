@@ -1,0 +1,9 @@
+{
+  "chave": "38b6979c6ce3aaf32aeda54b4dded9ee4489101311a1f704beca33ca2ec4b372",
+  "custo_usd": "0.0016919",
+  "latencia_ms": 3519,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"percentual\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Comprovação de Patrimônio Líquido Mínimo (através de balanço patrimonial) – devidamente registrado na Junta Comercial – igual ou superior a 5% (cinco por cento) do valor estimado da contratação\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lc\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"a empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"a empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"sg\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"a empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1984522.15, \"unidade\": \"reais\", \"trecho\": \"O custo estimado total da contratação é de R$ 1.984.522,15 (um milhão, novecentos e oitenta e quatro mil, quinhentos e vinte e dois reais e quinze centavos)\"}]}",
+  "tokens_entrada": 14239,
+  "tokens_saida": 536
+}

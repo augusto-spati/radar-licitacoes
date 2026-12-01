@@ -1,0 +1,9 @@
+{
+  "chave": "903924c0c1f26facf34ad1535ed2edcc61d719304f209a7a1e58c91db16e01bb",
+  "custo_usd": "0.018088",
+  "latencia_ms": 4735,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"até o 3º (terceiro) dia útil que anteceder a data de abertura do certame, isto é, até 27/01/2027\"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"até o 3º (terceiro) dia útil que anteceder a data de abertura do certame, isto é, até 27/01/2027\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"registro_conselho\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"devidamente \\nreconhecidas pelo Conselho Regional de Engenharia e Agronomia – CREA ou pelo \\nConselho de Arquitetura e Urbanismo do Brasil – CAU\"}]}",
+  "tokens_entrada": 1857,
+  "tokens_saida": 533
+}

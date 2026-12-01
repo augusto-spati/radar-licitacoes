@@ -1,0 +1,9 @@
+{
+  "chave": "6b5fbb1a46489fdbb853a5be0308943f4c8b96b5bf537c961df96913bb6b5404",
+  "custo_usd": "0.0492",
+  "latencia_ms": 7393,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que se compromete a comprovar, quando da Reunião de Início de Contrato (indicada no Termo de\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por prática contrária aos deveres anticorrupção sem medida corretiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Se nenhuma medida corretiva for tomada, a Parte notificante poderá, a seu\"}]}",
+  "tokens_entrada": 19115,
+  "tokens_saida": 1097
+}

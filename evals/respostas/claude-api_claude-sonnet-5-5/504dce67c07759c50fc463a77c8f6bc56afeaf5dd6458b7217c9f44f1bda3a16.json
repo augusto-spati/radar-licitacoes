@@ -1,0 +1,9 @@
+{
+  "chave": "504dce67c07759c50fc463a77c8f6bc56afeaf5dd6458b7217c9f44f1bda3a16",
+  "custo_usd": "0.04164",
+  "latencia_ms": 6748,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 9000, \"unidade\": \"reais\", \"trecho\": \"R$ 9.000,00 (nove mil reais)\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Dia 04/12/2026 às 08:00 horas (horário de Brasília)\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Menor Preço por Item\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O procedimento seguirá de acordo com o modo de disputa ABERTO.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O presente certame será processado sob o regime de AMPLA CONCORRÊNCIA para todos os itens.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"pessoas jurídicas reunidas em consórcio, uma vez que existem empresas do ramo aptas a participar da licitação\"}]}",
+  "tokens_entrada": 18560,
+  "tokens_saida": 452
+}

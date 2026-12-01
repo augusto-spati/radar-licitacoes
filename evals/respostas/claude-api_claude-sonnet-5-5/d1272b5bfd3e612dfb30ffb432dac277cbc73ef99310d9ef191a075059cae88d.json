@@ -1,0 +1,9 @@
+{
+  "chave": "d1272b5bfd3e612dfb30ffb432dac277cbc73ef99310d9ef191a075059cae88d",
+  "custo_usd": "0.033936",
+  "latencia_ms": 4206,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução do contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A garantia de execuça o sera equivalente a 5% (cinco por cento) do valor do contrato\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"A subcontratação parcial do objeto será permitida até o limite de 25% (vinte e cinco por cento) do valor total do contrato\"}, {\"campo\": \"penalidade\", \"valor\": \"multa de mora por dia de atraso\", \"numero\": 0.1, \"unidade\": \"%\", \"trecho\": \"Multa de mora de 0,1% (zero vírgula, um por cento) ao dia, sobre o valor da parcela recebida por dia de atraso, limitado a 4 (quatro) meses.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa compensatória por inadimplência parcial\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"multa compensato ria, em caso de inadimple ncia parcial, de 5% (cinco por cento) sobre o valor da parcela inadimplida;\"}, {\"campo\": \"penalidade\", \"valor\": \"multa compensatória por inadimplência total\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"multa compensato ria, em caso de inadimple ncia total, de 10% (dez por cento) sobre o valor do contrato;\"}, {\"campo\": \"penalidade\", \"valor\": \"impedimento de licitar e contratar por até 3 anos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Impedimento de licitar e contratar no a mbito da Administraça o Pu blica direta e indireta do\"}, {\"campo\": \"penalidade\", \"valor\": \"declaração de inidoneidade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Declaraça o de inidoneidade para licitar e contratar com a Administraça o Pu blica, nos casos\"}]}",
+  "tokens_entrada": 13413,
+  "tokens_saida": 711
+}

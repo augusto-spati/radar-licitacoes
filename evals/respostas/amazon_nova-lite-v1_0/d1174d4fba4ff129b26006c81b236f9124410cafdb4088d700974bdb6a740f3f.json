@@ -1,0 +1,9 @@
+{
+  "chave": "d1174d4fba4ff129b26006c81b236f9124410cafdb4088d700974bdb6a740f3f",
+  "custo_usd": "0.00082986",
+  "latencia_ms": 3247,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"o orçamento estimado é sigiloso\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA e INCC\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"Para a obtenção dos índices de reajuste será utilizado como termo inicial a data da referência orçamentária (01/12/2025) utilizada pela Contratante para a formação do orçamento estimado e como termo final o mesmo mês do ano subsequente.\"}, {\"campo\": \"pagamento\", \"valor\": \"mensal\", \"numero\": null, \"unidade\": \"dias\", \"trecho\": \"Os serviços serão recebidos pela Sanepar. O Laudo de Recebimento Definitivo de Serviços será emitido em no máximo 90 (noventa) dias após a conclusão e testes finais de funcionamento e aprovação dos serviços e/ou equipamentos contratados, conforme o estabelecido no item 34 do Edital.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa\", \"numero\": 2, \"unidade\": \"%\", \"trecho\": \"multa correspondente a 2% (dois por cento) do valor máximo estabelecido para a licitação em questão\"}, {\"campo\": \"penalidade\", \"valor\": \"multa\", \"numero\": 2, \"unidade\": \"%\", \"trecho\": \"multa correspondente a 2% (dois por cento) do valor máximo estabelecido para a licitação em questão\"}, {\"campo\": \"penalidade\", \"valor\": \"multa\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"multa correspondente a 5% (cinco por cento) sobre o valor total da garantia\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipe\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Habilitação da equipe de Pesquisa de Vazamentos\"}]}",
+  "tokens_entrada": 11899,
+  "tokens_saida": 483
+}

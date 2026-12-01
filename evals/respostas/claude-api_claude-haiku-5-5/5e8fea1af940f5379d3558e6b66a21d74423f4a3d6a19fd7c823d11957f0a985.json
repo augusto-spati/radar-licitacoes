@@ -1,0 +1,9 @@
+{
+  "chave": "5e8fea1af940f5379d3558e6b66a21d74423f4a3d6a19fd7c823d11957f0a985",
+  "custo_usd": "0.0014918",
+  "latencia_ms": 1665,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"percentual\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"Estarão inabilitadas as Proponentes que possuírem Patrimônio Líquido inferior a 10 % (dez por cento) do valor da sua proposta.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lc\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"- LC - Liquidez Corrente = Ativo Circulante sobre Passivo Circulante, igual ou superior a 1,50.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"eg\", \"numero\": 0.5, \"unidade\": \"<=\", \"trecho\": \"- EG – Endividamento Geral = (Passivo Circulante + Passivo não Circulante) sobre Ativo Total igual ou inferior a 0,50.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"- LG - Índice de Liquidez Geral = (Ativo Circulante + Realizável a Longo Prazo) sobre (Passivo Circulante + Passivo não Circulante), igual ou superior a 1,50.\"}]}",
+  "tokens_entrada": 12733,
+  "tokens_saida": 437
+}

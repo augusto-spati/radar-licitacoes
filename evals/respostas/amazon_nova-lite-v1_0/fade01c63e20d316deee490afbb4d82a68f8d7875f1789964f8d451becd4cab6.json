@@ -1,0 +1,9 @@
+{
+  "chave": "fade01c63e20d316deee490afbb4d82a68f8d7875f1789964f8d451becd4cab6",
+  "custo_usd": "0.0008004",
+  "latencia_ms": 1493,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"tecnica_e_preco\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"julgamento pelo critério de Técnica e Preço\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"licitação na modalidade prevista pela Lei nº 14.133/2021\"}]}",
+  "tokens_entrada": 12824,
+  "tokens_saida": 129
+}

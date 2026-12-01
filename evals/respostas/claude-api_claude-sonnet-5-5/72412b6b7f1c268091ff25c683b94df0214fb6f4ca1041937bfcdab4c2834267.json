@@ -1,0 +1,9 @@
+{
+  "chave": "72412b6b7f1c268091ff25c683b94df0214fb6f4ca1041937bfcdab4c2834267",
+  "custo_usd": "0.036054",
+  "latencia_ms": 5499,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa sobre o valor da proposta do licitante que deu causa a infração\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"A multa será recolhida em percentual de 0,5% a 30% incidente sobre o valor da proposta do licitante que deu causa a infração\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por falta de implantação do programa de integridade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"o contrato será rescindido pela Administração, sem prejuízo da aplicação de sanções administrativas em função de inadimplemento de obrigação contratual\"}]}",
+  "tokens_entrada": 13932,
+  "tokens_saida": 819
+}

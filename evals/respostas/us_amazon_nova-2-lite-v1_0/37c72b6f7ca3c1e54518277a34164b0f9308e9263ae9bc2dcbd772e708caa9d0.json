@@ -1,0 +1,9 @@
+{
+  "chave": "37c72b6f7ca3c1e54518277a34164b0f9308e9263ae9bc2dcbd772e708caa9d0",
+  "custo_usd": "0.00594726",
+  "latencia_ms": 4111,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 3524101.81, \"unidade\": \"reais\", \"trecho\": \"ITEM PRÉDIO Código Catser Intervenção Reforma VALOR TOTAL (R$) \\n1 EE B. JUNDIAIZINHO 22225 1.543.283,97 1.543.283,97\\n2 EE PROFA LENITA CORREA CAMARGO 22225 1.575.186,13 1.575.186,13\\n3\\nEE PROFA IVONE DOS ANJOS DA SILVA \\nCAMPOS 22225 405.631,71 405.631,71\\nTOTAL 3.524.101,81\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução do contrato\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"A sanção de multa prevista no inciso II do caput do art. 156 da Lei nº 14.133, de 2021) , \\ncalculada na forma deste Edital, não poderá ser inferior a 0,5% (cinco décimos por cento) \\nnem superior a 30% (trinta por cento) do valor do contrato (§ 3º do art. 156 da Lei nº \\n14.133, de 2021).\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução do contrato\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Se a multa aplicada e as indenizações cabíveis forem superiores ao valor do pagamento eventualmente \\ndevido pelo Contratante à Contratada, além da perda desse valor, a diferença será descontada da \\ngarantia prestada, caso exigida na documentação que integra o Edital, ou, quando for o caso, será \\ncobrada judicialmente (art. 156, § 8º, da Lei nº 14.133, de 2021).\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"ANEXO IV.3 – Demonstrativo da Composição do BDI;\"}]}",
+  "tokens_entrada": 12647,
+  "tokens_saida": 645
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "10106ef85512068f961943d2da8d2ed082675163eb1991124e23f4f4211dbba4",
+  "custo_usd": "0.0017379",
+  "latencia_ms": 1335,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 280979.44, \"unidade\": \"reais\", \"trecho\": \"TOTAL R$ 266.805,42 R$ 14.174,02 R$ 0,00 R$ 280.979,44\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"PLANILHA ORÇAMENTÁRIA / TABELA DE REFERENCIA SABESB / data base mar-2026\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Em caso de rescisão por culpa da CONTRATADA, perderá esta, em benefício da CONTRATANTE, as garantias prestadas, não tendo direito à indenização de qualquer espécie.\"}]}",
+  "tokens_entrada": 15829,
+  "tokens_saida": 310
+}

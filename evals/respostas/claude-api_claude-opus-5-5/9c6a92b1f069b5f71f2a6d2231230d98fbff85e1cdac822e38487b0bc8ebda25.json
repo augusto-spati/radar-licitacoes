@@ -1,0 +1,9 @@
+{
+  "chave": "9c6a92b1f069b5f71f2a6d2231230d98fbff85e1cdac822e38487b0bc8ebda25",
+  "custo_usd": "0.087744",
+  "latencia_ms": 11967,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_proposta\", \"valor\": \"\", \"numero\": 1, \"unidade\": \"%\", \"trecho\": \"proposta, como requisito de pré-habilitação, no percentual de 1% (um por cento)\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"modo de disputa “ABERTO E\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"contrato_social\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ATO CONSTITUTIVO, ESTATUTO OU CONTRATO SOCIAL\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prova de inscrição no Cadastro Nacional de Pessoas Jurídicas do Ministério\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CERTIDÃO NEGATIVA E/OU POSITIVA COM EFEITO NEGATIVA DE DÉBITOS\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_estadual\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PROVA DE REGULARIDADE para com a FAZENDA ESTADUAL do\"}]}",
+  "tokens_entrada": 14421,
+  "tokens_saida": 1503
+}

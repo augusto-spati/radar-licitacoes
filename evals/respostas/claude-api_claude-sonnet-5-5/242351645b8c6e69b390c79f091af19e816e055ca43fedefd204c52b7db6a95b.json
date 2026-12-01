@@ -1,0 +1,9 @@
+{
+  "chave": "242351645b8c6e69b390c79f091af19e816e055ca43fedefd204c52b7db6a95b",
+  "custo_usd": "0.031398",
+  "latencia_ms": 3572,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": \"[\\n{\\\"campo\\\":\\\"municipio_execucao\\\",\\\"valor\\\":\\\"Bituruna\\\",\\\"numero\\\":null,\\\"unidade\\\":\\\"\\\",\\\"trecho\\\":\\\"destinada à interligação do Loteamento Residencial Sonho Meu ao Sistema de Esgotamento Sanitário da SANEPAR, em Bituruna/PR\\\"},\\n{\\\"campo\\\":\\\"prazo_execucao\\\",\\\"valor\\\":\\\"\\\",\\\"numero\\\":120,\\\"unidade\\\":\\\"dias\\\",\\\"trecho\\\":\\\"A CONTRATADA deverá entregar a obra completamente executada e em condições de \\\\ninspeção e recebimento em 120 (cento e vinte) dias contados da Ordem de Serviço\\\"},\\n{\\\"campo\\\":\\\"pagamento\\\",\\\"valor\\\":\\\"medição, após liquidação e nota fiscal\\\",\\\"numero\\\":5,\\\"unidade\\\":\\\"dias uteis\\\",\\\"trecho\\\":\\\"O pagamento será realizado em moeda corrente nacional no prazo de até 5 (cinco) dias \\\\entre úteis após a regular liquidação\\\"},\\n{\\\"campo\\\":\\\"reajuste\\\",\\\"valor\\\":\\\"INCC-DI\\\",\\\"numero\\\":12,\\\"unidade\\\":\\\"meses\\\",\\\"trecho\\\":\\\"A periodicidade mínima do reajustamento será de 12 (doze) meses contados da data-\\\\nbase do orçamento municipal: 15/10/2026\\\"},\\n{\\\"campo\\\":\\\"bdi_referencia\\\",\\\"valor\\\":\\\"\\\",\\\"numero\\\":23.52,\\\"unidade\\\":\\\"%\\\",\\\"trecho\\\":\\\"com custos de referência provenientes da SANEPAR e BDI de 23,52%.\\\"},\\n{\\\"campo\\\":\\\"garantia_contratual\\\",\\\"valor\\\":\\\"garantia de execução do contrato\\\",\\\"numero\\\":5,\\\"unidade\\\":\\\"%\\\",\\\"trecho\\\":\\\"10.1 A garantia de execuça o sera equivalente a 5% (cinco por cento) do valor do contrato\\\"}\\n]\"}",
+  "tokens_entrada": 12609,
+  "tokens_saida": 618
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "047e161fe486192fd32af03579a86f68065ad824889b63639b66a981d65b4ca8",
+  "custo_usd": "0.075724",
+  "latencia_ms": 10104,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Dia 17/11/2026 às 14h00 (horário de Brasília)\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"licitação na modalidade PREGÃO ELETRÔNICO, do tipo MENOR PREÇO GLOBAL\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: \\nAberto\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será concedido tratamento favorecido para as microempresas e empresas de \\npequeno porte, para o microempreendedor individual - MEI\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"não emprega menor de 18 anos em trabalho noturno, perigoso ou insalubre\"}]}",
+  "tokens_entrada": 13006,
+  "tokens_saida": 1185
+}

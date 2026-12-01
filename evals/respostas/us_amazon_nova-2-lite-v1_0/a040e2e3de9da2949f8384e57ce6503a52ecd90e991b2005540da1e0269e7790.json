@@ -1,0 +1,9 @@
+{
+  "chave": "a040e2e3de9da2949f8384e57ce6503a52ecd90e991b2005540da1e0269e7790",
+  "custo_usd": "0.00577984",
+  "latencia_ms": 3597,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 10575882.81, \"unidade\": \"reais\", \"trecho\": \"A planilha orçamentária atualizada, juntamente com os demais elementos técnicos que compôem a solução proposta pela Administração, foi submetida à anlise e aprovação da Caixa Econômica Federal – CAIXA, apresentando, para o empreendimento, o valor total estimado de R$ 10.575.882,81 (dez milhões quinhentos e setenta e cinco mil oitocentos e oitenta e dois reais e oitenta e um centavos).\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1.0, \"unidade\": \">=\", \"trecho\": \"o edital exigirá Índice de Liquidez Corrente (ILC) e Índice de Liquidez Geral (ILG) iguais ou superiores a 1,0\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lc\", \"numero\": 1.0, \"unidade\": \">=\", \"trecho\": \"o edital exigirá Índice de Liquidez Corrente (ILC) e Índice de Liquidez Geral (ILG) iguais ou superiores a 1,0\"}, {\"campo\": \"indice_contabil\", \"valor\": \"eg\", \"numero\": 1.0, \"unidade\": \"<=\", \"trecho\": \"o edital exigirá Índice de Liquidez Corrente (ILC) e Índice de Liquidez Geral (ILG) iguais ou superiores a 1,0, Índice de Endividamento Geral (IEG) igual ou inferior a 1,0\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"caução\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"V – garantia contratual e seguros compatíveis com os riscos do empreendimento;\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução do contrato\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"V – garantia contratual e seguros compatíveis com os riscos do empreendimento;\"}]}",
+  "tokens_entrada": 12248,
+  "tokens_saida": 632
+}

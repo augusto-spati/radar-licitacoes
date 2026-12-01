@@ -1,0 +1,9 @@
+{
+  "chave": "113684f4adbb5298127f647e0430c18150c641d72348083c7ad9a765b5f393f6",
+  "custo_usd": "0.0015292",
+  "latencia_ms": 881,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_proposta\", \"valor\": \"comprovação de recolhimento da garantia da proposta\", \"numero\": 1, \"unidade\": \"%\", \"trecho\": \"a comprovação de recolhimento da garantia da proposta, como requisito de pré-habilitação, no percentual de 1% (um por cento) do valor estimado para a contratação\"}]}",
+  "tokens_entrada": 14547,
+  "tokens_saida": 149
+}

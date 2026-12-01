@@ -1,0 +1,9 @@
+{
+  "chave": "8898b1b12a3c2e099074507d7d0f8e4908c8e1624cd4ed9048fafb27a4a216b0",
+  "custo_usd": "0.00084168",
+  "latencia_ms": 2159,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será realizada em sessão pública, no modo de disputa fechado.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 915, \"unidade\": \"dias\", \"trecho\": \"O prazo de execução é de 915 dias.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 6296423.4, \"unidade\": \"reais\", \"trecho\": \"O preço máximo admitido é de R$ 6.296.423,40 (seis milhões, duzentos e noventa e seis mil, quatrocentos e vinte e três reais e quarenta centavos).\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"maior_desconto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O critério de julgamento será o de maior desconto por lote.\"}]}",
+  "tokens_entrada": 12948,
+  "tokens_saida": 270
+}

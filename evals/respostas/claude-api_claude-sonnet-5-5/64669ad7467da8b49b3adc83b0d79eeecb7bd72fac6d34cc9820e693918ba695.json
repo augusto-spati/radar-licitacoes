@@ -1,0 +1,9 @@
+{
+  "chave": "64669ad7467da8b49b3adc83b0d79eeecb7bd72fac6d34cc9820e693918ba695",
+  "custo_usd": "0.051574",
+  "latencia_ms": 8081,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Santa Fé do Sul\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"revisão e atualização do Plano Municipal de Saneamento Básico da Estância Turística de Santa Fé do Sul-SP\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"O prazo de vigência do contrato e execução dos serviços será de 12 (doze) meses\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"É vedada a subcontratação.\"}, {\"campo\": \"pagamento\", \"valor\": \"conforme cronograma de desembolso, após aprovação de cada relatório\", \"numero\": 15, \"unidade\": \"dias\", \"trecho\": \"O pagamento dar-se-á em até 15 (dias) contados da liquidação da respectiva Nota Fiscal\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"os preços iniciais poderão ser reajustados, mediante a aplicação, pelo contratante, do índice IPCA\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução do contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"em valor correspondente a 5% (cinco por cento) do valor inicial/total/anual do contrato.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Todos os relatórios deverão conter a descrição das atividades desenvolvidas, devendo estarem assinados.\"}]}",
+  "tokens_entrada": 19137,
+  "tokens_saida": 1330
+}

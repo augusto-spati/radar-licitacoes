@@ -1,0 +1,9 @@
+{
+  "chave": "ae5560b29634a1d0bf95b66af2f894dadce4dbbc2440c5883b444cd351eb1494",
+  "custo_usd": "0.0004783",
+  "latencia_ms": 1316,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será concedido tratamento favorecido para as microempresas e empresas de pequeno porte, para as sociedades cooperativas mencionadas no artigo 16 da Lei nº 14.133, de 2021\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será concedido tratamento diferenciado e prioridade de contratação a Microempreendedores Individuais - MEI, Microempresas - ME, Empresas de Pequeno Porte - EPP\"}]}",
+  "tokens_entrada": 3558,
+  "tokens_saida": 245
+}

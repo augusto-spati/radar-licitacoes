@@ -1,0 +1,9 @@
+{
+  "chave": "617143156258ccc0264ef463cf949b103361c5acc955b47ffa7796715dc57de2",
+  "custo_usd": "0.0008469",
+  "latencia_ms": 3057,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 100, \"unidade\": \"%\", \"trecho\": \"A subcontratação parcial, quando admitida, deverá observar os limites, as condições e os procedimentos estabelecidos na cláusula específica deste instrumento, especialmente o art. 122 da Lei nº 14.133/2021.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"João Monlevade/MG\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A execução da obra de implantação da rede adutora de água tratada, em ferro fundido dúctil (FoFo), entre o Reservatório Principal (Caixa Preta) e o Booster do Bairro Santa Bárbara, no Município de João Monlevade/MG, deverá observar as condições técnicas, operacionais e de segurança necessárias à preservação da integridade do sistema público de abastecimento de água.\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13003,
+  "tokens_saida": 278
+}

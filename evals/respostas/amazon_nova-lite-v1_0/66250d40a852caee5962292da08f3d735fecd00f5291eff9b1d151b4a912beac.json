@@ -1,0 +1,9 @@
+{
+  "chave": "66250d40a852caee5962292da08f3d735fecd00f5291eff9b1d151b4a912beac",
+  "custo_usd": "0.0008268",
+  "latencia_ms": 1388,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"É permitida a subcontratação parcial do objeto, até o limite de 20% (vinte por cento) dos parâmetros do contrato, nas seguintes condições:\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13280,
+  "tokens_saida": 125
+}

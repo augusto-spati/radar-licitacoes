@@ -1,0 +1,9 @@
+{
+  "chave": "e98a69e36dba39c4c116ecf441d6ba256f073eb90881fa3654973b8cc0794fcf",
+  "custo_usd": "0.01023",
+  "latencia_ms": 3836,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"caução\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Fica a Contratada obrigada a prestar uma caução equivalente a 5% (cinco por cento) sobre o valor do contrato, no ato da assinatura, seja em dinheiro ou títulos da dívida\"}]}",
+  "tokens_entrada": 2235,
+  "tokens_saida": 576
+}

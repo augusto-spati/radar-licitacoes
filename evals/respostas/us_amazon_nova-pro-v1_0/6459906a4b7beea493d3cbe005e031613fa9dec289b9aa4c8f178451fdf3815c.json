@@ -1,0 +1,9 @@
+{
+  "chave": "6459906a4b7beea493d3cbe005e031613fa9dec289b9aa4c8f178451fdf3815c",
+  "custo_usd": "0.013024",
+  "latencia_ms": 9344,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.4 – MODO DE DISPUTA\\n( ) Aberto\\n( ) Fechado\\n( x ) Aberto-Fechado\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.5 – EXCLUSIVIDADE ME – MICROEMPRESA / EPP – EMPRESA DE PEQUENO PORTE (ART. 48, LC \\n123/2006)\\n( ) Sim\\n( x ) Não\\nNão se aplica a licitação exclusiva para Microempresas – ME e Empresas de Pequeno Porte – EPP, uma vez \\nque o valor estimado da contratação supera o limite de R$ 80.000,00 previsto no art. 48, I, da Lei \\nComplementar nº 123/2006 e, ainda, a receita bruta máxima admitida para enquadramento como empresa de \\npequeno porte (R$ 4.800.000,00 – art. 3º, II, da mesma Lei Complementar), hipótese em que as disposições \\ndos arts. 42 a 49 da LC nº 123/2006 não se aplicam à licitação de obras e serviços de engenharia (art. 4º, §1º, \\nII, da Lei nº 14.133/2021).\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 18, \"unidade\": \"meses\", \"trecho\": \"1.3 – PRAZO DO CONTRATO E POSSIBILIDADE DE PRORROGAÇÃO\\nO prazo de vigência do contrato será de 24 (vinte e quatro) meses, contados a partir da assinatura do \\ninstrumento contratual, e o prazo de execução será de 18 (dezoito) meses, contados da emisão da Ordem de \\nServiço, abrangendo o desenvolvimento e atualização dos projetos básico e executivo, elaboração e \\natualização da planilha orçamentária, obtenção das licenças e aprovações necessárias, execução das obras, \\nfornecimento e instalação dos equipamentos e sistemas, testes, comissionamento e entrega do \\nempreendimento em condições de operação.\"}]}",
+  "tokens_entrada": 12428,
+  "tokens_saida": 963
+}

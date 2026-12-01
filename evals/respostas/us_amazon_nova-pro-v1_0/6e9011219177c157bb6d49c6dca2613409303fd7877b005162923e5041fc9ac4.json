@@ -1,0 +1,9 @@
+{
+  "chave": "6e9011219177c157bb6d49c6dca2613409303fd7877b005162923e5041fc9ac4",
+  "custo_usd": "0.0132336",
+  "latencia_ms": 6594,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"O pagamento será efetuado em até 30 (trinta) dias, contados da data da entrega efetiva de cada parcela, após a apresentação da nota fiscal/fatura devidamente atestada pelos servidores responsáveis.\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O pagamento será efetuado em até 30 (trinta) dias, contados da data da entrega efetiva de cada parcela, após a apresentação da nota fiscal/fatura devidamente atestada pelos servidores responsáveis.\"}, {\"campo\": \"penalidade\", \"valor\": \"Moratória de 1% (um por cento) por dia de atraso injustificado sobre o valor da parcela inadimplida, até o limite de 20 (vinte) dias; Moratória de 0,07 % (sete centésimos por cento) por dia de atraso injustificado sobre o valor total do contrato ou instrumento equivalente, até o máximo de 2% (dois por cento), pela inobservência do prazo fixado para apresentação, suplementação ou reposição da garantia.\", \"numero\": 1, \"unidade\": \"%\", \"trecho\": \"Moratória de 1% (um por cento) por dia de atraso injustificado sobre o valor da parcela inadimplida, até o limite de 20 (vinte) dias; Moratória de 0,07 % (sete centésimos por cento) por dia de atraso injustificado sobre o valor total do contrato ou instrumento equivalente, até o máximo de 2% (dois por cento), pela inobservência do prazo fixado para apresentação, suplementação ou reposição da garantia.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Manuel (SP)\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Rua Dr. Júlio de Faria, nº 518 - Centro | CEP 18650-047 | São Manuel (SP) | +55 14 38124400\"}]}",
+  "tokens_entrada": 13422,
+  "tokens_saida": 780
+}

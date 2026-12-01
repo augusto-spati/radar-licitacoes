@@ -1,0 +1,9 @@
+{
+  "chave": "09b2e27bf75ed1af6109746251ea7e01a3397ac93b27121f83f86656b3d797dd",
+  "custo_usd": "0.0015513",
+  "latencia_ms": 1911,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"Engenheiro Civil ou Sanitarista, experiência em elaboração de Plano Diretor de Combate e Redução de Perdas de Águas\", \"numero\": 2, \"unidade\": \"\", \"trecho\": \"Engenheiro Civil ou Sanitarista, experiência \\nem elaboração de Plano Diretor de Combate e \\nRedução de Perdas de Águas.\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"Engenheiro Civil ou Sanitarista, Experiência na elaboração de projetos para remoção e desaguamento de lodo de ETA ou ETE\", \"numero\": 2, \"unidade\": \"\", \"trecho\": \"Engenheiro Civil ou Sanitarista, Experiência \\nna elaboração de projetos para remoção e \\ndesaguamento de lodo de ETA ou ETE\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"Engenheiro Civil ou Sanitarista, Elaboração de estudos de energia reativas e proposição de melhorias corretivas visando a eficiência energética\", \"numero\": 2, \"unidade\": \"\", \"trecho\": \"Engenheiro Civil ou Sanitarista, Elaboração de \\nestudos de energia reativas e proposição de \\nmelhorias corretivas visando a eficiência \\nenergética\"}]}",
+  "tokens_entrada": 13073,
+  "tokens_saida": 488
+}

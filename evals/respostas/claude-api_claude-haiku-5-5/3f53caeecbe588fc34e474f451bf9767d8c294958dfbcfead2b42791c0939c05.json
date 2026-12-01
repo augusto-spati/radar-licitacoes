@@ -1,0 +1,9 @@
+{
+  "chave": "3f53caeecbe588fc34e474f451bf9767d8c294958dfbcfead2b42791c0939c05",
+  "custo_usd": "0.0015053",
+  "latencia_ms": 1059,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 1.984.522,15 (um milhão, novecentos e oitenta e quatro mil, quinhentos e vinte e dois reais e quinze centavos)\", \"numero\": 1984522.15, \"unidade\": \"reais\", \"trecho\": \"o valor global estimado da contratação é de R$ 1.984.522,15 (um milhão, novecentos e oitenta e quatro mil, quinhentos e vinte e dois reais e quinze centavos).\"}]}",
+  "tokens_entrada": 14023,
+  "tokens_saida": 206
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "4b9932fb802b075ea18c46a2b80cff3648e37935bb6d898051985a16d75581b0",
+  "custo_usd": "0.00119526",
+  "latencia_ms": 2730,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"6 meses\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"O custo inserido na planilha orçamentária corresponde ao valor global dividido pelo período da obra (6 meses).\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PESQUISA DE VAZAMENTOS NÃO VISÍVEIS E REPARO DE VAZAMENTOS DE ÁGUA, NA MACRO REGIÃO DA VILA PRADO E IMPLANTAÇÃO DE MACRO MEDIDORES NO MUNICÍPIO DE SÃO CARLOS - SP\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 18821,
+  "tokens_saida": 275
+}

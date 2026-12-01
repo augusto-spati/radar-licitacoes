@@ -1,0 +1,9 @@
+{
+  "chave": "e1d878d52389be81f6165a46496a39c7d6a022237db5914fc6c2b0eb8d7ba5d8",
+  "custo_usd": "0.0015969",
+  "latencia_ms": 1251,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.10. Será admitida a participação de pessoas jurídicas em consórcio, nos termos do art. 15 da Lei nº 14.133, de 2021.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.5.1.1. Para o item 01 (único), a participação é ampla, sendo aplicáveis as regras de tratamento favorecido constantes dos arts. 42 a 45 da Lei Complementar nº 123, de 2006, observado o disposto no § 2º do art. 4º da Lei nº 14.133, de 2021.\"}]}",
+  "tokens_entrada": 14594,
+  "tokens_saida": 275
+}

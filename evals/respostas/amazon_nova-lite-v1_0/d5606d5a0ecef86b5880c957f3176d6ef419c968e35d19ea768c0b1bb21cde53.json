@@ -1,0 +1,9 @@
+{
+  "chave": "d5606d5a0ecef86b5880c957f3176d6ef419c968e35d19ea768c0b1bb21cde53",
+  "custo_usd": "0.00038592",
+  "latencia_ms": 1065,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"entender-se que é conveniente a vedação de participação de empresas em “consórcio” no Pregão em tela.\"}]}",
+  "tokens_entrada": 6032,
+  "tokens_saida": 100
+}

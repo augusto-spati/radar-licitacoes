@@ -1,0 +1,9 @@
+{
+  "chave": "ec6e687326c2956ea137fbe12012b66ea44a02a8aae22e049ffcdb536898bfc0",
+  "custo_usd": "0.00523424",
+  "latencia_ms": 3809,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"12.4. É vedada a subcontratação de pessoa física ou jurídica, se aquela ou os dirigentes desta mantiverem vinculo de natureza técnica, comercial, econômica, financeira, trabalhista ou civil com dirigente do órgão ou entidade contratante ou com agente público que desempenhe função na licitação ou atue na fiscalização ou na gestão do contrato, ou se deles forem cônjugue, companheiro ou parente em linha reta, colateral, ou por afinidade, até o terceiro grau, nos termos do artigo 122, §3º da Lei n.º 14.133/2021.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CLÁUSULA DÉCIMA SÉTIMA-A – RESERVA DE CARGOS 17-A.1. A Contratada obriga-se a cumprir, ao longo de toda a execução do Contrato, a reserva de cargos prevista em lei para pessoa com deficiência, para reabilitado da Previdência Social e para aprendiz, bem como as reservas previstas em outras normas específicas, e a comprovar esse cumprimento, com a indicação dos empregados que preencherem as vagas, sempre que solicitada pela Contratante (arts. 92, XVII, e 116 da Lei nº 14.133/2021). O descumprimento constitui motivo de extinção do Contrato (art. 137, IX).\"}]}",
+  "tokens_entrada": 11503,
+  "tokens_saida": 523
+}

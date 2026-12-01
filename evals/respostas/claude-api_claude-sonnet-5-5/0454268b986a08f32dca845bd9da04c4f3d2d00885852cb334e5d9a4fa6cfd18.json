@@ -1,0 +1,9 @@
+{
+  "chave": "0454268b986a08f32dca845bd9da04c4f3d2d00885852cb334e5d9a4fa6cfd18",
+  "custo_usd": "0.043146",
+  "latencia_ms": 9401,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Tipo de Julgamento: ☐ Menor preço por item ☐ * Menor Preço por lote ☒ Menor Preço global\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Modo de Disputa: ☐ Aberto ☒ Aberto e Fechado ☐ Fechado e Aberto.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Realização: 26/11/2026\"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"Até 03 (três) dias úteis antes da data fixada para a entrega das propostas e documentos, qualquer interessado poderá solicitar esclarecimentos sobre a Concorrência Eletrônica\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"☐ Sim ☒ Não – Ampla Concorrência\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"\", \"numero\": 1, \"unidade\": \"%\", \"trecho\": \"É obrigatória para participação nesta licitação a apresentação de garantia de participação na licitação, no montante de 1% conforme previsto no art. 58, da Lei Federal nº 14.133/21\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Anexo VII – Declaração de pleno conhecimento do objeto (substituição da visita técnica);\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Vermelho Novo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"visando a ampliação do sistema de esgotamento sanitário do Município de Vermelho Novo\"}]}",
+  "tokens_entrada": 13463,
+  "tokens_saida": 1622
+}

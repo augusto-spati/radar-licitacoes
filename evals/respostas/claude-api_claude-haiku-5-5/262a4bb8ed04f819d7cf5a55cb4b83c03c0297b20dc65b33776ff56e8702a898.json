@@ -1,0 +1,9 @@
+{
+  "chave": "262a4bb8ed04f819d7cf5a55cb4b83c03c0297b20dc65b33776ff56e8702a898",
+  "custo_usd": "0.0014263",
+  "latencia_ms": 1517,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1397565.97, \"unidade\": \"reais\", \"trecho\": \"Valor Total(R$) R$ 1.397.565,97\"}]}",
+  "tokens_entrada": 13778,
+  "tokens_saida": 97
+}

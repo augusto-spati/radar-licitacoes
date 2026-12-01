@@ -1,0 +1,9 @@
+{
+  "chave": "899b488ac6d2f8fa73e857ae10ffda14536a9bd692143ce35273620c2f2ec56f",
+  "custo_usd": "0.0008883",
+  "latencia_ms": 2469,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"execução de no mínimo 2.000 m de rede\", \"numero\": 2000, \"unidade\": \"m\", \"trecho\": \"LIMPEZA E DESOBSTRUÇÃO MECÂNICA EM SISTEMAS DE DRENAGEM PLUVIAL /ESGOTAMENTO SANITÁRIO DE PRÉDIOS E OU ÁREAS PÁBLICAS, ATRAVÉS DE VEICULO TIPO CAMINHÃO, COM CAPACIDADE MÍNIMA DE DETRITOS DE 10M³ E ÁGUA DE 5M³ COM ASPIRAÇÃO A VÁCUO COM SISTEMA SUGADOR POR MANGUEIRAS DE SUCÇÃO A PARTIR DE 04 POLEGADAS, PROVIDOS DE BOMBA DE ALTA POTÂNCIA. POSSUIR HIDROJATO COM MANGUEIRA\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13377,
+  "tokens_saida": 357
+}

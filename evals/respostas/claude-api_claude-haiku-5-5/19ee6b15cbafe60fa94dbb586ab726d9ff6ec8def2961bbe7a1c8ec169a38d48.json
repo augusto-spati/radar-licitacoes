@@ -1,0 +1,9 @@
+{
+  "chave": "19ee6b15cbafe60fa94dbb586ab726d9ff6ec8def2961bbe7a1c8ec169a38d48",
+  "custo_usd": "0.0015592",
+  "latencia_ms": 3497,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O pedido de reconsideração deverá ser apresentado no prazo de 15 (quinze) dias úteis, contado da data da intimação da decisão sancionatória.\"}, {\"campo\": \"reajuste\", \"valor\": \"INCC-DI\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"O índice adotado para o reajustamento dos preços contratuais será o Índice Nacional de Custo da Construção – Disponibilidade Interna (INCC-DI), apurado e divulgado pelo Instituto Brasileiro de Economia da Fundação Getulio Vargas (FGV IBRE)\"}, {\"campo\": \"reajuste\", \"valor\": \"INCC-DI\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Os preços contratuais serão passíveis de reajustamento em sentido estrito após o transcurso do interregno mínimo de 12 (doze) meses, contado da data-base do orçamento estimado da Administração\"}, {\"campo\": \"fiscalizacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13462,
+  "tokens_saida": 426
+}

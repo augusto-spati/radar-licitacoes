@@ -1,0 +1,9 @@
+{
+  "chave": "86fade3886f12086dc9fb97a2831d58580f96a61b65cf67ec34dd24e3bbfad94",
+  "custo_usd": "0.00474804",
+  "latencia_ms": 2603,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 3524101, \"unidade\": \"reais\", \"trecho\": \"O valor total estimado para a execucão do objeto deste certame é de R$ 3.524.101,81 (três milhões quinhentos e vinte e quatro mil cento e um reais e oitenta e um centavos), conforme NOTAS DE RESERVA:- 2026NR08267 a 2026NR08269 - Fonte de Recursos - 1.500.1.0300, Elementos de Despesa: 3.3.90.39.81 e Funcional Programática: 12.368.0815.2494. \"}]}",
+  "tokens_entrada": 12688,
+  "tokens_saida": 204
+}

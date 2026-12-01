@@ -1,0 +1,9 @@
+{
+  "chave": "d7c9a6f652f98622a040b6c8bfc66a25494f7fa7e03bfa1c41ffad2f1c5c8429",
+  "custo_usd": "0.00087924",
+  "latencia_ms": 2993,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"Não é admitida a cessão ou transferência, total ou parcial, do objeto contratual, mas é permitida a subcontratação parcial do objeto, até o limite de 25 % (vinte e cinco por cento) do valor total do contrato. Com isso se permite que o contratante traga especialistas para tarefas específicas que exijam competências técnicas ou especializadas.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 3524101.81, \"unidade\": \"reais\", \"trecho\": \"TOTAL 3.524.101,81\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 390, \"unidade\": \"dias\", \"trecho\": \"O prazo de vigência da contratação é de 390 (trezentos e noventa) dias, contados da assinatura do contrato, na forma do artigo 105 da Lei n° 14.133, de 2021, admitindo-se que a sua prorrogação seja formalizada através de termo aditivo, mediante justificativa aceita pela autoridade competente.\"}]}",
+  "tokens_entrada": 13362,
+  "tokens_saida": 323
+}

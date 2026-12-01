@@ -1,0 +1,9 @@
+{
+  "chave": "76fba2a6dacc010603f55386745954f5aa44fb1fc4f937ee6fd9f67c42725f8d",
+  "custo_usd": "0.0010087",
+  "latencia_ms": 791,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ASSINATURA RESPONSÁVEL TÉCNICO\"}]}",
+  "tokens_entrada": 9547,
+  "tokens_saida": 108
+}

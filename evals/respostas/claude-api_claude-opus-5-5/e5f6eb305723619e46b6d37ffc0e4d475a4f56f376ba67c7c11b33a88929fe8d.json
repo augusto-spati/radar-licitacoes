@@ -1,0 +1,9 @@
+{
+  "chave": "e5f6eb305723619e46b6d37ffc0e4d475a4f56f376ba67c7c11b33a88929fe8d",
+  "custo_usd": "0.0663",
+  "latencia_ms": 6067,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: menor preço\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será adotado para o envio de lances neste pregão eletrônico o modo de disputa “aberto”, onde os licitantes apresentarão lances públicos e sucessivos, com prorrogações.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DATA DA SESSÃO PÚBLICA: 23/03/2026 ÀS 08H00M\"}, {\"campo\": \"me_epp\", \"valor\": \"exclusiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PARTICIPAÇÃO EXCLUSIVA\"}]}",
+  "tokens_entrada": 13415,
+  "tokens_saida": 632
+}

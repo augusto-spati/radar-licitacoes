@@ -1,0 +1,9 @@
+{
+  "chave": "330a204b63226151d6e911af12710b82897b438cf698770c40fa8faf102afaf3",
+  "custo_usd": "0.089832",
+  "latencia_ms": 15383,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"usuários/clientes dos serviços de água e/ou esgoto inseridos no município de São José do Rio Preto\"}, {\"campo\": \"pagamento\", \"valor\": \"por equipamento instalado após aceite\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A parcela de implantação será paga por equipamento instalado\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 24, \"unidade\": \"horas\", \"trecho\": \"consulta de estados e alarmes durante 24 (vinte e quatro) horas por dia, 7 (sete) dias por semana\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"aplicativo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"sistema de gerenciamento dos pontos monitorados e integração via API com os sistemas do SeMAE\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"gerar relatórios de controle de atendimento completados e perdidos, produtividade e pendências, referente à sua equipe\"}]}",
+  "tokens_entrada": 14008,
+  "tokens_saida": 1690
+}

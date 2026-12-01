@@ -1,0 +1,9 @@
+{
+  "chave": "289de35e9d05b835677fc7b4ab69f0e8176ee4be45b15016ccb2c80b0f85347a",
+  "custo_usd": "0.00091398",
+  "latencia_ms": 3206,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Santa Fé do Sul-SP\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"Estância Turística de Santa Fé do Sul-SP,\"}, {\"campo\": \"pagamento\", \"valor\": \"não especificado\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"penalidade\", \"valor\": \"não especificado\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"mobilizacao\", \"valor\": \"não especificado\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"não especificado\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"reajuste\", \"valor\": \"não especificado\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"critério de julgamento será o de menor preço\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"modo de disputa aberto\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"As impugnações poderão ser interpostas por qualquer cidadão devendo ser protocolada em até 03 (três) dias úteis antes da data designada para o recebimento das propostas,\"}]}",
+  "tokens_entrada": 13329,
+  "tokens_saida": 476
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "9c1e0b86b9a293ec7364a8f06518c1665cdf43a2eafca66decc47cabf5b49e6b",
+  "custo_usd": "0.035096",
+  "latencia_ms": 6367,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"cancelamento da Ata de Registro de Preços por atraso superior a 25 dias\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O atraso superior a 25 dias autoriza a Administração a promover o cancelamento total da Ata de Registro de Preços por descumprimento ou cumprimento irregular de suas cláusulas\"}, {\"campo\": \"penalidade\", \"valor\": \"multa compensatória por infrações das alíneas e a h\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Compensatória, para as infrações descritas nas alíneas “e” a “h” do subitem 11.1, de 5% a 30% do valor da Ata de Registro de Preços.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa compensatória por inexecução total do contrato\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"Compensatória, para a inexecução total do contrato prevista na alínea “c” do subitem 11.1, de 30% do valor da Ata de Registro de Preços.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por infração da alínea b\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"Para infração descrita na alínea “b” do subitem 11.1, a multa será de 20% do valor da Ata de Registro de Preços.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por infração da alínea a\", \"numero\": 15, \"unidade\": \"%\", \"trecho\": \"Para a infração descrita na alínea “a” do subitem 11.1, a multa será de 15% do valor da Ata de Registro de Preços.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por infrações da alínea d\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"Para infrações descritas na alínea “d” do subitem 11.1, a multa será de 10% do valor da Ata de Registro de Preços.\"}]}",
+  "tokens_entrada": 12563,
+  "tokens_saida": 997
+}

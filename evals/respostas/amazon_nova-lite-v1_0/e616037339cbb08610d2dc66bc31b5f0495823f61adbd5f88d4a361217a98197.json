@@ -1,0 +1,9 @@
+{
+  "chave": "e616037339cbb08610d2dc66bc31b5f0495823f61adbd5f88d4a361217a98197",
+  "custo_usd": "0.0008997",
+  "latencia_ms": 2804,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"10% (dez porcento) do valor total estimado da contratação\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"Será exigido para fins de habilitação patrimônio líquido mínimo de 10% (dez porcento) do valor total estimado da contratação.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 3.524.101,81\", \"numero\": 3524101.81, \"unidade\": \"reais\", \"trecho\": \"O valor estimado total da contratação é de R$ 3.524.101,81 (três milhões, quinhentos e vinte e quatro mil, cento e um reais e oitenta e um centavos), conforme custos unitários apostos na tabela FDE – data base: julho/2026.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13375,
+  "tokens_saida": 405
+}

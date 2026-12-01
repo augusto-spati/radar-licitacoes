@@ -1,0 +1,9 @@
+{
+  "chave": "f40b0461c38855f4a56dc51428abbc0c605ac06ddb3b96591e3dd4ff70ca5ca4",
+  "custo_usd": "0.0814",
+  "latencia_ms": 8385,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Serviço Municipal Autônomo de Água e Esgoto – SeMAE do Município de São José do Rio Preto/SP, incluindo os Distritos de Talhados e de Engenheiro Schimitt\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 27.58, \"unidade\": \"%\", \"trecho\": \"DESONERAÇÃO - 0% OU 4,5% 0,00% TOTAL 27,58%\"}]}",
+  "tokens_entrada": 15980,
+  "tokens_saida": 874
+}

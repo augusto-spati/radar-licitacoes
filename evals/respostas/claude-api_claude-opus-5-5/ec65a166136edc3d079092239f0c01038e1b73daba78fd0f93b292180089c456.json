@@ -1,0 +1,9 @@
+{
+  "chave": "ec65a166136edc3d079092239f0c01038e1b73daba78fd0f93b292180089c456",
+  "custo_usd": "0.039036",
+  "latencia_ms": 6119,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Fica também expressamente proibido à CONTRATADA subcontratar, no todo ou em parte, a execução do objeto, sem prévia autorização escrita da CONTRATANTE\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Descalvado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"de Descalvado - SP - Fase III (Contrato FEHIDRO nº 243/2025)\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por inexecução total ou parcial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A inexecução total ou parcial das obrigações contratuais ensejará sua rescisão, com as consequências legais\"}, {\"campo\": \"penalidade\", \"valor\": \"advertência, multa, impedimento e inidoneidade (art. 156 Lei 14.133/2021)\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"com a aplicação das sanções previstas no artigo 156 da Lei Federal nº 14.133/2021 e Decreto nº 6.540, de 07 de abril de 2025\"}]}",
+  "tokens_entrada": 6164,
+  "tokens_saida": 719
+}

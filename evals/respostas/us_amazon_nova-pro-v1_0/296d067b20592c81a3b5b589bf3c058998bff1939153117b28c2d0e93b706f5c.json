@@ -1,0 +1,9 @@
+{
+  "chave": "296d067b20592c81a3b5b589bf3c058998bff1939153117b28c2d0e93b706f5c",
+  "custo_usd": "0.0123",
+  "latencia_ms": 4090,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: Menor preço\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PARTICIPAÇÃO: Ampla\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será admitida a participação de pessoas jurídicas em consórcio, nos termos do art. 15 da Lei nº 14.133, de 2021.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DATA DA ABERTURA DA SESSÃO PÚBLICA: 17/12/2026\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": 9, \"unidade\": \"horas\", \"trecho\": \"HORÁRIO: 09h\"}]}",
+  "tokens_entrada": 14067,
+  "tokens_saida": 327
+}

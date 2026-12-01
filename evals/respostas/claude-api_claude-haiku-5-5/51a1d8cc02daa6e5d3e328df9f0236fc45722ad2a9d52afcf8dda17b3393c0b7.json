@@ -1,0 +1,9 @@
+{
+  "chave": "51a1d8cc02daa6e5d3e328df9f0236fc45722ad2a9d52afcf8dda17b3393c0b7",
+  "custo_usd": "0.0016959",
+  "latencia_ms": 2767,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 390, \"unidade\": \"dias\", \"trecho\": \"4.1. O prazo de execução é de 390 dias.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"20.2. O critério de julgamento será MENOR VALOR DE PREÇO.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"No modo de disputa fechada não haverá disputa de lances em sessão pública.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"10h do dia 17/12/2026.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 5, \"unidade\": \"dias uteis\", \"trecho\": \"a impugnação deverá ser apresentada até o 5º dia útil antes da data fixada para a abertura da licitação.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 5, \"unidade\": \"dias uteis\", \"trecho\": \"Qualquer pessoa física ou jurídica poderá solicitar esclarecimentos acerca desta licitação até o 5º (quinto) dia útil anterior à data fixada para o acolhimento das propostas\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Altônia\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Execução de obras de Ampliação do Sistema de Abastecimento de Água da Cidade de Altônia\"}, {\"campo\": \"pagamento\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os preços deverão ser cotados em moeda corrente nacional, para a totalidade do lote\"}]}",
+  "tokens_entrada": 13794,
+  "tokens_saida": 633
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "9c729ea0761085a2cfb4a74091f55591a784c00999a18f45efdb82904a9d6185",
+  "custo_usd": "0.0020971",
+  "latencia_ms": 2193,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"do tipo MENOR PREÇO POR ITEM\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ABERTURA E ANÁLISE DE PROPOSTAS - INÍCIO DA SESSÃO PÚBLICA: 11/11/2026 às 8h30min.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será concedido tratamento favorecido para as microempresas e empresas de pequeno porte\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não poderão disputar esta licitação\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não emprega menor de 18 anos em trabalho noturno, perigoso ou insalubre e não emprega menor de 16 anos\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Cumpre as exigências de reserva de cargos para pessoa com deficiência e para reabilitado da Previdência Social\"}]}",
+  "tokens_entrada": 18241,
+  "tokens_saida": 546
+}

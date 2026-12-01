@@ -1,0 +1,9 @@
+{
+  "chave": "7b1c7858a553b4bcbefbaf0182890f23d325f59a93e3399536256f9add29bd22",
+  "custo_usd": "0.0015429",
+  "latencia_ms": 945,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"O CONTRATADO é obrigada a aceitar, nas mesmas condições contratuais, os acréscimos ou supressões que se fizerem necessários, até o limite de 25% (vinte e cinco por cento) do valor inicial atualizado do contrato.\"}]}",
+  "tokens_entrada": 14629,
+  "tokens_saida": 160
+}

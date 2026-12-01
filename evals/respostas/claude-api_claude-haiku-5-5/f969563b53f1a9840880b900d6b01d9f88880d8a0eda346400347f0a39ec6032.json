@@ -1,0 +1,9 @@
+{
+  "chave": "f969563b53f1a9840880b900d6b01d9f88880d8a0eda346400347f0a39ec6032",
+  "custo_usd": "0.0022088",
+  "latencia_ms": 2115,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"prazo de execução dos serviços\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O prazo de execução dos serviços é de ***** (*****) dias e terá início no dia imediatamente posterior à data da ordem de serviço\"}, {\"campo\": \"medicao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As medições mensais serão feitas pela fiscalização da CONTRATANTE, devidamente acompanhadas por um representante designado pela CONTRATADA, baseadas nas avaliações dos serviços realmente realizados.\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As medições mensais serão feitas pela fiscalização da CONTRATANTE, devidamente acompanhadas por um representante designado pela CONTRATADA\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que não emprega menor de dezoito anos em trabalho noturno, perigoso ou insalubre e não emprega menor de dezesseis anos para qualquer trabalho, salvo na condição de aprendiz, a partir de quatorze anos\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que cumpre plenamente todos os requisitos de habilitação exigidos nesta licitação e inexiste fato impeditivo para tal\"}]}",
+  "tokens_entrada": 19328,
+  "tokens_saida": 552
+}

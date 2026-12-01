@@ -1,0 +1,9 @@
+{
+  "chave": "391d2ab397297ed2e3062203987ab3db272094a04950f19bf8fc10515da8cb0a",
+  "custo_usd": "0.022368",
+  "latencia_ms": 6665,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DATA DA SESSÃO PÚBLICA: 23/03/2026 ÀS 08H00M\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: menor preço\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: aberto\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Manuel\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O Município de São Manuel/SP, torna pública a quem possa interessar\"}]}",
+  "tokens_entrada": 1837,
+  "tokens_saida": 751
+}

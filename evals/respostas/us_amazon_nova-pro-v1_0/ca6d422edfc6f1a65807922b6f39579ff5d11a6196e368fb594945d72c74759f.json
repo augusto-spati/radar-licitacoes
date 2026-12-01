@@ -1,0 +1,9 @@
+{
+  "chave": "ca6d422edfc6f1a65807922b6f39579ff5d11a6196e368fb594945d72c74759f",
+  "custo_usd": "0.0122408",
+  "latencia_ms": 4581,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1984522.15, \"unidade\": \"reais\", \"trecho\": \"7.4 - Com base nas cotações juntadas aos autos, o valor global estimado da contratação é de R$ 1.984.522,15 (um milhão, novecentos e oitenta e quatro mil, quinhentos e vinte e dois reais e quinze centavos).\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"1.0 - DADOS DO ORGÃO GERENCIADOR  - Prefeitura Municipal de Trindade/PE, CNPJ: 32.347.499/0001-02\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"14.1 - Na hipótese de renovação do contrato ocorrer após 12 (doze) meses, o reajuste ocorrerá com base na variação do IPCA - Índice Nacional de Preços ao Consumidor Amplo - IBGE, contando a partir da data de elaboração do orçamento pela administração ou da data da última repactuação\"}]}",
+  "tokens_entrada": 13421,
+  "tokens_saida": 470
+}

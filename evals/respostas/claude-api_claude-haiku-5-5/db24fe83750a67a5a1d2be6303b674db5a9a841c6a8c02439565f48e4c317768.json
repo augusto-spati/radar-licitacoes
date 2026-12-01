@@ -1,0 +1,9 @@
+{
+  "chave": "db24fe83750a67a5a1d2be6303b674db5a9a841c6a8c02439565f48e4c317768",
+  "custo_usd": "0.0014929",
+  "latencia_ms": 1868,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Comprovar o vínculo do(s) profissional(ais) responsável(eis) técnico(s), indicado(s) no Modelo C, por meio da apresentação dos documentos\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Deverá ser registrada a Anotação de Responsabilidade Técnica ART matriz, ou similar no respectivo conselho de classe, em nome do Responsável Técnico constante da Declaração de Responsabilidade Técnica conforme Modelo C\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Nos casos em que a Contratada pretender se utilizar de profissionais com essas características, que não façam parte de seu quadro de funcionários, deverá informar previamente ao Gestor do Contrato, para fins de aprovação por escrito.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Todos os empregados da Contratada deverão usar Identidade Funcional (crachá)\"}]}",
+  "tokens_entrada": 12549,
+  "tokens_saida": 476
+}

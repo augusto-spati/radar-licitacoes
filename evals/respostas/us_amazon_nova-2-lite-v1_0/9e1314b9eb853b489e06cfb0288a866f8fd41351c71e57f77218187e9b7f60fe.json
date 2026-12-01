@@ -1,0 +1,9 @@
+{
+  "chave": "9e1314b9eb853b489e06cfb0288a866f8fd41351c71e57f77218187e9b7f60fe",
+  "custo_usd": "0.00455345",
+  "latencia_ms": 2160,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Pelo fornecimento do objeto previsto neste contrato, a CONTRATANTE pagará à CONTRATADA a importância global estimada de R$ 000,00 (valor por extenso), observados os valores unitários, conforme tabela abaixo e Proposta Comercial apresentada do Processo licitatório à epígrafe:\"}]}",
+  "tokens_entrada": 12590,
+  "tokens_saida": 145
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "ea2510547738c66f8bdfa7d5a6125e1b09f613a28fd69a6e1a210b8b373d532a",
+  "custo_usd": "0.00089766",
+  "latencia_ms": 3189,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"6.5.2 - O modo de disputa adotado é o aberto, assim definido no artigo 561 da Lei 14.133/21.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"6.11 - Se a desconexão do Presidente da Comissão de Contratação durante a etapa de lances persistir por tempo superior a 10 (dez) minutos, a sessão será automaticamente suspensa, sendo reiniciada apenas após comunicação expressa aos participantes, informando data e horário para continuação da disputa.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 3878443.62, \"unidade\": \"reais\", \"trecho\": \"5.1.2 – O valor máximo admitido para a contratação será de R$ 3.878.443,62 (três milhões, oitocentos e setenta e oito mil, quatrocentos e quarenta e três reais e sessenta e dois centavos), correspondente ao orçamento estimado do lote único, observados também os limites unitários estabelecidos na planilha orçamentária de referência.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"meses\", \"trecho\": \"c) Cronograma físico-financeiro readequado, compatível com o valor global da proposta e com o prazo de execução de 10 (dez) meses, contemplando as etapas de execução, os períodos de medição e os respectivos valores e percentuais de desembolso;\"}]}",
+  "tokens_entrada": 13209,
+  "tokens_saida": 438
+}

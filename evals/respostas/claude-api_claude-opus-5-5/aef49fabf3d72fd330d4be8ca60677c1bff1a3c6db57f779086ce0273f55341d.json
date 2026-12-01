@@ -1,0 +1,9 @@
+{
+  "chave": "aef49fabf3d72fd330d4be8ca60677c1bff1a3c6db57f779086ce0273f55341d",
+  "custo_usd": "0.086732",
+  "latencia_ms": 10228,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 29853747.76, \"unidade\": \"reais\", \"trecho\": \"TOTAL GERAL 29.853.747,76R$\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"VISTORIAS TÉCNICAS, LEITURAS REMOTAS E TOTENS DE AUTO ATENDIMENTO NO MUNICÍPIO DE SÃO JOSÉ DO RIO PRETO E DISTRITO DE TALHADO E ENGENHEIRO SCHMITT.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os relatórios deverão possibilitar a avaliação da utilização dos totens por período, \\nlocalidade, tipo de serviço, quantidade de atendimentos concluídos, atendimentos \\ninterrompidos e tempo médio de utilização.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os chamados que resultem na indisponibilidade total do equipamento deverão ser \\natendidos nos prazos definidos no acordo de níveis de serviço.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"gps\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"3.2 Leitura de Hidrômetro com rastreamento\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Medição Mensal 2.080.283,72 256.557,02 150.971,58\"}]}",
+  "tokens_entrada": 15298,
+  "tokens_saida": 1277
+}

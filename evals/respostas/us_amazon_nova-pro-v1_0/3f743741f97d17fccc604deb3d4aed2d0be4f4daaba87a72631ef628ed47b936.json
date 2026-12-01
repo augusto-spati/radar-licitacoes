@@ -1,0 +1,9 @@
+{
+  "chave": "3f743741f97d17fccc604deb3d4aed2d0be4f4daaba87a72631ef628ed47b936",
+  "custo_usd": "0.0115152",
+  "latencia_ms": 4362,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A subcontratação não será permitida.\"}, {\"campo\": \"reajuste\", \"valor\": \"R = {[0,53 (An/A0) + 0,47 (Bn/B0) ] - 1} * 100\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"R = {[0,53 (An/A0) + 0,47 (Bn/B0) ] - 1} * 100 Onde: R = índice de Reajuste de Preços procurado. n = Referente ao mês de direito ao reajuste. 0 = Referente ao mês base para cálculo. A = INCC - Índice Nacional da Construção Civil - Mão de Obra - Código 1465152 B = IPCA - Índice de Preços ao Consumidor Amplo - IBGE\"}]}",
+  "tokens_entrada": 12978,
+  "tokens_saida": 354
+}

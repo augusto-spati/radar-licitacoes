@@ -1,0 +1,9 @@
+{
+  "chave": "6871944ff199019afa551537ea1896d5129073de3917b49fcca18599be342d3d",
+  "custo_usd": "0.00559724",
+  "latencia_ms": 3330,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"A subcontratação de outras parcelas do objeto somente será admitida para serviços acessórios ou especializados, tais como topografia, sondagens, ensaios tecnológicos, estudos ambientais, projetos complementares e fornecimento e montagem de equipamentos pelo respectivo fabricante, limitada, no conjunto e incluídos os serviços do item 12.1, a 30% (trinta por cento) do valor do contrato, e dependerá de prévia análise e autorização da Assessoria de Engenharia do Município, que deverá avaliar a compatibilidade técnica da subcontratação com o objeto, os projetos, o cronograma físico-financeiro e as condições estabelecidas no Termo de Referência;\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"XXVIII. assinar a qualquer tempo, sem qualquer ônus para a Contratante, os documentos necessários, ou que vierem a ser necessários para a regularização dos serviços efetivamente executados perante os órgãos competentes (INSS, cartórios de registro de imóveis, regulação urbana, meio ambiente, conselhos profissionais, concessionárias, permissionárias e autorizatárias de serviços públicos, órgãos do patrimônio histórico e artístico de qualquer esfera de governo etc.), mesmo após a extinção do Contrato;\"}]}",
+  "tokens_entrada": 12478,
+  "tokens_saida": 538
+}

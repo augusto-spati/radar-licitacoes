@@ -1,0 +1,9 @@
+{
+  "chave": "ccb691f1f037c881bbc200be21435fea851a43c2edba8cca5925cb4cd1d89456",
+  "custo_usd": "0.033972",
+  "latencia_ms": 3928,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não será admitida a participação nesta licitação de pessoas jurídicas reunidas em consórcio\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 3878443.62, \"unidade\": \"reais\", \"trecho\": \"As propostas deverão ser elaboradas considerando o valor estimado da contratação de R$ \\n3.878.443,62\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"prevista para o dia 17 de novembro de 2026, às 08h00, horário oficial de Brasília/DF\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O critério de julgamento será o de MENOR PREÇO, aferido pelo VALOR GLOBAL DO LOTE ÚNICO\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"meses\", \"trecho\": \"O prazo de execução da obra de 10 (dez) meses, contado do marco estabelecido na Ordem de Serviço\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"Os pedidos de esclarecimento e as impugnações poderão ser apresentados até 3 (três) dias úteis antes da data de abertura do certame\"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"Os pedidos de esclarecimento e as impugnações poderão ser apresentados até 3 (três) dias úteis antes da data de abertura do certame\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Será observado o interregno mínimo de 1 (um) ano para a aplicação do reajustamento\"}]}",
+  "tokens_entrada": 13311,
+  "tokens_saida": 735
+}

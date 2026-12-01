@@ -1,0 +1,9 @@
+{
+  "chave": "d8f1c011dfdad14e945323a0b05e375d3ee0613cfcd63b160e2d921c3d8ffa4b",
+  "custo_usd": "0.00451462",
+  "latencia_ms": 1996,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 73255, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL DA CONTRATAÇÃO: R$ 73.255,97 (setenta e três mil, duzentos e cinquenta e cinco reais e noventa e sete centavos).\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Os licitantes devem respeitar os preços máximos estabelecidos nas normas de regência de contratações públicas, quando participarem de licitações públicas;\"}]}",
+  "tokens_entrada": 11964,
+  "tokens_saida": 206
+}

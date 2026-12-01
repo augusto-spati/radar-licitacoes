@@ -1,0 +1,9 @@
+{
+  "chave": "55317eb739f672f96f0902f509bbc2a849e32d52b45bcbc390f3e3b17fbe5a32",
+  "custo_usd": "0.00547206",
+  "latencia_ms": 5115,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A SANEPAR também fica autorizada a, preventivamente, promover a retenção dos créditos devidos em decorrência da execução do presente contrato, quando se fizer necessário para evitar prejuízo decorrente do inadimplemento do contrato relativo ao não pagamento ou a discussões administrativas ou judiciais relativas à encargos trabalhistas, previdenciários, fiscais ou comerciais, e de inspeção e reinspeção de materiais, resultantes da execução do contrato.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CLÁUSULA DÉCIMA SEXTA: SUBCONTRATAÇÃO – Aplicar-se-á o disposto no item 40 e subitens do Edital.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CLÁUSULA VIGÉSIMA PRIMEIRA: PROCEDIMENTOS GERAIS PARA A EXECUÇÃO DE OBRAS - A CONTRATADA obriga-se a obedecer a todo o disposto no Capítulo III do Edital, ficando a CONTRATANTE, desde já, autorizada a fiscalizar diretamente os trabalhos, nos termos constantes do Edital de Licitação.\"}]}",
+  "tokens_entrada": 12657,
+  "tokens_saida": 471
+}

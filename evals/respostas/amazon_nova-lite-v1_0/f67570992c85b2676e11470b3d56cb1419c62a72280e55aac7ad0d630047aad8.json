@@ -1,0 +1,9 @@
+{
+  "chave": "f67570992c85b2676e11470b3d56cb1419c62a72280e55aac7ad0d630047aad8",
+  "custo_usd": "0.00088296",
+  "latencia_ms": 3588,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"execução de obras\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"36.1. O Atestado de Execução de Obras será emitido:\\n36.1.1. Para os profissionais com registro de Anotação de Responsabilidade Técnica - ART no CREA, ou similar no respectivo conselho de classe, e que integraram a equipe designada na Declaração de Responsabilidade Técnica, na época da licitação ou por substituições autorizadas pela Sanepar, conforme o subitem 27.10.1 deste edital.\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"execução de obras\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"36.2. No caso de subcontratação, devidamente autorizada pela Sanepar e registradas as Anotações de Responsabilidade Técnica - ART no CREA, ou similares no respectivo conselho de classe, a empresa subcontratada terá direito ao atestado de execução da parcela que executou.\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"execução de obras\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"36.3. A empresa Contratada terá direito de receber o Atestado de Execução das Obras excluindo as parcelas que tenham sido eventualmente objeto de subcontratação.\"}]}",
+  "tokens_entrada": 12536,
+  "tokens_saida": 545
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "f77372e3e15341dc50338879be305c51d94faad8178630322d34691620b8a3b2",
+  "custo_usd": "0.00530134",
+  "latencia_ms": 5877,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Na hipótese de admissão da participação de pessoas jurídicas em consórcio e exigência de requisito de habilitação econômico-financeira de que trata a subdivisão acima, se o consórcio não for formado integralmente por microempresas ou empresas de pequeno porte, haverá um acréscimo de 15% (quinze) por cento) para o consórcio em relação ao valor exigido dos licitantes individuais para habilitação econômico-financeira\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"Não é admitida a cessão ou transferência, total ou parcial, do objeto contratual, mas é permitida a subcontratação parcial do objeto, até o limite de 25 % (vinte e cinco por cento) do valor total do contrato conforme aprovação prévia da FDE e de acordo com Termo de Referência.\"}]}",
+  "tokens_entrada": 12723,
+  "tokens_saida": 401
+}

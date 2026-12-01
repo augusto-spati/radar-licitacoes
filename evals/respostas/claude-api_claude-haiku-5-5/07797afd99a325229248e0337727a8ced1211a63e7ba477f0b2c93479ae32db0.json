@@ -1,0 +1,9 @@
+{
+  "chave": "07797afd99a325229248e0337727a8ced1211a63e7ba477f0b2c93479ae32db0",
+  "custo_usd": "0.0015667",
+  "latencia_ms": 1940,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A licitante deverá comprovar o vínculo ou a disponibilidade do profissional para a execução dos serviços, mediante apresentação de um dos seguintes documentos\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A realização de visita técnica ao local de execução dos serviços será facultativa.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"balanco_patrimonial\", \"numero\": 2, \"unidade\": \"\", \"trecho\": \"Balanço patrimonial, demonstração de resultado de exercício e demais demonstrações contábeis dos 2 (dois) últimos exercícios sociais, já exigíveis e apresentados na forma da lei\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_falencia\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão Negativa de falência expedida pelo distribuidor da sede da pessoa jurídica.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não será permitida a subcontratação total do objeto. A subcontratação parcial, quando admitida, observará os limites e condições do art. 122 da Lei nº 14.133/2021\"}]}",
+  "tokens_entrada": 13132,
+  "tokens_saida": 507
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "60a4ffde9242f9331444436c8b5e987aa8f9347dc1d021295ee0319c39833145",
+  "custo_usd": "0.00085476",
+  "latencia_ms": 1758,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 1.984.522,15\", \"numero\": 1984522.15, \"unidade\": \"reais\", \"trecho\": \"O valor estimado para o presente procedimento é de R$ 1.984.522,15 (um milhão, novecentos e oitenta e quatro mil, quinhentos e vinte e dois reais e quinze centavos).\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"%\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13526,
+  "tokens_saida": 180
+}

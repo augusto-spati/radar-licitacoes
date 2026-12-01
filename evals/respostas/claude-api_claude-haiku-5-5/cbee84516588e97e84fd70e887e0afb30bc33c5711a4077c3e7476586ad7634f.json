@@ -1,0 +1,9 @@
+{
+  "chave": "cbee84516588e97e84fd70e887e0afb30bc33c5711a4077c3e7476586ad7634f",
+  "custo_usd": "0.0015193",
+  "latencia_ms": 1400,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: menor preço\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: aberto\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DATA DA SESSÃO PÚBLICA: 23/03/2026 ÀS 08H00M\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os interessados deverão atender às condições exigidas no cadastramento no Sicaf até o terceiro dia útil anterior à data prevista para recebimento das propostas.\"}]}",
+  "tokens_entrada": 13543,
+  "tokens_saida": 330
+}

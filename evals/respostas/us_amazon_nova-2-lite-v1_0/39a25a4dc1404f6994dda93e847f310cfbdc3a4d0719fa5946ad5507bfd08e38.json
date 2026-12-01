@@ -1,0 +1,9 @@
+{
+  "chave": "39a25a4dc1404f6994dda93e847f310cfbdc3a4d0719fa5946ad5507bfd08e38",
+  "custo_usd": "0.00492129",
+  "latencia_ms": 4684,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1397565.97, \"unidade\": \"reais\", \"trecho\": \"Valor Total(R$) R$ 1.397.565,97\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"IMPLANTAÇÃO DE MACRO MEDIDORES NO MUNICÍPIO DE SÃO CARLOS - SP\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"* Valor contratual vigente reajustado pelo índice IPCA no período de 4,0978%\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução estimado após 1ª Parcela (Meses) 6\"}]}",
+  "tokens_entrada": 12563,
+  "tokens_saida": 282
+}

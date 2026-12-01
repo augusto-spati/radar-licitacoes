@@ -1,0 +1,9 @@
+{
+  "chave": "32fe40aa7d057791f47b8b675ccbac4450ee4e4a49ef96fee2f0ff480a24a67b",
+  "custo_usd": "0.0021432",
+  "latencia_ms": 1909,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Se enquadra na condição de Microempresa ou Empresa de Pequeno Porte, nos termos da Lei Complementar 123, de 14/12/2006 e suas atualizações.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"dias\", \"trecho\": \"O prazo de execução dos serviços é de ***** (*****) dias e terá início no dia imediatamente posterior à data da ordem de serviço\"}, {\"campo\": \"pagamento\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CLÁUSULA QUARTA: PREÇO - O preço total final dos serviços/obras é de R$ __________ (____________________________), tendo como base a data da referência orçamentária (01/06/2025).\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Termo de Contrato que entre si fazem a COMPANHIA DE SANEAMENTO DO PARANÁ - SANEPAR e a\"}]}",
+  "tokens_entrada": 19242,
+  "tokens_saida": 438
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "b60948d1f26e940b97480afcfa07635dc8584549c37c4e14087f0a68278ea949",
+  "custo_usd": "0.00088818",
+  "latencia_ms": 2912,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"dias\", \"trecho\": \"Os procedimentos de medição, faturamento, liquidação e pagamento deverão observar as condições previstas neste Edital, no Termo de Referência, no Projeto Básico, no cronograma físico-financeiro e na minuta contratual, prevalecendo a legislação aplicável em caso de divergência.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"14.1.3 – A fiscalização realizará a vistoria e a análise técnica necessárias no prazo de até 15 (quinze) dias corridos, contado do recebimento da comunicação formal da contratada acompanhada dos documentos indispensáveis à verificação da conclusão dos serviços.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"16.4.1 – O recurso administrativo e o pedido de reconsideração terão efeito suspensivo do ato ou da decisão recorrida até que sobrevenha decisão final da autoridade competente, nos termos do art. 168 da Lei nº 14.133/2021.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"visita_tecnica\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"14.3.3 – A fiscalização poderá determinar a realização de verificações complementares tecnicamente justificadas, quando necessárias à comprovação da conformidade dos serviços, observadas as responsabilidades contratuais e legais das partes.\"}]}",
+  "tokens_entrada": 13143,
+  "tokens_saida": 415
+}

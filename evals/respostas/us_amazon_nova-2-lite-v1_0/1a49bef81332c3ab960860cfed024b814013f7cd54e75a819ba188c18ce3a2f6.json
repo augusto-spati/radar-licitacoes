@@ -1,0 +1,9 @@
+{
+  "chave": "1a49bef81332c3ab960860cfed024b814013f7cd54e75a819ba188c18ce3a2f6",
+  "custo_usd": "0.00414326",
+  "latencia_ms": 2532,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O conjunto de elementos que constituem o projeto e informações complementares deste empreendimento está relacionado abaixo, sendo fornecido em meio digital, compondo o Anexo C dos elementos instrutores da presente licitação.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O relatório deve ser emitido conforme modelo de referência padronizado da Lista de equipamentos, disponível no site Sanepar, em informações técnicas, documentos e formulários citados no edital de licitação ou diretamente pelo sistema MIRA conforme manual.\"}]}",
+  "tokens_entrada": 10547,
+  "tokens_saida": 241
+}

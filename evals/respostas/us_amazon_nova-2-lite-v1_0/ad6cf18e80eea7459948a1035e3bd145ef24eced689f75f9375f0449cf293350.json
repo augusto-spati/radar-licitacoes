@@ -1,0 +1,9 @@
+{
+  "chave": "ad6cf18e80eea7459948a1035e3bd145ef24eced689f75f9375f0449cf293350",
+  "custo_usd": "0.00507177",
+  "latencia_ms": 1712,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"TOTAL R$ 266.805,42 R$ 14.174,02 R$ 0,00 R$ 280.979,44\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 14174.02, \"unidade\": \"%\", \"trecho\": \"A principal fonte de recursos será o FEHIDRO, com contrapartida alocada nos orçamentos da Prefeitura de Rafard. Previsão de despesas no orçamento anual municipal.\"}]}",
+  "tokens_entrada": 13894,
+  "tokens_saida": 177
+}

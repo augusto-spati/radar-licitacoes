@@ -1,0 +1,9 @@
+{
+  "chave": "bf3a5b2d5a0ec7ed90cc4f06a0aa272d1b439407c2963a287692ca4d3f422270",
+  "custo_usd": "0.00092286",
+  "latencia_ms": 3169,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O orçamento estimado é sigiloso.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os Serviços de atendimento prestados pelo SeMAE têm como público-alvo os usuários/clientes dos serviços de água e/ou esgoto inseridos no município de São José do Rio Preto, incluindo os Distritos de Talhado e de Engenheiro Schmitt.\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"dias\", \"trecho\": \"A parcela de implantação será paga por equipamento instalado, considerando-se, conforme a composíção contratada, o hidrômetro telemedido, o módulo transmissor e a válvula de acionamento remoto, quando prevista para o ponto.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": null, \"unidade\": \"dias\", \"trecho\": \"A periodicidade das leituras, dos status e dos alarmes será definida pelo SeMAE, considerando a finalidade do monitoramento, a capacidade da rede, a autonomia dos equipamentos, a criticidade dos pontos e o equilíbrio econômico-operacional do contrato.\"}]}",
+  "tokens_entrada": 13489,
+  "tokens_saida": 473
+}

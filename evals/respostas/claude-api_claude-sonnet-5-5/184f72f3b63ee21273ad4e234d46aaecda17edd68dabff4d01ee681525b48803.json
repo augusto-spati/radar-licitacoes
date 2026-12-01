@@ -1,0 +1,9 @@
+{
+  "chave": "184f72f3b63ee21273ad4e234d46aaecda17edd68dabff4d01ee681525b48803",
+  "custo_usd": "0.009622",
+  "latencia_ms": 4127,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"3. CONDIÇÕES DE PARTICIPAÇÃO - PARTICIPAÇÃO AMPLA:\"}]}",
+  "tokens_entrada": 2086,
+  "tokens_saida": 545
+}

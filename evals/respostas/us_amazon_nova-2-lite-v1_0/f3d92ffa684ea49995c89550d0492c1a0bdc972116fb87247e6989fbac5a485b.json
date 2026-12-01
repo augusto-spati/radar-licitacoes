@@ -1,0 +1,9 @@
+{
+  "chave": "f3d92ffa684ea49995c89550d0492c1a0bdc972116fb87247e6989fbac5a485b",
+  "custo_usd": "0.00531751",
+  "latencia_ms": 4540,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PARÁGRAFO PRIMEIRO: Os nomes dos profissionais que efetivamente atuam na obra como representantes da CONTRATADA deverão constar nas medições mensais com a finalidade de registrar os períodos de atuação de cada um deles. Os representantes efetivamente credenciados pela CONTRATADA são aqueles explicitados na Declaração de Responsabilidade Técnica apresentada na licitação.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CLÁUSULA DÉCIMA SEXTA: SUBCONTRATAÇÃO – Aplicar-se-á o disposto no item 40 e subitens do Edital.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CLÁUSULA DÉCIMA SEXTA: SUBCONTRATAÇÃO – Aplicar-se-á o disposto no item 40 e subitens do Edital.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CLÁUSULA DÉCIMA SEXTA: SUBCONTRATAÇÃO – Aplicar-se-á o disposto no item 40 e subitens do Edital.\"}]}",
+  "tokens_entrada": 12372,
+  "tokens_saida": 449
+}

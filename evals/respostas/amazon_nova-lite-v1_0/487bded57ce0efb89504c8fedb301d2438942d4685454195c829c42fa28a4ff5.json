@@ -1,0 +1,9 @@
+{
+  "chave": "487bded57ce0efb89504c8fedb301d2438942d4685454195c829c42fa28a4ff5",
+  "custo_usd": "0.00083508",
+  "latencia_ms": 3371,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"execução dos serviços\", \"numero\": 0, \"unidade\": \"dias\", \"trecho\": \"O prazo de execução dos serviços é de ***** (*****) dias e terá início no dia imediatamente posterior à data da ordem de serviço, ou, no caso de não assinatura da ordem de serviço, no trigésimo primeiro dia da data do contrato.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"preço total final dos serviços/obras\", \"numero\": 0, \"unidade\": \"reais\", \"trecho\": \"O preço total final dos serviços/obras é de R$ __________ (____________________________), tendo como base a data da referência orçamentária (01/12/2025).\"}, {\"campo\": \"pagamento\", \"valor\": \"recursos\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"O custeio dos serviços objeto do presente contrato será coberto com recursos ____________________.\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão contratual\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"Se nenhuma medida corretiva for tomada, a Parte notificante poderá, a seu critério, independentemente das sanções aplicáveis à conduta, proceder à imediata rescisão deste Contrato, sem prejuízo da aplicação das penalidades devidas.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"início dos serviços\", \"numero\": 0, \"unidade\": \"dias\", \"trecho\": \"O prazo de execução dos serviços é de ***** (*****) dias e terá início no dia imediatamente posterior à data da ordem de serviço, ou, no caso de não assinatura da ordem de serviço, no trigésimo primeiro dia da data do contrato.\"}, {\"campo\": \"reajuste\", \"valor\": \"índice de reajuste\", \"numero\": 0, \"unidade\": \"meses\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12058,
+  "tokens_saida": 465
+}

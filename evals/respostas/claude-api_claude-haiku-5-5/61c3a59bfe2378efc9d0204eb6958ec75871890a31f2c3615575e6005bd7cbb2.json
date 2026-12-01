@@ -1,0 +1,9 @@
+{
+  "chave": "61c3a59bfe2378efc9d0204eb6958ec75871890a31f2c3615575e6005bd7cbb2",
+  "custo_usd": "0.0003986",
+  "latencia_ms": 1173,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"tecnica_e_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"NT1 a NT2 a NT3 atribuídas por pontuação técnica, com Equação 1 para média ponderada das notas\"}]}",
+  "tokens_entrada": 3356,
+  "tokens_saida": 126
+}

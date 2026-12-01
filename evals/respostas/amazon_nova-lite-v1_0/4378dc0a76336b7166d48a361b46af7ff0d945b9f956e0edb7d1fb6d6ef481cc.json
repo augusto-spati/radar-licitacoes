@@ -1,0 +1,9 @@
+{
+  "chave": "4378dc0a76336b7166d48a361b46af7ff0d945b9f956e0edb7d1fb6d6ef481cc",
+  "custo_usd": "0.00082386",
+  "latencia_ms": 2038,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"comprovação do vínculo ou da disponibilidade do profissional\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"A licitante deverá comprovar o vínculo ou a disponibilidade do profissional para a execução dos serviços, mediante apresentação de um dos seguintes documentos:\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A realização de visita técnica ao local de execução dos serviços será facultativa.\"}]}",
+  "tokens_entrada": 13147,
+  "tokens_saida": 146
+}

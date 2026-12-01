@@ -1,0 +1,9 @@
+{
+  "chave": "26c95d8a14b601d2a39f934e91269d43277033f3424bca60d118ae1623e95505",
+  "custo_usd": "0.00618772",
+  "latencia_ms": 4049,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A CONTRATADA deverá apresentar, juntamente com a nota fiscal, as seguintes certidões:\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"• Certidão de regularidade de Débitos de Tributos e Contribuições Federais e da dívida ativa da União, da sede ou domicílio do licitante, com validade em vigor.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"• Certidão de regularidade de Débitos de Tributos Mobiliários Estaduais, da sede ou domicílio do licitante.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"• Certidão de regularidade de Débitos de Tributos Mobiliários Municipais, da sede ou domicílio do licitante, com validade em vigor.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"• Certidão de regularidade de débitos trabalhistas com validade em vigor.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"• Certificado de regularidade do FGTS fornecido pela Caixa Econômica Federal, com validade em vigor.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"• Certidão negativa de falência, concordata e recuperação judicial, expedida pelo distribuidor da sede da pessoa jurídica, com data não superior a 90 (noventa) dias da data limite para o recebimento das propostas da presente licitação.\"}]}",
+  "tokens_entrada": 13884,
+  "tokens_saida": 584
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "ecdc4a6fd2211e1ce7de6eb1233f7546bbae56486261427a963c45bd1773d280",
+  "custo_usd": "0.072628",
+  "latencia_ms": 7293,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"Os pedidos de esclarecimento e as impugnações referentes ao presente Edital deverão ser apresentados na forma estabelecida na Cláusula VIII, observado o prazo de até 3 (três) dias úteis anteriores à data de abertura do certame\"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"Os pedidos de esclarecimento e as impugnações referentes ao presente Edital deverão ser apresentados na forma estabelecida na Cláusula VIII, observado o prazo de até 3 (três) dias úteis anteriores à data de abertura do certame\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A indicação de responsável técnico para fins de comprovação da qualificação técnico-profissional deverá observar as exigências estabelecidas na Cláusula VII deste Edital\"}]}",
+  "tokens_entrada": 13502,
+  "tokens_saida": 931
+}

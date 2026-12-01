@@ -1,0 +1,9 @@
+{
+  "chave": "bd9f638425433961acdb89941d53f827a5b8177f095ae2490d8e2ec366014756",
+  "custo_usd": "0.0009165",
+  "latencia_ms": 3115,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"pagamento\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso, impedimento de licitar e contratar, declaração de inidoneidade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Além da aplicação das multas e demais penalidades avençadas acima, a FDE poderá extinguir o presente contrato por qualquer uma das infrações previstas por lei, bem como aplicar à CONTRATADA, impedimento de licitar e contratar com a Administração Pública direta e indireta do Estado de São Paulo, pelo prazo de até 3 (três) anos.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"modo_disputa\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"prazo_processo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13575,
+  "tokens_saida": 425
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "4661f13961cd02d17da6e808ab02b296b8a751580dd8c16cd136644707dd5e39",
+  "custo_usd": "0.0016518",
+  "latencia_ms": 2133,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Santa Fé do Sul\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Plano Municipal de Saneamento Básico da Estância Turística de Santa Fé do Sul-SP, na UGRHI 18\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: Menor preço global\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DATA DA SESSÃO PÚBLICA: 02/12/2026\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo ser protocolada em até 03 (três) dias úteis antes da data designada para o recebimento das propostas\"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"até 03 (três) dias úteis antes da data designada para o recebimento das propostas através do e-mail\"}, {\"campo\": \"prazo_processo\", \"valor\": \"visita_tecnica\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Vistoria: É opcional. Contudo, caso haja interesse em realizá-la, o licitante deverá providenciar agendamento prévio\"}]}",
+  "tokens_entrada": 13628,
+  "tokens_saida": 578
+}

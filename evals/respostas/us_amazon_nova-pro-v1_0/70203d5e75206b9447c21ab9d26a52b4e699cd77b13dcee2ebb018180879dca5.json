@@ -1,0 +1,9 @@
+{
+  "chave": "70203d5e75206b9447c21ab9d26a52b4e699cd77b13dcee2ebb018180879dca5",
+  "custo_usd": "0.0113944",
+  "latencia_ms": 2310,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 16097.37, \"unidade\": \"reais\", \"trecho\": \"2.15 Posto de Vistorias Emergenciais  unid. 16.097,37R$\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 27.58, \"unidade\": \"%\", \"trecho\": \"BDI 27,58%\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": 27.58, \"unidade\": \"%\", \"trecho\": \"BDI 27,58%\"}]}",
+  "tokens_entrada": 13527,
+  "tokens_saida": 179
+}

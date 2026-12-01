@@ -1,0 +1,9 @@
+{
+  "chave": "1c92f07634026aa5f662711bceb3d7600090287156fc6098b6c80cb33c8afb9d",
+  "custo_usd": "0.068924",
+  "latencia_ms": 13347,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa moratória por dia de atraso\", \"numero\": 0.5, \"unidade\": \"%\", \"trecho\": \"Moratória de 0,5% (cinco décimos por cento) por dia de atraso\"}, {\"campo\": \"penalidade\", \"valor\": \"multa compensatória por infrações das alíneas e a h\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"subitem 10.1, 30% do valor do Contrato.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa compensatória por inexecução total\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"do subitem 10.1, de 25% do valor do Contrato.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por infração da alínea b\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"10.2.4.4 Para infração descrita na alínea “b” do subitem 10.1, a multa será de 20%\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por infração da alínea a\", \"numero\": 15, \"unidade\": \"%\", \"trecho\": \"15% do valor do Contrato.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por infrações da alínea d\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"10% do valor do Contrato.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"serviços, empregado(s) com idade inferior a 18 (dezoito) anos em trabalho\"}]}",
+  "tokens_entrada": 10136,
+  "tokens_saida": 1419
+}

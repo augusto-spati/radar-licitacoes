@@ -1,0 +1,9 @@
+{
+  "chave": "d3596c6c4784b0dd68b149b260df3e2d617b2fd64c4e1e584c2ae8f9d72cee99",
+  "custo_usd": "0.0021582",
+  "latencia_ms": 2298,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Rafard\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"para o município de Rafard.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O objetivo deste TR é a contratação de empresa para a elaboração da revisão do PMSB do município de Rafard.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Dotação orçamentária destinada ao recurso que advirão do FEHIDRO\"}, {\"campo\": \"subcontratacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Ficará sob a responsabilidade do Contratante\"}]}",
+  "tokens_entrada": 20167,
+  "tokens_saida": 283
+}

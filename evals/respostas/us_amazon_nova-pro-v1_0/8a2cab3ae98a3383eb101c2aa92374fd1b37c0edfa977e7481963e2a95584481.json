@@ -1,0 +1,9 @@
+{
+  "chave": "8a2cab3ae98a3383eb101c2aa92374fd1b37c0edfa977e7481963e2a95584481",
+  "custo_usd": "0.0121568",
+  "latencia_ms": 5307,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 255581.76, \"unidade\": \"reais\", \"trecho\": \"Valor Estimado da Contratação R$ 255.581,76 (Duzentos e cinquenta e cinco mil, quinhentos e oitenta e um reais e setenta e seis centavos).\"}, {\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será concedido tratamento favorecido para as microempresas e empresas de pequeno porte, para as sociedades cooperativas mencionadas no art. 16 da Lei nº 14.133/2021 e para o microempreendedor individual - MEI, nos limites previstos da Lei Complementar nº 123/2006 e conforme disposto nos §§ 1º ao 3º do art. 4º da Lei nº 14.133/2021.\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.10.4. reunido em consórcio, salvo se autorizado no quadro constante do preâmbulo deste edital.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Modo de Disputa X Aberto Aberto/Fechado Fechado/Aberto\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Critério de Julgamento X Menor Preço Maior Desconto Por item Por lote X Global\"}]}",
+  "tokens_entrada": 13164,
+  "tokens_saida": 508
+}

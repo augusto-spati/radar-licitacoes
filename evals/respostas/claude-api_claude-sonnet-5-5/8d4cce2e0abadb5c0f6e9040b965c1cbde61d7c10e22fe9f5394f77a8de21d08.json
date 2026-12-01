@@ -1,0 +1,9 @@
+{
+  "chave": "8d4cce2e0abadb5c0f6e9040b965c1cbde61d7c10e22fe9f5394f77a8de21d08",
+  "custo_usd": "0.037524",
+  "latencia_ms": 5218,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 280979.44, \"unidade\": \"reais\", \"trecho\": \"R$ 266.805,42 R$ 14.174,02 R$ 0,00 R$ 280.979,44\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"RAFARD\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"SANEAMENTO BÁSICO DO MUNICÍPIO DE RAFARD/SP\"}]}",
+  "tokens_entrada": 15137,
+  "tokens_saida": 725
+}

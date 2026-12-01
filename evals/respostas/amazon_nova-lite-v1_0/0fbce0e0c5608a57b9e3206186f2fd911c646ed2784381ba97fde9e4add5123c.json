@@ -1,0 +1,9 @@
+{
+  "chave": "0fbce0e0c5608a57b9e3206186f2fd911c646ed2784381ba97fde9e4add5123c",
+  "custo_usd": "0.000885",
+  "latencia_ms": 2585,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"indice_contabil\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"seguro-garantia\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A contratação conta com garantia de execução, nos moldes dos arts. 96 e ss. da Lei nº 14.133, de 2021, em valor correspondente a 5% (cinco por cento) do valor inicial/total/anual do contrato.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O valor total da contratação é de R$.......... (.....), a ser pago consoante as medições apresentadas, destacando-se que a retenção tributária correspondente será realizada pelo setor competente, no ato de cada pagamento.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13290,
+  "tokens_saida": 365
+}

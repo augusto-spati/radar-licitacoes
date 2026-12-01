@@ -1,0 +1,9 @@
+{
+  "chave": "217c0cbb67d59ab83f2d378912875603d1ee78fe612f81228cd820b9e33e56b4",
+  "custo_usd": "0.073708",
+  "latencia_ms": 8650,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"39.1. A subcontratação não será permitida.\"}, {\"campo\": \"reajuste\", \"valor\": \"INCC\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"A = INCC - Índice Nacional da Construção Civil - Mão de Obra - Código 1465152\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"B = IPCA - Índice de Preços ao Consumidor Amplo – IBGE\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"1. Profissional Responsável Técnico:\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"de Referência), os vínculos do(s) profissional(ais) responsável(eis) técnico(s) (indicados no\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"1. para fins do disposto no inciso XXXIII do art. 7° da Constituição Federal, que não emprega menor\"}]}",
+  "tokens_entrada": 13517,
+  "tokens_saida": 982
+}

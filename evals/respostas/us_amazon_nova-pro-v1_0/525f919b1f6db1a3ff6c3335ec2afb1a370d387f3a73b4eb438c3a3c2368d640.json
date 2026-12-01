@@ -1,0 +1,9 @@
+{
+  "chave": "525f919b1f6db1a3ff6c3335ec2afb1a370d387f3a73b4eb438c3a3c2368d640",
+  "custo_usd": "0.0112368",
+  "latencia_ms": 4493,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"20%\", \"numero\": 20.0, \"unidade\": \"%\", \"trecho\": \"II - Para a qualificação Econômico Financeira nas licitações da Sanepar deverá ser exigido Patrimônio Líquido de até 20% (vinte por cento) do valor da proposta do proponente\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lc\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"1) Para licitações com valor máximo até R$ 5.143.000,00 será de: LC - Liquidez Corrente ≥ 1,50;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"eg\", \"numero\": 0.5, \"unidade\": \"<=\", \"trecho\": \"1) Para licitações com valor máximo até R$ 5.143.000,00 será de: EG - Endividamento Geral ≤ 0,50;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"1) Para licitações com valor máximo até R$ 5.143.000,00 será de: LG - Liquidez Geral ≥ 1,50.\"}]}",
+  "tokens_entrada": 12002,
+  "tokens_saida": 511
+}

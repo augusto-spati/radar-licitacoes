@@ -1,0 +1,9 @@
+{
+  "chave": "42a05f9ec013ae73de54505abae9ec944fd8cf3073f23736988372efb33ee66a",
+  "custo_usd": "0.0014312",
+  "latencia_ms": 967,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"\", \"numero\": 139756.6, \"unidade\": \"reais\", \"trecho\": \"Comprovação de que a empresa licitante possui patrimônio líquido ou capital social superior ou equivalente a R$ 139.756,60 (cento e trinta e nove mil setecentos e cinquenta e seis reais e sessenta centavos)\"}]}",
+  "tokens_entrada": 13477,
+  "tokens_saida": 167
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "c456d57462dbd8c95a220d265981fc9fe136706d57746ec952e2fbda946eeb1d",
+  "custo_usd": "0.077688",
+  "latencia_ms": 11347,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo protocolar o pedido até 3 (três) dias úteis\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"máximo 20% dos parâmetros do contrato, desde que a subcontratada comprove\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"aplicativo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Ordem de Serviço expedida pela CONTRATANTE, através de sistema de OS, da qual a\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CONTRATADA, relatório com os resultados publicados.\"}]}",
+  "tokens_entrada": 13502,
+  "tokens_saida": 1184
+}

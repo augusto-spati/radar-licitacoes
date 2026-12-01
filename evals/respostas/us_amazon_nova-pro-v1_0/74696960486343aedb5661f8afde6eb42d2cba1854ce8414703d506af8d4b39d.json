@@ -1,0 +1,9 @@
+{
+  "chave": "74696960486343aedb5661f8afde6eb42d2cba1854ce8414703d506af8d4b39d",
+  "custo_usd": "0.0125224",
+  "latencia_ms": 3124,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"29.853.747,76\", \"numero\": 29853747.76, \"unidade\": \"reais\", \"trecho\": \"R$ 29.853.747,76\"}, {\"campo\": \"pagamento\", \"valor\": \"Medição Mensal\", \"numero\": 2.08028372, \"unidade\": \"reais\", \"trecho\": \"Medição Mensal 2.080.283,72\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 27.58, \"unidade\": \"%\", \"trecho\": \"BDI 27,58%\"}]}",
+  "tokens_entrada": 14757,
+  "tokens_saida": 224
+}

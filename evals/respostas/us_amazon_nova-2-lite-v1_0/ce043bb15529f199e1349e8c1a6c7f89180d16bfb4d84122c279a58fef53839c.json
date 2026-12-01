@@ -1,0 +1,9 @@
+{
+  "chave": "ce043bb15529f199e1349e8c1a6c7f89180d16bfb4d84122c279a58fef53839c",
+  "custo_usd": "0.00574585",
+  "latencia_ms": 5332,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"3.1.É vedada a subcontratação.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O MUNICÍPIO DA ESTÂNCIA TURÍSTICA DE SANTA FÉ DO SUL - SP, devidamente inscrita no CNPJ/MF, sob nº 45.138.070/0001-49, estabelecida na Avenida Conselheiro Antônio Prado, nº 1.616, Centro, CEP 15.775-000, nesta cidade de Santa Fé do Sul - SP, neste ato representada pelo Prefeito Municipal Sr. EVANDRO FARIAS MURA, brasileiro, casado, advogado, portador da Cédula de Identidade RG nº **.***.***-* SSP/SP e inscrito no CPF sob o nº ***.***.***-** , residente e domiciliado na Rua 09, nº 382, Centro, nesta, doravante denominado simplesmente CONTRATANTE e de outrolado a empresa_______, CNPJ(MF) nº_____IE nº_____, estabelecida _ _ _ _ _ _ _ _ neste ato representada na forma de seu contrato social e ou Procuração, pelo (a) Sr(a). _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ doravante denominada CONTRATADA e em observância às disposições da Lei nº 14.133, de 1º de abril de 2021, e demais legislação aplicável, resolvem celebrar o presente Termo de Contrato, decorrente do Pregão Eletrônico nº xx/2026, mediante as cláusulas e condições a seguir enunciadas.\"}]}",
+  "tokens_entrada": 12795,
+  "tokens_saida": 554
+}

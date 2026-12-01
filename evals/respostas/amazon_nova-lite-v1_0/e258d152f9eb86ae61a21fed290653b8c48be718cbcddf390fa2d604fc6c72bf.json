@@ -1,0 +1,9 @@
+{
+  "chave": "e258d152f9eb86ae61a21fed290653b8c48be718cbcddf390fa2d604fc6c72bf",
+  "custo_usd": "0.00084894",
+  "latencia_ms": 2434,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"registro_conselho\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será verificado se o licitante apresentou no sistema declaração de que atende aos requisitos de habilitação, sendo que responderá pela veracidade das informações prestadas, na forma da lei (art. 63, I, da Lei nº 14.133/2021).\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"faturamento_ou_rentabilidade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A comprovação de regularidade fiscal e trabalhista das microempresas e das empresas de pequeno porte somente será exigida para efeito de contratação, e não como condição para participação na licitação (art. 4º do Decreto Federal nº 8.538/2015).\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Avaliação do desempenho contratual prévio dos licitantes, para a qual deverão preferencialmente ser utilizados registros cadastrais para efeito de atesto de cumprimento de obrigações previstas nesta Lei;\"}]}",
+  "tokens_entrada": 12893,
+  "tokens_saida": 314
+}

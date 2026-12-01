@@ -1,0 +1,9 @@
+{
+  "chave": "c5888072d067c997cd3dc25e1426e81184c601f27862442fc8757388cc121b2c",
+  "custo_usd": "0.0011848",
+  "latencia_ms": 1251,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"mobilizacao\", \"valor\": \"equipamento\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"5.9.3 Veículos, máquinas e equipamentos a serem mobilizados em até 24 horas após solicitação\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 1, \"unidade\": \"dias\", \"trecho\": \"Quando da ocorrência de falhas, defeitos ou manutenção preventiva ou corretiva, a Contratada deverá substituir por outro, com as mesmas características dos substituídos, comunicando a fiscalização em até 24 horas do fato que levou a ocorrência.\"}]}",
+  "tokens_entrada": 10553,
+  "tokens_saida": 259
+}

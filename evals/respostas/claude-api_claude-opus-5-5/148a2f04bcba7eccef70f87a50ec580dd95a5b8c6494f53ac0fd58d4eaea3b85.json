@@ -1,0 +1,9 @@
+{
+  "chave": "148a2f04bcba7eccef70f87a50ec580dd95a5b8c6494f53ac0fd58d4eaea3b85",
+  "custo_usd": "0.072284",
+  "latencia_ms": 8376,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 9000, \"unidade\": \"reais\", \"trecho\": \"R$ 9.000,00 (nove mil reais)\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Dia 04/12/2026 às 08:00 horas (horário de Brasília)\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Menor Preço por Item\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O procedimento seguirá de acordo com o modo de disputa ABERTO.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O presente certame será processado sob o regime de AMPLA CONCORRÊNCIA para todos os itens.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"pessoas jurídicas reunidas em consórcio, uma vez que existem empresas do ramo aptas a participar\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"não emprega menor de 18 anos em trabalho noturno, perigoso ou insalubre e não emprega menor\"}]}",
+  "tokens_entrada": 12846,
+  "tokens_saida": 1045
+}

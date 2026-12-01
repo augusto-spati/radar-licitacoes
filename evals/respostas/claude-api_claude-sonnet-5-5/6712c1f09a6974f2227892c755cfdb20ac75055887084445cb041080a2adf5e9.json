@@ -1,0 +1,9 @@
+{
+  "chave": "6712c1f09a6974f2227892c755cfdb20ac75055887084445cb041080a2adf5e9",
+  "custo_usd": "0.05202",
+  "latencia_ms": 7860,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Rafard\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O objetivo deste TR é a contratação de empresa para a elaboração da revisão do PMSB do município de Rafard.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ou contrato de prestação de serviço do profissional com a empresa.\"}]}",
+  "tokens_entrada": 20040,
+  "tokens_saida": 1194
+}

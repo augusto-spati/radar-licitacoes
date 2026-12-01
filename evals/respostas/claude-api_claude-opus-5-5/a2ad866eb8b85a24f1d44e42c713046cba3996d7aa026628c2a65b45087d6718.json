@@ -1,0 +1,9 @@
+{
+  "chave": "a2ad866eb8b85a24f1d44e42c713046cba3996d7aa026628c2a65b45087d6718",
+  "custo_usd": "0.069464",
+  "latencia_ms": 7207,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"meses\", \"trecho\": \"O prazo de execução da obra será de 10 (dez) meses, contado da data de início estabelecida na Ordem de Serviço\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 10, \"unidade\": \"dias\", \"trecho\": \"A CONTRATADA deverá iniciar a execução dos serviços no prazo de até 10 (dez) dias corridos, contado do recebimento da Ordem de Serviço\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As medições serão realizadas, em regra, mensalmente, conforme os procedimentos estabelecidos neste contrato\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os registros poderão ser realizados em diário de obras, relatórios técnicos ou outros instrumentos definidos pela fiscalização\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Identificação do responsável técnico e do preposto designado para acompanhamento da execução contratual\"}]}",
+  "tokens_entrada": 13041,
+  "tokens_saida": 865
+}

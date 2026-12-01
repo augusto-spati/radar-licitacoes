@@ -1,0 +1,9 @@
+{
+  "chave": "4a60b068f8cf2dd4b1f306eb92760be803960acbf4ef19bc4be6e373852a1793",
+  "custo_usd": "0.00537944",
+  "latencia_ms": 4589,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"meses\", \"trecho\": \"Do prazo de execução: 10 (dez) meses contados da data do recebimento da Ordem de Serviço emitida pela Municipalidade.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Descalvado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os serviços serão executados no município de Descalvado, nos endereços que serão fornecidos pela Secretaria de Meio Ambiente e Recursos Hídricos.\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 10, \"unidade\": \"dias\", \"trecho\": \"Os pagamentos serão efetuados conforme as medições dos serviços efetivamente executados, em até 10 (dez) dias, após apresentação da Nota Fiscal e aprovação da equipe de Fiscalização.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O julgamento desta licitação será feito pelo critério menor preço total do item.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A modalidade de disputa será aberta, cabendo aos licitantes apresentarem lances públicos e sucessivos, com prorrogações, sendo esta prorrogação automática.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": 19, \"unidade\": \"dias\", \"trecho\": \"1. Data da abertura da sessão pública eletrônica: 19 de novembro de 2.026, às 08h30min.\"}]}",
+  "tokens_entrada": 12343,
+  "tokens_saida": 475
+}

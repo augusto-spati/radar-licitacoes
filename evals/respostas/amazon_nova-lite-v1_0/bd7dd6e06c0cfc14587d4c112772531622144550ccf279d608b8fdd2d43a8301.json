@@ -1,0 +1,9 @@
+{
+  "chave": "bd7dd6e06c0cfc14587d4c112772531622144550ccf279d608b8fdd2d43a8301",
+  "custo_usd": "0.00088428",
+  "latencia_ms": 1724,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITERIO DE JULGAMENTO: Menor preco\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": 17, \"unidade\": \"dias\", \"trecho\": \"DATA DA ABERTURA DA SESSAO PUBLICA: 17/12/2026\"}]}",
+  "tokens_entrada": 14058,
+  "tokens_saida": 170
+}

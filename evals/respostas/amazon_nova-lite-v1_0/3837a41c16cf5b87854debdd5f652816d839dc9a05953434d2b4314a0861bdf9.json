@@ -1,0 +1,9 @@
+{
+  "chave": "3837a41c16cf5b87854debdd5f652816d839dc9a05953434d2b4314a0861bdf9",
+  "custo_usd": "0.00090006",
+  "latencia_ms": 3215,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"execução de serviço similar\", \"numero\": 50, \"unidade\": \"%\", \"trecho\": \"Para fins da comprovação de que trata a subdivisão acima, o(s) atestado(s) ou certidões deverão dizer respeito a contratos executados com as seguintes características mínimas de 50% da quantidade orçada para os serviços de maior relevância no escopo da obra:\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro no CREA ou no CAU\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Registro ou inscrição do fornecedor na entidade profissional – CREA, ou no Conselho de Arquitetura e Urbanismo – CAU, em plena validade;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidão negativa de insolvência civil\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão negativa de insolvência civil expedida pelo distribuidor do domicílio ou sede do licitante, caso se trate de pessoa física (art. 5º, inciso II, alínea “c”, da Instrução Normativa Seges/ME nº 116, de 2021 c/c Decreto estadual nº 67.608, de 2023), ou de sociedade simples;\"}]}",
+  "tokens_entrada": 13357,
+  "tokens_saida": 411
+}

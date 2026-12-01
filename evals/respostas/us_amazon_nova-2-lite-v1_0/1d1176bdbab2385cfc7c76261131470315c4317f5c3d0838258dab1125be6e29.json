@@ -1,0 +1,9 @@
+{
+  "chave": "1d1176bdbab2385cfc7c76261131470315c4317f5c3d0838258dab1125be6e29",
+  "custo_usd": "0.00594737",
+  "latencia_ms": 4731,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execucao do contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Fica a Contratada obrigada a prestar uma caução equivalente a 5% (cinco por cento) sobre o valor do contrato, no ato da assinatura, seja em dinheiro ou títulos da dívida pública, seguro garantia, fiança bancária ou título de capitalização , que será devolvida ao término do contrato após as verificações referentes ao recebimento definitivo, e em conformidade com os artigos 96 e 97 e parágrafos da Lei nº 14.133/2021 e alterações posteriores, cuja validade estender-se-á por todo o período de vigência.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"14.1. As despesas decorrentes com o presente objeto correrão por conta da Dotação Orçamentária nº 29.01.17.512.5001.2.505.3.3.90.30 – fonte de recursos 04 , sendo R$ R$ 139.800,75 (fonte 4 - Recursos Próprios da Administração Indireta) e Dotação Orçamentária nº 29.01.17.512.5001.2.505.3.3.90.30 – fonte de recursos 02; 29.01.17.512.5001.2.505.4.4.90.51 – fonte de recursos 02; 29.01.17.512.5001.2.505.4.4.90.52 – fonte de recursos 02, sendo R$ 1.257.765,22 (fonte 2 – Transferências e Convênios Estaduais – Vinculados (Contrato FEHIDRO nº 005/2026)).\"}]}",
+  "tokens_entrada": 12964,
+  "tokens_saida": 607
+}

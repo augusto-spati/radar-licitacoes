@@ -1,0 +1,9 @@
+{
+  "chave": "5d701813804a91c89732f0e6c417507b701f3021b7254df36f4c1bfb03fc4d55",
+  "custo_usd": "0.0007941",
+  "latencia_ms": 1355,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"microempresa - ME, empresa de pequeno porte - EPP ou equiparadas especializada\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DECLARA, sob as penas da Lei, que cumpre os requisitos legais para qualificação como\"}]}",
+  "tokens_entrada": 12731,
+  "tokens_saida": 126
+}

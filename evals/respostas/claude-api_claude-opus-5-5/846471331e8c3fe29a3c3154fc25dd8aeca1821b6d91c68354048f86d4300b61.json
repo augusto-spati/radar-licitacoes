@@ -1,0 +1,9 @@
+{
+  "chave": "846471331e8c3fe29a3c3154fc25dd8aeca1821b6d91c68354048f86d4300b61",
+  "custo_usd": "0.069096",
+  "latencia_ms": 6284,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"exigencia_operacional\", \"valor\": \"aplicativo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os funcionários leituristas, deverão ter as entradas e saídas controlada pela CONTRATADA através de software de gestão que monitora as tarefas diárias realizadas em campo e possibilita o registro do ponto de maneira eletrônica.\"}, {\"campo\": \"pagamento\", \"valor\": \"preços unitários x quantidades executadas\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O valor dos pagamentos será obtido mediante a aplicação dos preços unitários contratados às correspondentes quantidades de serviços efetivamente executados\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 15, \"unidade\": \"dias\", \"trecho\": \"Esta substituição, bem como as decorrentes de demissões, deve ocorrer no prazo máximo de 15 (quinze) dias após a vacância.\"}]}",
+  "tokens_entrada": 13964,
+  "tokens_saida": 662
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "f7caf792bba6701eab8f5c6c1267b5b408befd671b707c51438f84097ebf9f35",
+  "custo_usd": "0.029952",
+  "latencia_ms": 2235,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"João Monlevade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"no Município de João Monlevade/MG, em conformidade com o Projeto Básico\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 10, \"unidade\": \"dias\", \"trecho\": \"A CONTRATADA deverá iniciar a execução dos serviços em até 10 (dez) dias corridos, contados do recebimento da Ordem de Serviço\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"meses\", \"trecho\": \"O prazo de execução da obra será de 10 (dez) meses, contado da data de início estabelecida na Ordem de Serviço.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Identificação do responsável técnico e do preposto designado para acompanhamento da execução;\"}]}",
+  "tokens_entrada": 13061,
+  "tokens_saida": 383
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "83db51f7a7ec46395fbd14f5aa9198c2231d795555910338d4ddbb87335b1c8c",
+  "custo_usd": "0.0116064",
+  "latencia_ms": 3967,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 120, \"unidade\": \"dias\", \"trecho\": \"O prazo total para execução e entrega da obra será de 120 (cento e vinte) dias corridos.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Curitiba\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Rua Engenheiro Antônio Batista Ribas, 151, Tarumã, Curitiba – Paraná.\"}, {\"campo\": \"pagamento\", \"valor\": \"mensais\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os pagamentos serão mensais, mediante a apresentação pela contratada, e validação da contratante, dos seguintes documentos:\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os preços propostos para a execução do objeto desta Licitção poderão ser reajustados, desde que observado o disposto abaixo:\"}]}",
+  "tokens_entrada": 13020,
+  "tokens_saida": 372
+}

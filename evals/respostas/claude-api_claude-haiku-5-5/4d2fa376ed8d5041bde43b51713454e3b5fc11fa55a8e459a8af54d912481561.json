@@ -1,0 +1,9 @@
+{
+  "chave": "4d2fa376ed8d5041bde43b51713454e3b5fc11fa55a8e459a8af54d912481561",
+  "custo_usd": "0.0014088",
+  "latencia_ms": 1172,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 3.524.101,81 (três milhões quinhentos e vinte e quatro mil cento e um reais e oitenta e um centavos)\", \"numero\": 3524101.81, \"unidade\": \"reais\", \"trecho\": \"O valor total estimado para a execução do objeto deste certame é de R$ 3.524.101,81 (três milhões quinhentos e vinte e quatro mil cento e um reais e oitenta e um centavos)\"}]}",
+  "tokens_entrada": 13108,
+  "tokens_saida": 196
+}

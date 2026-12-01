@@ -1,0 +1,9 @@
+{
+  "chave": "f630081731ce641f88b050b961f2c0fa88bf0b48b6429ed5dba8d1a337a33638",
+  "custo_usd": "0.00510301",
+  "latencia_ms": 2736,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"A subcontratacao fica limitada: Para os laboratorios que nao possuirem todas as acreditacoes serao aceitos no maximo 20% dos parametros do contrato, desde que a subcontratada comprove possuir as acreditacoes dos referidos parametros, segundo a Norma ABNT NBR ISO/IEC 17025.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"11.16. Com a apresentacao da proposta, a proponente assume, independentemente de Declaracao que: 11.16.1. tem ciencia dos impedimentos a contratacao com a Universidade Estadual de Campinas, previstos na Lei estadual nº 12.799/08 – CADIN ESTADUAL; 11.16.2. tem pleno conhecimento das disposicoes contidas no Edital e seus Anexos, bem como no Manual da Divisao de Seguranca do Trabalho - DSTr/DGRH (disponivel no site https://www.dgrh.unicamp.br/wp-content/uploads/sites/18/2018/01/man_dsso_seguranca.pdf. \"}]}",
+  "tokens_entrada": 12872,
+  "tokens_saida": 311
+}

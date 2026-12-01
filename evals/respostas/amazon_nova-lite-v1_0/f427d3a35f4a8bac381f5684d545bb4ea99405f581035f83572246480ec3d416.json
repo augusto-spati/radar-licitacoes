@@ -1,0 +1,9 @@
+{
+  "chave": "f427d3a35f4a8bac381f5684d545bb4ea99405f581035f83572246480ec3d416",
+  "custo_usd": "0.0008562",
+  "latencia_ms": 2054,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"execução de rede coletora de esgoto com tubulação de diâmetro nominal igual ou superior a DN 200 mm\", \"numero\": 114.7, \"unidade\": \"m\", \"trecho\": \"Para fins de qualificação técnico-operacional, deverá ser comprovada a execução de rede coletora de esgoto com tubulação de diâmetro nominal igual ou superior a DN 200 mm, em quantitativo mínimo de 114,70 m (cento e quatorze metros e setenta centímetros).\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"profissional legalmente habilitado, registrado no respectivo Conselho Profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A licitante deverá comprovar que possui, na data prevista para apresentação da documentação de habilitação, profissional legalmente habilitado, registrado no respectivo Conselho Profissional, com atribuições compatíveis com o objeto da contratação.\"}]}",
+  "tokens_entrada": 13234,
+  "tokens_saida": 259
+}

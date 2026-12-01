@@ -1,0 +1,9 @@
+{
+  "chave": "024e630a17b8c1abf6ad2cdac101222cf2f98a70b6df678787ff3ebab5bc7ec4",
+  "custo_usd": "0.001291",
+  "latencia_ms": 1125,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"para a interposição de recursos meramente procrastinatórios\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"certificacao_abendi\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Pesquisa acústica de vazamentos, com uso de haste de escuta e geofone eletrônico, conforme procedimento ABENDI (Associação Brasileira de Ensaios Não Destrutivos e Inspeção).\"}]}",
+  "tokens_entrada": 11805,
+  "tokens_saida": 221
+}

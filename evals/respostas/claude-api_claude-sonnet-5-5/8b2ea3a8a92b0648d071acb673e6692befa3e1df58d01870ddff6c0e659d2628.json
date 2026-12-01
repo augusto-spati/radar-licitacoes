@@ -1,0 +1,9 @@
+{
+  "chave": "8b2ea3a8a92b0648d071acb673e6692befa3e1df58d01870ddff6c0e659d2628",
+  "custo_usd": "0.005484",
+  "latencia_ms": 1827,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.\"}]}",
+  "tokens_entrada": 2077,
+  "tokens_saida": 133
+}

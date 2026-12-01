@@ -1,0 +1,9 @@
+{
+  "chave": "81f4e45bfd738c771c43f8607d2051fea781a216a3bfcfac9e416e61cb30191c",
+  "custo_usd": "0.0008991",
+  "latencia_ms": 2826,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 100, \"unidade\": \"%\", \"trecho\": \"É vedada a subcontratação de empresa ou consórcio que tenha participado do processo licitatório do qual se originou a contratação, bem como aquela que participou, direta ou indiretamente, da elaboração de projeto básico ou executivo.\"}, {\"campo\": \"reajuste\", \"valor\": \"índice\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"Para a obtenção dos índices de reajuste da UNIDADE 01 será utilizado como termo inicial a data da referência orçamentária (01/12/2025) utilizada pela Contratante para a formação do orçamento estimado e como termo final o mesmo mês do ano subsequente. Para a Unidade 2, será utilizado como termo inicial a data da apresentação da proposta e como termo final o mesmo mês do ano subsequente.\"}, {\"campo\": \"reajuste\", \"valor\": \"periodicidade\", \"numero\": 1, \"unidade\": \"meses\", \"trecho\": \"Nos termos da Lei nº 10.192/2001, é nulo de pleno direito qualquer estipulação de reajuste ou correção monetária de periodicidade inferior a 1 (um) ano, periodicidade esta que é contada a partir da data limite para apresentação da proposta ou do orçamento a que essa se referir.\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13401,
+  "tokens_saida": 396
+}

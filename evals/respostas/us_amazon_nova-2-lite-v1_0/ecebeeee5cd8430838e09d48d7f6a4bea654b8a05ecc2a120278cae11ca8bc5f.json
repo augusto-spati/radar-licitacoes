@@ -1,0 +1,9 @@
+{
+  "chave": "ecebeeee5cd8430838e09d48d7f6a4bea654b8a05ecc2a120278cae11ca8bc5f",
+  "custo_usd": "0.00501534",
+  "latencia_ms": 2320,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Pains\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Com a contratação, pretende-se obter a implantação, adequação e modernização do sistema de abastecimento de água da área urbana do Município de Pains, com entrega do empreendimento em condições de plena operação\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A execução por um único contratado favorece a compatibilidade entre projetos, orçamento e execução, assegura maior integração entre as diferentes unidades do sistema de abastecimento e permite a atribuição de responsabilidade integral pela solução contratada, reduzindo riscos de incompatibilidades, atrasos e conflitos de responsabilidade entre diferentes executores.\"}]}",
+  "tokens_entrada": 12798,
+  "tokens_saida": 288
+}

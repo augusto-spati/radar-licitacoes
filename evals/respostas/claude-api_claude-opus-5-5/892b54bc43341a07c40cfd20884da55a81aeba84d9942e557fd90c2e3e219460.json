@@ -1,0 +1,9 @@
+{
+  "chave": "892b54bc43341a07c40cfd20884da55a81aeba84d9942e557fd90c2e3e219460",
+  "custo_usd": "0.088536",
+  "latencia_ms": 12488,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"medidores no município de São Carlos – SP (Contrato FEHIDRO 005/2026)\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"A execução das obras terão duração de 06 (seis) meses\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA/IBGE\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"após 12 meses de vigência inicial do ajuste, o valor poderá ser reajustado com base no índice IPCA/IBGE vigente\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"até 30 (trinta) dias contados do recebimento do objeto licitado\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"caução, seguro garantia, fiança bancária ou título de capitalização\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"obrigada a prestar uma caução equivalente a 5%\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DECLARAÇÃO EM SUBSTITUIÇÃO À VISTORIA\"}]}",
+  "tokens_entrada": 14634,
+  "tokens_saida": 1500
+}

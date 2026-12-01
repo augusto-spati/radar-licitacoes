@@ -1,0 +1,9 @@
+{
+  "chave": "3292876b5f39a6d27ecdb0e579bbd82647e8634500d6b12d190cfa0ef411b513",
+  "custo_usd": "0.00053676",
+  "latencia_ms": 3380,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"Execução de reservatório em concreto armado para Sistema de Abastecimento de Água\", \"numero\": 300, \"unidade\": \"m³\", \"trecho\": \"Execução de reservatório em concreto armado para Sistema de Abastecimento de Água, com capacidade igual ou superior a 300 m³.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão de Registro de Regularidade de Situação junto ao CREA, ou junto ao respectivo órgão de classe, da Proponente e dos profissionais de seu quadro que não estejam relacionados na Certidão de Pessoa Jurídica, envolvidos diretamente na presente Licitção.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"cat\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CAT emitida pelo CREA ou pelo respectivo conselho de classe, devidamente acompanhada do atestado de execução fornecido por pessoa jurídica de direito público ou privado, que demonstrem sua capacitação técnica para a execução de obras, de mesma natureza e compatível com o objeto desta Licitção, discriminadas abaixo, e conforme o disposto no artigo 46 do RILC e Art. 58, Inciso II da Lei 13.303/2016:\"}]}",
+  "tokens_entrada": 6778,
+  "tokens_saida": 542
+}

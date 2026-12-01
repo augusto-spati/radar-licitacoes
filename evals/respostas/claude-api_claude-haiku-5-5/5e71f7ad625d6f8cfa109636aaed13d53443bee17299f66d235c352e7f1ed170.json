@@ -1,0 +1,9 @@
+{
+  "chave": "5e71f7ad625d6f8cfa109636aaed13d53443bee17299f66d235c352e7f1ed170",
+  "custo_usd": "0.0006685",
+  "latencia_ms": 1541,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"mobilizacao\", \"valor\": \"equipamento\", \"numero\": 24, \"unidade\": \"horas\", \"trecho\": \"Quando da ocorrência de falhas, defeitos ou manutenção preventiva ou corretiva, a Contratada deverá substituir por outro, com as mesmas características dos substituídos, comunicando a fiscalização em até 24 horas do fato que levou a ocorrência.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipamento\", \"numero\": 24, \"unidade\": \"horas\", \"trecho\": \"5.9.3 Veículos, máquinas e equipamentos a serem mobilizados em até 24 horas após solicitação\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A Contratada deverá fornecer, mensalmente, relação de todos os empregados utilizados para a execução dos serviços, comprovando o recolhimento dos encargos sociais e trabalhistas correspondentes.\"}]}",
+  "tokens_entrada": 4840,
+  "tokens_saida": 369
+}

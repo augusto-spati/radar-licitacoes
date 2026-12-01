@@ -1,0 +1,9 @@
+{
+  "chave": "eb3d9cd054c9dd23da502ebe04669c771711d988a61570f6912b432cc53620ed",
+  "custo_usd": "0.058524",
+  "latencia_ms": 11395,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa moratória por dia de atraso\", \"numero\": 0.1, \"unidade\": \"%\", \"trecho\": \"a) PERCENTUAL DIÁRIO: 0,1% (um décimo por cento) ao dia sobre o valor global do contrato;\"}, {\"campo\": \"penalidade\", \"valor\": \"limite máximo da multa moratória\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"b) LIMITE MÁXIMO: A multa moratória não excederá 10% (dez por cento) do valor total do\"}, {\"campo\": \"penalidade\", \"valor\": \"multa compensatória por inexecução total de uma etapa\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"a) INEXECUÇÃO TOTAL DE UMA ETAPA: 20% (vinte por cento) do valor correspondente a essa\"}, {\"campo\": \"penalidade\", \"valor\": \"limite da soma das multas\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"d) aplicação de multa moratória, ressalvado o limite máximo de 30% (trinta por cento) do valor\"}, {\"campo\": \"penalidade\", \"valor\": \"declaração de inidoneidade para licitar e contratar\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"c) DECLARAÇÃO DE INIDONEIDADE PARA LICITAR E CONTRATAR, quando praticadas as condutas\"}, {\"campo\": \"penalidade\", \"valor\": \"impedimento de licitar e contratar\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"b) IMPEDIMENTO DE LICITAR E CONTRATAR, quando praticadas as condutas descritas nos incisos II,\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Rafard\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Contratar empresa especializada para elaborar a Revisão do Plano Municipal de Saneamento Básico do Município de Rafard/SP\"}]}",
+  "tokens_entrada": 20217,
+  "tokens_saida": 1809
+}

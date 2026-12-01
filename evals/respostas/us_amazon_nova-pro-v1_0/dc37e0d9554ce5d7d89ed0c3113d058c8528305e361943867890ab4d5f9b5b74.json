@@ -1,0 +1,9 @@
+{
+  "chave": "dc37e0d9554ce5d7d89ed0c3113d058c8528305e361943867890ab4d5f9b5b74",
+  "custo_usd": "0.0083672",
+  "latencia_ms": 6113,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"Fica também expressamente proibido à CONTRATADA subcontratar, no todo ou em parte, a execução do objeto, sem prévia autorização escrita da CONTRATANTE, ficando ressaltado que se concedida essa autorização, obriga-se a CONTRATADA a celebrar essa subcontratação com inteira observância aos termos e condições do presente instrumento, continuando sob sua integral e exclusiva responsabilidade a prestação de serviços contratados.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"As penalidades passíveis de aplicação são: a) advertência; b) multa; c) impedimento de licitar e contratar; d) declaração de inidoneidade para licitar ou contratar.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Descalvado\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"OBJETO: Contratação de empresa especializada para fornecimento e instalação de hidrômetros no município de Descalvado - SP - Fase III (Contrato FEHIDRO nº 243/2025), em atendimento às necessidades da Secretaria de Meio Ambiente e Recursos Hídricos da Prefeitura de Descalvado, São Paulo.\"}]}",
+  "tokens_entrada": 8259,
+  "tokens_saida": 550
+}

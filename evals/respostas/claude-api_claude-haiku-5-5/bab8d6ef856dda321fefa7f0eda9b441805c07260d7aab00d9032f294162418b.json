@@ -1,0 +1,9 @@
+{
+  "chave": "bab8d6ef856dda321fefa7f0eda9b441805c07260d7aab00d9032f294162418b",
+  "custo_usd": "0.0026054",
+  "latencia_ms": 1481,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1397565.97, \"unidade\": \"reais\", \"trecho\": \"1.397.565,97R$\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"IMPLANTAÇÃO DE MACRO MEDIDORES NO MUNICÍPIO DE SÃO CARLOS - SP\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"O VALOR DO BDI ADOTADO É DE : 25,00\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"O custo inserido na planilha orçamentária corresponde ao valor global dividido pelo período da obra (6 meses).\"}]}",
+  "tokens_entrada": 24444,
+  "tokens_saida": 322
+}

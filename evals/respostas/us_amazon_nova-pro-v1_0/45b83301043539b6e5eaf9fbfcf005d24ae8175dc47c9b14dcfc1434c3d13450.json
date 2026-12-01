@@ -1,0 +1,9 @@
+{
+  "chave": "45b83301043539b6e5eaf9fbfcf005d24ae8175dc47c9b14dcfc1434c3d13450",
+  "custo_usd": "0.0053352",
+  "latencia_ms": 2378,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"registro_conselho\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"devidamente reconhecidas pelo Conselho Regional de Engenharia e Agronomia – CREA ou pelo Conselho de Arquitetura e Urbanismo do Brasil – CAU\"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"até o 3º (terceiro) dia útil que anteceder a data de abertura do certame\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"até o 3º (terceiro) dia útil que anteceder a data de abertura do certame\"}]}",
+  "tokens_entrada": 5621,
+  "tokens_saida": 262
+}

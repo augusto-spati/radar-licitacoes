@@ -1,0 +1,9 @@
+{
+  "chave": "7f84580af996c0ed705f61f3d9f23efef883dcdad2044e94f620252aba3126d6",
+  "custo_usd": "0.0118472",
+  "latencia_ms": 6748,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"A CONTRATADA poderá subcontratar parte do objeto até o limite máximo de 30% (trinta por cento) do valor total do contrato, sendo vedada a subcontratação da parcela principal da obrigação.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O vínculo do(s) Responsável(eis) Técnico(s) indicado(s) pela empresa deverá ser demonstrado apenas pela licitante vencedora, no momento da contratação (Decisão nº 002/2012 do Tribunal de Contas do Distrito Federal - TCDF).\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"caução em dinheiro, seguro garantia ou fiança bancária\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A contratada deverá apresentar comprovante de formalização de garantia a Diretoria demandante, no prazo máximo de 15 (quinze) dias úteis, prorrogáveis por igual período, mediante justificativa e autorização do Diretor de Obras, correspondente a 5% (cinco por cento) do valor atribuído ao contrato, mediante guia de recolhimento expedida pela tesouraria da NOVACAP, realizada em caução em dinheiro, seguro garantia ou fiança bancária, contados da assinatura do contrato (Regulamento de Licitãoes e Contratos da NOVACAP vigente).\"}]}",
+  "tokens_entrada": 12377,
+  "tokens_saida": 608
+}

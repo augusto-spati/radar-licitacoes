@@ -1,0 +1,9 @@
+{
+  "chave": "60ed0532fcc881026ad5d5ae51ea673b1e91bd1afe74d3d3b7b706dc039658d8",
+  "custo_usd": "0.00399476",
+  "latencia_ms": 2408,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Rafard\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PREFEITURA DO MUNICÍPIO DE RAFARD\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 280979.44, \"unidade\": \"reais\", \"trecho\": \"TOTAL R$ 0,00 R$ 266.805,42 R$ 14.174,02 R$ 0,00 R$ 280.979,44\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Realizam em: Mes(es)\"}]}",
+  "tokens_entrada": 10547,
+  "tokens_saida": 187
+}

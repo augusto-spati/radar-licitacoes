@@ -1,0 +1,9 @@
+{
+  "chave": "00a7f631ff3acc3517f8a30496c90914401ef8b2fe630749eb979e8539a47f2a",
+  "custo_usd": "0.0014101",
+  "latencia_ms": 944,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"percentual\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"Será exigido para fins de habilitação patrimônio líquido mínimo de 10% (dez porcento) do valor total estimado da contratação.\"}]}",
+  "tokens_entrada": 13456,
+  "tokens_saida": 129
+}

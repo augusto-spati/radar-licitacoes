@@ -1,0 +1,9 @@
+{
+  "chave": "6ac33c9fb7725a09d092bd812d4fb0361a3b373269583889ee2a671271c81d1d",
+  "custo_usd": "0.00487586",
+  "latencia_ms": 2264,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"No caso de equivalência dos valores apresentados pelas microempresas e empresas de pequeno porte que se encontrem nos intervalos estabelecidos nos subitens anteriores, será realizado sorteio entre elas para que se identifique aquela que primeiro poderá apresentar melhor oferta.\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Quando permitida a participação de consórcio de empresas, a habilitação técnica, quando exigida, será feita por meio do somátorio dos quantitativos de cada consorciado e, para efeito de habilitação econômico-financeira, quando exigida, será observado o somátorio dos valores de cada consorciado.\"}]}",
+  "tokens_entrada": 12442,
+  "tokens_saida": 280
+}

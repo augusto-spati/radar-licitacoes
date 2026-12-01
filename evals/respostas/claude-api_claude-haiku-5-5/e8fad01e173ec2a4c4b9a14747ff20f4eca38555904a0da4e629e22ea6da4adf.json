@@ -1,0 +1,9 @@
+{
+  "chave": "e8fad01e173ec2a4c4b9a14747ff20f4eca38555904a0da4e629e22ea6da4adf",
+  "custo_usd": "0.001536",
+  "latencia_ms": 2387,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Fica também expressamente proibido à CONTRATADA subcontratar, no todo ou em parte, a execução do objeto, sem prévia autorização escrita da CONTRATANTE\"}, {\"campo\": \"penalidade\", \"valor\": \"advertência, multa, impedimento de licitar e contratar e declaração de inidoneidade, conforme art. 156 da Lei 14.133/2021\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As penalidades passíveis de aplicação são: a) advertência; b) multa; c) impedimento de licitar e contratar; d) declaração de inidoneidade para licitar ou contratar.\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão de pleno direito nas hipóteses do art. 137 da Lei 14.133/2021\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O presente Contrato poderá ser rescindido de pleno direito, independentemente de interpelação judicial, nas hipóteses previstas no art. 137 da Lei Federal nº 14.133/2021\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por iniciativa unilateral da Administração por razões de interesse público\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Por iniciativa unilateral da Administração, por razões de interesse público devidamente motivadas e fundamentadas\"}, {\"campo\": \"pagamento\", \"valor\": \"pagamento apenas pelos serviços efetivamente prestados e aceitos até a data da notificação da suspensão ou paralisação\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"fazendo jus ao pagamento apenas pelos serviços efetivamente prestados e aceitos até a data da notificação da suspensão ou paralisação.\"}]}",
+  "tokens_entrada": 12005,
+  "tokens_saida": 671
+}

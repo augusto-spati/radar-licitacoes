@@ -1,0 +1,9 @@
+{
+  "chave": "6ed72d189ddd77b9f1b8716caa1548eb14c3ed3869a594d2dba88dcd7ceb7bed",
+  "custo_usd": "0.00084534",
+  "latencia_ms": 2370,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 39.091.559,36\", \"numero\": 39091559.36, \"unidade\": \"reais\", \"trecho\": \"Valor estimado: R$ R$ 39.091.559,36 (trinta e nove milhões, noventa e um mil quinhentos e cinquenta e nove reais e trinta e seis centavos).\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"360\", \"numero\": 360, \"unidade\": \"dias\", \"trecho\": \"Prazo de Execução: O prazo de execução da obra será de 360 (trezentos e sessenta) dias corridos.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Brasília - DF\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Brasília - DF., 24 de novembro de 2026.\"}]}",
+  "tokens_entrada": 12825,
+  "tokens_saida": 316
+}

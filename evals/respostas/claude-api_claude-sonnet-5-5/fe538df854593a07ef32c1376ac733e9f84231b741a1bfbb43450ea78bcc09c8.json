@@ -1,0 +1,9 @@
+{
+  "chave": "fe538df854593a07ef32c1376ac733e9f84231b741a1bfbb43450ea78bcc09c8",
+  "custo_usd": "0.03298",
+  "latencia_ms": 6471,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por infrações de documentação, manutenção da proposta e não celebração do contrato\", \"numero\": 15, \"unidade\": \"%\", \"trecho\": \"a multa será de 0,5% a 15% do valor do contrato licitado.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por declaração falsa, fraude e atos ilícitos\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"a multa será de 15% a 30% do valor do contrato licitado.\"}]}",
+  "tokens_entrada": 11795,
+  "tokens_saida": 939
+}

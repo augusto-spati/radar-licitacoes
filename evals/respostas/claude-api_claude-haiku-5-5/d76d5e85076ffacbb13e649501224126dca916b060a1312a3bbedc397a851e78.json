@@ -1,0 +1,9 @@
+{
+  "chave": "d76d5e85076ffacbb13e649501224126dca916b060a1312a3bbedc397a851e78",
+  "custo_usd": "0.0016632",
+  "latencia_ms": 1764,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"32.6 - Nas licitações para a aquisição de bens de natureza divisível, e desde que não haja prejuízo para o conjunto ou o complexo do objeto, os órgãos e as entidades contratantes deverão reservar cota de até 25% (vinte e cinco por cento) do objeto para a contratação de microempresas e empresas de pequeno porte.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"4.5.1 - Não é admitida a subcontratação do objeto contratual, vez que não admitida para o fornecimento de bens, exceto quando estiver vinculado à prestação de serviços acessórios.\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"32.3.5 - O disposto no Decreto Municipal nº 009/2025 se aplica aos consórcios formados exclusivamente por microempresas e empresas de pequeno porte, desde que a soma das receitas brutas anuais não ultrapassem o limite previsto no inciso II do caput do art. 3º da Lei Complementar Federal n.º 123/2006.\"}]}",
+  "tokens_entrada": 14312,
+  "tokens_saida": 464
+}

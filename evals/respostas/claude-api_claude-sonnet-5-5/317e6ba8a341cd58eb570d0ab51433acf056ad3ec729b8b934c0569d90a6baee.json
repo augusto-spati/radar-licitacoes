@@ -1,0 +1,9 @@
+{
+  "chave": "317e6ba8a341cd58eb570d0ab51433acf056ad3ec729b8b934c0569d90a6baee",
+  "custo_usd": "0.037772",
+  "latencia_ms": 2610,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"será facultada às licitantes a realização de vistoria técnica prévia nos locais de execução do objeto\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"limitada, no conjunto e incluídos os serviços do item 4.5.1, a 30% (trinta por cento) do valor do contrato\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Pains\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As licenças, outorgas e autorizações serão requeridas em nome do Município de Pains ou do SAAE\"}]}",
+  "tokens_entrada": 17421,
+  "tokens_saida": 293
+}

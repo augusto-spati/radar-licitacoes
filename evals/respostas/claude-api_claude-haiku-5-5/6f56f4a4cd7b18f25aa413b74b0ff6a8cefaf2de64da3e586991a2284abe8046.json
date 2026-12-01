@@ -1,0 +1,9 @@
+{
+  "chave": "6f56f4a4cd7b18f25aa413b74b0ff6a8cefaf2de64da3e586991a2284abe8046",
+  "custo_usd": "0.0006045",
+  "latencia_ms": 1080,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa por inexecução total ou parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"Até 30% (trinta por cento) sobre o valor total do empenho, no caso de inexecução total\"}]}",
+  "tokens_entrada": 5440,
+  "tokens_saida": 121
+}

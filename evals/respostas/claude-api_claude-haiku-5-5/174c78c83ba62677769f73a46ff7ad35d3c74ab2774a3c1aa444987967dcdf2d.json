@@ -1,0 +1,9 @@
+{
+  "chave": "174c78c83ba62677769f73a46ff7ad35d3c74ab2774a3c1aa444987967dcdf2d",
+  "custo_usd": "0.0004675",
+  "latencia_ms": 1876,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"não empregando menor de 18 anos em trabalho noturno, perigoso ou insalubre e não empregando menor de 16 anos, salvo na condição de aprendiz a partir de 14 anos\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que cumpre as exigências de reserva de cargos para pessoa com deficiência e para reabilitado da Previdência Social, previstas em lei e normas específicas\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"fornecimento pertinente e compatível em características com o objeto desta licitação\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"Apresentação de, no mínimo, 01 (um) atestado de capacidade técnica, fornecido por pessoa jurídica de direito público ou privado, que comprove o fornecimento pertinente e compatível em características com o objeto desta licitação.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"folder técnico, prospecto ou datasheet oficial do fabricante em língua portuguesa do equipamento ofertado (com indicação clara de marca e modelo)\"}]}",
+  "tokens_entrada": 2140,
+  "tokens_saida": 507
+}

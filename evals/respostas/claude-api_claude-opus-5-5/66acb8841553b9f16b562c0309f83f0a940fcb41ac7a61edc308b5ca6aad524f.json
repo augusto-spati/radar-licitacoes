@@ -1,0 +1,9 @@
+{
+  "chave": "66acb8841553b9f16b562c0309f83f0a940fcb41ac7a61edc308b5ca6aad524f",
+  "custo_usd": "0.066724",
+  "latencia_ms": 7946,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"limitada, no conjunto e incluídos os serviços do item 12.1, a 30% (trinta por cento) do valor do contrato\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 10575882.81, \"unidade\": \"reais\", \"trecho\": \"o do orçamento de referência da Contratante, que nesta contratação é de ______ (valor da proposta ÷ R$ 10.575.882,81)\"}]}",
+  "tokens_entrada": 12671,
+  "tokens_saida": 802
+}

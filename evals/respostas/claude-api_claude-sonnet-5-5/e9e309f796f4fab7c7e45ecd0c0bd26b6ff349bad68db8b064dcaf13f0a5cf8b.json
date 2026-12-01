@@ -1,0 +1,9 @@
+{
+  "chave": "e9e309f796f4fab7c7e45ecd0c0bd26b6ff349bad68db8b064dcaf13f0a5cf8b",
+  "custo_usd": "0.0464",
+  "latencia_ms": 3787,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_proposta\", \"valor\": \"\", \"numero\": 1, \"unidade\": \"%\", \"trecho\": \"a comprovação de recolhimento da garantia da proposta, como requisito de pré-habilitação, no percentual de 1% (um por cento) do valor estimado para a contratação\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Sera  adotado para o envio de lances o modo de disputa “ABERTO E FECHADO”\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"contrato_social\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"no caso de sociedade empresa ria, inclusive a sociedade limitada unipessoal: ato constitutivo, estatuto ou contrato social em vigor\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PROVA DE REGULARIDADE com a FAZENDA FEDERAL através de CERTIDÃO NEGATIVA E/OU POSITIVA COM EFEITO NEGATIVA DE DÉBITOS RELATIVOS AOS TRIBUTOS FEDERAIS E À DÍVIDA ATIVA DA UNIÃO\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_estadual\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PROVA DE REGULARIDADE para com a FAZENDA ESTADUAL do domicílio ou sede da empresa licitante, através da CERTIDÃO DE REGULARIDADE FISCAL\"}]}",
+  "tokens_entrada": 20135,
+  "tokens_saida": 613
+}

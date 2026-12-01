@@ -1,0 +1,9 @@
+{
+  "chave": "1b95b0f873aff60fe979651a195819907bde6ab0d807725552905b3e4ee2f948",
+  "custo_usd": "0.00084666",
+  "latencia_ms": 26153,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_municipal\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_estadual\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_trabalhista\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_fgts\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_responsabilidade\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_cumprimento_constitucional\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_habilitacao\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_idoneidade\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_me_epp\", \"numero\": 1, \"unidade\": \"\"}]}",
+  "tokens_entrada": 12507,
+  "tokens_saida": 401
+}

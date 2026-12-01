@@ -1,0 +1,9 @@
+{
+  "chave": "847a366e285ff616bf0d521fbd731a9ba2e1d48c99e25b8317429d3de11b4e58",
+  "custo_usd": "0.00043242",
+  "latencia_ms": 1266,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O presente certame será processado sob o regime de AMPLA CONCORRÊNCIA para todos os itens.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"pessoas jurídicas reunidas em consórcio, uma vez que existem empresas do ramo aptas a participar da licitação e o objeto da licitação não demanda o consorcia mento de empresas para o seu atendimento;\"}]}",
+  "tokens_entrada": 6583,
+  "tokens_saida": 156
+}

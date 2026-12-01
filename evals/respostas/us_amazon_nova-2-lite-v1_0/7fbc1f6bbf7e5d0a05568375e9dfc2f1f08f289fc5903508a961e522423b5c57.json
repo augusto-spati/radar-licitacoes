@@ -1,0 +1,9 @@
+{
+  "chave": "7fbc1f6bbf7e5d0a05568375e9dfc2f1f08f289fc5903508a961e522423b5c57",
+  "custo_usd": "0.00471658",
+  "latencia_ms": 2280,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"nas comunidades rurais do Município de Trindade/PE\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os materiais deverão ser entregues de forma parcelada, de acordo com os cronogramas das intervenções e com as ordens de fornecimento emitidas pelas Secretarias Municipais de Obras, Urbanismo e Serviços e de Agricultura, nos prazos definidos no Termo de Referência.\"}]}",
+  "tokens_entrada": 12726,
+  "tokens_saida": 188
+}

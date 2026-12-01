@@ -1,0 +1,9 @@
+{
+  "chave": "d31a8ee22851d6d52bf1febb6d26d99b74366268399a3f97370d6494ecbad061",
+  "custo_usd": "0.0057984",
+  "latencia_ms": 3232,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O preço máximo admitido para o presente processo licitatório é sigiloso e poderá ser informado durante a fase de negociação, nos termos do art. 22, parágrafo 4ºdo RILC.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"No modo de disputa fechada não haverá disputa de lances em sessão pública. As propostas devem ser encaminhadas até a data/hora limite para acolhimento de propostas.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": 10, \"unidade\": \"horas\", \"trecho\": \"Dia e hora da Abertura da sessão pública:10h do dia 17/12/2026.\"}]}",
+  "tokens_entrada": 5900,
+  "tokens_saida": 337
+}

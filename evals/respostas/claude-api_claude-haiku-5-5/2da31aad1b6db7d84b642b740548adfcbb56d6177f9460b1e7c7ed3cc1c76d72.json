@@ -1,0 +1,9 @@
+{
+  "chave": "2da31aad1b6db7d84b642b740548adfcbb56d6177f9460b1e7c7ed3cc1c76d72",
+  "custo_usd": "0.0004365",
+  "latencia_ms": 1417,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"NOTA EXPLICATIVA: Considerando que é ato discricionário da Administração diante da avaliação de conveniência e oportunidade no caso concreto; e considerando que existem no mercado diversas empresas com potencial técnico, profissional e operacional suficiente para atender satisfatoriamente às exigências previstas neste edital, entende-se que é conveniente a vedação de participação de empresas em “consórcio” no Pregão em tela.\"}, {\"campo\": \"me_epp\", \"valor\": \"exclusiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Registro de preço para futura e eventual contratação de microempresa - ME, empresa de pequeno porte - EPP ou equiparadas especializada para fornecimento parcelado de kit completo varetas aparelho manual e peças para desobstrução de rede de esgoto\"}]}",
+  "tokens_entrada": 2605,
+  "tokens_saida": 352
+}

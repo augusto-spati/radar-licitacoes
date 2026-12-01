@@ -1,0 +1,9 @@
+{
+  "chave": "3449a6eda9180057a365935fd2ba07a6c11fe4a8f0f1280df17e16419f6525f4",
+  "custo_usd": "0.0013905",
+  "latencia_ms": 1355,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 29.853.747,76\", \"numero\": 29853747.76, \"unidade\": \"reais\", \"trecho\": \"R$ 29.853.747,76\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prestação de serviços de atendimento a usuários do Serviço Municipal Autônomo de Água e Esgoto – SeMAE do Município de São José do Rio Preto/SP, incluindo os Distritos de Talhados e de Engenheiro Schimitt\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 27.58, \"unidade\": \"%\", \"trecho\": \"BDI 27,58% Visto\"}]}",
+  "tokens_entrada": 12455,
+  "tokens_saida": 290
+}

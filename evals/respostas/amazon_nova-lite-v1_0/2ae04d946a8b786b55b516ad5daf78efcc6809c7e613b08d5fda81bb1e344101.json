@@ -1,0 +1,9 @@
+{
+  "chave": "2ae04d946a8b786b55b516ad5daf78efcc6809c7e613b08d5fda81bb1e344101",
+  "custo_usd": "0.00081138",
+  "latencia_ms": 24537,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"seguro de risco de engenharia\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Apresentação do seguro de risco de engenharia;\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"Certificação da ABENDI\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Contratar Consultoria em Sustentabilidade incluindo os serviços profissionais de assistência à execução da obra, visando ao cumprimento dos compromissos assumidos pelo projeto certificado;\"}]}",
+  "tokens_entrada": 12951,
+  "tokens_saida": 143
+}

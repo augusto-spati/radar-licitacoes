@@ -1,0 +1,9 @@
+{
+  "chave": "1a137e7f02ca352762ab88ac90d983131756db9e34e08fa73e52b3ddc1b7e365",
+  "custo_usd": "0.0013662",
+  "latencia_ms": 2001,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 9.000,00 (nove mil reais)\", \"numero\": 9000, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL DA CONTRATAÇÃO\\nR$ 9.000,00 (nove mil reais)\"}]}",
+  "tokens_entrada": 12972,
+  "tokens_saida": 138
+}

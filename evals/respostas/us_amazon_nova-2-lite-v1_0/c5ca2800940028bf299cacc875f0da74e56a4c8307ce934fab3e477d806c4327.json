@@ -1,0 +1,9 @@
+{
+  "chave": "c5ca2800940028bf299cacc875f0da74e56a4c8307ce934fab3e477d806c4327",
+  "custo_usd": "0.00570537",
+  "latencia_ms": 5727,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"5-A.1. Não será admitida a participação de empresas reunidas em consórcio, pelas seguintes razões: I – o objeto, embora integrado, tem porte (R$ 10.575.882,81) compatível com a capacidade individual de empresas do setor de saneamento e obras hidráulicas, como demonstram as parcelas de maior relevância fixadas no item 11.2 do Termo de Referência (rede de distribuição, barragem de nível e casa de química), cujos quantitativos mínimos foram limitados a 50% dos previstos; II – no regime de contratação integrada a contratada responde de forma unitária pela concepção dos projetos básico e executivo, pela execução e pelo desempenho do sistema (arts. 22, §4º, e 46, §3º, da Lei nº 14.133/2021), e a reunião de empresas sob responsabilidade solidária tende a fragmentar a responsabilidade técnica pelas interfaces entre projeto, obra e comissionamento e a dificultar a aplicação da Matriz de Alocação de Riscos; III – a vedação não compromete a competitividade, pois é admitida a subcontratação de parcelas acessórias e especializadas até 30% do valor do contrato (item 4.5 do Termo de Referência), inclusive o fornecimento e a montagem de equipamentos pelo respectivo fabricante.\"}]}",
+  "tokens_entrada": 12764,
+  "tokens_saida": 543
+}

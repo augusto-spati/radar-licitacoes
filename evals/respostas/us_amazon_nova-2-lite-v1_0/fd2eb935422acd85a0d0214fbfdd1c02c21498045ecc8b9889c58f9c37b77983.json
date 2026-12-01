@@ -1,0 +1,9 @@
+{
+  "chave": "fd2eb935422acd85a0d0214fbfdd1c02c21498045ecc8b9889c58f9c37b77983",
+  "custo_usd": "0.0048477",
+  "latencia_ms": 3679,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Muriaé\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Av. Castelo Branco, s/nº - Gávea - Tel.: 32 3728-2491 – CEP: 36.889-034 – Muriaé / MG\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"O prazo de vigência da contratação é de 12 meses tendo sua eficácia condicionada a sua publicação no PNCP, admitindo-se a prorrogação em caso de viabilidade nos termos do artigo 84 da Lei nº 14.133, de 2021.\"}]}",
+  "tokens_entrada": 12690,
+  "tokens_saida": 240
+}

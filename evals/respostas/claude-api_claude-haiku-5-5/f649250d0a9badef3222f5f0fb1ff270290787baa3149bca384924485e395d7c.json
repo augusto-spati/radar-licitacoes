@@ -1,0 +1,9 @@
+{
+  "chave": "f649250d0a9badef3222f5f0fb1ff270290787baa3149bca384924485e395d7c",
+  "custo_usd": "0.0017867",
+  "latencia_ms": 2560,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa para infrações dos itens 11.1.1, 11.1.2 e 11.1.3\", \"numero\": 15, \"unidade\": \"%\", \"trecho\": \"Para as infrações previstas nos itens 11.1.1, 11.1.2 e 11.1.3, a multa poderá ser fixada entre 0,5% (zero vírgula cinco por cento) e 15% (quinze por cento) do valor do contrato licitado ou celebrado\"}, {\"campo\": \"penalidade\", \"valor\": \"multa para infrações dos itens 11.1.4, 11.1.5, 11.1.6, 11.1.7 e 11.1.8\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"Para as infrações previstas nos itens 11.1.4, 11.1.5, 11.1.6, 11.1.7 e 11.1.8, a multa poderá ser fixada entre 15% (quinze por cento) e 30% (trinta por cento) do valor do contrato licitado ou celebrado\"}, {\"campo\": \"penalidade\", \"valor\": \"declaração de inidoneidade para licitar ou contratar\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"11.2.4. Declaração de inidoneidade para licitar ou contratar.\"}, {\"campo\": \"penalidade\", \"valor\": \"impedimento de licitar e contratar\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"11.2.3. Impedimento de licitar e contratar; e\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnação até 3 (três) dias úteis antes da data da abertura do certame\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"vigência de 14 meses, com até 12 meses para elaboração do projeto\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"o prazo de elaboração do projeto, que será de até 12 (doze) meses\"}]}",
+  "tokens_entrada": 14257,
+  "tokens_saida": 722
+}

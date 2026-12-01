@@ -1,0 +1,9 @@
+{
+  "chave": "b0e7fc57ab05bc276c1b5ccbc5d74beba0b2a2e3543da5b426e54b3d5036ae20",
+  "custo_usd": "0.0008211",
+  "latencia_ms": 1648,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: Menor preço global\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PREFERÊNCIA ME/EPP/EQUIPARADAS NÃO\"}, {\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12929,
+  "tokens_saida": 189
+}

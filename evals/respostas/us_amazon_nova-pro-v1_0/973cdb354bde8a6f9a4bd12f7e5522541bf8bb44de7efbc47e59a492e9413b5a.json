@@ -1,0 +1,9 @@
+{
+  "chave": "973cdb354bde8a6f9a4bd12f7e5522541bf8bb44de7efbc47e59a492e9413b5a",
+  "custo_usd": "0.0130432",
+  "latencia_ms": 6231,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": 0.4, \"unidade\": \"%\", \"trecho\": \"M = 0,4 (n/p)2 v.\"}, {\"campo\": \"penalidade\", \"valor\": \"impedimento de licitar e contratar\", \"numero\": 3, \"unidade\": \"anos\", \"trecho\": \"impedimento de licitar e contratar com a Administração Pública direta e indireta do Estado de São Paulo, pelo prazo de até 3 (três) anos.\"}, {\"campo\": \"penalidade\", \"valor\": \"extinção contratual\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"As multas previstas nas alíneas “a”, “b”, “c”, “e” e “f” desta cláusula, são cumulativas e serão aplicadas até o limite de 30% (trinta por cento) do valor total da(s) obra(s) penalizada(s), quando este ajuste poderá ser extinguido e aplicado o impedimento de licitar e contratar com a Administração Pública, pelo prazo de até 03 (três) anos.\"}, {\"campo\": \"penalidade\", \"valor\": \"declaracao de inidoneidade\", \"numero\": 3, \"unidade\": \"anos\", \"trecho\": \"A declaração de inidoneidade poderá ser pelo prazo mínimo de 03 (três) anos e máximo de 06 (seis) anos.\"}, {\"campo\": \"penalidade\", \"valor\": \"declaracao de inidoneidade\", \"numero\": 6, \"unidade\": \"anos\", \"trecho\": \"A declaração de inidoneidade poderá ser pelo prazo mínimo de 03 (três) anos e máximo de 06 (seis) anos.\"}]}",
+  "tokens_entrada": 13584,
+  "tokens_saida": 680
+}

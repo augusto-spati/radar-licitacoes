@@ -1,0 +1,9 @@
+{
+  "chave": "848991bb06522140c305bfb7e1cb082e13595da0fd1218437f6fd6034f1073b5",
+  "custo_usd": "0.0015565",
+  "latencia_ms": 1112,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"Execução de cadastro do sistema de abastecimento de água com sistema de informações geográficos do Município de Rafard\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Execução de cadastro do sistema de abastecimento de água com sistema de informações geográficos do Município de Rafard.\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"Execução de 3 KM de coletor tronco\", \"numero\": 3, \"unidade\": \"km\", \"trecho\": \"Execução de 3 KM de coletor tronco\"}]}",
+  "tokens_entrada": 14450,
+  "tokens_saida": 223
+}

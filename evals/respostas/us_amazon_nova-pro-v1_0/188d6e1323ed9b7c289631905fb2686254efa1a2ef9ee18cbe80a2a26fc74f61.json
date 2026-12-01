@@ -1,0 +1,9 @@
+{
+  "chave": "188d6e1323ed9b7c289631905fb2686254efa1a2ef9ee18cbe80a2a26fc74f61",
+  "custo_usd": "0.0119152",
+  "latencia_ms": 5330,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30.0, \"unidade\": \"%\", \"trecho\": \"A Proponente vencedora da licitação, após a assinatura do contrato, poderá subcontratar até 30% (trinta por cento) do valor global do contrato.\"}, {\"campo\": \"reajuste\", \"valor\": \"INCC, IPA-DI, INCC-DI\", \"numero\": 1.0, \"unidade\": \"anos\", \"trecho\": \"Nos termos da Lei nº 10.192/2001, é nulo de pleno direito qualquer estipulação de reajuste ou correção monetária de periodicidade inferior a 1 (um) ano, periodicidade esta que é contada a partir da data limite para apresentação da proposta ou do orçamento a que essa se referir.\"}, {\"campo\": \"pagamento\", \"valor\": \"credito em conta corrente\", \"numero\": 3.0, \"unidade\": \"dias\", \"trecho\": \"Vimos pela presente solicitar a V. Sas., que todos os pagamentos para liquidação de Notas Fiscais emitidas por nossa empresa, sejam efetuados através de crédito em nossa conta corrente abaixo indicada:\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DECLARAÇÃO DE ENQUADRAMENTO DE MICROEMPRESA OU EMPRESA DE PEQUENO PORTE\"}]}",
+  "tokens_entrada": 12918,
+  "tokens_saida": 494
+}

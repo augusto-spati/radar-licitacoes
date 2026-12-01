@@ -1,0 +1,9 @@
+{
+  "chave": "bdc10b05b1304a5304841aeba15087ee1ac2b197032059ff43190746da1eef4e",
+  "custo_usd": "0.00078156",
+  "latencia_ms": 3237,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"6 meses\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução: 6 meses\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Paulo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O serviço será executado na cidade de São Paulo.\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O pagamento será realizado mediante medição mensal.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Haverá multa por dia de atraso no pagamento.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo para iniciar\", \"numero\": 10, \"unidade\": \"dias\", \"trecho\": \"Prazo para iniciar a obra: 10 dias.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"GPS\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O uso de GPS para monitoramento da obra é obrigatório.\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"O reajuste será realizado conforme o IPCA a cada 6 meses.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O critério de julgamento será o de menor preço.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O modo de disputa será aberto.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"O prazo para impugnação é de 3 dias úteis.\"}]}",
+  "tokens_entrada": 11062,
+  "tokens_saida": 491
+}

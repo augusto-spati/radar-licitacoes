@@ -1,0 +1,9 @@
+{
+  "chave": "75db16e33925c24a0c26feebe73a09fdcff46dcbbc8ad759ad36b5eea1eafe26",
+  "custo_usd": "0.011312",
+  "latencia_ms": 4056,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"90% após a conclusão integral da escavação, do assentamento da tubulação, do reaterro compactado de valas e dos dispositivos de manobra e proteção das tubulações, recomposição total de pavimentos danificados e a respectiva limpeza do trecho; 10% após a entrega dos cadastros (As built) e conferência destes por parte da fiscalização da Sanepar.\", \"numero\": 90, \"unidade\": \"%\", \"trecho\": \"Modalidade civil • 90 % após a conclusão integral da escavação, do assentamento da tubulação, do reaterro compactado de valas e dos dispositivos de manobra e proteção das tubulações, recomposição total de pavimentos danificados e a respectiva limpeza do trecho; • 10 % após a entrega dos cadastros (As built) e conferência destes por parte da fiscalização da Sanepar.\"}]}",
+  "tokens_entrada": 12320,
+  "tokens_saida": 455
+}

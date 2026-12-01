@@ -1,0 +1,9 @@
+{
+  "chave": "9eea25216c67145c96358ff2d9794e29b381c849f2d43fcdd80e3494fbaab651",
+  "custo_usd": "0.02434",
+  "latencia_ms": 4650,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"extinção por vínculo com dirigente ou agente público\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O contrato poderá ser extinto caso se constate que o contratado mantém vínculo de natureza \\ntécnica, comercial, econômica, financeira, trabalhista ou civil com dirigente do órgão ou entidade \\ncontratante\"}]}",
+  "tokens_entrada": 3985,
+  "tokens_saida": 420
+}

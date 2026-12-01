@@ -1,0 +1,9 @@
+{
+  "chave": "5be6cf6178286073d1a6ffe70e770eaeff82686e8a18e9c095b7283b92afb1c3",
+  "custo_usd": "0.091376",
+  "latencia_ms": 16247,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_falencia\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"8.5.1. Certidão negativa de falência ou recuperação judicial expedida pelo distribuidor da sede do licitante\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Declaração De Não Utilização De Mão De Obra Infantil\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"8.4.11. Declaração de que cumpre as exigências de reserva de cargos para pessoa com deficiência e para\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 73255.97, \"unidade\": \"reais\", \"trecho\": \"A estimativa total da contratação é de R$ 73.255,97 (setenta e três mil, duzentos e cinquenta e cinco\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"A entrega do material deverá ser feita em até 30 (trinta) dias para cada pedido, a contar\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Muriaé\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"da Gávea, município de Muriaé – MG.\"}, {\"campo\": \"pagamento\", \"valor\": \"após recebimento da nota fiscal\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"Prazo de pagamento: O pagamento será efetuado no prazo de até 30 (trinta) dias, a contar do primeiro dia\"}]}",
+  "tokens_entrada": 13289,
+  "tokens_saida": 1911
+}

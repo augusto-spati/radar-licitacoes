@@ -1,0 +1,9 @@
+{
+  "chave": "a5e6b304a1bc1beb12f21ead3218cb5d9f9633eed49ac8cf1fbc102ed04d237a",
+  "custo_usd": "0.00088716",
+  "latencia_ms": 2710,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"5%\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"garantia contratual correspondente a 5% (cinco por cento) do valor inicial do contrato\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"5%\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"garantia contratual correspondente a 5% (cinco por cento) do valor inicial do contrato\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"É vedada a subcontratação total do objeto contratual, admitindo-se a subcontratação parcial de parcelas da obra\"}, {\"campo\": \"pagamento\", \"valor\": \"parcelas mensais\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os pagamentos serão efetuados em parcelas mensais, mediante depósito ou transferência bancária para conta de titularidade da contratada\"}, {\"campo\": \"penalidade\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13382,
+  "tokens_saida": 351
+}

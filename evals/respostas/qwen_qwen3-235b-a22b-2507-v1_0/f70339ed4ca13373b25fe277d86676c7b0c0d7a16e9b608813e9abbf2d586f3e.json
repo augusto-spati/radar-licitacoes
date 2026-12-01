@@ -1,0 +1,9 @@
+{
+  "chave": "f70339ed4ca13373b25fe277d86676c7b0c0d7a16e9b608813e9abbf2d586f3e",
+  "custo_usd": "0.00297044",
+  "latencia_ms": 3289,
+  "modelo": "qwen.qwen3-235b-a22b-2507-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 180, \"unidade\": \"dias\", \"trecho\": \"Prazo de execução e de validade da proposta de preços, não inferior a 180 (cento e oitenta) dias, contados a partir da data de abertura da Licitação;\"}]}",
+  "tokens_entrada": 13142,
+  "tokens_saida": 90
+}

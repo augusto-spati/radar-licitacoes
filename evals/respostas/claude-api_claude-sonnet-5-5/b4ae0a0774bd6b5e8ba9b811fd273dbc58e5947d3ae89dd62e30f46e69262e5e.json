@@ -1,0 +1,9 @@
+{
+  "chave": "b4ae0a0774bd6b5e8ba9b811fd273dbc58e5947d3ae89dd62e30f46e69262e5e",
+  "custo_usd": "0.048562",
+  "latencia_ms": 6186,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Na hipótese de renovação do contrato ocorrer após 12 (doze) meses, o reajuste ocorrerá com base na variação do IPCA - Índice Nacional de Preços ao Consumidor Amplo - IBGE\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1984522.15, \"unidade\": \"reais\", \"trecho\": \"o valor global estimado da contratação é de R$ 1.984.522,15 (um milhão, novecentos e oitenta e quatro mil, quinhentos e vinte e dois reais e quinze centavos)\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Trindade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A intervenção será realizada em vias localizadas na sede urbana do Município de Trindade/PE\"}]}",
+  "tokens_entrada": 19611,
+  "tokens_saida": 934
+}

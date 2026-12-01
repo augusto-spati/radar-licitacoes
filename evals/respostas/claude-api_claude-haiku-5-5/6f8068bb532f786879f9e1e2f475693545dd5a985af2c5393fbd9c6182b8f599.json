@@ -1,0 +1,9 @@
+{
+  "chave": "6f8068bb532f786879f9e1e2f475693545dd5a985af2c5393fbd9c6182b8f599",
+  "custo_usd": "0.0005048",
+  "latencia_ms": 1547,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"Certidão Negativa de Falência com data de emissão não superior a 90 (noventa) dias contados da data da apresentação da proposta\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão Negativa de Falência expedida pelo cartório distribuidor da comarca onde está sediado o fornecedor, com data de emissão não superior a 90 (noventa) dias contados da data da apresentação da proposta.\"}]}",
+  "tokens_entrada": 4088,
+  "tokens_saida": 192
+}

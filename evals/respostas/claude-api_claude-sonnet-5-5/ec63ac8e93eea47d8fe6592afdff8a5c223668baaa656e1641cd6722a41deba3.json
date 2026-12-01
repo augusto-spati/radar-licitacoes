@@ -1,0 +1,9 @@
+{
+  "chave": "ec63ac8e93eea47d8fe6592afdff8a5c223668baaa656e1641cd6722a41deba3",
+  "custo_usd": "0.044974",
+  "latencia_ms": 5419,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"nas comunidades rurais do Município de Trindade/PE\"}, {\"campo\": \"pagamento\", \"valor\": \"ordem bancária após liquidação e recebimento definitivo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O pagamento deverá ser efetuado após a liquidação da despesa, após o efetivo fornecimento e mediante a apresentação de Termo de Recebimento Definitivo\"}]}",
+  "tokens_entrada": 19247,
+  "tokens_saida": 648
+}

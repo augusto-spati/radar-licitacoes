@@ -1,0 +1,9 @@
+{
+  "chave": "b6f8ef1c19314fc609e06b0b95867718d3195e0f341b91b62eaf826b7cc29d94",
+  "custo_usd": "0.00037536",
+  "latencia_ms": 1142,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"Qualquer pessoa é parte legítima para impugnar este Edital por irregularidade na aplicação da Lei nº 14.133, de 2021, devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.\"}]}",
+  "tokens_entrada": 5768,
+  "tokens_saida": 122
+}

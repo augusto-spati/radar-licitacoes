@@ -1,0 +1,9 @@
+{
+  "chave": "6556e485567f9b74eceeb649e12c4e376296483341f1d779b950a0e5f9b681af",
+  "custo_usd": "0.00089202",
+  "latencia_ms": 2465,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"5 dias\", \"numero\": 5, \"unidade\": \"dias\", \"trecho\": \"Início da execução do objeto: 5 [cinco] dias a contar da assinatura do contrato, ou da ordem do início dos serviços (OIS).\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Mairiporã\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"Muniécio: Mairiporã\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Francisco Morato\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"Muniécio: Francisco Morato\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Franco da Rocha\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"Muniécio: Franco da Rocha\"}, {\"campo\": \"pagamento\", \"valor\": \"retenção ou glosa\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"Seção 7.1.2. não tenha produzido os resultados acordados;\"}]}",
+  "tokens_entrada": 13555,
+  "tokens_saida": 328
+}

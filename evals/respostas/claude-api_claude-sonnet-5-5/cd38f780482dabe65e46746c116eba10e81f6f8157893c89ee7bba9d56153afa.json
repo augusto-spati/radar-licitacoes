@@ -1,0 +1,9 @@
+{
+  "chave": "cd38f780482dabe65e46746c116eba10e81f6f8157893c89ee7bba9d56153afa",
+  "custo_usd": "0.050206",
+  "latencia_ms": 7226,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"tecnica_e_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O julgamento pelo critério de Técnica e Preço permitirá avaliar simultaneamente:\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Rafard\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"elaboração da Revisão do Plano Municipal de Saneamento Básico de Rafard/SP, considerando:\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"elaboração ou revisão de Planos Municipais de Saneamento Básico, planos setoriais ou estudos correlatos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"comprovada mediante atestados de capacidade técnica e respectivos acervos técnicos emitidos na forma da legislação profissional aplicável.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipe\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A equipe técnica deverá possuir formação multidisciplinar, contemplando, no mínimo:\"}]}",
+  "tokens_entrada": 19343,
+  "tokens_saida": 1152
+}

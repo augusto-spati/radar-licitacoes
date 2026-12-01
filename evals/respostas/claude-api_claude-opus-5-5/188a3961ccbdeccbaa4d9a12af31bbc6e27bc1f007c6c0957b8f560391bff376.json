@@ -1,0 +1,9 @@
+{
+  "chave": "188a3961ccbdeccbaa4d9a12af31bbc6e27bc1f007c6c0957b8f560391bff376",
+  "custo_usd": "0.09824",
+  "latencia_ms": 15429,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"mobilizacao\", \"valor\": \"veiculo\", \"numero\": 4, \"unidade\": \"veículos leves\", \"trecho\": \"Devem ser disponibilizados 4 veículos leves de quatro portas para supervisão e\"}, {\"campo\": \"mobilizacao\", \"valor\": \"veiculo\", \"numero\": 2, \"unidade\": \"picapes\", \"trecho\": \"02 (duas) Picapes para a Equipe de Corte e Religação na Calçada\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipamento\", \"numero\": 20, \"unidade\": \"smartphones\", \"trecho\": \"Deverão ser disponibilizados 20 (vinte) smartphones com plano de dados\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 180, \"unidade\": \"dias\", \"trecho\": \"180 (cento e oitenta) dias do início do contrato.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 24, \"unidade\": \"horas\", \"trecho\": \"providenciada no prazo máximo de 24 (vinte e quatro) horas.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 1, \"unidade\": \"dia útil\", \"trecho\": \"de reserva e substituição em até 1 (um) dia útil em caso de falha.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"aplicativo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A CONTRATADA fornecerá e manterá o aplicativo de pagamento em campo\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As linhas dos aparelhos deverão pertencer ao código de área local, ou seja, São José do Rio Preto (DDD 017)\"}]}",
+  "tokens_entrada": 14580,
+  "tokens_saida": 1996
+}

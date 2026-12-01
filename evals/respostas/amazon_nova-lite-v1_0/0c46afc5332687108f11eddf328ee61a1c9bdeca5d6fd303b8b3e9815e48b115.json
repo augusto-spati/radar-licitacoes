@@ -1,0 +1,9 @@
+{
+  "chave": "0c46afc5332687108f11eddf328ee61a1c9bdeca5d6fd303b8b3e9815e48b115",
+  "custo_usd": "0.00108444",
+  "latencia_ms": 2213,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"Serviços a ser comprovado\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"Serviços a ser comprovado (conforme item 8.30)\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"cumpre as normas relativas à saúde e segurança no trabalho, nos termos do parágrafo único do artigo 117 da Constituição Estadual;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"faturamento_ou_rentabilidade\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"faturamento ou receita bruta mínima, e índice de rentabilidade ou de lucratividade, exigidos para habilitação\"}]}",
+  "tokens_entrada": 16954,
+  "tokens_saida": 280
+}

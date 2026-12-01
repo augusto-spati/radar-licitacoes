@@ -1,0 +1,9 @@
+{
+  "chave": "5bbbc3f96ce81d80af700171b971e702f343ce71d00d9ce362fe09b93ac749f5",
+  "custo_usd": "0.0008625",
+  "latencia_ms": 2370,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro no CREA ou no CAU, certificação da ABENDI (ou outra certificação), indicação de responsável técnico, e a forma de vínculo exigida com a empresa (sócio, empregado, contrato de prestação de serviço)\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"faturamento_ou_rentabilidade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"reunido em consórcio, salvo se autorizado no quadro constante do preâmbulo deste edital.\"}, {\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A execução será realizada sob o regime de empreitada por preço global, compreendendo o fornecimento integral de materiais, mão de obra, equipamentos e todos os insumos necessários à perfeita execução do objeto.\"}]}",
+  "tokens_entrada": 13119,
+  "tokens_saida": 314
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "02ec754ee9921f36caf6239045c17eb452b28bc3ad3e9e268fb97229d42329a6",
+  "custo_usd": "0.0002025",
+  "latencia_ms": 1142,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os serviços com mais de 50 (cinquenta) funcionários devem ter um Técnico de Segurança do Trabalho em tempo integral no canteiro.\"}]}",
+  "tokens_entrada": 1320,
+  "tokens_saida": 141
+}

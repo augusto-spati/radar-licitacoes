@@ -1,0 +1,9 @@
+{
+  "chave": "4b52e1844a8286842a1d68320d24e6aadc821c01f6e6ecd7e44f353832bffa0b",
+  "custo_usd": "0.0013389",
+  "latencia_ms": 906,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução do contrato\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A Contratada deve apresentar à SANEPAR a garantia de execução do contrato, impreterivelmente em até 10 (dez) dias úteis após a assinatura do Contrato, à gestão do contrato.\"}]}",
+  "tokens_entrada": 12609,
+  "tokens_saida": 156
+}

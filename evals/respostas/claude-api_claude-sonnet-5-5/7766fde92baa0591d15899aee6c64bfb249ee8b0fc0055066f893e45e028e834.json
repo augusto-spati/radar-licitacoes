@@ -1,0 +1,9 @@
+{
+  "chave": "7766fde92baa0591d15899aee6c64bfb249ee8b0fc0055066f893e45e028e834",
+  "custo_usd": "0.04366",
+  "latencia_ms": 2945,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"reajuste\", \"valor\": \"INCC\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Para a obtenção dos índices de reajuste será utilizado como termo inicial a data da referência orçamentária \\n(01/12/2025) utilizada pela Contratante para a formação do orçamento estimado e como termo final o \\nmesmo mês do ano subsequente.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 120, \"unidade\": \"dias\", \"trecho\": \"O prazo total para execução e entrega da obra será de 120 (cento e vinte) dias \\ncorridos.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Curitiba\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Rua Engenheiro Antônio Batista Ribas, 151, Tarumã, Curitiba – Paraná. Pátio da \\nSanepar.\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os pagamentos serão mensais, mediante a apresentação pela contratada, e validação \\nda contratante, dos seguintes documentos:\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"- Relatório fotográfico das frentes de trabalho.\"}]}",
+  "tokens_entrada": 19320,
+  "tokens_saida": 502
+}

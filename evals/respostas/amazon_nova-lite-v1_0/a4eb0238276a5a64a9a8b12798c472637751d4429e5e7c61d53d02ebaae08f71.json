@@ -1,0 +1,9 @@
+{
+  "chave": "a4eb0238276a5a64a9a8b12798c472637751d4429e5e7c61d53d02ebaae08f71",
+  "custo_usd": "0.0003636",
+  "latencia_ms": 1121,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"obrigatoria\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"após a assinatura da Ordem de Serviço pela CONTRATADA, no prazo máximo de 5 (cinco) dias úteis, a CONTRATADA deve apresentar, à área gestora do empreendimento, um Plano de Trabalho descrevendo de forma sucinta e objetiva, como pretende desenvolver suas atividades no cumprimento do Contrato firmado.\"}]}",
+  "tokens_entrada": 5544,
+  "tokens_saida": 129
+}

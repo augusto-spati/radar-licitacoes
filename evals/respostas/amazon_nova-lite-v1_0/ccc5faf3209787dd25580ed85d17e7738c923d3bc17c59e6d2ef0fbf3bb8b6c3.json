@@ -1,0 +1,9 @@
+{
+  "chave": "ccc5faf3209787dd25580ed85d17e7738c923d3bc17c59e6d2ef0fbf3bb8b6c3",
+  "custo_usd": "0.000912",
+  "latencia_ms": 3675,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 255.581,76\", \"numero\": 255581.76, \"unidade\": \"reais\", \"trecho\": \"Valor Estimado da Contratação R$ 255.581,76 (Duzentos e cinquenta e cinco mil, quinhentos e oitenta e um reais e setenta e seis centavos).\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Modo de Disputa X Aberto Aberto/Fechado Fechado/Aberto\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Simão/SP\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"interligação de rede de esgotamento sanitário no município de São Simão/SP\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Se o valor estimado da presente licitação seja superior à receita bruta máxima admitida para fins de enquadramento como empresa de pequeno porte, conforme informação constante no preâmbulo do edital, não será aplicado as disposicões constantes dos arts. 42 a 49 da LC 123/2006, nos termos do quanto disposto no §1º do art. 4º da Lei nº 14.133/2021.\"}]}",
+  "tokens_entrada": 13164,
+  "tokens_saida": 509
+}

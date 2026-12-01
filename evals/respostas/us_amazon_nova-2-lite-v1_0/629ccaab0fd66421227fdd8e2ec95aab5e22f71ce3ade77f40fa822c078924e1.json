@@ -1,0 +1,9 @@
+{
+  "chave": "629ccaab0fd66421227fdd8e2ec95aab5e22f71ce3ade77f40fa822c078924e1",
+  "custo_usd": "0.00552376",
+  "latencia_ms": 3770,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"A Proponente vencedora da licitação, após a assinatura do contrato, poderá subcontratar até 30% (trinta por cento) do valor global do contrato.\"}, {\"campo\": \"reajuste\", \"valor\": \"INCC\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"Para a obtenção dos índices de reajuste será utilizado como termo inicial a data da referência orçamentária (01/06/2025) utilizada pela Contratante para a formação do orçamento estimado e como termo final o mesmo mês do ano subsequente.\"}, {\"campo\": \"reajuste\", \"valor\": \"IPA-DI\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"Para a obtenção dos índices de reajuste será utilizado como termo inicial a data da referência orçamentária (01/06/2025) utilizada pela Contratante para a formação do orçamento estimado e como termo final o mesmo mês do ano subsequente.\"}, {\"campo\": \"reajuste\", \"valor\": \"INCC-DI\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"Para a obtenção dos índices de reajuste será utilizado como termo inicial a data da referência orçamentária (01/06/2025) utilizada pela Contratante para a formação do orçamento estimado e como termo final o mesmo mês do ano subsequente.\"}]}",
+  "tokens_entrada": 12372,
+  "tokens_saida": 524
+}

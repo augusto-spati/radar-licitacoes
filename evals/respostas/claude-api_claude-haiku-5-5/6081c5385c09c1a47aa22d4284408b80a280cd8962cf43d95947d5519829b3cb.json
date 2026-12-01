@@ -1,0 +1,9 @@
+{
+  "chave": "6081c5385c09c1a47aa22d4284408b80a280cd8962cf43d95947d5519829b3cb",
+  "custo_usd": "0.0006435",
+  "latencia_ms": 1897,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"pagamento preferencialmente por pix ou ordem bancária após recebimento da nota fiscal atestada\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"17.1 - O pagamento será efetuado no prazo de até 30 (trinta) dias, a contar do primeiro dia útil após o recebimento da Nota Fiscal/Fatura\"}, {\"campo\": \"pagamento\", \"valor\": \"pagamento preferencialmente por pix ou ordem bancária após recebimento da nota fiscal atestada\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"7.9. O pagamento será efetuado no prazo de até 30 (trinta) dias, a contar do primeiro dia útil após o recebimento da Nota Fiscal/Fatura\"}, {\"campo\": \"pagamento\", \"valor\": \"pagamento preferencialmente por pix ou ordem bancária após recebimento da nota fiscal atestada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.10. O pagamento será realizado preferencialmente por meio de pix (devendo ser informada chave CNPJ da empresa contratada)\"}]}",
+  "tokens_entrada": 4305,
+  "tokens_saida": 426
+}

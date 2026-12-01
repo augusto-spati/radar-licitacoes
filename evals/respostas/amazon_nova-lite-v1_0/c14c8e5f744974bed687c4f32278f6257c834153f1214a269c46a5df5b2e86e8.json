@@ -1,0 +1,9 @@
+{
+  "chave": "c14c8e5f744974bed687c4f32278f6257c834153f1214a269c46a5df5b2e86e8",
+  "custo_usd": "0.00090816",
+  "latencia_ms": 2395,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"indice_contabil\", \"valor\": \"Liquidez Corrente\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"LC - Liquidez Corrente ≥ 1,50;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Liquidez Geral\", \"numero\": 1.5, \"unidade\": \">=\", \"trecho\": \"LG - Liquidez Geral ≥ 1,50.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Endividamento Geral\", \"numero\": 0.8, \"unidade\": \"≤\", \"trecho\": \"EG - Endividamento Geral ≤ 0,80;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Patrimonio Liquido\", \"numero\": 0.2, \"unidade\": \"%\", \"trecho\": \"Patrimônio Líquido de 20% (vinte por cento) do valor da proposta, proporcional a no máximo 12 meses para contratos com prazos superiores.\"}]}",
+  "tokens_entrada": 13944,
+  "tokens_saida": 298
+}

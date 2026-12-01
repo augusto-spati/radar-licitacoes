@@ -1,0 +1,9 @@
+{
+  "chave": "db117e5be4a178a2c99aaa67b8316e6b26bd6ac62eaf6727d737b3d80d57bd9c",
+  "custo_usd": "0.031726",
+  "latencia_ms": 2932,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 2467121.7, \"unidade\": \"reais\", \"trecho\": \"R$ 2.467.121,70 (dois milhões, quatrocentos e sessenta e sete mil, cento e vinte\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Dia 25/11/2026 às 09h00 (horário de Brasília)\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"6.10. O procedimento seguirá de acordo com o modo de disputa aberto/fechado.\"}, {\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ressalvada a participação exclusiva de ME’s / EPP’s nos itens (02, 04, 06, 08, 10 e 12) e cota principal nos itens (01, 03, 05, 07, 09 e 11).\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Jaguariúna\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"do sistema de abastecimento de água do Serviço Autônomo de Água e Esgoto de Jaguariúna - SAAEJA\"}]}",
+  "tokens_entrada": 13453,
+  "tokens_saida": 482
+}

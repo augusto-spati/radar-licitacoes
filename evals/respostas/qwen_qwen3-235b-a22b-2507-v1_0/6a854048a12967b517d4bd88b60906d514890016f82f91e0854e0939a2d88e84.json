@@ -1,0 +1,9 @@
+{
+  "chave": "6a854048a12967b517d4bd88b60906d514890016f82f91e0854e0939a2d88e84",
+  "custo_usd": "0.00150194",
+  "latencia_ms": 6533,
+  "modelo": "qwen.qwen3-235b-a22b-2507-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"unidade\": \"\", \"trecho\": \"9.1. O custo estimado da contratação possui caráter sigiloso e será tornado público apenas e imediatamente após o julgamento das propostas.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Campinas\", \"unidade\": \"\", \"trecho\": \"Campinas/SP, 13 de novembro de 2026.\"}]}",
+  "tokens_entrada": 6311,
+  "tokens_saida": 129
+}

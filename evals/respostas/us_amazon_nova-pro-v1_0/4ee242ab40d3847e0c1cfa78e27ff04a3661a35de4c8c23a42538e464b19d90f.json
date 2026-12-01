@@ -1,0 +1,9 @@
+{
+  "chave": "4ee242ab40d3847e0c1cfa78e27ff04a3661a35de4c8c23a42538e464b19d90f",
+  "custo_usd": "0.0056304",
+  "latencia_ms": 2782,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Declaração de enquadramento na condição de Microempresa (ME), Empresa de Pequeno Porte (EPP) ou Equiparada, apta a usufruir do tratamento favorecido estabelecido na Lei Complementar nº 123/2006 (se for o caso)\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"fornecimento pertinente e compatível em características com o objeto desta licitação\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"Apresentação de, no mínimo, 01 (um) atestado de capacidade técnica, fornecido por pessoa jurídica de direito público ou privado, que comprove o fornecimento pertinente e compatível em características com o objeto desta licitação.\"}]}",
+  "tokens_entrada": 5738,
+  "tokens_saida": 325
+}

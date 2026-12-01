@@ -1,0 +1,9 @@
+{
+  "chave": "af4a150bdb722bd63020e617df2a33e478a5a9334eb3749b5f0e581feb760d60",
+  "custo_usd": "0.0014876",
+  "latencia_ms": 1056,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"seguro-garantia com cláusula de retomada\", \"numero\": 8, \"unidade\": \"%\", \"trecho\": \"A Contratada deverá prestar garantia contratual correspondente a 8% (oito por cento) do valor inicial do contrato, nos termos dos arts. 96 a 102 da Lei Federal nº 14.133/2021.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13866,
+  "tokens_saida": 202
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "61c40f18de164c217ce17c4fc1f8b7079fc7333ca7066ccc3f7ea56ecb79c418",
+  "custo_usd": "0.0007911",
+  "latencia_ms": 1234,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRÍTERO DE JULGAMENTO: Menor Preço por Item\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto\"}]}",
+  "tokens_entrada": 12745,
+  "tokens_saida": 110
+}

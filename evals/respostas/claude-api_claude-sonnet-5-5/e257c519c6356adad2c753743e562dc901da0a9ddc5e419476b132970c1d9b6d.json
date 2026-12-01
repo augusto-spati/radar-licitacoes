@@ -1,0 +1,9 @@
+{
+  "chave": "e257c519c6356adad2c753743e562dc901da0a9ddc5e419476b132970c1d9b6d",
+  "custo_usd": "0.036334",
+  "latencia_ms": 8649,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 29853747.76, \"unidade\": \"reais\", \"trecho\": \"R$ 29.853.747,76\\nMedição Mensal\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 27.58, \"unidade\": \"%\", \"trecho\": \"BDI 27,58% 39.133,02R$\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prestação de serviços de atendimento a usuários do Serviço Municipal Autônomo de Água e Esgoto – SeMAE do Município de São José do Rio Preto/SP\"}]}",
+  "tokens_entrada": 12327,
+  "tokens_saida": 1168
+}

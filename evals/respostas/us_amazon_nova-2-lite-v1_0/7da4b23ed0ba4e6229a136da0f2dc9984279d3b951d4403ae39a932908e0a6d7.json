@@ -1,0 +1,9 @@
+{
+  "chave": "7da4b23ed0ba4e6229a136da0f2dc9984279d3b951d4403ae39a932908e0a6d7",
+  "custo_usd": "0.004235",
+  "latencia_ms": 2224,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MUNICÍPIO: OS: OBRA: DATA:\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 360, \"unidade\": \"dias\", \"trecho\": \"Modelo I – Cronograma Físico 15 30 45 60 75 90 105 120 135 150 165 180 195 210 225 240 255 270 285 300 315 330 345 360 375 390\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os serviços devem ser medidos obedecendo aos Critérios de Mediação (eventograma) conforme % estabelecidos para as Unidades Operacionais na Tabela de Mediação e Faturamento-TMF.\"}]}",
+  "tokens_entrada": 10575,
+  "tokens_saida": 271
+}

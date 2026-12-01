@@ -1,0 +1,9 @@
+{
+  "chave": "7c40a75a617e23806fc8b59e03daa7f40300feddfff387d217a70f6a5b674128",
+  "custo_usd": "0.0009261",
+  "latencia_ms": 3312,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"5%\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Comprovação de Patrimônio Líquido Mínimo (através de balanço patrimonial) – devidamente registrado na Junta Comercial – igual ou superior a 5% (cinco por cento), do valor estimado da contratação;\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Liquidez Corrente\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Liquidez Geral\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"Solvência Geral\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13579,
+  "tokens_saida": 464
+}

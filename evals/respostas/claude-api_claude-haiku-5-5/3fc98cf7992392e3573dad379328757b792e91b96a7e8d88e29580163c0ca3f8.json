@@ -1,0 +1,9 @@
+{
+  "chave": "3fc98cf7992392e3573dad379328757b792e91b96a7e8d88e29580163c0ca3f8",
+  "custo_usd": "0.0021088",
+  "latencia_ms": 1448,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1397565.97, \"unidade\": \"reais\", \"trecho\": \"Valor Total(R$)\\nR$ 1.397.565,97\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução estimado após 1ª Parcela (Meses)\\n6\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"IMPLANTAÇÃO DE MACRO MEDIDORES NO MUNICÍPIO DE SÃO CARLOS - SP\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Pelo presente TERMO, nós, abaixo identificados\"}]}",
+  "tokens_entrada": 19493,
+  "tokens_saida": 319
+}

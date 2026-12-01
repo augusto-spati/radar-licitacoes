@@ -1,0 +1,9 @@
+{
+  "chave": "4ee73067772439d2afe62fcbe542a2836038373092eda4132f662ac43cd368d5",
+  "custo_usd": "0.0048928",
+  "latencia_ms": 3327,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 423277.82, \"unidade\": \"reais\", \"trecho\": \"Valor total estimado desta licitação: R$ 423.277,82 (quatrocentos e vinte e três mil duzentos e setenta e sete reais e oitenta e dois centavos).\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Os recursos necessários à contratação correrão por conta da dotação orçamentária do exerçécio de 2026 e subsequentes, classificadas e codificadas sob a funcional programática: 020404.17.512.036.11.538 – fontes 1 e 2, Fichas 203 e 204, Categoria Econômica n.º 44.90.51.00 (Obras e Instalações).\"}]}",
+  "tokens_entrada": 12410,
+  "tokens_saida": 290
+}

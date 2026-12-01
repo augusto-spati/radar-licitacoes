@@ -1,0 +1,9 @@
+{
+  "chave": "eb771e88dde60d8b33804b3c1b0182647dce9e282a28b9b0fed869e7f3a68dc4",
+  "custo_usd": "0.0013379",
+  "latencia_ms": 802,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Garantia de execução do contrato não consta deste trecho do edital.\"}]}",
+  "tokens_entrada": 12894,
+  "tokens_saida": 97
+}

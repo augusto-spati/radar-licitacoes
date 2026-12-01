@@ -1,0 +1,9 @@
+{
+  "chave": "a3212407bbdaddc70ffd08b61c326c2657dc10fe98693c11a6d92807bb3158be",
+  "custo_usd": "0.00115518",
+  "latencia_ms": 51273,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"Certificado de calibração\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Devera possuir certificado de calibracao.\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"Certificado de calibração\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Devera possuir certificado de calibracao.\"}]}",
+  "tokens_entrada": 18785,
+  "tokens_saida": 117
+}

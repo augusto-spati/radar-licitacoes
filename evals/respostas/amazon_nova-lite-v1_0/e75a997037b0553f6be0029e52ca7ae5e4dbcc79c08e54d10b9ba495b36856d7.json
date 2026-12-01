@@ -1,0 +1,9 @@
+{
+  "chave": "e75a997037b0553f6be0029e52ca7ae5e4dbcc79c08e54d10b9ba495b36856d7",
+  "custo_usd": "0.00080256",
+  "latencia_ms": 2119,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"45 dias corridos\", \"numero\": 45, \"unidade\": \"dias\", \"trecho\": \"Todo o processo de entrega, revisão e validação final do Plano de Trabalho e do Cronograma Físico-Financeiro, deve estar obrigatoriamente concluído e aceito em até 10 dias corridos do início do prazo de execução das obras (assinatura da Ordem de Serviço - OS) limitando-se ao prazo de 45 dias corridos a partir da emissão do contrato.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Altônia\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Obras civil com obra elétrica e de automação para ampliação do Sistema de Abastecimento de Água da localidade de Altônia,\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12352,
+  "tokens_saida": 256
+}

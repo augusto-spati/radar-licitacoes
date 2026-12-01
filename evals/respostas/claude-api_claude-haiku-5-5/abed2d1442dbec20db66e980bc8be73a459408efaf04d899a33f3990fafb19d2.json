@@ -1,0 +1,9 @@
+{
+  "chave": "abed2d1442dbec20db66e980bc8be73a459408efaf04d899a33f3990fafb19d2",
+  "custo_usd": "0.0012283",
+  "latencia_ms": 789,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O valor total do presente contrato é de R$ XXXXX (XXXXX).\"}]}",
+  "tokens_entrada": 11778,
+  "tokens_saida": 101
+}

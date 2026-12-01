@@ -1,0 +1,9 @@
+{
+  "chave": "b47f65df4265fa8f50d83564f2de402e45b6c9444a95593509e99595ff78da76",
+  "custo_usd": "0.00084138",
+  "latencia_ms": 2866,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"2.961.129,97\", \"numero\": 2961129.97, \"unidade\": \"reais\", \"trecho\": \"Valor desta Reserva.............. : 2.961.129,97\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"IMPLANTAÇÃO, OPERAÇÃO E GERENCIAMENTO DE TELEMETRIA EM MEDIDORES, VÁLVULAS DE ACIONAMENTO REMOTO E TOTENS DE AUTOATENDIMENTO, NO MUNICÍPIO DE SÃO JOSÉ DO RIO PRETO E NOS DISTRITOS DE TALHADO E ENGENHEIRO SCHMITT.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"1 ano\", \"numero\": 1, \"unidade\": \"anos\", \"trecho\": \"Todos os serviços serão executados no Município de São José do Rio Preto e nos distritos de Talhado e Engenheiro Schmitt, observadas as ordens de serviço, as especificações técnicas, as planilhas que acompanham este Memorial e as determinações formais da Fiscalização do SeMAE.\"}]}",
+  "tokens_entrada": 12439,
+  "tokens_saida": 396
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "ce86ef8204404754861cb21b84af8992192dbdd91b4be2ade386f5c6545cae56",
+  "custo_usd": "0.00457171",
+  "latencia_ms": 2214,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"Não é admitida a cessão ou transferência, total ou parcial, do objeto contratual, mas é permitida a subcontratação parcial do objeto, até o limite de 25 % (vinte e cinco por cento) do valor total do contrato.\"}]}",
+  "tokens_entrada": 12637,
+  "tokens_saida": 146
+}

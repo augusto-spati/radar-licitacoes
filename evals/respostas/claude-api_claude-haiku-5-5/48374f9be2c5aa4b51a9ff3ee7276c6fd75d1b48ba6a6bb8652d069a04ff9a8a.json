@@ -1,0 +1,9 @@
+{
+  "chave": "48374f9be2c5aa4b51a9ff3ee7276c6fd75d1b48ba6a6bb8652d069a04ff9a8a",
+  "custo_usd": "0.0012934",
+  "latencia_ms": 829,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Contratação de empresa especializada, sob o regime de contratação integrada\"}]}",
+  "tokens_entrada": 12444,
+  "tokens_saida": 98
+}

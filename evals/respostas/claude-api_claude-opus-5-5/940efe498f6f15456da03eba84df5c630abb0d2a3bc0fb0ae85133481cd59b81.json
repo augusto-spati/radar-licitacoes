@@ -1,0 +1,9 @@
+{
+  "chave": "940efe498f6f15456da03eba84df5c630abb0d2a3bc0fb0ae85133481cd59b81",
+  "custo_usd": "0.06828",
+  "latencia_ms": 6916,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa compensatória por recusa injustificada em assinar o contrato\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"poderá ser aplicada multa compensatória de 10% (dez por \\ncento) sobre o valor global da proposta adjudicada\"}, {\"campo\": \"penalidade\", \"valor\": \"impedimento de licitar e contratar\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O impedimento de licitar e contratar será aplicado nas hipóteses previstas no art. 156, § 4º, \\nda Lei nº 14.133/2021, quando não se justificar sanção mais grave, pelo prazo máximo de 3 (três) \\nanos\"}, {\"campo\": \"penalidade\", \"valor\": \"declaração de inidoneidade para licitar ou contratar\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A declaração de inidoneidade para licitar ou contratar será aplicada nas hipóteses previstas \\nno art. 156, § 5º, da Lei nº 14.133/2021, pelo prazo mínimo de 3 (três) anos e máximo de 6 (seis) \\nanos\"}, {\"campo\": \"penalidade\", \"valor\": \"extinção contratual por descumprimento da manutenção das condições de habilitação\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O descumprimento da obrigação de manutenção das condições de habilitação poderá ensejar a \\nadoção das medidas previstas na Lei nº 14.133/2021 e no contrato, inclusive aplicação de sanções ou \\nextinção contratual\"}]}",
+  "tokens_entrada": 13005,
+  "tokens_saida": 813
+}

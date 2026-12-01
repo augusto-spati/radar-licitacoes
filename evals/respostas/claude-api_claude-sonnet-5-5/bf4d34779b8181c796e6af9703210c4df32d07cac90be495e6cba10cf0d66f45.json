@@ -1,0 +1,9 @@
+{
+  "chave": "bf4d34779b8181c796e6af9703210c4df32d07cac90be495e6cba10cf0d66f45",
+  "custo_usd": "0.02345",
+  "latencia_ms": 3527,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_municipal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PROVA DE REGULARIDADE para com a FAZENDA MUNICIPAL do \\ndomicí lio ou sede da empresa licitante\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_fgts\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CERTIFICADO DE REGULARIDADE DE SITUAÇÃO (CRS) OU \\nEQUIVALENTE, perante o Gestor do Fundo de Garantia por Tempo de Serviço \\n(FGTS)\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_trabalhista\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"mediante a apresentação da CNDT- Certidão Negativa de Débitos \\nTrabalhistas, fornecida pelo TST - Tribunal Superior do Trabalho\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_estadual\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prova de inscrição no Cadastro de Contribuintes do Estado ou \\nMunicípio, se houver, relativo ao domicílio ou sede da empresa licitante\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"fornecimento de produtos da natureza e similares com o objeto da licitação\", \"numero\": 1, \"unidade\": \"%\", \"trecho\": \"A quantidade fornecida \\ndeverá ser de pelo menos 1% da quantidade ora citada no total do(s) item(ns) \\nofertado(s).\"}]}",
+  "tokens_entrada": 8640,
+  "tokens_saida": 617
+}

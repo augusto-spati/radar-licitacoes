@@ -1,0 +1,9 @@
+{
+  "chave": "2176b935a33f1f9ef1eafb10ba32d6f2ef19f2c2c3da4caa89d45dab0b2be631",
+  "custo_usd": "0.075328",
+  "latencia_ms": 8224,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por não entregar documentação, não manter proposta ou não celebrar contrato\", \"numero\": 15, \"unidade\": \"%\", \"trecho\": \"para as infrações previstas nos itens 10.1.1, 10.1.2 e 10.1.3, a multa será de 0,5% a 15%.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por declaração falsa, fraude ou ato ilícito\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"para as infrações previstas nos itens 10.1.4, 10.1.5, 10.1.6, 10.1.7 e 10.1.8, a multa será de 15% a 30%.\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por não implantação de programa de integridade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Decorrido o prazo de 6 (seis) meses indicado no item anterior sem o início da implantação de programa de integridade, o contrato será rescindido pela Administração\"}]}",
+  "tokens_entrada": 13932,
+  "tokens_saida": 980
+}

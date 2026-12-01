@@ -1,0 +1,9 @@
+{
+  "chave": "c955d466af3aa53ab5797fb5393f1f5c4d57f695d6cee55200d5bd11ca2b761f",
+  "custo_usd": "0.00089292",
+  "latencia_ms": 3248,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 2.467.121,70\", \"numero\": 2467121.7, \"unidade\": \"reais\", \"trecho\": \"VALOR GLOBAL ESTIMADO  R$ 2.467.121,70 (dois milhões, quatrocentos e sessenta e sete mil, cento e vinte e um reais e setenta centavos)\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Jaguariúna\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"SERVIÇO AUTÔNOMO DE ÁGUA E ESGOTO DE JAGUARIÔNA\"}, {\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Para os ITENS 01, 03, 05, 07, 09 e 11 (Cota Principal) poderão participar os interessados que atendam aos requisitos do Edital. Para os demais ITENS 02, 04, 06, 08, 10 e 12 ( Cota reservada ) a participação é exclusiva a microempresas e empresas de pequeno porte, nos termos do Art. 48 da Lei Complementar n. 123, de 14 de Dezembro de 2006.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13130,
+  "tokens_saida": 438
+}

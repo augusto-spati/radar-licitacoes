@@ -1,0 +1,9 @@
+{
+  "chave": "e871e4a6aff47729c815006afb7b29691fcb15bc2bbe84a3b21cb223c25d561f",
+  "custo_usd": "0.0013985",
+  "latencia_ms": 1011,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 255.581,76 (Duzentos e cinquenta e cinco mil, quinhentos e oitenta e um reais e setenta e seis centavos).\", \"numero\": 255581.76, \"unidade\": \"reais\", \"trecho\": \"Valor Estimado da Contratação R$ 255.581,76 (Duzentos e cinquenta e cinco mil, quinhentos e oitenta e um reais e setenta e seis centavos).\"}]}",
+  "tokens_entrada": 13005,
+  "tokens_saida": 196
+}

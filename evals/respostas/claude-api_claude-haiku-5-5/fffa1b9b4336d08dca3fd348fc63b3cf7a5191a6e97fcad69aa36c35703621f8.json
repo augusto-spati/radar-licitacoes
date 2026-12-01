@@ -1,0 +1,9 @@
+{
+  "chave": "fffa1b9b4336d08dca3fd348fc63b3cf7a5191a6e97fcad69aa36c35703621f8",
+  "custo_usd": "0.0014356",
+  "latencia_ms": 3083,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"execução de pavimentação asfáltica e/ou recapeamento asfáltico, parcela de maior relevância técnica para comprovação de capacidade técnico-operacional no item 11.2\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"É vedada a subcontratação das parcelas de maior relevância técnica para as quais se exigiu comprovação de capacidade técnico-operacional no item 11.2\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"limitada, no conjunto e incluídos os serviços do item 4.5.1, a 30% (trinta por cento) do valor do contrato\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"É vedada a subcontratação das parcelas de maior relevância técnica para as quais se exigiu comprovação de capacidade técnico-operacional no item 11.2\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"É vedada a subcontratação de pessoa física ou jurídica, se aquela ou os dirigentes desta mantiverem vínculo de natureza técnica, comercial, econômica, financeira, trabalhista ou civil com dirigente do órgão ou entidade contratante\"}]}",
+  "tokens_entrada": 11831,
+  "tokens_saida": 505
+}

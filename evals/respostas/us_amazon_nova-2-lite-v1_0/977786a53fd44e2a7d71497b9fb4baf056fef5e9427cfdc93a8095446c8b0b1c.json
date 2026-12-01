@@ -1,0 +1,9 @@
+{
+  "chave": "977786a53fd44e2a7d71497b9fb4baf056fef5e9427cfdc93a8095446c8b0b1c",
+  "custo_usd": "0.00595848",
+  "latencia_ms": 4017,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"f) Prazo de execucão dos serviços será de 12 (doze) meses contados da data constante da emissão da ordem de Serviços pelo setor responsável pela gestão do objeto.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"RAFARD\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PREFEITURA DO MUNICÍPIO DE RAFARD\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"tecnica_e_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"6.6. O julgamento e classificação das propostas será realizada por Equipe Técnica (Comissão Técnica), de acordo com os critérios estabelecidos na Lei nº 14.133/2021, para o tipo “TÉCNICA E PREÇO”, com a atribuição de pontos às diversas partes da “PROPOSTA TÉCNICA” e da “PROPOSTA DE PREÇO”.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.1. A abertura da presente licitação dar-se-á automaticamente em sessão pública, por meio de sistema eletrônico, na data, horário e local indicados neste Edital.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"10.1. O prazo recursal é de 3 (três) dias úteis contados da data de intimação ou de lavratura da ata e observará o disposto no art. 165 da Lei 14.133/2021.\"}]}",
+  "tokens_entrada": 13081,
+  "tokens_saida": 597
+}

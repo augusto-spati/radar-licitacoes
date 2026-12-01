@@ -1,0 +1,9 @@
+{
+  "chave": "fb3a4263b4020fc816ea073f0368d89fd8f4b7482e8a0b4ff243420ed1b26208",
+  "custo_usd": "0.00441474",
+  "latencia_ms": 3453,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O valor total da presente ata é de R$ ... (...).\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Quando do pagamento, será efetuada a retenção tributária prevista na legislação aplicável. Independentemente do percentual de tributo inserido na planilha, quando houver, serão retidos na fonte, quando da realização do pagamento, os percentuais estabelecidos na legislação vigente.\"}]}",
+  "tokens_entrada": 12078,
+  "tokens_saida": 156
+}

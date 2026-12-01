@@ -1,0 +1,9 @@
+{
+  "chave": "0ed4acaad61d08283b4cea4e68e2f490c5d1fe8ac7539964ac57045ff125eadd",
+  "custo_usd": "0.00525811",
+  "latencia_ms": 3171,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 255581.76, \"unidade\": \"reais\", \"trecho\": \"Valor de Referência \\nR$ 255.581,76 (Duzentos e cinquenta e cinco mil, quinhentos e oitenta \\ne um reais e setenta e seis centavos).\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 22.12, \"unidade\": \"%\", \"trecho\": \"com aplicação de BDI de \\n22,12% para serviços e 14,02% para materiais, conforme metodologia do Acórdão TCU nº \\n2.622/2013.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 14.02, \"unidade\": \"%\", \"trecho\": \"com aplicação de BDI de \\n22,12% para serviços e 14,02% para materiais, conforme metodologia do Acórdão TCU nº \\n2.622/2013.\"}]}",
+  "tokens_entrada": 13367,
+  "tokens_saida": 308
+}

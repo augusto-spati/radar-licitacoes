@@ -1,0 +1,9 @@
+{
+  "chave": "08a098db60fff3a290020a08ea0a7015144bfefaa3dcb71ea4a67322768cc3ee",
+  "custo_usd": "0.0043362",
+  "latencia_ms": 1496,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Total: R$ 10.575.882,81\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execucao do contrato\", \"numero\": 8, \"unidade\": \"%\", \"trecho\": \"A Contratada deverá prestar garantia contratual correspondente a 8% (oito por cento) do valor inicial do contrato, nos termos dos arts. 96 a 102 da Lei Federal nº 14.133/2021.\"}]}",
+  "tokens_entrada": 11765,
+  "tokens_saida": 165
+}

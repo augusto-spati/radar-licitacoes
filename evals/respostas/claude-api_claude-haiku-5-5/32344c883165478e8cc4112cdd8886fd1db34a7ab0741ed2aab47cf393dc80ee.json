@@ -1,0 +1,9 @@
+{
+  "chave": "32344c883165478e8cc4112cdd8886fd1db34a7ab0741ed2aab47cf393dc80ee",
+  "custo_usd": "0.0013624",
+  "latencia_ms": 889,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"no caso de atraso na entrega da garantia contratual após 10 (dez) dias úteis contados da celebração do contrato, incidirá multa correspondente a 5% (cinco por cento) sobre o valor total da garantia do contrato\"}]}",
+  "tokens_entrada": 12869,
+  "tokens_saida": 151
+}

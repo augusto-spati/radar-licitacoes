@@ -1,0 +1,9 @@
+{
+  "chave": "9790de9bf3fb124a16769367dddc57b0ffc7e38771871573d280b86b8f3ed6e1",
+  "custo_usd": "0.000825",
+  "latencia_ms": 1898,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A subcontratação não será permitida.\"}, {\"campo\": \"reajuste\", \"valor\": \"índice de reajuste\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"Para a obtenção dos índices de reajuste será utilizado como termo inicial a data da referência orçamentária (01/12/2025) utilizada pela Contratante para a formação do orçamento estimado e como termo final o mesmo mês do ano subsequente.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12978,
+  "tokens_saida": 193
+}

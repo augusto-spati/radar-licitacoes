@@ -1,0 +1,9 @@
+{
+  "chave": "7bdca2d3bb62e41d19b14ceb0d29a5c75671e8ab37fd826b55ee77fd5ba66e93",
+  "custo_usd": "0.00104604",
+  "latencia_ms": 1417,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"60 (sessenta) dias\", \"numero\": 60, \"unidade\": \"dias\", \"trecho\": \"Esta proposta é válida por 60 (sessenta) dias.\"}, {\"campo\": \"pagamento\", \"valor\": \"mensal\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 16990,
+  "tokens_saida": 111
+}

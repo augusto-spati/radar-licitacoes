@@ -1,0 +1,9 @@
+{
+  "chave": "4a0ca46f3759dafbd6e097032b83593fe628e486b2d1f0efa89007bb0cb7ca64",
+  "custo_usd": "0.0014402",
+  "latencia_ms": 1214,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 5.473.567,68\", \"numero\": 5473567.68, \"unidade\": \"reais\", \"trecho\": \"O preço máximo admitido é de R$ 5.473.567,68 (cinco milhões, quatrocentos e setenta e três mil, quinhentos e sessenta e sete reais e sessenta e oito centavos).\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 32, \"unidade\": \"%\", \"trecho\": \"Serão admitidos os seguintes limites máximos: 118% para EST, 32% para BDI de Serviços e 18% para BDI de Materiais, Equipamentos e Serviços de Terceiros, sob pena de desclassificação.\"}]}",
+  "tokens_entrada": 13007,
+  "tokens_saida": 279
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "65d82098d4c6f28c1005df929198b9a63440c4a909083ba475f76cf6452778f2",
+  "custo_usd": "0.069016",
+  "latencia_ms": 9175,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O prazo de pagamento será de 30 (trinta) dias contados a partir da apresentação do processo de faturamento, devidamente protocolado\"}, {\"campo\": \"penalidade\", \"valor\": \"suspensão do direito de licitar e impedimento de contratar\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"IV - suspensão do direito de participar de licitação e impedimento de contratar com a Sanepar, \\npor até 02 (dois) anos;\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por descumprimento de encargos trabalhistas\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ensejará a aplicação das sanções \\ncabíveis, podendo culminar com a rescisão contratual.\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por falta do prontuário NR-10\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"e capacitações de pessoal e dos responsáveis pela obra, sob pena de rescisão contratual\"}, {\"campo\": \"penalidade\", \"valor\": \"multa moratória e compensatória\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"II - multa moratória;\\nIII - multa compensatória;\"}]}",
+  "tokens_entrada": 12504,
+  "tokens_saida": 950
+}

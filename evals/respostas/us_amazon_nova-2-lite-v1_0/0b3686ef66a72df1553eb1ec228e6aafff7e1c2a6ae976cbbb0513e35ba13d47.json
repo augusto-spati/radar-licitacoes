@@ -1,0 +1,9 @@
+{
+  "chave": "0b3686ef66a72df1553eb1ec228e6aafff7e1c2a6ae976cbbb0513e35ba13d47",
+  "custo_usd": "0.00483186",
+  "latencia_ms": 3099,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 285, \"unidade\": \"dias\", \"trecho\": \"ITEM UNIDADE CONSTRUTIVA MARCOS INTERMEDIÁRIOS INÍCIO (dias) TÉRMINO (dias) 1 UC 2 – Concretagem da laje de tampa do reservatório * 225 2 UC 5 – Fornecimento e instalação dos quadros de comando * 255 3 UC 5 – Start-up do sistema elétrico * 285\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Ponta Grossa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"No caso de remotas ou booster’s em passeios ou calçadas, junto às prefeituras municipais e as secretarias de urbanismo ou órgãos pertinentes.\"}]}",
+  "tokens_entrada": 12367,
+  "tokens_saida": 273
+}

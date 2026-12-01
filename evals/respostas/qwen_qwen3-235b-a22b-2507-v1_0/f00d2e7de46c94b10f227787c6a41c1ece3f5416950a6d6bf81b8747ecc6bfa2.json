@@ -1,0 +1,9 @@
+{
+  "chave": "f00d2e7de46c94b10f227787c6a41c1ece3f5416950a6d6bf81b8747ecc6bfa2",
+  "custo_usd": "0.00152152",
+  "latencia_ms": 5064,
+  "modelo": "qwen.qwen3-235b-a22b-2507-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"unidade\": \"\", \"trecho\": \"e) que estejam constituídas sob a forma de consórcio.\"}]}",
+  "tokens_entrada": 6700,
+  "tokens_saida": 54
+}

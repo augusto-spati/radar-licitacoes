@@ -1,0 +1,9 @@
+{
+  "chave": "71089a08da966175229b8641fcdcf61b639f294e0062397696bc9a8fdd1c019c",
+  "custo_usd": "0.0013575",
+  "latencia_ms": 777,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Atualmente o município possui um grande problema com vazamento em rede de esgoto\"}]}",
+  "tokens_entrada": 13075,
+  "tokens_saida": 100
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "df226897a8dba40b833037084d9903530add61e6c72954f6f09de685cf5eb386",
+  "custo_usd": "0.0014823",
+  "latencia_ms": 803,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Nenhuma garantia contratual exigida neste trecho\"}]}",
+  "tokens_entrada": 14363,
+  "tokens_saida": 92
+}

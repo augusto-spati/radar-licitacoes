@@ -1,0 +1,9 @@
+{
+  "chave": "cabfd5e6ae11e670e90c96856d1f24ddcc630c015f773c23ba3e4e54c408268f",
+  "custo_usd": "0.00523798",
+  "latencia_ms": 3606,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A empresa licitante deverá informar a condição de ME/EPP/MEI/COOP para fazer jus ao tratamento diferenciado da Lei Complementar nº 123/06, alterada pelas Leis Complementares 128/2008, 147/2014 e 155/2016 e Decretos 8.538/2015, 10.273/2020, ou cooperativa de que trata o artigo 34 da Lei nº 11.488, de 2007, no ato do envio da proposta, por intermédio de funcionalidade disponível no Sistema eletrônico do BNC – Bolsa Nacional de Compras.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A empresa licitante deverá oferecer em sua proposta eletrônica (do Sistema) o quantitativo solicitado no Edital, sob pena de desclassificação.\"}]}",
+  "tokens_entrada": 13331,
+  "tokens_saida": 305
+}

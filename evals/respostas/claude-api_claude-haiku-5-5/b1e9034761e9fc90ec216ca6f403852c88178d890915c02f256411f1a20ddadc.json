@@ -1,0 +1,9 @@
+{
+  "chave": "b1e9034761e9fc90ec216ca6f403852c88178d890915c02f256411f1a20ddadc",
+  "custo_usd": "0.0016449",
+  "latencia_ms": 2297,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"maior_desconto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Para julgamento, será adotado o critério de “MAIOR DESCONTO TOTAL DO LOTE”\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"até 03 (três) dias úteis antes da data de abertura da sessão do pregão\"}, {\"campo\": \"penalidade\", \"valor\": \"garantia adicional para proposta inferior a 85% do valor orçado\", \"numero\": 85, \"unidade\": \"%\", \"trecho\": \"Será exigida garantia adicional do licitante vencedor cuja proposta for inferior a 85% (oitenta e cinco por cento) do valor orçado pela Administração\"}, {\"campo\": \"prazo_processo\", \"valor\": \"documentacao_habilitacao_envio\", \"numero\": 4, \"unidade\": \"dias\", \"trecho\": \"O(s) licitante(s) arrematante(es) deverá(ão) apresentar a documentação digitalizada, 04 (quatro) horas da confirmação de arrematação\"}, {\"campo\": \"prazo_processo\", \"valor\": \"regularizacao_fiscal_me_epp\", \"numero\": 5, \"unidade\": \"dias uteis\", \"trecho\": \"será assegurado o prazo de 05 (cinco) dias úteis, a contar da data da divulgação do resultado da habilitação\"}, {\"campo\": \"prazo_processo\", \"valor\": \"recurso\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo apresentar as razões de recurso no prazo de 03 (três) dias úteis\"}]}",
+  "tokens_entrada": 13479,
+  "tokens_saida": 594
+}

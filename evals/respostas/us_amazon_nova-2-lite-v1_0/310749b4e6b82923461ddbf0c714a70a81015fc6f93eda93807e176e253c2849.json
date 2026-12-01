@@ -1,0 +1,9 @@
+{
+  "chave": "310749b4e6b82923461ddbf0c714a70a81015fc6f93eda93807e176e253c2849",
+  "custo_usd": "0.00493768",
+  "latencia_ms": 3915,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 390, \"unidade\": \"dias\", \"trecho\": \"O prazo de execucao e de 390 dias.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O criterio de julgamento sera MENOR VALOR DE PRECO.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Licitação Publica na forma eletrônica No 299/2026, de menor preco, no modo de disputa fechado\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Dia e hora da Abertura da sessao publica:10h do dia 17/12/2026.\"}]}",
+  "tokens_entrada": 12821,
+  "tokens_saida": 257
+}

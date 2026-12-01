@@ -1,0 +1,9 @@
+{
+  "chave": "e79729c5fd04545430fec0d867e6c39199107a4673876de0f5cda4fb71a38c5f",
+  "custo_usd": "0.0013945",
+  "latencia_ms": 999,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"e) que estejam constituídas sob a forma de consórcio.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"No caso de microempresas e/ou empresas de pequeno porte ficarem com o percentual de até 10% (dez por cento) superior ao menor preço, será considerado empate.\"}]}",
+  "tokens_entrada": 13005,
+  "tokens_saida": 188
+}

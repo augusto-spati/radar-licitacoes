@@ -1,0 +1,9 @@
+{
+  "chave": "bc5a08ecaa9a4a65e0c743c7ce92098414d6a4fe75944b7ce0f343e023fc0fd3",
+  "custo_usd": "0.0022371",
+  "latencia_ms": 2019,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"liberação de recursos após autorização, conforme prazo do MPO - Investimento\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A liberação de recursos será efetivada pela DESENVOLVE SP no prazo determinado no MPO – Investimento após o recebimento da autorização referida no caput desta Cláusula\"}, {\"campo\": \"penalidade\", \"valor\": \"reposição dos valores contratados em caso de descumprimento\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O descumprimento pelo BENEFICIÁRIO do previsto no item 9.1, implicará a reposição pelo mesmo dos valores contratados ao amparo do presente CONTRATO, no prazo máximo de 30 (trinta) dias\"}, {\"campo\": \"penalidade\", \"valor\": \"vencimento antecipado e suspensão das liberações por inadimplemento\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O CONTRATO será considerado vencido antecipadamente, independentemente de qualquer aviso ou notificação, com a imediata suspensão da liberação de qualquer parcela do CONTRATO\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Iniciar o empreendimento descrito no QUADRO III, da Cláusula Terceira do presente CONTRATO imediatamente após a liberação da parcela\"}]}",
+  "tokens_entrada": 19786,
+  "tokens_saida": 517
+}

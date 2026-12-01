@@ -1,0 +1,9 @@
+{
+  "chave": "9ff72d2c83e0b0aaded3a7ae802634e71df7d8e814165eb9efa48bc3b3a1296b",
+  "custo_usd": "0.00098424",
+  "latencia_ms": 5356,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"18 meses\", \"numero\": 18, \"unidade\": \"meses\", \"trecho\": \"O prazo de execução do objeto é de 18 (dezoito) meses, contados da emissião da Ordem de Serviço da Etapa 01, observados os seguintes prazos máximos (item 6.1.3 do Termo de Referência):...\"}, {\"campo\": \"pagamento\", \"valor\": \"por evento do Eventograma Físico-Financeiro aprovado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O pagamento será efetuado por evento do Eventograma Físico-Financeiro aprovado, após a conclusão integral e a aceitação do evento pela Fiscalização, conforme os itens 6.3 e 6.4 do Termo de Referência (arts. 46, §9º, e 92, VI, da Lei nº 14.133/2021)...\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por atraso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Havendo atraso de pagamento por causa imputável à Contratante, o valor devido será atualizado monetariamente pelo IPCA/IBGE, calculado pro rata die, do término do prazo do item 6.1.3 até a data do efetivo pagamento, formalizando-se a atualização por apostila (arts. 92, V, e 136, II, da Lei nº 14.133/2021; Matriz de Alocação de Riscos, evento 21)...\"}]}",
+  "tokens_entrada": 14100,
+  "tokens_saida": 576
+}

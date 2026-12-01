@@ -1,0 +1,9 @@
+{
+  "chave": "f415c9bef9ad9b4a7d642768f1aa2c6b672db75c50cf694cb8bcfdaf82438bc7",
+  "custo_usd": "0.0015548",
+  "latencia_ms": 2465,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 56.924,00\", \"numero\": 56924, \"unidade\": \"reais\", \"trecho\": \"9.1. O custo estimado total da contratação é de R$ 56.924,00 (cinquenta e seis mil, novecentos e vinte e quatro reais)\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"Não haverá exigência da garantia da contratação\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"4.4. Não haverá exigência da garantia da contratação\"}]}",
+  "tokens_entrada": 14488,
+  "tokens_saida": 212
+}

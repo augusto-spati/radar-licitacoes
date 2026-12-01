@@ -1,0 +1,9 @@
+{
+  "chave": "93d3ec822285d25b34590956c40409f3bf05c9aa7542961a630de9f41bd06010",
+  "custo_usd": "0.048682",
+  "latencia_ms": 6926,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CLÁUSULA NONA: MEDIÇÕES - As medições mensais serão feitas pela fiscalização da\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por prática contrária às normas anticorrupção sem medida corretiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"critério, independentemente das sanções aplicáveis à conduta, proceder à imediata rescisão deste\"}]}",
+  "tokens_entrada": 19201,
+  "tokens_saida": 1028
+}

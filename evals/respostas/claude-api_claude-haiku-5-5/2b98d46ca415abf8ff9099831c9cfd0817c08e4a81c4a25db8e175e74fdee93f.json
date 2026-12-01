@@ -1,0 +1,9 @@
+{
+  "chave": "2b98d46ca415abf8ff9099831c9cfd0817c08e4a81c4a25db8e175e74fdee93f",
+  "custo_usd": "0.0014946",
+  "latencia_ms": 1177,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"4.1. Não será admitida a subcontratação do objeto.\"}]}",
+  "tokens_entrada": 14476,
+  "tokens_saida": 94
+}

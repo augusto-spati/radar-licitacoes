@@ -1,0 +1,9 @@
+{
+  "chave": "9555e4febeeea0d88ec8c45e27fa07a9d0a106d99d39876e2ec0fc2ef9a32bf6",
+  "custo_usd": "0.000849",
+  "latencia_ms": 1758,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"300\", \"numero\": 300, \"unidade\": \"dias\", \"trecho\": \"O prazo de execução é de 300 dias.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Nova Esperança\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Execução de obra de ampliação do Sistema de Abastecimento de Água – SAA no município de Nova Esperança,\"}, {\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"realizada em sessão pública, no modo de disputa fechado.\"}]}",
+  "tokens_entrada": 13430,
+  "tokens_saida": 180
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "2d74c136de18621ba41d2a98ec2ec861f79f2ccfadb06123cbdba3d0fd6e9bb8",
+  "custo_usd": "0.0010884",
+  "latencia_ms": 2337,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 1.543.283,97\", \"numero\": 1543283.97, \"unidade\": \"reais\", \"trecho\": \"TOTAL OBRA 1.543.283,97\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 1.575.186,13\", \"numero\": 1575186.13, \"unidade\": \"reais\", \"trecho\": \"TOTAL OBRA 1.575.186,13\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 1.575.186,13\", \"numero\": 1575186.13, \"unidade\": \"reais\", \"trecho\": \"TOTAL OBRA 1.575.186,13\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"23,00%\", \"numero\": 23, \"unidade\": \"%\", \"trecho\": \"BDI = 23,00%\"}]}",
+  "tokens_entrada": 16972,
+  "tokens_saida": 292
+}

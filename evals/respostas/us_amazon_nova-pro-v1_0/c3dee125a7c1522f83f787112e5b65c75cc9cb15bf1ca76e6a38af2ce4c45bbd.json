@@ -1,0 +1,9 @@
+{
+  "chave": "c3dee125a7c1522f83f787112e5b65c75cc9cb15bf1ca76e6a38af2ce4c45bbd",
+  "custo_usd": "0.0126384",
+  "latencia_ms": 7457,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será concedido tratamento favorecido para as microempresas e empresas de pequeno porte, para as sociedades cooperativas mencionadas no artigo 16 da Lei nº 14.133, de 2021, para o agricultor familiar, o produtor rural pessoa física e para o microempreendedor individual - MEI, nos limites previstos da Lei Complementar nº 123, de 2006 e do Decreto n.º 8.538, de 2015.\"}, {\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será concedido tratamento diferenciado e prioridade de contratação a Microempreendedores Individuais - MEI, Microempresas - ME, Empresas de Pequeno Porte - EPP, Produtor Rural Pessoa Física, Agricultor Familiar e às Sociedades Cooperativas, sediadas local ou regionalmente, conforme definidos neste Edital, até o limite de 10% (dez por cento) superior ao melhor preço válido, desde que este seja menor ou igual ao valor de referência indicado no Anexo I, nos termos do art. 3º da Lei Municipal nº 4730, de 8 de abril de 2025.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será adotado para o envio de lances neste pregão eletrônico o modo de disputa “aberto”, onde os licitantes apresentarão lances públicos e sucessivos, com prorrogações.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: menor preço\"}]}",
+  "tokens_entrada": 13310,
+  "tokens_saida": 622
+}

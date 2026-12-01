@@ -1,0 +1,9 @@
+{
+  "chave": "46acfee221b8586c684aa3a8062b9180a60db2ab3a2b035d41fefad7e02dafb0",
+  "custo_usd": "0.0010338",
+  "latencia_ms": 896,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Deve ser apresentada a documentação indicada no edital de licitação, conforme exigências legais e trabalhistas, incluindo dos prestadores de serviços subcontratados/terceirizados/terceiros\"}]}",
+  "tokens_entrada": 9633,
+  "tokens_saida": 141
+}

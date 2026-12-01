@@ -1,0 +1,9 @@
+{
+  "chave": "bbf7ea973e13d3e658b7fbb390e59b4c0f56e5a700832f6fe9abf221e7c2f70a",
+  "custo_usd": "0.0055121",
+  "latencia_ms": 3377,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: Menor preço global\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: Aberto\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DATA DA SESSÃO PÚBLICA:   02/12/2026 \"}, {\"campo\": \"prazo_processo\", \"valor\": \"recebimento\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"RECEBIMENTO DAS PROPOSTAS:  A partir das 09h00 do dia 16/11/2026 até às 09h00 do dia 02/12/2026.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"As impugnações aos termos deste edital poderão ser interpostas por qualquer cidadão devendo ser protocolada em até 03 (três) dias útteis antes da data designada para o recebimento das propostas através do e-mail: licita@saaeambientalsantafe.sp.gov.br.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O prazo de validade da proposta, será de 60 (sessenta) dias, a contar da data de sua apresentação.\"}]}",
+  "tokens_entrada": 12820,
+  "tokens_saida": 466
+}

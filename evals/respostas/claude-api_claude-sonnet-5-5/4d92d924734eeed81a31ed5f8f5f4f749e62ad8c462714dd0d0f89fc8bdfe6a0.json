@@ -1,0 +1,9 @@
+{
+  "chave": "4d92d924734eeed81a31ed5f8f5f4f749e62ad8c462714dd0d0f89fc8bdfe6a0",
+  "custo_usd": "0.01781",
+  "latencia_ms": 7732,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"balanco_patrimonial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Por fotocópia do Balanço e da Demonstração Contábil devidamente registrado ou autenticado na Junta Comercial da sede ou domicílio da licitante.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_falencia\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão negativa de falência ou recuperação judicial expedida dentro de um prazo máximo de 90 (noventa) dias anteriores à sessão de entrega e abertura dos envelopes de habilitação\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lc\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"sg\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"A empresa licitante deverá apresentar resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos.\"}]}",
+  "tokens_entrada": 2835,
+  "tokens_saida": 1214
+}

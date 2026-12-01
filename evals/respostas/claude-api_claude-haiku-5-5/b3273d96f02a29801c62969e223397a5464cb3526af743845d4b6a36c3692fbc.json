@@ -1,0 +1,9 @@
+{
+  "chave": "b3273d96f02a29801c62969e223397a5464cb3526af743845d4b6a36c3692fbc",
+  "custo_usd": "0.0020081",
+  "latencia_ms": 1302,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MACRO REGIÃO DA VILA PRADO E IMPLANTAÇÃO DE MACRO MEDIDORES NO MUNICÍPIO DE SÃO CARLOS - SP\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"O custo inserido na planilha orçamentária corresponde ao valor global dividido pelo período da obra (6 meses).\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"data base : jan/2026\"}]}",
+  "tokens_entrada": 18731,
+  "tokens_saida": 270
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "84b633e52783eec2fed01987e2d578c8b07c3b968db9ed0efc491c484228b891",
+  "custo_usd": "0.00509476",
+  "latencia_ms": 2441,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"percentual\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Comprovação de Patrimônio Líquido Mínimo (através de balanço patrimonial) – devidamente registrado na Junta Comercial – igual ou superior a 5% (cinco por cento) do valor estimado da contratação;\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1984522.15, \"unidade\": \"reais\", \"trecho\": \"O custo estimado total da contratação é de R$ 1.984.522,15 (um milhão, novecentos e oitenta e quatro mil, quinhentos e vinte e dois reais e quinze centavos), conforme custos unitários constantes no item 1.1 deste termo.\"}]}",
+  "tokens_entrada": 13122,
+  "tokens_saida": 278
+}

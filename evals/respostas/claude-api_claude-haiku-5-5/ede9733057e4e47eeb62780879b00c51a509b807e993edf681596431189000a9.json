@@ -1,0 +1,9 @@
+{
+  "chave": "ede9733057e4e47eeb62780879b00c51a509b807e993edf681596431189000a9",
+  "custo_usd": "0.0006296",
+  "latencia_ms": 2488,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_proposta\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Documento que comprove a garantia da proposta no valor de R$ 15.509,20 (quinze mil e quinhentos e nove reais e vinte centavos) para o LOTE 01 e R$ 4.505,05 (quatro mil e quinhentos e cinco reais e cinco centavos) para o LOTE 02, de acordo com o artigo 58 da Lei nº 14.133/2021.\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"\", \"numero\": 155000, \"unidade\": \"reais\", \"trecho\": \"Comprovação da qualificação econômico-financeira através de capital mínimo ou de patrimônio líquido mínimo no valor de R$ 155.000,00 (cento e cinquenta mil reais) para o LOTE 01 e R$ 45.000,00 (quarenta e cinco mil reais) para o LOTE 02, conforme artigo 69, § 4º da Lei nº 14.133/2021.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lg\", \"numero\": 1, \"unidade\": \">\", \"trecho\": \"ILG (Índice de Liquidez Geral), o ILC (Índice de Liquidez Corrente) e o IEG (Índice de Endividamento Geral)\"}, {\"campo\": \"indice_contabil\", \"valor\": \"lc\", \"numero\": 1, \"unidade\": \">\", \"trecho\": \"ILC =\\nAtivo Circulante\\n______________________________\\n\\nPassivo Circulante\\n\\n> 1,00\"}, {\"campo\": \"indice_contabil\", \"valor\": \"eg\", \"numero\": 0.5, \"unidade\": \"<\", \"trecho\": \"IEG =\\nPassivo Circulante + Exigível a\\nLongo Prazo______________________________\\n\\nAtivo Total\\n\\n< 0,50\"}]}",
+  "tokens_entrada": 3001,
+  "tokens_saida": 659
+}

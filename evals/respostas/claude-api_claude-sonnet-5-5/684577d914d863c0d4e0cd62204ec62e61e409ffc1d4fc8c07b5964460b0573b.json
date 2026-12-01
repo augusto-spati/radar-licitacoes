@@ -1,0 +1,9 @@
+{
+  "chave": "684577d914d863c0d4e0cd62204ec62e61e409ffc1d4fc8c07b5964460b0573b",
+  "custo_usd": "0.045634",
+  "latencia_ms": 12355,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução do contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A Contratada prestará a título de garantia de execução contratual o correspondente a 5% (cinco\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As medições mensais serão baseadas nas vistorias e avaliações dos serviços realmente\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por descumprimento dos prazos de execução e marcos intermediários\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"rigorosamente cumpridos ficando a Contratada sujeita às multas previstas para o caso.\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por não apresentação da garantia de execução\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"assim como a não apresentação do documento acarretará a rescisão do\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por não concordância com extensão de prazo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"processo administrativo de rescisão contratual para execução da sua garantia, sem prejuízo\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por descumprimento da NR-10 em obras elétricas\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"e capacitações de pessoal e dos responsáveis pela obra, sob pena de rescisão contratual, ficando\"}]}",
+  "tokens_entrada": 12802,
+  "tokens_saida": 2003
+}

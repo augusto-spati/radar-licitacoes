@@ -1,0 +1,9 @@
+{
+  "chave": "b1d61200f0f8dcb6a74bcf7b054d9e1ed32b8732324175623fd2ee1cc11623c7",
+  "custo_usd": "0.0008373",
+  "latencia_ms": 3954,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"20 anos\", \"numero\": 20, \"unidade\": \"anos\", \"trecho\": \"Elaboração de cenários prospectivos para horizonte mínimo de 20 anos;\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 1, \"unidade\": \"meses\", \"trecho\": \"\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 1, \"unidade\": \"meses\", \"trecho\": \"\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"aplicativo\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"tecnica_e_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Após a análise das alternativas disponíveis, conclui-se que a solução mais vantajosa para a Administração consiste na contratação de empresa especializada em revisão de Planos Municipais de Saneamento Básico, mediante licitação pelo critério de julgamento Técnica e Preço, em conformidade com os arts. 36 e 37 da Lei Federal nº 14.133/2021.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12559,
+  "tokens_saida": 349
+}

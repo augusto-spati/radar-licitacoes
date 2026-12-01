@@ -1,0 +1,9 @@
+{
+  "chave": "e1ad2cd5f2606020caf903fa81086e2da5b75eb76e4420e6579ab28a90f3891e",
+  "custo_usd": "0.036116",
+  "latencia_ms": 8181,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Fica também expressamente proibido à CONTRATADA subcontratar, no todo ou em parte, a execução do objeto, sem prévia autorização escrita da CONTRATANTE\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por inexecução total ou parcial das obrigações contratuais\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A inexecução total ou parcial das obrigações contratuais ensejará sua rescisão, com as consequências legais\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Descalvado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"fornecimento e instalação de hidrômetros no município de Descalvado - SP - Fase III\"}]}",
+  "tokens_entrada": 11878,
+  "tokens_saida": 1236
+}

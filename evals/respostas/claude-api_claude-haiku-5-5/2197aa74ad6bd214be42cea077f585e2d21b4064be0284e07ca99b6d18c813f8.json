@@ -1,0 +1,9 @@
+{
+  "chave": "2197aa74ad6bd214be42cea077f585e2d21b4064be0284e07ca99b6d18c813f8",
+  "custo_usd": "0.0015764",
+  "latencia_ms": 1775,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"caução em dinheiro, seguro garantia ou fiança bancária\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A CONTRATADA deverá apresentar à SANEPAR a garantia de execução do contrato, correspondente a 5% (cinco por cento) do valor total do contrato\"}, {\"campo\": \"subcontratacao\", \"valor\": \"subcontratação conforme item 40 e subitens do Edital\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CLÁUSULA DÉCIMA SEXTA: SUBCONTRATAÇÃO – Aplicar-se-á o disposto no item 40 e subitens do Edital.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão Negativa de Débitos relativos aos Tributos Federais e à Dívida Ativa da União;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_fgts\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certificado de Regularidade do FGTS – CRF.\"}]}",
+  "tokens_entrada": 13659,
+  "tokens_saida": 421
+}

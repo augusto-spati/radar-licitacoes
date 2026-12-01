@@ -1,0 +1,9 @@
+{
+  "chave": "814abea8bf7e7aab3d6d2829a9381bf4781a9c42cb007a48176624ee86b99f42",
+  "custo_usd": "0.00437184",
+  "latencia_ms": 3170,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os serviços serão desenvolvidos em etapas até se completar o total dos valores contratados. Cada etapa corresponderá a serviços que serão em uma determinada área definida como zona de pressão ou fração desta. Em cada etapa poderão ser desenvolvidas todas as atividades descritas no item a seguir ou apenas parte delas, conforme necessidade definida pela Coordenação dos serviços.\"}]}",
+  "tokens_entrada": 11923,
+  "tokens_saida": 159
+}

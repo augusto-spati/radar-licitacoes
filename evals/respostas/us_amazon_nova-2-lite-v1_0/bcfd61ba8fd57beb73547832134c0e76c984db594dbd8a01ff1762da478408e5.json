@@ -1,0 +1,9 @@
+{
+  "chave": "bcfd61ba8fd57beb73547832134c0e76c984db594dbd8a01ff1762da478408e5",
+  "custo_usd": "0.00473154",
+  "latencia_ms": 2158,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O SAAE não irá efetuar nenhuma intervenção para a realização dos trabalhos, cabendo a contratada incluir em sua proposta os custos que considerar necessários a execução dos serviços.\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução do contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Todos os serviços executados no âmbito desta contratação deverão ser garantidos pela contratada por um período mínimo de 5 (cinco) anos a partir da data de conclusão e aceitação definitiva da obra. Durante este período, a contratada será responsável por corrigir, às suas próprias expensas, quaisquer defeitos ou falhas que venham a surgir em decorrência de má execução, uso de materiais inadequados ou qualquer outro motivo que comprometa a qualidade e funcionalidade da obra.\"}]}",
+  "tokens_entrada": 12388,
+  "tokens_saida": 234
+}

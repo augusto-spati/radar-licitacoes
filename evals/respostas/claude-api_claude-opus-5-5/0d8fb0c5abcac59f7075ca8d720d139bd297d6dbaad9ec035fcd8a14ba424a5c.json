@@ -1,0 +1,9 @@
+{
+  "chave": "0d8fb0c5abcac59f7075ca8d720d139bd297d6dbaad9ec035fcd8a14ba424a5c",
+  "custo_usd": "0.01812",
+  "latencia_ms": 4363,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"caução\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Fica a Contratada obrigada a prestar uma caução equivalente a 5%\"}]}",
+  "tokens_entrada": 2235,
+  "tokens_saida": 459
+}

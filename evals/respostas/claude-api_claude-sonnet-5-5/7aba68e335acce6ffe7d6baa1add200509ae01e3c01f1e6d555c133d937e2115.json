@@ -1,0 +1,9 @@
+{
+  "chave": "7aba68e335acce6ffe7d6baa1add200509ae01e3c01f1e6d555c133d937e2115",
+  "custo_usd": "0.062448",
+  "latencia_ms": 15156,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"A Proponente vencedora da licitação, após a assinatura do contrato, poderá subcontratar até 30% (trinta por cento) do valor global do contrato.\"}, {\"campo\": \"reajuste\", \"valor\": \"INCC\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A = INCC - Índice Nacional da Construção Civil - GERAL - Coluna 06 - Código 1464783\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por recurso meramente procrastinatório\", \"numero\": 2, \"unidade\": \"%\", \"trecho\": \"correspondente a 2% (dois por cento) do valor máximo estabelecido para a licitação em questão;\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por não regularização da documentação de habilitação\", \"numero\": 2, \"unidade\": \"%\", \"trecho\": \"correspondente a 2% (dois por cento) do valor máximo estabelecido para a licitação em questão;\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por recusa em assinar o contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"multa correspondente a 5% (cinco por cento) do valor máximo\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por atraso na entrega da garantia contratual\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"celebração do contrato, incidirá multa correspondente a 5% (cinco por cento) sobre o valor total da garantia do contrato;\"}, {\"campo\": \"penalidade\", \"valor\": \"suspensão do direito de licitar de 1 a 24 meses conforme o dano\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"a suspensão poderá ser branda (de 1 a 6 meses), média (de 7 a 12 meses), ou grave (de 13 a 24 meses).\"}]}",
+  "tokens_entrada": 19019,
+  "tokens_saida": 2441
+}

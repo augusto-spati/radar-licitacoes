@@ -1,0 +1,9 @@
+{
+  "chave": "d4393a334b794144100ece1ce732b38a12af046141ffc698ea79af5d2ad81bb7",
+  "custo_usd": "0.054884",
+  "latencia_ms": 13723,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa por inexecução total\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"Até 30% (trinta por cento) sobre o valor total do empenho, no caso de inexecução total\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por inexecução parcial\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"5% (cinco por cento) no caso da inexecução parcial do objeto contratado sobre o valor da obrigação não cumprida\"}, {\"campo\": \"penalidade\", \"valor\": \"multa de mora por dia de atraso até 15 dias\", \"numero\": 0.5, \"unidade\": \"%\", \"trecho\": \"a) de 0,5% (meio por cento) ao dia, para atraso de até 15 (quinze) dias corridos;\"}, {\"campo\": \"penalidade\", \"valor\": \"multa de mora por dia de atraso a partir do 16º dia\", \"numero\": 1, \"unidade\": \"%\", \"trecho\": \"a partir do 16º a multa será de 1% (um por cento) ao dia, limitado a 30 (trinta) dias corridos\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por falência ou concordata\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"d) Se a contratada tiver decretada falência ou concordata;\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por subcontratação ou cessão não admitida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"f). A subcontratação total ou parcial do objeto, a associação de contrato com outrem\"}]}",
+  "tokens_entrada": 5316,
+  "tokens_saida": 1681
+}

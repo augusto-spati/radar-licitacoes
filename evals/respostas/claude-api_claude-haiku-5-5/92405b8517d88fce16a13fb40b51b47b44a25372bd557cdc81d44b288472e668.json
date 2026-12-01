@@ -1,0 +1,9 @@
+{
+  "chave": "92405b8517d88fce16a13fb40b51b47b44a25372bd557cdc81d44b288472e668",
+  "custo_usd": "0.0002436",
+  "latencia_ms": 707,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"exclusiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PARTICIPAÇÃO EXCLUSIVA\"}]}",
+  "tokens_entrada": 1961,
+  "tokens_saida": 95
+}

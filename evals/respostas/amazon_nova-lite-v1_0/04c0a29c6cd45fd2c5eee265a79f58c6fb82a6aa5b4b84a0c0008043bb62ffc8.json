@@ -1,0 +1,9 @@
+{
+  "chave": "04c0a29c6cd45fd2c5eee265a79f58c6fb82a6aa5b4b84a0c0008043bb62ffc8",
+  "custo_usd": "0.00073404",
+  "latencia_ms": 1590,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"280.979,44\", \"numero\": 280979.44, \"unidade\": \"reais\", \"trecho\": \"R$ 0,00 R$ 266.805,42 R$ 14.174,02 R$ 0,00 R$ 280.979,44\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"0,00\", \"numero\": 0, \"unidade\": \"%\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 11594,
+  "tokens_saida": 160
+}

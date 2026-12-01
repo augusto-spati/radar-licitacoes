@@ -1,0 +1,9 @@
+{
+  "chave": "a627486870968a19ff41020fb975a124f67967e7b64a4cb3a6d88f0903e85bad",
+  "custo_usd": "0.0015411",
+  "latencia_ms": 887,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1, \"unidade\": \"reais\", \"trecho\": \"x\"}]}",
+  "tokens_entrada": 15021,
+  "tokens_saida": 78
+}

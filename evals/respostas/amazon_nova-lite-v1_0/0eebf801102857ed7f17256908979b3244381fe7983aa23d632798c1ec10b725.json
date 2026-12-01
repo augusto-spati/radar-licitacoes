@@ -1,0 +1,9 @@
+{
+  "chave": "0eebf801102857ed7f17256908979b3244381fe7983aa23d632798c1ec10b725",
+  "custo_usd": "0.0009501",
+  "latencia_ms": 3180,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Pains-MG\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"SISTEMA DE ABASTECIMENTO DE ÁGUA DA ÁREA URBANA DO MUNICÍPIO DE PAINS-MG\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 0, \"unidade\": \"dias\", \"trecho\": \"\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"aplicativo\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": 0, \"unidade\": \"meses\", \"trecho\": \"\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"Menor preço global\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"Aberto - fechado\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"até 3 (três) diaís úteis que anteceder a data de abertura do certame\"}]}",
+  "tokens_entrada": 14027,
+  "tokens_saida": 452
+}

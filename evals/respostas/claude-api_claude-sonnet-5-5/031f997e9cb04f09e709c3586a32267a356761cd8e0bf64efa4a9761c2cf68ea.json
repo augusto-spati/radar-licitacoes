@@ -1,0 +1,9 @@
+{
+  "chave": "031f997e9cb04f09e709c3586a32267a356761cd8e0bf64efa4a9761c2cf68ea",
+  "custo_usd": "0.031078",
+  "latencia_ms": 3611,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"executados no Município de São José do Rio Preto e nos distritos de Talhado e\"}]}",
+  "tokens_entrada": 12949,
+  "tokens_saida": 518
+}

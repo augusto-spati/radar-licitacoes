@@ -1,0 +1,9 @@
+{
+  "chave": "58534ecb6e4f536dc999e9a062f3d696725c884cc03a6694be1f474bf4f4018a",
+  "custo_usd": "0.00476443",
+  "latencia_ms": 2553,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 336622, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL DA CONTRATAÇÃO  R$336.622,80 (trezentos e trinta e seis mil seiscentos e vinte e dois reais e oitenta centavos) \"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"O valor global estimado de acordo com a Planilha orçamentária é de 336.622,80 (trezentos e trinta e seis mil seiscentos e vinte e dois reais e oitenta centavos).\"}]}",
+  "tokens_entrada": 12796,
+  "tokens_saida": 197
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "643ddc47d6c0e668f56d1c5178426563f031a3be03ee0e221f68bc9756c01b97",
+  "custo_usd": "0.00545281",
+  "latencia_ms": 1735,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"SUB TOTAL 1.0\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"SUB TOTAL 2.0\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"VALOR UNIT. COM BDI VALOR TOTAL\"}]}",
+  "tokens_entrada": 15382,
+  "tokens_saida": 137
+}

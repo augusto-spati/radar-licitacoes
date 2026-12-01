@@ -1,0 +1,9 @@
+{
+  "chave": "f15990b015a0ea74f11e581ceeba6d158738ebc6c36809285d2a32d8c9506e96",
+  "custo_usd": "0.063932",
+  "latencia_ms": 4721,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 10, \"unidade\": \"dias\", \"trecho\": \"Iniciar a execução da obra no prazo de até 10 (dez) dias corridos, contado do recebimento da Ordem de Serviço emitida pelo CONTRATANTE\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Manter responsável técnico legalmente habilitado e com atribuições profissionais compatíveis com os serviços executados, observadas as exigências de registro profissional e responsabilidade técnica.\"}]}",
+  "tokens_entrada": 13228,
+  "tokens_saida": 551
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "33bd321dcaabe52aa10b1da4c3d3a726baefcef15303d25548cee3a24a393c59",
+  "custo_usd": "0.065848",
+  "latencia_ms": 5809,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que não emprega menor \\nde dezoito anos em trabalho noturno, perigoso ou insalubre e não emprega menor de dezesseis \\nanos para qualquer trabalho\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As medições mensais serão feitas pela fiscalização da \\nCONTRATANTE\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por prática de corrupção\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Se nenhuma medida corretiva for tomada, a Parte notificante poderá, a seu \\ncritério, independentemente das sanções aplicáveis à conduta, proceder à imediata rescisão deste \\nContrato\"}]}",
+  "tokens_entrada": 13487,
+  "tokens_saida": 595
+}

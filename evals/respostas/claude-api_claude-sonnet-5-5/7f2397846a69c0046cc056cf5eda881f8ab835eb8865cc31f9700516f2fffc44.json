@@ -1,0 +1,9 @@
+{
+  "chave": "7f2397846a69c0046cc056cf5eda881f8ab835eb8865cc31f9700516f2fffc44",
+  "custo_usd": "0.057546",
+  "latencia_ms": 10992,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"implantação de macro medidores no município de São Carlos – SP\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"A execução das obras terão duração de 06 (seis) meses, a contar da data\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA/IBGE\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"após 12 meses de vigência inicial do ajuste, o valor poderá ser reajustado com base no índice IPCA/IBGE vigente\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"até 30 (trinta) dias contados do recebimento do objeto licitado, acompanhado da Nota\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"caução\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"obrigada a prestar uma caução equivalente a 5% (cinco por cento) sobre o valor do presente instrumento\"}]}",
+  "tokens_entrada": 20348,
+  "tokens_saida": 1685
+}

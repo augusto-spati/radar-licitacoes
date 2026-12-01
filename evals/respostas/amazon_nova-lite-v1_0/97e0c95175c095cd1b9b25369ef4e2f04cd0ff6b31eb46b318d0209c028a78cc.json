@@ -1,0 +1,9 @@
+{
+  "chave": "97e0c95175c095cd1b9b25369ef4e2f04cd0ff6b31eb46b318d0209c028a78cc",
+  "custo_usd": "0.00096204",
+  "latencia_ms": 4202,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": 29.4, \"unidade\": \"a\", \"trecho\": \"PROVA DE REGULARIDADE com a FAZENDA FEDERAL através de CERTIDÃO NEGATIVA E/OU POSITIVA COM EFEITO NEGATIVA DE DÉBITOS RELATIVOS AOS TRIBUTOS FEDERAIS E À DÍVIDA ATIVA DA UNIÃO expedida pela Secretaria da Receita Federal, abrangendo inclusive as contribuições sociais previstas nas alíneas “a” a “d” do parágrafo único do artigo 11 da Lei Federal no. 8.212/1991.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_estadual\", \"numero\": 29.4, \"unidade\": \"b\", \"trecho\": \"PROVA DE REGULARIDADE para com a FAZENDA ESTADUAL do domicílio ou sede da empresa licitante, através da CERTIDÃO DE REGULARIDADE FISCAL expedido pela Secretaria da Fazenda Estadual.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_municipal\", \"numero\": 29.4, \"unidade\": \"c\", \"trecho\": \"PROVA DE REGULARIDADE para com a FAZENDA MUNICIPAL do domicílio ou sede da empresa licitante, através de CERTIDÃO NEGATIVA DE DÉBITOS FISCAIS expedida pela Secretaria da Fazenda Municipal sede da empresa licitante.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_trabalhista\", \"numero\": 29.4, \"unidade\": \"e\", \"trecho\": \"Prova de inexistência de débitos inadimplidos perante a Justiça do Trabalho, mediante a apresentação da CNDT- Certidão Negativa de Débitos Trabalhistas, fornecida pelo TST - Tribunal Superior do Trabalho, com prazo de validade em vigor, nos termos do art. 642-A da CLT c/c o §1° do art. 63 da Lei nº 14.133/21 (Certidão Negativa e/ou positiva com efeito de negativa).\"}]}",
+  "tokens_entrada": 13874,
+  "tokens_saida": 540
+}

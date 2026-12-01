@@ -1,0 +1,9 @@
+{
+  "chave": "54a795fb33da5ad3cd36a0975a7cf50f2409a321813ccdc42cb5db550c832f95",
+  "custo_usd": "0.00311388",
+  "latencia_ms": 23187,
+  "modelo": "qwen.qwen3-235b-a22b-2507-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"unidade\": \"\", \"trecho\": \"será facultada às licitantes a realização de vistoria técnica prévia nos locais de execução do objeto, para conhecimento das condições existentes e dos aspectos que possam interferir na elaboração da proposta e na execução contratual.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"A subcontratação de outras parcelas do objeto somente será admitida para serviços acessórios ou especializados, tais como topografia, sondagens, ensaios tecnológicos, estudos ambientais, projetos complementares e fornecimento e montagem de equipamentos pelo respectivo fabricante, limitada, no conjunto e incluídos os serviços do item 4.5.1, a 30% (trinta por cento) do valor do contrato, e dependerá de prévia análise e autorização da Engenharia do Município\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Pains\", \"unidade\": \"\", \"trecho\": \"As licenças, outorgas e autorizações serão requeridas em nome do Município de Pains ou do SAAE, conforme o caso, na qualidade de empreendedor e de usuário dos recursos hídricos\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Pains\", \"unidade\": \"\", \"trecho\": \"Considerando o Certificado de Dispensa de Licenciamento Ambiental – DNP nº 2025/25, emitido pelo Município de Pains, a CONTRATADA deverá verificar sua suficiência em face da solução definitiva e providenciar sua atualização ou o licenciamento cabível caso haja alteração dos parâmetros nele informados ou atividades por ele não abrangidas.\"}]}",
+  "tokens_entrada": 12318,
+  "tokens_saida": 459
+}

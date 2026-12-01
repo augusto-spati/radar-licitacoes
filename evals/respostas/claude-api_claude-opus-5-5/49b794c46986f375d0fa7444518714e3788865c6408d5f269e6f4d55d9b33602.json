@@ -1,0 +1,9 @@
+{
+  "chave": "49b794c46986f375d0fa7444518714e3788865c6408d5f269e6f4d55d9b33602",
+  "custo_usd": "0.060276",
+  "latencia_ms": 4891,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Todos os serviços serão executados no Município de São José do Rio Preto e nos distritos de Talhado e\"}]}",
+  "tokens_entrada": 12949,
+  "tokens_saida": 424
+}

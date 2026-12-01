@@ -1,0 +1,9 @@
+{
+  "chave": "492807a65d142dfdcb2bdb09fc9d5c8bd9d1c4c198c90ff0e869abc116835329",
+  "custo_usd": "0.00491216",
+  "latencia_ms": 4285,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"4.1. É permitida a subcontratação parcial do objeto, até o limite de 20% (vinte por cento) dos parâmetros do contrato, nas seguintes condições:\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"4.6. Caso tenha sido formulada no Termo de Referência a exigência de subcontratação de microempresas ou empresas de pequeno porte (art. 48, II, da Lei Complementar n. 123, de 2006), além do regramento acima, deverão ser observadas as seguintes disposições específicas:\"}]}",
+  "tokens_entrada": 12652,
+  "tokens_saida": 268
+}

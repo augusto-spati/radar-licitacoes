@@ -1,0 +1,9 @@
+{
+  "chave": "4f5dbd7583531c016815ced2d07af5b04b713c4569d54e9f95b6eba20b431bd9",
+  "custo_usd": "0.00085356",
+  "latencia_ms": 1254,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro no CREA ou no CAU\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"equipe técnica multidisciplinar com experiência comprovada na elaboração e revisão de Planos Municipais de Saneamento Básico\"}]}",
+  "tokens_entrada": 13862,
+  "tokens_saida": 91
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "c31c6080d72dd9358c93bde2f0cbbdf0ae1c8eb7744ee24760f9824ebcee97df",
+  "custo_usd": "0.001483",
+  "latencia_ms": 1196,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"No caso de microempresas e/ou empresas de pequeno porte ficarem com o percentual de até 10% (dez por cento) superior ao menor preço, será considerado empate.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não poderão participar da presente Licitação empresas: ... e) que estejam constituídas sob a forma de consórcio.\"}]}",
+  "tokens_entrada": 13790,
+  "tokens_saida": 208
+}

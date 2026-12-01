@@ -1,0 +1,9 @@
+{
+  "chave": "e514f985a76bb617d5f03d7a85e2aed11b0be715ae89e9ed92b476d3501b592a",
+  "custo_usd": "0.042718",
+  "latencia_ms": 11011,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"caução em dinheiro, seguro garantia ou fiança bancária\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A Contratada prestará a título de garantia de execução contratual o correspondente a 5% (cinco\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Comprovar o vínculo do(s) profissional(ais) responsável(eis) técnico(s), indicado(s) no Modelo\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O início do prazo de execução dos contratos se dará em até 30 (trinta) dias da data do contrato,\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 24, \"unidade\": \"horas\", \"trecho\": \"máximo de 24 horas e a prestar toda assistência e colaboração necessárias.\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por não apresentação da garantia\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"217, inciso IV do RILC, assim como a não apresentação do documento acarretará a rescisão do\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por descumprimento de obrigações trabalhistas e previdenciárias\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"cabíveis, podendo culminar com a rescisão contratual.\"}]}",
+  "tokens_entrada": 12424,
+  "tokens_saida": 1787
+}

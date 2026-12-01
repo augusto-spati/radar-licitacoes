@@ -1,0 +1,9 @@
+{
+  "chave": "8c2421976049dfec307f3eeb9b21cefb1dedfb24ac03bb57383bdf6b8d2624bb",
+  "custo_usd": "0.0014202",
+  "latencia_ms": 916,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"20.1  A visita técnica NÃO será obrigatória\"}, {\"campo\": \"subcontratacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13492,
+  "tokens_saida": 142
+}

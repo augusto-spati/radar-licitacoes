@@ -1,0 +1,9 @@
+{
+  "chave": "c12116e24315f3d076b533414949f9c5e4a1f6f1aa0b9e725059f824fde52585",
+  "custo_usd": "0.0023656",
+  "latencia_ms": 2905,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"Para estimativa dos vazamentos visíveis foram considerados uma quantidade de reparo de 300 vazamentos para o período do projeto de 6 (seis) meses\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PESQUISA DE VAZAMENTOS NÃO VISÍVEIS E REPARO DE VAZAMENTOS DE ÁGUA, NA MACRO REGIÃO DA VILA PRADO E IMPLANTAÇÃO DE MACRO MEDIDORES NO MUNICÍPIO DE SÃO CARLOS - SP\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 44759.04, \"unidade\": \"reais\", \"trecho\": \"44.759,04 40.283,14 4.475,90\"}, {\"campo\": \"subcontratacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Sub total 1.0\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"VALOR UNIT. COM BDI VALOR TOTAL\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipe\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A execução da obra será realizada através de contratação de empresa especializada\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Deverá possuir certificado de calibração.\"}]}",
+  "tokens_entrada": 20736,
+  "tokens_saida": 584
+}

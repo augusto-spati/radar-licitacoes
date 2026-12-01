@@ -1,0 +1,9 @@
+{
+  "chave": "71f9e84685436f292765896f6ed18dd29ea672370a90b68fdec852e89bbc8393",
+  "custo_usd": "0.0009276",
+  "latencia_ms": 3317,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"18 meses\", \"numero\": 18, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução: 18 (dezoito) meses, contados da Ordem de Serviço da Etapa 01.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Pains-MG\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ÁREA URBANA DO MUNICÍPIO DE PAINS-MG\"}, {\"campo\": \"pagamento\", \"valor\": \"reajuste anual pelo INCC-M/FGV\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Reajuste anual pelo INCC-M/FGV (item 12.5 do TR); sem reequilibrio.\"}, {\"campo\": \"penalidade\", \"valor\": \"responsabilidade objetiva por, no mínimo, 5 anos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Responsabilidade objetiva por, no mínimo, 5 anos (art. 140, §§5º e 6º).\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo para iniciar após a ordem de serviço\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prazo de execução: 18 (dezoito) meses, contados da Ordem de Serviço da Etapa 01.\"}, {\"campo\": \"reajuste\", \"valor\": \"INCC-M/FGV\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"variacao acumulada do indice do item 12.6 entre julho de 2025 e julho de 2026, incidindo sobre os eventos executados a partir do inicio da vigencia\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13564,
+  "tokens_saida": 474
+}

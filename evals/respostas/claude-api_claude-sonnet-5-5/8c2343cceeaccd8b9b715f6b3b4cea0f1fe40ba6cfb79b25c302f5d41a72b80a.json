@@ -1,0 +1,9 @@
+{
+  "chave": "8c2343cceeaccd8b9b715f6b3b4cea0f1fe40ba6cfb79b25c302f5d41a72b80a",
+  "custo_usd": "0.046714",
+  "latencia_ms": 6856,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 18, \"unidade\": \"meses\", \"trecho\": \"o prazo de execução será de 18 (dezoito) meses, contados da emissão da Ordem de\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"( x ) Aberto-Fechado\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"sem prejuízo da livre participação dessas empresas em igualdade de condições com as demais licitantes.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Pains-MG\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"sistema de abastecimento de água da área urbana do Município de Pains-MG\"}]}",
+  "tokens_entrada": 18032,
+  "tokens_saida": 1065
+}

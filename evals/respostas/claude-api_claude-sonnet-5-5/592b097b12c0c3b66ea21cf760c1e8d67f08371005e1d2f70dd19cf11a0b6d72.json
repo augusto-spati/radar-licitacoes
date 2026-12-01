@@ -1,0 +1,9 @@
+{
+  "chave": "592b097b12c0c3b66ea21cf760c1e8d67f08371005e1d2f70dd19cf11a0b6d72",
+  "custo_usd": "0.014674",
+  "latencia_ms": 7149,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"até o 3º (terceiro) dia útil que anteceder a data de\"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"até o 3º (terceiro) dia útil que anteceder a data de\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"registro_conselho\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"reconhecidas pelo Conselho Regional de Engenharia e Agronomia – CREA ou pelo\"}]}",
+  "tokens_entrada": 1857,
+  "tokens_saida": 1096
+}

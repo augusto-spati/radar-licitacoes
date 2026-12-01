@@ -1,0 +1,9 @@
+{
+  "chave": "898a0334eb95f782a4c7e3cb39b1142bd5475f1c83f0157db880540d32f77e8f",
+  "custo_usd": "0.00096486",
+  "latencia_ms": 1760,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"280.979,44\", \"numero\": 280979.44, \"unidade\": \"reais\", \"trecho\": \"Os trabalhos especificados deverão ser realizados no prazo de doze meses, a contar do aceite da Ordem de Serviço, e deverá constar do respectivo Plano de Trabalho elaborado pela CONTRATADA, o cronograma de execução apresentado juntamente com a planilha de orçamento a serem aprovados previamente pela CONTRATANTE para continuidade dos trabalhos.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"%\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 15361,
+  "tokens_saida": 180
+}

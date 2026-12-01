@@ -1,0 +1,9 @@
+{
+  "chave": "102a37c6e7b50fecd0372c70374c1acfe2636013b0e1ef9e27c5eecf0a386b91",
+  "custo_usd": "0.0015532",
+  "latencia_ms": 1142,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Alocar os empregados necessários ao perfeito cumprimento das cláusulas deste contrato, com habilitação e conhecimento adequados\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": 15, \"unidade\": \"dias\", \"trecho\": \"em especial emitir a ART no prazo máximo de 15 (quinze) dias a contar da assinatura do contrato\"}]}",
+  "tokens_entrada": 14422,
+  "tokens_saida": 222
+}

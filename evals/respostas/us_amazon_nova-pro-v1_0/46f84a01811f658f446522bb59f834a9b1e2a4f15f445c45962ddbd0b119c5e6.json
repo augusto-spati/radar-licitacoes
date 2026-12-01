@@ -1,0 +1,9 @@
+{
+  "chave": "46f84a01811f658f446522bb59f834a9b1e2a4f15f445c45962ddbd0b119c5e6",
+  "custo_usd": "0.0099432",
+  "latencia_ms": 2379,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 280979.44, \"unidade\": \"reais\", \"trecho\": \"R$ 280.979,44\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Rafard\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA A REVISÃO DO PLANO DE SANEAMENTO BÁSICO DO MUNICÍPIO DE RAFARD/SP\"}, {\"campo\": \"pagamento\", \"valor\": \"cronograma físico-financeiro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"cronograma físico-financeiro\"}]}",
+  "tokens_entrada": 11621,
+  "tokens_saida": 202
+}

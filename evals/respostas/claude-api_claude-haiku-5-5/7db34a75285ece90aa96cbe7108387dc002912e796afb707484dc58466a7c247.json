@@ -1,0 +1,9 @@
+{
+  "chave": "7db34a75285ece90aa96cbe7108387dc002912e796afb707484dc58466a7c247",
+  "custo_usd": "0.0014824",
+  "latencia_ms": 1235,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"garantia para cumprimento do contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"Por ocasião da assinatura do contrato será exigida da licitante vencedora prestação de garantia para cumprimento deste, em favor desta Prefeitura, correspondendo a 5% (cinco por cento) do seu valor global\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"garantia para cumprimento do contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"correspondendo a 5% (cinco por cento) do seu valor global, conforme disposição contida no art. 98 da Lei nº 14.133/21\"}]}",
+  "tokens_entrada": 13494,
+  "tokens_saida": 266
+}

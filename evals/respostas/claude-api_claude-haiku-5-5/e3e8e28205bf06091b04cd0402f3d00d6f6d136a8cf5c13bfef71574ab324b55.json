@@ -1,0 +1,9 @@
+{
+  "chave": "e3e8e28205bf06091b04cd0402f3d00d6f6d136a8cf5c13bfef71574ab324b55",
+  "custo_usd": "0.0014732",
+  "latencia_ms": 1120,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"tecnica_e_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O julgamento pelo critério de Técnica e Preço permitirá avaliar simultaneamente:\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Rafard/SP\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"elaboração da Revisão do Plano Municipal de Saneamento Básico de Rafard/SP\"}]}",
+  "tokens_entrada": 13757,
+  "tokens_saida": 195
+}

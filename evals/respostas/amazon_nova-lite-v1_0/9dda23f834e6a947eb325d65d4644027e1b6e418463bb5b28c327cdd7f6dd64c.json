@@ -1,0 +1,9 @@
+{
+  "chave": "9dda23f834e6a947eb325d65d4644027e1b6e418463bb5b28c327cdd7f6dd64c",
+  "custo_usd": "0.00096882",
+  "latencia_ms": 4180,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São Manuel\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Rua Dr. Júlio de Faria, nº 518 - Centro | CEP 18650-047 | São Manuel (SP) | +55 14 38124400\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnação\", \"numero\": 3, \"unidade\": \"dias úteis\", \"trecho\": \"9.3.1. a intenção de recorrer deverá ser manifestada imediatamente, sob pena de preclusão;\"}, {\"campo\": \"prazo_processo\", \"valor\": \"apresentação das razões recursais\", \"numero\": 3, \"unidade\": \"dias úteis\", \"trecho\": \"9.3.3. o prazo para apresentação das razões recursais será iniciado na data de intimação ou de lavratura da ata de habilitação ou inabilitação;\"}, {\"campo\": \"prazo_processo\", \"valor\": \"apresentação de contrarrazões\", \"numero\": 3, \"unidade\": \"dias úteis\", \"trecho\": \"9.7. O prazo para apresentação de contrarrazões ao recurso pelos demais licitantes será de 3 (três) dias úteis, contados da data da intimação pessoal ou da divulgação da interposição do recurso, assegurada a vista imediata dos elementos indispensáveis à defesa de seus interesses.\"}]}",
+  "tokens_entrada": 13623,
+  "tokens_saida": 631
+}

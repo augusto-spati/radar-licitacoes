@@ -1,0 +1,9 @@
+{
+  "chave": "5a9636125b4f276e09bb3679a34393bfb99a2c494e2ab2da0d30bfe7a3658147",
+  "custo_usd": "0.03783",
+  "latencia_ms": 7631,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 27.58, \"unidade\": \"%\", \"trecho\": \"BDI 27,58% -R$                                    \"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"do Município de São José do Rio Preto/SP, incluindo os Distritos de Talhados e de Engenheiro Schimitt\"}]}",
+  "tokens_entrada": 13600,
+  "tokens_saida": 1063
+}

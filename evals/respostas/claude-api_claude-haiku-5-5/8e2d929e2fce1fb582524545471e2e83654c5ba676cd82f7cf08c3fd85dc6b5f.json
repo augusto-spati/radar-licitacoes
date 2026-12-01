@@ -1,0 +1,9 @@
+{
+  "chave": "8e2d929e2fce1fb582524545471e2e83654c5ba676cd82f7cf08c3fd85dc6b5f",
+  "custo_usd": "0.001497",
+  "latencia_ms": 1293,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 1.397.565,97 (um milhão trezentos e noventa e sete mil, quinhentos e sessenta e cinco reais e noventa e sete centavos)\", \"numero\": 1397565.97, \"unidade\": \"reais\", \"trecho\": \"O custo estimado total da contratação é de R$ 1.397.565,97 (um milhão trezentos e noventa e sete mil, quinhentos e sessenta e cinco reais e noventa e sete centavos), conforme detalhado nas planilhas apresentadas nos ANEXOS.\"}]}",
+  "tokens_entrada": 13810,
+  "tokens_saida": 232
+}

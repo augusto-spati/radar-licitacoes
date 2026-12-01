@@ -1,0 +1,9 @@
+{
+  "chave": "a1bf842183e50821a6ba8045e137dfc4d8ffb061aaf1ebedb178fabc6f1b4cd0",
+  "custo_usd": "0.00472021",
+  "latencia_ms": 3035,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O atendimento às normas, o uso de EPI/EPC e o manuseio de equipamentos com segurança são obrigatórios (Normas Federais, MOS, ISO 9001, PGSTC e outros institutos legais) e a contratada deve cumprir.\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os documentos citados estão disponíveis no site Sanepar, em licitações, informações técnicas.\"}, {\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Deve ser apresentada a documentação indicada no edital de licitação, conforme exigências legais e trabalhistas, incluindo dos prestadores de serviços subcontratados/terceirizados/terceiros e prestadores de serviços sob a forma de pessoa jurídica (cuja prestação de serviço seja eventual, de maneira excepcional e breve).\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"na fase de licitação/contratação, no Plano de Trabalho e durante a execução contratual.\"}]}",
+  "tokens_entrada": 10537,
+  "tokens_saida": 452
+}

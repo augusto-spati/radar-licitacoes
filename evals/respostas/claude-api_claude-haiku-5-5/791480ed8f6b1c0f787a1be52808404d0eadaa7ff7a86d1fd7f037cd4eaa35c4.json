@@ -1,0 +1,9 @@
+{
+  "chave": "791480ed8f6b1c0f787a1be52808404d0eadaa7ff7a86d1fd7f037cd4eaa35c4",
+  "custo_usd": "0.0004044",
+  "latencia_ms": 896,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.8.9. pessoas jurídicas reunidas em consórcio, uma vez que existem empresas do ramo aptas a participar\"}]}",
+  "tokens_entrada": 3454,
+  "tokens_saida": 118
+}

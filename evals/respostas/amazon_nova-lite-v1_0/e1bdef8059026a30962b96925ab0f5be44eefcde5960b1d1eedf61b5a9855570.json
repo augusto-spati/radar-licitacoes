@@ -1,0 +1,9 @@
+{
+  "chave": "e1bdef8059026a30962b96925ab0f5be44eefcde5960b1d1eedf61b5a9855570",
+  "custo_usd": "0.00082746",
+  "latencia_ms": 1721,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"até o cumprimento de todas as obrigações nele previstas\", \"numero\": 0, \"unidade\": \"dias\", \"trecho\": \"Este CONTRATO permanece válido e eficaz entre as partes até o cumprimento de todas as obrigações nele previstas, conforme prazo previsto no Cronograma Físico-Financeiro que integra este CONTRATO, cujo início é a data de liberação da primeira parcela.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"até 3 (três) dias úteis antes da data de abertura\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13063,
+  "tokens_saida": 182
+}

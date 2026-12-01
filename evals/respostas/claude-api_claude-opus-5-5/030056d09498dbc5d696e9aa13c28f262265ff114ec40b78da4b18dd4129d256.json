@@ -1,0 +1,9 @@
+{
+  "chave": "030056d09498dbc5d696e9aa13c28f262265ff114ec40b78da4b18dd4129d256",
+  "custo_usd": "0.033084",
+  "latencia_ms": 7354,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"e) que estejam constituídas sob a forma de consórcio.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 5, \"unidade\": \"dias uteis\", \"trecho\": \"5º (quinto) dia útil anterior à data fixada para o acolhimento das propostas\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"registro_conselho\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"22.2.1.2. Certidão de Registro de Regularidade de Situação junto ao CREA, ou junto ao respectivo\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"órgão de classe, da Proponente e dos profissionais de seu quadro que não estejam relacionados na\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"Execução de reservatório em concreto armado para Sistema de Abastecimento de Água\", \"numero\": 300, \"unidade\": \"m³\", \"trecho\": \"capacidade igual ou superior a 300 m³.\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"CAT de profissional em obras de mesma natureza e compatível com o objeto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"competente, por meio de CAT emitida pelo CREA ou pelo respectivo conselho de classe, devidamente\"}]}",
+  "tokens_entrada": 3641,
+  "tokens_saida": 926
+}

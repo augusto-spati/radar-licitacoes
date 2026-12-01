@@ -1,0 +1,9 @@
+{
+  "chave": "b5ccc83374451a998ba545962381cd0b4dad3de97a8a2b61612db7cc19eaf373",
+  "custo_usd": "0.0014554",
+  "latencia_ms": 799,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não serão conhecidos as impugnações e os recursos apresentados fora do prazo legal\"}]}",
+  "tokens_entrada": 14039,
+  "tokens_saida": 103
+}

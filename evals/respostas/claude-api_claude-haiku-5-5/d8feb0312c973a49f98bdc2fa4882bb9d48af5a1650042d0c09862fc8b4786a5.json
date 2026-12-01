@@ -1,0 +1,9 @@
+{
+  "chave": "d8feb0312c973a49f98bdc2fa4882bb9d48af5a1650042d0c09862fc8b4786a5",
+  "custo_usd": "0.0014129",
+  "latencia_ms": 946,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O prazo de execução dos serviços é de ***** (*****) dias e terá início no dia imediatamente posterior à data da ordem de serviço\"}]}",
+  "tokens_entrada": 13529,
+  "tokens_saida": 120
+}

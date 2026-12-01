@@ -1,0 +1,9 @@
+{
+  "chave": "2af4ea125e251ef0b935f273208c420decba70bea292b06366353d93056cfb38",
+  "custo_usd": "0.0017071",
+  "latencia_ms": 1880,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Para julgamento das propostas será adotado o TIPO: MENOR PREÇO, observado o estabelecido nas condições definidas neste Edital\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A disputa será realizada por ITEM e JULGADOS pelo MENOR VALOR UNITÁRIO DO ITEM.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"Qualquer pessoa poderá impugnar os termos do Edital do pregão, por meio eletrônico na plataforma de lances, até 3 (três) dias úteis antes da data de abertura do certame.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"esclarecimento\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo protocolar o pedido até 3 (três) dias úteis antes da data de abertura do certame, por meio eletrônico na plataforma de lances.\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As regras acerca da execução do objeto são as estabelecidas no Termo de Referência, anexo a este edital.\"}]}",
+  "tokens_entrada": 14576,
+  "tokens_saida": 499
+}

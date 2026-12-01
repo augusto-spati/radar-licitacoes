@@ -1,0 +1,9 @@
+{
+  "chave": "311b1cc0c63425cbbac5b92330245eae93ac6a86909a8b81cb6cc5281c3a2887",
+  "custo_usd": "0.0064744",
+  "latencia_ms": 5354,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.1.  O Pregão Eletrônico será realizado em sessão pública, por meio da INTERNET, mediante condições de segurança - criptografia e autenticação - em todas as suas fases, com apoio técnico e operacional do Setor de Manutenção e Suporte Tecnológico do SAAE.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"3.2.4  - empresa, isoladamente ou em consórcio, responsável pela elaboração do projeto básico ou do projeto executivo, ou empresa da qual o autor do projeto seja dirigente, gerente, controlador, acionista ou detentor de mais de 5% (cinco por cento) do capital com direito a voto, responsável técnico ou subcontratado, quando a licitação versar sobre obra, serviços ou fornecimento de bens a ela necessários;\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"3.1.  Poderão participar desta licitação os interessados que atendam a todas as exigências constantes neste Edital e seus anexos, inclusive, quanto à documentação e que estiverem previamente credenciados no Sistema de Cadastramento Unificado de Fornecedores - SICAF e no Sistema de Compras do Governo Federal (www.gov.br/compras).\"}]}",
+  "tokens_entrada": 5737,
+  "tokens_saida": 589
+}

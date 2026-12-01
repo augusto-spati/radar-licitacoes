@@ -1,0 +1,9 @@
+{
+  "chave": "28ae00e5db75a8c44f2f7f91dc96f1def0c3316ff23802f079823418ce8108f7",
+  "custo_usd": "0.006094",
+  "latencia_ms": 8306,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O critério de julgamento adotado será o MENOR PREÇO POR ITEM, observadas as exigências contidas neste Edital e seus anexos quanto às especificações do objeto.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODALIDADE: PREGÃO ELETRÔNICO Nº 038/2026 ... MODO DE DISPUTA: ABERTO E FECHADO\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O prazo de validade da proposta não inferior a 60 (sessenta) dias, contados a partir da data da sua emissão. Se por falha do Licitante a proposta não indicar o prazo de sua validade, esta será considerada válida por 60 (sessenta) dias independentemente de qualquer outra manifestação\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O objeto da presente licitação consiste na contratação de empresa(s) para aquisção de tubos, conexões, registros e bombas hidráulicas destinados à implantação, ampliação e melhoria das redes de esgotamento sanitário da sede urbana e dos sistemas de abastecimento de água (captação, adução, e distribuição), oriundos de poços tubulares e da rede pública, nas comunidades rurais do Município de Trindade/PE\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": 16, \"unidade\": \"dias\", \"trecho\": \"3.2 – DATA/HORÁRIO PARA INÍCIO DA ABERTURA DAS PROPOSTAS: 16/11/2026, às 10h00min.\"}]}",
+  "tokens_entrada": 12975,
+  "tokens_saida": 659
+}

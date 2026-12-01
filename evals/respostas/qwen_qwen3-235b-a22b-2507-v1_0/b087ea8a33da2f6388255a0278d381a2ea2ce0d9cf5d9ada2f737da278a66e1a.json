@@ -1,0 +1,9 @@
+{
+  "chave": "b087ea8a33da2f6388255a0278d381a2ea2ce0d9cf5d9ada2f737da278a66e1a",
+  "custo_usd": "0.00339108",
+  "latencia_ms": 10516,
+  "modelo": "qwen.qwen3-235b-a22b-2507-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa por atraso na execucao da obra\", \"numero\": 0.4, \"unidade\": \"%\", \"trecho\": \"PARÁGRAFO PRIMEIRO - Para o cálculo da multa a que se refere a alínea \\\"b\\\" desta cláusula, será utilizada a seguinte fórmula: M = 0,4 (n/p)2 v.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa ate 30 por cento do valor total da obra penalizada\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"PARÁGRAFO TERCEIRO - As multas previstas nas alíneas \\\"a\\\", \\\"b\\\", \\\"c\\\", \\\"e\\\" e \\\"f\\\" desta cláusula, sao cumulativas e serao aplicadas ate o limite de 30% (trinta por cento) do valor total da(s) obra(s) penalizada(s)\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisao do contrato por paralizacao da obra\", \"unidade\": \"\", \"trecho\": \"13.1.1.5. A paralisação da obra;\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisao do contrato por subcontratacao nao prevista\", \"unidade\": \"\", \"trecho\": \"13.1.1.6. A subcontratação do seu objeto, a associação do contratado com outrem, a cessão ou transferência, total ou parcial, bem como a fusão, cisão ou incorporação, não previstas no edital e no contrato;\"}]}",
+  "tokens_entrada": 13838,
+  "tokens_saida": 394
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "940c0d32114f8e9dd2064107f3df024a34a69cb660f6297b8f62944aa6492013",
+  "custo_usd": "0.0014225",
+  "latencia_ms": 880,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"faturamento_ou_rentabilidade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A receita bruta, nos termos da Lei Complementar 123/2006 e suas atualizações, auferida no último ano-calendário foi de R$ _________________\"}]}",
+  "tokens_entrada": 13525,
+  "tokens_saida": 140
+}

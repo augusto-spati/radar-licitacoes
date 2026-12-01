@@ -1,0 +1,9 @@
+{
+  "chave": "6afa1132f58925920a1ba765ce027a0712aa15b4a8fe79d9349e3de1f8673182",
+  "custo_usd": "0.00092766",
+  "latencia_ms": 3088,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"atestado de visita técnica\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ATESTAMOS que a EMPRESA (nome completo), com sede (indicar o endereço completo), por representante legal (indicar nome completo), inscrito no CPF nº (indicar), portador(a) do RG nº (indicar), visitou e conhece o(s) local(is) e as condições da realização do objeto do edital em épgrafe e seus anexos. ATESTAMOS mais que, tomou ciência de todas as condições e eventuais dificuldades para sua perfeita e contínua execução; não constatando erros, omissiões ou discrepâncias em relação às peças que compõem o presente Edital.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Declara seu pleno conhecimento das condições e peculiaridades da contratação.\"}]}",
+  "tokens_entrada": 13833,
+  "tokens_saida": 407
+}

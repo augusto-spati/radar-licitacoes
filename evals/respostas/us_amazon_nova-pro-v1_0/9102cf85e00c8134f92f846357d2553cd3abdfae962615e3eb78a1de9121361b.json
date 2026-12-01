@@ -1,0 +1,9 @@
+{
+  "chave": "9102cf85e00c8134f92f846357d2553cd3abdfae962615e3eb78a1de9121361b",
+  "custo_usd": "0.0091704",
+  "latencia_ms": 1718,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"mobilizacao\", \"valor\": \"equipamento\", \"numero\": 1, \"unidade\": \"unidade\", \"trecho\": \"disponibilidade de todas as ferramentas e equipamentos necessários (máquina de corte para pavimentos, conjunto motor-bomba, compactador mecânico, caminhão pipa, equipamento para transporte e movimento de carga, outros).\"}]}",
+  "tokens_entrada": 10951,
+  "tokens_saida": 128
+}

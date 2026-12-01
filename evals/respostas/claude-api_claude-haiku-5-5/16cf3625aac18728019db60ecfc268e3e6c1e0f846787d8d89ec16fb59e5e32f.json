@@ -1,0 +1,9 @@
+{
+  "chave": "16cf3625aac18728019db60ecfc268e3e6c1e0f846787d8d89ec16fb59e5e32f",
+  "custo_usd": "0.0002736",
+  "latencia_ms": 864,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"devidamente reconhecidas pelo Conselho Regional de Engenharia e Agronomia – CREA ou pelo Conselho de Arquitetura e Urbanismo do Brasil – CAU\"}]}",
+  "tokens_entrada": 1981,
+  "tokens_saida": 151
+}

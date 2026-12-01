@@ -1,0 +1,9 @@
+{
+  "chave": "7903a3d670ef63a2d5a3b6829c2a69609ac524fd697310210e7b5a9da1395c6a",
+  "custo_usd": "0.0120816",
+  "latencia_ms": 5984,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"30 dias\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O prazo de pagamento será de 30 (trinta) dias contados a partir da apresentação do processo de faturamento, devidamente protocolado, correspondente aos serviços realizados pela Contratada no período.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa de 0,1% ao dia sobre o valor pago em atraso, incidentes a partir do primeiro dia subsequente ao vencimento da obrigação, limitada a 2% (dois por cento)\", \"numero\": 2, \"unidade\": \"%\", \"trecho\": \"Multa de 0,1% ao dia sobre o valor pago em atraso, incidentes a partir do primeiro dia subsequente ao vencimento da obrigação, limitada a 2% (dois por cento);\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"5% do valor total do contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A CONTRATADA deverá apresentar à SANEPAR a garantia de execução do contrato, correspondente a 5% (cinco por cento) do valor total do contrato, impostergável em até 10 (dez) dias úteis após a assinatura do contrato, na Unidade Gestora do contrato, conforme item 28 e subitens do edital e disposto a seguir:\"}, {\"campo\": \"reajuste\", \"valor\": \"reajuste de preços de acordo com a fórmula estabelecida no edital\", \"numero\": 1, \"unidade\": \"ano\", \"trecho\": \"Os preços propostos para a execução do objeto desta Licitção poderão ser reajustados, desde que observado o disposto abaixo:\"}]}",
+  "tokens_entrada": 12758,
+  "tokens_saida": 586
+}

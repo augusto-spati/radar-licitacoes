@@ -1,0 +1,9 @@
+{
+  "chave": "104cf06e72b2396feef7ef853487d95722b51ae4fed5966b6ce79cf1191af2c3",
+  "custo_usd": "0.00098052",
+  "latencia_ms": 4216,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_municipal\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_trabalhista\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_estadual\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_falencia\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_fgts\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_judicial\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"contrato_social\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"caucao\", \"numero\": 5, \"unidade\": \"%\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"seguro-garantia\", \"numero\": 5, \"unidade\": \"%\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"fianca\", \"numero\": 5, \"unidade\": \"%\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 14, \"unidade\": \"meses\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": 0, \"unidade\": \"\"}]}",
+  "tokens_entrada": 14310,
+  "tokens_saida": 508
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "ac1f6321c8dbf8fbc95a2b60c00f8d220317fefc69760c916c4da9d8cf24df44",
+  "custo_usd": "0.00088284",
+  "latencia_ms": 3294,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"10%\", \"numero\": 10.57588281, \"unidade\": \"%\", \"trecho\": \"capital social ou patrimônio líquido mínimo de 10% (dez por cento) do valor estimado da contratação.\"}, {\"campo\": \"indice_contabil\", \"valor\": \"ILC\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"Índice de Liquidez Corrente (ILC) e Índice de Liquidez Geral (ILG) iguais ou superiores a 1,0\"}, {\"campo\": \"indice_contabil\", \"valor\": \"ILG\", \"numero\": 1, \"unidade\": \">=\", \"trecho\": \"Índice de Liquidez Corrente (ILC) e Índice de Liquidez Geral (ILG) iguais ou superiores a 1,0\"}, {\"campo\": \"indice_contabil\", \"valor\": \"IEG\", \"numero\": 1, \"unidade\": \"<=\", \"trecho\": \"Índice de Endividamento Geral (IEG) igual ou inferior a 1,0\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 10575882.81, \"unidade\": \"reais\", \"trecho\": \"A planilha orçamentária atualizada, juntamente com os demais elementos técnicos que compõem a solução proposta pela Administração, foi submetida à análise e aprovação da Caixa Econômica Federal – CAIXA, apresentando, para o empreendimento, o valor total estimado de R$ 10.575.882,81 (dez milhões quinhentos e setenta e cinco mil oitocentos e oitenta e dois reais e oitavo um centavos).\"}]}",
+  "tokens_entrada": 12918,
+  "tokens_saida": 449
+}

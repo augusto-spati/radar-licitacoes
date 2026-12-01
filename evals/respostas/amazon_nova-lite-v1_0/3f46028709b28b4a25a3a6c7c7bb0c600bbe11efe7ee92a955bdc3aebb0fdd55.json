@@ -1,0 +1,9 @@
+{
+  "chave": "3f46028709b28b4a25a3a6c7c7bb0c600bbe11efe7ee92a955bdc3aebb0fdd55",
+  "custo_usd": "0.0005829",
+  "latencia_ms": 1692,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"prazo estipulado no Termo de Referência\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os serviços serão prestados nos prazos estipulados no Termo de Referência (Anexo I da presente Ata de Registro de Preços) contados da data e horário de sua solicitação pelo departamento responsável, em local(is) a ser(em) definido(s) pela Administração.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Manuel\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os serviços serão prestados nos prazos estipulados no Termo de Referência (Anexo I da presente Ata de Registro de Preços) contados da data e horário de sua solicitação pelo departamento responsável, em local(is) a ser(em) definido(s) pela Administração.\"}]}",
+  "tokens_entrada": 8799,
+  "tokens_saida": 229
+}

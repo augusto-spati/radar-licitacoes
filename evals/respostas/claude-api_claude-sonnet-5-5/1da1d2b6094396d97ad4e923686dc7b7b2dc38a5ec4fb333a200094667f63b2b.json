@@ -1,0 +1,9 @@
+{
+  "chave": "1da1d2b6094396d97ad4e923686dc7b7b2dc38a5ec4fb333a200094667f63b2b",
+  "custo_usd": "0.012912",
+  "latencia_ms": 3117,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.6.8. Pessoas jurídicas reunidas em consórcio;\"}]}",
+  "tokens_entrada": 4561,
+  "tokens_saida": 379
+}

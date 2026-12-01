@@ -1,0 +1,9 @@
+{
+  "chave": "b38b2cc1593b9a0e53e1378d7e87cb6cffb8c3547a1f08ac143907ec34b27dad",
+  "custo_usd": "0.076644",
+  "latencia_ms": 10559,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"exclusiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Registro de preço para futura e eventual contratação de microempresa - ME, empresa de pequeno porte - EPP ou equiparadas especializada para fornecimento parcelado de kit completo varetas aparelho manual e peças para desobstrução de rede de esgoto\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por paralisação\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A paralisação das atividades, por iniciativa da CONTRATADA, implicará na rescisão, de pleno direito deste contrato\"}, {\"campo\": \"penalidade\", \"valor\": \"cancelamento do registro por descumprimento da ata\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O registro do fornecedor será cancelado pelo gerenciador, quando o fornecedor: 8.1.1. Descumprir as condições da ata de registro de preços, sem motivo justificado;\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"Após o interregno de um ano, mediante pedido do contratado, os preços iniciais serão reajustados, mediante a aplicação, pelo contratante, do Índice Nacional de Preços ao Consumidor Amplo - IPCA\"}, {\"campo\": \"pagamento\", \"valor\": \"após entrega do produto e nota fiscal atestada\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O CONTRATANTE efetuará o pagamento em até 30 (trinta) dias da entrega do produto\"}]}",
+  "tokens_entrada": 12491,
+  "tokens_saida": 1334
+}

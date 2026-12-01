@@ -1,0 +1,9 @@
+{
+  "chave": "33033a6824d6f95aa991fec2fddf57c6c5d9177af35131e294f30c3b2d5043d6",
+  "custo_usd": "0.00077094",
+  "latencia_ms": 1099,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"faturamento_ou_rentabilidade\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"Exigido faturamento mínimo para habilitação.\"}]}",
+  "tokens_entrada": 12561,
+  "tokens_saida": 72
+}

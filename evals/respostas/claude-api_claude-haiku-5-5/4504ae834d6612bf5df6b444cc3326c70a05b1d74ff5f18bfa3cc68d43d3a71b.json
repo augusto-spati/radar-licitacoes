@@ -1,0 +1,9 @@
+{
+  "chave": "4504ae834d6612bf5df6b444cc3326c70a05b1d74ff5f18bfa3cc68d43d3a71b",
+  "custo_usd": "0.0013709",
+  "latencia_ms": 1126,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"exclusiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PROCESSO DESTINADO A PARTICIPAÇÃO EXCLUSIVA DE MICROEMPRESAS, EMPRESAS DE PEQUENO PORTE OU EQUIPARADAS.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"entende-se que é conveniente a vedação de participação de empresas em “consórcio” no Pregão em tela.\"}]}",
+  "tokens_entrada": 12584,
+  "tokens_saida": 225
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "7a8a3b618c658a6d6188c9cb7dfea68ffff9d13de8ee25ba8545e6fbad0f1f38",
+  "custo_usd": "0.00096534",
+  "latencia_ms": 3310,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"Prova de inscrição no Cadastro Nacional de Pessoas Jurídicas do Ministério da Fazenda (CNPJ);\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_municipal\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"Prova de inscrição no Cadastro de Contribuintes Estadual ou Municipal, relativo ao domicílio ou sede da licitante, pertinente ao seu ramo de atividade e compatível com o objeto do certame;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_inss\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"Prova de regularidade perante o Sistema de Seguridade Social – INSS mediante a apresentação da CND - Certidão Negativa de Débito ou CPD-EN - Certidão Positiva de Débito com Efeitos de Negativa;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_fgts\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"Prova de regularidade perante o Fundo de Garantia por Tempo de Serviço (FGTS), por meio da apresentação do CRF - Certificado de Regularidade do FGTS.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_trabalhista\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"Prova de inexistência de débitos inadimplidos perante a Justiça do Trabalho, mediante a apresentação de certidão negativa, nos termos do Título VII-A da Consolidação das Leis do Trabalho.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_falencia\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"Certidão negativa de falência expedida pelo distribuidor da sede da pessoa jurídica;\"}]}",
+  "tokens_entrada": 14153,
+  "tokens_saida": 484
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "bd28f9d67e752ad14b08f556ffe67a17b9934232b3052aeada7a7a6079c277a2",
+  "custo_usd": "0.00525052",
+  "latencia_ms": 5038,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Registro de preço para futura e eventual contratação de microempresa - ME, empresa de pequeno porte - EPP ou equiparadas especializada para fornecimento parcelado de kit completo varetas aparelho manual e peças para desobstrução de rede de esgoto.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"reais\", \"trecho\": \"ITEM CÓD. DESCRIÇÃO UNID. QUANT. VALOR UNITÁRIO VALOR TOTAL\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Muriaé\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Av. Castelo Branco, s/nº - Gávea - Tel.: 32 3728-2491 – CEP: 36.889-034 – Muriaé / MG\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"O prazo de vigência da contratação é de 12 meses tendo sua eficácia condicionada a sua publicação no PNCP, admitindo-se a prorrogação em caso de viabilidade nos termos do artigo 84 da Lei nº 14.133, de 2021.\"}]}",
+  "tokens_entrada": 12694,
+  "tokens_saida": 386
+}

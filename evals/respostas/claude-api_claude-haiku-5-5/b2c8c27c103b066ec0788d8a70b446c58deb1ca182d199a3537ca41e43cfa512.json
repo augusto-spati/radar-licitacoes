@@ -1,0 +1,9 @@
+{
+  "chave": "b2c8c27c103b066ec0788d8a70b446c58deb1ca182d199a3537ca41e43cfa512",
+  "custo_usd": "0.0016129",
+  "latencia_ms": 793,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Participação nos Lucros e Resultados 58,57R$\"}]}",
+  "tokens_entrada": 15614,
+  "tokens_saida": 103
+}

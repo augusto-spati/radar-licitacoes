@@ -1,0 +1,9 @@
+{
+  "chave": "ad6462ca065424ec46013441686b416afb56732206230bc29cecc5aae5391e8a",
+  "custo_usd": "0.00933",
+  "latencia_ms": 3258,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O preço máximo admitido para o presente processo licitatório é sigiloso e poderá ser informado durante a\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.3. Dia e hora da Abertura da sessão pública:10h do dia 17/12/2026.\"}]}",
+  "tokens_entrada": 2255,
+  "tokens_saida": 482
+}

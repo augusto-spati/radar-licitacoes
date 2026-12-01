@@ -1,0 +1,9 @@
+{
+  "chave": "a6cb0cb9aab80c583f4e0001a0c0695b3ea9096148c8650985d9d083f48aaa88",
+  "custo_usd": "0.001446",
+  "latencia_ms": 1034,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"16.4.2 – A subcontratação parcial, quando admitida, deverá observar os limites, as condições e os procedimentos estabelecidos na cláusula específica deste instrumento, especialmente o art. 122 da Lei nº 14.133/2021.\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"não\"}]}",
+  "tokens_entrada": 13460,
+  "tokens_saida": 200
+}

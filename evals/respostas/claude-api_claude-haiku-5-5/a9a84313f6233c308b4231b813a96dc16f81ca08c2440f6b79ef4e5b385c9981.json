@@ -1,0 +1,9 @@
+{
+  "chave": "a9a84313f6233c308b4231b813a96dc16f81ca08c2440f6b79ef4e5b385c9981",
+  "custo_usd": "0.0016379",
+  "latencia_ms": 2297,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"meses\", \"trecho\": \"7.3.1 – O prazo de execução da obra será de 10 (dez) meses, contado da data de início estabelecida na Ordem de Serviço.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"João Monlevade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.1.1 – A execução do objeto contratual compreenderá a implantação de rede adutora de água tratada, em ferro fundido dúctil (FoFo), entre o Reservatório Principal (Caixa Preta) e o Booster do Bairro Santa Bárbara, no Município de João Monlevade/MG\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 10, \"unidade\": \"dias\", \"trecho\": \"7.2.2 – A CONTRATADA deverá iniciar a execução dos serviços em até 10 (dez) dias corridos, contados do recebimento da Ordem de Serviço, observadas as condições de liberação das áreas de intervenção.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.1.2 – A obra será executada sob o regime de EMPREITADA POR PREÇO UNITÁRIO, mediante a aplicação dos preços unitários contratuais aos quantitativos efetivamente executados, medidos e aceitos pela fiscalização\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.4.5 – A CONTRATADA deverá manter, nas frentes de serviço, preposto e responsável técnico nos termos e condições estabelecidos neste contrato\"}]}",
+  "tokens_entrada": 13189,
+  "tokens_saida": 638
+}

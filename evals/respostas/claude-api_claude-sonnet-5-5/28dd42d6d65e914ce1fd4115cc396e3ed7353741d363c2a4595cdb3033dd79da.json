@@ -1,0 +1,9 @@
+{
+  "chave": "28dd42d6d65e914ce1fd4115cc396e3ed7353741d363c2a4595cdb3033dd79da",
+  "custo_usd": "0.051076",
+  "latencia_ms": 10046,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"medição mensal conforme eventograma\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As obras contratadas em regime de empreitada por contratação semi-integrada devem ter as medições mensais compatíveis com os eventogramas dos serviços de\"}, {\"campo\": \"pagamento\", \"valor\": \"90% após conclusão da escavação, assentamento e reaterro; 10% após entrega do as built\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"• 90 % após a conclusão integral da escavação, do assentamento da tubulação, do\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"específico no CREA /CRT) e emissão de ART;\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"(eng. Florestal, eng. Agronôno ou Biólogo) e emissão de relatório da supressão\"}]}",
+  "tokens_entrada": 17878,
+  "tokens_saida": 1532
+}

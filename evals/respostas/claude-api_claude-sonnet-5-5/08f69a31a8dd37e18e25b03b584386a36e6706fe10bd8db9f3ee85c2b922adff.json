@@ -1,0 +1,9 @@
+{
+  "chave": "08f69a31a8dd37e18e25b03b584386a36e6706fe10bd8db9f3ee85c2b922adff",
+  "custo_usd": "0.03203",
+  "latencia_ms": 4563,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa compensatória por recusa injustificada em assinar o contrato\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"poderá ser aplicada multa compensatória de 10% (dez por cento) sobre o valor global da proposta adjudicada\"}]}",
+  "tokens_entrada": 13005,
+  "tokens_saida": 602
+}

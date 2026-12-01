@@ -1,0 +1,9 @@
+{
+  "chave": "0788673a7c21c15b96860d7a152ed8d56994a6fb56f866b54da801adf0e0dd04",
+  "custo_usd": "0.07722",
+  "latencia_ms": 6853,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 3878443.62, \"unidade\": \"reais\", \"trecho\": \"O orçamento estimado pela Administração para a contratação foi de R$ 3.878.443,62\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"João Monlevade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Booster do Bairro Santa Bárbara, no Município de João Monlevade/MG\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"meses\", \"trecho\": \"O prazo previsto para execução da obra será de 10 (dez) meses, contado da data definida na Ordem de Serviço emitida pelo CONTRATANTE\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O critério de julgamento adotado na licitação foi o de MENOR PREÇO, AFERIDO PELO VALOR GLOBAL DO LOTE ÚNICO\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O pagamento será realizado no prazo de até 30 (trinta) dias corridos, contado da conclusão da liquidação da despesa\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A contratada deverá apresentar, mensalmente, relatório de medição dos serviços efetivamente executados no período\"}]}",
+  "tokens_entrada": 14625,
+  "tokens_saida": 936
+}

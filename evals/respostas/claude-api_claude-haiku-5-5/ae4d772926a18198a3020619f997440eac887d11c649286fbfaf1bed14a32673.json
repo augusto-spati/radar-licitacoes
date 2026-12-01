@@ -1,0 +1,9 @@
+{
+  "chave": "ae4d772926a18198a3020619f997440eac887d11c649286fbfaf1bed14a32673",
+  "custo_usd": "0.0017808",
+  "latencia_ms": 2117,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO:\\nMenor preço global\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto_fechado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA:\\nAberto - fechado\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Pains\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"SISTEMA DE ABASTECIMENTO DE ÁGUA DA ÁREA URBANA DO MUNICÍPIO DE PAINS-MG\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ABERTURA DAS PROPOSTAS E INÍCIO DA SESSÃO PÚBLICA:\\nDia 01/02/2027, às 08h30\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"até o 3º (terceiro) dia útil que anteceder a data de abertura do certame, isto é, até 27/01/2027 (art. 164 da Lei nº 14.133/2021)\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"Por se tratar de contratação integrada\"}]}",
+  "tokens_entrada": 15183,
+  "tokens_saida": 525
+}

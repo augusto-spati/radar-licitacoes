@@ -1,0 +1,9 @@
+{
+  "chave": "ae20ddb0c8c1cf1473e95c26067aec2f74c9fc18db83cb618218e0f51f3e77ff",
+  "custo_usd": "0.010014",
+  "latencia_ms": 1242,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"até 30 dias após recebimento da nota fiscal\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O pagamento será efetuado no prazo de até 30 (trinta) dias, a contar do primeiro dia útil após o recebimento da Nota Fiscal/Fatura\"}]}",
+  "tokens_entrada": 4177,
+  "tokens_saida": 166
+}

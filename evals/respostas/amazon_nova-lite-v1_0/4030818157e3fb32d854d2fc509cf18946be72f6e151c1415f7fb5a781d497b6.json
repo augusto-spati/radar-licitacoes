@@ -1,0 +1,9 @@
+{
+  "chave": "4030818157e3fb32d854d2fc509cf18946be72f6e151c1415f7fb5a781d497b6",
+  "custo_usd": "0.00091842",
+  "latencia_ms": 2724,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 255.581,76\", \"numero\": 255581.76, \"unidade\": \"reais\", \"trecho\": \"Valor de Referência\\nR$ 255.581,76 (Duzentos e cinquenta e cinco mil, quinhentos e oitenta\\ne um reais e setenta e seis centavos).\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Simão/SP\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Local da Prestação\\ndos Serviços\\nBento Quirino / Estação de Tratamento de Esgoto (ETE) do Município\\nde São Simão/SP\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 14103,
+  "tokens_saida": 301
+}

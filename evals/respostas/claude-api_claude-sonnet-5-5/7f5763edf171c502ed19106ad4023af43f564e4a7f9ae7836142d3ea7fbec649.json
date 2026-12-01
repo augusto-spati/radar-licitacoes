@@ -1,0 +1,9 @@
+{
+  "chave": "7f5763edf171c502ed19106ad4023af43f564e4a7f9ae7836142d3ea7fbec649",
+  "custo_usd": "0.037916",
+  "latencia_ms": 7011,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"inseridos no município de São José do Rio Preto, incluindo os Distritos de Talhado e de Engenheiro Schmitt\"}, {\"campo\": \"pagamento\", \"valor\": \"medição por unidade instalada e aceita\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A unidade somente será medida após instalação, ativação, vinculação cadastral,\"}]}",
+  "tokens_entrada": 14008,
+  "tokens_saida": 990
+}

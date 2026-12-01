@@ -1,0 +1,9 @@
+{
+  "chave": "a44696fc2db89596b1f90bc6094c3fa22fac4ccff792b0a1241fff8b3f0db35c",
+  "custo_usd": "0.100664",
+  "latencia_ms": 18615,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 120, \"unidade\": \"dias\", \"trecho\": \"O prazo total para execução e entrega da obra será de 120 (cento e vinte) dias\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Curitiba\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Rua Engenheiro Antônio Batista Ribas, 151, Tarumã, Curitiba – Paraná.\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os pagamentos serão mensais, mediante a apresentação pela contratada, e validação\"}, {\"campo\": \"reajuste\", \"valor\": \"INCC (fórmula paramétrica com IPA-DI e INCC-DI)\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A = INCC - Índice Nacional da Construção Civil - GERAL - Coluna 06 - Código 1464783\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por atraso e descumprimento por dias paralisados\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ser quantificados para aplicação de multa por atraso na execução da obra e por\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 48, \"unidade\": \"horas\", \"trecho\": \"o prazo máximo admitido é de 48 horas, a partir da\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 24, \"unidade\": \"h\", \"trecho\": \"problemas relacionados à segurança em até 24 h.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Relatório fotográfico das frentes de trabalho.\"}]}",
+  "tokens_entrada": 13606,
+  "tokens_saida": 2312
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "ddc39498e719f8669c63d4413362608248621f9f8e37ede81e425cd3f3d872f2",
+  "custo_usd": "0.00587961",
+  "latencia_ms": 3273,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_proposta\", \"valor\": \"seguro-garantia\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"O seguro-garantia terá por objetivo garantir o fiel cumprimento das obrigações assumidas pelo CONTRATADO perante a CONTRATANTE, inclusive as multas, prejuízos e as indenizações decorrentes de inadimplemento, observadas as seguintes regras nas contratações regidas pela Lei n.º 14.133/2021: ... c) A garantia será de 5% (cinco por cento) do valor inicial do contrato.\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"seguro-garantia\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"O seguro-garantia terá por objetivo garantir o fiel cumprimento das obrigações assumidas pelo CONTRATADO perante a CONTRATANTE, inclusive as multas, prejuízos e as indenizações decorrentes de inadimplemento, observadas as seguintes regras nas contratações regidas pela Lei n.º 14.133/2021: ... c) A garantia será de 5% (cinco por cento) do valor inicial do contrato.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O seguro-garantia terá por objetivo garantir o fiel cumprimento das obrigações assumidas pelo CONTRATADO perante a CONTRATANTE, inclusive as multas, prejuízos e as indenizações decorrentes de inadimplemento, observadas as seguintes regras nas contratações regidas pela Lei n.º 14.133/2021: ... c) A garantia será de 5% (cinco por cento) do valor inicial do contrato.\"}]}",
+  "tokens_entrada": 13367,
+  "tokens_saida": 534
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "50f8beff5d2ec08671736afc22c58f0e77386ee0ab533de85c3e77e77c1d9701",
+  "custo_usd": "0.0126688",
+  "latencia_ms": 5540,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A CONTRATADA fornecerá smartphones Android para retaguarda e serviços. Todos deverão ser inventariados, gerenciados por MDM, permitir bloqueio e apagamento remoto, operar offline com sincronização posterior e utilizar linhas com franquia mínima de 10 GB mensais e DDD 17.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipamento\", \"numero\": 4, \"unidade\": \"veículos\", \"trecho\": \"Devem ser disponibilizados 4 veículos leves de quatro portas para supervisão e atendimento móvel, sendo:\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipamento\", \"numero\": 2, \"unidade\": \"veículos\", \"trecho\": \"• 02 (duas) Picapes para a Equipe de Corte e Religação na Calçada: A caçamba deverá possuir dimensões e capacidade de carga últil adequadas (mínimo de 650 kg) para o transporte seguro de maquinário e insumos pesados (marretas, ponteiros, rompedores, sacos de cimento, conexões, tubulações, cavaletes e hidrômetros);\"}]}",
+  "tokens_entrada": 13916,
+  "tokens_saida": 480
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "b82fe95b08b537c7b5ad8ea23f13b549ed17db414c7ec37383f0c82dacf98ebc",
+  "custo_usd": "0.0010574",
+  "latencia_ms": 1064,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 280979.44, \"unidade\": \"reais\", \"trecho\": \"R$ 266.805,42 R$ 14.174,02 R$ 0,00 R$ 280.979,44\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"PLANILHA ORÇAMENTÁRIA / TABELA DE REFERENCIA SABESB / data base mar-2026\"}]}",
+  "tokens_entrada": 9549,
+  "tokens_saida": 205
+}

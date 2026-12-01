@@ -1,0 +1,9 @@
+{
+  "chave": "f174e828de564865bae9a9ce3756dac28ea0a3ed7f39150652b7f6871bc50eec",
+  "custo_usd": "0.00516648",
+  "latencia_ms": 4200,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Pelo mesmo fundamento (art. 4º, §1º, II, da Lei nº 14.133/2021), não se aplicam a esta licitação os benefícios previstos nos arts. 42 a 49 da Lei Complementar nº 123/2006, inclusive o critério de desempate em favor de ME/EPP e o prazo para regularização fiscal tardia, sem prejuízo da livre participação dessas empresas em igualdade de condições com as demais licitantes.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.4 – MODO DE DISPUTA\\n( ) Aberto\\n( ) Fechado\\n( x ) Aberto-Fechado\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"2.3 – FORMA E CRITÉRIOS PARA A SELEÇÃO DO FORNECEDOR \\nA seleção da contratada será realizada mediante licitação, na modalidade Concorrência, sob o regime de contratação integrada, observados os requisitos, condições e critérios estabelecidos no edital e neste Termo de Referência.\"}]}",
+  "tokens_entrada": 11806,
+  "tokens_saida": 462
+}

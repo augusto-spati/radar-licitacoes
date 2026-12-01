@@ -1,0 +1,9 @@
+{
+  "chave": "9b753d977cfff1e0fafe5f4a91665e1069721599ad8683616c03855c860206c1",
+  "custo_usd": "0.00099468",
+  "latencia_ms": 5273,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": 253246, \"unidade\": \"\", \"trecho\": \"Elaborado por:\\n___________________________\\nVinícius Henrique Alves\\nEngenheiro Civil – CREA-MG 253.246\\nDiretor de Obras\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"5-A.1. Não será admitida a participação de empresas reunidas em consórcio, pelas seguintes razões: I – o objeto,\\nembora integrado, tem porte (R$ 10.575.882,81) compatível com a capacidade individual de empresas do setor de\\nsaneamento e obras hidráulicas, como demonstram as parcelas de maior relevância fixadas no item 11.2 do Termo de\\nReferência (rede de distribuição, barragem de nível e casa de química), cujos quantitativos mínimos foram limitados a\\n50% dos previstos; II – no regime de contratação integrada a contratada responde de forma unitária pela concepção dos\\nprojetos básico e executivo, pela execução e pelo desempenho do sistema (arts. 22, §4º, e 46, §3º, da Lei nº\\n14.133/2021), e a reunião de empresas sob responsabilidade solidária tende a fragmentar a responsabilidade técnica\\npelas interfaces entre projeto, obra e comissionamento e a dificultar a aplicação da Matriz de Alocação de Riscos; III – a\\nvedação não compromete a competitividade, pois é admitida a subcontratação de parcelas acessórias e especializadas\\nu00a0até 30% do valor do contrato (item 4.5 do Termo de Referência), inclusive o fornecimento e a montagem de\\nequipamentos pelo respectivo fabricante.\"}]}",
+  "tokens_entrada": 13458,
+  "tokens_saida": 780
+}

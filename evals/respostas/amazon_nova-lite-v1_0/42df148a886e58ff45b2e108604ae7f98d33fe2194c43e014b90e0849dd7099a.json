@@ -1,0 +1,9 @@
+{
+  "chave": "42df148a886e58ff45b2e108604ae7f98d33fe2194c43e014b90e0849dd7099a",
+  "custo_usd": "0.0008451",
+  "latencia_ms": 2208,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A subcontratação não será permitida.\"}, {\"campo\": \"reajuste\", \"valor\": \"índice de reajuste\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"Nos termos da Lei nº 10.192/2001, é nulo de pleno direito qualquer estipulação de reajuste ou correção monetária de periodicidade inferior a 1 (um) ano, periodicidade esta que é contada a partir da data limite para apresentação da proposta ou do orçamento a que essa se referir.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"reajuste\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"Para a obtenção dos índices de reajuste será utilizado como termo inicial a data da referência orçamentária (01/12/2025) utilizada pela Contratante para a formação do orçamento estimado e como termo final o mesmo mês do ano subsequente.\"}]}",
+  "tokens_entrada": 12977,
+  "tokens_saida": 277
+}

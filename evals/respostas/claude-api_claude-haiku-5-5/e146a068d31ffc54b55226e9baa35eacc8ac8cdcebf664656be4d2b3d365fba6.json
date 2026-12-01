@@ -1,0 +1,9 @@
+{
+  "chave": "e146a068d31ffc54b55226e9baa35eacc8ac8cdcebf664656be4d2b3d365fba6",
+  "custo_usd": "0.0014008",
+  "latencia_ms": 2829,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 10575882.81, \"unidade\": \"reais\", \"trecho\": \"Contratação integrada para elaboração dos projetos básico e executivo, atualização da planilha orçamentária e execução do empreendimento de implantação e modernização do sistema de abastecimento de água de Pains-MG.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 10575882.81, \"unidade\": \"reais\", \"trecho\": \"Total: R$ 10.575.882,81\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": 8, \"unidade\": \"%\", \"trecho\": \"A Contratada deverá prestar garantia contratual correspondente a 8% (oito por cento) do valor inicial do contrato, nos termos dos arts. 96 a 102 da Lei Federal nº 14.133/2021.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"A planilha deverá indicar a data-base do orçamento, que servirá de marco para o reajuste (item 12.5), o sistema referencial de custos (SINAPI), o BDI e os encargos sociais adotados\"}]}",
+  "tokens_entrada": 11853,
+  "tokens_saida": 431
+}

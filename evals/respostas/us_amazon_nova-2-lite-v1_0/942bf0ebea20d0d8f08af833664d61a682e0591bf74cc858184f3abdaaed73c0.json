@@ -1,0 +1,9 @@
+{
+  "chave": "942bf0ebea20d0d8f08af833664d61a682e0591bf74cc858184f3abdaaed73c0",
+  "custo_usd": "0.00552596",
+  "latencia_ms": 3013,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Critério de Julgamento \\nX Menor Preço Maior Desconto \\n Por item Por lote X Global \"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Modo de Disputa X Aberto Aberto/Fechado Fechado/Aberto\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Simão\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O presente Edital tem por objeto a contratação de empresa especializada para execução de obras e serviços de engenharia destinados à interligação de rede de esgotamento sanitário no município de São Simão/SP\"}, {\"campo\": \"prazo_processo\", \"valor\": \"apresentacao_de_proposta\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Apresentação de \\nProposta Até 03/12/2026 às 09:30h (horário de Brasília) \"}, {\"campo\": \"prazo_processo\", \"valor\": \"abertura_da_licitacao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Abertura da licitação 03/12/2026 às 10:00h (horário de Brasília) \"}]}",
+  "tokens_entrada": 12637,
+  "tokens_saida": 493
+}

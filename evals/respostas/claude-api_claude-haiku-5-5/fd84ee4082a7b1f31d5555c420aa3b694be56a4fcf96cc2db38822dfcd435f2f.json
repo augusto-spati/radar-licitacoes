@@ -1,0 +1,9 @@
+{
+  "chave": "fd84ee4082a7b1f31d5555c420aa3b694be56a4fcf96cc2db38822dfcd435f2f",
+  "custo_usd": "0.0013202",
+  "latencia_ms": 586,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": []}",
+  "tokens_entrada": 13032,
+  "tokens_saida": 34
+}

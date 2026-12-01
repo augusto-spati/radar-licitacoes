@@ -1,0 +1,9 @@
+{
+  "chave": "5474626e4e729590f2a792124ef07c3995d178e689a351d19ddc1aea35551faa",
+  "custo_usd": "0.00461714",
+  "latencia_ms": 2246,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 3524101, \"unidade\": \"reais\", \"trecho\": \"9.1. O valor estimado total da contratação é de R$ 3.524.101,81 (três milhões, quinhentos e vinte e quatro mil, cento e um reais e oitenta e um centavos), conforme custos unitários apostos na tabela FDE – data base: julho/2026.\"}]}",
+  "tokens_entrada": 12733,
+  "tokens_saida": 151
+}

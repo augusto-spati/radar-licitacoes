@@ -1,0 +1,9 @@
+{
+  "chave": "201ca6cc19e7f9cd28929b5e18c4a647b2b90923be5a98a091de4f0521472092",
+  "custo_usd": "0.0009081",
+  "latencia_ms": 3250,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$336.622,80\", \"numero\": 336622.8, \"unidade\": \"reais\", \"trecho\": \"VALOR TOTAL DA CONTRATAÇÃO  R$336.622,80 (trezentos e trinta e seis mil seiscentos e vinte e dois reais e oitenta centavos)\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 329.890,38\", \"numero\": 329890.38, \"unidade\": \"reais\", \"trecho\": \"123 3.3.90.39.05.00.00.00 02.100.0251.0000 R$ 329.890,38 02\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 6732,42\", \"numero\": 6732.42, \"unidade\": \"reais\", \"trecho\": \"123 3.3.90.39.05.00.00.00 01.100.0251.0000 R$ 6732,42 01\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 336.622,80\", \"numero\": 336622.8, \"unidade\": \"reais\", \"trecho\": \"2.2  O valor global estimado de acordo com a Planilha orçamentária é de 336.622,80  (trezentos e trinta e seis mil seiscentos e vinte e dois reais e oitenta centavos).\"}]}",
+  "tokens_entrada": 13311,
+  "tokens_saida": 456
+}

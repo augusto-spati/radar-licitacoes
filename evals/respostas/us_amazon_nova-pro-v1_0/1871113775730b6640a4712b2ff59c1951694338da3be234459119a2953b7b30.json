@@ -1,0 +1,9 @@
+{
+  "chave": "1871113775730b6640a4712b2ff59c1951694338da3be234459119a2953b7b30",
+  "custo_usd": "0.0072592",
+  "latencia_ms": 4405,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"através de recursos orçamentários\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"As despesas serão pagas através de recursos orçamentários a conta da(s) funcional(is) programática(s) 12.122.4807.6351 no elemento econômico 3339.99.\"}, {\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": 0, \"unidade\": \"\", \"trecho\": \"O contratado é obrigado a aceitar, nas mesmas condições contratuais, os acréscimos ou supressões que se fizerem necessários, até o limite de 25% (vinte e cinco por cento) do valor inicial atualizado do contrato.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 1, \"unidade\": \"mês\", \"trecho\": \"As alterações contratuais deverão ser promovidas mediante celebração de termo aditivo, submetido à prévia aprovação da consultoria jurídica do contratante, salvo nos casos de justificada necessidade de antecipação de seus efeitos, hipótese em que a formalização do aditivo deverá ocorrer no prazo máximo de 1 (um) mês (art. 132 da Lei nº 14.133, de 2021).\"}]}",
+  "tokens_entrada": 7242,
+  "tokens_saida": 458
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "72f4f04f10de5e60715713e2f8a70d559f55d096ede085bbec2ad2da964168f4",
+  "custo_usd": "0.07322",
+  "latencia_ms": 8540,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 3, \"unidade\": \"dias uteis\", \"trecho\": \"devendo protocolar o pedido até 3 (três) dias úteis \\nantes da data da abertura do certame.\"}, {\"campo\": \"penalidade\", \"valor\": \"impedimento de licitar e contratar\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"impedirá o responsável \\nde licitar e contratar no âmbito da Administração Pública direta e indireta do ente \\nfederativo a qual pertencer o órgão ou entidade, pelo prazo máximo de 3 (três) anos.\"}, {\"campo\": \"penalidade\", \"valor\": \"perda da garantia de proposta por recusa em assinar o contrato\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"caracterizará o descumprimento total da \\nobrigação assumida e o sujeitará às penalidades e à imediata perda da garantia de \\nproposta em favor da UNICAMP.\"}, {\"campo\": \"penalidade\", \"valor\": \"declaração de inidoneidade para licitar ou contratar\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Poderá ser aplicada ao responsável a sanção de declaração de inidoneidade para \\nlicitar ou contratar, em decorrência da prática das infrações dispostas nos itens 9.1.4, \\n9.1.5, 9.1.6, 9.1.7 e 9.1.8\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"a \\ndeclaração de que cumpre as exigências de reserva de cargos para pessoa com \\ndeficiência e para reabilitado da Previdência Social\"}]}",
+  "tokens_entrada": 13285,
+  "tokens_saida": 1004
+}

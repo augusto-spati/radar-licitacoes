@@ -1,0 +1,9 @@
+{
+  "chave": "522856cfb16a06005eebebfaff6896e4a92a97ff4d79873f2a28fad87ffdaf8e",
+  "custo_usd": "0.001513",
+  "latencia_ms": 1317,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"execução de obra civil de saneamento, construção de simulador físico de redes e ramais de água e esgoto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Contratação de empresa especializada para execução de obra civil e de saneamento visando à construção de um simulador físico de redes e ramais de água e esgoto\"}, {\"campo\": \"subcontratacao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os materiais/equipamentos a serem aplicados nas obras\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Não será exigido treinamento operacional ou entrega técnica funcional\"}]}",
+  "tokens_entrada": 13730,
+  "tokens_saida": 280
+}

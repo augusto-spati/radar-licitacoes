@@ -1,0 +1,9 @@
+{
+  "chave": "534d12abea5a1a39c74e585e8060b87897f456776edd8454a45c65fe992e60c6",
+  "custo_usd": "0.00511951",
+  "latencia_ms": 2741,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Pains-MG\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O Município de Pains-MG\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"execução das obras, fornecimento e instalação dos equipamentos e sistemas, realização dos testes e comissionamento, e entrega em condições de operação do sistema de abastecimento de água\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O critério de julgamento será o de menor preço\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"modo de disputa aberto\"}, {\"campo\": \"prazo_processo\", \"valor\": \"sessao\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"data da abertura da sessão pública\"}, {\"campo\": \"prazo_processo\", \"valor\": \"visita_tecnica\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"período da visita técnica\"}]}",
+  "tokens_entrada": 12272,
+  "tokens_saida": 389
+}

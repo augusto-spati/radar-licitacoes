@@ -1,0 +1,9 @@
+{
+  "chave": "cc0d6acb9defb94e9fcca90de16c80ae4408a0c4911643f8188aee2642dd10b2",
+  "custo_usd": "0.0016752",
+  "latencia_ms": 2222,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"São Carlos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"IMPLANTAÇÃO DE MACROMEDIDORES NO MUNICÍPIO DE SÃO CARLOS - SP\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 20, \"unidade\": \"dias\", \"trecho\": \"Os reparos devem ser feitos num prazo máximo de 20 dias após sua localização.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipe\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"mobilização e deslocamento de equipe e equipamentos (inclusive para eventuais visitas improdutivas)\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Cada vazamento encontrado deve ser registrado em um relatório apropriado.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"produtividade\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Os reparos devem ser feitos num prazo máximo de 20 dias após sua localização.\"}, {\"campo\": \"penalidade\", \"valor\": \"reparo de serviços em desconformidade: demolir e refazer os trabalhos impugnados\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Ficará a CONTRATADA obrigado a demolir e a refazer os trabalhos impugnados logo após o recebimento da Ordem de Serviço correspondente, sendo por sua conta exclusivas as despesas decorrentes dessas providências, ficando a etapa correspondente considerada não concluída.\"}]}",
+  "tokens_entrada": 13812,
+  "tokens_saida": 588
+}

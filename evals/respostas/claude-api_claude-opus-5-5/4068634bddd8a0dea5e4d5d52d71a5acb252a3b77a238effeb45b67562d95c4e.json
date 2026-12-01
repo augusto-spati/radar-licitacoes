@@ -1,0 +1,9 @@
+{
+  "chave": "4068634bddd8a0dea5e4d5d52d71a5acb252a3b77a238effeb45b67562d95c4e",
+  "custo_usd": "0.076404",
+  "latencia_ms": 9013,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"limite cumulativo das multas com extinção do contrato\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"são cumulativas e serão aplicadas até o limite de 30% (trinta por cento) do valor total da(s) obra(s) penalizada(s), quando este ajuste poderá ser extinguido e aplicado o impedimento de licitar e contratar com a Administração Pública, pelo prazo de até 03 (três) anos.\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso (fórmula)\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"M = 0,4 (n/p)2 v.\"}, {\"campo\": \"penalidade\", \"valor\": \"impedimento de licitar e contratar por até 3 anos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"impedimento de licitar e contratar com a Administração Pública direta e indireta do Estado de São Paulo, pelo prazo de até 3 (três) anos.\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por paralisação\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A paralisação da obra;\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por atraso injustificado no início da obra\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O atraso injustificado para início da obra após a assinatura deste contrato;\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por lentidão na execução\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A lentidão do seu cumprimento, levando a FDE a concluir pela impossibilidade de conclusão da obra, no prazo estipulado;\"}]}",
+  "tokens_entrada": 13611,
+  "tokens_saida": 1098
+}

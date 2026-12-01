@@ -1,0 +1,9 @@
+{
+  "chave": "34705a6c7706faddcb053fb0d2c43aadcc789fd73fe2315512b8a3823f6ce88b",
+  "custo_usd": "0.0016381",
+  "latencia_ms": 1604,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"4.3. Não é admitida a subcontratação do objeto contratual.\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"Limpeza e desobstrução mecânica em sistemas de drenagem pluvial/esgotamento sanitário através de veículo tipo caminhão com aspiração a vácuo e hidrojato\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"LIMPEZA E DESOBSTRUÇÃO MECÂNICA EM SISTEMAS DE DRENAGEM PLUVIAL /ESGOTAMENTO SANITÁRIO DE PRÉDIOS E OU ÁREAS PÚBLICAS, ATRAVÉS DE VEICULO TIPO CAMINHÃO\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A licitação será realizada em único item.\"}]}",
+  "tokens_entrada": 14486,
+  "tokens_saida": 379
+}

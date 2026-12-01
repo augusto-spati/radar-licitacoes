@@ -1,0 +1,9 @@
+{
+  "chave": "f80e042fad3c8617bb980a4c79864487dcb00f9673961f544cb77d237e6dfc1f",
+  "custo_usd": "0.067988",
+  "latencia_ms": 7652,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 27.58, \"unidade\": \"%\", \"trecho\": \"BDI 27,58% 82,74R$ Total de Materiais 382,74R$\"}]}",
+  "tokens_entrada": 13507,
+  "tokens_saida": 698
+}

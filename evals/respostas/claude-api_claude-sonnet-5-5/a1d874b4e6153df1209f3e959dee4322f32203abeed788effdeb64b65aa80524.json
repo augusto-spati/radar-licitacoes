@@ -1,0 +1,9 @@
+{
+  "chave": "a1d874b4e6153df1209f3e959dee4322f32203abeed788effdeb64b65aa80524",
+  "custo_usd": "0.049142",
+  "latencia_ms": 7832,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execução do contrato (caução em dinheiro, seguro garantia ou fiança bancária)\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A Contratada prestará a título de garantia de execução contratual o correspondente a 5% (cinco\\npor cento) do valor total do contrato\"}, {\"campo\": \"mobilizacao\", \"valor\": \"prazo\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O início do prazo de execução dos contratos se dará em até 30 (trinta) dias da data do contrato\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"sla\", \"numero\": 24, \"unidade\": \"horas\", \"trecho\": \"A Contratada compromete-se a atender às determinações da fiscalização da Sanepar no prazo \\nmáximo de 24 horas\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Comprovar o vínculo do(s) profissional(ais) responsável(eis) técnico(s), indicado(s) no Modelo \\nC\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão do contrato por não apresentação da garantia de execução\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"assim como a não apresentação do documento acarretará a rescisão do contrato, com aplicação das penalidades cabíveis.\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão contratual por descumprimento de obrigações trabalhistas, previdenciárias e sociais\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ensejará a aplicação das sanções \\ncabíveis, podendo culminar com a rescisão contratual.\"}]}",
+  "tokens_entrada": 17846,
+  "tokens_saida": 1345
+}

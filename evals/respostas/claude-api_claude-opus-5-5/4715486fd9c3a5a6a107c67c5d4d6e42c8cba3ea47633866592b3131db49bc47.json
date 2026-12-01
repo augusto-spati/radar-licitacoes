@@ -1,0 +1,9 @@
+{
+  "chave": "4715486fd9c3a5a6a107c67c5d4d6e42c8cba3ea47633866592b3131db49bc47",
+  "custo_usd": "0.022076",
+  "latencia_ms": 4704,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": []}",
+  "tokens_entrada": 3434,
+  "tokens_saida": 417
+}

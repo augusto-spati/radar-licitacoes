@@ -1,0 +1,9 @@
+{
+  "chave": "5cf76c2c7f113bae713866e01882674462b4bc4b70dedd0d3aa0613381273000",
+  "custo_usd": "0.077504",
+  "latencia_ms": 12063,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Bituruna\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Loteamento Sonho Meu ao sistema da SANEPAR, no Município de Bituruna/PR\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 4, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução: quatro meses.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 23.52, \"unidade\": \"%\", \"trecho\": \"BDI REFERENCIAL - REDE COLETORA DE ESGOTO (23,52%)\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 445737.47, \"unidade\": \"reais\", \"trecho\": \"planilha municipal consolidada com BDI de 23,52% (R$ 445.737,47)\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Declaração Formal de Dispensa de Visita Técnica\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"indicar a V.Sas. o(s) profissional(is) Responsável(is) Técnico(s) que atuarão na execução do \\ncontrato\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"na o emprega menor de dezoito anos em trabalho noturno, \\nperigoso ou insalubre\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"registro_conselho\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"a certida o de registro com visto do CREA-PR e/ou CAU-PR caso na o seja \\nregistrada no Estado do Parana\"}]}",
+  "tokens_entrada": 12416,
+  "tokens_saida": 1392
+}

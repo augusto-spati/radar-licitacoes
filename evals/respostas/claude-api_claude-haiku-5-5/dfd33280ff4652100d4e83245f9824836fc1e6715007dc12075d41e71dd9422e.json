@@ -1,0 +1,9 @@
+{
+  "chave": "dfd33280ff4652100d4e83245f9824836fc1e6715007dc12075d41e71dd9422e",
+  "custo_usd": "0.0013708",
+  "latencia_ms": 726,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"11.1. Não haverá exigência de garantia contratual da execução.\"}]}",
+  "tokens_entrada": 13238,
+  "tokens_saida": 94
+}

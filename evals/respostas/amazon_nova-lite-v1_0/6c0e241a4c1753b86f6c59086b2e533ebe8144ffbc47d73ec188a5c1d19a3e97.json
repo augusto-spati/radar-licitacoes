@@ -1,0 +1,9 @@
+{
+  "chave": "6c0e241a4c1753b86f6c59086b2e533ebe8144ffbc47d73ec188a5c1d19a3e97",
+  "custo_usd": "0.0009216",
+  "latencia_ms": 3175,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.1.1. SICAF;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_municipal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"7.1.6. Relação de apenados publicada pelo Tribunal de Contas do Estado de São Paulo (https://www.tce.sp.gov.br);\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"8.7. A habilitação será verificada por meio do Sicaf, quanto aos documentos por ele abrangidos.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_municipal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"8.10.1. Os documentos relativos à regularidade fiscal especificados na documentação que integra este Edital como Anexo somente serão exigidos, em qualquer caso, em momento posterior ao julgamento das propostas, e apenas do licitante mais bem classificado.\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_municipal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"8.15.1. Havendo alguma restrição no que tange à regularidade fiscal e trabalhista, o licitante habilitado nas condições da subdivisão anterior deverá comprovar sua regularização sob pena de decadência, sem prejuízo da aplicação das sanções cabíveis, mediante a apresentação das competentes certidões negativas de débitos, ou positivas com efeito de negativa, no prazo de 5 (cinco) dias úteis, contado a partir do momento em que o licitante for declarado vencedor do certame, prorrogável por igual período, a critério da Administração.\"}]}",
+  "tokens_entrada": 13468,
+  "tokens_saida": 473
+}

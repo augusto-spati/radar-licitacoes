@@ -1,0 +1,9 @@
+{
+  "chave": "40f520cc3ed0315744e04726b19bfa38ab4c0c3765babd6fe6cbf463ed0ef1b0",
+  "custo_usd": "0.00080172",
+  "latencia_ms": 1690,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro no CREA ou no CAU\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"certificação da ABENDI (ou outra certificação)\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"indicação de responsável técnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"forma de vínculo exigida com a empresa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12634,
+  "tokens_saida": 182
+}

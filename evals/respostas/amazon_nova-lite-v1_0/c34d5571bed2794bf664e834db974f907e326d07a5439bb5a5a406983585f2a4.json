@@ -1,0 +1,9 @@
+{
+  "chave": "c34d5571bed2794bf664e834db974f907e326d07a5439bb5a5a406983585f2a4",
+  "custo_usd": "0.00087048",
+  "latencia_ms": 3205,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"30 (trinta) dias\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"O início do prazo de execução dos contratos se dará em até 30 (trinta) dias da data do contrato, e sua contagem será iniciada no dia imediatamente posterior à data da ordem de serviço.\"}, {\"campo\": \"pagamento\", \"valor\": \"mensal\", \"numero\": 1, \"unidade\": \"meses\", \"trecho\": \"A Sanepar procederá à avaliação mensal da qualidade das obras contratadas, por meio de seus dispositivos internos de avaliação dispostos nos anexos do edital.\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão contratual\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"O descumprimento total ou parcial das responsabilidades assumidas pela Contratada, quanto às obrigações e encargos sociais, previdenciários e trabalhistas, ensejará a aplicação das sanções cabíveis, podendo culminar com a rescisão contratual.\"}, {\"campo\": \"mobilizacao\", \"valor\": \"10 (dez) dias\", \"numero\": 10, \"unidade\": \"dias\", \"trecho\": \"A Contratada deverá apresentar à Sanepar a garantia de execução do contrato, na Unidade Gestora, impreterivelmente, em até 10 (dez) dias após a assinatura do contrato.\"}, {\"campo\": \"reajuste\", \"valor\": \"reajustes cujo direito já tenha sido adquirido\", \"numero\": 1, \"unidade\": \"meses\", \"trecho\": \"Suspensão da concessão de novos índices de reajuste, sem prejuízo do pagamento dos reajustes cujo direito já tenha sido adquirido;\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12628,
+  "tokens_saida": 470
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "225d8c9e6fc0425fde09bc3ff5f6c37701a3fdd4c87f59784ac4f305a6908ab3",
+  "custo_usd": "0.00086664",
+  "latencia_ms": 3331,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro ativo em seus respectivos conselhos profissionais\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Todos os profissionais responsáveis deverão possuir registro ativo em seus respectivos conselhos profissionais, além de experiência comprovada na execução de serviços semelhantes.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"experiência comprovada na execução de serviços semelhantes\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Todos os profissionais responsáveis deverãó possuir registro ativo em seus respectivos conselhos profissionais, além de experiência comprovada na execução de serviços semelhantes.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O valor definitivo será estabelecido mediante pesquisa de preços junto a contratações similares realizadas por órgãos públicos, bancos oficiais de preços, sistemas referenciais, atas de registro de preços, propostas comerciais e demais fontes admitidas pela Lei nº 14.133/2021.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12568,
+  "tokens_saida": 469
+}

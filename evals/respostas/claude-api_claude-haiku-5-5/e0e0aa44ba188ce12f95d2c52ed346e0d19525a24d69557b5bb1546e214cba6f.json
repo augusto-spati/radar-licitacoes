@@ -1,0 +1,9 @@
+{
+  "chave": "e0e0aa44ba188ce12f95d2c52ed346e0d19525a24d69557b5bb1546e214cba6f",
+  "custo_usd": "0.0004724",
+  "latencia_ms": 2507,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"exigencia_operacional\", \"valor\": \"Técnico de Segurança do Trabalho em tempo integral no canteiro para serviços com mais de 50 funcionários\", \"numero\": 50, \"unidade\": \"funcionários\", \"trecho\": \"Os serviços com mais de 50 (cinquenta) funcionários devem ter um Técnico de Segurança do Trabalho em tempo integral no canteiro.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"Não manter mais de 100 m de vala aberta sem assentamento da tubulação\", \"numero\": 100, \"unidade\": \"m\", \"trecho\": \"A Contratada não poderá manter mais de 100 m de vala aberta sem o respectivo assentamento da tubulação.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"Recomposição do pavimento com camada de CBUQ de espessura mínima de 3 cm, compactada\", \"numero\": 3, \"unidade\": \"cm\", \"trecho\": \"A recomposição do pavimento será feita com camada de CBUQ de espessura mínima de 3 cm, compactada.\"}, {\"campo\": \"penalidade\", \"valor\": \"Multa por dia de atraso injustificado na execução, calculada sobre o valor da parcela em atraso\", \"numero\": 0.5, \"unidade\": \"%\", \"trecho\": \"Pelo atraso injustificado na execução, a Contratada ficará sujeita a multa de 0,5% (meio por cento) por dia de atraso, calculada sobre o valor da parcela em atraso.\"}, {\"campo\": \"pagamento\", \"valor\": \"Remuneração variável devida ao atingir meta de 50% de redução das perdas na área de atuação\", \"numero\": 50, \"unidade\": \"%\", \"trecho\": \"A remuneração variável será devida quando a Contratada atingir a meta de 50% (cinquenta por cento) de redução das perdas na área de atuação.\"}]}",
+  "tokens_entrada": 1324,
+  "tokens_saida": 680
+}

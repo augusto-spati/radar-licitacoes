@@ -1,0 +1,9 @@
+{
+  "chave": "6cc27399192efdb3082bb135ac5304e319c2321463029e770f2f10b07fd7b882",
+  "custo_usd": "0.0008865",
+  "latencia_ms": 2386,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"o orçamento estimado é sigiloso\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Paulo\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"obras e serviços a serem executados no município de São Paulo\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 30, \"unidade\": \"dias\", \"trecho\": \"pagamento mensal, no prazo de 30 (trinta) dias\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": 0.1, \"unidade\": \"%\", \"trecho\": \"multa de 0,1% (um décimo por cento) por dia de atraso\"}, {\"campo\": \"mobilizacao\", \"valor\": \"equipe\", \"numero\": 3, \"unidade\": \"un\", \"trecho\": \"equipe mínima de 3 (três) pessoas\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": 6, \"unidade\": \"meses\", \"trecho\": \"reajuste anual, com base no IPCA\"}]}",
+  "tokens_entrada": 13527,
+  "tokens_saida": 312
+}

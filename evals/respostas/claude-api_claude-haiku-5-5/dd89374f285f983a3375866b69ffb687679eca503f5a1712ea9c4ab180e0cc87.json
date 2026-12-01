@@ -1,0 +1,9 @@
+{
+  "chave": "dd89374f285f983a3375866b69ffb687679eca503f5a1712ea9c4ab180e0cc87",
+  "custo_usd": "0.0013554",
+  "latencia_ms": 1008,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"caução\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"11. Garantia/Caução: 5% (cinco por cento) do valor da contratação, conforme item 10.13 do edital.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Do valor unitário na proposta: Com no máximo 02 (duas) casas decimais.\"}]}",
+  "tokens_entrada": 12634,
+  "tokens_saida": 184
+}

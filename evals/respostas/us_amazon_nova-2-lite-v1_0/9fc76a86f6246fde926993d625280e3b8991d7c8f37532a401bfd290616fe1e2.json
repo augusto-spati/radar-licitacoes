@@ -1,0 +1,9 @@
+{
+  "chave": "9fc76a86f6246fde926993d625280e3b8991d7c8f37532a401bfd290616fe1e2",
+  "custo_usd": "0.00474738",
+  "latencia_ms": 2177,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"01 - VALOR GLOBAL: R$ ______________ (______________).\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execucao do contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"19.1 Por ocasiao da assinatura do contrato sera exigida da licitante vencedora prestacao de garantia para cumprimento deste, em favor desta Prefeitura, correspondendo a 5% (cinco por cento) do seu valor global, conforme disposicao contida no art. 98 da Lei nº 14.133/21 e suas alteracoes.\"}]}",
+  "tokens_entrada": 12786,
+  "tokens_saida": 192
+}

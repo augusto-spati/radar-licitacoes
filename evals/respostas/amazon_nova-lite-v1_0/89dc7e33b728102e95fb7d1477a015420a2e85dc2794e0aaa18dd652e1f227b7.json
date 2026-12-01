@@ -1,0 +1,9 @@
+{
+  "chave": "89dc7e33b728102e95fb7d1477a015420a2e85dc2794e0aaa18dd652e1f227b7",
+  "custo_usd": "0.00079356",
+  "latencia_ms": 1486,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"5% (cinco por cento) do valor total do contrato\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"A Contratada prestará a título de garantia de execução contratual o correspondente a 5% (cinco por cento) do valor total do contrato e será atualizada, nas mesmas condições, na hipótese de modificação do contrato originalmente pactuado.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12610,
+  "tokens_saida": 154
+}

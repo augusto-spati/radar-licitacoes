@@ -1,0 +1,9 @@
+{
+  "chave": "1c7e52ccfb2a68b9604c715a46b8b68d94513fb1a59470d7832d297e2ebac17b",
+  "custo_usd": "0.017944",
+  "latencia_ms": 3324,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O custo estimado da contratação possui caráter sigiloso e será tornado público apenas e\"}]}",
+  "tokens_entrada": 3051,
+  "tokens_saida": 287
+}

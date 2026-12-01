@@ -1,0 +1,9 @@
+{
+  "chave": "b78a70934a3628e8e43cacdc185635e42d8056ee7474cdc3c8fd809c7543e99c",
+  "custo_usd": "0.0013835",
+  "latencia_ms": 2183,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"ANEXO V - MODELO DE ATESTADO DE VISITA TÉCNICA -  \\nFACULTATIVO\"}]}",
+  "tokens_entrada": 13235,
+  "tokens_saida": 120
+}

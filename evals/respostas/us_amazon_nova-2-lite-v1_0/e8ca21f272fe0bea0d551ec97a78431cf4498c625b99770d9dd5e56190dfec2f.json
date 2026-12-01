@@ -1,0 +1,9 @@
+{
+  "chave": "e8ca21f272fe0bea0d551ec97a78431cf4498c625b99770d9dd5e56190dfec2f",
+  "custo_usd": "0.00550297",
+  "latencia_ms": 9376,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"As microempresas e empresas de pequeno porte que pretendem usar do direito de preferência no critério de desempate, quando do julgamento das propostas, nos termos da Lei Complementar Federal nº 123, de 14 de dezembro de 2006, deverão efetuar corretamente o cadastro na plataforma eletrônica com o devido enquadramento e, também, apresentar declaração de que estão enquadradas como Microempresa ou Empresa de Pequeno Porte (conforme o caso) nos termos do artigo 3º da citada Lei Complementar, podendo ainda assinalar a opção indicativa desse enquadramento na Declaração Conjunta do Anexo III, que deverá ser apresentada juntamente com os documentos de habilitação, a serem anexados na plataforma eletrônica.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O licitante deverá observar as datas e os horários limites previstos para o preenchimento da proposta comercial e para o envio dos documentos de habilitação na plataforma eletrônica, atentando também para a data e horário de início da disputa de lances. Fica desde já ressaltado que a não apresentação (por meio de anexo na plataforma em que será realizado o pregão) da proposta atualizada e dos documentos de habilitação, conforme exigido no edital, implicará em inabilitação automática do licitante.\"}]}",
+  "tokens_entrada": 12309,
+  "tokens_saida": 524
+}

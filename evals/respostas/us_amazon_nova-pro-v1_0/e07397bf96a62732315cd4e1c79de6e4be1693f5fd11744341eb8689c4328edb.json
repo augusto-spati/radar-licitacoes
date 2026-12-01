@@ -1,0 +1,9 @@
+{
+  "chave": "e07397bf96a62732315cd4e1c79de6e4be1693f5fd11744341eb8689c4328edb",
+  "custo_usd": "0.0126792",
+  "latencia_ms": 6999,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"3.1.É vedada a subcontratação.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"2.2. O prazo de vigência do contrato e execução dos serviços será de 12 (doze) meses,\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": 15, \"unidade\": \"dias\", \"trecho\": \"6.7. O pagamento dar-se-á em até 15 (dias) contados da liquidação da respectiva Nota Fiscal,\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"7.8. Após o interregno de um ano, mediante pedido justificado da CONTRATADA e desde que deferido o pedido pela CONTRATANTE, os preços iniciais poderão ser reajustados, mediante a aplicação, pelo contratante, do índice IPCA, exclusivamente para as obrigações iniciadas e concluídas após a ocorrência da anualidade.\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"seguro-garantia\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"9.1. A contratação conta com garantia de execução, nos moldes dos arts. 96 e ss. da Lei nº 14.133, de 2021, em valor correspondente a 5% (cinco por cento) do valor inicial/total/anual do contrato., no valor de R$ ________, na modalidade ________________.\"}]}",
+  "tokens_entrada": 13317,
+  "tokens_saida": 633
+}

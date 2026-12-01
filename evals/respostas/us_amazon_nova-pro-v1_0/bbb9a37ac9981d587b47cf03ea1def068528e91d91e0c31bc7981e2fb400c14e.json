@@ -1,0 +1,9 @@
+{
+  "chave": "bbb9a37ac9981d587b47cf03ea1def068528e91d91e0c31bc7981e2fb400c14e",
+  "custo_usd": "0.0123384",
+  "latencia_ms": 4316,
+  "modelo": "us.amazon.nova-pro-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"o município de Trindade/PE estabelece neste ato convocatório prioridade de contratação para as microempresas e empresas de pequeno porte, sediadas local ou regionalmente, até o limite de 10% (dez por cento) do melhor preço válido\"}, {\"campo\": \"pagamento\", \"valor\": \"após liquidação da despesa\", \"numero\": 25, \"unidade\": \"dias\", \"trecho\": \"O pagamento será efetuado no prazo de até 25 (vinte e cinco) dias contados da finalização da liquidação da despesa\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por atraso\", \"numero\": 0.1, \"unidade\": \"%\", \"trecho\": \"Moratória de 0,1% (zero virgula um por cento) por dia de atraso injustificado sobre o valor da parcela inadimplida, até o limite de 90 (noventa) dias\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"o município de Trindade/PE\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"pela variação acumulada do Índice Nacional de Preços ao Consumidor Amplo (IPCA/IBGE)\"}]}",
+  "tokens_entrada": 13919,
+  "tokens_saida": 376
+}

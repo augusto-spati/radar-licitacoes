@@ -1,0 +1,9 @@
+{
+  "chave": "baf2204726d09b0285c8c5b61d7e036b7885e50fbe775a91511932b5cb849380",
+  "custo_usd": "0.00101262",
+  "latencia_ms": 3822,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 29.853.747,76\", \"numero\": 29853747.76, \"unidade\": \"reais\", \"trecho\": \"R$ 29.853.747,76\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto/SP\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Prestão de serviços de atendimento a usuários do Serviço Municipal Autônomo de Água e Esgoto – SeMAE do Município de São José do Rio Preto/SP, incluindo os Distritos de Talhados e de Engenheiro Schimitt, com fornecimento de equipamento e mão de obra necessária para execução do objeto.\"}, {\"campo\": \"pagamento\", \"valor\": \"Medição Mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Medição Mensal 2.080.283,72 256.557,02 150.971,58 2.080.283,72 256.557,02 150.971,58 2.080.283,72 256.557,02 150.971,58\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por paralisação\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 14757,
+  "tokens_saida": 530
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "e5ba47599ea2f80d2da4bf56b72d785e8e0767cc52ec7f5e76c04d0a950b7466",
+  "custo_usd": "0.041312",
+  "latencia_ms": 11701,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa por recurso meramente procrastinatório\", \"numero\": 2, \"unidade\": \"%\", \"trecho\": \"2% (dois por cento) do valor máximo estabelecido para a licitação em questão;\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por não regularização da documentação de habilitação (ME/EPP)\", \"numero\": 2, \"unidade\": \"%\", \"trecho\": \"pelo mesmo período, a pedido justificado da Licitante, multa correspondente a 2% (dois por cento) do valor \"}, {\"campo\": \"penalidade\", \"valor\": \"multa por atraso na entrega da garantia contratual\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"do contrato, incidirá multa correspondente a 5% (cinco por cento) sobre o valor total da garantia; \"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão contratual por inexecução\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"e) no caso de inexecução com consequente rescisão contratual, incidirá sanção administrativa,\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por falta grave: não pagamento de salário, vale-transporte e auxílio alimentação\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PARÁGRAFO PRIMEIRO: Constitui falta grave o não pagamento de salário, de vale-transporte e de \"}, {\"campo\": \"reajuste\", \"valor\": \"INCC\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"A = INCC - Índice Nacional da Construção Civil - Mão de Obra - Código 1465152\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"B = IPCA - Índice de Preços ao Consumidor Amplo – IBGE\"}]}",
+  "tokens_entrada": 11681,
+  "tokens_saida": 1795
+}

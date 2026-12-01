@@ -1,0 +1,9 @@
+{
+  "chave": "92a3764df6850e8d8a9a0660bde46f133bfbd3305d813d8ee972748812a837a2",
+  "custo_usd": "0.00420948",
+  "latencia_ms": 1238,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"subcontratacao\", \"valor\": \"vedada\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"16.1 - Devido a unicidade do fornecimento, é vedada a subcontratação.\"}]}",
+  "tokens_entrada": 11981,
+  "tokens_saida": 93
+}

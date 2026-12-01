@@ -1,0 +1,9 @@
+{
+  "chave": "6eaeaebae99f066dd869024b367556921665d10153d4cafd2bfcaf155e9a7d04",
+  "custo_usd": "0.0016447",
+  "latencia_ms": 2459,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"Prazo de execução dos serviços será de 12 (doze) meses contados da data constante da emissão da ordem de Serviços\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Prazo de execução dosserviçosserá de 12 (doze) meses contados da data constante da emissão da ordem de Serviços pelo setor responsável pela gestão do objeto.\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"tecnica_e_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"para o tipo “Técnica e Preço”, com a atribuição de pontos às diversas partes da “PROPOSTA TÉCNICA” e da “PROPOSTA DE PREÇO”.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Rafard\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"contratação de empresa especializada para a revisão do Plano Municipal de Saneamento Básico do Município de Rafard/SP\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"Apresentação de visão geral do status da execução das ações planejadas no plano vigente e do nível de atingimento dos objetivos e metas\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A contratada deverá elaborar a Revisão do PMSB, apresentando uma visão geral, de modo a demonstrar o “status” da execução das ações planejadas no plano vigente e o nível de atingimento dos objetivos e metas estipulados no mesmo.\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"Cada etapa deverá ser formalmente aprovada antes do início da etapa subsequente\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Cada etapa deverá ser formalmente aprovada antes do início da etapa subsequente, garantindo a rastreabilidade e a qualidade do processo.\"}]}",
+  "tokens_entrada": 13077,
+  "tokens_saida": 674
+}

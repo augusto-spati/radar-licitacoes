@@ -1,0 +1,9 @@
+{
+  "chave": "634025152d79ae89c00dfcd0d756aefc18ca10b54c650d20882c8215bbb79783",
+  "custo_usd": "0.00148",
+  "latencia_ms": 797,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_contratual\", \"valor\": \"seguro-garantia\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"c) A garantia será de 5% (cinco por cento) do valor inicial do contrato.\"}]}",
+  "tokens_entrada": 14255,
+  "tokens_saida": 109
+}

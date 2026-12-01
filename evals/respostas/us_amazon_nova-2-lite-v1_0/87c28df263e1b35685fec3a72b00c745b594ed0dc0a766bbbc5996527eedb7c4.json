@@ -1,0 +1,9 @@
+{
+  "chave": "87c28df263e1b35685fec3a72b00c745b594ed0dc0a766bbbc5996527eedb7c4",
+  "custo_usd": "0.00501974",
+  "latencia_ms": 1738,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O preço global ofertado corresponde à única remuneração para execução dos serviços, objeto da presente licitação, devendo a licitante verificar todas as condições necessárias à perfeita e total execução do serviço.\"}]}",
+  "tokens_entrada": 13753,
+  "tokens_saida": 175
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "20188318aceaadf3b136ce8f6fdc33520427ecc1bdf9febe0d4cb5acf4b6e3ab",
+  "custo_usd": "0.0008712",
+  "latencia_ms": 3328,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"serviços de perfuração e detonação de rocha branda/rocha dura\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Execução de serviços de perfuração e detonação de rocha branda/rocha dura, devem ser acompanhados por profissional com habilitação exigida por Lei para estes serviços (engenheiro de minas, engenheiro civil, geólogo, técnico em mineração, que deve possuir registro específico no CREA /CRT) e emissão de ART;\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"serviços de transporte de explosivos\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"por meio de equipamentos mecânicos, manual ou com uso de explosivos (com profissional habilitado), nas profundidades indicadas nos projetos\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"engenheiro de minas, engenheiro civil, geólogo, técnico em mineração, que deve possuir registro específico no CREA /CRT\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A contratada é responsável por solicitar e providenciar os documentos necessários junto à prefeitura ou demais órgãos para obter os alvarás para execução da obra.\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 285, \"unidade\": \"dias\", \"trecho\": \"UC 5 – Start-up do sistema elétrico * 285\"}]}",
+  "tokens_entrada": 12864,
+  "tokens_saida": 414
+}

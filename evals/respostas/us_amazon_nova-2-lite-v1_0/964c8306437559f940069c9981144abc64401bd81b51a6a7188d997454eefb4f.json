@@ -1,0 +1,9 @@
+{
+  "chave": "964c8306437559f940069c9981144abc64401bd81b51a6a7188d997454eefb4f",
+  "custo_usd": "0.00539231",
+  "latencia_ms": 2453,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será admitida a participação de pessoas jurídicas em consórcio, mediante:\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 20, \"unidade\": \"%\", \"trecho\": \"4.1. É permitida a subcontratação parcial do objeto, até o limite de 20% (vinte por cento) dos parâmetros do contrato, nas seguintes condições:\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"8.4.3. Microempreendedor Individual - MEI: Certificado da Condição de Microempreendedor Individual - CCMEI, cuja aceitação ficará condicionada à verificação da autenticidade no sítio https://www.gov.br/empresas-e-negocios/pt-br/empreendedor;\"}]}",
+  "tokens_entrada": 13632,
+  "tokens_saida": 325
+}

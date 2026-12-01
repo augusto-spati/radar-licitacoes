@@ -1,0 +1,9 @@
+{
+  "chave": "19915f336bd3d1cc72e63bc70b55d286a220a113d9173b92ce6dde99d35f99a6",
+  "custo_usd": "0.018084",
+  "latencia_ms": 4616,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": 5, \"unidade\": \"dias uteis\", \"trecho\": \"Após a assinatura da Ordem de Serviço pela CONTRATADA, no prazo máximo de 5 (cinco) dias úteis, a CONTRATADA deve apresentar, à área gestora do empreendimento, um Plano de Trabalho\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A reunião de início de contrato deverá ser realizada com a presença do Engenheiro Responsável Técnico designado pela CONTRATADA\"}]}",
+  "tokens_entrada": 1851,
+  "tokens_saida": 534
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "49c33d84136d24689ffd94bf750db2198f54eb9ac39d83d77233e6a9f1ed63f2",
+  "custo_usd": "0.00093006",
+  "latencia_ms": 2495,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_municipal\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_trabalhista\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_fgts\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_estadual\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_falencia\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"consorcio\", \"valor\": \"permitido\", \"numero\": 1, \"unidade\": \"\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": 1, \"unidade\": \"\"}]}",
+  "tokens_entrada": 14265,
+  "tokens_saida": 309
+}

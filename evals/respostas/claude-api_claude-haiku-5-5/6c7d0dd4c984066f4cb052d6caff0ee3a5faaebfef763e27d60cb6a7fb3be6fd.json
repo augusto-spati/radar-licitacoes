@@ -1,0 +1,9 @@
+{
+  "chave": "6c7d0dd4c984066f4cb052d6caff0ee3a5faaebfef763e27d60cb6a7fb3be6fd",
+  "custo_usd": "0.000358",
+  "latencia_ms": 1316,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CRITÉRIO DE JULGAMENTO: menor preço\"}, {\"campo\": \"modo_disputa\", \"valor\": \"aberto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"MODO DE DISPUTA: aberto\"}, {\"campo\": \"me_epp\", \"valor\": \"exclusiva\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PARTICIPAÇÃO EXCLUSIVA\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São Manuel\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"limpeza e desentupimento de tubulações de rede de esgotos, bueiros, fossas, caixas de gorduras, bocas de lobo e galerias de águas pluviais do Município\"}]}",
+  "tokens_entrada": 1965,
+  "tokens_saida": 323
+}

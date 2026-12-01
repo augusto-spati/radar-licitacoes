@@ -1,0 +1,9 @@
+{
+  "chave": "dc6e4e3f4f51081dc422d89583f2aa7f884147bcb4f528f0cf8a92f929e6c3e4",
+  "custo_usd": "0.00049662",
+  "latencia_ms": 1399,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro no CREA ou no CAU\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"- O modelo de gestão do contrato será aquele definido no Termo de Referência (Anexo I), o qual deverá ser fielmente seguido pelas partes contratantes.\"}]}",
+  "tokens_entrada": 7889,
+  "tokens_saida": 97
+}

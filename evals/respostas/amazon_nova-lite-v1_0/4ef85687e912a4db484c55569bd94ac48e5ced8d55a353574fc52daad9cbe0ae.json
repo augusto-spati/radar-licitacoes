@@ -1,0 +1,9 @@
+{
+  "chave": "4ef85687e912a4db484c55569bd94ac48e5ced8d55a353574fc52daad9cbe0ae",
+  "custo_usd": "0.0008742",
+  "latencia_ms": 1457,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro_crea\", \"numero\": 1, \"unidade\": \"\", \"trecho\": \"Alocar os empregados necessários ao perfeito cumprimento das cláusulas deste contrato, com habilitação e conhecimento adequados, fornecendo os materiais, equipamentos, ferramentas e utensílios demandados, cuja quantidade, qualidade e tecnologia deverão atender às recomendações de boa técnica e a legislação de regência;\"}]}",
+  "tokens_entrada": 14058,
+  "tokens_saida": 128
+}

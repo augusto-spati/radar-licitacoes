@@ -1,0 +1,9 @@
+{
+  "chave": "9ec9bff9f302fe20a95bc53e8c6874d1e3551c92e0e9dccbea4e83f63780f67c",
+  "custo_usd": "0.037114",
+  "latencia_ms": 7743,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"reajuste\", \"valor\": \"\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"observarão o interregno mínimo de 12 (doze) meses contado dos efeitos financeiros do reajustamento anterior\"}, {\"campo\": \"penalidade\", \"valor\": \"multa compensatória por recusa injustificada em assinar o contrato\", \"numero\": 10, \"unidade\": \"%\", \"trecho\": \"poderá ser aplicada multa compensatória correspondente a 10% (dez por cento) do valor da proposta adjudicada\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"É vedada à CONTRATADA a transferência integral da execução do objeto contratual a terceiros, sem prejuízo das hipóteses de subcontratação parcial expressamente autorizadas\"}]}",
+  "tokens_entrada": 12667,
+  "tokens_saida": 1178
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "33882f377dcf5c8ada54cd0bc4a61e17caf5c2cd8b17911ca1247fe66fcd3b28",
+  "custo_usd": "0.0008343",
+  "latencia_ms": 1677,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"10%\", \"numero\": 0.1, \"unidade\": \"%\", \"trecho\": \"Comprovação de que a empresa licitante possui patrimônio líquido ou capital social superior ou equivalente a R$ 139.756,60 (cento e trinta e nove mil setecentos e cinquenta e seis reais e sessenta centavos), correspondente a 10% do previsto para esta licitação, conforme dados de seu Balanço Patrimonial.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13209,
+  "tokens_saida": 174
+}

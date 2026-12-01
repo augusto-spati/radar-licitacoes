@@ -1,0 +1,9 @@
+{
+  "chave": "c053fc558b7cbd5a7b45bfc064197356a7a7f2cb3b04c7beee7eb1ce7166bfb1",
+  "custo_usd": "0.00087186",
+  "latencia_ms": 2410,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"capital_social_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"patrimonio_liquido_minimo\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"indice_contabil\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}, {\"campo\": \"valor_estimado\", \"valor\": \"R$ 3.524.101,81\", \"numero\": 3524101.81, \"unidade\": \"reais\", \"trecho\": \"O valor total estimado para a execução do objeto deste certame é de R$ 3.524.101,81 (tãs mil quinhentos e vinte e quatro mil cento e um reais e oitenta e um centavos)\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 13187,
+  "tokens_saida": 336
+}

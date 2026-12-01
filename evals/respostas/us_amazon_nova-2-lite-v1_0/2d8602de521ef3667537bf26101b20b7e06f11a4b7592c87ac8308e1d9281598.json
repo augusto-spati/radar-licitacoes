@@ -1,0 +1,9 @@
+{
+  "chave": "2d8602de521ef3667537bf26101b20b7e06f11a4b7592c87ac8308e1d9281598",
+  "custo_usd": "0.00511676",
+  "latencia_ms": 4605,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"cota\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Será concedido tratamento diferenciado e prioridade de contratação a Microempreendedores Individuais - MEI, Microempresas - ME, Empresas de Pequeno Porte - EPP, Produtor Rural Pessoa Física, Agricultor Familiar e às Sociedades Cooperativas, sediadas local ou regionalmente, conforme definidos neste Edital, até o limite de 10% (dez por cento) superior ao melhor preço válido, desde que este seja menor ou igual ao valor de referência indicado no Anexo I, nos termos do art. 3º da Lei Municipal nº 4730, de 8 de abril de 2025.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O licitante poderá retirar ou substituir a proposta ou os documentos de habilitação, quando for o caso, anteriormente inseridos no sistema, até a abertura da sessão pública.\"}]}",
+  "tokens_entrada": 12722,
+  "tokens_saida": 334
+}

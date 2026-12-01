@@ -1,0 +1,9 @@
+{
+  "chave": "5c7cf141d52ce4112a5cb7deb246b3685d8c07fcbf305c64a653b39b44145e47",
+  "custo_usd": "0.0014157",
+  "latencia_ms": 1527,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Obs.: Taxa de EST máximo admitido pela SANEPAR = 118%\"}]}",
+  "tokens_entrada": 13642,
+  "tokens_saida": 103
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "4952c2693deb5d5fb9c6b9e6a6fb7c4b85db4a57d03372bb9f09754dc1cbc6a7",
+  "custo_usd": "0.00158862",
+  "latencia_ms": 15624,
+  "modelo": "qwen.qwen3-235b-a22b-2507-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_conjunta\", \"unidade\": \"\", \"trecho\": \"Declaração Conjunta da Licitante constando: I - a inexistência de fatos impeditivos para licitar ou contratar com a Administração Pública em qualquer esfera de governo e de que não foi declarada inidônea ou suspensa (art. 14, III, e art. 63, I, da Lei nº 14.133/2021); II - o pleno conhecimento, concordância e aceitação das regras e condições gerais estipuladas no Edital e seus anexos; III - que cumpre integralmente os requisitos de habilitação e que as declarações e documentos informados são verídicos (art. 63, I, da Lei nº 14.133/2021); IV - que a proposta económica apresentada compreende a integralidade dos custos para atendimento dos direitos trabalhistas assegurados na Constituição Federal, nas leis trabalhistas, normas infralegais, convenções coletivas e termos de ajustamento de condi\"}, {\"campo\": \"atestado_tecnico\", \"valor\": \"fornecimento pertinente e compatível em características com o objeto desta licitação\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"Apresentação de, no mínimo, 01 (um) atestado de capacidade técnica, fornecido por pessoa jurídica de direito público ou privado, que comprove o fornecimento pertinente e compatível em características com o objeto desta licitação.\"}]}",
+  "tokens_entrada": 5633,
+  "tokens_saida": 397
+}

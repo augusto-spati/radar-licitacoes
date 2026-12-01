@@ -1,0 +1,9 @@
+{
+  "chave": "f589c9933a93dabb7bcf6d707a66fa2b6fc46cd0e937ee4a7304fc2f30a2bfb6",
+  "custo_usd": "0.0016062",
+  "latencia_ms": 2077,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"Fornecimento e instalação de hidrômetros (DN ¾”) residenciais em sistemas de abastecimento de água (incluindo os acessórios, tais como tubetes, porcas e lacres de vedação), bem como o cadastramento destes junto ao sistema comercial da SEMARH\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"- Fornecimento e instalação de hidrômetros (DN ¾”) residenciais em sistemas de abastecimento de água (incluindo os acessórios, tais como tubetes, porcas e lacres de vedação), bem como o cadastramento destes junto ao sistema comercial da SEMARH, responsável pela micromedição do Município.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"esta também deverá apresentar no mínimo um profissional (sendo um Engenheiro Civil, Engenheiro Sanitarista ou Engenheiro Ambiental), o qual também deverá  apresentar o respectivo acervo técnico conforme as suas atribuições.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"A Contratada deverá fornecer relação com os nomes dos funcionários responsáveis  pela prestação dos serviços que deverão pertencer   ao quadro de funcionários da Contratada e registrados de acordo com as leis trabalhistas.\"}]}",
+  "tokens_entrada": 13252,
+  "tokens_saida": 562
+}

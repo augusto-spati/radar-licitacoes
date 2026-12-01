@@ -1,0 +1,9 @@
+{
+  "chave": "1f68d03477201a6988838394ebc1635a3292b5eadea21fc5b93f7eeed6105645",
+  "custo_usd": "0.0014985",
+  "latencia_ms": 1428,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"20.4. No caso de microempresas e/ou empresas de pequeno porte ficarem com o percentual de até\\n10% (dez por cento) superior ao menor preço, será considerado empate.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"e) que estejam constituídas sob a forma de consórcio.\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"nao_exigida\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Como requisito para participação na Licitação, a licitante deverá manifestar, em campo próprio do sistema eletrônico, o pleno conhecimento e atendimento às exigências de habilitação previstas no Edital.\"}]}",
+  "tokens_entrada": 13385,
+  "tokens_saida": 320
+}

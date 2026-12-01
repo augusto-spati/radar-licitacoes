@@ -1,0 +1,9 @@
+{
+  "chave": "7dc9941f8b288109510a109a2ecd35c380f3ea920c5a168b2d681cbba80ddaa4",
+  "custo_usd": "0.00343024",
+  "latencia_ms": 14470,
+  "modelo": "qwen.qwen3-235b-a22b-2507-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1984522.15, \"unidade\": \"reais\", \"trecho\": \"Com base nas cotações juntadas aos autos, o valor global estimado da contratação é de R$ 1.984.522,15 (um milhão, novecentos e oitenta e quatro mil, quinhentos e vinte e dois reais e quinze centavos).\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"unidade\": \"\", \"trecho\": \"A intervenção será realizada em vias localizadas na sede urbana do Município de Trindade/PE, abrangendo trechos situados nos bairros Saraiva, Centro, COHAB I, São Sebastião, São Geraldo I, São Geraldo II, São Geraldo III e São Pedro.\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA - Índice Nacional de Preços ao Consumidor Amplo - IBGE\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"Na hipótese de renovação do contrato ocorrer após 12 (doze) meses, o reajuste ocorrerá com base na variação do IPCA - Índice Nacional de Preços ao Consumidor Amplo - IBGE, contando a partir da data de elaboração do orçamento pela administração ou da data da última repactuação\"}, {\"campo\": \"pagamento\", \"valor\": \"no vencimento as faturas apresentadas\", \"unidade\": \"\", \"trecho\": \"Pagar no vencimento as faturas apresentadas pela contratada, correspondentes aos fornecimentos solicitados e efetuados conforme Pedido de Fornecimento.\"}]}",
+  "tokens_entrada": 13836,
+  "tokens_saida": 439
+}

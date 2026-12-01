@@ -1,0 +1,9 @@
+{
+  "chave": "4f77d7cb56efa2f5217b40d2a430e0b53bbf8668bd38f5d6b844b19885988e80",
+  "custo_usd": "0.04394",
+  "latencia_ms": 12192,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"será considerada vencedora a proposta que resulte o menor preço para\"}, {\"campo\": \"prazo_processo\", \"valor\": \"impugnacao\", \"numero\": 5, \"unidade\": \"dias uteis\", \"trecho\": \"O Edital poderá ser impugnado, motivadamente, por qualquer cidadão até o 5º (quinto) dia útil anterior à\"}, {\"campo\": \"subcontratacao\", \"valor\": \"parcial\", \"numero\": 30, \"unidade\": \"%\", \"trecho\": \"A CONTRATADA poderá subcontratar parte do objeto até o limite máximo de 30% (trinta por cento) do\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"caução em dinheiro, seguro garantia ou fiança bancária\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"correspondente a 5% (cinco por cento) do valor atribuído ao contrato\"}, {\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso na apresentação da garantia\", \"numero\": 0.07, \"unidade\": \"%\", \"trecho\": \"multa de 0,07% (sete centésimos por cento) do valor do contrato por dia de atraso, observado o máximo de 2% (dois por cento).\"}, {\"campo\": \"penalidade\", \"valor\": \"rescisão por atraso superior a 15 dias na garantia\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O atraso superior a 15 (quinze) dias autoriza a Administração a promover a rescisão do contrato por\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"vinculo_profissional\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O vínculo do(s) Responsável(eis) Técnico(s) indicado(s) pela empresa deverá ser demonstrado apenas pela\"}]}",
+  "tokens_entrada": 11610,
+  "tokens_saida": 2072
+}

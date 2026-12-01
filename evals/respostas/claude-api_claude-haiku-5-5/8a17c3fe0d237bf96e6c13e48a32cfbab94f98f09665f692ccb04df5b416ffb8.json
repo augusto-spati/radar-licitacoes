@@ -1,0 +1,9 @@
+{
+  "chave": "8a17c3fe0d237bf96e6c13e48a32cfbab94f98f09665f692ccb04df5b416ffb8",
+  "custo_usd": "0.0004741",
+  "latencia_ms": 1456,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"contrato_social\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"documentação que comprove a constituição da empresa (CONTRATO SOCIAL/CERTIDÃO SIMPLIFICADA\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"outro\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"PROCURAÇÃO, quando desta forma se der a representação para assinatura dos Contratos e/ou outros\"}]}",
+  "tokens_entrada": 3681,
+  "tokens_saida": 212
+}

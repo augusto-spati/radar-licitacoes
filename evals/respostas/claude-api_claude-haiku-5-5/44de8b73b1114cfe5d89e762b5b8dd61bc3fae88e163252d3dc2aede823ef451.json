@@ -1,0 +1,9 @@
+{
+  "chave": "44de8b73b1114cfe5d89e762b5b8dd61bc3fae88e163252d3dc2aede823ef451",
+  "custo_usd": "0.0024216",
+  "latencia_ms": 2184,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"DECLARO, sob as penas da Lei, que o licitante:\"}, {\"campo\": \"visita_tecnica\", \"valor\": \"facultativa\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que não realizou a vistoria prévia prevista no Edital e que, mesmo ciente da possibilidade de fazê-la e dos riscos e consequências envolvidos, optou por formular a proposta sem realizar a vistoria prévia que lhe havia sido facultada.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 23, \"unidade\": \"%\", \"trecho\": \"BDI = 23,00%\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1543283.97, \"unidade\": \"reais\", \"trecho\": \"TOTAL OBRA 1.543.283,97\"}, {\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1575186.13, \"unidade\": \"reais\", \"trecho\": \"TOTAL OBRA 1.575.186,13\"}]}",
+  "tokens_entrada": 22201,
+  "tokens_saida": 403
+}

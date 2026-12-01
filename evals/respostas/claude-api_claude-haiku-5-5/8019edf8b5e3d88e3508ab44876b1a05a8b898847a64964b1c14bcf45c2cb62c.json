@@ -1,0 +1,9 @@
+{
+  "chave": "8019edf8b5e3d88e3508ab44876b1a05a8b898847a64964b1c14bcf45c2cb62c",
+  "custo_usd": "0.0021194",
+  "latencia_ms": 1955,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"municipio_execucao\", \"valor\": \"Trindade/PE\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"melhorar as condições sanitárias e ambientais do Município de Trindade/PE\"}, {\"campo\": \"pagamento\", \"valor\": \"após liquidação da despesa e efetivo fornecimento, mediante Termo de Recebimento Definitivo e nota fiscal\", \"numero\": 5, \"unidade\": \"dias\", \"trecho\": \"Recebido o Termo de Recebimento Definitivo e a respectiva nota fiscal ou documento de cobrança equivalente, correrá o prazo de 05 (cinco) dias para fins de liquidação\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"a aquisição parcelada por item mostra-se compatível com o mercado fornecedor\"}, {\"campo\": \"criterio_julgamento\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 19374,
+  "tokens_saida": 364
+}

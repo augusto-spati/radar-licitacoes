@@ -1,0 +1,9 @@
+{
+  "chave": "42b5da21db8ea44940686ed0053b52bd57bbce83dc73a6a6d00faa8d701c2431",
+  "custo_usd": "0.00115908",
+  "latencia_ms": 2458,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"o orçamento estimado é sigiloso\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"São José do Rio Preto\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"VISTORIAS TÉCNICAS, LEITURAS REMOTAS E TOTENS DE AUTO ATENDIMENTO NO MUNICÍPIO DE SÃO JOSÉ DO RIO PRETO E DISTRITO DE TALHADO E ENGENHEIRO SCHMITT.\"}, {\"campo\": \"pagamento\", \"valor\": \"Medição Mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Medição Mensal\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": null, \"unidade\": \"meses\", \"trecho\": \"reajuste anual pelo IPCA\"}]}",
+  "tokens_entrada": 18166,
+  "tokens_saida": 288
+}

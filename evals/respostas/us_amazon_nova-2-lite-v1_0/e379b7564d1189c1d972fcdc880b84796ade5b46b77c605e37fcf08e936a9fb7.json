@@ -1,0 +1,9 @@
+{
+  "chave": "e379b7564d1189c1d972fcdc880b84796ade5b46b77c605e37fcf08e936a9fb7",
+  "custo_usd": "0.00490677",
+  "latencia_ms": 3480,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"garantia_proposta\", \"valor\": \"caucao\", \"numero\": 0.05, \"unidade\": \"%\", \"trecho\": \"IV - no caso de atraso na entrega da garantia contratual após 10 (dez) dias útteis contados da celebração do contrato, incidirá multa correspondente a 5% (cinco por cento) sobre o valor total da garantia do contrato;\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"garantia de execucao do contrato\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"II - execução da garantia contratual, para ressarcimento pelos eventuais prejuízos sofridos pela Sanepar;\"}, {\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Declara que obedecerá aos limites máximos para EST, BDI de Serviços e BDI de Materiais, Equipamentos e Serviços de Terceiros estabelecidos neste edital.\"}]}",
+  "tokens_entrada": 12344,
+  "tokens_saida": 303
+}

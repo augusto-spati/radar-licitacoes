@@ -1,0 +1,9 @@
+{
+  "chave": "2c21d938c5f59955d4dcab64e971c99b2fb62f42b8688a11d70a0c78540b2c73",
+  "custo_usd": "0.0019647",
+  "latencia_ms": 1162,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"atestado_tecnico\", \"valor\": \"Execução de Macromedidores eletromagnéticos e de inserção, cortes de rede e adaptações (Composição COMP 02 e COMP 03)\", \"numero\": null, \"unidade\": \"un\", \"trecho\": \"Mão de obra para instalação de Macromedidores eletromagnético DN=150MM tubular e de inserção, incluindo cortes de rede quando necessário e adaptações.\"}]}",
+  "tokens_entrada": 18727,
+  "tokens_saida": 184
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "2b1c54f42006fedaff34c9001171e9ed5546394592ce7b0630c2ac024bad6d64",
+  "custo_usd": "0.0002986",
+  "latencia_ms": 794,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O preço máximo admitido para o presente processo licitatório é sigiloso e poderá ser informado durante a fase de negociação\"}]}",
+  "tokens_entrada": 2381,
+  "tokens_saida": 121
+}

@@ -1,0 +1,9 @@
+{
+  "chave": "3392065f444b015ca0e6fa93a9a3b41fb20b01f57a3caf7cdec37546d9c0443c",
+  "custo_usd": "0.00354442",
+  "latencia_ms": 27839,
+  "modelo": "qwen.qwen3-235b-a22b-2507-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"criterio_julgamento\", \"valor\": \"menor_preco\", \"unidade\": \"\", \"trecho\": \"O critério de julgamento será MENOR VALOR DE PREÇO.\"}, {\"campo\": \"modo_disputa\", \"valor\": \"fechado\", \"unidade\": \"\", \"trecho\": \"Licitação Pública na forma eletrônica Nº 337/2026, de menor preço, no modo de disputa fechado\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 120, \"unidade\": \"dias\", \"trecho\": \"O prazo de execução é de 120 dias.\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Curitiba\", \"unidade\": \"\", \"trecho\": \"Execução de obra para construção de Simulador Operacional de Manutenção de Redes, Ramais e Ligações de Água e Esgoto, no município de Curitiba, com fornecimento de materiais, conforme detalhado nos anexos do edital.\"}, {\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"unidade\": \"\", \"trecho\": \"O preço máximo admitido para o presente processo licitatório é sigiloso e poderá ser informado durante a fase de negociação, nos termos do art. 22, parágrafo 4º do RILC.\"}, {\"campo\": \"consorcio\", \"valor\": \"vedado\", \"unidade\": \"\", \"trecho\": \"e) que estejam constituídas sob a forma de consórcio.\"}, {\"campo\": \"me_epp\", \"valor\": \"cota\", \"unidade\": \"\", \"trecho\": \"No caso de microempresas e/ou empresas de pequeno porte ficarem com o percentual de até 10% (dez por cento) superior ao menor preço, será considerado empate.\"}]}",
+  "tokens_entrada": 13483,
+  "tokens_saida": 657
+}

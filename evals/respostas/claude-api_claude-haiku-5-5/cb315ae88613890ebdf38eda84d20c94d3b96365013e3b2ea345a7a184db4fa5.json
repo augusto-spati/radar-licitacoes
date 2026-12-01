@@ -1,0 +1,9 @@
+{
+  "chave": "cb315ae88613890ebdf38eda84d20c94d3b96365013e3b2ea345a7a184db4fa5",
+  "custo_usd": "0.0019564",
+  "latencia_ms": 2155,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1397565.97, \"unidade\": \"reais\", \"trecho\": \"1.397.565,97R$      1.257.765,22R$   139.800,75R$\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": 25, \"unidade\": \"%\", \"trecho\": \"O VALOR DO BDI ADOTADO É DE : 25,00\"}]}",
+  "tokens_entrada": 18729,
+  "tokens_saida": 167
+}

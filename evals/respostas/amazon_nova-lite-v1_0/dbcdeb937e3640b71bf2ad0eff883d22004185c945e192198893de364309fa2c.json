@@ -1,0 +1,9 @@
+{
+  "chave": "dbcdeb937e3640b71bf2ad0eff883d22004185c945e192198893de364309fa2c",
+  "custo_usd": "0.000876",
+  "latencia_ms": 1433,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ 255.581,76\", \"numero\": 255581.76, \"unidade\": \"reais\", \"trecho\": \"Valor de Referência\\nR$ 255.581,76 (Duzentos e cinquenta e cinco mil, quinhentos e oitenta e um reais e setenta e seis centavos).\"}]}",
+  "tokens_entrada": 14076,
+  "tokens_saida": 131
+}

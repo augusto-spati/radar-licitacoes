@@ -1,0 +1,9 @@
+{
+  "chave": "7eb82c26f9779a820ca6e6c69e375554c2d676c79ea2bbf52d50ab1381893696",
+  "custo_usd": "0.00471031",
+  "latencia_ms": 1838,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"sigiloso\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O objeto da presente contratação é a prestação de serviços contínuos de monitoramento da qualidade da água do sistema de abastecimento nos campi da Unicamp e dos lançamentos de efluentes das redes coletoras de esgoto e água do córrego canalizado no campus Barão Geraldo da Unicamp.\"}]}",
+  "tokens_entrada": 12882,
+  "tokens_saida": 167
+}

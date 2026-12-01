@@ -1,0 +1,9 @@
+{
+  "chave": "42288226b61fe56ce61e9f2000d88ddafe5676371c4bf4fe776b979472842d72",
+  "custo_usd": "0.054426",
+  "latencia_ms": 11090,
+  "modelo": "claude-api:claude-sonnet-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": 10, \"unidade\": \"meses\", \"trecho\": \"o prazo para execução do objeto será de 10 (dez) meses, contados do recebimento da Ordem de Serviço\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"Descalvado\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"fornecimento e instalação de hidrômetros no município de Descalvado - SP - Fase III\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"moeda corrente ou título da dívida pública, seguro-garantia, fiança bancária ou título de capitalização\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"correspondente a 5% (cinco por cento) do valor total da contratação\"}, {\"campo\": \"reajuste\", \"valor\": \"IPCA\", \"numero\": 12, \"unidade\": \"meses\", \"trecho\": \"com base na variação acumulada do Índice Nacional de Preços ao Consumidor Amplo – IPCA/IBGE, apurado nos últimos 12 (doze) meses.\"}, {\"campo\": \"pagamento\", \"valor\": \"medição\", \"numero\": 10, \"unidade\": \"dias\", \"trecho\": \"em até 10 (dez) dias da apresentação da Nota Fiscal Eletrônica e aprovação da medição\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"apresentar relatório dos endereços atendidos e da numeração dos equipamentos instalados\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"declaracao_menor\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"que não emprega menor de dezoito anos em trabalho noturno, perigoso ou insalubre e não emprega menor de dezesseis anos.\"}]}",
+  "tokens_entrada": 18673,
+  "tokens_saida": 1708
+}

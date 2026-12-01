@@ -1,0 +1,9 @@
+{
+  "chave": "7a84a89e378bd8bd0929d5a2ea9c42eab3c66a7b971ff4aade81b97bbd74d6c6",
+  "custo_usd": "0.063564",
+  "latencia_ms": 7373,
+  "modelo": "claude-api:claude-opus-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"pagamento\", \"valor\": \"por evento concluído do eventograma, mediante medição\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"O pagamento será realizado após a conclusão e aceitação dos eventos previstos no Eventograma Físico-Financeiro, mediante medição dos serviços efetivamente executados e integralmente concluídos\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Relatório fotográfico que demonstre a execução dos serviços e permita a adequada identificação dos serviços medidos\"}, {\"campo\": \"exigencia_operacional\", \"valor\": \"relatorio\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Relatórios Diários de Obra (RDOs) correspondentes ao período abrangido pela medição, devidamente preenchidos e assinados.\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"responsavel_tecnico\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Manter durante toda a execução do contrato os profissionais legalmente habilitados e responsáveis técnicos\"}]}",
+  "tokens_entrada": 11551,
+  "tokens_saida": 868
+}

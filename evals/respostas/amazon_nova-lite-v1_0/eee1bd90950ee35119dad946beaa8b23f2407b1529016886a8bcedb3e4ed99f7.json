@@ -1,0 +1,9 @@
+{
+  "chave": "eee1bd90950ee35119dad946beaa8b23f2407b1529016886a8bcedb3e4ed99f7",
+  "custo_usd": "0.00054198",
+  "latencia_ms": 956,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"R$ XXXXXXXXX\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"VALOR: R$ XXXXXXXXX\"}]}",
+  "tokens_entrada": 8781,
+  "tokens_saida": 63
+}

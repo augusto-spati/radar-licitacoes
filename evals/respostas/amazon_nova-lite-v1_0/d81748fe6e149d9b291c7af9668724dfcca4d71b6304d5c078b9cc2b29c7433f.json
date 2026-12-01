@@ -1,0 +1,9 @@
+{
+  "chave": "d81748fe6e149d9b291c7af9668724dfcca4d71b6304d5c078b9cc2b29c7433f",
+  "custo_usd": "0.00081954",
+  "latencia_ms": 1451,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certidão Negativa de Débitos relativos aos Tributos Federais e à Dívida Ativa da União;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certificado_regularidade_fgts\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Certificado de Regularidade do FGTS – CRF.\"}]}",
+  "tokens_entrada": 13119,
+  "tokens_saida": 135
+}

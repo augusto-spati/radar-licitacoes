@@ -1,0 +1,9 @@
+{
+  "chave": "11d7cd85b5b6e7dcc8b8a6c07a902fd9a2e7495aa04f7f91766d30110347b7d2",
+  "custo_usd": "0.0017079",
+  "latencia_ms": 1769,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 280979.44, \"unidade\": \"reais\", \"trecho\": \"R$ 266.805,42 R$ 14.174,02 R$ 0,00 R$ 280.979,44\"}, {\"campo\": \"municipio_execucao\", \"valor\": \"RAFARD\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA A REVISÃO DO PLANO DE SANEAMENTO BÁSICO DO MUNICÍPIO DE RAFARD/SP\"}, {\"campo\": \"pagamento\", \"valor\": \"medição mensal\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Pelo presente TERMO, nós, abaixo identificados\"}, {\"campo\": \"prazo_execucao\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"Ordem Descrição Item Total Regime Descrição das responsabilidades\"}]}",
+  "tokens_entrada": 15264,
+  "tokens_saida": 363
+}

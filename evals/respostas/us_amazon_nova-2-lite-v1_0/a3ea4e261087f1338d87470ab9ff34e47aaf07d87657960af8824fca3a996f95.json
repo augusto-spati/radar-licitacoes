@@ -1,0 +1,9 @@
+{
+  "chave": "a3ea4e261087f1338d87470ab9ff34e47aaf07d87657960af8824fca3a996f95",
+  "custo_usd": "0.0021043",
+  "latencia_ms": 1190,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"penalidade\", \"valor\": \"multa por dia de atraso\", \"numero\": 0.5, \"unidade\": \"%\", \"trecho\": \"Pelo atraso injustificado na execucão, a Contratada ficará sujeita a multa de 0,5% (meio por cento) por dia de atraso, calculada sobre o valor da parcela em atraso.\"}]}",
+  "tokens_entrada": 5335,
+  "tokens_saida": 125
+}

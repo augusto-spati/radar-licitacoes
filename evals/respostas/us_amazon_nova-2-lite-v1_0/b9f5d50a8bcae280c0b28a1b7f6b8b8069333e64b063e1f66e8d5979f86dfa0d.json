@@ -1,0 +1,9 @@
+{
+  "chave": "b9f5d50a8bcae280c0b28a1b7f6b8b8069333e64b063e1f66e8d5979f86dfa0d",
+  "custo_usd": "0.00527846",
+  "latencia_ms": 2787,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"a) cumpre as normas relativas à saúde e segurança no trabalho, nos termos do parágrafo único do artigo 117 da Constituição Estadual;\"}]}",
+  "tokens_entrada": 15012,
+  "tokens_saida": 118
+}

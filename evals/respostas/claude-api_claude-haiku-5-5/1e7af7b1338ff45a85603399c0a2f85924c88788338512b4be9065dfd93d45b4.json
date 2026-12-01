@@ -1,0 +1,9 @@
+{
+  "chave": "1e7af7b1338ff45a85603399c0a2f85924c88788338512b4be9065dfd93d45b4",
+  "custo_usd": "0.0015838",
+  "latencia_ms": 1268,
+  "modelo": "claude-api:claude-haiku-5-5",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"reais\", \"trecho\": \"5.1.1. O valor total da contratação é de R$ XX (XX).\"}, {\"campo\": \"garantia_contratual\", \"valor\": \"caução, seguro-garantia ou fiança bancária\", \"numero\": 5, \"unidade\": \"%\", \"trecho\": \"10.1. A CONTRATADA deverá apresentar no prazo máximo de até 10 (dez) dias úteis a contar da assinatura do contrato, comprovante de prestação de garantia de execução, nos moldes do art. 96 da Lei n.º 14.133/2021, no valor de 5% (cinco por cento) do valor do contrato.\"}]}",
+  "tokens_entrada": 14478,
+  "tokens_saida": 272
+}

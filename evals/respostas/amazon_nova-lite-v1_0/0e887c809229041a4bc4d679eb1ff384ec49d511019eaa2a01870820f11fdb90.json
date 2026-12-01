@@ -1,0 +1,9 @@
+{
+  "chave": "0e887c809229041a4bc4d679eb1ff384ec49d511019eaa2a01870820f11fdb90",
+  "custo_usd": "0.0009531",
+  "latencia_ms": 3718,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"qualificacao_pessoal\", \"valor\": \"registro de empresa\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"que cumpre os requisitos legais para a qualificação como (indicar se: Microempresa ou Empresa de Pequeno Porte), na forma da Lei Complementar nº 123/2006, em observâo ao artigo 4º, parágrafo 2º da Lei 14.133/2021;\"}, {\"campo\": \"qualificacao_pessoal\", \"valor\": \"treinamento e habilitação\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"Que possui pessoal devidamente treinado e habilitado a fim de atender ao objeto da presente licitação;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"certidao_federal\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"Que responde pela veracidade e autenticidade das informações constantes nos documentos;\"}, {\"campo\": \"documento_habilitacao\", \"valor\": \"registro_conselho\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"Que autoriza o SAAE, pela unidade administrativa competente, proceder quaisquer diligências junto às suas instalações, tudo a exclusivo critério deste SAAE, tanto na execução do contrato, quanto na fase licitatória;\"}, {\"campo\": \"me_epp\", \"valor\": \"ampla\", \"numero\": 1, \"unidade\": \"un\", \"trecho\": \"**(No caso de NÃO enquadramento de ME/EPP, excluir texto em c. c.1 e c.2).\"}]}",
+  "tokens_entrada": 13797,
+  "tokens_saida": 522
+}

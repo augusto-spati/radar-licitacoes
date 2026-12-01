@@ -1,0 +1,9 @@
+{
+  "chave": "0be12f80e2bc5a29978aab5865dcfb9f142453e0dfddb0da562e060a7259d258",
+  "custo_usd": "0.00082206",
+  "latencia_ms": 1823,
+  "modelo": "amazon.nova-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"www.fde.sp.gov.br 46 5.2. No valor acima estão incluídos, além do lucro, todas as despesas diretas e indiretas decorrentes da execução do objeto, inclusive tributos e/ou impostos, encargos sociais, trabalhistas, previdenciários, fiscais e comerciais incidentes, taxa de administração, frete, seguro e outros necessários ao cumprimento integral do objeto da contratação.\"}, {\"campo\": \"bdi_referencia\", \"valor\": \"\", \"numero\": null, \"unidade\": \"\", \"trecho\": \"\"}]}",
+  "tokens_entrada": 12969,
+  "tokens_saida": 183
+}

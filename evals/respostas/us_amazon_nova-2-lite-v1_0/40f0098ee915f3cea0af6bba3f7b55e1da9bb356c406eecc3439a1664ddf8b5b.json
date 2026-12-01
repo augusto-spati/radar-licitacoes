@@ -1,0 +1,9 @@
+{
+  "chave": "40f0098ee915f3cea0af6bba3f7b55e1da9bb356c406eecc3439a1664ddf8b5b",
+  "custo_usd": "0.00496771",
+  "latencia_ms": 2318,
+  "modelo": "us.amazon.nova-2-lite-v1:0",
+  "resposta": "{\"achados\": [{\"campo\": \"valor_estimado\", \"valor\": \"\", \"numero\": 1397565.97, \"unidade\": \"reais\", \"trecho\": \"O valor estimado para a presente contratação é de  R$ 1.397.565,97 (um milhão trezentos e noventa e sete mil quinhentos e sessenta e cinco reais e noventa e sete centavos).\"}, {\"campo\": \"garantia_proposta\", \"valor\": \"garantia adicional\", \"numero\": null, \"unidade\": \"%\", \"trecho\": \"Será exigida garantia adicional do licitante vencedor cuja proposta for inferior a 85% (oitenta e cinco por cento) do valor orçado pela Administração, equivalente à diferença entre este último e o valor da proposta, sem prejuízo das demais garantias exigíveis de acordo com a Lei.\"}]}",
+  "tokens_entrada": 12937,
+  "tokens_saida": 254
+}
