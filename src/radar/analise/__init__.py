@@ -143,12 +143,16 @@ from radar.analise.planilhas import (
     texto_para_ia,
 )
 from radar.analise.provedor import (
+    PREFIXO_CLAUDE_API,
+    ChaveAnthropicAusente,
     ConfigIA,
     Pedido,
     Provedor,
     ProvedorBedrock,
+    ProvedorRoteado,
     Resposta,
     carregar_config_ia,
+    chave_anthropic,
 )
 from radar.analise.referencia import (
     Candidato,
@@ -324,7 +328,11 @@ __all__ = [
     "Perfil",
     "PerfilResumo",
     "Provedor",
+    "PREFIXO_CLAUDE_API",
+    "ChaveAnthropicAusente",
     "ProvedorBedrock",
+    "ProvedorRoteado",
+    "chave_anthropic",
     "ProvedorComCache",
     "Relatorio",
     "ResumoDoPerfil",

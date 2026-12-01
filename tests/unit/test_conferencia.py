@@ -240,7 +240,9 @@ def test_cli_conferencia_e_aplicar(tmp_path: Path) -> None:
 
 
 def test_gitignore_ignora_as_paginas() -> None:
-    assert "evals/conferencia/" in (RAIZ / ".gitignore").read_text(encoding="utf-8")
+    # Em evals/.gitignore: o .gitignore da raiz é guarda do contrato do front.
+    regras = (RAIZ / "evals" / ".gitignore").read_text(encoding="utf-8").splitlines()
+    assert "conferencia/" in regras
 
 
 def test_comparativo_por_campo() -> None:

@@ -1163,7 +1163,7 @@ def filtrar(
 def _exigir_chave_se_claude_api(modelo: str) -> None:
     """Modelo pela API da Anthropic sem chave: sai com código 2 antes de baixar documentos (sem
     isso cada edital da rodada falharia depois do download)."""
-    from radar.analise.provedor import PREFIXO_CLAUDE_API, ChaveAnthropicAusente, chave_anthropic
+    from radar.analise import PREFIXO_CLAUDE_API, ChaveAnthropicAusente, chave_anthropic
 
     if not modelo.startswith(PREFIXO_CLAUDE_API):
         return
@@ -1175,7 +1175,7 @@ def _exigir_chave_se_claude_api(modelo: str) -> None:
 
 
 def _criar_provedor_ia(config: "ConfigIA") -> "Provedor":
-    from radar.analise.provedor import ProvedorRoteado
+    from radar.analise import ProvedorRoteado
 
     return ProvedorRoteado(config)
 
