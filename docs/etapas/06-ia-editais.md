@@ -44,7 +44,7 @@ Ficam em `Exigencias.riscos` (uma lista de `ItemRisco`) e `Exigencias.prazos_pro
 | Campo do achado | O que guarda | Observação |
 |---|---|---|
 | `pagamento` | forma em poucas palavras e prazo em dias | |
-| `penalidade` | resumo, percentual da multa e o tipo (`multa`, `rescisao`, `outra`), tirado do trecho | até 8 por edital |
+| `penalidade` | resumo, percentual da multa e o tipo (`multa`, `rescisao`, `outra`): com percentual é `multa`; sem ele, a palavra do trecho decide | até 8 por edital |
 | `mobilizacao` | `prazo` (dias), `equipe`, `equipamento`, `veiculo`, com quantidade | |
 | `exigencia_operacional` | `aplicativo`, `gps`, `relatorio`, `sla`, `produtividade`, `quilometragem`, com número e unidade | |
 | `reajuste` | índice, periodicidade em meses e data-base | a data-base (`orcamento`, `proposta`, `assinatura`) sai do trecho por código |
@@ -126,6 +126,8 @@ Uma auditoria leu à mão os editais OE-306/26 e OE-269/26 da Sanepar, e uma rev
 
 A permissão também é lida do texto por código ("a participação se dará isoladamente ou sob o regime de consórcio", "será permitida a participação de empresas em consórcio"), sem depender do modelo. Vedação num trecho e permissão em outro é conflito, e conflito é `verificar`.
 
+O impedimento do art. 14, II, da Lei 14.133 na lista de quem não pode participar ("empresa, isoladamente ou em consórcio, responsável pela elaboração do projeto básico ou do projeto executivo") não é permissão nem vedação: o consórcio ali qualifica o autor do projeto. Achado de `consorcio` cuja frase só fala de consórcio nesse impedimento é descartado (`consorcio_do_autor_do_projeto`), e a frase não vira sinal de permitido. Veio da auditoria do gabarito de referência (30/11/2026), que achou o "permitido" em 6 editais.
+
 ### Sinais lidos do texto por código
 
 `sinais_do_texto` roda em todo trecho enviado, com ou sem resposta válida do modelo, e não custa IA. Hoje lê três coisas: consórcio permitido, soma de patrimônio ou capital em consórcio e alternativa aos índices. Cada sinal guarda a frase literal e a página, como os achados.
@@ -162,6 +164,7 @@ Os PDFs da Sanepar trazem em toda página o título do edital no alto e três li
 ### Outras guardas
 
 - **Garantia.** `garantia_proposta` cujo trecho traz expressão de execução do contrato ("garantia de execução", "garantia contratual", "do valor do contrato") vira `garantia_contratual`. Só mencionar o contrato não basta: "garantia de 1% para participar, devolvida após a assinatura do contrato" continua de proposta.
+- **Metro e quilômetro.** A quantidade do atestado em metros vira km na junção só quando é extensão. Metro logo antes de "altura", "profundidade", "diâmetro", "largura", "espessura" ou "desnível" ("barragem de nível: mínimo de 2,90 m de altura"), ou com essa palavra logo antes do número sem outro número no meio, fica em metros. O lastro do número aceita km e m trocados ("5.038,50 m" citado como 5,0385 km) e número por extenso ("mil e quinhentos metros"; fração como "cinco décimos" não conta).
 - **Atestados.** Os atestados do perfil que casam pelo termo e têm a mesma unidade são somados. Um sozinho que cobre atende; só a soma cobre, `verificar` ("confira se o edital aceita somatório"); a soma não cobre, `verificar` com o saldo ("tem 1500 km de 4500 km; faltam 3000 km"). "Nenhum atestado do perfil casa" só aparece quando nenhum termo casa.
 - **Subcontratação.** "Vedada a subcontratação total" ou "da parcela de maior relevância" é parcial sem teto (`verificar`), não vedação.
 - **Índices.** As siglas ILG, ILC, ISG e IEG valem; "LC 123/2006" não é liquidez corrente; "superior a 1,00", sem "igual", vira `>` mesmo que o modelo devolva `>=`.
