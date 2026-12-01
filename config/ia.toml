@@ -87,6 +87,11 @@ medidos = [
     "consorcio",
     "me_epp",
     "documento_habilitacao",
+    # 01/12/2026: medidos contra o gabarito arbitrado (Haiku 5.5, F1 ajuste/teste) e aprovados
+    # pelo Augusto: índices 0,89/0,82, qualificação 0,90/0,86, subcontratação 0,73/0,78.
+    "indice_contabil",
+    "qualificacao_pessoal",
+    "subcontratacao",
 ]
 
 # Pesos do F1 ponderado do comparativo de modelos (`radar avaliar comparar`,

@@ -371,6 +371,18 @@ O que não tem acerto medido não aparece como fato. O registro único é a seç
 - **Aderência:** valor e município que a IA leu (a fonte não publica) entram como estimados e não fecham porta "Fora"; o prazo de execução da análise só entra medido. A tela marca o valor e o município como "lido pela IA no edital, a conferir".
 - **API e tela:** `medido` em cada item, risco e prazo do processo. No detalhe, o não medido fica na seção recolhida "Lido pela IA, ainda não conferido (pode ter erros)", com o selo "A conferir". Na agenda (.ics), o prazo lido pela IA leva "(a conferir)".
 - **Para tirar da contenção:** medir o campo nos evals (gabarito conferido, F1 na linha de base) e, com a aprovação do Augusto, pôr o nome na lista.
+- **Liberados em 01/12/2026:**
+  - Índices contábeis (`indice_contabil`), qualificação do profissional (`qualificacao_pessoal`) e subcontratação (`subcontratacao`).
+  - Medidos com o Haiku 5.5 contra o gabarito arbitrado, por replay das respostas gravadas, sem custo. F1 nos conjuntos ajuste/teste:
+
+    | Campo | F1 ajuste/teste | Precisão ajuste/teste |
+    |---|---|---|
+    | Índices contábeis | 0,89/0,82 | 0,89/0,89 |
+    | Qualificação do profissional | 0,90/0,86 | 0,89/0,90 |
+    | Subcontratação | 0,73/0,78 | 0,71/0,78 |
+
+  - Para comparar, campos que já decidiam: atestado 0,61/0,51, visita técnica 0,67/0,86 e garantia contratual 0,76/0,78.
+  - Aprovados pelo Augusto.
 
 ## Troca para o Claude Haiku 5.5 (01/12/2026)
 
