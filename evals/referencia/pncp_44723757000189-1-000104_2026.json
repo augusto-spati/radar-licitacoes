@@ -1,0 +1,757 @@
+{
+  "edital": "pncp~44723757000189-1-000104/2026",
+  "documentos": [
+    {
+      "sequencial": 1,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/44723757000189/compras/2026/104/arquivos/1",
+      "sha256": "e51a7b8b9995a7da22295e1d939256955800df69af84b7020264470ddde69b24"
+    }
+  ],
+  "conjunto": "ajuste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 9 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 32 confirma, 7 corrige, 1 duvida. Nota do auditor: Erro grave: atestados 1 a 4 vêm da Tabela 2 de PONTUAÇÃO da proposta técnica (técnica e preço). As quantidades (4, 2, 4, 2) são o número máximo de atestados que pontuam, não mínimos de habilitação. Usá-las como régua de habilitação marcaria empresas aptas como inaptas. Atestado 0 (coordenador, mínimo 2) também está na proposta técnica. O preâmbulo é um quadro de checkboxes que perdeu as marcações (consórcio, ME/EPP, garantias): não usar esse trecho como evidência. A vedação de consórcio vem do 2.9.4. Habilitação econômica é só falência e recuperação judicial: não há balanço, índices, capital nem PL (a ausência no gabarito está certa). Há multas divergentes entre a minuta (0,1%/dia) e o TR (1%/dia). Auditoria independente (Opus): 4 acrescenta, 43 confirma, 1 remove. Removido pela auditoria: atestados: Elaboração de Plano Diretor de Combate e Redução de Perdas de Águas, com setorização e modelagem matemática, em escala municipal para no mínimo 2.000 ligações (item de pontuação NT2) (2000) (arbitragem (Fable 5.2): É linha da \"Tabela 2 - Pontuação para obtenção da nota da experiência da empresa (NT2)\", dentro de 5.2/30.2 Proposta Técnica: critério de pontuação, não exigência de habilitação. As 2.000 ligações são limiar para pontuar, não mínimo para habilitar. (Os itens 1, 2 e 4 do gabarito vêm da mesma tabela e têm o mesmo vício, embora não estejam em disputa.)).",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "coordenação em elaboração de estudos e projetos executivos hidráulicos",
+        "quantidade": "2.0",
+        "unidade": "un",
+        "trecho": "O Coordenador Técnico, além das comprovações dos profissionais da equipe técnica, que serão os responsáveis técnicos, deverá apresentar no mínimo 02 (dois) atestados, que comprovem experiências em coordenação em elaboração de estudos e projetos executivos hidráulicos.",
+        "pagina": 11,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "deverá apresentar, durante o processo de seleção atestados, certidões de acervos técnicos (CAT) Profissional e Operacional emitida pelos conselhos de classe dos profissionais exigidos com seus respectivos atestados que comprovem a execução…",
+        "quantidade": null,
+        "unidade": "un",
+        "trecho": "deverá apresentar, durante o processo de seleção atestados, certidões de acervos técnicos (CAT) Profissional e Operacional emitida pelos conselhos de classe dos profissionais exigidos com seus respectivos atestados que comprovem a execução dos serviços similares contratados neste TR.",
+        "pagina": 184,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "atestados em nome do licitante, emitidos por pessoa jurídica de direito público ou privado, das atividades descritas (habilitação técnica)",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "comprovadas por meio de atestados fornecidos por pessoa jurídica de direito público ou privado, em nome do licitante, que comprovem atividades descritas na sequência",
+        "pagina": 7,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": null,
+    "patrimonio_liquido_minimo": null,
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": {
+      "numero": "5.0",
+      "trecho": "A CONTRATADA deverá apresentar no prazo máximo de até 10 (dez) dias úteis a contar da assinatura do contrato, comprovante de prestação de garantia de execução, nos moldes do art. 96 da Lei n.º 14.133/2021, no valor de 5% (cinco por cento) do valor do contrato.",
+      "pagina": 39,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "prazo_execucao_dias": {
+      "numero": "360.0",
+      "trecho": "Prazo de execução dos serviços será de 12 (doze) meses contados da data constante da emissão da ordem de Serviços pelo setor responsável pela gestão do objeto.",
+      "pagina": 14,
+      "conflito": true,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": {
+      "valor": "facultativa",
+      "trecho": "poderá ser realizada VISTORIA TÉCNICA FACULTATIVA, mediante agendamento, através do endereço e-mail engenharia@rafard.sp.gov.br",
+      "pagina": 27,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "consorcio": {
+      "valor": "vedado",
+      "trecho": "Reunido em consórcio, em razão da vedação estabelecida no preâmbulo deste Edital, devidamente justificada no processo licitatório, nos termos do art. 15 da Lei nº 14.133/2021.",
+      "pagina": 3,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "me_epp": {
+      "valor": "ampla",
+      "trecho": "Não. Valor estimado superior (§1º art. 4º da Lei 14.133/2021)",
+      "pagina": 1,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "Ato constitutivo, estatuto ou contrato social em vigor, devidamente registrado no órgão competente, tratando-se de sociedade empresária;",
+        "pagina": 26,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Certidão de regularidade relativa aos Tributos Federais e à Dívida Ativa da União, abrangendo inclusive as contribuições sociais, na forma da legislação aplicável;",
+        "pagina": 26,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_estadual",
+        "trecho": "Certidão de regularidade de débito com a Fazenda Estadual, relativa aos tributos pertinentes ao ramo de atividade e compatíveis com o objeto da licitação;",
+        "pagina": 26,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "Certidão de regularidade de débito com a Fazenda Municipal da sede ou do domicílio do licitante, relativa aos tributos pertinentes ao ramo de atividade e compatíveis com o objeto da licitação;",
+        "pagina": 27,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Certificado de Regularidade do Fundo de Garantia por Tempo de Serviço – FGTS, quando exigível;",
+        "pagina": 27,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Certidão Negativa de Débitos Trabalhistas – CNDT ou Certidão Positiva de Débitos Trabalhistas com Efeito de Negativa.",
+        "pagina": 27,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_falencia",
+        "trecho": "Certidão negativa de falência expedida pelo distribuidor da sede da pessoa jurídica;",
+        "pagina": 27,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_conselho",
+        "trecho": "Registro da empresa e Certidão de regularidade junto ao CREA;",
+        "pagina": 7,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "não emprega menor de 18 anos em trabalho noturno, perigoso ou insalubre e não emprega menor de 16 anos, salvo menor, a partir de 14 anos, na condição de aprendiz, nos termos do art. 7º, XXXIII, da Constituição Federal",
+        "pagina": 28,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Certidão negativa de recuperação judicial ou extrajudicial expedida pelo distribuidor da sede da pessoa jurídica;",
+        "pagina": 27,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": {
+      "numero": "280979.44",
+      "trecho": "Valor Estimado da Contratação R$ 280.979,44 (duzentos e oitenta mil novecentos e setenta e nove reais e quarenta e quatro centavos)",
+      "pagina": 1,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "Rafard",
+      "trecho": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA A REVISÃO DO PLANO DE SANEAMENTO BÁSICO DO MUNICÍPIO DE RAFARD/SP",
+      "pagina": 2,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": {
+      "valor": "vedada",
+      "trecho": "Não será admitida a subcontratação do objeto.",
+      "pagina": 34,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": null,
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [
+      {
+        "valor": "registro_crea",
+        "trecho": "deverá comprovar a existência em seu quadro permanente de funcionários detentores de Registro ativo junto ao CREA, nos termos da Resolução 218/1973 do CONFEA;",
+        "pagina": 7,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "responsavel_tecnico",
+        "trecho": "a pontuação por Experiência dos Responsáveis Técnicos, será obtida por meio de análise dos profissionais alocados pela Licitante para atuar como Coordenador e 02 (dois) Responsáveis Técnicos, que estes deverão ser 01 (um) Engenheiro Civil e/ou Sanitarista e 01 (um) Engenheiro Eletricista",
+        "pagina": 10,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "vinculo_profissional",
+        "trecho": "d) contrato de prestação de serviços firmado com o licitante, ou com declaração de compromisso de vinculação contratual futura, caso o licitante se sagre vencedor do certame.",
+        "pagina": 95,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "indices_contabeis": [],
+    "soma_em_consorcio": [],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "tecnica_e_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O critério de julgamento será o de TÉCNICA E PREÇO, nos termos e condições estabelecidos neste Edital.",
+        "pagina": 2,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "fechado",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Será adotado o modo de disputa fechado, em que os licitantes apresentarão propostas que permanecerão em sigilo até o início da sessão pública, sendo vedada a apresentação de lances.",
+        "pagina": 7,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "prazo",
+        "descricao": "",
+        "numero": "10.0",
+        "unidade": "dias",
+        "trecho": "Início da execução do objeto: até 10 (dez) dias a contar da emissão da Ordem de Serviço.",
+        "pagina": 33,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "",
+        "numero": "30.0",
+        "unidade": "dias",
+        "trecho": "Pagamento de recurso advindo do tesouro: a1) Seguirá o cronograma físico-financeiro, sendo o pagamento efetuado em até 30 (trinta) dias contados da data de emissão da nota fiscal.",
+        "pagina": 35,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "IPCA",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Após o interregno de um ano, e independentemente de pedido do Contratado, os preços iniciais serão reajustados, mediante a aplicação, pelo Contratante, do índice IPCA, exclusivamente para as obrigações iniciadas e concluídas após a ocorrência da anualidade.",
+        "pagina": 35,
+        "conflito": false,
+        "numero_sem_lastro": true
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa moratória por atraso na execução",
+        "numero": "0.1",
+        "unidade": "%",
+        "trecho": "Em caso de atraso na execução do objeto, a CONTRATADA ficará sujeita ao pagamento de multa moratória prevista no artigo 162, da Lei n.º 14.133/21, calculada sobre o valor total do contrato, na forma abaixo: a) PERCENTUAL DIÁRIO: 0,1% (um décimo por cento) ao dia sobre o valor global do contrato;",
+        "pagina": 42,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "limite máximo da multa moratória",
+        "numero": "10.0",
+        "unidade": "%",
+        "trecho": "LIMITE MÁXIMO: A multa moratória não excederá 10% (dez por cento) do valor total do contrato.",
+        "pagina": 42,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa compensatória por inexecução total de etapa",
+        "numero": "20",
+        "unidade": "%",
+        "trecho": "INEXECUÇÃO TOTAL DE UMA ETAPA: 20% (vinte por cento) do valor correspondente a essa etapa;",
+        "pagina": 43,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "limite máximo da soma das multas",
+        "numero": "30.0",
+        "unidade": "%",
+        "trecho": "aplicação de multa moratória, ressalvado o limite máximo de 30% (trinta por cento) do valor total do contrato para a soma das multas, nos termos do artigo 156, §3º e 162, parágrafo único, da Lei n.º 14.133/2021.",
+        "pagina": 43,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por dia de atraso no início dos serviços",
+        "numero": "1.0",
+        "unidade": "%",
+        "trecho": "Se a CONTRATADA não iniciar os serviços no prazo determinado, após o recebimento da Ordem de Serviço, sofrerá multa equivalente a 1% (um por cento) do valor do contrato, por dia de atraso.",
+        "pagina": 201,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por dia de atraso em cada etapa",
+        "numero": "1.0",
+        "unidade": "%",
+        "trecho": "A CONTRATADA ficará sujeita a multas, na proporção de 1% (um por cento) do valor do contrato, nos casos e situações seguintes: a) Por dia de atraso em cada etapa, sem motivos justificados e aceitos pela CONTRATANTE;",
+        "pagina": 201,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por inexecução total",
+        "numero": "20",
+        "unidade": "%",
+        "trecho": "Multa de 20% (vinte por cento) calculada sobre o valor do contrato;",
+        "pagina": 202,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por inexecução parcial",
+        "numero": "10",
+        "unidade": "%",
+        "trecho": "Multa de 10% (dez por cento) calculada sobre o valor do contrato;",
+        "pagina": 202,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "impedimento de licitar e contratar",
+        "numero": null,
+        "unidade": "",
+        "trecho": "11.2.3. Impedimento de licitar e contratar; e",
+        "pagina": 21,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa de 0,5% a 15% por infrações dos itens 11.1.1, 11.1.2 e 11.1.3",
+        "numero": "15",
+        "unidade": "%",
+        "trecho": "0,5% (zero vírgula cinco por cento) e 15% (quinze por cento) do valor do contrato licitado ou",
+        "pagina": 22,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "equipe",
+        "descricao": "equipe técnica multidisciplinar mínima (engenheiro civil, sanitarista/ambiental, recursos hídricos, geoprocessamento, economista, advogado, assistente social, planejamento urbano, coordenador geral)",
+        "numero": null,
+        "unidade": "",
+        "trecho": "A equipe técnica deverá possuir formação multidisciplinar, contemplando, no",
+        "pagina": 58,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "relatorio",
+        "descricao": "relatório das atividades em formato digital e impresso",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O Relatório das atividades deverá ser entregue em formato digital e impressa,",
+        "pagina": 185,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "sessao",
+        "data": "2026-12-02",
+        "hora": "09:30",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "Abertura da licitação 02/12/2026 às 09h30min (horário de Brasília)",
+        "pagina": 1
+      },
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Qualquer pessoa é parte legítima para impugnar este Edital por irregularidade na aplicação da Lei n.º 14.133/2021, devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.",
+        "pagina": 23
+      },
+      {
+        "tipo": "visita_tecnica",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 1,
+        "dias_uteis": true,
+        "trecho": "com até 1 (um) dia útil de antecedência data de realização do certame",
+        "pagina": 27
+      }
+    ]
+  },
+  "origem": "referencia:sonnet-4-6+auditoria:opus+arbitragem:fable-5-2",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": [],
+  "auditoria": {
+    "da90c5f8152c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "8a96eec17844": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "1b81dd46d1de": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "d1ea2fa09b70": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "efab96797e06": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "c41c0d839d72": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Nenhum item ou lote é reservado a ME/EPP; o edital só traz tratamento favorecido (4.8, 8.9) e o item 3.6 é cláusula de modelo. 8.9.3 repete o §1º do art. 4º. Valor \"ampla\" correto (o quadro da p. 1 é de caixas de seleção, sem marca visível no texto, mas o resto do edital sustenta)."
+    },
+    "8c9cfa0cf866": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "a649d3d766e7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "9446fcca6962": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Item 5.2.7.3 é exigência obrigatória (\"deverá apresentar no mínimo 02 (dois) atestados\") do Coordenador Técnico, capacidade técnico-profissional; não é mera faixa de pontuação. Quantidade 2 un tem lastro no trecho."
+    },
+    "da39dbba6a7d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "2901d42c6735": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "502eda5603c5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "3e5df3173824": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "86a5c6565641": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "eb826e700e39": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "b9fde2f15279": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "4c79d7d1fd30": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "915dd50631b3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "605ed751fe1d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "b0b0ff779cea": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "0f6f5c58ca6b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "082fe56f6ad1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "e36defc52136": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "c6ff85e8ab62": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "f3f7ca814280": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "ca788e535602": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "42767884c237": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "378b9cd47d00": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "da830f9dec11": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "043c6a0e810d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "852ffa8b1dbc": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "5f443e3ffc6b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Minuta do contrato, 11.3.2.1 a): multa compensatória de 20% do valor da etapa por inexecução total da etapa. Texto literal."
+    },
+    "a4c4be3ff53f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "477aed758c03": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): TR, 19.1: multa de 1% do valor do contrato por dia de atraso no início dos serviços. Texto literal (quebras de linha à parte)."
+    },
+    "e1c731fd53c0": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): TR, 19.1, alínea a): multa de 1% do valor do contrato por dia de atraso em cada etapa. Confere."
+    },
+    "7f4b04ef090d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): TR, 19.2.1 b): multa de 20% sobre o valor do contrato por inexecução total. Confere."
+    },
+    "0f06359db3c7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "d3b21807ad05": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Sanção prevista em 11.2.3 do edital, sem percentual e sem rescisão: penalidade \"outra\". Não há item equivalente no gabarito."
+    },
+    "265eaf015e63": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Item 11.3.1 do edital: multa de 0,5% a 15% do valor do contrato para as infrações 11.1.1 a 11.1.3 (fase de licitação). Multa com percentual, distinta das multas contratuais já no gabarito."
+    },
+    "5de1cde2ebca": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): ETP (anexo do edital), item 8 Requisitos da Contratação: equipe técnica mínima multidisciplinar com 10 perfis listados. Exigência de equipe mínima, sem número escrito."
+    },
+    "4189f0098991": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): TR, item 12: relatório das atividades entregue em formato digital e impresso, comprovando as ações do período. Exigência operacional de relatório, ausente no gabarito."
+    },
+    "0063b396e82d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "ea921e9b8bfe": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "b271bfbc9b06": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    }
+  },
+  "fora_da_metrica": ""
+}

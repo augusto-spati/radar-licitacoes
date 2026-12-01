@@ -1,7 +1,6 @@
 """Porta de entrada de terminal."""
 
 import functools
-import hashlib
 import json
 import logging
 import time
@@ -197,6 +196,7 @@ if TYPE_CHECKING:
         Provedor,
         ProvedorComCache,
         ProvedorEmbedding,
+        Relatorio,
     )
 
 logger = logging.getLogger(__name__)
@@ -1160,10 +1160,24 @@ def filtrar(
     typer.echo(f"{len(editais)} editais")
 
 
-def _criar_provedor_ia(config: "ConfigIA") -> "Provedor":
-    from radar.analise import ProvedorBedrock
+def _exigir_chave_se_claude_api(modelo: str) -> None:
+    """Modelo pela API da Anthropic sem chave: sai com código 2 antes de baixar documentos (sem
+    isso cada edital da rodada falharia depois do download)."""
+    from radar.analise import PREFIXO_CLAUDE_API, ChaveAnthropicAusente, chave_anthropic
 
-    return ProvedorBedrock(config)
+    if not modelo.startswith(PREFIXO_CLAUDE_API):
+        return
+    try:
+        chave_anthropic()
+    except ChaveAnthropicAusente as erro:
+        typer.echo(str(erro), err=True)
+        raise typer.Exit(code=2) from erro
+
+
+def _criar_provedor_ia(config: "ConfigIA") -> "Provedor":
+    from radar.analise import ProvedorRoteado
+
+    return ProvedorRoteado(config)
 
 
 def _criar_documentos_compesa() -> "DocumentosCompesa":
@@ -1344,6 +1358,10 @@ def analisar(
     if modelo not in config_ia.modelos:
         typer.echo(f"modelo fora de config/ia.toml: {modelo}", err=True)
         raise typer.Exit(code=2)
+    if config_ia.preco(modelo).so_avaliacao:
+        typer.echo(f"modelo só de avaliação (radar avaliar): {modelo}", err=True)
+        raise typer.Exit(code=2)
+    _exigir_chave_se_claude_api(modelo)
     try:
         # A família é comparada com o modelo que de fato extrai nesta rodada (`--modelo`).
         verificacao = carregar_config_verificacao(ambiente.config_ia, config_ia, modelo)
@@ -2758,73 +2776,334 @@ RAIZ_EVALS = RAIZ_REPOSITORIO / "evals"
 
 @app_avaliar.command("preparar")
 def avaliar_preparar(
-    id_publico: Annotated[str, typer.Argument(help="Ex.: pncp~78200482000110-1-000298/2026")],
+    ids: Annotated[
+        list[str] | None,
+        typer.Argument(help="Ex.: pncp~78200482000110-1-000298/2026 sanepar~12345"),
+    ] = None,
+    lista: Annotated[
+        Path | None, typer.Option(help="Arquivo com um id_publico por linha (# comenta).")
+    ] = None,
+    refazer: Annotated[
+        bool, typer.Option("--refazer", help="Baixa de novo quem já tem textos/<slug>.json.")
+    ] = False,
     raiz: OpcaoRaizEvals = RAIZ_EVALS,
 ) -> None:
-    """Baixa os documentos do edital e grava as páginas em textos/<slug>.json (sem gabarito).
+    """Baixa os documentos de cada edital e grava as páginas em textos/<slug>.json.
 
-    CPF e RG de pessoas citadas no edital são mascarados: o texto vai para o repositório.
+    PNCP pela API pública; Sanepar pelos anexos que a coleta guardou (lê o banco). Mesma
+    leitura e preparo das páginas do pipeline. CPF e RG de pessoas citadas são mascarados: o
+    texto vai para o repositório.
     """
     from radar.analise import (
+        DocumentosSanepar,
         TextoEval,
-        abrir_documento,
         chave_pncp,
         escolher_documentos,
-        mascarar_dados_pessoais,
+        preparar_texto,
         slug,
-        status_do_texto,
     )
 
     configurar_logs()
-    fonte, _, id_na_fonte = id_publico.partition("~")
-    chave = chave_pncp(id_na_fonte) if fonte == "pncp" else None
-    if chave is None:
-        typer.echo(f"só editais do PNCP: {id_publico}", err=True)
+    alvos = list(ids or []) + (_ler_lista(lista) if lista is not None else [])
+    if not alvos:
+        typer.echo("informe ids ou --lista", err=True)
         raise typer.Exit(code=2)
-    cliente = _criar_cliente_arquivos()
-    try:
-        valor = cliente.compra(*chave).get("valorTotalEstimado")
-        documentos: list[dict[str, object]] = []
-        paginas: list[str] = []
-        for arquivo in escolher_documentos(cliente.listar(*chave)):
-            baixado = cliente.baixar(arquivo.url)
-            # Mesma leitura do pipeline: ZIP aberto (edital de dentro) e Word, além de PDF.
-            dados, titulo, extrator = abrir_documento(baixado, arquivo.titulo)
-            item: dict[str, object] = {
-                "sequencial": arquivo.sequencial,
-                "titulo": titulo,
-                "url": arquivo.url,
-                "sha256": hashlib.sha256(baixado).hexdigest(),
-                # O do conteúdo depois de abrir o ZIP: é o que entra no `hash_documentos`.
-                "sha256_aberto": hashlib.sha256(dados).hexdigest(),
-            }
-            if extrator is None:
-                item["status"] = "nao_pdf"
+    falhas = 0
+    for id_publico in alvos:
+        destino = raiz / "textos" / f"{slug(id_publico)}.json"
+        if destino.is_file() and not refazer:
+            typer.echo(f"{destino.name}: já existe (use --refazer)")
+            continue
+        fonte, _, id_na_fonte = id_publico.partition("~")
+        corpo: TextoEval
+        try:
+            if fonte == "pncp":
+                chave = chave_pncp(id_na_fonte)
+                if chave is None:
+                    raise ValueError(f"id do PNCP fora do formato: {id_publico}")
+                cliente = _criar_cliente_arquivos()
+                try:
+                    valor = cliente.compra(*chave).get("valorTotalEstimado")
+                    arquivos = escolher_documentos(cliente.listar(*chave))
+                    corpo = preparar_texto(
+                        id_publico,
+                        cliente,
+                        arquivos,
+                        None if valor is None else Decimal(str(valor)),
+                    )
+                finally:
+                    cliente.fechar()
+            elif fonte == "sanepar":
+                with _criar_sessao() as sessao:
+                    bruto = bruto_do_edital(sessao, fonte, id_na_fonte)
+                if bruto is None:
+                    raise ValueError(f"edital da Sanepar sem registro no banco: {id_publico}")
+                documentos = DocumentosSanepar(_criar_cliente_sanepar())
+                try:
+                    corpo = preparar_texto(id_publico, documentos, documentos.listar(bruto), None)
+                finally:
+                    documentos.fechar()
             else:
-                texto = extrator(dados)
-                item.update(status=status_do_texto(texto), paginas=len(texto.paginas))
-                item["pagina_inicial"] = len(paginas) + 1
-                if item["status"] == "extraido":
-                    paginas.extend(mascarar_dados_pessoais(p) for p in texto.paginas)
-            documentos.append(item)
-    finally:
-        cliente.fechar()
-    corpo = TextoEval(
-        edital=id_publico,
-        valor_estimado=None if valor is None else Decimal(str(valor)),
-        documentos=documentos,
-        paginas=paginas,
+                raise ValueError(f"só PNCP e Sanepar: {id_publico}")
+        except Exception as erro:  # um edital ruim não para o lote
+            falhas += 1
+            typer.echo(f"{id_publico}: falhou ({type(erro).__name__}: {erro})", err=True)
+            continue
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        texto_json = json.dumps(corpo.model_dump(mode="json"), ensure_ascii=False, indent=2)
+        destino.write_text(texto_json + "\n", encoding="utf-8", newline="\n")
+        typer.echo(f"{destino}: {len(corpo.documentos)} documentos, {len(corpo.paginas)} páginas")
+    _sair_sem_resultado(falhas)
+
+
+def _ler_lista(caminho: Path) -> list[str]:
+    linhas = caminho.read_text(encoding="utf-8").splitlines()
+    return [linha.split("#")[0].strip() for linha in linhas if linha.split("#")[0].strip()]
+
+
+@app_avaliar.command("selecionar")
+def avaliar_selecionar(
+    n: Annotated[int, typer.Option(min=1, help="Quantos editais.")] = 18,
+    minimo_sanepar: Annotated[
+        int, typer.Option("--minimo-sanepar", min=0, help="Vagas reservadas à Sanepar.")
+    ] = 6,
+    saida: Annotated[Path | None, typer.Option(help="Grava a lista (um id por linha).")] = None,
+    raiz: OpcaoRaizEvals = RAIZ_EVALS,
+    config: OpcaoConfig = ARQUIVO_CONFIG,
+) -> None:
+    """Escolhe editais abertos e variados (PNCP e Sanepar, órgãos diferentes, cobrindo os
+    campos novos pela análise gravada) que ainda não estão em evals/textos/. Só lê o banco."""
+    from radar.analise import Candidato, carregar_config_ia, obter_analise, selecionar_variados
+    from radar.analise import Exigencias as ExigenciasAnalise
+
+    configurar_logs("WARNING")
+    ambiente = obter_config()
+    modelo = carregar_config_ia(ambiente.config_ia).modelo_padrao
+    criterios = carregar_criterios(config)
+    existentes = {c.stem for c in (raiz / "textos").glob("*.json")}
+    candidatos: list[Candidato] = []
+    with _criar_sessao() as sessao:
+        abertos = filtrar_editais(
+            sessao,
+            criterios,
+            _agora(),
+            somente_abertos=True,
+            limite=CANDIDATOS_ANALISE,
+            modelo_analise=modelo,
+        )
+        for edital in abertos:
+            if edital.fonte not in ("pncp", "sanepar") or edital.veredito is None:
+                continue
+            lida = obter_analise(sessao, edital.fonte, edital.id_na_fonte, modelo)
+            if lida is None:
+                continue
+            exigencias = ExigenciasAnalise.model_validate(lida.analise.exigencias)
+            candidatos.append(
+                Candidato(
+                    id_publico=edital.id_publico,
+                    fonte=edital.fonte,
+                    orgao=edital.orgao_nome,
+                    metricas=_metricas_presentes(exigencias),
+                )
+            )
+    excluir = {c.id_publico for c in candidatos if _slug_eval(c.id_publico) in existentes}
+    escolhidos = selecionar_variados(candidatos, n, excluir, {"sanepar": minimo_sanepar})
+    linhas = [
+        f"{c.id_publico}  # {c.fonte}, {c.orgao[:40]}, {len(c.metricas)} campos" for c in escolhidos
+    ]
+    for linha in linhas:
+        typer.echo(linha)
+    typer.echo(f"{len(escolhidos)} de {len(candidatos)} candidatos com análise", err=True)
+    if saida is not None:
+        saida.parent.mkdir(parents=True, exist_ok=True)
+        saida.write_text("\n".join(linhas) + "\n", encoding="utf-8", newline="\n")
+
+
+def _slug_eval(id_publico: str) -> str:
+    from radar.analise import slug
+
+    return slug(id_publico)
+
+
+def _metricas_presentes(exigencias: Any) -> frozenset[str]:
+    from radar.analise import metricas_presentes
+
+    return metricas_presentes(exigencias)
+
+
+@app_avaliar.command("referencia")
+def avaliar_referencia(
+    ids: Annotated[
+        list[str] | None, typer.Argument(help="id_publico (padrão: todos de evals/textos/).")
+    ] = None,
+    lista: Annotated[Path | None, typer.Option(help="Arquivo com um id por linha.")] = None,
+    modo: Annotated[str, typer.Option(help="gravar (chama o modelo) ou replay.")] = "replay",
+    teto_usd: Annotated[float, typer.Option("--teto-usd", help="Teto desta rodada.")] = 1.0,
+    raiz: OpcaoRaizEvals = RAIZ_EVALS,
+) -> None:
+    """Gabarito de referência: o modelo de `[referencia]` (config/ia.toml) lê cada texto com o
+    prompt professor e grava um rascunho `conferido: false` em evals/referencia/. Nunca toca
+    em evals/gabarito/ nem sobrescreve referência que um humano começou a conferir."""
+    from radar.analise import (
+        CacheArquivos,
+        Pedido,
+        ProvedorComCache,
+        RespostaAusente,
+        TetoAtingido,
+        carregar_config_ia,
+        carregar_config_referencia,
+        conjunto_do_edital,
+        estimar,
+        extrair_referencia,
+        gabarito_de_referencia,
+        gravar_referencia,
+        ler_texto,
+        slug,
     )
-    destino = raiz / "textos" / f"{slug(id_publico)}.json"
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    texto_json = json.dumps(corpo.model_dump(mode="json"), ensure_ascii=False, indent=2)
-    destino.write_text(texto_json + "\n", encoding="utf-8", newline="\n")
-    typer.echo(f"{destino}: {len(documentos)} documentos, {len(paginas)} páginas")
+
+    if modo not in ("replay", "gravar"):
+        typer.echo("use --modo replay|gravar", err=True)
+        raise typer.Exit(code=2)
+    configurar_logs("WARNING")
+    ambiente = obter_config()
+    config_ia = carregar_config_ia(ambiente.config_ia)
+    ref = carregar_config_referencia(ambiente.config_ia, config_ia)
+    alvos = list(ids or []) + (_ler_lista(lista) if lista is not None else [])
+    if not alvos:
+        alvos = [
+            json.loads(c.read_text(encoding="utf-8"))["edital"]
+            for c in sorted((raiz / "textos").glob("*.json"))
+        ]
+    cache = CacheArquivos(raiz / "respostas")
+    if modo == "replay":
+        provedor = ProvedorComCache(None, cache, "replay", config_ia)
+    else:
+        if ambiente.ia_provedor != "bedrock":
+            typer.echo("modo gravar chama o modelo: defina RADAR_IA_PROVEDOR=bedrock", err=True)
+            raise typer.Exit(code=2)
+        teto = Decimal(str(teto_usd))
+
+        def teto_da_rodada(pedido: Pedido) -> None:
+            previsto = provedor.custo_usd + estimar(pedido, config_ia.preco(pedido.modelo))
+            if previsto > teto:
+                raise TetoAtingido(f"teto da rodada: US$ {previsto:.4f} > US$ {teto}")
+
+        provedor = ProvedorComCache(
+            _criar_provedor_ia(config_ia), cache, "gravar", config_ia, teto_da_rodada
+        )
+    falhas = 0
+    for edital in alvos:
+        try:
+            texto = ler_texto(raiz, edital)
+        except FileNotFoundError:
+            typer.echo(f"{edital}: sem textos/{slug(edital)}.json (rode avaliar preparar)")
+            falhas += 1
+            continue
+        antes = provedor.custo_usd
+        try:
+            extracao = extrair_referencia(texto, provedor, config_ia, ref)
+        except RespostaAusente:
+            typer.echo(f"{edital}: resposta ausente no cache (use --modo gravar)")
+            falhas += 1
+            continue
+        except TetoAtingido as erro:
+            typer.echo(f"{erro}; o que já foi gravado fica em {raiz / 'referencia'}")
+            raise typer.Exit(code=1) from erro
+        gasto = provedor.custo_usd - antes
+        gabarito = gabarito_de_referencia(
+            texto,
+            extracao,
+            ref.modelo,
+            _agora().date(),
+            conjunto_do_edital(raiz, edital),
+            gasto if modo == "gravar" else None,
+        )
+        desfecho = gravar_referencia(raiz, gabarito)
+        typer.echo(
+            f"{edital}: {desfecho} ({extracao.trechos} trechos, {extracao.trechos_invalidos} "
+            f"inválidos, {extracao.achados_descartados} descartados, US$ {gasto:.4f})"
+        )
+        falhas += extracao.trechos_invalidos > 0
+    typer.echo(f"referência: {len(alvos)} editais, US$ {provedor.custo_usd:.4f} nesta rodada")
+    _sair_sem_resultado(falhas)
+
+
+@app_avaliar.command("auditar")
+def avaliar_auditar(
+    aplicar: Annotated[
+        Path, typer.Option(help="Pasta com um <slug>.json de auditoria por edital.")
+    ],
+    fora_da_metrica: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--fora-da-metrica", help="`id_publico=motivo`: o edital fica fora da métrica."
+        ),
+    ] = None,
+    relatorio: Annotated[
+        Path | None, typer.Option(help="Grava totais, ajustes e dúvidas em markdown.")
+    ] = None,
+    raiz: OpcaoRaizEvals = RAIZ_EVALS,
+) -> None:
+    """Aplica a auditoria independente aos gabaritos de evals/referencia/ (confirma, corrige,
+    remove, dúvida e faltantes, na convenção de unidades e tipos do pipeline)."""
+    from radar.analise import (
+        AuditoriaEdital,
+        Gabarito,
+        ResultadoAuditoria,
+        aplicar_auditoria,
+        escrever_gabarito,
+        relatorio_auditoria,
+    )
+
+    fora: dict[str, str] = {}
+    for par in fora_da_metrica or []:
+        edital, _, motivo = par.partition("=")
+        if not motivo.strip():
+            typer.echo(f"use --fora-da-metrica id_publico=motivo: {par}", err=True)
+            raise typer.Exit(code=2)
+        fora[edital.strip()] = motivo.strip()
+    resultados: list[ResultadoAuditoria] = []
+    falhas = 0
+    for arquivo in sorted(aplicar.glob("*.json")):
+        destino = raiz / "referencia" / arquivo.name
+        if not destino.is_file():
+            typer.echo(f"{arquivo.name}: sem gabarito de referência", err=True)
+            falhas += 1
+            continue
+        gabarito = Gabarito.model_validate_json(destino.read_text(encoding="utf-8"))
+        if gabarito.auditoria:
+            typer.echo(f"{arquivo.name}: já auditado; nada feito")
+            continue
+        auditoria = AuditoriaEdital.model_validate_json(arquivo.read_text(encoding="utf-8"))
+        try:
+            novo, resultado = aplicar_auditoria(gabarito, auditoria)
+        except ValueError as erro:
+            typer.echo(str(erro), err=True)
+            falhas += 1
+            continue
+        escrever_gabarito(destino, novo)
+        resultados.append(resultado)
+        typer.echo(f"{gabarito.edital}: {dict(resultado.vereditos)}")
+    for edital, motivo in fora.items():
+        destino = raiz / "referencia" / f"{_slug_eval(edital)}.json"
+        if not destino.is_file():
+            typer.echo(f"{edital}: sem gabarito de referência", err=True)
+            falhas += 1
+            continue
+        gabarito = Gabarito.model_validate_json(destino.read_text(encoding="utf-8"))
+        escrever_gabarito(destino, gabarito.model_copy(update={"fora_da_metrica": motivo}))
+    if relatorio is not None:
+        relatorio.parent.mkdir(parents=True, exist_ok=True)
+        texto = relatorio_auditoria(resultados, fora)
+        relatorio.write_text(texto, encoding="utf-8")
+    typer.echo(f"auditoria: {len(resultados)} editais aplicados; rode `radar avaliar validar`")
+    _sair_sem_resultado(falhas)
 
 
 @app_avaliar.command("validar")
 def avaliar_validar(raiz: OpcaoRaizEvals = RAIZ_EVALS) -> None:
-    """Confere esquema dos gabaritos e que todo trecho existe na página indicada."""
+    """Confere esquema dos gabaritos (à mão e de referência) e que todo trecho existe na página
+    indicada."""
     from radar.analise import validar_gabaritos
 
     erros = validar_gabaritos(raiz)
@@ -2834,37 +3113,50 @@ def avaliar_validar(raiz: OpcaoRaizEvals = RAIZ_EVALS) -> None:
     _sair_sem_resultado(len(erros))
 
 
-@app_avaliar.command("rodar")
-def avaliar_rodar(
-    modelo: Annotated[str | None, typer.Option(help="Padrão: modelo_padrao.")] = None,
-    modo: Annotated[str, typer.Option(help="replay (sem custo) ou gravar.")] = "replay",
-    conjunto: Annotated[str, typer.Option(help="ajuste, teste ou todos.")] = "todos",
-    teto_usd: Annotated[float, typer.Option("--teto-usd", help="Teto desta rodada.")] = 1.0,
-    raiz: OpcaoRaizEvals = RAIZ_EVALS,
-) -> None:
-    """Roda a extração sobre o corpus e imprime a tabela de precisão e recall por campo."""
+def _rodar_avaliacao(
+    raiz: Path,
+    modelo: str,
+    modo: str,
+    conjunto: str,
+    teto_usd: float,
+    contra: str,
+    estrategia: str,
+) -> "Relatorio":
+    """Uma rodada do `avaliar`, com os mesmos cheques de `rodar` e `comparar`."""
     from radar.analise import (
-        INSTRUCAO_GRAVAR,
         CacheArquivos,
         Pedido,
         ProvedorComCache,
         TetoAtingido,
         avaliar,
         carregar_config_ia,
+        chamadas_divididas,
         estimar,
-        para_markdown,
     )
 
-    if modo not in ("replay", "gravar") or conjunto not in ("ajuste", "teste", "todos"):
-        typer.echo("use --modo replay|gravar e --conjunto ajuste|teste|todos", err=True)
+    if (
+        modo not in ("replay", "gravar")
+        or conjunto not in ("ajuste", "teste", "todos", "casos")
+        or contra not in ("gabarito", "referencia")
+        or estrategia not in ("unica", "dividida")
+    ):
+        typer.echo(
+            "use --modo replay|gravar, --conjunto ajuste|teste|todos|casos, --contra "
+            "gabarito|referencia e --estrategia unica|dividida",
+            err=True,
+        )
         raise typer.Exit(code=2)
-    configurar_logs("WARNING")
     ambiente = obter_config()
     config_ia = carregar_config_ia(ambiente.config_ia)
-    modelo = modelo or config_ia.modelo_padrao
     if modelo not in config_ia.modelos:
         typer.echo(f"modelo fora de config/ia.toml: {modelo}", err=True)
         raise typer.Exit(code=2)
+    chamadas = None
+    if estrategia == "dividida":
+        if not config_ia.grupos_divididos:
+            typer.echo("sem [extracao_dividida] em config/ia.toml", err=True)
+            raise typer.Exit(code=2)
+        chamadas = chamadas_divididas(config_ia.grupos_divididos)
     cache = CacheArquivos(raiz / "respostas")
     if modo == "replay":
         provedor = ProvedorComCache(None, cache, "replay", config_ia)
@@ -2883,18 +3175,50 @@ def avaliar_rodar(
             _criar_provedor_ia(config_ia), cache, "gravar", config_ia, teto_da_rodada
         )
     try:
-        relatorio = avaliar(
+        return avaliar(
             raiz,
             provedor,
             modelo,
             config_ia,
             conjunto,  # type: ignore[arg-type]  # validado acima
             replay=modo == "replay",
+            contra=contra,  # type: ignore[arg-type]  # validado acima
+            chamadas=chamadas,
+            estrategia=estrategia,
         )
     except TetoAtingido as erro:
         typer.echo(f"{erro}; as respostas já gravadas ficam em {raiz / 'respostas'}")
         raise typer.Exit(code=1) from erro
-    typer.echo(para_markdown(relatorio))
+
+
+@app_avaliar.command("rodar")
+def avaliar_rodar(
+    modelo: Annotated[str | None, typer.Option(help="Padrão: modelo_padrao.")] = None,
+    modo: Annotated[str, typer.Option(help="replay (sem custo) ou gravar.")] = "replay",
+    conjunto: Annotated[
+        str, typer.Option(help="ajuste, teste, todos ou casos (só a bateria de evals/casos).")
+    ] = "todos",
+    teto_usd: Annotated[float, typer.Option("--teto-usd", help="Teto desta rodada.")] = 1.0,
+    contra: Annotated[
+        str, typer.Option(help="gabarito (feitos à mão) ou referencia (evals/referencia/).")
+    ] = "gabarito",
+    estrategia: Annotated[
+        str, typer.Option(help="unica (produção) ou dividida (uma chamada por grupo).")
+    ] = "unica",
+    saida: Annotated[Path | None, typer.Option(help="Grava o relatório em markdown.")] = None,
+    raiz: OpcaoRaizEvals = RAIZ_EVALS,
+) -> None:
+    """Roda a extração sobre o corpus e imprime a tabela de precisão e recall por campo."""
+    from radar.analise import INSTRUCAO_GRAVAR, carregar_config_ia, para_markdown
+
+    configurar_logs("WARNING")
+    modelo = modelo or carregar_config_ia(obter_config().config_ia).modelo_padrao
+    relatorio = _rodar_avaliacao(raiz, modelo, modo, conjunto, teto_usd, contra, estrategia)
+    texto = para_markdown(relatorio)
+    typer.echo(texto)
+    if saida is not None:
+        saida.parent.mkdir(parents=True, exist_ok=True)
+        saida.write_text(texto, encoding="utf-8", newline="\n")
     if relatorio.ausentes:
         faltam = len(relatorio.ausentes)
         typer.echo(f"{faltam} respostas ausentes: {INSTRUCAO_GRAVAR} --modelo {modelo}")
@@ -2902,6 +3226,147 @@ def avaliar_rodar(
     if relatorio.casos_falhos:
         typer.echo(f"casos que falharam: {', '.join(relatorio.casos_falhos)}")
         raise typer.Exit(code=1)
+
+
+@app_avaliar.command("comparar")
+def avaliar_comparar(
+    modelos: Annotated[
+        str,
+        typer.Option(
+            help="Separados por vírgula; `modelo@dividida` mede a extração dividida desse modelo."
+        ),
+    ],
+    contra: Annotated[str, typer.Option(help="gabarito ou referencia.")] = "referencia",
+    conjunto: Annotated[str, typer.Option(help="ajuste, teste ou todos.")] = "todos",
+    saida: Annotated[Path | None, typer.Option(help="Grava o comparativo em markdown.")] = None,
+    raiz: OpcaoRaizEvals = RAIZ_EVALS,
+) -> None:
+    """Comparativo por campo (precisão, recall, F1, alucinação, custo por edital e latência)
+    das respostas já gravadas (replay, sem custo). Grave antes com `rodar --modo gravar`."""
+    from radar.analise import carregar_pesos, comparativo_para_markdown
+
+    configurar_logs("WARNING")
+    pesos = carregar_pesos(obter_config().config_ia)
+    relatorios = []
+    for item in (m.strip() for m in modelos.split(",") if m.strip()):
+        modelo, _, estrategia = item.partition("@")
+        relatorios.append(
+            _rodar_avaliacao(raiz, modelo, "replay", conjunto, 0.0, contra, estrategia or "unica")
+        )
+    texto = comparativo_para_markdown(relatorios, pesos)
+    typer.echo(texto)
+    if saida is not None:
+        saida.parent.mkdir(parents=True, exist_ok=True)
+        saida.write_text(texto, encoding="utf-8", newline="\n")
+
+
+@app_avaliar.command("conferencia")
+def avaliar_conferencia(
+    lote: Annotated[str, typer.Option(help="Nome do lote (vira o nome do arquivo).")],
+    editais: Annotated[
+        str | None, typer.Option(help="id_publico separados por vírgula (padrão: todos).")
+    ] = None,
+    amostra: Annotated[
+        int | None, typer.Option(min=1, help="Quantos cartões (sorteio por campo).")
+    ] = None,
+    semente: Annotated[int, typer.Option(help="Semente do sorteio.")] = 1,
+    auditoria: Annotated[
+        int | None,
+        typer.Option(
+            min=0,
+            help="Só a auditoria: todo item em dúvida mais N corrigidos ou acrescentados nos "
+            "campos que decidem a participação.",
+        ),
+    ] = None,
+    incluir_conferidos: Annotated[
+        bool, typer.Option("--incluir-conferidos", help="Mostra de novo o que já foi conferido.")
+    ] = False,
+    saida: Annotated[
+        Path | None, typer.Option(help="Padrão: evals/conferencia/<lote>.html (fora do git).")
+    ] = None,
+    raiz: OpcaoRaizEvals = RAIZ_EVALS,
+) -> None:
+    """Página HTML local para conferir os gabaritos de referência no celular: certo, errado ou
+    corrigir em cada item, e um botão que baixa o JSON das respostas (`avaliar aplicar`)."""
+    from radar.analise import cartoes_da_auditoria, cartoes_do_lote, pagina_html
+
+    lista = None if editais is None else [e.strip() for e in editais.split(",") if e.strip()]
+    if auditoria is not None:
+        cartoes = cartoes_da_auditoria(raiz, auditoria, semente)
+    else:
+        cartoes = cartoes_do_lote(raiz, lista, amostra, semente, incluir_conferidos)
+    if not cartoes:
+        typer.echo("nenhum cartão: sem gabarito de referência (ou tudo já conferido)", err=True)
+        raise typer.Exit(code=1)
+    destino = saida or (raiz / "conferencia" / f"{lote}.html")
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(pagina_html(lote, cartoes, _agora().date()), encoding="utf-8")
+    typer.echo(f"{destino}: {len(cartoes)} cartões")
+
+
+@app_avaliar.command("aplicar")
+def avaliar_aplicar(
+    respostas: Annotated[Path, typer.Argument(help="JSON baixado da página de conferência.")],
+    por: Annotated[str, typer.Option(help="Quem conferiu (padrão: o nome da página).")] = "",
+    raiz: OpcaoRaizEvals = RAIZ_EVALS,
+) -> None:
+    """Aplica as respostas aos gabaritos de evals/referencia/ (por item e por campo)."""
+    from radar.analise import Respostas, aplicar_respostas, escrever_gabarito
+
+    dados = Respostas.model_validate_json(respostas.read_text(encoding="utf-8"))
+    resultado = aplicar_respostas(raiz, dados, _agora().date(), escrever_gabarito, por)
+    for erro in resultado.erros:
+        typer.echo(erro, err=True)
+    typer.echo(
+        f"{resultado.aplicadas} respostas aplicadas em {len(resultado.arquivos)} gabaritos; "
+        f"{len(resultado.completos)} ficaram conferidos por inteiro; "
+        f"{len(resultado.erros)} erros. Rode `radar avaliar validar`."
+    )
+    _sair_sem_resultado(len(resultado.erros))
+
+
+@app_avaliar.command("amostra")
+def avaliar_amostra(
+    n: Annotated[int, typer.Option(min=1, help="Quantos editais.")] = 10,
+    modelo: Annotated[str | None, typer.Option(help="Padrão: modelo_padrao.")] = None,
+    todas_versoes: Annotated[
+        bool, typer.Option("--todas-versoes", help="Inclui análises de versões antigas do prompt.")
+    ] = False,
+    saida: Annotated[Path | None, typer.Option(help="Grava o markdown (para colar no PR).")] = None,
+) -> None:
+    """As análises mais novas de `n` editais reais, campo a campo, em markdown para revisão
+    humana num PR (lê o banco, sem IA)."""
+    from radar.analise import (
+        AnaliseAmostra,
+        amostra_para_markdown,
+        analises_recentes,
+        carregar_config_ia,
+        versao_prompt_atual,
+    )
+    from radar.analise import Exigencias as ExigenciasAnalise
+
+    configurar_logs("WARNING")
+    modelo = modelo or carregar_config_ia(obter_config().config_ia).modelo_padrao
+    versao = None if todas_versoes else versao_prompt_atual()
+    with _criar_sessao() as sessao:
+        analises = [
+            AnaliseAmostra(
+                id_publico=f"{a.fonte}~{a.id_na_fonte}",
+                modelo=a.modelo,
+                veredito=a.veredito,
+                incompleta=a.incompleta,
+                criada_em=a.criada_em.date().isoformat(),
+                custo_usd=a.custo_usd,
+                exigencias=ExigenciasAnalise.model_validate(a.exigencias),
+            )
+            for a in analises_recentes(sessao, modelo, n, versao)
+        ]
+    titulo = f"Amostra de {len(analises)} análises ({modelo}, prompt {versao or 'todas'})"
+    texto = amostra_para_markdown(analises, titulo)
+    typer.echo(texto)
+    if saida is not None:
+        saida.parent.mkdir(parents=True, exist_ok=True)
+        saida.write_text(texto, encoding="utf-8", newline="\n")
 
 
 @app.command()

@@ -1,0 +1,491 @@
+{
+  "edital": "pncp~46634523000190-1-000284/2026",
+  "documentos": [
+    {
+      "sequencial": 1,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/46634523000190/compras/2026/284/arquivos/1",
+      "sha256": "f550bca5dbd2a1136ac6d7b98b11b5f38198f33a308907dcb0aeca2af83029bf"
+    }
+  ],
+  "conjunto": "ajuste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 5 acrescenta, 17 confirma, 4 corrige, 1 remove. Removido pela auditoria: consorcio: permitido (O trecho é o impedimento do art. 14 (autor de projeto 'isoladamente ou em consórcio'), que não diz se o consórcio é admitido; é o erro que a regra 11 do prompt descreve. O edital não trata de consórcio em lugar nenhum.). Nota do auditor: Pregão de registro de preços para hora de caminhão hidrojato/vácuo (São Manuel/SP), com R$ 56.924,00 estimados. Não há qualificação técnica (sem atestado, CREA ou visita), nem balanço/índices/capital/PL, nem garantia contratual (TR 4.4 diz expressamente que não haverá): a ausência desses campos no gabarito está certa. Erros: consórcio 'permitido' tirado do impedimento do art. 14; faltou me_epp exclusiva, que decide participação; faltou o valor estimado. A CADRI/licença ambiental (TR 4.1) é exigida na assinatura do contrato, não na habilitação. Auditoria independente (Opus): 1 acrescenta, 26 confirma.",
+  "exigencias": {
+    "atestados": [],
+    "capital_social_minimo": null,
+    "patrimonio_liquido_minimo": null,
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": null,
+    "prazo_execucao_dias": null,
+    "visita_tecnica": null,
+    "consorcio": null,
+    "me_epp": {
+      "valor": "exclusiva",
+      "trecho": "PARTICIPAÇÃO EXCLUSIVA",
+      "pagina": 1,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "Sociedade empresária, sociedade limitada unipessoal – SLU ou sociedade identificada como empresa individual de responsabilidade limitada – EIRELI: inscrição do ato constitutivo, estatuto ou contrato social no Registro Público de Empresas Mercantis",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Certidão Conjunta Negativa de Débitos ou Positiva com efeito de Negativa, relativa a Tributos Federais (inclusive às contribuições sociais) e à Dívida Ativa da União do domicílio ou sede do licitante, ou outra equivalente, na forma da lei",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_estadual",
+        "trecho": "Prova de Regularidade para com a Fazenda Estadual do domicílio ou sede do licitante, ou outra equivalente, na forma da lei",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Prova de regularidade relativa ao Fundo de Garantia por Tempo de Serviço – FGTS através do Certificado de Regularidade do FGTS - CRF, emitido pela Caixa Econômica Federal.",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Prova de Regularidade de Obrigações Trabalhistas, de acordo com a Lei 12.440/11 e resolução administrativa TST 1470/11",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "Certidão Municipal referente aos tributos mobiliários (ISS e taxa de funcionamento), do domicílio ou sede do licitante, ou outra equivalente, na forma da lei",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "Declaração quanto ao cumprimento do disposto no inciso XXXIII do artigo 7° da Constituição Federal. Os proponentes deverão apresentar a declaração assinada por representante legal do licitante de que não outorga trabalho noturno, perigoso ou insalubre a menores de 18 (dezoito), e qualquer trabalho a menores de 16 (dezesseis) anos",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_falencia",
+        "trecho": "Certidão negativa de falência expedida pelo distribuidor da sede do licitante, com data não superior a 3 (três) meses da data limite para recebimento das propostas",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "7.3.1. Prova de inscrição no Cadastro Nacional da Pessoa Jurídica (CNPJ);",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": {
+      "numero": "56924.00",
+      "trecho": "O custo estimado total da contratação é de R$ 56.924,00 (cinquenta e seis mil, novecentos e vinte e quatro reais)",
+      "pagina": 30,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "São Manuel",
+      "trecho": "A prestação de serviço será dentro do Município de São Manuel, nos locais a serem indicados pela Secretaria de Agricultura e Meio Ambiente, Zeladoria e Obras",
+      "pagina": 24,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": {
+      "valor": "vedada",
+      "trecho": "Não é admitida a subcontratação do objeto contratual.",
+      "pagina": 24,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": null,
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [],
+    "indices_contabeis": [],
+    "soma_em_consorcio": [],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "CRITÉRIO DE JULGAMENTO: menor preço",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "MODO DE DISPUTA: aberto",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "prazo",
+        "descricao": "",
+        "numero": "48.0",
+        "unidade": "horas",
+        "trecho": "A contratada terá um prazo de 48 (quarenta e oito) horas após a solicitação para início da execução dos serviços",
+        "pagina": 25,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "por parcela entregue",
+        "numero": "30.0",
+        "unidade": "dias",
+        "trecho": "A Prefeitura Municipal de São Manuel providenciará o pagamento no prazo de até 30 (trinta) dias, contados da data da entrega efetiva de cada parcela, após a apresentação da nota fiscal/fatura devidamente atestada pelos servidores responsáveis",
+        "pagina": 29,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa moratória por dia de atraso injustificado",
+        "numero": "1",
+        "unidade": "%",
+        "trecho": "Moratória de 1% (um por cento) por dia de atraso injustificado sobre o valor da parcela inadimplida, até o limite de 20 (vinte) dias",
+        "pagina": 39,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa compensatória por inexecução total",
+        "numero": "30",
+        "unidade": "%",
+        "trecho": "Compensatória, para a inexecução total do contrato prevista na alínea “c” do subitem 11.1, de 30% do valor da Ata de Registro de Preços.",
+        "pagina": 40,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "",
+        "numero": "20.0",
+        "unidade": "%",
+        "trecho": "Para infração descrita na alínea “b” do subitem 11.1, a multa será de 20% do valor da Ata de Registro de Preços.",
+        "pagina": 40,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "",
+        "numero": "15.0",
+        "unidade": "%",
+        "trecho": "Para a infração descrita na alínea “a” do subitem 11.1, a multa será de 15% do valor da Ata de Registro de Preços.",
+        "pagina": 40,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "",
+        "numero": "10.0",
+        "unidade": "%",
+        "trecho": "Para infrações descritas na alínea “d” do subitem 11.1, a multa será de 10% do valor da Ata de Registro de Preços.",
+        "pagina": 40,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa compensatória de 5% a 30% por fraude ou declaração falsa",
+        "numero": "30",
+        "unidade": "%",
+        "trecho": "Compensatória, para as infrações descritas nas alíneas “e” a “h” do subitem 11.1, de 5% a 30% do valor da Ata de Registro de Preços.",
+        "pagina": 40,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "veiculo",
+        "descricao": "caminhão combinado hidrojato e alto vácuo (10 m³ detritos, 5 m³ água)",
+        "numero": "1",
+        "unidade": "caminhão",
+        "trecho": "NO MÍNIMO 01 CAMINHÃO",
+        "pagina": 23,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "cancelamento da ata por atraso superior a 25 dias",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O atraso superior a 25 dias autoriza a Administração a promover o cancelamento total da Ata de Registro de Preços",
+        "pagina": 40,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "sessao",
+        "data": "2026-03-23",
+        "hora": "08:00",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "DATA DA SESSÃO PÚBLICA: 23/03/2026 ÀS 08H00M",
+        "pagina": 1
+      },
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Qualquer pessoa é parte legítima para impugnar este Edital por irregularidade na aplicação da Lei nº 14.133, de 2021, devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame.",
+        "pagina": 20
+      }
+    ]
+  },
+  "origem": "referencia:sonnet-4-6+auditoria:opus+arbitragem:fable-5-2",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": [],
+  "auditoria": {
+    "4a4a71fb40f9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Item 9.1 do TR: \"O custo estimado total da contratação é de R$ 56.924,00\"; valor total, trecho na página 30."
+    },
+    "8f410f7f52b4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "ca79015885ee": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "4ee47f5fda31": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "c970f3bf1bf1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "ede24bfbca0d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "a16f5edf578a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "aaef4bb26264": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "879da7acaa3e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "1f3319f1b0d1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "f3cdcccf6d3a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "29ecc5d9f0a7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "2d5b61ba5888": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Item 7.3.1 (regularidade fiscal) exige prova de inscrição no CNPJ; documento de habilitação sem categoria própria = `outro`, como nos demais gabaritos. O gabarito não tinha nenhum `outro`."
+    },
+    "72d34fb10be5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "93b5fc55aa51": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "30d99a03998a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "c731f4c6d5c9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "30b0a66d3d89": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "7aa8ca2cec01": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "e7b76e693d53": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "467e61e641ba": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "f166bf15a2d8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "a732ffe2a35b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "4e3daf46e99d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "b2044a3840d4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "5a4ea253c359": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "42ae0d6d9206": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    }
+  },
+  "fora_da_metrica": ""
+}

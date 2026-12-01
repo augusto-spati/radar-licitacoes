@@ -1,0 +1,348 @@
+{
+ "edital": "pncp~46732442000123-1-000118/2026",
+ "disputas_ref": [
+  {
+   "campo": "consorcio",
+   "indice": null,
+   "metrica": "consorcio",
+   "item": {
+    "valor": "vedado",
+    "trecho": "Cada empresa deverá apresentar proposta isoladamente, como única responsável, perante o trabalho objeto deste Termo de Referência.",
+    "pagina": 22,
+    "conflito": false,
+    "duvida": true,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "subcontratacao",
+   "indice": null,
+   "metrica": "subcontratacao",
+   "item": {
+    "valor": "vedada",
+    "trecho": "Fica também expressamente proibido à CONTRATADA subcontratar, no todo ou em parte, a execução do objeto, sem prévia autorização escrita da CONTRATANTE",
+    "pagina": 36,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": "",
+    "percentual_maximo": null,
+    "numero_sem_lastro": false
+   },
+   "motivo": "duvida da auditoria"
+  },
+  {
+   "campo": "atestados",
+   "indice": 0,
+   "metrica": "atestados",
+   "item": {
+    "descricao": "fornecimento e instalação de hidrômetros (DN ¾”) residenciais em sistemas de abastecimento de água, mínimo de 50% da execução pretendida (1.500 hidrômetros => 750)",
+    "quantidade": "50",
+    "unidade": "%",
+    "trecho": "compatível/similar com o objeto do presente edital, comprovando o quantitativo mínimo de 50% da execução pretendida nesta contratação",
+    "pagina": 10,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "indices_contabeis",
+   "indice": 0,
+   "metrica": "indices_contabeis",
+   "item": {
+    "indice": "lg",
+    "operador": ">=",
+    "numero": "1.0",
+    "trecho": "A boa situação financeira da empresa será avaliada através dos índices de liquidez corrente (LC), liquidez geral (LG) e solvência geral (SG), tendo como critério de avaliação o resultado igual ou maior que 01 (um)",
+    "pagina": 11,
+    "conflito": false,
+    "numero_sem_lastro": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "indices_contabeis",
+   "indice": 1,
+   "metrica": "indices_contabeis",
+   "item": {
+    "indice": "lc",
+    "operador": ">=",
+    "numero": "1.0",
+    "trecho": "A boa situação financeira da empresa será avaliada através dos índices de liquidez corrente (LC), liquidez geral (LG) e solvência geral (SG), tendo como critério de avaliação o resultado igual ou maior que 01 (um)",
+    "pagina": 11,
+    "conflito": false,
+    "numero_sem_lastro": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "indices_contabeis",
+   "indice": 2,
+   "metrica": "indices_contabeis",
+   "item": {
+    "indice": "sg",
+    "operador": ">=",
+    "numero": "1.0",
+    "trecho": "A boa situação financeira da empresa será avaliada através dos índices de liquidez corrente (LC), liquidez geral (LG) e solvência geral (SG), tendo como critério de avaliação o resultado igual ou maior que 01 (um)",
+    "pagina": 11,
+    "conflito": false,
+    "numero_sem_lastro": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 3,
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "advertência, multa, impedimento de licitar e contratar, declaração de inidoneidade",
+    "numero": null,
+    "unidade": "",
+    "trecho": "A Contratada total ou parcialmente inadimplente, garantida a defesa prévia, ficará sujeita às sanções administrativas previstas no artigo 156, nos moldes de seus parágrafos, da Lei Federal nº 14.133/2.021, quais sejam: a) advertência; b) multa; c) impedimento de licitar e contratar; d) declaração de inidoneidade para licitar ou contratar.",
+    "pagina": 16,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 7,
+   "metrica": "riscos.reajuste",
+   "item": {
+    "campo": "reajuste",
+    "tipo": "assinatura",
+    "descricao": "IPCA/IBGE",
+    "numero": "12.0",
+    "unidade": "meses",
+    "trecho": "O valor contratual poderá ser reajustado após o transcurso de 12 (doze) meses da data de assinatura deste instrumento, nos termos da legislação vigente, com base na variação acumulada do Índice Nacional de Preços ao Consumidor Amplo – IPCA/IBGE, apurado nos últimos 12 (doze) meses.",
+    "pagina": 32,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "prazos_processo",
+   "indice": 2,
+   "metrica": "prazos_processo",
+   "item": {
+    "tipo": "sessao",
+    "data": "2026-11-19",
+    "hora": "08:30",
+    "data_fim": null,
+    "dias_antes": null,
+    "dias_uteis": false,
+    "trecho": "Data da abertura da sessão pública eletrônica: 19 de novembro de 2.026, às 08h30min.",
+    "pagina": 1
+   },
+   "motivo": "nenhum modelo forte achou"
+  }
+ ],
+ "candidatos": [
+  {
+   "campo": "atestados",
+   "metrica": "atestados",
+   "item": {
+    "descricao": "comprovando o quantitativo mínimo de 50% da execução pretendida",
+    "quantidade": null,
+    "unidade": "%",
+    "trecho": "comprovando o quantitativo mínimo de 50% da execução pretendida",
+    "pagina": 10,
+    "quantidade_sem_lastro": true,
+    "descricao_sem_lastro": true,
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "atestados",
+   "metrica": "atestados",
+   "item": {
+    "descricao": "Fornecimento e instalação de hidrômetros (DN ¾”) residenciais em sistemas de abastecimento de",
+    "quantidade": null,
+    "unidade": "un",
+    "trecho": "Fornecimento e instalação de hidrômetros (DN ¾”) residenciais em sistemas de abastecimento de",
+    "pagina": 23,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": true,
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "outra",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "O Contrato será rescindido, unilateralmente, pela Administração Pública,",
+    "pagina": 14,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.reajuste",
+   "item": {
+    "campo": "reajuste",
+    "tipo": "assinatura",
+    "descricao": "",
+    "numero": "12.0",
+    "unidade": "meses",
+    "trecho": "O valor contratual poderá ser reajustado após o transcurso de 12 (doze) meses da data de \nassinatura deste instrumento",
+    "pagina": 32,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "rescisao",
+    "descricao": "rescisão por inexecução total ou parcial",
+    "numero": null,
+    "unidade": "",
+    "trecho": "A inexecução total ou parcial das obrigações contratuais ensejará sua rescisão, com as consequências legais",
+    "pagina": 37,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "capital_social_minimo",
+   "metrica": "capital_social_minimo",
+   "item": {
+    "numero": null,
+    "trecho": "Comprovação de Capital Registrado e Integralizado ou Patrimônio",
+    "pagina": 11,
+    "conflito": false,
+    "observacao": "",
+    "numero_sem_lastro": true,
+    "percentual": null,
+    "base_percentual": "",
+    "teto_do_edital": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "indices_contabeis",
+   "metrica": "indices_contabeis",
+   "item": {
+    "indice": "lg",
+    "operador": ">=",
+    "numero": null,
+    "trecho": "índices de liquidez corrente (LC), liquidez geral (LG) e solvência geral (SG), tendo como critério de",
+    "pagina": 11,
+    "conflito": false,
+    "numero_sem_lastro": true,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "indices_contabeis",
+   "metrica": "indices_contabeis",
+   "item": {
+    "indice": "lc",
+    "operador": ">=",
+    "numero": null,
+    "trecho": "índices de liquidez corrente (LC), liquidez geral (LG) e solvência geral (SG), tendo como critério de",
+    "pagina": 11,
+    "conflito": false,
+    "numero_sem_lastro": true,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "indices_contabeis",
+   "metrica": "indices_contabeis",
+   "item": {
+    "indice": "sg",
+    "operador": ">=",
+    "numero": null,
+    "trecho": "índices de liquidez corrente (LC), liquidez geral (LG) e solvência geral (SG), tendo como critério de",
+    "pagina": 11,
+    "conflito": false,
+    "numero_sem_lastro": true,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.pagamento",
+   "item": {
+    "campo": "pagamento",
+    "tipo": "",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Os pagamentos serão efetuados conforme as medições dos serviços",
+    "pagina": 1,
+    "conflito": false,
+    "numero_sem_lastro": true
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  }
+ ]
+}

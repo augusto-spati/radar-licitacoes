@@ -1,0 +1,217 @@
+{
+ "edital": "sanepar~OE-299/26",
+ "disputas_ref": [
+  {
+   "campo": "riscos",
+   "indice": 4,
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "multa por recurso procrastinatório",
+    "numero": "2.0",
+    "unidade": "%",
+    "trecho": "em decorrência da interposição de recursos meramente procrastinatórios, multa correspondente a 2% (dois por cento) do valor máximo estabelecido para a licitação em questão",
+    "pagina": 31,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 5,
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "multa por não regularização de habilitação",
+    "numero": "2.0",
+    "unidade": "%",
+    "trecho": "em decorrência da não regularização da documentação de habilitação, nos termos do artigo 43, § 1° da Lei Complementar n° 123/2006 e suas atualizações, no prazo de até 5 (cinco) dias úteis, prorrogáveis pelo mesmo período, a pedido justificado da Licitante, multa correspondente a 2% (dois por cento) do valor máximo estabelecido para a licitação em questão",
+    "pagina": 31,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 6,
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "multa por recusa em assinar o contrato",
+    "numero": "5.0",
+    "unidade": "%",
+    "trecho": "pela recusa em assinar o contrato, aceitar ou retirar o instrumento equivalente, no prazo de até 5 (cinco) dias úteis, multa correspondente a 5% (cinco por cento) do valor máximo estabelecido para a licitação em questão",
+    "pagina": 32,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 7,
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "multa por atraso na entrega da garantia contratual",
+    "numero": "5.0",
+    "unidade": "%",
+    "trecho": "no caso de atraso na entrega da garantia contratual após 10 (dez) dias úteis contados da celebração do contrato, incidirá multa correspondente a 5% (cinco por cento) sobre o valor total da garantia do contrato",
+    "pagina": 32,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 9,
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "multa por atraso na entrega da garantia contratual",
+    "numero": "5.0",
+    "unidade": "%",
+    "trecho": "no caso de atraso na entrega da garantia contratual após 10 (dez) dias úteis contados da celebração do contrato, incidirá multa correspondente a 5% (cinco por cento) sobre o valor total da garantia",
+    "pagina": 56,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 17,
+   "metrica": "riscos.reajuste",
+   "item": {
+    "campo": "reajuste",
+    "tipo": "",
+    "descricao": "fórmula paramétrica INCC/IPA-DI",
+    "numero": null,
+    "unidade": "",
+    "trecho": "A = INCC - Índice Nacional da Construção Civil - GERAL - Coluna 06 - Código 1464783",
+    "pagina": 35,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  }
+ ],
+ "candidatos": [
+  {
+   "campo": "documentos",
+   "metrica": "documentos",
+   "item": {
+    "valor": "outro",
+    "trecho": "Prova de inscrição no Cadastro Nacional da Pessoa Jurídica (CNPJ).",
+    "pagina": 13,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "documentos",
+   "metrica": "documentos",
+   "item": {
+    "valor": "declaracao_menor",
+    "trecho": "que não emprega menor \nde dezoito anos em trabalho noturno, perigoso ou insalubre e não emprega menor de dezesseis \nanos para qualquer trabalho",
+    "pagina": 42,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "qualificacao_pessoal",
+   "metrica": "qualificacao_pessoal",
+   "item": {
+    "valor": "outra_certificacao",
+    "trecho": "A qualificação do soldador deve ser feita por um certificador acreditado pelo INMETRO ou outra instituição oficial equivalente, que atenda as normas técnicas aplicáveis.",
+    "pagina": 74,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "outra",
+    "descricao": "sanções por recusa em assinar o contrato",
+    "numero": null,
+    "unidade": "",
+    "trecho": "A recusa em assinar o contrato implica na imposição das sanções previstas no Art. 217, Inciso III do RILC.",
+    "pagina": 18,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.exigencia_operacional",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "aplicativo",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "O planejamento de execução a ser elaborado utilizando-se sistema informatizado \n(MS Project ou similar)",
+    "pagina": 102,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.exigencia_operacional",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "sla",
+    "descricao": "",
+    "numero": "24.0",
+    "unidade": "",
+    "trecho": "Quando a obra \nnão apresentar segurança deve ser notificada formalmente para que resolva os \nproblemas relacionados à segurança em até 24 h.",
+    "pagina": 112,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  }
+ ]
+}

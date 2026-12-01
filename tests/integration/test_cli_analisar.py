@@ -28,6 +28,7 @@ from radar.analise import (
 )
 from radar.analise.custos import gasto_do_mes
 from radar.analise.modelos import RespostaLLM
+from radar.analise.provedor import carregar_config_ia
 from radar.coleta.trava import obter_trava
 from radar.comum import Base, fabrica_sessao
 from radar.editais import registrar, registrar_normalizados
@@ -275,6 +276,30 @@ def test_provedor_desligado_sai_2(
     assert "RADAR_IA_PROVEDOR=bedrock" in resultado.output
 
 
+def test_modelo_so_de_avaliacao_sai_2(
+    rede: tuple[sessionmaker[Session], Rede], config_filtro: Path
+) -> None:
+    resultado = _analisar(config_filtro, "--modelo", "us.anthropic.claude-sonnet-4-6")
+    assert resultado.exit_code == 2
+    assert "só de avaliação" in resultado.output
+    assert ProvedorFalso.chamadas == 0
+
+
+@pytest.mark.parametrize("chave", ["", "preencher"])
+def test_modelo_da_api_da_anthropic_sem_chave_sai_2_antes_de_baixar(
+    rede: tuple[sessionmaker[Session], Rede],
+    config_filtro: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    chave: str,
+) -> None:
+    # "preencher" é o placeholder do parâmetro write-only do SSM antes da chave real.
+    monkeypatch.setenv("ANTHROPIC_API_KEY", chave)
+    resultado = _analisar(config_filtro, "--modelo", "claude-api:claude-haiku-5-5")
+    assert resultado.exit_code == 2
+    assert "chave da Anthropic ausente" in resultado.output
+    assert ProvedorFalso.chamadas == 0
+
+
 @pytest.mark.parametrize(
     ("troca", "argumentos", "mensagem"),
     [
@@ -314,7 +339,7 @@ def test_teto_sai_1(
     _popular(fabrica)
     ia = (RAIZ / "config" / "ia.toml").read_text(encoding="utf-8")
     arquivo = tmp_path / "ia.toml"
-    arquivo.write_text(ia.replace("teto_mensal_usd = 10.0", "teto_mensal_usd = 0.0001"), "utf-8")
+    arquivo.write_text(ia.replace("teto_mensal_usd = 40.0", "teto_mensal_usd = 0.0001"), "utf-8")
     monkeypatch.setenv("RADAR_CONFIG_IA", str(arquivo))
 
     resultado = _analisar(config_filtro)
@@ -416,7 +441,11 @@ def test_falha_no_meio_mantem_as_respostas_pagas_e_o_gasto(
         assert sessao.scalar(select(func.count()).select_from(RespostaLLM)) == len(pagas) == 1
         # `criada_em` vem do relógio do banco (server_default now()): o mês é o de agora, não o
         # de AGORA (fixo em novembro de 2026; a partir de dezembro o teste quebrava).
-        assert gasto_do_mes(sessao, datetime.now(UTC)) == Decimal("0.000084")
+        # 1000 tokens de entrada e 100 de saída (ProvedorFalso) ao preço do modelo_padrao.
+        ia = carregar_config_ia(RAIZ / "config" / "ia.toml")
+        preco = ia.preco(ia.modelo_padrao)
+        esperado = (1000 * preco.entrada_usd_mtok + 100 * preco.saida_usd_mtok) / 1_000_000
+        assert gasto_do_mes(sessao, datetime.now(UTC)) == esperado
         assert sessao.scalar(select(func.count()).select_from(AnaliseEdital)) == 0
 
 

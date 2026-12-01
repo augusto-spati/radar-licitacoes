@@ -1,0 +1,747 @@
+{
+  "edital": "pncp~54010863000179-1-000533/2026",
+  "documentos": [
+    {
+      "sequencial": 3,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/54010863000179/compras/2026/533/arquivos/3",
+      "sha256": "483daced5e9cee81af5d59bb67ceb8810cf1e6aaca960005a59cdeccfda124f0"
+    }
+  ],
+  "conjunto": "teste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 5 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 5 acrescenta, 38 confirma, 1 remove. Removido pela auditoria: soma_em_consorcio: capital_social_minimo (O edital não exige capital social mínimo; só PL. Somatório de capital não se aplica.). Nota do auditor: Contrato de repasse CAIXA: OS e pagamentos dependem da CAIXA/GIGOV (risco de caixa). PL de 13% para consórcio (9.9.6). Exige também relação de equipamentos/equipe (9.8.6) e declaração de capacidade (9.8.7), não registradas (documento 'outro'). Cooperativas vedadas (3.6.10). Não achei prazo de esclarecimento separado.",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "Assentamento de tubulação de PVC, junta elástica, DN 250mm ou superior",
+        "quantidade": "1.43331",
+        "unidade": "km",
+        "trecho": "1.433,31 m Assentamento de tubulação de PVC, junta elástica, DN 250mm ou superior",
+        "pagina": 20,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Assentamento de tubulação em PEAD liso, DE 500mm ou superior",
+        "quantidade": "0.1293",
+        "unidade": "km",
+        "trecho": "129,30 m Assentamento de tubulação em PEAD liso, DE 500mm ou superior",
+        "pagina": 20,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Perfuração horizontal direcional, para tubo camisa diâmetro 500 mm, ou superior",
+        "quantidade": "0.1293",
+        "unidade": "km",
+        "trecho": "129,30 m Perfuração horizontal direcional, para tubo camisa diâmetro 500 mm, ou superior",
+        "pagina": 20,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Assentamento de tubulação em PEAD liso, DE 250mm ou superior",
+        "quantidade": "0.19668",
+        "unidade": "km",
+        "trecho": "196,68 m Assentamento de tubulação em PEAD liso, DE 250mm ou superior",
+        "pagina": 20,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Comprovação da capacidade técnico-profissional por CAT de profissional de nível superior com execução de obras/serviços de características semelhantes, sem necessidade de comprovação de quantitativos mínimos",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "Comprovação da capacidade técnico-profissional, feita através da apresentação das respectivas CAT’s do(s) profissional(is) de nível superior detentor(es) do(s) atestado(s) de responsabilidade técnica por execução de obras e/ou serviços de características semelhantes de complexidade tecnológica e operacional, equivalentes ou superiores às constantes nas alíneas do item 9.8.3 deste instrumento, sem a necessidade de comprovação de quantitativos mínimos.",
+        "pagina": 20,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": null,
+    "patrimonio_liquido_minimo": {
+      "numero": "352365.425",
+      "trecho": "A licitante deverá comprovar patrimônio líquido de no mínimo 10% (dez por cento) do valor estimado da contratação.",
+      "pagina": 22,
+      "conflito": false,
+      "observacao": "10% do valor estimado",
+      "numero_sem_lastro": false,
+      "percentual": "10.0",
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": {
+      "numero": "5.0",
+      "trecho": "A vencedora deverá recolher a importância de 5% (cinco por cento) do valor inicial do contrato, como garantia de adimplemento contratual, em até 05 (cinco) dias úteis da assinatura do mesmo",
+      "pagina": 24,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "prazo_execucao_dias": {
+      "numero": "180.0",
+      "trecho": "O prazo de execução da obra é de 06 (seis) meses, contados a partir da emissão da ordem de serviço, podendo ser prorrogado nos termos da lei.",
+      "pagina": 2,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": {
+      "valor": "facultativa",
+      "trecho": "Caso a licitante opte por não realizar a visita técnica deverá apresentar declaração formal assinada pelo responsável técnico acerca do conhecimento pleno das condições e peculiaridades da contratação.",
+      "pagina": 8,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "consorcio": {
+      "valor": "permitido",
+      "trecho": "Será permitida a participação de empresas reunidas em consórcio, atendidas as condições previstas no art. 15, da Lei Federal nº 14.133/21 e as estipuladas no presente Edital.",
+      "pagina": 6,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "me_epp": {
+      "valor": "ampla",
+      "trecho": "EXCLUSIVO PARA ME/EPP: NÃO",
+      "pagina": 1,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "Sociedade Empresária, Sociedade Limitada Unipessoal ou Empresa Individual de Responsabilidade LTDA - EIRELI: Ato constitutivo, estatuto ou contrato social em vigor, ou registro empresarial devidamente registrado.",
+        "pagina": 18,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Prova de regularidade fiscal perante a Fazenda Nacional, mediante apresentação de certidão expedida conjuntamente pela Secretaria da Receita Federal do Brasil – RFB e pela Procuradoria Geral da Fazenda Nacional – PGFN, referente a todos os tributos federais e à Dívida Ativa da União – DAU por elas administrados.",
+        "pagina": 19,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "Prova de regularidade com a Fazenda Municipal – Tributos Mobiliários, do domicílio ou sede do licitante, ou outra equivalente, na forma da Lei.",
+        "pagina": 19,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Prova de regularidade para com o Fundo de Garantia por Tempo de Serviço (FGTS), com apresentação do Certificado de Regularidade Fiscal, com prazo de validade em vigor.",
+        "pagina": 19,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Prova de inexistência de débitos inadimplidos perante a Justiça do Trabalho, mediante a apresentação de certidão negativa, nos termos do Título VII-A da Consolidação das Leis do Trabalho",
+        "pagina": 19,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_falencia",
+        "trecho": "Certidão negativa de feitos sobre falência, expedida pelo distribuidor da sede da pessoa jurídica, com data não superior a 90 (noventa) dias.",
+        "pagina": 21,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "balanco_patrimonial",
+        "trecho": "Balanço patrimonial e demonstrações contábeis dos 2 (dois) últimos exercícios sociais, já exigíveis e apresentados na forma da lei, que comprovem a boa situação financeira da empresa, vedada a sua substituição por balancetes ou balanços provisórios.",
+        "pagina": 22,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_conselho",
+        "trecho": "Certidões de registro da empresa e de seu(s) responsável(is) técnico(s) no CREA, podendo ser na jurisdição da sede da empresa, seja qual for a unidade da federação, com todas as informações atualizadas, inclusive, com validade na data da apresentação das propostas.",
+        "pagina": 19,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "Declaração de que a empresa não possui, em seu quadro de pessoal, nem utilizará na prestação dos serviços, empregado com idade inferior a 18 (dezoito) anos em trabalho noturno, perigoso ou insalubre e de 16 (dezesseis) anos em qualquer trabalho, salvo na condição de aprendiz.",
+        "pagina": 23,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": {
+      "numero": "3523654.25",
+      "trecho": "A despesa total estimada em R$ 3.523.654,25",
+      "pagina": 3,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "Santa Bárbara d’Oeste",
+      "trecho": "no município de Santa Bárbara d’Oeste",
+      "pagina": 2,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": {
+      "valor": "parcial",
+      "trecho": "É admitida a subcontratação parcial do objeto, limitada a 25% (vinte e cinco por cento) dos serviços previstos.",
+      "pagina": 25,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": "25.0",
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [
+      {
+        "valor": "registro_crea",
+        "trecho": "Certidões de registro da empresa e de seu(s) responsável(is) técnico(s) no CREA, podendo ser na jurisdição da sede da empresa, seja qual for a unidade da federação, com todas as informações atualizadas, inclusive, com validade na data da apresentação das propostas.",
+        "pagina": 19,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "vinculo_profissional",
+        "trecho": "A comprovação de que o(s) responsável(is) técnico(s), detentor(es) dos atestados, possuem vínculo profissional com a licitante, cuja prova poderá ser realizada através da apresentação do contrato social, registro na carteira profissional, ficha de empregado ou contrato de trabalho, sendo possível a contratação de profissional autônomo",
+        "pagina": 20,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "responsavel_tecnico",
+        "trecho": "Nome e número do CREA do engenheiro responsável pela obra, objeto da presente licitação, o qual deverá ser detentor da(s) certidão(ões) de acervo técnico (CAT).",
+        "pagina": 20,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "indices_contabeis": [
+      {
+        "indice": "lg",
+        "operador": ">=",
+        "numero": "1.0",
+        "trecho": "Documento assinado por profissional habilitado da área contábil, demonstrando com cálculos o “Índice de Liquidez Corrente” e o “Índice de Liquidez Geral” maior ou igual a 1,0 (um)",
+        "pagina": 22,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "lc",
+        "operador": ">=",
+        "numero": "1.0",
+        "trecho": "Documento assinado por profissional habilitado da área contábil, demonstrando com cálculos o “Índice de Liquidez Corrente” e o “Índice de Liquidez Geral” maior ou igual a 1,0 (um)",
+        "pagina": 22,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "eg",
+        "operador": "<=",
+        "numero": "0.5",
+        "trecho": "“Índice de Endividamento Geral” igual ou menor que 0,5 (meio), extraídos do balanço apresentado conforme item 9.9.2",
+        "pagina": 22,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "soma_em_consorcio": [
+      {
+        "valor": "patrimonio_liquido_minimo",
+        "trecho": "4.4 Será admitido, para efeito de habilitação técnica, do somatório dos quantitativos de cada consorciado e, para efeito de habilitação econômico-financeira, do somatório dos valores de cada consorciado;",
+        "pagina": 6,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "CRITÉRIO DE JULGAMENTO: MENOR PREÇO",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto_fechado",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "MODO DE DISPUTA: ABERTO E FECHADO;",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "prazo",
+        "descricao": "",
+        "numero": "10.0",
+        "unidade": "dias",
+        "trecho": "O prazo de início para execução do objeto será de até 10 (dez) dias da data de emissão da ordem de serviço.",
+        "pagina": 2,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa moratória por dia de atraso injustificado sobre o valor da parcela inadimplida",
+        "numero": "0.5",
+        "unidade": "%",
+        "trecho": "O atraso injustificado na execução do contrato sujeitará o contratado à multa de mora, por dia de atraso, calculada sobre o valor da parcela inadimplida, de 0,5% (cinco décimos por cento).",
+        "pagina": 32,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "",
+        "numero": "15.0",
+        "unidade": "%",
+        "trecho": "Para a infração descrita na alínea “a” do subitem 10.1, a multa será de 15% do valor do Contrato.",
+        "pagina": 52,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "",
+        "numero": "20.0",
+        "unidade": "%",
+        "trecho": "Para infração descrita na alínea “b” do subitem 10.1, a multa será de 20% do valor do Contrato.",
+        "pagina": 52,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa compensatória por inexecução total do contrato (alínea c)",
+        "numero": "25.0",
+        "unidade": "%",
+        "trecho": "Compensatória, para a inexecução total do contrato prevista na alínea “c” do subitem 10.1, de 25% do valor do Contrato.",
+        "pagina": 52,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "",
+        "numero": "10.0",
+        "unidade": "%",
+        "trecho": "Para infrações descritas na alínea “d” do subitem 10.1, a multa será de 10% do valor do Contrato.",
+        "pagina": 52,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "",
+        "numero": "30.0",
+        "unidade": "%",
+        "trecho": "Compensatória, para as infrações descritas nas alíneas “e” a “h” do subitem 10.1, 30% do valor do Contrato.",
+        "pagina": 52,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "IPC-FIPE",
+        "numero": null,
+        "unidade": "",
+        "trecho": "os preços iniciais serão reajustados, mediante a aplicação, pelo contratante, do IPC-FIPE",
+        "pagina": 28,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "medição mensal; pagamento após liberação da CAIXA/GIGOV",
+        "numero": "7",
+        "unidade": "dias",
+        "trecho": "Os pagamentos serão efetuados em até 7 (sete) dias após a liberação dos recursos pela GIGOV.",
+        "pagina": 29,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Qualquer pessoa é parte legítima para impugnar edital de licitação por irregularidade na aplicação da Lei, devendo protocolar o pedido até 03 (três) dias úteis antes da data de abertura do certame.",
+        "pagina": 33
+      },
+      {
+        "tipo": "sessao",
+        "data": "2027-01-15",
+        "hora": "08:00",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "ABERTURA E ANÁLISE DE PROPOSTA: 15/01/2027 às 08h00",
+        "pagina": 1
+      }
+    ]
+  },
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": [],
+  "auditoria": {
+    "236d37f2b9ad": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.9.5: 10% do valor estimado (R$ 3.523.654,25) = R$ 352.365,43. Para consórcio sobe para 13% (9.9.6)."
+    },
+    "d4e2fb2042e8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.1: 5% do valor inicial do contrato."
+    },
+    "65c5370e3867": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "1.3: 6 meses a partir da OS."
+    },
+    "024df0c3aec6": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Valor estimado está no item 2 do edital e não foi registrado (o PL foi calculado com ele)."
+    },
+    "a1184c6217a5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Item 5: 'poderão efetuar visita'; alternativa de declaração (5.8)."
+    },
+    "60e2225d4fe0": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "4.1: permitida a participação em consórcio."
+    },
+    "26a27d5510b7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "'EXCLUSIVO PARA ME/EPP: NÃO', sem cota."
+    },
+    "a87c28e8e639": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "11.1: parcial, até 25%."
+    },
+    "769974cab7c1": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Objeto (1.1) diz o município de execução."
+    },
+    "d55cbbb87abd": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.8.3: 1.433,31 m PVC JE DN>=250 = 1,43331 km."
+    },
+    "5a8c22ecacbc": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "129,30 m PEAD DE>=500."
+    },
+    "066ebdc26043": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "129,30 m de perfuração horizontal direcional, camisa >= 500 mm."
+    },
+    "f481367d31c3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "196,68 m PEAD DE>=250."
+    },
+    "fbcbc504981a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.8.4: CAT técnico-profissional sem quantitativo mínimo."
+    },
+    "a41c2b40a7bb": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.6 a)."
+    },
+    "c6ebe9266dda": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.7 c)."
+    },
+    "bcf44b9bdb94": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.7 d), só tributos mobiliários; não há certidão estadual."
+    },
+    "83c53a1480b1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.7 e)."
+    },
+    "d7412756039f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.7 f)."
+    },
+    "74478b8b339f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.9.1."
+    },
+    "c60d3af9dfd6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.9.2, 2 exercícios."
+    },
+    "f60021b3506c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.8.1, registro no CREA."
+    },
+    "6756caa8dc52": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.10.4."
+    },
+    "667a284315c7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.8.1: registro do RT no CREA."
+    },
+    "6bfc6f3d3d3d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "9.8.5: contrato social, CTPS, ficha ou contrato; aceita autônomo."
+    },
+    "739b44f76560": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "9.8.2 exige indicar o engenheiro responsável."
+    },
+    "16477b2c21b8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "ILG >= 1,0."
+    },
+    "16477b2c21b8-2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "ILC >= 1,0."
+    },
+    "42891d394a27": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "IEG <= 0,5."
+    },
+    "72d34fb10be5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Menor preço."
+    },
+    "de5716d3c6ac": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Aberto e fechado."
+    },
+    "68d230230b00": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Início em até 10 dias da OS."
+    },
+    "6d87ff4810c7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Mora 0,5%/dia sobre parcela inadimplida."
+    },
+    "89b4bfa4a853": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 15% (alínea a)."
+    },
+    "e2977f4d36ed": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 20% (alínea b)."
+    },
+    "cd5c8a09026f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Compensatória 25%, inexecução total."
+    },
+    "cc331f0b34f8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa 10% (alínea d)."
+    },
+    "df481801a157": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Compensatória 30% (alíneas e-h)."
+    },
+    "dabc0c5fefe8": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Reajuste anual pelo IPC-FIPE a partir do orçamento (nov/2026), item 14.7."
+    },
+    "6b1b8040a896": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Condição de pagamento (risco de caixa: depende do repasse CAIXA) não registrada."
+    },
+    "f782ca0cfa65": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Impugnação até 3 dias úteis antes da abertura."
+    },
+    "8268fc06211d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Abertura 15/01/2027 08h00 (lances 08h30)."
+    },
+    "c06ed768874e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "4.4 admite somatório econômico-financeiro; 4.11.1 confirma para PL (na proporção da participação)."
+    }
+  },
+  "fora_da_metrica": ""
+}

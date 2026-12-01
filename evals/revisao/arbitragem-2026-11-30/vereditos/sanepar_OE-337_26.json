@@ -1,0 +1,158 @@
+{
+ "edital": "sanepar~OE-337/26",
+ "disputas_ref": [
+  {
+   "campo": "atestados",
+   "indice": 1,
+   "veredito": "confirma",
+   "motivo": "Quadro B (22.2.3.1), capacidade técnico-profissional por CAT: assentamento de tubulação DN >= 50 mm, sem quantidade mínima. Atestado de habilitação real e distinto do Quadro A (50 m).",
+   "correcao": null,
+   "pagina_verificada": 13
+  },
+  {
+   "campo": "riscos",
+   "indice": 4,
+   "veredito": "confirma",
+   "motivo": "37.6.1, I: multa de 2% do valor máximo da licitação por recurso meramente procrastinatório. Texto literal.",
+   "correcao": null,
+   "pagina_verificada": 32
+  },
+  {
+   "campo": "riscos",
+   "indice": 5,
+   "veredito": "confirma",
+   "motivo": "37.6.1, II: multa de 2% do valor máximo da licitação por não regularização da habilitação (LC 123). Texto literal.",
+   "correcao": null,
+   "pagina_verificada": 32
+  },
+  {
+   "campo": "riscos",
+   "indice": 10,
+   "veredito": "corrige",
+   "motivo": "Índice e periodicidade conferem (41.1 e fórmula 41.4.1: INCC, IPA-DI, INCC-DI), mas falta a data-base: 41.2 e 41.3 dizem que o reajuste se conta da data da referência orçamentária (01/12/2025). Tipo passa a \"orcamento\".",
+   "correcao": {
+    "campo": "reajuste",
+    "tipo": "orcamento",
+    "descricao": "INCC (fórmula paramétrica com IPA-DI e INCC-DI), anual, a partir da data da referência orçamentária",
+    "numero": null,
+    "unidade": "",
+    "trecho": "No caso da presente licitação, a aplicação do reajuste far-se-á a partir da data da referência",
+    "pagina": 36,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "pagina_verificada": 36
+  }
+ ],
+ "candidatos": [
+  {
+   "ordem": 0,
+   "campo": "atestados",
+   "veredito": "rejeita",
+   "motivo": "É o item atestados[1] do gabarito (Quadro B, p. 13), com a descrição cortada na quebra de linha. Duplicata.",
+   "item": null
+  },
+  {
+   "ordem": 1,
+   "campo": "qualificacao_pessoal",
+   "veredito": "aceita",
+   "motivo": "27.7.1 exige comprovar o vínculo do responsável técnico (carteira de trabalho, contrato de prestação de serviço ou contrato social). O gabarito não tem vinculo_profissional.",
+   "item": {
+    "valor": "vinculo_profissional",
+    "trecho": "27.7.1. Comprovar o vínculo do(s) profissional(ais) responsável(eis) técnico(s), indicado(s) no Modelo",
+    "pagina": 20,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   }
+  },
+  {
+   "ordem": 2,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "Remissão genérica ao RILC; a penalidade pela recusa em assinar já está em riscos[6] (multa de 5%, p. 32).",
+   "item": null
+  },
+  {
+   "ordem": 3,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "Só o rol genérico de sanções (37.1), sem percentual nem hipótese; as multas específicas já estão em riscos[4] a riscos[7].",
+   "item": null
+  },
+  {
+   "ordem": 4,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "Repetição, na minuta do contrato, da regra de periodicidade anual já registrada em riscos[10] (41.1, p. 36). Duplicata.",
+   "item": null
+  },
+  {
+   "ordem": 5,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "TR: obra notificada por falta de segurança deve resolver os problemas em até 24 h. Prazo de atendimento (sla) ausente no gabarito.",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "sla",
+    "descricao": "resolver problemas de segurança após notificação formal",
+    "numero": 24,
+    "unidade": "h",
+    "trecho": "problemas relacionados à segurança em até 24 h.",
+    "pagina": 71,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 6,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "TR, item 12: pagamentos mensais mediante BDOs, boletim de medição e relatório fotográfico. Forma de medição/pagamento que riscos[3] (prazo de 30 dias) não traz.",
+   "item": {
+    "campo": "pagamento",
+    "tipo": "",
+    "descricao": "pagamentos mensais mediante BDOs, boletim de medição e relatório fotográfico",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Os pagamentos serão mensais, mediante a apresentação pela contratada, e validação",
+    "pagina": 72,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 7,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "TR, item 12: relatório fotográfico das frentes de trabalho exigido da contratada a cada medição mensal. Exigência operacional de relatório.",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "relatorio",
+    "descricao": "relatório fotográfico das frentes de trabalho a cada medição",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Relatório fotográfico das frentes de trabalho.",
+    "pagina": 72,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 8,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "34.4.1 é multa contra a Sanepar por atraso no pagamento, não penalidade aplicável à contratada.",
+   "item": null
+  },
+  {
+   "ordem": 9,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "Mesma condição de reajuste de riscos[10] (agora corrigido para data-base \"orcamento\"); o número 12 não está escrito no trecho (\"mesmo mês do ano subsequente\").",
+   "item": null
+  }
+ ]
+}

@@ -1,0 +1,301 @@
+{
+ "edital": "pncp~20920575000130-1-000039/2026",
+ "disputas_ref": [
+  {
+   "campo": "atestados",
+   "indice": 3,
+   "metrica": "atestados",
+   "item": {
+    "descricao": "Elaboração de projeto de sistema de abastecimento de água com unidades de captação, tratamento ou distribuição (sem quantitativo mínimo)",
+    "quantidade": null,
+    "unidade": "un",
+    "trecho": "a licitante deverá indicar profissional legalmente habilitado, detentor de Certidão de Acervo Técnico – CAT referente à elaboração de projeto de sistema de abastecimento de água que contemple unidades de captação, tratamento ou distribuição, sem exigência de quantitativos mínimos.",
+    "pagina": 21,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 7,
+   "metrica": "riscos.reajuste",
+   "item": {
+    "campo": "reajuste",
+    "tipo": "orcamento",
+    "descricao": "INCC-M/FGV",
+    "numero": "12.0",
+    "unidade": "meses",
+    "trecho": "os preços contratados serão reajustados pelo Índice Nacional de Custo da Construção – INCC-M/FGV, com data-base em julho de 2025, mês do orçamento estimado (art. 25, §7º, e art. 92, V e §3º, da Lei nº 14.133/2021; arts. 87, §1º, e 88, §1º, do Decreto Municipal nº 010/2024; itens 12.5 a 12.8 do Termo de Referência), observado o interregno mínimo de 12 (doze) meses contado da data-base",
+    "pagina": 28,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 8,
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "multa de mora por atraso na conclusão de etapa ou evento",
+    "numero": "0.1",
+    "unidade": "%",
+    "trecho": "multa de mora, pelo atraso injustificado na conclusão de etapa ou evento do Eventograma Físico-Financeiro (art. 162): 0,1% (um décimo por cento) do valor do contrato por dia corrido de atraso, limitada a 10% (dez por cento) do valor do contrato",
+    "pagina": 63,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 10,
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "inexecução parcial que cause grave dano à Administração ou ao interesse coletivo",
+    "numero": "10.0",
+    "unidade": "%",
+    "trecho": "inexecução parcial que cause grave dano à Administração, ao funcionamento dos serviços públicos ou ao interesse coletivo (art. 155, II): 10% (dez por cento) do valor do contrato",
+    "pagina": 63,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 11,
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "inexecução total",
+    "numero": "20.0",
+    "unidade": "%",
+    "trecho": "inexecução total (art. 155, III): 20% (vinte por cento) do valor do contrato",
+    "pagina": 63,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 12,
+   "metrica": "riscos.reajuste",
+   "item": {
+    "campo": "reajuste",
+    "tipo": "orcamento",
+    "descricao": "INCC-M/FGV",
+    "numero": "12.0",
+    "unidade": "meses",
+    "trecho": "I – índice: Índice Nacional de Custo da Construção – INCC-M/FGV; II – data-base: julho de 2025, mês do orçamento estimado (art. 25, §7º, e art. 92, §3º, da Lei nº 14.133/2021; art. 88, §1º, do Decreto Municipal nº 010/2024); III – periodicidade: interregno mínimo de 12 (doze) meses contado da data-base",
+    "pagina": 79,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "prazos_processo",
+   "indice": 1,
+   "metrica": "prazos_processo",
+   "item": {
+    "tipo": "impugnacao",
+    "data": "2027-01-27",
+    "hora": null,
+    "data_fim": null,
+    "dias_antes": 3,
+    "dias_uteis": true,
+    "trecho": "até o 3º (terceiro) dia útil que anteceder a data de abertura do certame, isto é, até 27/01/2027",
+    "pagina": 5
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "prazos_processo",
+   "indice": 2,
+   "metrica": "prazos_processo",
+   "item": {
+    "tipo": "esclarecimento",
+    "data": "2027-01-27",
+    "hora": null,
+    "data_fim": null,
+    "dias_antes": 3,
+    "dias_uteis": true,
+    "trecho": "até o 3º (terceiro) dia útil que anteceder a data de abertura do certame, isto é, até 27/01/2027",
+    "pagina": 5
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "prazos_processo",
+   "indice": 3,
+   "metrica": "prazos_processo",
+   "item": {
+    "tipo": "visita_tecnica",
+    "data": null,
+    "hora": null,
+    "data_fim": null,
+    "dias_antes": 3,
+    "dias_uteis": true,
+    "trecho": "até 3 (três) dias úteis antes da data da sessão",
+    "pagina": 21
+   },
+   "motivo": "nenhum modelo forte achou"
+  }
+ ],
+ "candidatos": [
+  {
+   "campo": "qualificacao_pessoal",
+   "metrica": "qualificacao_pessoal",
+   "item": {
+    "valor": "registro_cau",
+    "trecho": "Registro da empresa licitante (pessoa jurídica) e do profissional – RT (pessoa \nfísica), no Conselho Regional de Engenharia e Agronomia – CREA ou Conselho de \nArquitetura e Urbanismo - CAU",
+    "pagina": 20,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "outra",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Impedimento de licitar e contratar, em decorrência da prática das infrações \nadministrativas previstas nos incisos I, II, III e IX relacionadas no subitem 17.1",
+    "pagina": 24,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.reajuste",
+   "item": {
+    "campo": "reajuste",
+    "tipo": "",
+    "descricao": "",
+    "numero": "12.0",
+    "unidade": "meses",
+    "trecho": "observado o interregno mínimo de 12 (doze) meses contado da data-base",
+    "pagina": 28,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.exigencia_operacional",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "relatorio",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Manter organizado e atualizado o Diário de Obra (Relatório Diário de Obra – RDO, item 6.4.2 do Termo de Referência)",
+    "pagina": 30,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.reajuste",
+   "item": {
+    "campo": "reajuste",
+    "tipo": "",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "essa data-base constitui o marco inicial para a contagem do interregno de reajuste",
+    "pagina": 38,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "prazos_processo",
+   "metrica": "prazos_processo",
+   "item": {
+    "tipo": "impugnacao",
+    "data": null,
+    "hora": null,
+    "data_fim": null,
+    "dias_antes": 3,
+    "dias_uteis": true,
+    "trecho": "até o 3º (terceiro) dia útil que anteceder a data de abertura do certame, isto é, até 27/01/2027",
+    "pagina": 5
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "prazos_processo",
+   "metrica": "prazos_processo",
+   "item": {
+    "tipo": "esclarecimento",
+    "data": null,
+    "hora": null,
+    "data_fim": null,
+    "dias_antes": 3,
+    "dias_uteis": true,
+    "trecho": "até o 3º (terceiro) dia útil que anteceder a data de abertura do certame, isto é, até 27/01/2027",
+    "pagina": 5
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.mobilizacao",
+   "item": {
+    "campo": "mobilizacao",
+    "tipo": "prazo",
+    "descricao": "",
+    "numero": "60.0",
+    "unidade": "dias",
+    "trecho": "emitindo a Ordem de Serviço da Etapa 01 em até 60 (sessenta) dias contados da assinatura",
+    "pagina": 83,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  }
+ ]
+}

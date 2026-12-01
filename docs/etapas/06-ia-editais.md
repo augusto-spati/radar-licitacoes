@@ -194,6 +194,8 @@ A minuta do contrato só alimenta a ficha de risco. Documento de minuta que falh
 
 ## Por que Nova Lite e não Claude
 
+> **Superado em 01/12/2026:** a produção passou para o Claude Haiku 5.5 pela API direta da Anthropic (seção "Troca para o Claude Haiku 5.5" abaixo). O que segue é o histórico da escolha original.
+
 Na sonda do Bedrock desta conta, o Claude (`us.anthropic.claude-haiku-5-5`) respondeu `AccessDeniedException`. O id usado era um perfil de inferência `us.`, que é cross-region, e o plano FREE não aceita recursos multi-região. Então a decisão foi dupla: não insistir em Claude e não usar nenhum perfil cross-region (o provedor recusa ids `us.`, `global.`, `eu.` e `apac.` antes de qualquer chamada). Responderam in-region em us-east-2: Amazon Nova Lite (padrão), `openai.gpt-oss-120b-1:0`, `qwen.qwen3-32b-v1:0` e `mistral.ministral-3-14b-instruct`. Trocar de modelo é configuração, por isso o provedor é uma interface.
 
 A sonda também mostrou que o modo de saída varia por modelo, e a escolha ficou em `config/ia.toml`:
@@ -337,6 +339,42 @@ O que não tem acerto medido não aparece como fato. O registro único é a seç
 - **Aderência:** valor e município que a IA leu (a fonte não publica) entram como estimados e não fecham porta "Fora"; o prazo de execução da análise só entra medido. A tela marca o valor e o município como "lido pela IA no edital, a conferir".
 - **API e tela:** `medido` em cada item, risco e prazo do processo. No detalhe, o não medido fica na seção recolhida "Lido pela IA, ainda não conferido (pode ter erros)", com o selo "A conferir". Na agenda (.ics), o prazo lido pela IA leva "(a conferir)".
 - **Para tirar da contenção:** medir o campo nos evals (gabarito conferido, F1 na linha de base) e, com a aprovação do Augusto, pôr o nome na lista.
+
+## Troca para o Claude Haiku 5.5 (01/12/2026)
+
+O Nova Lite errava demais: no gabarito auditado, F1 ponderado 0,49 e quase 12 erros graves por edital (falso negativo ou alucinação em atestado, capital, PL, índices, garantias, visita, consórcio, ME/EPP, documentos). A contenção de 30/11 escondia os campos não medidos, mas não resolvia a causa.
+
+**Como foi medido, sem conferência humana:**
+
+1. Gabarito de referência: Sonnet 4.6 com o prompt professor, auditado pelo Opus (1.118 itens em 29 editais).
+2. Arbitragem: Opus 5.5 e Sonnet 5.5 extraíram de novo. O item em que o gabarito e um dos dois concordam fica (consenso). As 174 divergências do conjunto de ajuste foram decididas pelo Fable 5.2 lendo o texto: 11 correções, 4 remoções e 48 itens que faltavam. O árbitro ainda achou 3 atestados do 000104 em que o consenso errou: eram linhas da tabela de pontuação da proposta técnica. Insumos, vereditos e scripts estão em `evals/revisao/arbitragem-2026-11-30/`.
+3. Bateria de 26 armadilhas (`evals/casos/`), uma por padrão de erro conhecido. Cinco delas eram erro do código, não do modelo: consórcio do art. 14, soma condicional, "10h", orçamento sigiloso e mais as guardas de lastro. Foram corrigidas nos PRs #85 e neste.
+4. Comparativo com IC 95% por bootstrap de editais, comparação pareada e F1 ponderado (peso 3 nos campos que decidem participação). Comando: `radar avaliar comparar`.
+
+| Modelo (ajuste, 18 editais, gabarito arbitrado) | F1 ponderado [IC 95%] | Erros graves/edital | Alucinação | US$/edital |
+|---|---|---|---|---|
+| Opus 5.5 (API Anthropic) | 0,88 [0,84; 0,91] | 1,5 | 0,03 | 0,68 |
+| Sonnet 5.5 (API Anthropic) | 0,84 [0,80; 0,89] | 3,2 | 0,03 | 0,42 |
+| **Haiku 5.5 (API Anthropic)** | **0,79 [0,76; 0,82]** | **4,0** | 0,15 | **0,020** |
+| Haiku 5.5, extração dividida | 0,75 [0,71; 0,80] | 3,8 | 0,15 | 0,038 |
+| Nova Pro | 0,68 [0,64; 0,72] | 7,2 | 0,10 | 0,11 |
+| Qwen3 235B | 0,63 [0,55; 0,70] | 9,1 | 0,11 | 0,030 |
+| Nova 2 Lite | 0,62 [0,59; 0,65] | 8,9 | 0,24 | 0,060 |
+| Nova Lite (produção até 30/11) | 0,49 [0,41; 0,55] | 11,9 | 0,07 | 0,008 |
+
+No conjunto de teste, que ficou fora da arbitragem e mostra quanto o resultado generaliza, contra o gabarito auditado: Haiku 5.5 0,74 e Nova Lite 0,54 de F1 micro. O gabarito arbitrado usou o consenso dos dois Claude grandes, então favorece um pouco o Opus e o Sonnet. Não favorece o Haiku nem os Nova.
+
+**Decisão:** Haiku 5.5 em produção. Sonnet e Opus custam US$ 60 a 200 por mês no volume atual, acima do teto de US$ 40. O ganho do Opus sobre o Haiku é real (IC 95% da diferença: −0,13 a −0,04, sem o zero), mas pequeno perto do salto do Nova Lite para o Haiku.
+
+**Como ficou a produção:**
+- `claude-api:claude-haiku-5-5` em `config/ia.toml`.
+- A chave da API fica no SSM (`/radar/prod/anthropic_api_key`, SecureString write-only, valor posto à mão) e chega à task do coletor como `ANTHROPIC_API_KEY` pela execution role.
+- Prompt de sistema e ferramenta vão em cache, e o custo conta escrita (1,25x) e leitura (0,1x) do cache.
+- O Haiku 5.5 aceita ferramenta forçada com o raciocínio desligado. O Sonnet e o Opus 5.5 recusam a forçada (400); com eles a ferramenta vai em `auto`, com instrução e nova tentativa.
+
+**Próximos passos medidos, não feitos:**
+- Verificação cruzada dos campos decisivos com o Sonnet 5.5, só nos itens de peso 3, dentro do teto.
+- As regras de prompt propostas pelo diagnóstico das armadilhas: BDI máximo do licitante, sessão no preâmbulo, tabela de pontuação e índice por remissão. As 5 falhas que sobram no Haiku são do modelo.
 
 ## O que depende do Augusto
 

@@ -1,0 +1,31 @@
+{
+ "edital": "pncp~46634523000190-1-000284/2026",
+ "disputas_ref": [
+  {
+   "campo": "valor_estimado",
+   "indice": null,
+   "veredito": "confirma",
+   "motivo": "Item 9.1 do TR: \"O custo estimado total da contratação é de R$ 56.924,00\"; valor total, trecho na página 30.",
+   "correcao": null,
+   "pagina_verificada": 30
+  }
+ ],
+ "candidatos": [
+  {
+   "ordem": 0,
+   "campo": "documentos",
+   "veredito": "aceita",
+   "motivo": "Item 7.3.1 (regularidade fiscal) exige prova de inscrição no CNPJ; documento de habilitação sem categoria própria = `outro`, como nos demais gabaritos. O gabarito não tinha nenhum `outro`.",
+   "item": {
+    "valor": "outro",
+    "trecho": "7.3.1. Prova de inscrição no Cadastro Nacional da Pessoa Jurídica (CNPJ);",
+    "pagina": 13,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   }
+  }
+ ]
+}

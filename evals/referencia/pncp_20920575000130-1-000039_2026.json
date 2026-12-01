@@ -1,0 +1,919 @@
+{
+  "edital": "pncp~20920575000130-1-000039/2026",
+  "documentos": [
+    {
+      "sequencial": 1,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/20920575000130/compras/2026/39/arquivos/1",
+      "sha256": "5a3f3116472330af5faa55394e07c9cf0286d2815c30defc6969b6fbb04e7d68"
+    }
+  ],
+  "conjunto": "ajuste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 8 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 46 confirma, 2 corrige. Nota do auditor: Gabarito bom. Atestados vêm duplicados (edital p. 20-21 e TR p. 64-65) e o trecho de p. 20 serve tanto ao técnico-operacional (14.9.2) quanto ao técnico-profissional (14.9.3) com os mesmos quantitativos; o gabarito não distingue os dois. Soma de atestados admitida para itens I e III. Capital social e PL são alternativos (10% do valor estimado). Edital exige ainda declaração formal de conhecimento das condições locais em substituição à vistoria (14.9.7) e CNPJ/inscrições (documento 'outro'), não registrados. Garantia adicional se proposta < 85% do orçado (13.7.1). BDI de referência está no Apêndice IV, ausente do texto. Auditoria independente (Opus): 2 acrescenta, 49 confirma, 3 corrige.",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "I – Construção de rede de distribuição de água: mínimo de 5.038,50 m de extensão",
+        "quantidade": "5.0385",
+        "unidade": "km",
+        "trecho": "I – Construção de rede de distribuição de água: mínimo de 5.038,50 m de extensão;",
+        "pagina": 20,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Construção de barragem de nível: mínimo de 2,90 m de altura",
+        "quantidade": "0.0029",
+        "unidade": "km",
+        "trecho": "II – Construção de barragem de nível: mínimo de 2,90 m de altura;",
+        "pagina": 20,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "III – Construção de Casa de Química: mínimo de 92,00 m² de área construída",
+        "quantidade": "92.0",
+        "unidade": "m2",
+        "trecho": "III – Construção de Casa de Química: mínimo de 92,00 m² de área construída",
+        "pagina": 20,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Elaboração de projeto de sistema de abastecimento de água com unidades de captação, tratamento ou distribuição (sem quantitativo mínimo)",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "a licitante deverá indicar profissional legalmente habilitado, detentor de Certidão de Acervo Técnico – CAT referente à elaboração de projeto de sistema de abastecimento de água que contemple unidades de captação, tratamento ou distribuição, sem exigência de quantitativos mínimos.",
+        "pagina": 21,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Construção de rede de distribuição de água",
+        "quantidade": "5.0385",
+        "unidade": "km",
+        "trecho": "I – Construção de rede de distribuição de água: mínimo de 5.038,50 m de extensão;",
+        "pagina": 64,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Construção de barragem de nível",
+        "quantidade": "0.0029",
+        "unidade": "km",
+        "trecho": "II – Construção de barragem de nível: mínimo de 2,90 m de altura;",
+        "pagina": 64,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Construção de Casa de Química",
+        "quantidade": "92.0",
+        "unidade": "m2",
+        "trecho": "III – Construção de Casa de Química: mínimo de 92,00 m² de área construída.",
+        "pagina": 64,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "elaboração de projeto de sistema de abastecimento de água que contemple unidades de captação, tratamento ou distribuição",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "a licitante deverá indicar profissional legalmente habilitado, detentor de Certidão de Acervo Técnico – CAT referente à elaboração de projeto de sistema de abastecimento de água que contemple unidades de captação, tratamento ou distribuição, sem exigência de quantitativos mínimos.",
+        "pagina": 65,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": {
+      "numero": "1057588.281",
+      "trecho": "Prova de Capital Social ou de Patrimônio Líquido mínimo equivalente a 10% (dez por cento) do valor estimado da contratação (art. 69, §4º, da Lei nº 14.133/2021)",
+      "pagina": 20,
+      "conflito": false,
+      "observacao": "10% do valor estimado",
+      "numero_sem_lastro": false,
+      "percentual": "10.0",
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "patrimonio_liquido_minimo": {
+      "numero": "1057588.281",
+      "trecho": "Prova de Capital Social ou de Patrimônio Líquido mínimo equivalente a 10% (dez por cento) do valor estimado da contratação (art. 69, §4º, da Lei nº 14.133/2021)",
+      "pagina": 20,
+      "conflito": false,
+      "observacao": "10% do valor estimado",
+      "numero_sem_lastro": false,
+      "percentual": "10.0",
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": {
+      "numero": "8.0",
+      "trecho": "A Contratada prestará garantia de execução correspondente a 8% (oito por cento) do valor inicial do contrato, na modalidade seguro-garantia com cláusula de retomada, nos termos dos arts. 96 a 102 da Lei nº 14.133/2021",
+      "pagina": 26,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "prazo_execucao_dias": {
+      "numero": "540.0",
+      "trecho": "O prazo máximo de execução do objeto é de 18 (dezoito) meses, contados da emissão da Ordem de Serviço da Etapa 01, distribuídos nas etapas e nos prazos máximos do item 6.1.3 do Termo de Referência",
+      "pagina": 25,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": {
+      "valor": "facultativa",
+      "trecho": "será facultada às licitantes a realização de vistoria técnica prévia nos locais de execução do objeto, para conhecimento das condições existentes e dos aspectos que possam interferir na elaboração da proposta e na execução contratual.",
+      "pagina": 54,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "consorcio": {
+      "valor": "vedado",
+      "trecho": "vedada a participação de empresas reunidas em consórcio, pelas razões expostas no item 5-A do Estudo Técnico Preliminar – Anexo I (art. 15, caput, e art. 18, IX, da Lei nº 14.133/2021).",
+      "pagina": 6,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "me_epp": {
+      "valor": "ampla",
+      "trecho": "não se aplicam a esta licitação os benefícios dos arts. 42 a 49 da Lei Complementar nº 123/2006, entre eles o empate ficto e o prazo para regularização tardia da documentação fiscal e trabalhista (art. 4º, §1º, II, da Lei nº 14.133/2021).",
+      "pagina": 13,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "Ato constitutivo, estatuto ou contrato social consolidado atualizado, devidamente registrado na Junta Comercial, em se tratando de sociedade empresária ou cooperativa;",
+        "pagina": 17,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Prova de regularidade com a Fazenda Federal, Estadual e Municipal do domicílio ou sede do Licitante, ou outra equivalente, na forma da Lei;",
+        "pagina": 18,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_estadual",
+        "trecho": "Prova de regularidade com a Fazenda Federal, Estadual e Municipal do domicílio ou sede do Licitante, ou outra equivalente, na forma da Lei;",
+        "pagina": 18,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "Prova de regularidade com a Fazenda Federal, Estadual e Municipal do domicílio ou sede do Licitante, ou outra equivalente, na forma da Lei;",
+        "pagina": 18,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Prova de regularidade relativa ao Fundo de Garantia por Tempo de Serviço (FGTS);",
+        "pagina": 18,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Prova de inexistência de débitos inadimplidos perante a Justiça do Trabalho, mediante apresentação de certidão negativa de débitos trabalhistas, ou de certidão positiva com efeitos de negativa.",
+        "pagina": 18,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "balanco_patrimonial",
+        "trecho": "Balanço patrimonial, demonstração de resultado de exercício e demais demonstrações contábeis dos 2 (dois) últimos exercícios sociais, já exigíveis e apresentados na forma da Lei, que demonstrem a situação financeira do Licitante, vedada a sua substituição por balancetes ou balanços provisórios;",
+        "pagina": 18,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_falencia",
+        "trecho": "Certidão negativa de feitos sobre falência expedida pelo distribuidor da sede do Licitante.",
+        "pagina": 20,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_conselho",
+        "trecho": "Registro da empresa licitante (pessoa jurídica) e do profissional – RT (pessoa física), no Conselho Regional de Engenharia e Agronomia – CREA ou Conselho de Arquitetura e Urbanismo - CAU, com validade à data de apresentação da proposta;",
+        "pagina": 20,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "Para fins do disposto no inciso VI, do Art. 68, da Lei Federal nº 14.133/21, que não emprega menor de 18 (dezoito) anos em trabalho noturno, perigoso ou insalubre e não emprega menor de 16 (dezesseis) anos, salvo menor, a partir dos 14 (quatorze) anos, na condição de aprendiz",
+        "pagina": 9,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": {
+      "numero": "10575882.81",
+      "trecho": "Contratação integrada para elaboração dos projetos básico e executivo, atualização da planilha orçamentária e execução do empreendimento de implantação e modernização do sistema de abastecimento de água de Pains-MG.\nR$ 10.575.882,81 01 R$ 10.575.882,81\nTotal: R$ 10.575.882,81",
+      "pagina": 64,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "Pains",
+      "trecho": "execução das obras, fornecimento e instalação dos equipamentos e sistemas, realização dos testes e comissionamento e entrega, em condições de operação, do empreendimento destinado à implantação, adequação e modernização do sistema de abastecimento de água da área urbana do Município de Pains-MG.",
+      "pagina": 49,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": {
+      "valor": "parcial",
+      "trecho": "Será admitida a subcontratação de parcelas acessórias ou especializadas do objeto, limitada, no conjunto, a 30% (trinta por cento) do valor do contrato, mediante prévia análise e autorização da Administração",
+      "pagina": 29,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": "30.0",
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [
+      {
+        "valor": "registro_crea",
+        "trecho": "Registro da empresa licitante (pessoa jurídica) e do profissional – RT (pessoa física), no Conselho Regional de Engenharia e Agronomia – CREA ou Conselho de Arquitetura e Urbanismo - CAU, com validade à data de apresentação da proposta;",
+        "pagina": 20,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "vinculo_profissional",
+        "trecho": "A comprovação de que o Responsável Técnico pertence ao quadro técnico permanente da licitante, ao qual se refere esta alínea deverá ser efetuada através da apresentação de cópia da CTPS, Contrato de Prestação de Serviços ou Declaração de Contratação Futura do profissional detentor do atestado apresentado, com a devida anuência do profissional",
+        "pagina": 20,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "responsavel_tecnico",
+        "trecho": "A licitante deverá indicar profissional(is) legalmente habilitado(s), vinculado(s) na forma do item 14.5.4, detentor(es) de atestado(s) de responsabilidade técnica",
+        "pagina": 20,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "indices_contabeis": [
+      {
+        "indice": "lg",
+        "operador": ">=",
+        "numero": "1.0",
+        "trecho": "Índice de Liquidez Geral – ILG – igual ou superior a 1,0",
+        "pagina": 19,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "lc",
+        "operador": ">=",
+        "numero": "1.0",
+        "trecho": "Índice de Liquidez Corrente – ILC – igual ou superior a 1,0",
+        "pagina": 19,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "eg",
+        "operador": "<=",
+        "numero": "1.0",
+        "trecho": "Índice de Endividamento Geral – IEG – igual ou inferior a 1,0",
+        "pagina": 19,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "soma_em_consorcio": [],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O critério de julgamento das propostas será o de MENOR PREÇO, AFERIDO DE FORMA GLOBAL, observadas as exigências deste Edital, seus anexos e o valor teto estimado.",
+        "pagina": 16,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto_fechado",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "MODO DE DISPUTA:\nAberto - fechado",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "",
+        "numero": "1.0",
+        "unidade": "%",
+        "trecho": "Multa de 1% do valor estimado da contratação para a infração prevista no inciso IX do subitem 17.1;",
+        "pagina": 24,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "",
+        "numero": "3.0",
+        "unidade": "%",
+        "trecho": "Multa de 3% do valor estimado da contratação para as infrações previstas nos incisos I e II do subitem 17.1;",
+        "pagina": 24,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "",
+        "numero": "5.0",
+        "unidade": "%",
+        "trecho": "Multa de 5% do valor estimado da contratação para as infrações previstas no inciso III do subitem 17.1;",
+        "pagina": 24,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "",
+        "numero": "15.0",
+        "unidade": "%",
+        "trecho": "Multa de 15% do valor estimado da contratação para as infrações previstas nos itens IV a VIII do subitem 17.1.",
+        "pagina": 24,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "por evento concluído e aceito, mediante Boletim de Medição",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O pagamento será realizado por evento concluído e aceito, conforme o Eventograma Físico-Financeiro aprovado pela Administração juntamente com o Projeto Básico (item 6.3 do Termo de Referência), mediante Boletim de Medição acompanhado dos documentos do item 6.4 do Termo de Referência.",
+        "pagina": 27,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "orcamento",
+        "descricao": "INCC-M/FGV",
+        "numero": "12.0",
+        "unidade": "meses",
+        "trecho": "os preços contratados serão reajustados pelo Índice Nacional de Custo da Construção – INCC-M/FGV, com data-base em julho de 2025, mês do orçamento estimado (art. 25, §7º, e art. 92, V e §3º, da Lei nº 14.133/2021; arts. 87, §1º, e 88, §1º, do Decreto Municipal nº 010/2024; itens 12.5 a 12.8 do Termo de Referência), observado o interregno mínimo de 12 (doze) meses contado da data-base",
+        "pagina": 28,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa de mora por atraso na conclusão de etapa ou evento",
+        "numero": "0.1",
+        "unidade": "%",
+        "trecho": "multa de mora, pelo atraso injustificado na conclusão de etapa ou evento do Eventograma Físico-Financeiro (art. 162): 0,1% (um décimo por cento) do valor do contrato por dia corrido de atraso, limitada a 10% (dez por cento) do valor do contrato",
+        "pagina": 63,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "inexecução parcial do contrato",
+        "numero": "5.0",
+        "unidade": "%",
+        "trecho": "inexecução parcial do contrato (art. 155, I): 5% (cinco por cento) do valor do contrato",
+        "pagina": 63,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "inexecução parcial que cause grave dano à Administração ou ao interesse coletivo",
+        "numero": "10.0",
+        "unidade": "%",
+        "trecho": "inexecução parcial que cause grave dano à Administração, ao funcionamento dos serviços públicos ou ao interesse coletivo (art. 155, II): 10% (dez por cento) do valor do contrato",
+        "pagina": 63,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "inexecução total",
+        "numero": "20.0",
+        "unidade": "%",
+        "trecho": "inexecução total (art. 155, III): 20% (vinte por cento) do valor do contrato",
+        "pagina": 63,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "orcamento",
+        "descricao": "INCC-M/FGV",
+        "numero": "12.0",
+        "unidade": "meses",
+        "trecho": "I – índice: Índice Nacional de Custo da Construção – INCC-M/FGV; II – data-base: julho de 2025, mês do orçamento estimado (art. 25, §7º, e art. 92, §3º, da Lei nº 14.133/2021; art. 88, §1º, do Decreto Municipal nº 010/2024); III – periodicidade: interregno mínimo de 12 (doze) meses contado da data-base",
+        "pagina": 79,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "",
+        "numero": "15.0",
+        "unidade": "dias",
+        "trecho": "O pagamento será efetuado em até 15 (quinze) dias corridos contados da apresentação da Nota Fiscal/Fatura regularmente emitida após a aprovação da medição.",
+        "pagina": 83,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "impedimento de licitar e contratar por até 3 anos",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Impedimento de licitar e contratar, em decorrência da prática das infrações administrativas previstas nos incisos I, II, III e IX relacionadas no subitem 17.1",
+        "pagina": 24,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "relatorio",
+        "descricao": "Diário de Obra (RDO) organizado e atualizado",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Manter organizado e atualizado o Diário de Obra (Relatório Diário de Obra – RDO, item 6.4.2 do Termo de Referência)",
+        "pagina": 30,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "sessao",
+        "data": "2027-02-01",
+        "hora": "08:30",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "ABERTURA DAS PROPOSTAS E INÍCIO DA SESSÃO PÚBLICA:\nDia 01/02/2027, às 08h30",
+        "pagina": 1
+      },
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "até o 3º (terceiro) dia útil que anteceder a data de abertura do certame, isto é, até 27/01/2027",
+        "pagina": 5
+      },
+      {
+        "tipo": "esclarecimento",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "até o 3º (terceiro) dia útil que anteceder a data de abertura do certame, isto é, até 27/01/2027",
+        "pagina": 5
+      },
+      {
+        "tipo": "visita_tecnica",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "até 3 (três) dias úteis antes da data da sessão",
+        "pagina": 21
+      }
+    ]
+  },
+  "origem": "referencia:sonnet-4-6+auditoria:opus+arbitragem:fable-5-2",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": [],
+  "auditoria": {
+    "ff9c75fd8d1b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "610f7b5440f3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "30412e736d00": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "5a66059efd52": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "0ced7112caaa": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "cede47906386": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "69c102545dc1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "efdc79fcc446": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "924386d419b0": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "e5b27459289b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "254cd7b535d7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "def94c3b26d5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "d8411308ff87": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "f776538bc5e0": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "arbitragem (Fable 5.2): Item 14.9.5 (p. 21) é exigência real (CAT de projeto de SAA, capacidade técnico-profissional), mas \"sem exigência de quantitativos mínimos\": não há quantidade nem unidade no texto, logo unidade nula (como o próprio gabarito faz na repetição da p. 65, atestados[7]). (antes: Elaboração de projeto de sistema de abastecimento de água com unidades de captação, tratamento ou distribuição (sem quantitativo mínimo))"
+    },
+    "b3f79c1fffd6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "7fcc59ed7707": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "40464bcefabf": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "c618d1bfb1a9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "7086fde69d1a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "d9bd030c7490": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "d9bd030c7490-2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "d9bd030c7490-3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "9c4d4d07dd25": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "cbc9bf137071": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "0aa09f8b0d84": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "7c29cfc65786": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "5175d1dd3434": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "d5b7352f019a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "5d3e2a81414f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "3a9edb286269": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "fa40e5516cad": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "d9b9add0ad74": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "59e29c19b5c0": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "65a16dd43072": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "9f6db9a38479": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "7bc11503c6db": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "fa92fa6ce133": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "75facadf44a6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "78ad141c80d5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "9c84963f2c2b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "abe07872b88b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "e1277f2370b8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Item 20.8 (p. 28): INCC-M/FGV, data-base julho de 2025 (mês do orçamento), interregno mínimo de 12 meses."
+    },
+    "2740a4334ea6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): TR (p. 63), inciso I: multa de mora de 0,1% do valor do contrato por dia de atraso."
+    },
+    "6632d6985ef1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "2096034f632d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): TR (p. 63), inciso III: 10% do valor do contrato por inexecução parcial com grave dano."
+    },
+    "b68b4a75a787": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): TR (p. 63), inciso IV: 20% do valor do contrato por inexecução total."
+    },
+    "e2abd6cebfc9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Cláusula 3.2 da minuta: INCC-M/FGV, data-base julho de 2025, interregno de 12 meses. Valores conferem; ressalva: a cláusula começa na p. 79 e o \"12 (doze) meses\" já cai na p. 80 (o trecho atravessa a quebra de página)."
+    },
+    "57140646c7f2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "7445deb7e6c1": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Item 17.2.2 (p. 24): sanção de impedimento de licitar e contratar por até 3 anos; não há item igual no gabarito. Sem percentual e sem \"rescisão\" ou \"multa\" no trecho, tipo outra."
+    },
+    "4064c4d6fc47": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Item 22.4.3 (p. 30): obrigação de manter o Diário de Obra (RDO) atualizado; o gabarito não tem nenhuma exigencia_operacional."
+    },
+    "afc9e510c5ae": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "03d9f5c9661f": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "arbitragem (Fable 5.2): Item 4.1 (p. 5): prazo relativo de 3 dias úteis antes da abertura. A data 27/01/2027 está no texto, mas a normalização do sistema deixa o prazo só relativo quando há dias_antes (data nula); com os dois campos preenchidos nenhuma extração casa com o item. (antes: impugnacao)"
+    },
+    "03d9f5c9661f-2": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "arbitragem (Fable 5.2): Item 4.1 (p. 5) vale também para esclarecimentos: 3 dias úteis antes da abertura. Mesma correção do item de impugnação: prazo só relativo, data nula. (antes: esclarecimento)"
+    },
+    "f3869495aea0": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Item 14.9.7.1 (p. 21): a vistoria facultativa deve ser agendada até 3 dias úteis antes da sessão; prazo relativo da visita."
+    }
+  },
+  "fora_da_metrica": ""
+}

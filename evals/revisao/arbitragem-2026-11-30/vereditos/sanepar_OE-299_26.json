@@ -1,0 +1,135 @@
+{
+ "edital": "sanepar~OE-299/26",
+ "disputas_ref": [
+  {
+   "campo": "riscos",
+   "indice": 4,
+   "veredito": "confirma",
+   "motivo": "Item 37.6.1, I: multa de 2% do valor máximo da licitação por recurso procrastinatório; texto e percentual conferem.",
+   "correcao": null,
+   "pagina_verificada": 31
+  },
+  {
+   "campo": "riscos",
+   "indice": 5,
+   "veredito": "confirma",
+   "motivo": "Item 37.6.1, II: multa de 2% por não regularização da habilitação (LC 123); confere.",
+   "correcao": null,
+   "pagina_verificada": 31
+  },
+  {
+   "campo": "riscos",
+   "indice": 6,
+   "veredito": "confirma",
+   "motivo": "Item 37.6.1, III: multa de 5% do valor máximo da licitação por recusa em assinar o contrato; confere.",
+   "correcao": null,
+   "pagina_verificada": 32
+  },
+  {
+   "campo": "riscos",
+   "indice": 7,
+   "veredito": "confirma",
+   "motivo": "Item 37.6.1, IV: multa de 5% sobre o valor da garantia por atraso na entrega da garantia; confere.",
+   "correcao": null,
+   "pagina_verificada": 32
+  },
+  {
+   "campo": "riscos",
+   "indice": 9,
+   "veredito": "remove",
+   "motivo": "Duplicata do item riscos[7]: a minuta do contrato (cláusula de multas, alínea c, p. 56) repete a mesma multa de 5% por atraso na entrega da garantia do item 37.6.1, IV do edital.",
+   "correcao": null,
+   "pagina_verificada": 56
+  },
+  {
+   "campo": "riscos",
+   "indice": 17,
+   "veredito": "confirma",
+   "motivo": "Item 41.4.1: fórmula paramétrica de reajuste com INCC (geral, mão de obra, PVC) e IPA-DI; o trecho é a linha do índice A, de maior peso (0,74). Sem periodicidade no trecho, numero nulo correto.",
+   "correcao": null,
+   "pagina_verificada": 35
+  }
+ ],
+ "candidatos": [
+  {
+   "ordem": 0,
+   "campo": "documentos",
+   "veredito": "aceita",
+   "motivo": "Item 22.4.1 (habilitação fiscal) exige prova de inscrição no CNPJ; não há item do gabarito que cubra. Mesma classificação ('outro') usada no gabarito do OE-301.",
+   "item": {
+    "valor": "outro",
+    "trecho": "Prova de inscrição no Cadastro Nacional da Pessoa Jurídica (CNPJ).",
+    "pagina": 13,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   }
+  },
+  {
+   "ordem": 1,
+   "campo": "documentos",
+   "veredito": "aceita",
+   "motivo": "A Declaração de Sujeição ao Edital e de Responsabilidade Social (Modelo E), exigida no item 22.5.2, contém a declaração de que não emprega menor (art. 7º, XXXIII, CF); faltava no gabarito.",
+   "item": {
+    "valor": "declaracao_menor",
+    "trecho": "que não emprega menor de dezoito anos em trabalho noturno, perigoso ou insalubre e não emprega menor de dezesseis anos para qualquer trabalho",
+    "pagina": 42,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   }
+  },
+  {
+   "ordem": 2,
+   "campo": "qualificacao_pessoal",
+   "veredito": "rejeita",
+   "motivo": "Não é qualificação do profissional exigida na habilitação: é documento de segurança do trabalho do soldador (operário) a entregar na execução, e condicional ('quando houver PEAD nas instalações'); o texto não mostra PEAD no objeto (reservatório em concreto e adutora).",
+   "item": null
+  },
+  {
+   "ordem": 3,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "Já coberto por riscos[6] (multa de 5% por recusa em assinar o contrato, item 37.6.1, III); o item 27.2.1 só remete às sanções do RILC, sem penalidade própria.",
+   "item": null
+  },
+  {
+   "ordem": 4,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "TR, item 7.2 (e 2.4): o planejamento/cronograma deve ser elaborado em sistema informatizado (MS Project ou similar); exigência de aplicativo/sistema que o gabarito não tem.",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "aplicativo",
+    "descricao": "planejamento em sistema informatizado (MS Project ou similar)",
+    "numero": null,
+    "unidade": "",
+    "trecho": "O planejamento de execução a ser elaborado utilizando-se sistema informatizado (MS Project ou similar)",
+    "pagina": 102,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 5,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "TR: notificada, a contratada deve resolver os problemas de segurança da obra em até 24 h; prazo de atendimento distinto do SLA de 6 horas do gabarito (reparo de defeitos). Unidade preenchida como 'horas' (o candidato veio sem unidade; o texto escreve '24 h').",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "sla",
+    "descricao": "resolver problemas de segurança da obra após notificação",
+    "numero": "24.0",
+    "unidade": "horas",
+    "trecho": "Quando a obra não apresentar segurança deve ser notificada formalmente para que resolva os problemas relacionados à segurança em até 24 h.",
+    "pagina": 112,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  }
+ ]
+}

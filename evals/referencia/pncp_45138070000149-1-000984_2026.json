@@ -1,0 +1,633 @@
+{
+  "edital": "pncp~45138070000149-1-000984/2026",
+  "documentos": [
+    {
+      "sequencial": 1,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/45138070000149/compras/2026/984/arquivos/1",
+      "sha256": "e08b3dbfde106258e3b41603764e5cbd04195a673fd3c58f06652bd67a23cb6d"
+    }
+  ],
+  "conjunto": "ajuste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 1 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 3 acrescenta, 32 confirma. Nota do auditor: Objeto é elaboração de Plano Municipal de Saneamento (consultoria/estudo), não obra. Sem balanço, sem índices, sem PL/capital mínimo, sem garantia de proposta. Vínculo exigido é 'empregatício' para toda a equipe mínima (7 perfis), o que é restritivo. O TR citado (item 12) não está no texto extraído. Auditoria independente (Opus): 2 acrescenta, 34 confirma, 1 remove. Removido pela auditoria: qualificacao_pessoal: registro_crea (arbitragem (Fable 5.2): O trecho (10.1.5 a) pede CAT emitida pelo CREA com atestados da capacidade \"técnica/operacional da empresa\": é atestado técnico (já em atestados[0]), não exigência de registro do profissional no CREA. O único registro exigido é o da pessoa jurídica (alínea b, já em documentos como registro_conselho).).",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "Certidão de Acervo Técnico - CAT regularmente emitida pelo CREA (Conselho Regional de Engenharia e Agronomia), acompanhada de atestados emitidos por pessoa jurídica de direito público ou privado que demonstrem capacidade…",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "Certidão de Acervo Técnico - CAT regularmente emitida pelo CREA (Conselho Regional de Engenharia e Agronomia), acompanhada de atestados emitidos por pessoa jurídica de direito público ou privado que demonstrem capacidade técnica/operacional da empresa na execução de serviços similares de complexidade tecnológica e operacional equivalente ou superior.",
+        "pagina": 13,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": null,
+    "patrimonio_liquido_minimo": null,
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": {
+      "numero": "5.0",
+      "trecho": "Por ocasião da assinatura do contrato será exigida da licitante vencedora prestação de garantia para cumprimento deste, em favor desta Prefeitura, correspondendo a 5% (cinco por cento) do seu valor global",
+      "pagina": 20,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "prazo_execucao_dias": {
+      "numero": "360.0",
+      "trecho": "O prazo de vigência do contrato e execução dos serviços será de 12 (doze) meses, iniciando-se a partir do recebimento, por parte da CONTRATADA, da Ordem de Início de Serviços expedida pelo Departamento Geral de Obras do Município",
+      "pagina": 25,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": {
+      "valor": "facultativa",
+      "trecho": "A visita técnica NÃO será obrigatória",
+      "pagina": 20,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "consorcio": {
+      "valor": "vedado",
+      "trecho": "3.4.9 pessoas jurídicas reunidas em consórcio;",
+      "pagina": 4,
+      "conflito": true,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "me_epp": {
+      "valor": "ampla",
+      "trecho": "Será concedido tratamento favorecido para as microempresas e empresas de pequeno porte, para as sociedades cooperativas mencionadas no artigo 16 da Lei nº 14.133, de 2021",
+      "pagina": 3,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "Ato constitutivo, estatuto ou contrato social em vigor, devidamente registrado na Junta Comercial, tratando-se de sociedade empresária;",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Certidão Conjunta Negativa de Débitos ou Positiva com efeito de Negativa relativa a Tributos Federais (inclusive às contribuições sociais) e à Dívida Ativa da União;",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_estadual",
+        "trecho": "Certidão de regularidade de débito com a Fazenda Estadual expedida pela Secretaria de Estado da Fazenda, da sede ou do domicílio do licitante, ou outra equivalente, na forma da lei;",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "Certidão de regularidade de débito com a Fazenda Municipal da sede ou do domicílio do licitante relativa aos tributos incidentes sobre o objeto desta licitação;",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Certidão de regularidade de débito para com o Fundo de Garantia por Tempo de Serviço (CRF-FGTS);",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Certidão Negativa de Débitos Trabalhistas - CNDT ou Positiva de Débitos Trabalhistas com Efeito de Negativa.",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_falencia",
+        "trecho": "Certidão negativa de Falência e Concordata expedida pelo distribuidor da sede da pessoa jurídica;",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_conselho",
+        "trecho": "Certidão de Registro de Pessoa Jurídica da empresa licitante no CREA (Conselho Regional de Engenharia e Agronomia), conforme as áreas de atuação contempladas no objeto deste certame",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "não emprega menor de 18 anos em trabalho noturno, perigoso ou insalubre e não emprega menor de 16 anos salvo menor, a partir de 14 anos, na condição de aprendiz",
+        "pagina": 14,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Prova de inscrição no Cadastro Nacional de Pessoas Jurídicas do Ministério da Fazenda;",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": {
+      "numero": "336622.8",
+      "trecho": "O valor global estimado de acordo com a Planilha orçamentária é de 336.622,80 (trezentos e trinta e seis mil seiscentos e vinte e dois reais e oitenta centavos).",
+      "pagina": 2,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "Santa Fé do Sul",
+      "trecho": "Contratação de empresa especializada para a elaboração da revisão e atualização do Plano Municipal de Saneamento Básico da Estância Turística de Santa Fé do Sul-SP",
+      "pagina": 1,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": {
+      "valor": "vedada",
+      "trecho": "É vedada a subcontratação.",
+      "pagina": 25,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": null,
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [
+      {
+        "valor": "vinculo_profissional",
+        "trecho": "documentos comprobatórios do vínculo empregatício e das qualificações individualizadas de cada profissional",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "indices_contabeis": [],
+    "soma_em_consorcio": [],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "CRITÉRIO DE JULGAMENTO: Menor preço global",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "MODO DE DISPUTA: Aberto",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "",
+        "numero": "0.5",
+        "unidade": "%",
+        "trecho": "A multa será recolhida em percentual de 0,5% a 30% incidente sobre o valor do contrato licitado, recolhida no prazo máximo de 30 (trinta) dias úteis, a contar da comunicação oficial.",
+        "pagina": 17,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "",
+        "numero": "30.0",
+        "unidade": "%",
+        "trecho": "Para as infrações previstas nos itens 13.2.4, 13.2.5, 13.2.6, 13.2.7 e 13.2.8, a multa será de 30% (trinta por cento) do valor do contrato licitado",
+        "pagina": 17,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "",
+        "numero": "15.0",
+        "unidade": "dias",
+        "trecho": "O pagamento dar-se-á em até 15 (dias) contados da liquidação da respectiva Nota Fiscal, devidamente atestada pelo gestor do contrato",
+        "pagina": 26,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "IPCA",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Após o interregno de um ano, mediante pedido justificado da CONTRATADA e desde que deferido o pedido pela CONTRATANTE, os preços iniciais poderão ser reajustados, mediante a aplicação, pelo contratante, do índice IPCA",
+        "pagina": 28,
+        "conflito": false,
+        "numero_sem_lastro": true
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por descumprimento total das obrigações",
+        "numero": "20.0",
+        "unidade": "%",
+        "trecho": "Em caso de descumprimento total das obrigações pactuadas, será aplicada multa de 20% (vinte por cento) até 30% (trinta por cento) do valor do contrato",
+        "pagina": 33,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O atraso superior a 5 (cinco) dias autoriza a Administração a promover a extinção do contrato por descumprimento ou cumprimento irregular de suas cláusulas, conforme dispõe o inciso I do art. 137 da Lei n. 14.133, de 2021.",
+        "pagina": 33,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por descumprimento parcial após advertência",
+        "numero": "5.0",
+        "unidade": "%",
+        "trecho": "Em caso de descumprimento parcial das obrigações pactuadas após notificação de advertência, será aplicada multa de 5% a 10% do valor do contrato.",
+        "pagina": 33,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por descumprimento parcial com danos à Administração",
+        "numero": "10.0",
+        "unidade": "%",
+        "trecho": "Em caso de descumprimento parcial que cause danos à Administração, ao funcionamento dos serviços públicos ou ao interesse coletivo, será aplicada multa de 10% até 20% do valor do contrato.",
+        "pagina": 33,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "equipe",
+        "descricao": "equipe técnica mínima de 7 perfis (engenheiro sanitarista, engenheiro júnior, consultor externo, auxiliar técnico, cadista, assistente administrativo, coordenador) com vínculo comprovado na habilitação",
+        "numero": null,
+        "unidade": "",
+        "trecho": "demonstrando a disponibilidade de equipe técnica mínima contemplando os profissionais ali elencados bem como os documentos comprobatórios do vínculo empregatício e das qualificações individualizadas de cada profissional",
+        "pagina": 13,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "conforme cronograma de desembolso, mediante entrega e aprovação de cada relatório",
+        "numero": null,
+        "unidade": "",
+        "trecho": "14.5. O pagamento será realizado conforme cronograma de desembolso (quadro 1)",
+        "pagina": 18,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "relatorio",
+        "descricao": "relatórios assinados pelo coordenador, com certificação digital ICP Brasil",
+        "numero": null,
+        "unidade": "",
+        "trecho": "6.3.Os relatórios a serem entregues deverão estar assinados pelo coordenador da",
+        "pagina": 25,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "As impugnações aos termos deste edital poderão ser interpostas por qualquer cidadão devendo ser protocolada em até 03 (três) dias úteis antes da data designada para o recebimento das propostas",
+        "pagina": 5
+      },
+      {
+        "tipo": "esclarecimento",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Os licitantes poderão solicitar esclarecimentos aos termos deste edital junto ao Departamento de Licitações e Contratos do SAAE AMBIENTAL de Santa Fé do Sul, até 03 (três) dias úteis antes da data designada para o recebimento das propostas",
+        "pagina": 5
+      },
+      {
+        "tipo": "sessao",
+        "data": "2026-12-02",
+        "hora": "09:00",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "Data da sessão: 02/12/2026- Horário: a partir 09h00",
+        "pagina": 2
+      }
+    ]
+  },
+  "origem": "referencia:sonnet-4-6+auditoria:opus+arbitragem:fable-5-2",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": [],
+  "auditoria": {
+    "ac1d8d782df6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "821b55991871": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "af7027a741b4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "b6e4e64f9714": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "d1a6e1e15590": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "80b5cf121bfc": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "827aa59f9704": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "c77cd6c5cf7c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "184a6e8dee26": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "c50ba5a81319": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "fc859bc94cd4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "6ec35091217d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "d21f8f2d37d8": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "01c1470c2bf1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "6d216b32fb47": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "10135f8b291d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "c5eadb428a53": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "eac72f75e90d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "8dfb6d829668": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "b72ad7fe1886": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "768d2a7e7db3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "93b5fc55aa51": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "d5dfd36c8064": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "d595f1fa11b6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "6aa4a1947ac9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "6a7609957edc": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "290299d622de": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "549aed89019e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "8a851a2cd3be": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "f5e79c084580": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "b09715cd19bc": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "42ec6fe00b17": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Item 14.5: pagamento conforme cronograma de desembolso, mediante entrega e aprovação de cada relatório. Forma de pagamento que riscos[4] (prazo de 15 dias) não traz."
+    },
+    "0509367c64ca": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Minuta, 6.3 (e edital 14.4): relatórios assinados pelo coordenador da contratada, de forma eletrônica com certificação ICP Brasil. Exigência operacional de relatório ausente no gabarito."
+    },
+    "14729627f584": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "144ffe2b80b5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "3efec2b0ce44": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    }
+  },
+  "fora_da_metrica": ""
+}

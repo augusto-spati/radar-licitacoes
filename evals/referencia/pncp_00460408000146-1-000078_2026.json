@@ -1,0 +1,519 @@
+{
+  "edital": "pncp~00460408000146-1-000078/2026",
+  "documentos": [
+    {
+      "sequencial": 1,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/00460408000146/compras/2026/78/arquivos/1",
+      "sha256": "bef8dacb6068b5972947092789e150384235f804094a319baa21a85388554724"
+    }
+  ],
+  "conjunto": "ajuste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 2 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 5 acrescenta, 23 confirma, 1 duvida. Nota do auditor: Valor estimado não consta do texto (planilhas orçamentárias dos Anexos VI/VII são imagens sem texto; a minuta traz 'R$ 000,00'). Sem consórcio, garantia, visita, capital/PL ou índices. O atestado de fornecimento de materiais hidráulicos (sem quantidade) faltou no gabarito. Auditoria independente (Opus): 28 confirma, 1 corrige.",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "fornecimento de materiais hidráulicos compatíveis em características e complexidade com o objeto",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "Comprovação de aptidão para fornecimento de materiais hidráulicos compatíveis em características e complexidade com o objeto licitado, mediante apresentação de atestado(s) de",
+        "pagina": 18,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": null,
+    "patrimonio_liquido_minimo": null,
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": null,
+    "prazo_execucao_dias": {
+      "numero": "30.0",
+      "trecho": "O prazo para entrega do objeto será após recebimento da Solicitação de fornecimento, o qual não poderá ser superior a 30 (trinta) dias;",
+      "pagina": 14,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": null,
+    "consorcio": null,
+    "me_epp": {
+      "valor": "ampla",
+      "trecho": "Será concedido tratamento favorecido para as microempresas e empresas de pequeno porte, para as sociedades cooperativas mencionadas no artigo 16 da Lei nº 14.133, de 2021, nos limites previstos da Lei Complementar nº 123, de 2006.",
+      "pagina": 3,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "Ato constitutivo, estatuto ou contrato social em vigor, devidamente registrado na Junta Comercial, tratando-se de sociedade empresária;",
+        "pagina": 17,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Prova de Regularidade Fiscal para com a Fazenda Pública Federal – CND (Certidão Negativa de Débito ou Positiva com efeitos de Negativa) relativa a Tributos Federais (inclusive as contribuições sociais) e à Dívida Ativa da União;",
+        "pagina": 17,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_estadual",
+        "trecho": "Prova de Regularidade Fiscal para com a Fazenda Estadual, referente ao domicílio ou sede do licitante, relativos à atividade da empresa, ou a declaração de isenção ou de não incidência, assinada pelo representante legal do licitante sob as penas da Lei.",
+        "pagina": 17,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "Prova de Regularidade Fiscal junto à Fazenda Municipal do domicílio ou sede da licitante mediante apresentação da Certidão Negativa de Tributos Mobiliários.",
+        "pagina": 17,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Prova de Regularidade Relativa ao Fundo de Garantia por Tempo de Serviço – FGTS através do Certificado de Regularidade do FGTS – CRF, emitido pela Caixa Econômica Federal.",
+        "pagina": 17,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Prova de Inexistência de Débitos Inadimplidos perante a Justiça do Trabalho, mediante apresentação de Certidão Negativa, nos termos do Título VII-A da Consolidação das Leis do Trabalho, aprovada pelo Decreto-Lei Nº 6.452, de 1º de maio de 1943.",
+        "pagina": 17,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "balanco_patrimonial",
+        "trecho": "Balanço patrimonial, demonstração de resultado de exercício (DRE) e demais demonstrações contábeis dos 2 (dois) últimos exercícios sociais;",
+        "pagina": 18,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_falencia",
+        "trecho": "Certidão negativa de falência expedida pelo distribuidor da sede do fornecedor, com data de emissão de no máximo 30 (trinta) dias anteriores à data da abertura da sessão, ou que esteja dentro do prazo de validade expresso na própria certidão.",
+        "pagina": 18,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Prova de Inscrição no Cadastro Nacional de Pessoa Jurídica (CNPJ) no Ministério da Fazenda;",
+        "pagina": 17,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Certidão de Regularidade na Contratação de Pessoas com Deficiência e Reabilitados, emitida de forma eletrônica pelo Ministério do Trabalho e Emprego (MTE)",
+        "pagina": 18,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Prova de Regularidade na Contratação de Aprendizes, mediante apresentação da Certidão de Regularidade emitida pelo Ministério do Trabalho e Previdência Social",
+        "pagina": 18,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "Não emprega menor de 18 anos em trabalho noturno, perigoso ou insalubre e não emprega menor de 16 anos",
+        "pagina": 3,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": null,
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "Cambuí",
+      "trecho": "destinados à execução de duas adutoras de água tratada do Sistema de Abastecimento Público do Município de Cambuí/MG, sendo a Adutora do Bairro Jardim Américo e a Adutora de Interligação do Reservatório da Pedreira.",
+      "pagina": 1,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": {
+      "valor": "permitida",
+      "trecho": "A contratada não poderá, no todo ou em parte, subcontratar suas obrigações ou ceder a terceiros a execução do objeto desta Ata, sem prévia autorização por escrito da CONTRATANTE.",
+      "pagina": 19,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": null,
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [],
+    "indices_contabeis": [],
+    "soma_em_consorcio": [],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "CRITÉRIO DE JULGAMENTO: Menor preço por ITEM",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "MODO DE DISPUTA: Aberto",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por inexecução total",
+        "numero": "30.0",
+        "unidade": "%",
+        "trecho": "Até 30% (trinta por cento) sobre o valor total do empenho, no caso de inexecução total ou 5% (cinco por cento) no caso da inexecução parcial do objeto contratado sobre o valor da obrigação não cumprida.",
+        "pagina": 10,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por inexecução parcial",
+        "numero": "5.0",
+        "unidade": "%",
+        "trecho": "Até 30% (trinta por cento) sobre o valor total do empenho, no caso de inexecução total ou 5% (cinco por cento) no caso da inexecução parcial do objeto contratado sobre o valor da obrigação não cumprida.",
+        "pagina": 10,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "",
+        "numero": "0.5",
+        "unidade": "%",
+        "trecho": "de 0,5% (meio por cento) ao dia, para atraso de até 15 (quinze) dias corridos;",
+        "pagina": 10,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "",
+        "numero": "1.0",
+        "unidade": "%",
+        "trecho": "superados os 15 (quinze) dias corridos, a partir do 16º a multa será de 1% (um por cento) ao dia, limitado a 30 (trinta) dias corridos e aplicada em acréscimo à do subitem “a)”.",
+        "pagina": 11,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "",
+        "numero": "15.0",
+        "unidade": "dias",
+        "trecho": "A autarquia disporá de até 15 (quinze) dias contados do atesto da respectiva nota fiscal/fatura para efetuar o (s) pagamento (s);",
+        "pagina": 16,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "INPC/IBGE",
+        "numero": "12.0",
+        "unidade": "meses",
+        "trecho": "Poderá ser reajustado a cada 12 (doze) meses de vigência do contrato, mediante concordância das partes, com base no INPC/IBGE, ou outro índice que venha a substituí-lo.",
+        "pagina": 20,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "rescisão por não cumprimento do objeto",
+        "numero": null,
+        "unidade": "",
+        "trecho": "A CONTRATANTE poderá rescindir unilateralmente o presente contrato, sem aviso prévio nas seguintes hipóteses: a) Não cumprimento ou cumprimento insatisfatório do objeto do contrato;",
+        "pagina": 23,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Qualquer pessoa é parte legítima para impugnar o Edital ou solicitar esclarecimentos, devendo protocolar o pedido no prazo de até 3 (três) dias úteis antes da data da abertura do certame.",
+        "pagina": 11
+      },
+      {
+        "tipo": "esclarecimento",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Qualquer pessoa é parte legítima para impugnar o Edital ou solicitar esclarecimentos, devendo protocolar o pedido no prazo de até 3 (três) dias úteis antes da data da abertura do certame.",
+        "pagina": 11
+      },
+      {
+        "tipo": "sessao",
+        "data": "2026-11-11",
+        "hora": "08:30",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "ABERTURA E ANÁLISE DE PROPOSTAS - INÍCIO DA SESSÃO PÚBLICA: 11/11/2026 às 8h30min.",
+        "pagina": 1
+      }
+    ]
+  },
+  "origem": "referencia:sonnet-4-6+auditoria:opus+arbitragem:fable-5-2",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": [],
+  "auditoria": {
+    "e23ab4268b51": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "7f81bf1d7b0f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "a54c0735af19": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "arbitragem (Fable 5.2): O item 5.1 só proíbe subcontratar \"sem prévia autorização por escrito\" e a frase seguinte trata da \"autorização de subcontratação concedida\": é admitida mediante autorização, sem limite escrito. Mesmo critério de outro edital do gabarito (\"vedada ... sem o expresso consentimento\" = permitida). (antes: vedada)"
+    },
+    "9878f3ce2b48": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "00443d54f4f3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "df773cc58a30": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "767f35d9be69": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "1eb91c340392": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "89c3251cb82b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "88ca5beb4ffd": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "2139cea0789f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "15c7336d758d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "33896dbb690c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "f6441c04bfd9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "665ea0ae01d6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "6c37d0e7ba24": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "f4a6522f5d19": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "eaebe3d55f72": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "93b5fc55aa51": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "ce8880a13f0f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "ce8880a13f0f-2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "802ded7f1bd3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "cdbef870c56d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "c4ba98e30c8f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "07ca47f23c88": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "3aa3bfef68aa": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "e7cfc8f9c12d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "e7cfc8f9c12d-2": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "00c23623f1d4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    }
+  },
+  "fora_da_metrica": ""
+}

@@ -1,0 +1,807 @@
+{
+  "edital": "pncp~01620744000171-1-000070/2026",
+  "documentos": [
+    {
+      "sequencial": 1,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/01620744000171/compras/2026/70/arquivos/1",
+      "sha256": "7e5b956907b1898554e3b2c5d33169edfdf8de8a24308f6d42fe610e9c318d71"
+    }
+  ],
+  "conjunto": "teste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 6 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 5 acrescenta, 40 confirma, 2 corrige, 1 remove. Removido pela auditoria: consorcio: permitido (Trecho é a lista de impedidos do art. 14 ('isoladamente ou em consórcio' = autor do projeto); o edital não admite nem veda consórcio em nenhum outro ponto.). Nota do auditor: Erros: consórcio 'permitido' tirado da lista de impedidos do art. 14 (o edital é silente); garantia contratual sem o número 5%; subcontratação na verdade é admitida com autorização prévia; faltaram me_epp e a sessão (26/11/2026 08h00). Garantia de proposta de 1% obrigatória e garantia adicional se proposta < 85% (9.4.8). Atestado de visita OU declaração de pleno conhecimento (10.6.1) é documento de habilitação. Recursos OGU/MCidades. Não há PL nem capital mínimo.",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "Execução de fornecimento e assentamento de tubo coletor de esgoto, PVC, JEI, DN 150 MM (NBR 7362), ou similar",
+        "quantidade": "1.4510",
+        "unidade": "km",
+        "trecho": "Execução de fornecimento e assentamento de tubo coletor de esgoto, PVC, JEI, DN 150 MM (NBR 7362), quantidade mínima de 1451 m (mil quatrocentos e cinquenta e um metros), ou similar",
+        "pagina": 12,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução de fornecimento e assentamento de tampão fofo articulado, classe d400 carga máx. 40 t, redondo tampa mínima 600 mm, rede pluvial/esgoto, ou similar",
+        "quantidade": "32.0",
+        "unidade": "un",
+        "trecho": "Execução de fornecimento e assentamento de tampão fofo articulado, classe d400 carga máx. 40 t, redondo tampa mínima 600 mm, rede pluvial/esgoto, quantidade mínima de 32 (TRINTA E DUAS) unidades, ou similar",
+        "pagina": 12,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução de Poço de Visita, diâmetro mínimo 600mm, ou similar",
+        "quantidade": "32.0",
+        "unidade": "un",
+        "trecho": "Execução de Poço de Visita, diâmetro mínimo 600mm, quantidade mínima de 32 (TRINTA E DUAS) unidades, ou similar",
+        "pagina": 12,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução escavação de solo manual e/ou mecanizada, ou similar",
+        "quantidade": "2150.0",
+        "unidade": "m3",
+        "trecho": "Execução escavação de solo manual e/ou mecanizada, quantidade mínima de 2.150,00 m³ (dois mil cento e cinquenta metros cúbicos), ou similar",
+        "pagina": 12,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução de reaterro de vala manual e/ou mecanizado, quantidade mínima de 1.744,00 (mil setecentos e quarenta e quatro metros cúbicos",
+        "quantidade": "1744.0",
+        "unidade": "m3",
+        "trecho": "Execução de reaterro de vala manual e/ou mecanizado, quantidade mínima de 1.744,00 (mil setecentos e quarenta e quatro metros cúbicos",
+        "pagina": 12,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução de fornecimento e assentamento de tubo coletor de esgoto, PVC, JEI, DN 150 MM (NBR 7362), ou similar",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "Execução de fornecimento e assentamento de tubo coletor de esgoto, PVC, JEI, DN 150 MM (NBR 7362), ou similar",
+        "pagina": 12,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução de fornecimento e assentamento de tampão fofo articulado, classe d400 carga máx",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "Execução de fornecimento e assentamento de tampão fofo articulado, classe d400 carga máx. 40 t, redondo tampa mínima 600 mm, rede pluvial/esgoto, ou similar",
+        "pagina": 12,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução de Poço de Visita, diâmetro mínimo 600mm ou similar",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "Execução de Poço de Visita, diâmetro mínimo 600mm ou similar",
+        "pagina": 12,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução escavação de solo manual e/ou mecanizada ou similar",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "Execução escavação de solo manual e/ou mecanizada ou similar",
+        "pagina": 12,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução de reaterro de vala manual e/ou mecanizado",
+        "quantidade": null,
+        "unidade": null,
+        "trecho": "Execução de reaterro de vala manual e/ou mecanizado",
+        "pagina": 12,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": null,
+    "patrimonio_liquido_minimo": null,
+    "garantia_proposta_percentual": {
+      "numero": "1.0",
+      "trecho": "É obrigatória para participação nesta licitação a apresentação de garantia de participação na licitação, no montante de 1% conforme previsto no art. 58, da Lei Federal nº 14.133/21, e deverá ser efetuada em uma das modalidades previstas no § 1º do art. 96 da mesma Lei.",
+      "pagina": 5,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "garantia_contratual_percentual": {
+      "numero": "5",
+      "trecho": "Recolher na tesouraria da Prefeitura Municipal de Vermelho Novo, antes do início das obras, o valor correspondente a 5% (cinco por cento) do valor contratual, observadas as disposições do Artigo 96 da Lei Federal nº 14.133/21.",
+      "pagina": 18,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "prazo_execucao_dias": {
+      "numero": "300.0",
+      "trecho": "O prazo para realização das obras será de 10 (dez) meses.",
+      "pagina": 18,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": {
+      "valor": "facultativa",
+      "trecho": "A VISITA TÉCNICA É FACULTATIVA",
+      "pagina": 14,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "consorcio": null,
+    "me_epp": {
+      "valor": "ampla",
+      "trecho": "Licitação Exclusiva para ME e EPP: ☐ Sim ☒ Não – Ampla Concorrência",
+      "pagina": 1,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "Ato constitutivo (Contrato Social, Requerimento de Empresário, Estatuto e outros) com sua última alteração, devidamente registrados no órgão competente.",
+        "pagina": 10,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Certidão Conjunta Negativa de Débitos ou Positiva com Efeitos de Negativa relativos aos Tributos Federais, às Contribuições Sociais previstas nas alíneas 'a' a 'd' do parágrafo único do art. 11 da Lei n.º 8.212/91 e à Dívida Ativa da União, ou distinta, emitida pela Procuradoria Geral da Fazenda Nacional e Secretaria da Receita Federal do Brasil",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_estadual",
+        "trecho": "Faz parte da regularidade para com a Fazenda Estadual a apresentação da Certidão de Quitação dos Tributos Estaduais ou Positiva com Efeitos de Negativa relativos ao domicílio ou sede do licitante",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_municipal",
+        "trecho": "Faz parte da regularidade para com a Fazenda Municipal do domicílio ou sede do licitante a apresentação de Certidão Negativa de Débitos ou Positiva com efeitos de Negativas emitida pela Secretaria Municipal competente",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Prova de regularidade perante o Fundo de Garantia por Tempo de Serviço (FGTS), demonstrando situação regular no cumprimento dos encargos sociais instituídos por lei mediante apresentação de Certificado de Regularidade (CRF do FGTS), emitido pela Caixa Econômica Federal",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_trabalhista",
+        "trecho": "Prova de inexistência de débitos inadimplidos perante a Justiça do Trabalho, mediante a apresentação de Certidão Negativa ou Certidão Positiva com Efeito de Negativa, nos termos do Título VII-A da Consolidação das Leis do Trabalho",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_conselho",
+        "trecho": "Certidão de regularidade da empresa Licitante no Conselho Regional de Engenharia e Agronomia – CREA e/ou Conselho de Arquitetura e Urbanismo - CAU, contendo, inclusive, a indicação do(s) responsável(is) técnico(s) indicado nesta licitação",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "balanco_patrimonial",
+        "trecho": "Demonstrações contábeis dos dois últimos exercícios sociais, já exigíveis, devidamente registradas no órgão competente ou transmitidas pelo SPED (Sistema Público de Escrituração Digital) com o respectivo recibo de transmissão e apresentadas na forma da Lei, que comprovem a boa situação financeira da empresa",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_falencia",
+        "trecho": "Certidão Negativa de Falência, expedida pelo distribuidor da sede da pessoa jurídica",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": {
+      "numero": "4698907.35",
+      "trecho": "O valor estimado para realização do empreendimento será de R$ 4.698.907,35 (quatro milhões seiscentos e noventa e oito mil novecentos e sete reais e trinta e cinco centavos).",
+      "pagina": 18,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "Vermelho Novo",
+      "trecho": "A realização do empreendimento ocorrerá na extensão urbana do município de Vermelho Novo, mediante Ordem de Serviços emitida após assinatura do contrato",
+      "pagina": 25,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": {
+      "valor": "permitida",
+      "trecho": "É vedada a subcontratação parcial ou total do objeto sem o expresso consentimento da Administração, bem como a participação de estranhos ao processo licitatório, exceto nos casos de atendimentos às diretrizes da LC nº 123/2006.",
+      "pagina": 23,
+      "conflito": false,
+      "duvida": true,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": null,
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [
+      {
+        "valor": "registro_crea",
+        "trecho": "Certidão de regularidade dos Profissionais Responsáveis no Conselho Regional de Engenharia e Agronomia – CREA e/ou Conselho de Arquitetura e Urbanismo – CAU.",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "responsavel_tecnico",
+        "trecho": "Apresentação de profissional acompanhado de DECLARAÇÃO DE ANUÊNCIA DE PARTICIPAÇÃO, detentor de atestado emitido para profissional(is) de nível superior",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "vinculo_profissional",
+        "trecho": "A declaração contida no item 10.9.1 será dispensada, caso os profissionais constem no quadro funcional, permanente ou societário da licitante.",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "indices_contabeis": [
+      {
+        "indice": "lg",
+        "operador": ">=",
+        "numero": "1.3",
+        "trecho": "índice de liquidez geral (ILG) igual ou superior a um inteiro e trinta centésimos (1,30)",
+        "pagina": 13,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "lc",
+        "operador": ">=",
+        "numero": "1.3",
+        "trecho": "índices de liquidez corrente (ILC) igual ou superior a um inteiro e trinta centésimos (1,30)",
+        "pagina": 13,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "eg",
+        "operador": "<=",
+        "numero": "0.8",
+        "trecho": "índice de endividamento geral (IEG) igual ou inferior a oitenta centésimos (0,80)",
+        "pagina": 13,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "soma_em_consorcio": [],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Tipo de Julgamento: ☐ Menor preço por item ☐ * Menor Preço por lote ☒ Menor Preço global",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto_fechado",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Modo de Disputa: ☐ Aberto ☒ Aberto e Fechado ☐ Fechado e Aberto.",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "",
+        "numero": "30.0",
+        "unidade": "%",
+        "trecho": "multa de até 30% (trinta por cento) sobre o valor contratado",
+        "pagina": 15,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "",
+        "numero": "15.0",
+        "unidade": "dias",
+        "trecho": "O pagamento será efetuado sob evento do cronograma pela Prefeitura Municipal de Vermelho Novo, MG, após o cumprimento das obrigações contábeis e financeiras de praxe, até 15 dias a contar da liquidação da despesa.",
+        "pagina": 18,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por dia de atraso na execução",
+        "numero": "1.0",
+        "unidade": "%",
+        "trecho": "Multa de 1% (um por cento) sobre o valor do contrato por dia de atraso na execução dos serviços",
+        "pagina": 21,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por conduta culposa na execução",
+        "numero": "3.0",
+        "unidade": "%",
+        "trecho": "Caso venha conduzir culposamente no curso da execução dos serviços, infringindo por negligência, imprudência ou imperícia as cláusulas do edital, ser-lhe-á cominada multa de 3% (três por cento) sobre o valor do contrato",
+        "pagina": 21,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por conduta dolosa na execução",
+        "numero": "5.0",
+        "unidade": "%",
+        "trecho": "Por se conduzir dolosamente na execução dos serviços a multa será de 5% (cinco por cento) sobre o valor do contrato",
+        "pagina": 21,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por desistência da execução",
+        "numero": "10.0",
+        "unidade": "%",
+        "trecho": "Caso venha desistir da execução dos serviços, além de outras cominações legais, a multa será de 10% (dez por cento) sobre o valor do contrato.",
+        "pagina": 21,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "prazo",
+        "descricao": "",
+        "numero": "30.0",
+        "unidade": "dias",
+        "trecho": "A contratada deverá promover a mobilização inicial no prazo máximo de 30 (trinta) dias contados da emissão da ordem de serviço, compreendendo a instalação do canteiro de obras, alocação de equipe técnica, disponibilização de equipamentos e início efetivo das atividades",
+        "pagina": 25,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por atraso superior a 30 dias",
+        "numero": "10.0",
+        "unidade": "%",
+        "trecho": "Até 10% (dez por cento) sobre o valor registrado e juros de 1% (um por cento) ao mês, incididos sobre o valor da multa, no caso de atraso superior a 30 (trinta) dias na realização das obras, com a possível extinção do compromisso",
+        "pagina": 38,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "equipe",
+        "descricao": "engenheiro civil/arquiteto, engenheiro ou técnico de segurança do trabalho e 1 encarregado geral",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Engenheiro ou Técnico de segurança do trabalho com registro e regularidade no conselho de classe competente;",
+        "pagina": 12,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Qualquer pessoa é parte legítima para impugnar este Edital por irregularidade na aplicação da Lei Federal nº 14.133/21, devendo protocolar o pedido até 03 (três) dias úteis antes da data da abertura do certame.",
+        "pagina": 17
+      },
+      {
+        "tipo": "esclarecimento",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "Até 03 (três) dias úteis antes da data fixada para a entrega das propostas e documentos, qualquer interessado poderá solicitar esclarecimentos sobre a Concorrência Eletrônica",
+        "pagina": 3
+      },
+      {
+        "tipo": "sessao",
+        "data": "2026-11-26",
+        "hora": "08:00",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "Realização: 26/11/2026 Horário: 08h00min",
+        "pagina": 1
+      }
+    ]
+  },
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": [],
+  "auditoria": {
+    "a88077496be5": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "6.2: garantia de participação obrigatória de 1% (art. 58)."
+    },
+    "d7444d3c2b33": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "O trecho traz '5% (cinco por cento) do valor contratual'; o número foi zerado indevidamente (numero_sem_lastro). (antes: )"
+    },
+    "7613d1e17271": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "16.2: 10 meses (= 300 dias)."
+    },
+    "500cee2e0989": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "R$ 4.698.907,35."
+    },
+    "ffc675603d45": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "11.1; alternativa por declaração (10.6.1, Anexo VII)."
+    },
+    "8a1bbf05ee20": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Preâmbulo declara ampla concorrência; sem cota (art. 48, III marcado 'Não')."
+    },
+    "1da4d3538506": {
+      "fonte": "auditoria",
+      "veredito": "corrige",
+      "motivo": "29.8 veda subcontratar 'sem o expresso consentimento da Administração' e a minuta (4.14, 6.18) admite com autorização prévia por escrito, sem limite: é permitida mediante autorização, não vedada. (antes: vedada)"
+    },
+    "a3c4da17b7fc": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Vermelho Novo (área urbana)."
+    },
+    "225a21191b4d": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.8.1.1: 1451 m de coletor PVC JEI DN 150 = 1,451 km."
+    },
+    "7dc415256a0e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.8.1.2: 32 tampões FoFo D400."
+    },
+    "f42504188f59": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.8.1.3: 32 PVs."
+    },
+    "69621c22e72f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.8.1.4: 2.150 m³ de escavação."
+    },
+    "e288dbefe663": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.8.1.5: 1.744 m³ de reaterro."
+    },
+    "29c16a535aeb": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.9.1.1 técnico-profissional sem quantidade."
+    },
+    "75713f27e32a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.9.1.2 sem quantidade."
+    },
+    "9facf3e70703": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.9.1.3 sem quantidade."
+    },
+    "03dbbea969df": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.9.1.4 sem quantidade."
+    },
+    "15c0c8645e09": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.9.1.5 sem quantidade."
+    },
+    "d87e104ba1d6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.4.1."
+    },
+    "9b795d0f6991": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.5.2.1."
+    },
+    "585c1c9dc16a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.5.2.2."
+    },
+    "eb10fd393e12": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.5.2.3."
+    },
+    "664109b184c0": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.5.3."
+    },
+    "ecf9f57508f3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.5.4."
+    },
+    "3c5f0de56970": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.7.1."
+    },
+    "0e352ae156b6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.11.1, dois exercícios."
+    },
+    "5d65eddc2604": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.12.1."
+    },
+    "973a20c9cc63": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10.7.2 registro dos profissionais no CREA/CAU."
+    },
+    "90345acf7b17": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "10.9.1 exige indicar profissional de nível superior (engenheiro civil/arquiteto) com CAT."
+    },
+    "2c22962b8d13": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Vínculo: quadro permanente/societário ou declaração de anuência (aceita profissional externo)."
+    },
+    "1c50df751564": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "ILG >= 1,30."
+    },
+    "10e15a750537": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "ILC >= 1,30."
+    },
+    "8c187101be7e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "IEG <= 0,80."
+    },
+    "34770fe24983": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Menor preço global."
+    },
+    "20b6ade38cb1": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Aberto e fechado."
+    },
+    "c28f8a3c63d7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa de até 30% sobre o valor contratado."
+    },
+    "9d03a3481f5b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Pagamento por evento do cronograma, até 15 dias da liquidação."
+    },
+    "6939cfccfaeb": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "1%/dia de atraso."
+    },
+    "db715f292325": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "3% conduta culposa."
+    },
+    "beca03998eb6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "5% conduta dolosa."
+    },
+    "fb86dbcf6585": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "10% desistência."
+    },
+    "335ddb9ada6e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Mobilização em até 30 dias da OS."
+    },
+    "2ee0ba272b89": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Até 10% por atraso > 30 dias."
+    },
+    "364ac8a986f2": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Equipe técnica mínima exigida na habilitação (10.10.1)."
+    },
+    "c0c88c85fdec": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Impugnação até 3 dias úteis antes."
+    },
+    "8070d899f860": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Esclarecimento até 3 dias úteis antes (2.1)."
+    },
+    "9d738d167c41": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Data/hora da sessão no preâmbulo não registradas."
+    }
+  },
+  "fora_da_metrica": ""
+}

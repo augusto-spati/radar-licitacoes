@@ -88,6 +88,22 @@ def test_replay_completo_gera_relatorio(raiz: Path) -> None:
     assert "não conferido" not in texto
 
 
+def test_replay_guarda_a_contagem_de_cada_edital(raiz: Path) -> None:
+    """A base do bootstrap do comparativo: a soma dos editais é a soma por campo."""
+    relatorio = avaliar(raiz, _replay(raiz), MODELO, CONFIG, "todos")
+
+    assert len(relatorio.por_edital) == relatorio.editais_medidos
+    soma = Contagem()
+    for contagens in relatorio.por_edital.values():
+        for contagem in contagens.values():
+            soma.somar(contagem)
+    total = Contagem()
+    for contagens in (*relatorio.por_campo.values(), relatorio.nao_conferidos):
+        for contagem in contagens.values():
+            total.somar(contagem)
+    assert soma == total
+
+
 def test_replay_por_conjunto(raiz: Path) -> None:
     relatorio = avaliar(raiz, _replay(raiz), MODELO, CONFIG, "teste")
     assert list(relatorio.por_campo) == ["teste"]
@@ -340,3 +356,53 @@ def test_preparar_mascara_cpf_e_rg(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     assert "255.499.628-88" not in texto
     assert "27.645.812-6" not in texto
     assert "***.***.***-**" in texto
+
+
+def test_preparar_sanepar_pelo_bruto_e_lista(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Sanepar: os anexos vêm do bruto guardado pela coleta (banco); `--lista` e pular quem já
+    tem texto."""
+    from contextlib import nullcontext
+
+    import httpx
+
+    from radar.analise import ClienteArquivosPNCP
+    from radar.analise.arquivos_sanepar import ORIGEM_SANEPAR
+
+    pdf = (RAIZ / "tests" / "dados" / "ia" / "edital_texto.pdf").read_bytes()
+    pedidos: list[str] = []
+
+    def tratar(requisicao: httpx.Request) -> httpx.Response:
+        pedidos.append(requisicao.url.path)
+        return httpx.Response(200, content=pdf)
+
+    def cliente() -> ClienteArquivosPNCP:
+        http = httpx.Client(
+            base_url="https://www.sanepar.com.br", transport=httpx.MockTransport(tratar)
+        )
+        return ClienteArquivosPNCP(http, pausa_s=0, espera_base=0, origem=ORIGEM_SANEPAR)
+
+    bruto = {"detalhe": {"anexos": [{"id": "221507", "nome": "EDITAL LE 345-2026"}]}}
+    monkeypatch.setattr(cli, "_criar_sessao", lambda: nullcontext(None))
+    monkeypatch.setattr(cli, "bruto_do_edital", lambda sessao, fonte, ident: bruto)
+    monkeypatch.setattr(cli, "_criar_cliente_sanepar", cliente)
+    lista = tmp_path / "lote.txt"
+    lista.write_text("# lote\nsanepar~345-2026  # Sanepar\n", encoding="utf-8")
+
+    resultado = runner.invoke(
+        cli.app, ["avaliar", "preparar", "--lista", str(lista), "--raiz", str(tmp_path)]
+    )
+    assert resultado.exit_code == 0, resultado.output
+    dados = json.loads((tmp_path / "textos" / "sanepar_345-2026.json").read_text("utf-8"))
+    assert dados["edital"] == "sanepar~345-2026"
+    assert dados["documentos"][0]["url"].endswith("/licitacao/arquivo/221507")
+    assert pedidos == ["/licitacao/arquivo/221507"]
+
+    de_novo = runner.invoke(
+        cli.app, ["avaliar", "preparar", "sanepar~345-2026", "--raiz", str(tmp_path)]
+    )
+    assert "já existe" in de_novo.output
+    assert len(pedidos) == 1
+    sem_id = runner.invoke(cli.app, ["avaliar", "preparar", "--raiz", str(tmp_path)])
+    assert sem_id.exit_code == 2

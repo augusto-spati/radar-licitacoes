@@ -1,5 +1,8 @@
-# Extração de exigências com LLM (etapa 6). Só modelos on-demand in-region de us-east-2:
-# ids de foundation model, nunca perfis de inferência (us., global., eu., apac.).
+# Extração de exigências com LLM (etapa 6). Produção: só modelos on-demand in-region de
+# us-east-2, ids de foundation model, nunca perfis de inferência (us., global., eu., apac.).
+# Exceção só para avaliação: modelo com `so_avaliacao = true` aceita o perfil geográfico `us.`
+# e só roda em `radar avaliar` (evals e gabarito de referência, à mão). Não pode ser o
+# `modelo_padrao` nem o da verificação; `radar analisar --modelo` o recusa.
 #
 # Sonda de 2026-11-26 (uma chamada Converse por modelo e modo, ~US$ 0,001 no total):
 # - amazon.nova-lite-v1:0: recusa outputConfig ("This model doesn't support the outputConfig
@@ -16,8 +19,20 @@
 # regionCode us-east-2) em 2026-11-26, em US$ por milhão de tokens.
 
 regiao = "us-east-2"
-modelo_padrao = "amazon.nova-lite-v1:0"
-teto_mensal_usd = 10.0
+# 01/12/2026: Claude Haiku 5.5 pela API da Anthropic (era amazon.nova-lite-v1:0). Comparativo
+# de 30/11 contra o gabarito de referência arbitrado (Sonnet 4.6 + auditoria Opus + arbitragem
+# Fable 5.2), conjunto de ajuste, 18 editais: F1 ponderado 0,79 [0,76; 0,82] contra 0,49
+# [0,41; 0,55] do Nova Lite; erros graves por edital 4,0 contra 11,9; conjunto de teste (fora da
+# arbitragem) F1 0,74 contra 0,54. Custo medido ~US$ 0,020 por edital (Nova Lite ~0,008): ~US$ 3
+# a 6/mês no volume atual. Sonnet 5.5 (0,84) e Opus 5.5 (0,88) não cabem no teto (US$ 0,42 e
+# 0,68 por edital). Relatório: evals/revisao/arbitragem-2026-11-30/ e docs/etapas/06-ia-editais.md.
+modelo_padrao = "claude-api:claude-haiku-5-5"
+# Teto mensal de toda a IA de produção (extração, verificação, planilhas, embeddings), somado em
+# `resposta_llm`. Era 10; subiu para 40 em 30/11/2026 por decisão do Augusto: não economizar
+# na qualidade da extração (comparar modelos maiores, extração dividida, verificação). Os evals
+# e o gabarito de referência (`radar avaliar`) não entram aqui: cada comando tem o próprio
+# `--teto-usd`.
+teto_mensal_usd = 40.0
 max_editais_por_rodada = 10
 # Trecho de 30 mil caracteres (era 60 mil): no de 60 mil o Nova Lite pulava o miolo do edital
 # (condições de participação e qualificação técnica). Replay de 2026-11-29 em 6 editais da
@@ -74,6 +89,25 @@ medidos = [
     "documento_habilitacao",
 ]
 
+# Pesos do F1 ponderado do comparativo de modelos (`radar avaliar comparar`,
+# src/radar/analise/evals.py: `carregar_pesos`). Ficam aqui, num lugar só, ao lado de
+# `[campos_medidos]`, com os mesmos nomes de `Campo` (exigencias.py); campo fora da lista pesa
+# 1 e nome desconhecido falha. Peso 3: os campos que decidem se a empresa pode participar
+# (habilitação e garantias); os "erros graves por edital" do comparativo são os falsos
+# negativos e as alucinações nos campos de peso maior que 1. Não muda produção, só a leitura
+# dos evals.
+[evals.pesos]
+atestado_tecnico = 3
+capital_social_minimo = 3
+patrimonio_liquido_minimo = 3
+indice_contabil = 3
+garantia_proposta = 3
+garantia_contratual = 3
+visita_tecnica = 3
+consorcio = 3
+me_epp = 3
+documento_habilitacao = 3
+
 [modelos."amazon.nova-lite-v1:0"]
 modo_saida = "ferramenta"
 entrada_usd_mtok = 0.06
@@ -93,6 +127,92 @@ saida_usd_mtok = 0.60
 modo_saida = "json_schema"
 entrada_usd_mtok = 0.20
 saida_usd_mtok = 0.20
+
+# Modelos só de avaliação (`so_avaliacao`), para escolher o modelo com números (`radar avaliar
+# rodar/comparar`) e gerar o gabarito de referência (`radar avaliar referencia`). Acesso
+# confirmado pelo Augusto em us-east-2 (Converse) em 30/11/2026. Preços on-demand Standard de
+# us-east-2, US$ por milhão de tokens, do arquivo público da AWS Price List (offers
+# AmazonBedrockFoundationModels e AmazonBedrock, us-east-2) lido em 2026-11-30. Estimativa: o
+# perfil `us.` é cobrado pela tarifa geográfica (Claude: +10% sobre a global, US$ 3,00/15,00 no
+# Sonnet 4.6); a fatura real pode diferir. Modo ferramenta em todos (sem sonda ainda: o Nova
+# Lite recusa outputConfig e os outros aceitam ferramenta).
+[modelos."us.anthropic.claude-sonnet-4-6"]
+modo_saida = "ferramenta"
+entrada_usd_mtok = 3.30
+saida_usd_mtok = 16.50
+so_avaliacao = true
+
+[modelos."us.anthropic.claude-haiku-4-5-20251001-v1:0"]
+modo_saida = "ferramenta"
+entrada_usd_mtok = 1.10
+saida_usd_mtok = 5.50
+so_avaliacao = true
+
+[modelos."us.amazon.nova-pro-v1:0"]
+modo_saida = "ferramenta"
+entrada_usd_mtok = 0.80
+saida_usd_mtok = 3.20
+so_avaliacao = true
+
+[modelos."us.amazon.nova-2-lite-v1:0"]
+modo_saida = "ferramenta"
+entrada_usd_mtok = 0.33
+saida_usd_mtok = 2.75
+so_avaliacao = true
+
+[modelos."us.amazon.nova-lite-v1:0"]
+modo_saida = "ferramenta"
+entrada_usd_mtok = 0.06
+saida_usd_mtok = 0.24
+so_avaliacao = true
+
+# Gabarito de referência (`radar avaliar referencia`): o modelo forte lê trechos grandes com o
+# prompt "professor" (o da extração mais prompts/referencia.md), escreve a análise antes dos
+# achados e passa pela mesma ancoragem literal. Sai rascunho `conferido: false`, origem
+# "referencia:<modelo>", em evals/referencia/ (nunca em evals/gabarito/). Estimativa (não
+# medida) no Sonnet 4.6: edital de 100 páginas (~300 mil caracteres) = 2 trechos de ~40 mil
+# tokens e até 12 mil de saída cada: ~US$ 0,26 de entrada + ~US$ 0,40 de saída no pior caso,
+# ~US$ 0,70 por edital; 30 editais = ~US$ 20. O comando tem `--teto-usd`.
+[referencia]
+modelo = "us.anthropic.claude-sonnet-4-6"
+caracteres_por_trecho = 150000
+max_trechos = 12
+max_tokens = 12000
+
+# Extração dividida (medir contra a chamada única em `radar avaliar rodar --estrategia
+# dividida`): cada trecho vai em uma chamada por grupo, com o mesmo prompt e o esquema restrito
+# aos campos do grupo. Custa ~3x a entrada. Cada campo do achado em exatamente um grupo.
+[extracao_dividida.grupos]
+habilitacao = [
+    "atestado_tecnico",
+    "qualificacao_pessoal",
+    "documento_habilitacao",
+    "visita_tecnica",
+    "consorcio",
+    "subcontratacao",
+    "me_epp",
+]
+economico = [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "indice_contabil",
+    "garantia_proposta",
+    "garantia_contratual",
+    "valor_estimado",
+    "bdi_referencia",
+]
+execucao = [
+    "prazo_execucao",
+    "municipio_execucao",
+    "pagamento",
+    "penalidade",
+    "mobilizacao",
+    "exigencia_operacional",
+    "reajuste",
+    "criterio_julgamento",
+    "modo_disputa",
+    "prazo_processo",
+]
 
 # Verificação cruzada (src/radar/analise/verificacao.py). Qwen3 235B A22B 2507: outra família
 # que o Nova, in-region em us-east-2 no bedrock-runtime (sem perfil geo nem global), Converse
@@ -174,3 +294,25 @@ lote = 50
 k_vizinhos = 3
 peso_sementes = 0.5
 minimo_por_classe = 5
+
+# Claude 5.5 pela API direta da Anthropic (créditos da conta de API; não existem no Bedrock desta
+# conta). Sonnet e Opus só avaliação. Na máquina do Augusto a chave fica em
+# ANTHROPIC_API_KEY ou ~/.config/radar/anthropic-api-key. Preços da tabela da Anthropic em
+# 30/11/2026 (Haiku 5.5: até 100 mil tokens de entrada; os trechos têm ~11 mil).
+# Haiku 5.5: modelo de produção (modelo_padrao); a chave vem do SSM na task.
+[modelos."claude-api:claude-haiku-5-5"]
+modo_saida = "ferramenta"
+entrada_usd_mtok = 0.10
+saida_usd_mtok = 0.50
+
+[modelos."claude-api:claude-sonnet-5-5"]
+modo_saida = "ferramenta"
+entrada_usd_mtok = 2.00
+saida_usd_mtok = 10.00
+so_avaliacao = true
+
+[modelos."claude-api:claude-opus-5-5"]
+modo_saida = "ferramenta"
+entrada_usd_mtok = 4.00
+saida_usd_mtok = 20.00
+so_avaliacao = true

@@ -1,0 +1,97 @@
+{
+ "edital": "pncp~11040912000103-1-000017/2026",
+ "disputas_ref": [
+  {
+   "campo": "municipio_execucao",
+   "indice": null,
+   "veredito": "corrige",
+   "motivo": "O município é Trindade; \"/PE\" é a UF, não parte do nome (a normalização do projeto tira a UF do fim). Trecho e página conferem.",
+   "correcao": {
+    "valor": "Trindade",
+    "trecho": "nas comunidades rurais do Município de Trindade/PE",
+    "pagina": 2,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "pagina_verificada": 2
+  }
+ ],
+ "candidatos": [
+  {
+   "ordem": 0,
+   "campo": "municipio_execucao",
+   "veredito": "rejeita",
+   "motivo": "Valor certo (\"Trindade\"), mas é o mesmo item do gabarito, agora corrigido na disputa de municipio_execucao; não é item novo.",
+   "item": null
+  },
+  {
+   "ordem": 1,
+   "campo": "documentos",
+   "veredito": "aceita",
+   "motivo": "Item 16.4.1 (regularidade fiscal e trabalhista) exige prova de inscrição no CNPJ com situação ativa; categoria `outro`, que o gabarito não tinha.",
+   "item": {
+    "valor": "outro",
+    "trecho": "Prova de inscrição no Cadastro Nacional de Pessoas Jurídicas do Ministério",
+    "pagina": 25,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   }
+  },
+  {
+   "ordem": 2,
+   "campo": "documentos",
+   "veredito": "aceita",
+   "motivo": "O edital exige o envio da Declaração Unificada (item 11.2.8.3; Anexo V), cuja alínea a) é a declaração de não empregar menor (art. 68, VI, da Lei 14.133). O gabarito não tinha declaracao_menor.",
+   "item": {
+    "valor": "declaracao_menor",
+    "trecho": "emprego menor de 18 (dezoito) anos, salvo menor, a partir de 14 (quatorze) anos",
+    "pagina": 97,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   }
+  },
+  {
+   "ordem": 3,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Item 30.3: atraso superior a 90 dias autoriza a rescisão. Hipótese de rescisão sem percentual = `rescisao`; o gabarito só tinha multas.",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "rescisao",
+    "descricao": "rescisão por atraso superior a 90 dias",
+    "numero": null,
+    "unidade": "",
+    "trecho": "O atraso superior a 90 (noventa) dias autoriza o Contratante a promover a rescisão do contrato por descumprimento ou cumprimento irregular de suas cláusulas",
+    "pagina": 44,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 4,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Item 29.2 (repetido no TR 7.2 e na minuta 5.2): forma de pagamento, após liquidação e fornecimento, mediante Termo de Recebimento Definitivo e nota fiscal. Condição distinta do prazo de 25 dias (riscos[1]).",
+   "item": {
+    "campo": "pagamento",
+    "tipo": "",
+    "descricao": "após liquidação da despesa e recebimento definitivo",
+    "numero": null,
+    "unidade": "",
+    "trecho": "O pagamento deverá ser efetuado após a liquidação da despesa, após o efetivo",
+    "pagina": 101,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  }
+ ]
+}

@@ -126,7 +126,8 @@ def test_casos_do_repositorio_sao_validos() -> None:
     erros = [e for e in validar_gabaritos(EVALS) if e.startswith("casos/")]
     assert erros == []
     casos = {c.nome: c for c in ler_casos(EVALS)}
-    assert set(casos) == NEGATIVOS | POSITIVOS
+    # Os casos de atestado; a bateria de armadilhas (`esperado`) tem o teste dela.
+    assert {n for n, c in casos.items() if not c.esperado} == NEGATIVOS | POSITIVOS
     assert all(casos[n].maximo == {"atestados": 0} for n in NEGATIVOS)
     assert all(casos[n].minimo.get("atestados", 0) >= 1 for n in POSITIVOS)
     caso = _caso()
@@ -135,8 +136,11 @@ def test_casos_do_repositorio_sao_validos() -> None:
 
 
 def _raiz_so_com_casos(tmp_path: Path) -> Path:
+    """Só os 6 casos de atestado (sem a bateria de armadilhas, que tem o teste dela)."""
     raiz = tmp_path / "evals"
-    shutil.copytree(EVALS / "casos", raiz / "casos")
+    (raiz / "casos").mkdir(parents=True)
+    for nome in NEGATIVOS | POSITIVOS:
+        shutil.copy(EVALS / "casos" / f"{nome}.json", raiz / "casos")
     return raiz
 
 
@@ -248,7 +252,8 @@ def test_falha_conhecida_sozinha_nao_faz_o_rodar_sair_com_erro(tmp_path: Path) -
 
 
 def test_so_o_caso_da_cat_e_limite_conhecido() -> None:
-    conhecidos = {c.nome for c in ler_casos(EVALS) if c.limite_conhecido}
+    # Entre os casos de atestado; os limites da bateria de armadilhas têm o teste deles.
+    conhecidos = {c.nome for c in ler_casos(EVALS) if c.limite_conhecido and not c.esperado}
     assert conhecidos == {"cat-profissional"}
 
 
@@ -308,7 +313,7 @@ def test_caso_invalido_aparece_na_validacao(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("mudanca", "erro"),
     [
-        ({"maximo": {}, "minimo": {}}, "sem maximo nem minimo"),
+        ({"maximo": {}, "minimo": {}}, "sem maximo, minimo nem esperado"),
         ({"maximo": {"atestados": -1}}, "limite negativo em atestados"),
         ({"maximo": {"atestados": 0}, "minimo": {"atestados": 1}}, "minimo maior que maximo"),
         ({"edital": "pncp~04691691000178-1-000335/2026"}, "texto do conjunto teste"),
@@ -319,6 +324,7 @@ def test_validacao_dos_limites_do_caso(
 ) -> None:
     raiz = _raiz_so_com_casos(tmp_path)
     shutil.copytree(EVALS / "gabarito", raiz / "gabarito")
+    shutil.copytree(EVALS / "referencia", raiz / "referencia")
     shutil.copytree(EVALS / "textos", raiz / "textos")
     caminho = raiz / "casos" / "cabo-de-aco.json"
     dados = json.loads(caminho.read_text(encoding="utf-8"))

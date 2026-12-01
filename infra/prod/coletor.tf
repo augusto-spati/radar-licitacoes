@@ -111,6 +111,11 @@ data "aws_iam_policy_document" "coletor_segredo" {
   }
 
   statement {
+    actions   = ["ssm:GetParameters"]
+    resources = [aws_ssm_parameter.anthropic_api_key.arn]
+  }
+
+  statement {
     actions   = ["kms:Decrypt"]
     resources = [data.aws_kms_alias.ssm.target_key_arn]
 
@@ -179,6 +184,8 @@ resource "aws_ecs_task_definition" "coletor" {
 
     secrets = [
       { name = "RADAR_DATABASE_URL", valueFrom = local.parametro_db },
+      # So a extracao com `claude-api:` usa (config/ia.toml); os outros comandos ignoram.
+      { name = "ANTHROPIC_API_KEY", valueFrom = aws_ssm_parameter.anthropic_api_key.arn },
     ]
 
     logConfiguration = {

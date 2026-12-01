@@ -1,0 +1,110 @@
+{
+ "edital": "pncp~60509015000101-1-000224/2026",
+ "disputas_ref": [
+  {
+   "campo": "atestados",
+   "indice": 8,
+   "veredito": "confirma",
+   "motivo": "Item 8.31.1 (qualificação técnico-operacional): atestados de execução simultânea de igual número de obras do lote. É exigência de habilitação; o texto não escreve o número (o lote tem 3 prédios), então quantidade nula está correta.",
+   "correcao": null,
+   "pagina_verificada": 39
+  }
+ ],
+ "candidatos": [
+  {
+   "ordem": 0,
+   "campo": "prazo_execucao_dias",
+   "veredito": "duvida",
+   "motivo": "O edital não escreve prazo total de execução: a tabela 'PRAZO (dias)' (p. 3 e minuta) dá um prazo por prédio (210, 240 e 210 dias) e só a vigência (390 dias) é global. 240 é o prazo de um dos três prédios (o maior). Falta a convenção para decidir: se prazos por prédio/obra sem total escrito geram achado (o maior) ou não (regra 7: 'etapas sem prazo total escrito: sem achado').",
+   "item": null
+  },
+  {
+   "ordem": 1,
+   "campo": "documentos",
+   "veredito": "aceita",
+   "motivo": "Item 4.3.2: o licitante declara, no cadastramento da proposta, que não emprega menor (art. 7º, XXXIII, CF); o gabarito não tem declaracao_menor.",
+   "item": {
+    "valor": "declaracao_menor",
+    "trecho": "não emprega menor de 18 (dezoito) anos em trabalho noturno, perigoso ou insalubre",
+    "pagina": 5,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   }
+  },
+  {
+   "ordem": 2,
+   "campo": "qualificacao_pessoal",
+   "veredito": "rejeita",
+   "motivo": "O trecho (TR 5.4.1) exige indicar responsável técnico com ART, já registrado em qualificacao_pessoal[0] (responsavel_tecnico); o texto não traz exigência separada de registro do profissional no CREA (o registro da empresa está em documentos[8]).",
+   "item": null
+  },
+  {
+   "ordem": 3,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Item 12.8: sanção de impedimento de licitar e contratar com a Administração do Estado de SP por até 3 anos; não é multa nem rescisão ('outra') e não está no gabarito.",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "outra",
+    "descricao": "impedimento de licitar e contratar por até 3 anos",
+    "numero": null,
+    "unidade": "",
+    "trecho": "impedirá o responsável de licitar ou contratar no âmbito da Administração Pública direta e indireta do Estado de São Paulo, pelo prazo máximo de 3 (três) anos",
+    "pagina": 17,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 4,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "A cláusula 3.1 da minuta só remete ao Termo de Referência, sem prazo; o prazo de início (5 dias) já está em riscos[3].",
+   "item": null
+  },
+  {
+   "ordem": 5,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Cláusula 6.1 da minuta (e 7.5.10 do TR): pagamento conforme medições das etapas concluídas do cronograma físico-financeiro. É a forma de medir; os itens riscos[5] e riscos[6] do gabarito só trazem o prazo de 30 dias.",
+   "item": {
+    "campo": "pagamento",
+    "tipo": "",
+    "descricao": "medição por etapas concluídas do cronograma físico-financeiro",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Os pagamentos serão efetuados em conformidade com as medições, correspondendo às etapas concluídas do cronograma",
+    "pagina": 46,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 6,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Cláusula sexta, parágrafo terceiro, I: a contratada entrega os relatórios de medição à FDE em até dois dias úteis após a medição; exigência de relatório que o gabarito não tem. Número fica nulo porque o prazo está por extenso ('dois'), sem algarismo no trecho.",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "relatorio",
+    "descricao": "relatórios de medição em até dois dias úteis após a medição",
+    "numero": null,
+    "unidade": "",
+    "trecho": "a CONTRATADA entregará os relatórios de medição a FDE em até dois dias úteis após a sua realização",
+    "pagina": 47,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 7,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "Já coberto por riscos[2] (multa de 0,5% a 30% do valor do contrato, item 12.4.1, com numero 30); o candidato é o mesmo trecho sem o número.",
+   "item": null
+  }
+ ]
+}

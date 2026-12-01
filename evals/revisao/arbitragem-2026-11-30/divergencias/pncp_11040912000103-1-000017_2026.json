@@ -1,0 +1,113 @@
+{
+ "edital": "pncp~11040912000103-1-000017/2026",
+ "disputas_ref": [
+  {
+   "campo": "municipio_execucao",
+   "indice": null,
+   "metrica": "municipio_execucao",
+   "item": {
+    "valor": "Trindade/PE",
+    "trecho": "nas comunidades rurais do Município de Trindade/PE",
+    "pagina": 2,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  }
+ ],
+ "candidatos": [
+  {
+   "campo": "municipio_execucao",
+   "metrica": "municipio_execucao",
+   "item": {
+    "valor": "Trindade",
+    "trecho": "nas comunidades rurais do Município de Trindade/PE",
+    "pagina": 1,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "documentos",
+   "metrica": "documentos",
+   "item": {
+    "valor": "outro",
+    "trecho": "Prova de inscrição no Cadastro Nacional de Pessoas Jurídicas do Ministério",
+    "pagina": 25,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "documentos",
+   "metrica": "documentos",
+   "item": {
+    "valor": "declaracao_menor",
+    "trecho": "emprego menor de 18 (dezoito) anos, salvo menor, a partir de 14 (quatorze) anos",
+    "pagina": 97,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "rescisao",
+    "descricao": "rescisão por atraso superior a 90 dias",
+    "numero": null,
+    "unidade": "",
+    "trecho": "O atraso superior a 90 (noventa) dias autoriza o Contratante a promover a rescisão do contrato por descumprimento ou cumprimento irregular de suas cláusulas",
+    "pagina": 44,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.pagamento",
+   "item": {
+    "campo": "pagamento",
+    "tipo": "",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "O pagamento deverá ser efetuado após a liquidação da despesa, após o efetivo",
+    "pagina": 101,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  }
+ ]
+}

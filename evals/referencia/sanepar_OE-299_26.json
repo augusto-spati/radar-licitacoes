@@ -1,0 +1,786 @@
+{
+  "edital": "sanepar~OE-299/26",
+  "documentos": [
+    {
+      "sequencial": 217866,
+      "url": "https://www.sanepar.com.br/licitacao/arquivo/217866",
+      "sha256": "d93875c49dd09a171a11ded5db353b2e2fb0590ebfb070589214affed26ed044"
+    },
+    {
+      "sequencial": 2,
+      "url": "https://www.sanepar.com.br/licitacao/documento?nome=LC2992026Edital_Elementos.zip#01_AnexoA/Anexo_A_TR_AltoniaSAA_600_r2025maio26_R01a.pdf",
+      "sha256": "d62f6c07666435ed20feb3a799182e2c2564314a5f52392849cc58cbe9ed81fb"
+    }
+  ],
+  "conjunto": "ajuste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 3 acrescenta, 38 confirma, 1 corrige. Nota do auditor: Erro principal: consórcio vedado (12.2.e) ficou de fora. Sem visita técnica, sem garantia de proposta, sem capital social e sem certidões trabalhista/estadual/municipal no edital (só CNPJ, federal e FGTS); empresas cadastradas na Sanepar ficam dispensadas de 22.1 e 22.4. EST máx. 120%, BDI serviços máx. 32% e materiais máx. 18% (21.2) sob pena de desclassificação. Subcontratada precisa de PL proporcional (40.2.2). Auditoria independente (Opus): 4 acrescenta, 41 confirma, 1 remove. Removido pela auditoria: riscos.penalidade: multa por atraso na entrega da garantia contratual (5.0) (arbitragem (Fable 5.2): Duplicata do item riscos[7]: a minuta do contrato (cláusula de multas, alínea c, p. 56) repete a mesma multa de 5% por atraso na entrega da garantia do item 37.6.1, IV do edital.).",
+  "exigencias": {
+    "atestados": [
+      {
+        "descricao": "Execução de reservatório em concreto armado para Sistema de Abastecimento de Água, com capacidade igual ou superior a 300 m³.",
+        "quantidade": "300.0",
+        "unidade": "m3",
+        "trecho": "Execução de reservatório em concreto armado para Sistema de Abastecimento de Água, com capacidade igual ou superior a 300 m³.",
+        "pagina": 12,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": true,
+        "verificacao": ""
+      },
+      {
+        "descricao": "Execução de reservatório em concreto armado para Sistema de Abastecimento de Água, com capacidade igual ou superior a 300 m³ (técnico-profissional, CAT)",
+        "quantidade": "300",
+        "unidade": "m3",
+        "trecho": "Execução de reservatório em concreto armado para Sistema de Abastecimento de Água, com capacidade igual ou superior a 300 m³.",
+        "pagina": 13,
+        "quantidade_sem_lastro": false,
+        "descricao_sem_lastro": false,
+        "verificacao": ""
+      }
+    ],
+    "capital_social_minimo": null,
+    "patrimonio_liquido_minimo": {
+      "numero": null,
+      "trecho": "Estarão inabilitadas as Proponentes que possuírem Patrimônio Líquido inferior a 10 % (dez por cento) do valor da sua proposta.",
+      "pagina": 13,
+      "conflito": false,
+      "observacao": "10% do valor da proposta; sem valor estimado para calcular o teto",
+      "numero_sem_lastro": false,
+      "percentual": "10.0",
+      "base_percentual": "proposta",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": {
+      "numero": "5.0",
+      "trecho": "A Contratada prestará a título de garantia de execução contratual o correspondente a 5% (cinco por cento) do valor total do contrato",
+      "pagina": 22,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "prazo_execucao_dias": {
+      "numero": "390.0",
+      "trecho": "O prazo de execução é de 390 dias.",
+      "pagina": 2,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "visita_tecnica": null,
+    "consorcio": {
+      "valor": "vedado",
+      "trecho": "e) que estejam constituídas sob a forma de consórcio.",
+      "pagina": 5,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "me_epp": {
+      "valor": "ampla",
+      "trecho": "No caso de microempresas e/ou empresas de pequeno porte ficarem com o percentual de até 10% (dez por cento) superior ao menor preço, será considerado empate.",
+      "pagina": 8,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "contrato_social",
+        "trecho": "Ato constitutivo, estatuto ou contrato social em vigor, devidamente registrado em se tratando de sociedades comerciais, e no caso de sociedades por ações, acompanhado de documento de eleição de seus administradores.",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_conselho",
+        "trecho": "Certidão de Registro de Regularidade de Situação junto ao CREA, ou junto ao respectivo órgão de classe, da Proponente e dos profissionais de seu quadro que não estejam relacionados na Certidão de Pessoa Jurídica, envolvidos diretamente na presente Licitação.",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "balanco_patrimonial",
+        "trecho": "Balanço Patrimonial na forma da Lei, do último Exercício Social exigível, vedada a sua substituição por balancetes ou balanços provisórios, contendo os respectivos termos de abertura e encerramento, devidamente submetidos à autenticação no órgão competente.",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_federal",
+        "trecho": "Prova de regularidade com o INSS, mediante apresentação da Certidão Negativa de Débitos relativos aos Tributos Federais e a Dívida Ativa da União.",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "certidao_fgts",
+        "trecho": "Prova de regularidade relativa ao Fundo de Garantia por Tempo de Serviço (FGTS), mediante a apresentação do Certificado de Regularidade do FGTS (CRF).",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Prova de inscrição no Cadastro Nacional da Pessoa Jurídica (CNPJ).",
+        "pagina": 13,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "que não emprega menor de dezoito anos em trabalho noturno, perigoso ou insalubre e não emprega menor de dezesseis anos para qualquer trabalho",
+        "pagina": 42,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": null,
+    "orcamento_sigiloso": {
+      "valor": "sigiloso",
+      "trecho": "O preço máximo admitido para o presente processo licitatório é sigiloso e poderá ser informado durante a fase de negociação, nos termos do art. 22, parágrafo 4ºdo RILC.",
+      "pagina": 3,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "municipio_execucao": {
+      "valor": "Altônia",
+      "trecho": "Execução de obras de Ampliação do Sistema de Abastecimento de Água da Cidade de Altônia, evidenciando-se: Reservatório e Adutora, com fornecimento de materiais, conforme detalhado nos anexos do Edital.",
+      "pagina": 2,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": {
+      "valor": "parcial",
+      "trecho": "A Proponente vencedora da licitação, após a assinatura do contrato, poderá subcontratar até 30% (trinta por cento) do valor global do contrato.",
+      "pagina": 34,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": "",
+      "percentual_maximo": "30.0",
+      "numero_sem_lastro": false
+    },
+    "qualificacao_pessoal": [
+      {
+        "valor": "responsavel_tecnico",
+        "trecho": "Indicação do responsável técnico ou equipe de profissionais responsáveis técnicos que participarão da condução dos serviços, conforme Modelo C.",
+        "pagina": 11,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "registro_crea",
+        "trecho": "A Proponente deverá comprovar na data estipulada para a entrega desta documentação, a experiência de um ou mais profissionais aptos a executar o objeto, com registro no órgão profissional competente, por meio de CAT emitida pelo CREA ou pelo respectivo conselho de classe",
+        "pagina": 12,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "vinculo_profissional",
+        "trecho": "Comprovar o vínculo do(s) profissional(ais) responsável(eis) técnico(s), indicado(s) no Modelo C, por meio da apresentação dos documentos (ou fotocópias autenticadas) abaixo relacionados: - Carteira de Trabalho (contendo as seguintes folhas: número de registro, qualificação civil, contrato de trabalho, última alteração de salário), ou - Contrato de prestação de serviço",
+        "pagina": 19,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "indices_contabeis": [
+      {
+        "indice": "lg",
+        "operador": ">=",
+        "numero": "1.5",
+        "trecho": "LG - Índice de Liquidez Geral = (Ativo Circulante + Realizável a Longo Prazo) sobre (Passivo Circulante + Passivo não Circulante), igual ou superior a 1,50.",
+        "pagina": 13,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "lc",
+        "operador": ">=",
+        "numero": "1.5",
+        "trecho": "LC - Liquidez Corrente = Ativo Circulante sobre Passivo Circulante, igual ou superior a 1,50.",
+        "pagina": 13,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "indice": "eg",
+        "operador": "<=",
+        "numero": "0.5",
+        "trecho": "EG – Endividamento Geral = (Passivo Circulante + Passivo não Circulante) sobre Ativo Total igual ou inferior a 0,50.",
+        "pagina": 13,
+        "conflito": false,
+        "numero_sem_lastro": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "soma_em_consorcio": [],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O critério de julgamento será MENOR VALOR DE PREÇO.",
+        "pagina": 8,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "fechado",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Será realizada em sessão pública, no modo de disputa fechado.",
+        "pagina": 2,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "prazo",
+        "descricao": "",
+        "numero": "30.0",
+        "unidade": "dias",
+        "trecho": "O início do prazo de execução dos contratos se dará em até 30 (trinta) dias da data do contrato, e sua contagem será iniciada no dia imediatamente posterior à data da ordem de serviço.",
+        "pagina": 19,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "",
+        "numero": "30.0",
+        "unidade": "dias",
+        "trecho": "O prazo de pagamento será de 30 (trinta) dias contados a partir da apresentação do processo de faturamento, devidamente protocolado, correspondente aos serviços realizados pela Contratada no período.",
+        "pagina": 28,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por recurso procrastinatório",
+        "numero": "2.0",
+        "unidade": "%",
+        "trecho": "em decorrência da interposição de recursos meramente procrastinatórios, multa correspondente a 2% (dois por cento) do valor máximo estabelecido para a licitação em questão",
+        "pagina": 31,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por não regularização de habilitação",
+        "numero": "2.0",
+        "unidade": "%",
+        "trecho": "em decorrência da não regularização da documentação de habilitação, nos termos do artigo 43, § 1° da Lei Complementar n° 123/2006 e suas atualizações, no prazo de até 5 (cinco) dias úteis, prorrogáveis pelo mesmo período, a pedido justificado da Licitante, multa correspondente a 2% (dois por cento) do valor máximo estabelecido para a licitação em questão",
+        "pagina": 31,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por recusa em assinar o contrato",
+        "numero": "5.0",
+        "unidade": "%",
+        "trecho": "pela recusa em assinar o contrato, aceitar ou retirar o instrumento equivalente, no prazo de até 5 (cinco) dias úteis, multa correspondente a 5% (cinco por cento) do valor máximo estabelecido para a licitação em questão",
+        "pagina": 32,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por atraso na entrega da garantia contratual",
+        "numero": "5.0",
+        "unidade": "%",
+        "trecho": "no caso de atraso na entrega da garantia contratual após 10 (dez) dias úteis contados da celebração do contrato, incidirá multa correspondente a 5% (cinco por cento) sobre o valor total da garantia do contrato",
+        "pagina": 32,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "proposta",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "é nulo de pleno direito qualquer estipulação de reajuste ou correção monetária de periodicidade inferior a 1 (um) ano, periodicidade esta que é contada a partir da data limite para apresentação da proposta",
+        "pagina": 35,
+        "conflito": false,
+        "numero_sem_lastro": true
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "rescisao",
+        "descricao": "rescisão por não pagamento de salário, vale-transporte e auxílio alimentação",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Constitui falta grave o não pagamento de salário, de vale-transporte e de auxílio alimentação dos empregados na data fixada, o que poderá dar ensejo à rescisão do contrato, sem prejuízo da aplicação das sanções cabíveis.",
+        "pagina": 56,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "É nula de pleno direito qualquer estipulação de reajuste ou correção monetária de periodicidade inferior a 1 (um) ano.",
+        "pagina": 57,
+        "conflito": false,
+        "numero_sem_lastro": true
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "relatorio",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Quando da medição de equipamentos a Contratada deve emitir o relatório de equipamentos, e/ou toda vez que realizar a entrega de um equipamento na obra, para que seja solicitada pela gestão da obra, à gerência contábil, a geração da plaqueta de patrimônio",
+        "pagina": 105,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa por atraso na execução da obra e por descumprimento de cláusulas contratuais",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Os dias paralisados sem a devida solução do problema devem ser quantificados para aplicação de multa por atraso na execução da obra e por descumprimento de claúsulas contratuais, conforme IT/ENG/0065.",
+        "pagina": 112,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "equipamento",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "disponibilidade de todas as ferramentas e equipamentos necessários (máquina de corte para pavimentos, conjunto motor-bomba, compactador mecânico, caminhão pipa, equipamento para transporte e movimento de carga, outros).",
+        "pagina": 112,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "sla",
+        "descricao": "",
+        "numero": "6.0",
+        "unidade": "horas",
+        "trecho": "O prazo deve ser reduzido para um máximo de 6 horas se o defeito implicar em restrições de acesso, rompimento da rede de distribuição ou ramal predial, gere insegurança às pessoas e imóveis ou interrupções dos serviços prestados pela Sanepar.",
+        "pagina": 112,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "medição por eventograma conforme TMF",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Os serviços devem ser medidos obedecendo aos Critérios de Medição (eventograma) conforme % estabelecidos para as Unidades Operacionais na Tabela de Medição e Faturamento-TMF.",
+        "pagina": 114,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "reajuste",
+        "tipo": "",
+        "descricao": "fórmula paramétrica INCC/IPA-DI",
+        "numero": null,
+        "unidade": "",
+        "trecho": "A = INCC - Índice Nacional da Construção Civil - GERAL - Coluna 06 - Código 1464783",
+        "pagina": 35,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "aplicativo",
+        "descricao": "planejamento em sistema informatizado (MS Project ou similar)",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O planejamento de execução a ser elaborado utilizando-se sistema informatizado (MS Project ou similar)",
+        "pagina": 102,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "sla",
+        "descricao": "resolver problemas de segurança da obra após notificação",
+        "numero": "24.0",
+        "unidade": "horas",
+        "trecho": "Quando a obra não apresentar segurança deve ser notificada formalmente para que resolva os problemas relacionados à segurança em até 24 h.",
+        "pagina": 112,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 5,
+        "dias_uteis": true,
+        "trecho": "A impugnação deverá ser apresentada até o 5º dia útil antes da data fixada para a abertura da licitação.",
+        "pagina": 6
+      },
+      {
+        "tipo": "esclarecimento",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 5,
+        "dias_uteis": true,
+        "trecho": "Qualquer pessoa física ou jurídica poderá solicitar esclarecimentos acerca desta licitação até o 5º (quinto) dia útil anterior à data fixada para o acolhimento das propostas",
+        "pagina": 5
+      },
+      {
+        "tipo": "sessao",
+        "data": "2026-12-17",
+        "hora": "10:00",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "Dia e hora da Abertura da sessão pública:10h do dia 17/12/2026.",
+        "pagina": 3
+      }
+    ]
+  },
+  "origem": "referencia:sonnet-4-6+auditoria:opus+arbitragem:fable-5-2",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": [],
+  "auditoria": {
+    "bccf23d91924": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "8044ad5f84f6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "0e496454ed5a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "e24264435e5e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "ba07a0eee2fd": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "8ec7d8550d26": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "379f908a1299": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "61c6199468d6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "ce458ba2e8ec": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "85a038399fab": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "96d965fced36": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "2fdd2feb44df": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "59c5bcce6dd7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "ec870c69162f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "22ae29f364f8": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Item 22.4.1 (habilitação fiscal) exige prova de inscrição no CNPJ; não há item do gabarito que cubra. Mesma classificação ('outro') usada no gabarito do OE-301."
+    },
+    "04e35a980dbf": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): A Declaração de Sujeição ao Edital e de Responsabilidade Social (Modelo E), exigida no item 22.5.2, contém a declaração de que não emprega menor (art. 7º, XXXIII, CF); faltava no gabarito."
+    },
+    "e6cdce976f0c": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "bd3bdadd4cfb": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "9c202ecbd2bf": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "245249ff0731": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "6ad3579e9f16": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "9e0d4513698e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "781bddcef756": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "f1835f847269": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "c5d5bc37b725": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "28a42c3f908f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "d7bfddf2e25f": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Item 37.6.1, I: multa de 2% do valor máximo da licitação por recurso procrastinatório; texto e percentual conferem."
+    },
+    "cc3aceff051a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Item 37.6.1, II: multa de 2% por não regularização da habilitação (LC 123); confere."
+    },
+    "2ebf00792eac": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Item 37.6.1, III: multa de 5% do valor máximo da licitação por recusa em assinar o contrato; confere."
+    },
+    "5b78f890162a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Item 37.6.1, IV: multa de 5% sobre o valor da garantia por atraso na entrega da garantia; confere."
+    },
+    "75e92cc834d4": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "5f19c4a5d54e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "77d54a78d11e": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "da7105594d0a": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "6ae9746bcec3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "d671d7e18af7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "935456d74022": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "7c0d56e2ebe9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "8384a1fb6de3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Item 41.4.1: fórmula paramétrica de reajuste com INCC (geral, mão de obra, PVC) e IPA-DI; o trecho é a linha do índice A, de maior peso (0,74). Sem periodicidade no trecho, numero nulo correto."
+    },
+    "0205ca7518b2": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): TR, item 7.2 (e 2.4): o planejamento/cronograma deve ser elaborado em sistema informatizado (MS Project ou similar); exigência de aplicativo/sistema que o gabarito não tem."
+    },
+    "9e3d890e4a10": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): TR: notificada, a contratada deve resolver os problemas de segurança da obra em até 24 h; prazo de atendimento distinto do SLA de 6 horas do gabarito (reparo de defeitos). Unidade preenchida como 'horas' (o candidato veio sem unidade; o texto escreve '24 h')."
+    },
+    "0bd5225860ac": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "f8be12ade643": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "f6adaa16e2e7": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "e546ba1188d6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    }
+  },
+  "fora_da_metrica": ""
+}

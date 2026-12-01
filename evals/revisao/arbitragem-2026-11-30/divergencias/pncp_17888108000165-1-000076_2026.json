@@ -1,0 +1,41 @@
+{
+ "edital": "pncp~17888108000165-1-000076/2026",
+ "disputas_ref": [
+  {
+   "campo": "atestados",
+   "indice": 0,
+   "metrica": "atestados",
+   "item": {
+    "descricao": "fornecimento pertinente e compatível em características com o objeto (geofone eletrônico digital)",
+    "quantidade": null,
+    "unidade": null,
+    "trecho": "Apresentação de, no mínimo, 01 (um) atestado de capacidade técnica, fornecido por pessoa jurídica de direito público ou privado, que comprove o fornecimento pertinente e compatível em características com o objeto desta licitação.",
+    "pagina": 30,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  }
+ ],
+ "candidatos": [
+  {
+   "campo": "atestados",
+   "metrica": "atestados",
+   "item": {
+    "descricao": "Apresentação de, no mínimo, 01 (um) atestado de capacidade técnica, fornecido por pessoa jurídica de direito público ou privado",
+    "quantidade": null,
+    "unidade": "un",
+    "trecho": "Apresentação de, no mínimo, 01 (um) atestado de capacidade técnica, fornecido por pessoa \njurídica de direito público ou privado",
+    "pagina": 30,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": true,
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  }
+ ]
+}

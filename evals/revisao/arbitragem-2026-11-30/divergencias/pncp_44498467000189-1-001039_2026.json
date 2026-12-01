@@ -1,0 +1,215 @@
+{
+ "edital": "pncp~44498467000189-1-001039/2026",
+ "disputas_ref": [
+  {
+   "campo": "garantia_proposta_percentual",
+   "indice": null,
+   "metrica": "garantia_proposta_percentual",
+   "item": {
+    "numero": "1.0",
+    "trecho": "Documento que comprove a garantia da proposta no valor de R$ 15.509,20 (quinze mil e quinhentos e nove reais e vinte centavos) para o LOTE 01",
+    "pagina": 30,
+    "conflito": true,
+    "observacao": "valor em reais: R$ 15.509,20 (lote 01) e R$ 4.505,05 (lote 02) = 1% do estimado de cada lote; o % não está escrito",
+    "numero_sem_lastro": true,
+    "percentual": null,
+    "base_percentual": "",
+    "teto_do_edital": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "valor_estimado",
+   "indice": null,
+   "metrica": "valor_estimado",
+   "item": {
+    "numero": "1550920.84",
+    "trecho": "LOTE 01 - R$ 1.550.920,84 (um milhão e quinhentos e cinquenta mil e novecentos e vinte reais e oitenta e quatro reais).",
+    "pagina": 1,
+    "conflito": true,
+    "observacao": "o edital só dá valor por lote: LOTE 02 R$ 450.505,01; total implícito R$ 2.001.425,85",
+    "numero_sem_lastro": false,
+    "percentual": null,
+    "base_percentual": "",
+    "teto_do_edital": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 8,
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "multa por impedimento de licitar e contratar",
+    "numero": "10.0",
+    "unidade": "%",
+    "trecho": "A penalidade de impedimento de licitar e contratar com o Município de Igaraçu do Tietê será aplicada, pelo prazo máximo de 3 (três) anos, com o descredenciamento da CONTRATADA, sem prejuízo da multa de 10% (dez por cento) sob o saldo remanescente do contrato",
+    "pagina": 40,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  }
+ ],
+ "candidatos": [
+  {
+   "campo": "garantia_proposta_percentual",
+   "metrica": "garantia_proposta_percentual",
+   "item": {
+    "numero": null,
+    "trecho": "Documento que comprove a garantia da proposta no valor de R$ 15.509,20 (quinze mil e quinhentos e nove reais e vinte centavos) para o LOTE 01",
+    "pagina": 30,
+    "conflito": false,
+    "observacao": "",
+    "numero_sem_lastro": false,
+    "percentual": null,
+    "base_percentual": "",
+    "teto_do_edital": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "outra",
+    "descricao": "impedimento de licitar e contratar por até 3 anos",
+    "numero": null,
+    "unidade": "",
+    "trecho": "impedirá o responsável de licitar e contratar no âmbito da Administração Pública direta e indireta do ente federativo a qual pertencer o órgão ou entidade, pelo prazo máximo de 3 (três) anos.",
+    "pagina": 18,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.exigencia_operacional",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "relatorio",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "conforme apresentação de relatório mensal aferido e conferido pela Secretaria Municipal Gestora",
+    "pagina": 35,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "rescisao",
+    "descricao": "rescisão por recusa em entregar os serviços",
+    "numero": null,
+    "unidade": "",
+    "trecho": "A CONTRATADA não poderá se recusar a entregar os serviços, sob nenhum pretexto, sob pena de rescisão do presente contrato",
+    "pagina": 38,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "visita_tecnica",
+   "metrica": "visita_tecnica",
+   "item": {
+    "valor": "obrigatoria",
+    "trecho": "Atestado de Realização de Vistoria Prévia, fornecido pela Secretaria Municipal de Obras e Serviços Públicos, conforme o item 1.2 deste Termo de Referência.",
+    "pagina": 31,
+    "conflito": true,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "indices_contabeis",
+   "metrica": "indices_contabeis",
+   "item": {
+    "indice": "lg",
+    "operador": ">",
+    "numero": null,
+    "trecho": "o ILG (Índice de Liquidez Geral), o ILC (Índice de Liquidez Corrente) e o IEG (Índice de Endividamento Geral)",
+    "pagina": 30,
+    "conflito": false,
+    "numero_sem_lastro": true,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "indices_contabeis",
+   "metrica": "indices_contabeis",
+   "item": {
+    "indice": "lc",
+    "operador": ">",
+    "numero": null,
+    "trecho": "o ILG (Índice de Liquidez Geral), o ILC (Índice de Liquidez Corrente) e o IEG (Índice de Endividamento Geral)",
+    "pagina": 30,
+    "conflito": false,
+    "numero_sem_lastro": true,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.pagamento",
+   "item": {
+    "campo": "pagamento",
+    "tipo": "",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Os pagamentos serão efetuados em conformidade com as medições, mediante a apresentação dos originais da fatura",
+    "pagina": 38,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  }
+ ]
+}

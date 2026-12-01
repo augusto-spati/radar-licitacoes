@@ -1,0 +1,46 @@
+{
+ "edital": "pncp~02318396000145-1-000080/2026",
+ "disputas_ref": [],
+ "candidatos": [
+  {
+   "ordem": 0,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Item 17.9 (p. 17): hipótese de rescisão por irregularidade fiscal persistente; o gabarito não tem nenhuma penalidade de rescisão.",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "rescisao",
+    "descricao": "rescisão por irregularidade fiscal não regularizada",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Persistindo a irregularidade, o contratante deverá adotar as medidas necessárias à rescisão contratual nos autos do processo administrativo correspondente, assegurada ao contratado a ampla defesa.",
+    "pagina": 17,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 1,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "30% é o teto da faixa geral da multa compensatória (item 18.3: \"não podendo ser inferior a 0,5% nem superior a 30%\"), não uma multa; as multas concretas estão nos incisos (20% já no gabarito, riscos[3] e riscos[4])."
+  },
+  {
+   "ordem": 2,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Item 8.1 da ata (p. 42): cancelamento do registro por descumprimento da ata, consequência equivalente à rescisão em registro de preços; trecho sem \"rescisão\" nem \"multa\", logo tipo outra. Não há item igual no gabarito.",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "outra",
+    "descricao": "cancelamento do registro por descumprimento da ata",
+    "numero": null,
+    "unidade": "",
+    "trecho": "O registro do fornecedor será cancelado pelo gerenciador, quando o fornecedor: 8.1.1. Descumprir as condições da ata de registro de preços, sem motivo justificado;",
+    "pagina": 42,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  }
+ ]
+}

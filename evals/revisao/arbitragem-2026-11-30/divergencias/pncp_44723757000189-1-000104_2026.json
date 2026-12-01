@@ -1,0 +1,252 @@
+{
+ "edital": "pncp~44723757000189-1-000104/2026",
+ "disputas_ref": [
+  {
+   "campo": "me_epp",
+   "indice": null,
+   "metrica": "me_epp",
+   "item": {
+    "valor": "ampla",
+    "trecho": "Não. Valor estimado superior (§1º art. 4º da Lei 14.133/2021)",
+    "pagina": 1,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "atestados",
+   "indice": 0,
+   "metrica": "atestados",
+   "item": {
+    "descricao": "coordenação em elaboração de estudos e projetos executivos hidráulicos",
+    "quantidade": "2.0",
+    "unidade": "un",
+    "trecho": "O Coordenador Técnico, além das comprovações dos profissionais da equipe técnica, que serão os responsáveis técnicos, deverá apresentar no mínimo 02 (dois) atestados, que comprovem experiências em coordenação em elaboração de estudos e projetos executivos hidráulicos.",
+    "pagina": 11,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "motivo": "duvida da auditoria"
+  },
+  {
+   "campo": "atestados",
+   "indice": 3,
+   "metrica": "atestados",
+   "item": {
+    "descricao": "Elaboração de Plano Diretor de Combate e Redução de Perdas de Águas, com setorização e modelagem matemática, em escala municipal para no mínimo 2.000 ligações (item de pontuação NT2)",
+    "quantidade": "2000",
+    "unidade": "ligacao",
+    "trecho": "Elaboração de Plano Diretor de Combate e Redução de Perdas de Águas, incluindo projeto de setorização em zonas pressão com modelagem matemática, em escala municipal para no mínimo 2.000 ligações.",
+    "pagina": 99,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 7,
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "multa compensatória por inexecução total de etapa",
+    "numero": "20",
+    "unidade": "%",
+    "trecho": "INEXECUÇÃO TOTAL DE UMA ETAPA: 20% (vinte por cento) do valor correspondente a essa etapa;",
+    "pagina": 43,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 9,
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "multa por dia de atraso no início dos serviços",
+    "numero": "1.0",
+    "unidade": "%",
+    "trecho": "Se a CONTRATADA não iniciar os serviços no prazo determinado, após o recebimento da Ordem de Serviço, sofrerá multa equivalente a 1% (um por cento) do valor do contrato, por dia de atraso.",
+    "pagina": 201,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 10,
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "multa por dia de atraso em cada etapa",
+    "numero": "1.0",
+    "unidade": "%",
+    "trecho": "A CONTRATADA ficará sujeita a multas, na proporção de 1% (um por cento) do valor do contrato, nos casos e situações seguintes: a) Por dia de atraso em cada etapa, sem motivos justificados e aceitos pela CONTRATANTE;",
+    "pagina": 201,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 11,
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "multa por inexecução total",
+    "numero": "20",
+    "unidade": "%",
+    "trecho": "Multa de 20% (vinte por cento) calculada sobre o valor do contrato;",
+    "pagina": 202,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  }
+ ],
+ "candidatos": [
+  {
+   "campo": "atestados",
+   "metrica": "atestados",
+   "item": {
+    "descricao": "deverá apresentar no mínimo 02 (dois) atestados, que comprovem experiências em coordenação em elaboração de estudos e projetos executivos hidráulicos",
+    "quantidade": null,
+    "unidade": "atestado",
+    "trecho": "deverá apresentar no mínimo 02 (dois) atestados, que comprovem experiências em coordenação em elaboração de estudos e projetos executivos hidráulicos",
+    "pagina": 11,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": true,
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "outra",
+    "descricao": "impedimento de licitar e contratar",
+    "numero": null,
+    "unidade": "",
+    "trecho": "11.2.3. Impedimento de licitar e contratar; e",
+    "pagina": 21,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "",
+    "numero": "15.0",
+    "unidade": "%",
+    "trecho": "0,5% (zero vírgula cinco por cento) e 15% (quinze por cento) do valor do contrato licitado ou",
+    "pagina": 22,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.mobilizacao",
+   "item": {
+    "campo": "mobilizacao",
+    "tipo": "equipe",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "A equipe técnica deverá possuir formação multidisciplinar, contemplando, no \nmínimo:",
+    "pagina": 58,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.mobilizacao",
+   "item": {
+    "campo": "mobilizacao",
+    "tipo": "equipamento",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "A contratada deverá disponibilizar estrutura técnica, equipamentos, softwares, \nveículos, recursos de geoprocessamento, equipamentos de levantamento de campo",
+    "pagina": 59,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.pagamento",
+   "item": {
+    "campo": "pagamento",
+    "tipo": "",
+    "descricao": "medição após aprovação dos produtos",
+    "numero": null,
+    "unidade": "",
+    "trecho": "atestar as medições para pagamento somente após aprovação dos produtos.",
+    "pagina": 106,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.exigencia_operacional",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "relatorio",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "O Relatório das atividades deverá ser entregue em formato digital e impressa, demonstrando que todas as ações foram realizadas.",
+    "pagina": 185,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  }
+ ]
+}

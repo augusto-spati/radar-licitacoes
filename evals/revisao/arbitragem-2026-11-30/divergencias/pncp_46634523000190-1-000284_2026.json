@@ -1,0 +1,44 @@
+{
+ "edital": "pncp~46634523000190-1-000284/2026",
+ "disputas_ref": [
+  {
+   "campo": "valor_estimado",
+   "indice": null,
+   "metrica": "valor_estimado",
+   "item": {
+    "numero": "56924.00",
+    "trecho": "O custo estimado total da contratação é de R$ 56.924,00 (cinquenta e seis mil, novecentos e vinte e quatro reais)",
+    "pagina": 30,
+    "conflito": false,
+    "observacao": "",
+    "numero_sem_lastro": false,
+    "percentual": null,
+    "base_percentual": "",
+    "teto_do_edital": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  }
+ ],
+ "candidatos": [
+  {
+   "campo": "documentos",
+   "metrica": "documentos",
+   "item": {
+    "valor": "outro",
+    "trecho": "7.3.1. Prova de inscrição no Cadastro Nacional da Pessoa Jurídica (CNPJ);",
+    "pagina": 13,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  }
+ ]
+}

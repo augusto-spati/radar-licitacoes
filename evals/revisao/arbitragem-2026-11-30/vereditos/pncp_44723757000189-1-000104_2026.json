@@ -1,0 +1,152 @@
+{
+ "edital": "pncp~44723757000189-1-000104/2026",
+ "disputas_ref": [
+  {
+   "campo": "me_epp",
+   "indice": null,
+   "veredito": "confirma",
+   "motivo": "Nenhum item ou lote é reservado a ME/EPP; o edital só traz tratamento favorecido (4.8, 8.9) e o item 3.6 é cláusula de modelo. 8.9.3 repete o §1º do art. 4º. Valor \"ampla\" correto (o quadro da p. 1 é de caixas de seleção, sem marca visível no texto, mas o resto do edital sustenta).",
+   "correcao": null,
+   "pagina_verificada": 1
+  },
+  {
+   "campo": "atestados",
+   "indice": 0,
+   "veredito": "confirma",
+   "motivo": "Item 5.2.7.3 é exigência obrigatória (\"deverá apresentar no mínimo 02 (dois) atestados\") do Coordenador Técnico, capacidade técnico-profissional; não é mera faixa de pontuação. Quantidade 2 un tem lastro no trecho.",
+   "correcao": null,
+   "pagina_verificada": 11
+  },
+  {
+   "campo": "atestados",
+   "indice": 3,
+   "veredito": "remove",
+   "motivo": "É linha da \"Tabela 2 - Pontuação para obtenção da nota da experiência da empresa (NT2)\", dentro de 5.2/30.2 Proposta Técnica: critério de pontuação, não exigência de habilitação. As 2.000 ligações são limiar para pontuar, não mínimo para habilitar. (Os itens 1, 2 e 4 do gabarito vêm da mesma tabela e têm o mesmo vício, embora não estejam em disputa.)",
+   "correcao": null,
+   "pagina_verificada": 99
+  },
+  {
+   "campo": "riscos",
+   "indice": 7,
+   "veredito": "confirma",
+   "motivo": "Minuta do contrato, 11.3.2.1 a): multa compensatória de 20% do valor da etapa por inexecução total da etapa. Texto literal.",
+   "correcao": null,
+   "pagina_verificada": 43
+  },
+  {
+   "campo": "riscos",
+   "indice": 9,
+   "veredito": "confirma",
+   "motivo": "TR, 19.1: multa de 1% do valor do contrato por dia de atraso no início dos serviços. Texto literal (quebras de linha à parte).",
+   "correcao": null,
+   "pagina_verificada": 201
+  },
+  {
+   "campo": "riscos",
+   "indice": 10,
+   "veredito": "confirma",
+   "motivo": "TR, 19.1, alínea a): multa de 1% do valor do contrato por dia de atraso em cada etapa. Confere.",
+   "correcao": null,
+   "pagina_verificada": 201
+  },
+  {
+   "campo": "riscos",
+   "indice": 11,
+   "veredito": "confirma",
+   "motivo": "TR, 19.2.1 b): multa de 20% sobre o valor do contrato por inexecução total. Confere.",
+   "correcao": null,
+   "pagina_verificada": 202
+  }
+ ],
+ "candidatos": [
+  {
+   "ordem": 0,
+   "campo": "atestados",
+   "veredito": "rejeita",
+   "motivo": "Mesma exigência do item atestados[0] do gabarito (5.2.7.3, p. 11); só muda a forma de registrar a quantidade. Duplicata.",
+   "item": null
+  },
+  {
+   "ordem": 1,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Sanção prevista em 11.2.3 do edital, sem percentual e sem rescisão: penalidade \"outra\". Não há item equivalente no gabarito.",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "outra",
+    "descricao": "impedimento de licitar e contratar",
+    "numero": null,
+    "unidade": "",
+    "trecho": "11.2.3. Impedimento de licitar e contratar; e",
+    "pagina": 21,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 2,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Item 11.3.1 do edital: multa de 0,5% a 15% do valor do contrato para as infrações 11.1.1 a 11.1.3 (fase de licitação). Multa com percentual, distinta das multas contratuais já no gabarito.",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "multa de 0,5% a 15% por infrações dos itens 11.1.1, 11.1.2 e 11.1.3",
+    "numero": 15,
+    "unidade": "%",
+    "trecho": "0,5% (zero vírgula cinco por cento) e 15% (quinze por cento) do valor do contrato licitado ou",
+    "pagina": 22,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 3,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "ETP (anexo do edital), item 8 Requisitos da Contratação: equipe técnica mínima multidisciplinar com 10 perfis listados. Exigência de equipe mínima, sem número escrito.",
+   "item": {
+    "campo": "mobilizacao",
+    "tipo": "equipe",
+    "descricao": "equipe técnica multidisciplinar mínima (engenheiro civil, sanitarista/ambiental, recursos hídricos, geoprocessamento, economista, advogado, assistente social, planejamento urbano, coordenador geral)",
+    "numero": null,
+    "unidade": "",
+    "trecho": "A equipe técnica deverá possuir formação multidisciplinar, contemplando, no",
+    "pagina": 58,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 4,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "Cláusula genérica de suficiência (\"estrutura técnica, equipamentos, softwares, veículos ... suficientes\"): não fixa equipamento nem quantidade mínima.",
+   "item": null
+  },
+  {
+   "ordem": 5,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "O trecho é atribuição da fiscalização no ETP (atestar medições), não cláusula de pagamento. A condição de pagamento já está em riscos[3] (cronograma físico-financeiro, 30 dias).",
+   "item": null
+  },
+  {
+   "ordem": 6,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "TR, item 12: relatório das atividades entregue em formato digital e impresso, comprovando as ações do período. Exigência operacional de relatório, ausente no gabarito.",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "relatorio",
+    "descricao": "relatório das atividades em formato digital e impresso",
+    "numero": null,
+    "unidade": "",
+    "trecho": "O Relatório das atividades deverá ser entregue em formato digital e impressa,",
+    "pagina": 185,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  }
+ ]
+}

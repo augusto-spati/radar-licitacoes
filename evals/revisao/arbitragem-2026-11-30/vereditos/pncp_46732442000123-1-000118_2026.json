@@ -1,0 +1,172 @@
+{
+ "edital": "pncp~46732442000123-1-000118/2026",
+ "disputas_ref": [
+  {
+   "campo": "consorcio",
+   "indice": null,
+   "veredito": "confirma",
+   "motivo": "O TR (p. 22) manda cada empresa apresentar proposta isoladamente, como única responsável; o edital não menciona consórcio em nenhum outro ponto. A leitura que cabe é a de vedação (o próprio item já está marcado com duvida=true).",
+   "correcao": null,
+   "pagina_verificada": 22
+  },
+  {
+   "campo": "subcontratacao",
+   "indice": null,
+   "veredito": "corrige",
+   "motivo": "A cláusula 14.2 só proíbe subcontratar \"sem prévia autorização escrita\" e regula a autorização (\"se concedida essa autorização...\"; 14.3 fala em revogar a autorização): é admitida mediante autorização, sem limite escrito. Mesmo critério de outro edital do gabarito.",
+   "correcao": {
+    "valor": "permitida",
+    "trecho": "Fica também expressamente proibido à CONTRATADA subcontratar, no todo ou em parte, a execução do objeto, sem prévia autorização escrita da CONTRATANTE",
+    "pagina": 36,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": "",
+    "percentual_maximo": null,
+    "numero_sem_lastro": false
+   },
+   "pagina_verificada": 36
+  },
+  {
+   "campo": "atestados",
+   "indice": 0,
+   "veredito": "confirma",
+   "motivo": "Item 8.2.3 b (p. 10): atestado compatível com o objeto com quantitativo mínimo de 50% da execução pretendida; o número escrito é 50 e a unidade do texto é %.",
+   "correcao": null,
+   "pagina_verificada": 10
+  },
+  {
+   "campo": "indices_contabeis",
+   "indice": 0,
+   "veredito": "confirma",
+   "motivo": "Item b.2 (p. 11): LC, LG e SG com resultado \"igual ou maior que 01 (um)\" = >= 1.",
+   "correcao": null,
+   "pagina_verificada": 11
+  },
+  {
+   "campo": "indices_contabeis",
+   "indice": 1,
+   "veredito": "confirma",
+   "motivo": "Item b.2 (p. 11): LC, LG e SG com resultado \"igual ou maior que 01 (um)\" = >= 1.",
+   "correcao": null,
+   "pagina_verificada": 11
+  },
+  {
+   "campo": "indices_contabeis",
+   "indice": 2,
+   "veredito": "confirma",
+   "motivo": "Item b.2 (p. 11): LC, LG e SG com resultado \"igual ou maior que 01 (um)\" = >= 1.",
+   "correcao": null,
+   "pagina_verificada": 11
+  },
+  {
+   "campo": "riscos",
+   "indice": 3,
+   "veredito": "confirma",
+   "motivo": "Item 15.1 (p. 16) lista as sanções, sem percentual; o trecho fala em multa e não em rescisão, logo tipo multa.",
+   "correcao": null,
+   "pagina_verificada": 16
+  },
+  {
+   "campo": "riscos",
+   "indice": 7,
+   "veredito": "confirma",
+   "motivo": "Cláusula 4.3 da minuta (p. 32): reajuste pelo IPCA/IBGE após 12 meses da assinatura.",
+   "correcao": null,
+   "pagina_verificada": 32
+  },
+  {
+   "campo": "prazos_processo",
+   "indice": 2,
+   "veredito": "confirma",
+   "motivo": "Extrato (p. 1): abertura da sessão em 19 de novembro de 2.026, às 08h30min.",
+   "correcao": null,
+   "pagina_verificada": 1
+  }
+ ],
+ "candidatos": [
+  {
+   "ordem": 0,
+   "campo": "atestados",
+   "veredito": "rejeita",
+   "motivo": "Mesma exigência de atestados[0] do gabarito, que já traz a quantidade (50 %) escrita no trecho; o candidato vem sem quantidade."
+  },
+  {
+   "ordem": 1,
+   "campo": "atestados",
+   "veredito": "rejeita",
+   "motivo": "O TR (p. 23) repete a exigência de atestado/CAT de fornecimento e instalação de hidrômetros DN ¾” já coberta por atestados[0] (operacional) e atestados[1] (profissional) do gabarito; não é exigência nova, e a unidade \"un\" não tem lastro (não há quantidade)."
+  },
+  {
+   "ordem": 2,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Item 10.14 (p. 14): hipótese de rescisão unilateral (art. 137); o gabarito não tem item de rescisão. O trecho escreve \"rescindido\", sem a palavra \"rescisão\" nem \"multa\", por isso fica tipo outra, pela convenção da métrica.",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "outra",
+    "descricao": "rescisão unilateral nas hipóteses do art. 137 da Lei 14.133",
+    "numero": null,
+    "unidade": "",
+    "trecho": "O Contrato será rescindido, unilateralmente, pela Administração Pública, independentemente de Interpelação Judicial ou Extrajudicial, salvo motivo de força maior, plenamente justificado, caso se verifique quaisquer das hipóteses arroladas no artigo 137 da Lei Federal nº 14.133",
+    "pagina": 14,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 3,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "Já coberto por riscos[7] do gabarito (mesma cláusula 4.3, 12 meses), que traz o índice IPCA/IBGE; o candidato vem sem o índice."
+  },
+  {
+   "ordem": 4,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Cláusula 16.2 da minuta (p. 37): rescisão por inexecução total ou parcial; o gabarito não tem penalidade de rescisão.",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "rescisao",
+    "descricao": "rescisão por inexecução total ou parcial",
+    "numero": null,
+    "unidade": "",
+    "trecho": "A inexecução total ou parcial das obrigações contratuais ensejará sua rescisão, com as consequências legais, inclusive quanto à aplicação de sanções administrativas, conforme artigos 138 e 139 da referida Lei.",
+    "pagina": 37,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 5,
+   "campo": "capital_social_minimo",
+   "veredito": "rejeita",
+   "motivo": "Já coberto por capital_social_minimo do gabarito (mesmo item b.3, R$ 42.327,78); o candidato vem sem o número."
+  },
+  {
+   "ordem": 6,
+   "campo": "indices_contabeis",
+   "veredito": "rejeita",
+   "motivo": "Já coberto por indices_contabeis[0] do gabarito (lg >= 1); o candidato vem sem o número."
+  },
+  {
+   "ordem": 7,
+   "campo": "indices_contabeis",
+   "veredito": "rejeita",
+   "motivo": "Já coberto por indices_contabeis[1] do gabarito (lc >= 1); o candidato vem sem o número."
+  },
+  {
+   "ordem": 8,
+   "campo": "indices_contabeis",
+   "veredito": "rejeita",
+   "motivo": "Já coberto por indices_contabeis[2] do gabarito (sg >= 1); o candidato vem sem o número."
+  },
+  {
+   "ordem": 9,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "Já coberto pelo item de pagamento do gabarito (riscos[2], p. 1, medições, 10 dias); o candidato corta a frase antes do prazo."
+  }
+ ]
+}

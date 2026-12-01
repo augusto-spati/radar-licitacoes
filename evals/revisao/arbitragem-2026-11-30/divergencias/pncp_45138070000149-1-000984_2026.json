@@ -1,0 +1,79 @@
+{
+ "edital": "pncp~45138070000149-1-000984/2026",
+ "disputas_ref": [
+  {
+   "campo": "qualificacao_pessoal",
+   "indice": 0,
+   "metrica": "qualificacao_pessoal",
+   "item": {
+    "valor": "registro_crea",
+    "trecho": "Certidão de Acervo Técnico - CAT regularmente emitida pelo CREA (Conselho Regional de Engenharia e Agronomia), acompanhada de atestados emitidos por pessoa jurídica de direito público ou privado",
+    "pagina": 13,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  }
+ ],
+ "candidatos": [
+  {
+   "campo": "riscos",
+   "metrica": "riscos.pagamento",
+   "item": {
+    "campo": "pagamento",
+    "tipo": "",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "O pagamento será realizado conforme cronograma de desembolso (quadro 1)",
+    "pagina": 18,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.exigencia_operacional",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "relatorio",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Os relatórios a serem entregues deverão estar assinados pelo coordenador da",
+    "pagina": 25,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "multa por descumprimento total das obrigações",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Em caso de descumprimento total das obrigações pactuadas, será aplicada multa",
+    "pagina": 33,
+    "conflito": false,
+    "numero_sem_lastro": true
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  }
+ ]
+}

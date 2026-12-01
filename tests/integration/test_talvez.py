@@ -209,7 +209,7 @@ def test_teto_da_ia_inteira_tambem_conta(sessao: Session, editais: None) -> None
             resposta="{}",
             tokens_entrada=1,
             tokens_saida=1,
-            custo_usd=Decimal("9.999999"),
+            custo_usd=Decimal("39.999999"),  # quase o teto mensal da IA (US$ 40)
             latencia_ms=1,
             criada_em=AGORA,
         )

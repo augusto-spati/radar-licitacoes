@@ -1,0 +1,155 @@
+{
+ "edital": "pncp~46068425000133-1-002388/2026",
+ "disputas_ref": [
+  {
+   "campo": "atestados",
+   "indice": 0,
+   "veredito": "confirma",
+   "motivo": "Item 4.2.1.3 do TR (qualificação técnica, parcelas de maior relevância) traz o quantitativo literal; é atestado de habilitação. Unidade: contagem de análises = `un` (a periodicidade fica na descrição).",
+   "correcao": null,
+   "pagina_verificada": 39
+  },
+  {
+   "campo": "atestados",
+   "indice": 1,
+   "veredito": "confirma",
+   "motivo": "Item 4.2.1.3 do TR (qualificação técnica, parcelas de maior relevância) traz o quantitativo literal; é atestado de habilitação. Unidade: contagem de análises = `un` (a periodicidade fica na descrição).",
+   "correcao": null,
+   "pagina_verificada": 39
+  },
+  {
+   "campo": "atestados",
+   "indice": 2,
+   "veredito": "confirma",
+   "motivo": "Item 4.2.1.3 do TR (qualificação técnica, parcelas de maior relevância) traz o quantitativo literal; é atestado de habilitação. Unidade: contagem de análises = `un` (a periodicidade fica na descrição).",
+   "correcao": null,
+   "pagina_verificada": 39
+  },
+  {
+   "campo": "atestados",
+   "indice": 3,
+   "veredito": "confirma",
+   "motivo": "Item 4.2.1.3 do TR (qualificação técnica, parcelas de maior relevância) traz o quantitativo literal; é atestado de habilitação. Unidade: contagem de análises = `un` (a periodicidade fica na descrição).",
+   "correcao": null,
+   "pagina_verificada": 39
+  },
+  {
+   "campo": "atestados",
+   "indice": 4,
+   "veredito": "confirma",
+   "motivo": "Item 4.2.1.3 do TR (qualificação técnica, parcelas de maior relevância) traz o quantitativo literal; é atestado de habilitação. Unidade: contagem de análises = `un` (a periodicidade fica na descrição).",
+   "correcao": null,
+   "pagina_verificada": 39
+  },
+  {
+   "campo": "atestados",
+   "indice": 5,
+   "veredito": "confirma",
+   "motivo": "Item 4.2.1.3 do TR (qualificação técnica, parcelas de maior relevância) traz o quantitativo literal; é atestado de habilitação. Unidade: contagem de análises = `un` (a periodicidade fica na descrição).",
+   "correcao": null,
+   "pagina_verificada": 39
+  },
+  {
+   "campo": "atestados",
+   "indice": 6,
+   "veredito": "confirma",
+   "motivo": "Item 4.2.1.3 do TR (qualificação técnica, parcelas de maior relevância) traz o quantitativo literal; é atestado de habilitação. Unidade: contagem de análises = `un` (a periodicidade fica na descrição).",
+   "correcao": null,
+   "pagina_verificada": 39
+  },
+  {
+   "campo": "atestados",
+   "indice": 7,
+   "veredito": "confirma",
+   "motivo": "Item 4.2.1.3 do TR (qualificação técnica, parcelas de maior relevância) traz o quantitativo literal; é atestado de habilitação. Unidade: contagem de análises = `un` (a periodicidade fica na descrição).",
+   "correcao": null,
+   "pagina_verificada": 39
+  },
+  {
+   "campo": "documentos",
+   "indice": 5,
+   "veredito": "confirma",
+   "motivo": "Item 8.5.6 exige literalmente regularidade com a \"Fazenda Estadual ou Distrital ou Municipal\" do domicílio; a certidão estadual é uma das formas nomeadas no texto (a municipal está no índice 6 com o mesmo trecho).",
+   "correcao": null,
+   "pagina_verificada": 53
+  }
+ ],
+ "candidatos": [
+  {
+   "ordem": 0,
+   "campo": "atestados",
+   "veredito": "rejeita",
+   "motivo": "Mesma exigência do gabarito atestados[0] (mesma quantidade e trecho); só muda a grafia da unidade, e a canônica para contagem é `un`. Não é item novo.",
+   "item": null
+  },
+  {
+   "ordem": 1,
+   "campo": "atestados",
+   "veredito": "rejeita",
+   "motivo": "Mesma exigência do gabarito atestados[4] (mesma quantidade e trecho); só muda a grafia da unidade, e a canônica para contagem é `un`. Não é item novo.",
+   "item": null
+  },
+  {
+   "ordem": 2,
+   "campo": "atestados",
+   "veredito": "rejeita",
+   "motivo": "Mesma exigência do gabarito atestados[6] (mesma quantidade e trecho); só muda a grafia da unidade, e a canônica para contagem é `un`. Não é item novo.",
+   "item": null
+  },
+  {
+   "ordem": 3,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Item 3.2.1 do ETP (repetido em 5.2.1 do TR): execução obrigatoriamente via sistema de OS da contratante, ao qual a contratada recebe acesso. Exigência de sistema; o gabarito só tinha o relatório (riscos[4]).",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "aplicativo",
+    "descricao": "sistema de OS da contratante",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Ordem de Serviço expedida pela CONTRATANTE, através de sistema de OS, da qual a",
+    "pagina": 29,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 4,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Item 5.7.3 do TR: medição mensal. Condição de pagamento (como se mede) que o gabarito não tinha; riscos[6] só traz o prazo de 20 dias.",
+   "item": {
+    "campo": "pagamento",
+    "tipo": "",
+    "descricao": "medição mensal",
+    "numero": null,
+    "unidade": "",
+    "trecho": "A medição dos serviços será mensal, compreendendo o período entre o primeiro dia e o",
+    "pagina": 42,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 5,
+   "campo": "atestados",
+   "veredito": "rejeita",
+   "motivo": "Mesma exigência do gabarito atestados[0] (mesma quantidade e trecho); só muda a grafia da unidade, e a canônica para contagem é `un`. Não é item novo.",
+   "item": null
+  },
+  {
+   "ordem": 6,
+   "campo": "atestados",
+   "veredito": "rejeita",
+   "motivo": "Mesma exigência do gabarito atestados[4] (mesma quantidade e trecho); só muda a grafia da unidade, e a canônica para contagem é `un`. Não é item novo.",
+   "item": null
+  },
+  {
+   "ordem": 7,
+   "campo": "atestados",
+   "veredito": "rejeita",
+   "motivo": "Mesma exigência do gabarito atestados[6] (mesma quantidade e trecho); só muda a grafia da unidade, e a canônica para contagem é `un`. Não é item novo.",
+   "item": null
+  }
+ ]
+}

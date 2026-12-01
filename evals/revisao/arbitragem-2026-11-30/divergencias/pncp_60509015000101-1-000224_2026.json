@@ -1,0 +1,170 @@
+{
+ "edital": "pncp~60509015000101-1-000224/2026",
+ "disputas_ref": [
+  {
+   "campo": "atestados",
+   "indice": 8,
+   "metrica": "atestados",
+   "item": {
+    "descricao": "Capacidade logística operacional: atestados de execução simultânea de igual número de obras do lote (3 obras)",
+    "quantidade": null,
+    "unidade": "obras",
+    "trecho": "A empresa deverá comprovar sua capacidade logística operacional por meio de atestados que comprovem a execução simultânea de igual número de obras pertencentes a esse lote em licitação.",
+    "pagina": 39,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  }
+ ],
+ "candidatos": [
+  {
+   "campo": "prazo_execucao_dias",
+   "metrica": "prazo_execucao_dias",
+   "item": {
+    "numero": "240.0",
+    "trecho": "GRAMPEADO, LIMPEZA DE TALUDE 240",
+    "pagina": 3,
+    "conflito": false,
+    "observacao": "",
+    "numero_sem_lastro": false,
+    "percentual": null,
+    "base_percentual": "",
+    "teto_do_edital": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "documentos",
+   "metrica": "documentos",
+   "item": {
+    "valor": "declaracao_menor",
+    "trecho": "não emprega menor de 18 (dezoito) anos em trabalho noturno, perigoso ou insalubre",
+    "pagina": 5,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "qualificacao_pessoal",
+   "metrica": "qualificacao_pessoal",
+   "item": {
+    "valor": "registro_crea",
+    "trecho": "Necessidade de a contratada indicar responsável técnico pelas obras perante o CREA, com recolhimento",
+    "pagina": 30,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "outra",
+    "descricao": "impedimento de licitar e contratar por até 3 anos",
+    "numero": null,
+    "unidade": "",
+    "trecho": "impedirá o responsável de licitar ou contratar no âmbito da Administração Pública direta e indireta do Estado de São Paulo, pelo prazo máximo de 3 (três) anos",
+    "pagina": 17,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.mobilizacao",
+   "item": {
+    "campo": "mobilizacao",
+    "tipo": "prazo",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "assim como os prazos e \ncondições de início, conclusão, entrega",
+    "pagina": 44,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.pagamento",
+   "item": {
+    "campo": "pagamento",
+    "tipo": "",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Os pagamentos serão efetuados em conformidade com as medições, correspondendo às etapas",
+    "pagina": 46,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.exigencia_operacional",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "relatorio",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "a CONTRATADA entregará os relatórios de medição a FDE em até dois dias úteis após a sua",
+    "pagina": 47,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "não poderá ser inferior a 0,5% (cinco décimos por cento) \nnem superior a 30% (trinta por cento) do valor do contrato",
+    "pagina": 17,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  }
+ ]
+}

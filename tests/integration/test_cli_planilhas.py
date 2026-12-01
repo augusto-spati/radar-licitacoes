@@ -23,7 +23,7 @@ from pdf_minimo import pdf_com_texto
 from radar import cli
 from radar.analise import ClienteArquivosPNCP, ConfigIA, Pedido, Resposta
 from radar.analise.modelos import RespostaLLM
-from radar.analise.provedor import ErroProvedor
+from radar.analise.provedor import ErroProvedor, carregar_config_ia
 from radar.comum import Base, fabrica_sessao
 from radar.editais import registrar
 from radar.precos import (
@@ -42,6 +42,10 @@ DADOS = RAIZ / "tests" / "dados"
 AMOSTRA: dict[str, Any] = json.loads((DADOS / "registro_pregao.json").read_text(encoding="utf-8"))
 AGORA = datetime(2026, 11, 27, 12, 0, tzinfo=ZoneInfo("America/Sao_Paulo"))
 BASE = "https://pncp.gov.br/pncp-api/v1"
+_IA = carregar_config_ia(RAIZ / "config" / "ia.toml")
+_PRECO = _IA.preco(_IA.modelo_padrao)
+# Uma resposta do ProvedorFalso (2500 tokens de entrada, 3600 de saída) ao preço do modelo_padrao.
+CUSTO_RESPOSTA = (2500 * _PRECO.entrada_usd_mtok + 3600 * _PRECO.saida_usd_mtok) / 1_000_000
 COLETOR = "56024581000156-1-000529/2026"
 ADUTORA = "45355575000165-1-000141/2026"
 VAZIO = "11111111000111-1-000001/2026"
@@ -267,7 +271,7 @@ def test_rodada_completa_deterministico_ia_e_sem_planilha(
     assert all(i.origem == "pncp_planilha" and i.uf == "SP" for i in itens)
     assert coletor is not None and coletor.documento == "Anexo IV/Planilha Orçamentária.pdf"
     # As três linhas da IA passaram na guarda (a inventada não) e nenhuma é serviço-padrão.
-    assert adutora is not None and adutora.custo_usd == Decimal("0.001014")
+    assert adutora is not None and adutora.custo_usd == CUSTO_RESPOSTA
     assert (adutora.linhas_lidas, adutora.linhas_gravadas) == (3, 0)
     assert respostas == 1
     # Uma chamada à IA, só com as páginas com R$ do edital de Ibaté.
@@ -282,7 +286,8 @@ def test_rodada_completa_deterministico_ia_e_sem_planilha(
     assert "resultado:" not in resultado.output
     assert ultima == (
         "planilhas: 3 editais, 1 lidas sem IA, 1 com IA, 1 sem planilha, 0 puladas pelo teto, "
-        "0 IA inválida, 0 aguardando IA, 0 falhas, 3 linhas gravadas, US$ 0.0010"
+        "0 IA inválida, 0 aguardando IA, 0 falhas, 3 linhas gravadas, "
+        f"US$ {CUSTO_RESPOSTA:.4f}"
     )
 
     # Segunda rodada: nada a refazer, nenhuma requisição.
@@ -327,9 +332,9 @@ def test_gasto_do_mes_vem_do_provedor_e_refazer_nao_zera(
     assert _atualizar(config_filtro, "--edital", f"pncp~{ADUTORA}", "--refazer").exit_code == 0
 
     assert len(ProvedorFalso.pedidos) == 1  # a 2ª veio do cache
-    assert _gastos(fabrica) == [(ADUTORA, Decimal("0.001014"))]
+    assert _gastos(fabrica) == [(ADUTORA, CUSTO_RESPOSTA)]
     with fabrica() as sessao:
-        assert gasto_planilhas_do_mes(sessao, AGORA) == Decimal("0.001014")
+        assert gasto_planilhas_do_mes(sessao, AGORA) == CUSTO_RESPOSTA
 
 
 class ProvedorInvalido:
@@ -353,10 +358,10 @@ def test_resposta_paga_e_invalida_conta_no_teto_e_nao_e_comprada_de_novo(
     resultado = _atualizar(config_filtro, "--edital", f"pncp~{ADUTORA}")
     assert resultado.exit_code == 0, resultado.output
     assert _estados(fabrica)[ADUTORA] == ("ia_invalida", "ia")
-    assert _gastos(fabrica) == [(ADUTORA, Decimal("0.001014"))]
+    assert _gastos(fabrica) == [(ADUTORA, CUSTO_RESPOSTA)]
     with fabrica() as sessao:
         estado = sessao.get(PlanilhaEdital, ADUTORA)
-        assert estado is not None and estado.custo_usd == Decimal("0.001014")
+        assert estado is not None and estado.custo_usd == CUSTO_RESPOSTA
     assert "1 IA inválida" in resultado.output
 
     # A rodada normal não compra de novo (estado final), mesmo semanas depois.
@@ -385,9 +390,9 @@ def test_falha_depois_da_ia_registra_o_custo(
         assert (estado.status, estado.motivo, estado.custo_usd) == (
             "falhou",
             "RuntimeError",
-            Decimal("0.001014"),
+            CUSTO_RESPOSTA,
         )
-    assert _gastos(fabrica) == [(ADUTORA, Decimal("0.001014"))]
+    assert _gastos(fabrica) == [(ADUTORA, CUSTO_RESPOSTA)]
 
 
 def test_ia_desligada_aguarda_sem_virar_falha_semanal(

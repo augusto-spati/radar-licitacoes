@@ -1,0 +1,211 @@
+{
+  "edital": "pncp~59097984000113-1-000124/2026",
+  "documentos": [
+    {
+      "sequencial": 1,
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/59097984000113/compras/2026/124/arquivos/1",
+      "sha256": "04eb70be5e84c9ce46b8a4aae037e44083d09ce53eb4bb57cc5e2d1702d15ab3"
+    }
+  ],
+  "conjunto": "teste",
+  "conferido": false,
+  "conferido_por": null,
+  "conferido_em": null,
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 2 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 2 acrescenta, 7 confirma. Nota do auditor: O texto contém só o edital (25 p.); o Termo de Referência (Anexo I), onde ficam as exigências de habilitação técnica/econômica, prazo de entrega e pagamento, não está no texto. A habilitação jurídica/fiscal/econômica é a do SICAF (item 8.2). Sem menção a consórcio, garantia, visita ou subcontratação no edital. Ausência de atestados no gabarito é coerente com o texto disponível, não com o processo completo.",
+  "exigencias": {
+    "atestados": [],
+    "capital_social_minimo": null,
+    "patrimonio_liquido_minimo": null,
+    "garantia_proposta_percentual": null,
+    "garantia_contratual_percentual": null,
+    "prazo_execucao_dias": null,
+    "visita_tecnica": null,
+    "consorcio": null,
+    "me_epp": {
+      "valor": "cota",
+      "trecho": "Para os demais ITENS 02, 04, 06, 08, 10 e 12 ( Cota reservada ) a participação é exclusiva a microempresas e empresas de pequeno porte",
+      "pagina": 4,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "documentos": [
+      {
+        "valor": "declaracao_menor",
+        "trecho": "não emprega menor de 18 anos em trabalho noturno, perigoso ou insalubre e não emprega menor de 16 anos, salvo menor, a partir de 14 anos, na condição de aprendiz, nos termos do artigo 7°, XXXIII, da Constituição",
+        "pagina": 6,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      }
+    ],
+    "valor_estimado": {
+      "numero": "2467121.7",
+      "trecho": "VALOR GLOBAL ESTIMADO R$ 2.467.121,70 (dois milhões, quatrocentos e sessenta e sete mil, cento e vinte e um reais e setenta centavos)",
+      "pagina": 1,
+      "conflito": false,
+      "observacao": "",
+      "numero_sem_lastro": false,
+      "percentual": null,
+      "base_percentual": "",
+      "teto_do_edital": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "orcamento_sigiloso": null,
+    "municipio_execucao": {
+      "valor": "Jaguariúna",
+      "trecho": "destinados às atividades de medição, instalação, substituição e manutenção do sistema de abastecimento de água do Serviço Autônomo de Água e Esgoto de Jaguariúna - SAAEJA",
+      "pagina": 1,
+      "conflito": false,
+      "duvida": false,
+      "origem": "",
+      "divergencia": "",
+      "verificacao": ""
+    },
+    "subcontratacao": null,
+    "qualificacao_pessoal": [],
+    "indices_contabeis": [],
+    "soma_em_consorcio": [],
+    "alternativa_aos_indices": null,
+    "riscos": [
+      {
+        "campo": "criterio_julgamento",
+        "tipo": "menor_preco",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "CRITÉRIO DE JULGAMENTO Menor preço unitário por item",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "modo_disputa",
+        "tipo": "aberto_fechado",
+        "descricao": "",
+        "numero": null,
+        "unidade": "",
+        "trecho": "MODO DE DISPUTA Aberto e fechado",
+        "pagina": 1,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa sobre o valor do contrato licitado",
+        "numero": "30.0",
+        "unidade": "%",
+        "trecho": "A multa será recolhida em percentual de 0,5% a 30% incidente sobre o valor do contrato licitado, recolhida no prazo máximo de 15 (quinze) dias úteis, a contar da comunicação oficial.",
+        "pagina": 21,
+        "conflito": false,
+        "numero_sem_lastro": false
+      }
+    ],
+    "prazos_processo": [
+      {
+        "tipo": "sessao",
+        "data": "2026-11-25",
+        "hora": "09:00",
+        "data_fim": null,
+        "dias_antes": null,
+        "dias_uteis": false,
+        "trecho": "DATA DA SESSÃO PÚBLICA Dia 25/11/2026 às 09h00 (horário de Brasília)",
+        "pagina": 1
+      },
+      {
+        "tipo": "impugnacao",
+        "data": null,
+        "hora": null,
+        "data_fim": null,
+        "dias_antes": 3,
+        "dias_uteis": true,
+        "trecho": "devendo protocolar o pedido até 3 (três) dias úteis antes da data da abertura do certame",
+        "pagina": 23
+      }
+    ]
+  },
+  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "campos": [
+    "capital_social_minimo",
+    "patrimonio_liquido_minimo",
+    "garantia_proposta_percentual",
+    "garantia_contratual_percentual",
+    "prazo_execucao_dias",
+    "valor_estimado",
+    "visita_tecnica",
+    "consorcio",
+    "me_epp",
+    "subcontratacao",
+    "municipio_execucao",
+    "atestados",
+    "documentos",
+    "qualificacao_pessoal",
+    "indices_contabeis",
+    "riscos.pagamento",
+    "riscos.penalidade",
+    "riscos.mobilizacao",
+    "riscos.exigencia_operacional",
+    "riscos.reajuste",
+    "riscos.criterio_julgamento",
+    "riscos.modo_disputa",
+    "riscos.bdi_referencia",
+    "prazos_processo"
+  ],
+  "itens_conferidos": [],
+  "campos_conferidos": [],
+  "auditoria": {
+    "481478aa03a9": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Valor global estimado R$ 2.467.121,70 na capa."
+    },
+    "38fcbccb2e1d": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Itens pares são cota reservada exclusiva ME/EPP e ímpares cota principal aberta: me_epp = cota (também no item 1.2, p. 3)."
+    },
+    "248151e2b03b": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Fornecimento para o SAAE de Jaguariúna; entrega no município."
+    },
+    "272d8899baa6": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Declaração de não empregar menor exigida no cadastramento da proposta (item 4.3.2)."
+    },
+    "adecbecefc43": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Critério menor preço unitário por item."
+    },
+    "61520fc751a3": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Modo de disputa aberto e fechado."
+    },
+    "419b74277656": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Multa de 0,5% a 30% do valor do contrato (item 12.4); 30% é o teto."
+    },
+    "15ac609cbb33": {
+      "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "Sessão 25/11/2026 às 09h00."
+    },
+    "88783a56aa0f": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "Prazo de impugnação relativo (item 13.1) não foi registrado."
+    }
+  },
+  "fora_da_metrica": ""
+}

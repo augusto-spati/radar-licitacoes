@@ -1,0 +1,56 @@
+{
+ "edital": "pncp~45138070000149-1-000984/2026",
+ "disputas_ref": [
+  {
+   "campo": "qualificacao_pessoal",
+   "indice": 0,
+   "veredito": "remove",
+   "motivo": "O trecho (10.1.5 a) pede CAT emitida pelo CREA com atestados da capacidade \"técnica/operacional da empresa\": é atestado técnico (já em atestados[0]), não exigência de registro do profissional no CREA. O único registro exigido é o da pessoa jurídica (alínea b, já em documentos como registro_conselho).",
+   "correcao": null,
+   "pagina_verificada": 13
+  }
+ ],
+ "candidatos": [
+  {
+   "ordem": 0,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Item 14.5: pagamento conforme cronograma de desembolso, mediante entrega e aprovação de cada relatório. Forma de pagamento que riscos[4] (prazo de 15 dias) não traz.",
+   "item": {
+    "campo": "pagamento",
+    "tipo": "",
+    "descricao": "conforme cronograma de desembolso, mediante entrega e aprovação de cada relatório",
+    "numero": null,
+    "unidade": "",
+    "trecho": "14.5. O pagamento será realizado conforme cronograma de desembolso (quadro 1)",
+    "pagina": 18,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 1,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Minuta, 6.3 (e edital 14.4): relatórios assinados pelo coordenador da contratada, de forma eletrônica com certificação ICP Brasil. Exigência operacional de relatório ausente no gabarito.",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "relatorio",
+    "descricao": "relatórios assinados pelo coordenador, com certificação digital ICP Brasil",
+    "numero": null,
+    "unidade": "",
+    "trecho": "6.3.Os relatórios a serem entregues deverão estar assinados pelo coordenador da",
+    "pagina": 25,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 2,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "Já coberto por riscos[6] do gabarito, que traz a mesma multa com o percentual (20% a 30%).",
+   "item": null
+  }
+ ]
+}

@@ -147,7 +147,8 @@ def test_analisa_e_grava_documento_e_analise(sessao: Session, tmp_path: Path) ->
     assert not analise.incompleta
     assert analise.exigencias["capital_social_minimo"]["pagina"] == 1
     assert analise.exigencias["consorcio"]["pagina"] == 2
-    assert analise.custo_usd == Decimal("0.000084")  # 1000 × 0,06 + 100 × 0,24 por milhão
+    preco = CONFIG.preco(MODELO)  # 1000 tokens de entrada e 100 de saída ao preço do padrão
+    assert analise.custo_usd == (1000 * preco.entrada_usd_mtok + 100 * preco.saida_usd_mtok) / 10**6
     assert (analise.documentos_lidos, analise.documentos_disponiveis) == (1, 1)
     assert analise.execucoes == 1
     [documento] = sessao.scalars(select(DocumentoEdital)).all()
@@ -734,7 +735,9 @@ def test_verificacao_desligada_nao_chama_o_segundo_modelo(sessao: Session, tmp_p
 
 def test_verificacao_da_mesma_familia_do_extrator_nao_roda(sessao: Session, tmp_path: Path) -> None:
     falso = ProvedorFalso(_responder_com_verificacao(consorcio="permitido"))
-    mesma = replace(VERIFICACAO, modelo="amazon.nova-pro-v1:0")
+    # O padrão é Claude pela API da Anthropic; um Claude no Bedrock é a mesma família.
+    assert MODELO.startswith("claude-api:")
+    mesma = replace(VERIFICACAO, modelo="us.anthropic.claude-sonnet-4-6")
     dep = replace(_dep(Rede({1: PDF_TEXTO}), tmp_path, falso), verificacao=mesma)
 
     assert analisar_edital(sessao, ALVO, dep, AGORA).veredito == "apto"

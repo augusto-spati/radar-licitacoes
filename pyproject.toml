@@ -23,6 +23,7 @@ dependencies = [
     "opentelemetry-exporter-otlp-proto-http>=1.27",
     "pypdf>=5",
     "pypdfium2>=5",
+    "anthropic>=0.70",
 ]
 
 [project.scripts]
@@ -137,6 +138,10 @@ forbidden_modules = [
     "radar.analise.contestaveis",
     "radar.analise.minuta_contestaveis",
     "radar.analise.verificacao",
+    "radar.analise.referencia",
+    "radar.analise.auditoria",
+    "radar.analise.conferencia",
+    "radar.analise.textos_eval",
     "radar.precos.modelos",
     "radar.precos.servicos",
     "radar.precos.consulta",

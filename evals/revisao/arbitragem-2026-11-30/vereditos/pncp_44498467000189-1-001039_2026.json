@@ -1,0 +1,130 @@
+{
+ "edital": "pncp~44498467000189-1-001039/2026",
+ "disputas_ref": [
+  {
+   "campo": "garantia_proposta_percentual",
+   "indice": null,
+   "veredito": "corrige",
+   "motivo": "O edital exige garantia de proposta, mas só em reais (R$ 15.509,20 no lote 01 e R$ 4.505,05 no lote 02); nenhum percentual está escrito. O 1% é conta feita sobre o valor do lote, não texto: numero vai a null.",
+   "correcao": {
+    "numero": null,
+    "trecho": "Documento que comprove a garantia da proposta no valor de R$ 15.509,20 (quinze mil e quinhentos e nove reais e vinte centavos) para o LOTE 01",
+    "pagina": 30,
+    "conflito": false,
+    "observacao": "valor em reais: R$ 15.509,20 (lote 01) e R$ 4.505,05 (lote 02); o % não está escrito (equivale a 1% do estimado de cada lote)",
+    "numero_sem_lastro": false,
+    "percentual": null,
+    "base_percentual": "",
+    "teto_do_edital": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "pagina_verificada": 30
+  },
+  {
+   "campo": "valor_estimado",
+   "indice": null,
+   "veredito": "confirma",
+   "motivo": "Sob \"VALOR TOTAL ESTIMADO DA CONTRATAÇÃO\" o edital só traz os valores por lote (R$ 1.550.920,84 e R$ 450.505,01); o total não está escrito em lugar nenhum. Pela regra 9, vale o valor que o texto traz; o do LOTE 01 confere.",
+   "correcao": null,
+   "pagina_verificada": 1
+  },
+  {
+   "campo": "riscos",
+   "indice": 8,
+   "veredito": "confirma",
+   "motivo": "Minuta do contrato: impedimento de licitar por até 3 anos \"sem prejuízo da multa de 10% (dez por cento) sob o saldo remanescente do contrato\". Multa com percentual, texto literal.",
+   "correcao": null,
+   "pagina_verificada": 40
+  }
+ ],
+ "candidatos": [
+  {
+   "ordem": 0,
+   "campo": "garantia_proposta_percentual",
+   "veredito": "rejeita",
+   "motivo": "É o mesmo item do gabarito, que foi corrigido para numero null (o percentual não está escrito). Não é item novo.",
+   "item": null
+  },
+  {
+   "ordem": 1,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Item 9.7 do edital: impedimento de licitar e contratar por até 3 anos para as infrações 9.1.1 a 9.1.3. Sanção sem percentual, na fase de licitação; riscos[8] trata da multa de 10% da minuta do contrato.",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "outra",
+    "descricao": "impedimento de licitar e contratar por até 3 anos",
+    "numero": null,
+    "unidade": "",
+    "trecho": "impedirá o responsável de licitar e contratar no âmbito da Administração Pública direta e indireta do ente federativo a qual pertencer o órgão ou entidade, pelo prazo máximo de 3 (três) anos.",
+    "pagina": 18,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 2,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "O trecho é cláusula de pagamento (relatório mensal \"aferido e conferido pela Secretaria\" como condição de liberação), sem dizer que a contratada deve produzir relatório. Não é exigência operacional clara.",
+   "item": null
+  },
+  {
+   "ordem": 3,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Minuta do contrato: recusa em entregar os serviços \"sob pena de rescisão do presente contrato\". Hipótese de rescisão ausente no gabarito.",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "rescisao",
+    "descricao": "rescisão por recusa em entregar os serviços",
+    "numero": null,
+    "unidade": "",
+    "trecho": "A CONTRATADA não poderá se recusar a entregar os serviços, sob nenhum pretexto, sob pena de rescisão do presente contrato",
+    "pagina": 38,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 4,
+   "campo": "visita_tecnica",
+   "veredito": "rejeita",
+   "motivo": "O item 1.5 admite declaração de que o licitante optou por não fazer a vistoria: a visita é facultativa, como já está no gabarito.",
+   "item": null
+  },
+  {
+   "ordem": 5,
+   "campo": "indices_contabeis",
+   "veredito": "rejeita",
+   "motivo": "Já coberto pelo índice lg do gabarito, com o limite \"> 1,00\" que o texto traz; o candidato vem sem número.",
+   "item": null
+  },
+  {
+   "ordem": 6,
+   "campo": "indices_contabeis",
+   "veredito": "rejeita",
+   "motivo": "Já coberto pelo índice lc do gabarito, com o limite \"> 1,00\" que o texto traz; o candidato vem sem número.",
+   "item": null
+  },
+  {
+   "ordem": 7,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Minuta do contrato: pagamento conforme as medições, mediante fatura e comprovantes de FGTS e INSS. Forma de medição que riscos[4] (prazo de 30 dias) não traz.",
+   "item": {
+    "campo": "pagamento",
+    "tipo": "",
+    "descricao": "conforme medições, mediante fatura e comprovantes de FGTS e INSS",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Os pagamentos serão efetuados em conformidade com as medições, mediante a apresentação dos originais da fatura",
+    "pagina": 38,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  }
+ ]
+}
