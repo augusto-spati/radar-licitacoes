@@ -132,7 +132,9 @@ def test_falha_no_meio_do_edital_mantem_respostas_pagas_e_gasto(
 
     with fabrica() as sessao:
         assert sessao.scalar(select(func.count()).select_from(RespostaLLM)) == 1
-        assert gasto_do_mes(sessao, AGORA) == Decimal("0.000084")
+        # `criada_em` vem do relógio do banco (server_default now()): o mês é o de agora, não o
+        # de AGORA (fixo em novembro de 2026; a partir de dezembro o teste quebrava).
+        assert gasto_do_mes(sessao, datetime.now(UTC)) == Decimal("0.000084")
         assert sessao.scalar(select(func.count()).select_from(AnaliseEdital)) == 0
         [documento] = sessao.scalars(select(DocumentoEdital)).all()
         assert documento.status == "extraido"

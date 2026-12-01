@@ -712,8 +712,9 @@ def test_verificacao_cruzada_marca_e_contabiliza_no_gasto(sessao: Session, tmp_p
     # Uma extração + duas verificações; o gasto da verificação entra em resposta_llm.
     assert falso.chamadas == 3
     with sessao.get_bind().engine.connect() as conexao:
-        gasto = gasto_do_mes(conexao, AGORA, VERIFICACAO.modelo)
-        total = gasto_do_mes(conexao, AGORA)
+        # `criada_em` vem do relógio do banco: o mês é o de agora, não o de AGORA (novembro).
+        gasto = gasto_do_mes(conexao, datetime.now(UTC), VERIFICACAO.modelo)
+        total = gasto_do_mes(conexao, datetime.now(UTC))
     assert gasto == 2 * (1000 * Decimal("0.22") + 100 * Decimal("0.88")) / 1_000_000
     assert total > gasto
     assert analise.custo_usd == total
