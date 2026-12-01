@@ -1,0 +1,63 @@
+{
+ "edital": "pncp~02318396000145-1-000080/2026",
+ "disputas_ref": [],
+ "candidatos": [
+  {
+   "campo": "riscos",
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "rescisao",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Persistindo a irregularidade, o contratante deverá adotar as medidas necessárias à rescisão contratual",
+    "pagina": 17,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "",
+    "numero": "30.0",
+    "unidade": "%",
+    "trecho": "superior a 30% (trinta por cento) do valor contratado",
+    "pagina": 18,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "outra",
+    "descricao": "cancelamento do registro por descumprimento da ata",
+    "numero": null,
+    "unidade": "",
+    "trecho": "O registro do fornecedor será cancelado pelo gerenciador, quando o fornecedor: 8.1.1. Descumprir as condições da ata de registro de preços, sem motivo justificado;",
+    "pagina": 42,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  }
+ ]
+}

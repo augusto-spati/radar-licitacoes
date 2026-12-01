@@ -16,7 +16,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 22 confirma, 2 corrige. Nota do auditor: Edital pequeno (R$ 9 mil, 1 geofone). Erro relevante: consórcio marcado 'permitido' a partir da lista de impedidos do art. 14, quando o 2.8.9 veda expressamente. Sem garantia contratual (TR 4.6 dispensa), sem índices/capital/PL, sem visita. Catálogo técnico (TR 8.16) é exigência de proposta, não de habilitação.",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 22 confirma, 2 corrige. Nota do auditor: Edital pequeno (R$ 9 mil, 1 geofone). Erro relevante: consórcio marcado 'permitido' a partir da lista de impedidos do art. 14, quando o 2.8.9 veda expressamente. Sem garantia contratual (TR 4.6 dispensa), sem índices/capital/PL, sem visita. Catálogo técnico (TR 8.16) é exigência de proposta, não de habilitação. Auditoria independente (Opus): 28 confirma.",
   "exigencias": {
     "atestados": [
       {
@@ -335,7 +335,7 @@
       }
     ]
   },
-  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "origem": "referencia:sonnet-4-6+auditoria:opus+arbitragem:fable-5-2",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -368,142 +368,142 @@
     "bf40b6fe5099": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Entrega em 15 dias corridos após AF/empenho (TR 4.1; repetido em 5.1)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "a7a504263575": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "R$ 9.000,00 (capa e TR 9.1)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "6442d6f122ea": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "O trecho é a vedação ao autor do projeto (art. 14), não admite consórcio. O edital VEDA consórcio no item 2.8.9. (antes: permitido)"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "3db507b31357": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Ampla concorrência para todos os itens; cota afastada (art. 49, III)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "4f0680577660": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 4.5."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "8df29c8b94cb": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Local de entrega é Aguanil/MG (TR 4.2)."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "24faaae4df82": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "\"01 (um) atestado\" é a quantidade de atestados, não a quantidade mínima do serviço: o edital não fixa quantidade (número deve ser null). Descrição deve ser o serviço, não a frase inteira. (antes: Apresentação de, no mínimo, 01 (um) atestado de capacidade técnica, fornecido por pessoa jurídica de direito público ou privado, que comprove o fornecimento pertinente e compatível em características com o objeto desta licitação. (1.0))"
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Item 8.15 (p. 30) exige atestado de fornecimento compatível com o objeto, sem quantidade mínima do fornecimento (\"01 (um)\" é o número de atestados), logo quantidade e unidade nulas."
     },
     "d4e7986b12fb": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Habilitação jurídica (TR 8.4); contrato_social é o enum mais próximo."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "a072ed83a201": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "CNPJ (TR 8.5)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "223d0bd3f657": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 8.7."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "de38f5eeca21": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 8.8."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "601ebeb81eb1": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 8.9."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c238f11702ee": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 8.10."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "d4c1b5baccb2": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 8.11."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "8eea7ccebe55": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Declaração conjunta, inciso V (menor)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "adf9e3070c45": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 8.17, qualificação econômico-financeira."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "315f0ca829d2": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "TR 8.6, habilitação fiscal."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "f4e72de9c901": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "TR 8.12 (na prática só para quem invoca benefício ME/EPP, mas está listada como requisito)."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "eaebe3d55f72": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Menor preço por item."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "93b5fc55aa51": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Modo aberto."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "0db6a2aeb3d1": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa de 0,5% a 30% (teto 30%)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "1abf2dc97f6d": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa até 15% para 10.1.1 a 10.1.3."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "b87e9e5078d0": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa até 30% para 10.1.4 a 10.1.8."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "65d3c1aeaf75": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Impedimento de licitar até 3 anos; é sanção, não multa."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "11ed18d9d55a": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Declaração de inidoneidade."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "33061735e961": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Pagamento em até 30 dias após liquidação (TR 7.4)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "7e8a6085aff0": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Sessão 04/12/2026 às 08:00."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "108115fdc6cf": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Prazo de impugnação (11.1)."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     }
   },
   "fora_da_metrica": ""

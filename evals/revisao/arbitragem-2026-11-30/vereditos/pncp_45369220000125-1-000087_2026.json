@@ -1,0 +1,112 @@
+{
+ "edital": "pncp~45369220000125-1-000087/2026",
+ "disputas_ref": [
+  {
+   "campo": "atestados",
+   "indice": 1,
+   "veredito": "confirma",
+   "motivo": "Qualificação técnico-profissional: CAT expedida pelo CREA com atestado de experiência do profissional em esgotamento sanitário/rede coletora; exigência de habilitação sem quantidade (regra 12: numero nulo).",
+   "correcao": null,
+   "pagina_verificada": 21
+  },
+  {
+   "campo": "riscos",
+   "indice": 6,
+   "veredito": "confirma",
+   "motivo": "No quadro do preâmbulo o 'X' vem antes da opção marcada (como em 'X Menor Preço' e 'Sim X Não' do consórcio); 'X Aberto' = modo de disputa aberto.",
+   "correcao": null,
+   "pagina_verificada": 1
+  }
+ ],
+ "candidatos": [
+  {
+   "ordem": 0,
+   "campo": "atestados",
+   "veredito": "rejeita",
+   "motivo": "É o mesmo item de atestados[1] (CAT do profissional, p. 21); só muda a redação da descrição.",
+   "item": null
+  },
+  {
+   "ordem": 1,
+   "campo": "atestados",
+   "veredito": "rejeita",
+   "motivo": "Duplicata de atestados[0] (rede coletora DN >= 200 mm, 114,70 m = 0,1147 km): o Termo de Referência (p. 47) repete o texto do edital (p. 21), e o candidato veio sem a quantidade.",
+   "item": null
+  },
+  {
+   "ordem": 2,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Item 10.3 do edital: multa de 0,5% a 30% sobre o valor da proposta do licitante infrator; penalidade distinta das multas contratuais do gabarito (0,5% ao dia e 10%).",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "multa sobre o valor da proposta por infração do licitante",
+    "numero": "30.0",
+    "unidade": "%",
+    "trecho": "A multa será recolhida em percentual de 0,5% a 30% incidente sobre o valor da proposta do licitante que deu causa a infração",
+    "pagina": 16,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 3,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Minuta, 5.2.1: medições mensais conforme avanço físico; forma de medição que o gabarito não tem (riscos[1] só traz o prazo de 30 dias).",
+   "item": {
+    "campo": "pagamento",
+    "tipo": "",
+    "descricao": "medição mensal",
+    "numero": null,
+    "unidade": "",
+    "trecho": "As medições dos serviços serão realizadas mensalmente, observando o avanço físico efetivamente executado",
+    "pagina": 29,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 4,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Minuta, 10.2.4, a: atraso superior a 15 dias autoriza a rescisão do contrato; hipótese de rescisão ausente do gabarito (riscos[3] cobre só a multa moratória do mesmo dispositivo).",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "rescisao",
+    "descricao": "rescisão por atraso superior a 15 dias",
+    "numero": null,
+    "unidade": "",
+    "trecho": "O atraso superior a 15 dias autoriza a Administração a promover a rescisão do contrato",
+    "pagina": 35,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 5,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "O orçamento do órgão adota dois BDIs: 22,12% para serviços (já em riscos[5]) e 14,02% para materiais; o segundo faltava.",
+   "item": {
+    "campo": "bdi_referencia",
+    "tipo": "",
+    "descricao": "BDI diferenciado para materiais",
+    "numero": "14.02",
+    "unidade": "%",
+    "trecho": "preços SINAPI-SP 07/2026 e SABESP 05/2026, BDI de 22,12% (serviços) e 14,02% (materiais)",
+    "pagina": 50,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 6,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "TR 7.3 pede apenas 'equipe técnica compatível com o cronograma aprovado', sem equipe mínima definida (nem cargos nem quantidade); obrigação genérica, não mínimo de mobilização.",
+   "item": null
+  }
+ ]
+}

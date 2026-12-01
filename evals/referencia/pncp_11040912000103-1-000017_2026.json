@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 7 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). ATENÇÃO: 1 de 2 trechos sem resposta válida (cortada ou fora do esquema): pode faltar exigência. Auditoria independente (Opus): 8 acrescenta, 24 confirma, 3 corrige. Nota do auditor: Pregão de FORNECIMENTO de tubos/conexões/bombas (não obra). Garantia contratual expressamente não exigida (TR 4.6.1), mas há garantia de PROPOSTA de 1% (incomum em pregão). Consórcio admitido com acréscimo de 10% na habilitação econômica (não ME/EPP). ME/EPP: cota reservada (itens 2, 4 e 7) e o 7.4.1.1 diz que os 'demais itens' são exclusivos de ME/EPP, texto ambíguo sobre o item 5.",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 7 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). ATENÇÃO: 1 de 2 trechos sem resposta válida (cortada ou fora do esquema): pode faltar exigência. Auditoria independente (Opus): 8 acrescenta, 24 confirma, 3 corrige. Nota do auditor: Pregão de FORNECIMENTO de tubos/conexões/bombas (não obra). Garantia contratual expressamente não exigida (TR 4.6.1), mas há garantia de PROPOSTA de 1% (incomum em pregão). Consórcio admitido com acréscimo de 10% na habilitação econômica (não ME/EPP). ME/EPP: cota reservada (itens 2, 4 e 7) e o 7.4.1.1 diz que os 'demais itens' são exclusivos de ME/EPP, texto ambíguo sobre o item 5. Auditoria independente (Opus): 4 acrescenta, 34 confirma, 1 corrige.",
   "exigencias": {
     "atestados": [
       {
@@ -170,6 +170,26 @@
         "origem": "",
         "divergencia": "",
         "verificacao": ""
+      },
+      {
+        "valor": "outro",
+        "trecho": "Prova de inscrição no Cadastro Nacional de Pessoas Jurídicas do Ministério",
+        "pagina": 25,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "emprego menor de 18 (dezoito) anos, salvo menor, a partir de 14 (quatorze) anos",
+        "pagina": 97,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
       }
     ],
     "valor_estimado": {
@@ -188,7 +208,7 @@
     },
     "orcamento_sigiloso": null,
     "municipio_execucao": {
-      "valor": "Trindade/PE",
+      "valor": "Trindade",
       "trecho": "nas comunidades rurais do Município de Trindade/PE",
       "pagina": 2,
       "conflito": false,
@@ -381,6 +401,28 @@
         "pagina": 75,
         "conflito": false,
         "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "rescisao",
+        "descricao": "rescisão por atraso superior a 90 dias",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O atraso superior a 90 (noventa) dias autoriza o Contratante a promover a rescisão do contrato por descumprimento ou cumprimento irregular de suas cláusulas",
+        "pagina": 44,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "após liquidação da despesa e recebimento definitivo",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O pagamento deverá ser efetuado após a liquidação da despesa, após o efetivo",
+        "pagina": 101,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -416,7 +458,7 @@
       }
     ]
   },
-  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "origem": "referencia:sonnet-4-6+auditoria:opus+arbitragem:fable-5-2",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -449,177 +491,197 @@
     "9649207b032c": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "a3caeda92c9c": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "11.2.7 exige garantia de proposta de 1% do valor estimado como pré-habilitação"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "981eb2b3c09e": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "49556a395e0a": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "269bd67b013b": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "9ec82b4f9926": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c1c33eee7801": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "b50dbba7c2bb": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "local de entrega/uso dos materiais"
+      "veredito": "corrige",
+      "motivo": "arbitragem (Fable 5.2): O município é Trindade; \"/PE\" é a UF, não parte do nome (a normalização do projeto tira a UF do fim). Trecho e página conferem. (antes: Trindade/PE)"
     },
     "4b33c3dd492a": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "atestado de fornecimento; quantidade mínima é 1% do quantitativo do item ofertado (unidade % é a leitura possível)"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "eb03d218b64c": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "7930e0ed1e6e": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "285324c6b5da": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "7b0dd7d6c078": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "a9ae014835a4": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "83ea3dd1db41": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "530d953c1c08": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "16.4.4 exige certidão municipal"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "16f768350cc8": {
       "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "c8d54483552d": {
+      "fonte": "auditoria",
       "veredito": "acrescenta",
-      "motivo": "habilitação jurídica 16.3.2"
+      "motivo": "arbitragem (Fable 5.2): Item 16.4.1 (regularidade fiscal e trabalhista) exige prova de inscrição no CNPJ com situação ativa; categoria `outro`, que o gabarito não tinha."
+    },
+    "6aa6d480e56a": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): O edital exige o envio da Declaração Unificada (item 11.2.8.3; Anexo V), cuja alínea a) é a declaração de não empregar menor (art. 68, VI, da Lei 14.133). O gabarito não tinha declaracao_menor."
     },
     "a10e4efbf6e8": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "16.6.3/16.6.3.1: LC, LG e SG >= 1,00; os nomes dos índices estão na p. 29 e o limite na p. 30"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "a10e4efbf6e8-2": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "idem (Liquidez Geral, p. 29)"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "a10e4efbf6e8-3": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "idem (Solvência Geral, p. 29)"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "9acdbe12837e": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "0b8031f51f5a": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "453af83bf74b": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "b8c200b5585b": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "8c6faf5ae70d": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "679b1d5ff03f": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "é multa compensatória (1% a 5%); tipo 'outra' está errado (o trecho não traz a palavra multa) (antes: outra (5.0))"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "3a44e9252eb3": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "é multa moratória; tipo deveria ser 'multa' (antes: multa moratória por dia de atraso injustificado sobre o valor da parcela inadimplida (0.1))"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "ca54b8d92f38": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "é multa moratória; tipo deveria ser 'multa' (antes: multa moratória por atraso na apresentação/reposição da garantia, até 10% do contrato (0.1))"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "6d2a526e6903": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "modo de disputa declarado no preâmbulo e no 13.4"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "1a28f097416c": {
       "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "6250c416dc6f": {
+      "fonte": "auditoria",
       "veredito": "acrescenta",
-      "motivo": "cláusula de reajuste do TR/minuta"
+      "motivo": "arbitragem (Fable 5.2): Item 30.3: atraso superior a 90 dias autoriza a rescisão. Hipótese de rescisão sem percentual = `rescisao`; o gabarito só tinha multas."
+    },
+    "c549a8c01cce": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Item 29.2 (repetido no TR 7.2 e na minuta 5.2): forma de pagamento, após liquidação e fornecimento, mediante Termo de Recebimento Definitivo e nota fiscal. Condição distinta do prazo de 25 dias (riscos[1])."
     },
     "821c06c38b8a": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "397b28e8f621": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "66cfcaad06d6": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "início dos lances 16/11/2026 11h; a abertura das propostas é às 10h00 do mesmo dia (item 3.2), ambas defensáveis como 'sessão'"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "e55bb3620d31": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "e55bb3620d31-2": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     }
   },
   "fora_da_metrica": ""

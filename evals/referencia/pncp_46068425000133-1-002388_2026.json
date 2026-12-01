@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 2 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 38 confirma, 1 duvida. Nota do auditor: Serviço contínuo de análises laboratoriais (Unicamp), vigência 60 meses, sem prazo de execução próprio. Sem qualificação econômico-financeira (TR 8.6.1), sem garantia contratual (TR 6.8.1), sem visita. A exigência decisiva que faltou é a acreditação ISO/IEC 17025 (INMETRO). Também há local de execução em Paulínia (CPQBA).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 2 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 38 confirma, 1 duvida. Nota do auditor: Serviço contínuo de análises laboratoriais (Unicamp), vigência 60 meses, sem prazo de execução próprio. Sem qualificação econômico-financeira (TR 8.6.1), sem garantia contratual (TR 6.8.1), sem visita. A exigência decisiva que faltou é a acreditação ISO/IEC 17025 (INMETRO). Também há local de execução em Paulínia (CPQBA). Auditoria independente (Opus): 2 acrescenta, 43 confirma.",
   "exigencias": {
     "atestados": [
       {
@@ -455,6 +455,28 @@
         "pagina": 41,
         "conflito": false,
         "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "aplicativo",
+        "descricao": "sistema de OS da contratante",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Ordem de Serviço expedida pela CONTRATANTE, através de sistema de OS, da qual a",
+        "pagina": 29,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "medição mensal",
+        "numero": null,
+        "unidade": "",
+        "trecho": "A medição dos serviços será mensal, compreendendo o período entre o primeiro dia e o",
+        "pagina": 42,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -480,7 +502,7 @@
       }
     ]
   },
-  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "origem": "referencia:sonnet-4-6+auditoria:opus+arbitragem:fable-5-2",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -513,217 +535,227 @@
     "31ee89c3291b": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "2786f775ede8": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "b5f50e92a14f": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "bb93b84436f0": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "minuta, cláusula 4.1: parcial até 20% dos parâmetros (também no TR 1.5.1, p. 28)"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "057b30fb69fa": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Campinas é o local principal (campus Barão Geraldo); o mesmo item 5.3 inclui o CPQBA em Paulínia - SP (conflito=true é coerente)"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "27d451df1f85": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "parcela de maior relevância do item 4.2.1.3 (atestado operacional), 15 análises/mês"
+      "motivo": "arbitragem (Fable 5.2): Item 4.2.1.3 do TR (qualificação técnica, parcelas de maior relevância) traz o quantitativo literal; é atestado de habilitação. Unidade: contagem de análises = `un` (a periodicidade fica na descrição)."
     },
     "2c22bb732c3d": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem (Fable 5.2): Item 4.2.1.3 do TR (qualificação técnica, parcelas de maior relevância) traz o quantitativo literal; é atestado de habilitação. Unidade: contagem de análises = `un` (a periodicidade fica na descrição)."
     },
     "c44ff65536f3": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem (Fable 5.2): Item 4.2.1.3 do TR (qualificação técnica, parcelas de maior relevância) traz o quantitativo literal; é atestado de habilitação. Unidade: contagem de análises = `un` (a periodicidade fica na descrição)."
     },
     "6e8031dfd885": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem (Fable 5.2): Item 4.2.1.3 do TR (qualificação técnica, parcelas de maior relevância) traz o quantitativo literal; é atestado de habilitação. Unidade: contagem de análises = `un` (a periodicidade fica na descrição)."
     },
     "0ee2eef8e694": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem (Fable 5.2): Item 4.2.1.3 do TR (qualificação técnica, parcelas de maior relevância) traz o quantitativo literal; é atestado de habilitação. Unidade: contagem de análises = `un` (a periodicidade fica na descrição)."
     },
     "dd12bb669ff2": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem (Fable 5.2): Item 4.2.1.3 do TR (qualificação técnica, parcelas de maior relevância) traz o quantitativo literal; é atestado de habilitação. Unidade: contagem de análises = `un` (a periodicidade fica na descrição)."
     },
     "f0c44704d4d9": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem (Fable 5.2): Item 4.2.1.3 do TR (qualificação técnica, parcelas de maior relevância) traz o quantitativo literal; é atestado de habilitação. Unidade: contagem de análises = `un` (a periodicidade fica na descrição)."
     },
     "4048b63e3779": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem (Fable 5.2): Item 4.2.1.3 do TR (qualificação técnica, parcelas de maior relevância) traz o quantitativo literal; é atestado de habilitação. Unidade: contagem de análises = `un` (a periodicidade fica na descrição)."
     },
     "4b6c638c7538": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "5580e0da9915": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "9c533dca9198": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c1088c89b0c6": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "86cb3e842c1f": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "28ee59601305": {
       "fonte": "auditoria",
-      "veredito": "duvida",
-      "motivo": "o item 8.5.6 pede regularidade com a Fazenda 'Estadual ou Distrital ou Municipal' relativa à atividade: é uma certidão alternativa, não as duas. Para serviço de laboratório (ISS) a pertinente é a municipal; manter estadual e municipal como exigências separadas superestima"
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Item 8.5.6 exige literalmente regularidade com a \"Fazenda Estadual ou Distrital ou Municipal\" do domicílio; a certidão estadual é uma das formas nomeadas no texto (a municipal está no índice 6 com o mesmo trecho)."
     },
     "28ee59601305-2": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "mesmo trecho; para serviço (ISS) a certidão pertinente é a municipal"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "a439091b3127": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "declaração do menor exigida no edital (p. 6)"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "b7531e9b1e39": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "TR 4.5.1 a): acreditação ISO/IEC 17025 (mín. 80% dos parâmetros) exigida do vencedor antes da homologação; é requisito decisivo para laboratório"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "11fbe77c81d0": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "685809eb09c8": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "72d34fb10be5": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "93b5fc55aa51": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "b95d062fdd07": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c231f36125e8": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "59eb3e66bdd9": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "40e9800f1219": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "reunião de início agendada em até 10 dias após a assinatura; é o prazo de mobilização disponível"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "b18533bceb13": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "e1ab81c61ee1": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "8bcf3b852537": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "675ce5329864": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "62ac08e80dd4": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "a92ed2f36745": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "0043122a0455": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "16c5adee10e0": {
       "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "9cf9a0c208aa": {
+      "fonte": "auditoria",
       "veredito": "acrescenta",
-      "motivo": "prazo de atendimento (TR 5.2.2.1)"
+      "motivo": "arbitragem (Fable 5.2): Item 3.2.1 do ETP (repetido em 5.2.1 do TR): execução obrigatoriamente via sistema de OS da contratante, ao qual a contratada recebe acesso. Exigência de sistema; o gabarito só tinha o relatório (riscos[4])."
+    },
+    "5f04f14d54b7": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Item 5.7.3 do TR: medição mensal. Condição de pagamento (como se mede) que o gabarito não tinha; riscos[6] só traz o prazo de 20 dias."
     },
     "42fbe36eeb87": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "d24eb2b55a81": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "prazo de impugnação (item 10.1)"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "66852f02868b": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "66852f02868b-2": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "trecho na página e valor conferem"
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "20521cc3ca33": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "TR 9.1: orçamento sigiloso"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     }
   },
   "fora_da_metrica": ""

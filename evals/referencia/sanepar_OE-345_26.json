@@ -21,7 +21,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 6 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 5 acrescenta, 37 confirma, 2 corrige, 2 duvida, 3 remove. Removido pela auditoria: riscos.bdi_referencia: 32.0 (32% é limite máximo de BDI que o licitante pode apresentar, não o BDI do orçamento do órgão (regra 16 do prompt).). Removido pela auditoria: riscos.bdi_referencia: 18.0 (Idem: 18% é limite máximo para o licitante, não BDI de referência do orçamento.). Removido pela auditoria: riscos.mobilizacao: prazo (5.0) (5 dias úteis é prazo para entregar o Plano de Trabalho, não prazo de início/mobilização.). Nota do auditor: Todos os trechos do gabarito existem nas páginas indicadas. Faltou consórcio vedado (12.2 e). Itens de BDI usam limite máximo do licitante, não BDI do orçamento. Não há visita técnica nem garantia de proposta no edital. Certidões trabalhista, estadual, municipal e de falência não são exigidas (só CNPJ, federal e FGTS). Resolução 689/2026 anexa confirma PL 20% e índices 1,00 para pesquisa de vazamento acima de R$ 5,143 mi.",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 6 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 5 acrescenta, 37 confirma, 2 corrige, 2 duvida, 3 remove. Removido pela auditoria: riscos.bdi_referencia: 32.0 (32% é limite máximo de BDI que o licitante pode apresentar, não o BDI do orçamento do órgão (regra 16 do prompt).). Removido pela auditoria: riscos.bdi_referencia: 18.0 (Idem: 18% é limite máximo para o licitante, não BDI de referência do orçamento.). Removido pela auditoria: riscos.mobilizacao: prazo (5.0) (5 dias úteis é prazo para entregar o Plano de Trabalho, não prazo de início/mobilização.). Nota do auditor: Todos os trechos do gabarito existem nas páginas indicadas. Faltou consórcio vedado (12.2 e). Itens de BDI usam limite máximo do licitante, não BDI do orçamento. Não há visita técnica nem garantia de proposta no edital. Certidões trabalhista, estadual, municipal e de falência não são exigidas (só CNPJ, federal e FGTS). Resolução 689/2026 anexa confirma PL 20% e índices 1,00 para pesquisa de vazamento acima de R$ 5,143 mi. Auditoria independente (Opus): 7 acrescenta, 44 confirma, 1 corrige, 1 remove. Removido pela auditoria: riscos.exigencia_operacional: gps (arbitragem (Fable 5.2): O texto diz \"Recomenda-se uso de app que possibilite o rastreamento de rota por GPS\": é recomendação, não exigência. O obrigatório (registro por aplicativo de celular) já está em riscos[14].).",
   "exigencias": {
     "atestados": [
       {
@@ -37,7 +37,7 @@
       {
         "descricao": "CAT profissional: execução de pesquisa e detecção de vazamentos em redes de distribuição de água",
         "quantidade": null,
-        "unidade": "un",
+        "unidade": null,
         "trecho": "A Proponente deverá comprovar na data estipulada para a entrega desta documentação, a experiência de um ou mais profissionais aptos a executar o objeto, com registro no órgão profissional competente, por meio de CAT emitida pelo CREA ou pelo respectivo conselho de classe",
         "pagina": 13,
         "quantidade_sem_lastro": false,
@@ -259,6 +259,16 @@
         "origem": "",
         "divergencia": "",
         "verificacao": ""
+      },
+      {
+        "valor": "vinculo_profissional",
+        "trecho": "Comprovar o vínculo do(s) profissional(ais) responsável(eis) técnico(s), indicado(s) no Modelo C, por meio da apresentação dos documentos (ou fotocópias autenticadas) abaixo relacionados:",
+        "pagina": 20,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
       }
     ],
     "indices_contabeis": [
@@ -469,17 +479,6 @@
       },
       {
         "campo": "exigencia_operacional",
-        "tipo": "gps",
-        "descricao": "",
-        "numero": null,
-        "unidade": "",
-        "trecho": "Recomenda-se uso de app que possibilite o rastreamento de rota por GPS para desenhar o caminho exato percorrido no mapa; o registro de tempo e duração, com horário de início e fim da pesquisa, comprovando o tempo de trabalho dedicado àquela área",
-        "pagina": 69,
-        "conflito": false,
-        "numero_sem_lastro": false
-      },
-      {
-        "campo": "exigencia_operacional",
         "tipo": "relatorio",
         "descricao": "",
         "numero": null,
@@ -508,6 +507,72 @@
         "unidade": "",
         "trecho": "Será definida sistemática para registro e comprovação dos trechos percorridos pela equipe de pesquisa, por meio de app com desenho no mapa, independente da forma de remuneração adotada.",
         "pagina": 78,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "suspensão de licitar e impedimento de contratar com a Sanepar",
+        "numero": null,
+        "unidade": "",
+        "trecho": "IV - suspensão do direito de participar de licitação e impedimento de contratar com a Sanepar, por até 02 (dois) anos;",
+        "pagina": 28,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "sla",
+        "descricao": "início da detecção após aprovação dos relatórios",
+        "numero": "48",
+        "unidade": "horas",
+        "trecho": "Esta atividade deverá ser iniciada no prazo máximo de 48 horas após a aprovação dos relatórios de medição de vazão e pressão – antes da detecção",
+        "pagina": 65,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "relatorio",
+        "descricao": "entrega dos relatórios após a retirada dos equipamentos",
+        "numero": "10",
+        "unidade": "dias uteis",
+        "trecho": "Os relatórios citados no item anterior, deverão ser entregues num prazo máximo de 10 (dez) dias úteis após a retirada dos equipamentos",
+        "pagina": 68,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "equipamento",
+        "descricao": "equipamentos mínimos para detecção acústica",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Sempre que for utilizada a técnica de detecção acústica de vazamentos, seja como técnica principal ou complementar, as equipes devem dispor dos seguintes equipamentos:",
+        "pagina": 74,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "veiculo",
+        "descricao": "veículos com idade máxima de fabricação de 5 anos",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O (s) veículo (s) deverá (ão) estar em condição ideal de operação, e possuir idade máxima de fabricação de 5 anos.",
+        "pagina": 74,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "equipe",
+        "descricao": "equipe de no mínimo dois profissionais",
+        "numero": null,
+        "unidade": "",
+        "trecho": "A remuneração é realizada por hora de equipe trabalhada, referente a uma equipe de no mínimo dois profissionais.",
+        "pagina": 82,
         "conflito": false,
         "numero_sem_lastro": false
       }
@@ -545,7 +610,7 @@
       }
     ]
   },
-  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "origem": "referencia:sonnet-4-6+auditoria:opus+arbitragem:fable-5-2",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -578,232 +643,262 @@
     "2c764eac6625": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "PL >= 20% do valor da proposta (22.3.3); teto 20% x R$ 5.473.567,68 = 1.094.713,54 coerente. Bate com a Resolução 689/2026 categoria F, valor > R$ 5.143.000."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "8044ad5f84f6": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "5% do valor total do contrato."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c55d450db33c": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Item 4.1: execução 720 dias (vigência 840 dias, separada)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "48bf6e0eeba7": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Preço máximo admitido R$ 5.473.567,68."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "e24264435e5e": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "12.2 e): consórcio vedado; gabarito deixou null."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "0b1cbecff01d": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Lote único sem cota/reserva; só tratamento da LC 123 no julgamento. Trecho é fraco (remissão), mas o enum está certo."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "989cc3a706f7": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "39.1."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "0843b63d3bd9": {
       "fonte": "auditoria",
-      "veredito": "duvida",
-      "motivo": "Trecho cita a Gerência Regional de Ponta Grossa (área de abrangência regional, pode incluir vários municípios); não diz que a execução é só no município de Ponta Grossa."
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Objeto (item 3): área de abrangência da Gerência Regional de Ponta Grossa; o TR (itens 9/10) fala em serviços na sede da Gerência e em localidades do Anexo 12, que não está no texto. Ponta Grossa é o único município nomeado e é local de execução (sede da regional), embora não o único."
     },
     "b91da1bad732": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Quadro A (técnico-operacional): 1.500.000 m = 1500 km, admite somatório."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "b4d9121d2eea": {
       "fonte": "auditoria",
       "veredito": "corrige",
-      "motivo": "Atestado profissional (CAT) existe, mas a descrição copiou o caput; o serviço exigido é o do Quadro B, sem quantidade. (antes: A Proponente deverá comprovar na data estipulada para a entrega desta documentação, a experiência de um ou mais profissionais aptos a executar o objeto, com registro no órgão profissional competente, por meio de CAT emitida pelo CREA ou…)"
+      "motivo": "arbitragem (Fable 5.2): Exigência real (22.2.3.1 e Quadro B, capacidade técnico-profissional por CAT), sem quantidade. O texto não traz unidade nem quantidade: `unidade` deve ser null, não \"un\". (antes: CAT profissional: execução de pesquisa e detecção de vazamentos em redes de distribuição de água)"
     },
     "85a038399fab": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "22.1.2."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "96d965fced36": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "22.2.1.2 registro da empresa no CREA."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "2fdd2feb44df": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "22.3.1."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c43ccafd8591": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "22.4.2 CND federal/dívida ativa."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "184866f3cf3b": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "22.4.3 CRF."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "3496e52b23aa": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Modelo E inclui a declaração do art. 7º XXXIII CF (não emprega menor). Obs.: 23.1 diz que a falta do 22.5.2 não é eliminatória."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "1cc3b3c26f0f": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "22.4.1 CNPJ."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "232c5dabb234": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "22.1.1 (registro comercial/empresário individual)."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "68b39e8dcf1e": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "22.2.1 indicação do RT (Modelo C)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "ee9544b98022": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Registro dos profissionais no CREA (22.2.1.2)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "018b001a2b81": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 8.6: RT certificado nível 3 ABENDI (execução, não habilitação; e 8.6 c permite dispensa conforme tecnologia)."
+      "motivo": "arbitragem (Fable 5.2): TR 8.6 a): o responsável técnico do contrato \"deve ser certificado no nível 3\" SNQC-END/ABENDI. Exigência sobre o profissional = certificacao_abendi (a alínea c só prevê dispensa caso a caso)."
+    },
+    "8254a76a10c0": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Item 27.7.1: a contratada deve comprovar o vínculo dos responsáveis técnicos (CTPS, contrato de prestação de serviço ou contrato social). Forma de vínculo exigida; o gabarito não tinha vinculo_profissional."
     },
     "e4668513e668": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "LG >= 1,00."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "083c3b5a573e": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "LC >= 1,00."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "695eee369136": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "EG <= 1,00."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "58a3337d170c": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Maior desconto por lote."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "f1835f847269": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Modo fechado."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c5d5bc37b725": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Início da execução em até 30 dias do contrato."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "58ba97bcc03a": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Pagamento em 30 dias do faturamento."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "8c837e546dba": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa 2% recurso procrastinatório."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "9e01bdd5ae32": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa 5% recusa em assinar."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "dbdcc57f9233": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa 2% não regularização ME/EPP."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "da3a2cab3973": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa 5% atraso na garantia."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "877a9b25a4e3": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Mesma condição de pagamento, repetida na minuta (duplicata do riscos[5])."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "6bb913384074": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Duplicata do riscos[6] (minuta)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "f0944f249e8b": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Duplicata do riscos[8] (minuta)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "180c702e60aa": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Duplicata do riscos[9] (minuta)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "4c294a78631d": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Rescisão por inexecução, sanção pela IT/ENG/0065 (sem percentual no edital)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "a8c5f76c2149": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "Reajuste existe, mas o edital dá os índices (fórmula 0,53 INCC-MO + 0,47 IPCA, anual); o trecho escolhido só fala da nulidade de periodicidade inferior a 1 ano. (antes: )"
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Item 40.4.1: fórmula de reajuste com A = INCC Mão de Obra (peso 0,53). Índice de reajuste literal na página 32."
     },
     "3dcf8d8b41d1": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Registro de trechos por aplicativo de celular é obrigatório (TR 6.2.3)."
-    },
-    "2c87686d2099": {
-      "fonte": "auditoria",
-      "veredito": "duvida",
-      "motivo": "O GPS é só recomendado ('Recomenda-se'); o obrigatório é app com desenho no mapa (TR 8.10 f, p. 78). Decidir se recomendação conta como exigência."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "27032c12e550": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Relatórios em meio digital, guardados 5 anos."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "88e2ff364870": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Segundo índice da fórmula de reajuste."
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Item 40.4.1: fórmula de reajuste com B = IPCA (peso 0,47). Índice de reajuste literal na página 32."
     },
     "9be52feeeb61": {
       "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "63bbaeae3e80": {
+      "fonte": "auditoria",
       "veredito": "acrescenta",
-      "motivo": "Exigência firme de rastreamento do trajeto (substitui o GPS 'recomendado')."
+      "motivo": "arbitragem (Fable 5.2): Item 36.1, IV: suspensão de licitar e impedimento de contratar por até 2 anos. Sanção sem percentual, sem falar em multa nem rescisão = `outra`; o gabarito não tinha."
+    },
+    "83474a1cfe81": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): TR 5.3.2 a): a detecção deve começar em no máximo 48 horas após a aprovação dos relatórios. Prazo de atendimento com número = sla 48 horas."
+    },
+    "931ada2e88a6": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): TR 5.5 i): relatórios entregues em no máximo 10 dias úteis após a retirada dos equipamentos. Exigência de relatório com prazo; diferente de riscos[16] (meio digital, sem número)."
+    },
+    "4593216fcb9b": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): TR 8.5 c): lista de equipamentos mínimos que as equipes devem dispor (haste de escuta, geofone, correlacionador...). Equipamento mínimo exigido; o gabarito não tinha."
+    },
+    "bb1d76cd31ff": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): TR 8.4 a): veículos com idade máxima de 5 anos (ou CIT). Requisito mínimo de veículo; sem quantidade mínima, numero null."
+    },
+    "1a0a45d637c5": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): TR 9.9: equipe de no mínimo dois profissionais. Equipe mínima exigida; a quantidade está por extenso (\"dois\"), então numero null como no candidato."
     },
     "0bd5225860ac": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Impugnação até o 5º dia útil antes."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "5164e8f48203": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Esclarecimento até o 5º dia útil antes."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "694ef5a29130": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Sessão 15/12/2026 10h30."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     }
   },
   "fora_da_metrica": ""

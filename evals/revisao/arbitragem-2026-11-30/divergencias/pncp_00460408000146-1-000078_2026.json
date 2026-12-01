@@ -1,0 +1,24 @@
+{
+ "edital": "pncp~00460408000146-1-000078/2026",
+ "disputas_ref": [
+  {
+   "campo": "subcontratacao",
+   "indice": null,
+   "metrica": "subcontratacao",
+   "item": {
+    "valor": "vedada",
+    "trecho": "A contratada não poderá, no todo ou em parte, subcontratar suas obrigações ou ceder a terceiros a execução do objeto desta Ata, sem prévia autorização por escrito da CONTRATANTE.",
+    "pagina": 19,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": "",
+    "percentual_maximo": null,
+    "numero_sem_lastro": false
+   },
+   "motivo": "duvida da auditoria"
+  }
+ ],
+ "candidatos": []
+}

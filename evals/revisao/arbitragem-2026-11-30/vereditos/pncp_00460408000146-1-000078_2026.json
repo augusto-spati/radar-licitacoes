@@ -1,0 +1,25 @@
+{
+ "edital": "pncp~00460408000146-1-000078/2026",
+ "disputas_ref": [
+  {
+   "campo": "subcontratacao",
+   "indice": null,
+   "veredito": "corrige",
+   "motivo": "O item 5.1 só proíbe subcontratar \"sem prévia autorização por escrito\" e a frase seguinte trata da \"autorização de subcontratação concedida\": é admitida mediante autorização, sem limite escrito. Mesmo critério de outro edital do gabarito (\"vedada ... sem o expresso consentimento\" = permitida).",
+   "correcao": {
+    "valor": "permitida",
+    "trecho": "A contratada não poderá, no todo ou em parte, subcontratar suas obrigações ou ceder a terceiros a execução do objeto desta Ata, sem prévia autorização por escrito da CONTRATANTE.",
+    "pagina": 19,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": "",
+    "percentual_maximo": null,
+    "numero_sem_lastro": false
+   },
+   "pagina_verificada": 19
+  }
+ ],
+ "candidatos": []
+}

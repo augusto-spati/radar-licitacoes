@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 1 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 3 acrescenta, 32 confirma. Nota do auditor: Objeto é elaboração de Plano Municipal de Saneamento (consultoria/estudo), não obra. Sem balanço, sem índices, sem PL/capital mínimo, sem garantia de proposta. Vínculo exigido é 'empregatício' para toda a equipe mínima (7 perfis), o que é restritivo. O TR citado (item 12) não está no texto extraído.",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 1 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 3 acrescenta, 32 confirma. Nota do auditor: Objeto é elaboração de Plano Municipal de Saneamento (consultoria/estudo), não obra. Sem balanço, sem índices, sem PL/capital mínimo, sem garantia de proposta. Vínculo exigido é 'empregatício' para toda a equipe mínima (7 perfis), o que é restritivo. O TR citado (item 12) não está no texto extraído. Auditoria independente (Opus): 2 acrescenta, 34 confirma, 1 remove. Removido pela auditoria: qualificacao_pessoal: registro_crea (arbitragem (Fable 5.2): O trecho (10.1.5 a) pede CAT emitida pelo CREA com atestados da capacidade \"técnica/operacional da empresa\": é atestado técnico (já em atestados[0]), não exigência de registro do profissional no CREA. O único registro exigido é o da pessoa jurídica (alínea b, já em documentos como registro_conselho).).",
   "exigencias": {
     "atestados": [
       {
@@ -227,16 +227,6 @@
     },
     "qualificacao_pessoal": [
       {
-        "valor": "registro_crea",
-        "trecho": "Certidão de Acervo Técnico - CAT regularmente emitida pelo CREA (Conselho Regional de Engenharia e Agronomia), acompanhada de atestados emitidos por pessoa jurídica de direito público ou privado",
-        "pagina": 13,
-        "conflito": false,
-        "duvida": false,
-        "origem": "",
-        "divergencia": "",
-        "verificacao": ""
-      },
-      {
         "valor": "vinculo_profissional",
         "trecho": "documentos comprobatórios do vínculo empregatício e das qualificações individualizadas de cada profissional",
         "pagina": 13,
@@ -371,6 +361,28 @@
         "pagina": 13,
         "conflito": false,
         "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "conforme cronograma de desembolso, mediante entrega e aprovação de cada relatório",
+        "numero": null,
+        "unidade": "",
+        "trecho": "14.5. O pagamento será realizado conforme cronograma de desembolso (quadro 1)",
+        "pagina": 18,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "relatorio",
+        "descricao": "relatórios assinados pelo coordenador, com certificação digital ICP Brasil",
+        "numero": null,
+        "unidade": "",
+        "trecho": "6.3.Os relatórios a serem entregues deverão estar assinados pelo coordenador da",
+        "pagina": 25,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -406,7 +418,7 @@
       }
     ]
   },
-  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "origem": "referencia:sonnet-4-6+auditoria:opus+arbitragem:fable-5-2",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -439,177 +451,182 @@
     "ac1d8d782df6": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "19.1: 5% do valor global na assinatura."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "821b55991871": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Texto diz que vigência e execução dos serviços são 12 meses (exceção da regra 7 vale)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "af7027a741b4": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "R$ 336.622,80."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "b6e4e64f9714": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "20.1: visita não obrigatória; preâmbulo diz 'É opcional'."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "d1a6e1e15590": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "3.4.9: não poderão disputar pessoas jurídicas reunidas em consórcio. A marca de conflito não se justifica: só o 3.4.3 (art. 14) cita consórcio de novo."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "80b5cf121bfc": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Só tratamento favorecido, sem reserva."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "827aa59f9704": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Minuta 3.1: vedada."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c77cd6c5cf7c": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "PMSB de Santa Fé do Sul-SP."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "184a6e8dee26": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "10.1.5 a: CAT do CREA com atestados de serviços similares, sem quantidade (descrição longa, mas correta)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c50ba5a81319": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "10.1.2 b."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "fc859bc94cd4": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "10.1.3 b."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "6ec35091217d": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "10.1.3 c."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "d21f8f2d37d8": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "10.1.3 d."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "01c1470c2bf1": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "10.1.3 e."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "6d216b32fb47": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "10.1.3 f."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "10135f8b291d": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "10.1.4 a."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c5eadb428a53": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "10.1.5 b, registro da PJ no CREA."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "eac72f75e90d": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "10.1.6 f."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "8dfb6d829668": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "10.1.3 a, CNPJ."
-    },
-    "90946c0d71a6": {
-      "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "CAT pelo CREA implica profissional registrado no CREA."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "b72ad7fe1886": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "10.1.5 c: comprovação do vínculo empregatício de cada profissional da equipe mínima."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "768d2a7e7db3": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Menor preço global."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "93b5fc55aa51": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Modo aberto."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "d5dfd36c8064": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa de 0,5% a 30% do valor do contrato (piso no número)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "d595f1fa11b6": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa de 30% para fraude/declaração falsa (infrações da licitação)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "6aa4a1947ac9": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Pagamento em até 15 dias da liquidação da NF."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "6a7609957edc": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Reajuste IPCA após um ano, a pedido."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "290299d622de": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Descumprimento total: 20% a 30%."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "549aed89019e": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Rescisão por atraso superior a 5 dias."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "8a851a2cd3be": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Descumprimento parcial após advertência: 5% a 10%."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "f5e79c084580": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Descumprimento parcial com dano: 10% a 20%."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "b09715cd19bc": {
       "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "42ec6fe00b17": {
+      "fonte": "auditoria",
       "veredito": "acrescenta",
-      "motivo": "10.1.5 c: equipe mínima exigida já na habilitação, relevante para decidir participação."
+      "motivo": "arbitragem (Fable 5.2): Item 14.5: pagamento conforme cronograma de desembolso, mediante entrega e aprovação de cada relatório. Forma de pagamento que riscos[4] (prazo de 15 dias) não traz."
+    },
+    "0509367c64ca": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Minuta, 6.3 (e edital 14.4): relatórios assinados pelo coordenador da contratada, de forma eletrônica com certificação ICP Brasil. Exigência operacional de relatório ausente no gabarito."
     },
     "14729627f584": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Impugnação até 3 dias úteis antes."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "144ffe2b80b5": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Esclarecimento até 3 dias úteis antes."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "3efec2b0ce44": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Sessão 02/12/2026 às 09h00."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     }
   },
   "fora_da_metrica": ""

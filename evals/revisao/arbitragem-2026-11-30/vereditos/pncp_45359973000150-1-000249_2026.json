@@ -1,0 +1,66 @@
+{
+ "edital": "pncp~45359973000150-1-000249/2026",
+ "disputas_ref": [
+  {
+   "campo": "atestados",
+   "indice": 3,
+   "veredito": "confirma",
+   "motivo": "Item 10.4.3, c: atestado acervado pelo CREA/CAU em nome do profissional (capacidade técnico-profissional), com as parcelas de maior relevância e sem quantidade mínima; confere.",
+   "correcao": null,
+   "pagina_verificada": 15
+  }
+ ],
+ "candidatos": [
+  {
+   "ordem": 0,
+   "campo": "atestados",
+   "veredito": "rejeita",
+   "motivo": "Já coberto por atestados[0] (macromedidores, quantidade mínima de 2 un); o candidato é a mesma linha do quadro, com trecho truncado e sem quantidade.",
+   "item": null
+  },
+  {
+   "ordem": 1,
+   "campo": "atestados",
+   "veredito": "rejeita",
+   "motivo": "É o mesmo item de atestados[3] (atestado acervado em nome do profissional, p. 15).",
+   "item": null
+  },
+  {
+   "ordem": 2,
+   "campo": "qualificacao_pessoal",
+   "veredito": "rejeita",
+   "motivo": "O texto pede registro 'no CREA/CAU' como alternativa (um ou outro conselho), já registrado em qualificacao_pessoal[0] (registro_crea); lançar registro_cau à parte viraria exigência cumulativa que o edital não faz.",
+   "item": null
+  },
+  {
+   "ordem": 3,
+   "campo": "qualificacao_pessoal",
+   "veredito": "aceita",
+   "motivo": "TR (Qualificação Técnica-Profissional): o profissional detentor do acervo é indicado como responsável técnico e deve participar da execução; exigência de responsável técnico que o gabarito não tem.",
+   "item": {
+    "valor": "responsavel_tecnico",
+    "trecho": "O profissional indicado como responsável técnico deverá participar da execução do objeto",
+    "pagina": 53,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   }
+  },
+  {
+   "ordem": 4,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "Já coberto por riscos[2] (pagamento apurado em medição mensal, com prazo de 30 dias, p. 21); o TR só repete a medição mensal.",
+   "item": null
+  },
+  {
+   "ordem": 5,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "É o mesmo item de riscos[3] (reajuste pelo IPCA/IBGE após 12 meses, item 13.6.1.1, p. 21); a diferença é só a redação da descrição.",
+   "item": null
+  }
+ ]
+}

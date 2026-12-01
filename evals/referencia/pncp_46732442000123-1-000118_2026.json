@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 33 confirma, 1 corrige, 1 duvida. Nota do auditor: Edital de fornecimento e instalação de 1.500 hidrômetros (Descalvado/SP, FEHIDRO). O ponto mais grave é o atestado operacional com quantidade zerada: o edital pede 50% do quantitativo (750 hidrômetros). Capital e PL são alternativos (basta um). Declaração conjunta (i) cita capital mínimo por nº de empregados (Lei 6.019, art. 4º-B), regra de terceirização sem efeito prático aqui. Não há visita técnica nem garantia de proposta.",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 33 confirma, 1 corrige, 1 duvida. Nota do auditor: Edital de fornecimento e instalação de 1.500 hidrômetros (Descalvado/SP, FEHIDRO). O ponto mais grave é o atestado operacional com quantidade zerada: o edital pede 50% do quantitativo (750 hidrômetros). Capital e PL são alternativos (basta um). Declaração conjunta (i) cita capital mínimo por nº de empregados (Lei 6.019, art. 4º-B), regra de terceirização sem efeito prático aqui. Não há visita técnica nem garantia de proposta. Auditoria independente (Opus): 2 acrescenta, 38 confirma, 1 corrige.",
   "exigencias": {
     "atestados": [
       {
@@ -251,7 +251,7 @@
       "verificacao": ""
     },
     "subcontratacao": {
-      "valor": "vedada",
+      "valor": "permitida",
       "trecho": "Fica também expressamente proibido à CONTRATADA subcontratar, no todo ou em parte, a execução do objeto, sem prévia autorização escrita da CONTRATANTE",
       "pagina": 36,
       "conflito": false,
@@ -422,6 +422,28 @@
         "pagina": 32,
         "conflito": false,
         "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "rescisão unilateral nas hipóteses do art. 137 da Lei 14.133",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O Contrato será rescindido, unilateralmente, pela Administração Pública, independentemente de Interpelação Judicial ou Extrajudicial, salvo motivo de força maior, plenamente justificado, caso se verifique quaisquer das hipóteses arroladas no artigo 137 da Lei Federal nº 14.133",
+        "pagina": 14,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "rescisao",
+        "descricao": "rescisão por inexecução total ou parcial",
+        "numero": null,
+        "unidade": "",
+        "trecho": "A inexecução total ou parcial das obrigações contratuais ensejará sua rescisão, com as consequências legais, inclusive quanto à aplicação de sanções administrativas, conforme artigos 138 e 139 da referida Lei.",
+        "pagina": 37,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -457,7 +479,7 @@
       }
     ]
   },
-  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "origem": "referencia:sonnet-4-6+auditoria:opus+arbitragem:fable-5-2",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -490,197 +512,207 @@
     "d3c9e579242d": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "R$ 42.327,78 = 10% do valor estimado; é alternativo ao PL ('Capital ... ou Patrimônio Líquido'). Campo percentual poderia ser 10."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "d9989de135be": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Mesmo trecho; exigência é capital OU PL, não ambos."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "fdff4e4cea01": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Caução de 5% do valor da contratação (10.13)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "6093a5e58956": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "10 meses convertidos em 300 dias; trecho correto."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "584511b99a50": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "R$ 423.277,82 (coerente com capital de 10% = 42.327,78)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "fe0b256ebe60": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Único texto sobre a forma de participação (TR): proposta isolada, sugere que consórcio não é admitido; não há vedação expressa, por isso duvida=true."
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): O TR (p. 22) manda cada empresa apresentar proposta isoladamente, como única responsável; o edital não menciona consórcio em nenhum outro ponto. A leitura que cabe é a de vedação (o próprio item já está marcado com duvida=true)."
     },
     "efb17083dbfa": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Ampla concorrência; o 6.8 sobre cota reservada é cláusula de modelo sem item reservado."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "cae95bcc0c5f": {
       "fonte": "auditoria",
-      "veredito": "duvida",
-      "motivo": "Proíbe subcontratar 'sem prévia autorização escrita' e regula a subcontratação autorizada (14.2/14.3): é admitida mediante autorização, não vedada. Tende a 'permitida' condicionada; o enum não tem esse valor. Sugestão do auditor: permitida."
+      "veredito": "corrige",
+      "motivo": "arbitragem (Fable 5.2): A cláusula 14.2 só proíbe subcontratar \"sem prévia autorização escrita\" e regula a autorização (\"se concedida essa autorização...\"; 14.3 fala em revogar a autorização): é admitida mediante autorização, sem limite escrito. Mesmo critério de outro edital do gabarito. (antes: vedada)"
     },
     "4fb3d105fc6e": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Descalvado."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "e17af55a7c3a": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "Quantidade escrita é 50% da execução pretendida (objeto = 1.500 hidrômetros, logo 750 un.); o gabarito zerou a quantidade e a descrição é a frase genérica. O serviço exigido é fornecimento e instalação de hidrômetros DN ¾\" residenciais (itens de maior relevância). (antes: comprovação de capacidade técnica operacional da empresa para o fornecimento do objeto da presente licitação, através de atestado(s), expedido(s) por pessoa(s) jurídica(s) de direito público ou privado, devidamente registrado(s) no CREA…)"
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Item 8.2.3 b (p. 10): atestado compatível com o objeto com quantitativo mínimo de 50% da execução pretendida; o número escrito é 50 e a unidade do texto é %."
     },
     "b076e8edaaae": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Atestado/CAT do profissional, sem quantidade (null correto). Descrição deveria ser o serviço ('obra ou serviço semelhante e itens de maior relevância'), não o começo da frase."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "daf3c29b1197": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "8.2.1 b."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "fe40d94f7bfc": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "8.2.2 c."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "8d0dbc1aa031": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "8.2.2 d."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "8fb9a7ab2d41": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "8.2.2 e."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "49fd3dad73f7": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "8.2.2 f."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "3f7076dbebeb": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "8.2.2 g."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "4a0a4b0734df": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Registro da empresa no CREA (8.2.3 a)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "8bbb3fa0cc45": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "8.2.4 a."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "1c360353d2f3": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "8.2.4 b, 2 últimos exercícios."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "fcd66afbb030": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Declaração conjunta, alínea d."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "e62fbaf9a1b7": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "8.2.2 a."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "e6584da513b6": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Registro do profissional no CREA (c.2)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "2bc0a686748a": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Vínculo: sócio, empregado ou autônomo contratado (c.1)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "d5f2d49d97b4": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Indicação de responsável técnico de nível superior (8.2.3 c)."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c86291be3f86": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "LG >= 1."
+      "motivo": "arbitragem (Fable 5.2): Item b.2 (p. 11): LC, LG e SG com resultado \"igual ou maior que 01 (um)\" = >= 1."
     },
     "c86291be3f86-2": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "LC >= 1."
+      "motivo": "arbitragem (Fable 5.2): Item b.2 (p. 11): LC, LG e SG com resultado \"igual ou maior que 01 (um)\" = >= 1."
     },
     "c86291be3f86-3": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "SG >= 1."
+      "motivo": "arbitragem (Fable 5.2): Item b.2 (p. 11): LC, LG e SG com resultado \"igual ou maior que 01 (um)\" = >= 1."
     },
     "a9a3c54ea9b2": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Menor preço total do item."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "cb1f90293ecd": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Disputa aberta."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "f9fdb3a409de": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Medição, pagamento em até 10 dias."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "201184965b98": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Lista genérica de sanções do art. 156; o edital não fixa percentuais de multa."
+      "motivo": "arbitragem (Fable 5.2): Item 15.1 (p. 16) lista as sanções, sem percentual; o trecho fala em multa e não em rescisão, logo tipo multa."
     },
     "b9656f524598": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Equipes com no mínimo 2 funcionários."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "a0312bdc84c8": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Relatório anexo a cada medição."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "ca547550e0c6": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Veículo próprio ou vinculado (sem número)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "bc3c4293fdbb": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "IPCA/IBGE após 12 meses da assinatura."
+      "motivo": "arbitragem (Fable 5.2): Cláusula 4.3 da minuta (p. 32): reajuste pelo IPCA/IBGE após 12 meses da assinatura."
+    },
+    "e98968144979": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Item 10.14 (p. 14): hipótese de rescisão unilateral (art. 137); o gabarito não tem item de rescisão. O trecho escreve \"rescindido\", sem a palavra \"rescisão\" nem \"multa\", por isso fica tipo outra, pela convenção da métrica."
+    },
+    "1b90d69d0d57": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Cláusula 16.2 da minuta (p. 37): rescisão por inexecução total ou parcial; o gabarito não tem penalidade de rescisão."
     },
     "50c17b0233a8": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Impugnação até 3 dias úteis antes."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "50c17b0233a8-2": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Esclarecimento, mesmo trecho."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "47d066efcc41": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Data da sessão não registrada."
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Extrato (p. 1): abertura da sessão em 19 de novembro de 2.026, às 08h30min."
     }
   },
   "fora_da_metrica": ""

@@ -1,0 +1,258 @@
+{
+ "edital": "sanepar~OE-337/26",
+ "disputas_ref": [
+  {
+   "campo": "atestados",
+   "indice": 1,
+   "metrica": "atestados",
+   "item": {
+    "descricao": "Assentamento de tubulação para Sistema de Abastecimento de Água ou Sistema de Esgotamento Sanitário, com diâmetro igual ou superior a 50 mm.",
+    "quantidade": null,
+    "unidade": "un",
+    "trecho": "Assentamento de tubulação para Sistema de Abastecimento de Água ou Sistema de Esgotamento Sanitário, com diâmetro igual ou superior a 50 mm.",
+    "pagina": 13,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": true,
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 4,
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "multa por recurso procrastinatório",
+    "numero": "2.0",
+    "unidade": "%",
+    "trecho": "em decorrência da interposição de recursos meramente procrastinatórios, multa correspondente a 2% (dois por cento) do valor máximo estabelecido para a licitação em questão",
+    "pagina": 32,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 5,
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "multa por não regularização de habilitação no prazo",
+    "numero": "2.0",
+    "unidade": "%",
+    "trecho": "em decorrência da não regularização da documentação de habilitação, nos termos do artigo 43, § 1° da Lei Complementar n° 123/2006 e suas atualizações, no prazo de até 5 (cinco) dias úteis, prorrogáveis pelo mesmo período, a pedido justificado da Licitante, multa correspondente a 2% (dois por cento) do valor máximo estabelecido para a licitação em questão",
+    "pagina": 32,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 10,
+   "metrica": "riscos.reajuste",
+   "item": {
+    "campo": "reajuste",
+    "tipo": "",
+    "descricao": "INCC (fórmula paramétrica com IPA-DI e INCC-DI), anual",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Nos termos da Lei nº 10.192/2001, é nulo de pleno direito qualquer estipulação de reajuste ou correção monetária de periodicidade inferior a 1 (um) ano",
+    "pagina": 36,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  }
+ ],
+ "candidatos": [
+  {
+   "campo": "atestados",
+   "metrica": "atestados",
+   "item": {
+    "descricao": "Assentamento de tubulação para Sistema de Abastecimento de Água ou Sistema",
+    "quantidade": null,
+    "unidade": null,
+    "trecho": "Assentamento de tubulação para Sistema de Abastecimento de Água ou Sistema",
+    "pagina": 13,
+    "quantidade_sem_lastro": true,
+    "descricao_sem_lastro": true,
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "qualificacao_pessoal",
+   "metrica": "qualificacao_pessoal",
+   "item": {
+    "valor": "vinculo_profissional",
+    "trecho": "Comprovar o vínculo do(s) profissional(ais) responsável(eis) técnico(s), indicado(s) no Modelo",
+    "pagina": 20,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "outra",
+    "descricao": "sanções por recusa em assinar o contrato",
+    "numero": null,
+    "unidade": "",
+    "trecho": "A recusa em assinar o contrato implica na imposição das sanções previstas no Art. 217, Inciso",
+    "pagina": 19,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "multa moratória e compensatória",
+    "numero": null,
+    "unidade": "",
+    "trecho": "II - multa moratória;\nIII - multa compensatória;",
+    "pagina": 31,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.reajuste",
+   "item": {
+    "campo": "reajuste",
+    "tipo": "",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "É nula de pleno direito qualquer estipulação de reajuste ou correção monetária de periodicidade inferior a 1 (um) ano.",
+    "pagina": 58,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.exigencia_operacional",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "sla",
+    "descricao": "",
+    "numero": "24.0",
+    "unidade": "h",
+    "trecho": "problemas relacionados à segurança em até 24 h.",
+    "pagina": 71,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.pagamento",
+   "item": {
+    "campo": "pagamento",
+    "tipo": "",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Os pagamentos serão mensais, mediante a apresentação pela contratada, e validação",
+    "pagina": 72,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.exigencia_operacional",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "relatorio",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Relatório fotográfico das frentes de trabalho.",
+    "pagina": 72,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "",
+    "numero": "0.1",
+    "unidade": "%",
+    "trecho": "Multa de 0,1% ao dia sobre o valor pago em atraso, incidentes a partir do primeiro dia subsequente ao vencimento da obrigação, limitada a 2%.",
+    "pagina": 29,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.reajuste",
+   "item": {
+    "campo": "reajuste",
+    "tipo": "orcamento",
+    "descricao": "",
+    "numero": "12.0",
+    "unidade": "meses",
+    "trecho": "Para a obtenção dos índices de reajuste será utilizado como termo inicial a data da referência orçamentária \n(01/12/2025) utilizada pela Contratante para a formação do orçamento estimado e como termo final o \nmesmo mês do ano subsequente.",
+    "pagina": 58,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  }
+ ]
+}

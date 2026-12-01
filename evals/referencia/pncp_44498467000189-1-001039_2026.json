@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 3 acrescenta, 34 confirma, 8 corrige, 2 remove. Removido pela auditoria: soma_em_consorcio: patrimonio_liquido_minimo (Texto padrão condicional ('Quando permitida a participação de consórcio') num edital que veda consórcio (2.6.8): não há soma a aplicar.). Removido pela auditoria: soma_em_consorcio: capital_social_minimo (Idem: consórcio vedado.). Nota do auditor: Edital com 2 lotes (infraestrutura viária e iluminação) e exigências diferentes por lote. Capital/PL, garantia de proposta, prazo e atestados mudam por lote, mas o gabarito escalar guarda só o LOTE 01. Erros graves: (1) os quatro atestados de habilitação perderam as quantidades mínimas (530,40 m³; 106,08 m³; 8 un; 41 un) que estão no próprio trecho; (2) garantia_proposta_percentual recebeu reais (15509.2) num campo de percentual; (3) faltou o valor estimado. Os índices usam '>' estrito, e o gabarito está certo. Objeto é obra viária e elétrica, não saneamento.",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 3 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 3 acrescenta, 34 confirma, 8 corrige, 2 remove. Removido pela auditoria: soma_em_consorcio: patrimonio_liquido_minimo (Texto padrão condicional ('Quando permitida a participação de consórcio') num edital que veda consórcio (2.6.8): não há soma a aplicar.). Removido pela auditoria: soma_em_consorcio: capital_social_minimo (Idem: consórcio vedado.). Nota do auditor: Edital com 2 lotes (infraestrutura viária e iluminação) e exigências diferentes por lote. Capital/PL, garantia de proposta, prazo e atestados mudam por lote, mas o gabarito escalar guarda só o LOTE 01. Erros graves: (1) os quatro atestados de habilitação perderam as quantidades mínimas (530,40 m³; 106,08 m³; 8 un; 41 un) que estão no próprio trecho; (2) garantia_proposta_percentual recebeu reais (15509.2) num campo de percentual; (3) faltou o valor estimado. Os índices usam '>' estrito, e o gabarito está certo. Objeto é obra viária e elétrica, não saneamento. Auditoria independente (Opus): 3 acrescenta, 44 confirma, 1 corrige.",
   "exigencias": {
     "atestados": [
       {
@@ -94,12 +94,12 @@
       "verificacao": ""
     },
     "garantia_proposta_percentual": {
-      "numero": "1.0",
+      "numero": null,
       "trecho": "Documento que comprove a garantia da proposta no valor de R$ 15.509,20 (quinze mil e quinhentos e nove reais e vinte centavos) para o LOTE 01",
       "pagina": 30,
-      "conflito": true,
-      "observacao": "valor em reais: R$ 15.509,20 (lote 01) e R$ 4.505,05 (lote 02) = 1% do estimado de cada lote; o % não está escrito",
-      "numero_sem_lastro": true,
+      "conflito": false,
+      "observacao": "valor em reais: R$ 15.509,20 (lote 01) e R$ 4.505,05 (lote 02); o % não está escrito (equivale a 1% do estimado de cada lote)",
+      "numero_sem_lastro": false,
       "percentual": null,
       "base_percentual": "",
       "teto_do_edital": false,
@@ -485,6 +485,39 @@
         "pagina": 40,
         "conflito": false,
         "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "impedimento de licitar e contratar por até 3 anos",
+        "numero": null,
+        "unidade": "",
+        "trecho": "impedirá o responsável de licitar e contratar no âmbito da Administração Pública direta e indireta do ente federativo a qual pertencer o órgão ou entidade, pelo prazo máximo de 3 (três) anos.",
+        "pagina": 18,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "rescisao",
+        "descricao": "rescisão por recusa em entregar os serviços",
+        "numero": null,
+        "unidade": "",
+        "trecho": "A CONTRATADA não poderá se recusar a entregar os serviços, sob nenhum pretexto, sob pena de rescisão do presente contrato",
+        "pagina": 38,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "conforme medições, mediante fatura e comprovantes de FGTS e INSS",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Os pagamentos serão efetuados em conformidade com as medições, mediante a apresentação dos originais da fatura",
+        "pagina": 38,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -520,7 +553,7 @@
       }
     ]
   },
-  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "origem": "referencia:sonnet-4-6+auditoria:opus+arbitragem:fable-5-2",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -553,227 +586,242 @@
     "f42c4c1a4681": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "R$ 155.000,00 para o LOTE 01 (capital OU PL, art. 69 §4º). O LOTE 02 exige R$ 45.000,00, que o objeto escalar não guarda (conflito=true está certo)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "a9b1d3772017": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Idem: R$ 155.000,00 no LOTE 01, R$ 45.000,00 no LOTE 02, alternativo ao capital."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "8c78987983e7": {
       "fonte": "auditoria",
       "veredito": "corrige",
-      "motivo": "O campo é PERCENTUAL e recebeu um valor em reais (15509.2). O edital dá R$ 15.509,20 (LOTE 01) e R$ 4.505,05 (LOTE 02), ambos 1% do estimado de cada lote, mas não escreve '1%'. Lido como percentual, '15509%' é absurdo. (antes: 15509.2)"
+      "motivo": "arbitragem (Fable 5.2): O edital exige garantia de proposta, mas só em reais (R$ 15.509,20 no lote 01 e R$ 4.505,05 no lote 02); nenhum percentual está escrito. O 1% é conta feita sobre o valor do lote, não texto: numero vai a null. (antes: 1.0)"
     },
     "ca5c133934e6": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "5% do valor do contrato."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "e6241f946501": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "8 meses no LOTE 01 (240 dias) e 4 meses no LOTE 02; conflito sinalizado. A vigência é de 12 meses, à parte."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "591eaf7f54ea": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Valor estimado ausente no gabarito; o texto só traz os valores por lote (regra 9)."
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Sob \"VALOR TOTAL ESTIMADO DA CONTRATAÇÃO\" o edital só traz os valores por lote (R$ 1.550.920,84 e R$ 450.505,01); o total não está escrito em lugar nenhum. Pela regra 9, vale o valor que o texto traz; o do LOTE 01 confere."
     },
     "b7ed57ebacb0": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Vistoria recomendada, mas substituível por declaração (TR 1.5, art. 63 §3º): facultativa."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "3e66e4d75f79": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "2.6.8 lista 'pessoas jurídicas reunidas em consórcio' entre quem não pode disputar. O 7.3 é texto padrão ('quando permitida')."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "9a016cab1c90": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Só tratamento favorecido; nenhum lote reservado."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "9dd689e3c0e5": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Subcontratação não admitida."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "1c576df9cb2a": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Igaraçu do Tietê/SP."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "47d24a621d6e": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "O trecho traz o quantitativo mínimo (530,40 m³, 50% da parcela, item 8.32.2), mas o gabarito zerou a quantidade com quantidade_sem_lastro=true. Vale só para o LOTE 01. (antes: Sub base ou base solo brita c/cim)"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "06100ceab3db": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "Quantidade de 106,08 m³ está no trecho e foi zerada (LOTE 01). (antes: Camada de rolamento em concreto betuminoso usinado quente – CBUQ – espessura 4cm: 106,08m³.)"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "28380241e182": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "Quantidade de 8 unidades está no trecho e foi zerada (LOTE 02). (antes: Poste de concreto circular, 200Kg, H=9,00m: 8 unidades.)"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "6add77357386": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "Quantidade de 41 unidades está no trecho e foi zerada (LOTE 02). (antes: Luminária pública LED retangular para poste, fluxo luminoso de 14200 a 18000 Im, eficiência mínima de 120 Im/W – potência de 100 W/120 W: 41 unidades.)"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "aaaad3eb7cab": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Atestado técnico-profissional do RT, certificado pelo CREA/CAU (8.32.3), sem quantidade."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c6f89da0cef9": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Contrato social."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "223d0bd3f657": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Certidão federal."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "de38f5eeca21": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "FGTS."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "f4881103f5d7": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "CNDT."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c238f11702ee": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Certidão estadual."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "f3706577e91b": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Certidão municipal."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "a6e9f5429653": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Falência, até 90 dias."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "d7e4a7621e9c": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Balanço do último exercício."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "e3c33395eb08": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Registro da PJ e dos RTs no CREA/CAU."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "27ece3403757": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Declaração do art. 7º, XXXIII."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "577e537bfb0b": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Alvará de licença e localização (8.36)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "5d0e66531299": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Indica RT com atestado (8.32.3)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "827ab622bf4e": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Vínculo por CTPS/contrato de trabalho ou contrato social (8.33)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c4439746b70f": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Exige também o registro dos RTs no CREA/CAU, não só o da PJ."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "aae2f4603c51": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "ILG > 1,00 (estrito)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "fd1a1c8b07e4": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "ILC > 1,00 (estrito)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "33b22c0699e5": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "IEG < 0,50."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "36c454d51175": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Menor preço."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "72a2997fd2fb": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Modo aberto."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "200fba97f415": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa de 0,5% a 15% para infrações do licitante (9.1.1 a 9.1.3); o número é o teto."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "03ff3d3de209": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa de 15% a 30% (9.1.4 a 9.1.8)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "ad89c3e92018": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Pagamento em 30 dias da liquidação (medição mensal)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c0ba2c52a3ed": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "É multa moratória; tipo 'outra' errado. (antes: multa por atraso na entrega (0.5))"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "412d0d63c8b2": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "É multa moratória; tipo 'outra' errado. (antes: multa por atraso na execução (0.5))"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c55ab17f787b": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "É multa diária; tipo 'outra' errado. (antes: multa por execução em desacordo com especificações técnicas (0.5))"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "18b8b7850500": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Impedimento de até 3 anos mais multa de 10% sobre o saldo do contrato."
+      "motivo": "arbitragem (Fable 5.2): Minuta do contrato: impedimento de licitar por até 3 anos \"sem prejuízo da multa de 10% (dez por cento) sob o saldo remanescente do contrato\". Multa com percentual, texto literal."
+    },
+    "860c64344ef9": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Item 9.7 do edital: impedimento de licitar e contratar por até 3 anos para as infrações 9.1.1 a 9.1.3. Sanção sem percentual, na fase de licitação; riscos[8] trata da multa de 10% da minuta do contrato."
+    },
+    "98c49157eef4": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Minuta do contrato: recusa em entregar os serviços \"sob pena de rescisão do presente contrato\". Hipótese de rescisão ausente no gabarito."
+    },
+    "38b18113a8fa": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Minuta do contrato: pagamento conforme as medições, mediante fatura e comprovantes de FGTS e INSS. Forma de medição que riscos[4] (prazo de 30 dias) não traz."
     },
     "d2e45c624d91": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Sessão em 11/12/2026, 09:00."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "e56b14533d25": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Vistoria até 10/12/2026."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "70c098d707a7": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Prazo de impugnação (10.1)."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     }
   },
   "fora_da_metrica": ""

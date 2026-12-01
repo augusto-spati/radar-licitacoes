@@ -1,0 +1,176 @@
+{
+ "edital": "pncp~20920575000130-1-000039/2026",
+ "disputas_ref": [
+  {
+   "campo": "atestados",
+   "indice": 3,
+   "veredito": "corrige",
+   "motivo": "Item 14.9.5 (p. 21) é exigência real (CAT de projeto de SAA, capacidade técnico-profissional), mas \"sem exigência de quantitativos mínimos\": não há quantidade nem unidade no texto, logo unidade nula (como o próprio gabarito faz na repetição da p. 65, atestados[7]).",
+   "correcao": {
+    "descricao": "Elaboração de projeto de sistema de abastecimento de água com unidades de captação, tratamento ou distribuição (sem quantitativo mínimo)",
+    "quantidade": null,
+    "unidade": null,
+    "trecho": "a licitante deverá indicar profissional legalmente habilitado, detentor de Certidão de Acervo Técnico – CAT referente à elaboração de projeto de sistema de abastecimento de água que contemple unidades de captação, tratamento ou distribuição, sem exigência de quantitativos mínimos.",
+    "pagina": 21,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "pagina_verificada": 21
+  },
+  {
+   "campo": "riscos",
+   "indice": 7,
+   "veredito": "confirma",
+   "motivo": "Item 20.8 (p. 28): INCC-M/FGV, data-base julho de 2025 (mês do orçamento), interregno mínimo de 12 meses.",
+   "correcao": null,
+   "pagina_verificada": 28
+  },
+  {
+   "campo": "riscos",
+   "indice": 8,
+   "veredito": "confirma",
+   "motivo": "TR (p. 63), inciso I: multa de mora de 0,1% do valor do contrato por dia de atraso.",
+   "correcao": null,
+   "pagina_verificada": 63
+  },
+  {
+   "campo": "riscos",
+   "indice": 10,
+   "veredito": "confirma",
+   "motivo": "TR (p. 63), inciso III: 10% do valor do contrato por inexecução parcial com grave dano.",
+   "correcao": null,
+   "pagina_verificada": 63
+  },
+  {
+   "campo": "riscos",
+   "indice": 11,
+   "veredito": "confirma",
+   "motivo": "TR (p. 63), inciso IV: 20% do valor do contrato por inexecução total.",
+   "correcao": null,
+   "pagina_verificada": 63
+  },
+  {
+   "campo": "riscos",
+   "indice": 12,
+   "veredito": "confirma",
+   "motivo": "Cláusula 3.2 da minuta: INCC-M/FGV, data-base julho de 2025, interregno de 12 meses. Valores conferem; ressalva: a cláusula começa na p. 79 e o \"12 (doze) meses\" já cai na p. 80 (o trecho atravessa a quebra de página).",
+   "correcao": null,
+   "pagina_verificada": 79
+  },
+  {
+   "campo": "prazos_processo",
+   "indice": 1,
+   "veredito": "corrige",
+   "motivo": "Item 4.1 (p. 5): prazo relativo de 3 dias úteis antes da abertura. A data 27/01/2027 está no texto, mas a normalização do sistema deixa o prazo só relativo quando há dias_antes (data nula); com os dois campos preenchidos nenhuma extração casa com o item.",
+   "correcao": {
+    "tipo": "impugnacao",
+    "data": null,
+    "hora": null,
+    "data_fim": null,
+    "dias_antes": 3,
+    "dias_uteis": true,
+    "trecho": "até o 3º (terceiro) dia útil que anteceder a data de abertura do certame, isto é, até 27/01/2027",
+    "pagina": 5
+   },
+   "pagina_verificada": 5
+  },
+  {
+   "campo": "prazos_processo",
+   "indice": 2,
+   "veredito": "corrige",
+   "motivo": "Item 4.1 (p. 5) vale também para esclarecimentos: 3 dias úteis antes da abertura. Mesma correção do item de impugnação: prazo só relativo, data nula.",
+   "correcao": {
+    "tipo": "esclarecimento",
+    "data": null,
+    "hora": null,
+    "data_fim": null,
+    "dias_antes": 3,
+    "dias_uteis": true,
+    "trecho": "até o 3º (terceiro) dia útil que anteceder a data de abertura do certame, isto é, até 27/01/2027",
+    "pagina": 5
+   },
+   "pagina_verificada": 5
+  },
+  {
+   "campo": "prazos_processo",
+   "indice": 3,
+   "veredito": "confirma",
+   "motivo": "Item 14.9.7.1 (p. 21): a vistoria facultativa deve ser agendada até 3 dias úteis antes da sessão; prazo relativo da visita.",
+   "correcao": null,
+   "pagina_verificada": 21
+  }
+ ],
+ "candidatos": [
+  {
+   "ordem": 0,
+   "campo": "qualificacao_pessoal",
+   "veredito": "rejeita",
+   "motivo": "O item 14.9.1 aceita CREA ou CAU como alternativa: é uma exigência só de registro do profissional, já coberta por qualificacao_pessoal[0] (registro_crea, mesmo trecho). O gabarito segue esse critério em todos os editais com \"CREA ou CAU\"."
+  },
+  {
+   "ordem": 1,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Item 17.2.2 (p. 24): sanção de impedimento de licitar e contratar por até 3 anos; não há item igual no gabarito. Sem percentual e sem \"rescisão\" ou \"multa\" no trecho, tipo outra.",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "outra",
+    "descricao": "impedimento de licitar e contratar por até 3 anos",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Impedimento de licitar e contratar, em decorrência da prática das infrações administrativas previstas nos incisos I, II, III e IX relacionadas no subitem 17.1",
+    "pagina": 24,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 2,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "Já coberto por riscos[7] do gabarito (mesmo item 20.8, 12 meses), que traz o índice INCC-M/FGV; o candidato vem sem o índice."
+  },
+  {
+   "ordem": 3,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Item 22.4.3 (p. 30): obrigação de manter o Diário de Obra (RDO) atualizado; o gabarito não tem nenhuma exigencia_operacional.",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "relatorio",
+    "descricao": "Diário de Obra (RDO) organizado e atualizado",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Manter organizado e atualizado o Diário de Obra (Relatório Diário de Obra – RDO, item 6.4.2 do Termo de Referência)",
+    "pagina": 30,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 4,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "Frase do ETP (p. 38) que só explica a data-base; não traz índice nem periodicidade. O reajuste já está em riscos[7] e riscos[12] do gabarito."
+  },
+  {
+   "ordem": 5,
+   "campo": "prazos_processo",
+   "veredito": "rejeita",
+   "motivo": "É o item prazos_processo[1] do gabarito (mesmo trecho); com a correção feita nele (data nula), fica idêntico ao candidato."
+  },
+  {
+   "ordem": 6,
+   "campo": "prazos_processo",
+   "veredito": "rejeita",
+   "motivo": "É o item prazos_processo[2] do gabarito (mesmo trecho); com a correção feita nele (data nula), fica idêntico ao candidato."
+  },
+  {
+   "ordem": 7,
+   "campo": "riscos",
+   "veredito": "rejeita",
+   "motivo": "Os 60 dias (cláusula 5.6, p. 83) são o prazo da Contratante para emitir a Ordem de Serviço, não prazo da contratada para iniciar ou mobilizar."
+  }
+ ]
+}

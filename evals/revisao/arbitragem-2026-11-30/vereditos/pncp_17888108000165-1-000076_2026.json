@@ -1,0 +1,21 @@
+{
+ "edital": "pncp~17888108000165-1-000076/2026",
+ "disputas_ref": [
+  {
+   "campo": "atestados",
+   "indice": 0,
+   "veredito": "confirma",
+   "motivo": "Item 8.15 (p. 30) exige atestado de fornecimento compatível com o objeto, sem quantidade mínima do fornecimento (\"01 (um)\" é o número de atestados), logo quantidade e unidade nulas.",
+   "correcao": null,
+   "pagina_verificada": 30
+  }
+ ],
+ "candidatos": [
+  {
+   "ordem": 0,
+   "campo": "atestados",
+   "veredito": "rejeita",
+   "motivo": "Mesma exigência do item 8.15, já no gabarito (atestados[0]); a unidade \"un\" não tem lastro: o edital não fixa quantidade do fornecimento, \"01 (um)\" conta atestados."
+  }
+ ]
+}

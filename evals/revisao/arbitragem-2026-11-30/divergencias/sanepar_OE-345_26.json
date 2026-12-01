@@ -1,0 +1,328 @@
+{
+ "edital": "sanepar~OE-345/26",
+ "disputas_ref": [
+  {
+   "campo": "municipio_execucao",
+   "indice": null,
+   "metrica": "municipio_execucao",
+   "item": {
+    "valor": "Ponta Grossa",
+    "trecho": "Execução de serviços especializados de pesquisa e detecção de vazamentos na área de abrangência da Gerência Operacional Regional de Ponta Grossa – GRPG",
+    "pagina": 2,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "motivo": "duvida da auditoria"
+  },
+  {
+   "campo": "atestados",
+   "indice": 1,
+   "metrica": "atestados",
+   "item": {
+    "descricao": "CAT profissional: execução de pesquisa e detecção de vazamentos em redes de distribuição de água",
+    "quantidade": null,
+    "unidade": "un",
+    "trecho": "A Proponente deverá comprovar na data estipulada para a entrega desta documentação, a experiência de um ou mais profissionais aptos a executar o objeto, com registro no órgão profissional competente, por meio de CAT emitida pelo CREA ou pelo respectivo conselho de classe",
+    "pagina": 13,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": true,
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "qualificacao_pessoal",
+   "indice": 2,
+   "metrica": "qualificacao_pessoal",
+   "item": {
+    "valor": "certificacao_abendi",
+    "trecho": "A Coordenação dos trabalhos das equipes da CONTRATADA deverá ser efetuada pelo responsável técnico do contrato, o qual deve ser certificado no nível 3, pelo Sistema Nacional de Qualificação e Certificação de Pessoal - Ensaios Não Destrutivos (SNQC-END) de acordo com a Associação Brasileira de Ensaios Não Destrutivos e Inspeção – ABENDI – Setor de Saneamento Básico.",
+    "pagina": 76,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 13,
+   "metrica": "riscos.reajuste",
+   "item": {
+    "campo": "reajuste",
+    "tipo": "",
+    "descricao": "INCC",
+    "numero": null,
+    "unidade": "",
+    "trecho": "A = INCC - Índice Nacional da Construção Civil - Mão de Obra - Código 1465152",
+    "pagina": 32,
+    "conflito": false,
+    "numero_sem_lastro": true
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "riscos",
+   "indice": 15,
+   "metrica": "riscos.exigencia_operacional",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "gps",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Recomenda-se uso de app que possibilite o rastreamento de rota por GPS para desenhar o caminho exato percorrido no mapa; o registro de tempo e duração, com horário de início e fim da pesquisa, comprovando o tempo de trabalho dedicado àquela área",
+    "pagina": 69,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "duvida da auditoria"
+  },
+  {
+   "campo": "riscos",
+   "indice": 17,
+   "metrica": "riscos.reajuste",
+   "item": {
+    "campo": "reajuste",
+    "tipo": "",
+    "descricao": "IPCA",
+    "numero": null,
+    "unidade": "",
+    "trecho": "B = IPCA - Índice de Preços ao Consumidor Amplo - IBGE",
+    "pagina": 32,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "motivo": "nenhum modelo forte achou"
+  }
+ ],
+ "candidatos": [
+  {
+   "campo": "atestados",
+   "metrica": "atestados",
+   "item": {
+    "descricao": "Execução de pesquisa e detecção de vazamentos em redes de distribuição de água.",
+    "quantidade": null,
+    "unidade": null,
+    "trecho": "Execução de pesquisa e detecção de vazamentos em redes de distribuição de água.",
+    "pagina": 13,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": true,
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "qualificacao_pessoal",
+   "metrica": "qualificacao_pessoal",
+   "item": {
+    "valor": "vinculo_profissional",
+    "trecho": "Comprovar o vínculo do(s) profissional(ais) responsável(eis) técnico(s), indicado(s) no Modelo \nC, por meio da apresentação dos documentos (ou fotocópias autenticadas) abaixo relacionados:",
+    "pagina": 20,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.penalidade",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "outra",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "IV - suspensão do direito de participar de licitação e impedimento de contratar com a Sanepar, por até 02 (dois) anos;",
+    "pagina": 28,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.exigencia_operacional",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "sla",
+    "descricao": "",
+    "numero": "48.0",
+    "unidade": "horas",
+    "trecho": "Esta atividade deverá ser iniciada no prazo máximo de 48 horas após a \naprovação dos relatórios de medição de vazão e pressão – antes da detecção",
+    "pagina": 65,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.exigencia_operacional",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "relatorio",
+    "descricao": "",
+    "numero": "10.0",
+    "unidade": "dias uteis",
+    "trecho": "Os relatórios citados no item anterior, deverão ser entregues num prazo máximo\nde 10 (dez) dias úteis após a retirada dos equipamentos",
+    "pagina": 68,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.mobilizacao",
+   "item": {
+    "campo": "mobilizacao",
+    "tipo": "equipamento",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Sempre que for utilizada a técnica de detecção acústica de vazamentos, seja como \ntécnica principal ou complementar, as equipes devem dispor dos seguintes \nequipamentos:",
+    "pagina": 74,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.mobilizacao",
+   "item": {
+    "campo": "mobilizacao",
+    "tipo": "veiculo",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "O (s) veículo (s) deverá (ão) estar em condição ideal de operação, e possuir idade \nmáxima de fabricação de 5 anos.",
+    "pagina": 74,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.mobilizacao",
+   "item": {
+    "campo": "mobilizacao",
+    "tipo": "equipe",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "A remuneração é realizada por hora de equipe trabalhada, referente a uma equipe de\nno mínimo dois profissionais.",
+    "pagina": 82,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "indices_contabeis",
+   "metrica": "indices_contabeis",
+   "item": {
+    "indice": "lg",
+    "operador": ">=",
+    "numero": null,
+    "trecho": "-LG - Índice de Liquidez Geral = (Ativo Circulante + Realizável a Longo Prazo) sobre (Passivo Circulante",
+    "pagina": 14,
+    "conflito": false,
+    "numero_sem_lastro": true,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "indices_contabeis",
+   "metrica": "indices_contabeis",
+   "item": {
+    "indice": "eg",
+    "operador": "<=",
+    "numero": null,
+    "trecho": "-EG – Endividamento Geral = (Passivo Circulante + Passivo não Circulante) sobre Ativo Total igual ou",
+    "pagina": 13,
+    "conflito": false,
+    "numero_sem_lastro": true,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.bdi_referencia",
+   "item": {
+    "campo": "bdi_referencia",
+    "tipo": "",
+    "descricao": "",
+    "numero": "32.0",
+    "unidade": "%",
+    "trecho": "21.2. Serão admitidos os seguintes limites máximos: 118% para EST, 32% para BDI de Serviços e 18% para BDI de Materiais, Equipamentos e Serviços de Terceiros, sob pena de desclassificação.",
+    "pagina": 10,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.reajuste",
+   "item": {
+    "campo": "reajuste",
+    "tipo": "",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "é nulo de pleno direito qualquer estipulação de reajuste ou \ncorreção monetária de periodicidade inferior a 1 (um) ano",
+    "pagina": 32,
+    "conflito": false,
+    "numero_sem_lastro": true
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  }
+ ]
+}

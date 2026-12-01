@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 9 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 32 confirma, 7 corrige, 1 duvida. Nota do auditor: Erro grave: atestados 1 a 4 vêm da Tabela 2 de PONTUAÇÃO da proposta técnica (técnica e preço). As quantidades (4, 2, 4, 2) são o número máximo de atestados que pontuam, não mínimos de habilitação. Usá-las como régua de habilitação marcaria empresas aptas como inaptas. Atestado 0 (coordenador, mínimo 2) também está na proposta técnica. O preâmbulo é um quadro de checkboxes que perdeu as marcações (consórcio, ME/EPP, garantias): não usar esse trecho como evidência. A vedação de consórcio vem do 2.9.4. Habilitação econômica é só falência e recuperação judicial: não há balanço, índices, capital nem PL (a ausência no gabarito está certa). Há multas divergentes entre a minuta (0,1%/dia) e o TR (1%/dia).",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 9 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 32 confirma, 7 corrige, 1 duvida. Nota do auditor: Erro grave: atestados 1 a 4 vêm da Tabela 2 de PONTUAÇÃO da proposta técnica (técnica e preço). As quantidades (4, 2, 4, 2) são o número máximo de atestados que pontuam, não mínimos de habilitação. Usá-las como régua de habilitação marcaria empresas aptas como inaptas. Atestado 0 (coordenador, mínimo 2) também está na proposta técnica. O preâmbulo é um quadro de checkboxes que perdeu as marcações (consórcio, ME/EPP, garantias): não usar esse trecho como evidência. A vedação de consórcio vem do 2.9.4. Habilitação econômica é só falência e recuperação judicial: não há balanço, índices, capital nem PL (a ausência no gabarito está certa). Há multas divergentes entre a minuta (0,1%/dia) e o TR (1%/dia). Auditoria independente (Opus): 4 acrescenta, 43 confirma, 1 remove. Removido pela auditoria: atestados: Elaboração de Plano Diretor de Combate e Redução de Perdas de Águas, com setorização e modelagem matemática, em escala municipal para no mínimo 2.000 ligações (item de pontuação NT2) (2000) (arbitragem (Fable 5.2): É linha da \"Tabela 2 - Pontuação para obtenção da nota da experiência da empresa (NT2)\", dentro de 5.2/30.2 Proposta Técnica: critério de pontuação, não exigência de habilitação. As 2.000 ligações são limiar para pontuar, não mínimo para habilitar. (Os itens 1, 2 e 4 do gabarito vêm da mesma tabela e têm o mesmo vício, embora não estejam em disputa.)).",
   "exigencias": {
     "atestados": [
       {
@@ -20,46 +20,6 @@
         "unidade": "un",
         "trecho": "O Coordenador Técnico, além das comprovações dos profissionais da equipe técnica, que serão os responsáveis técnicos, deverá apresentar no mínimo 02 (dois) atestados, que comprovem experiências em coordenação em elaboração de estudos e projetos executivos hidráulicos.",
         "pagina": 11,
-        "quantidade_sem_lastro": false,
-        "descricao_sem_lastro": false,
-        "verificacao": ""
-      },
-      {
-        "descricao": "Elaboração de Planos Municipais de Saneamento Básico, contendo os módulos de abastecimento de água, esgotamento sanitário, drenagem pluvial e resíduos sólidos, com população mínima de 4.570 habitantes (item de pontuação NT2)",
-        "quantidade": null,
-        "unidade": null,
-        "trecho": "Elaboração de Planos Municipais de Saneamento Básico, contendo os módulos de abastecimento de água, esgotamento sanitário, drenagem pluvial\ne resíduos sólidos, com população mínima de 4.570 habitantes.",
-        "pagina": 98,
-        "quantidade_sem_lastro": false,
-        "descricao_sem_lastro": false,
-        "verificacao": ""
-      },
-      {
-        "descricao": "Elaboração de Plano Diretor de Água ou Esgoto ou Resíduos ou Drenagem Pluvial isolados, com população mínima de 4.570 habitantes (item de pontuação NT2)",
-        "quantidade": null,
-        "unidade": null,
-        "trecho": "Elaboração de Plano Diretor de Água ou Esgoto ou Resíduos ou Drenagem Pluvial \nisolados, com população mínima de 4.570 habitantes.",
-        "pagina": 98,
-        "quantidade_sem_lastro": false,
-        "descricao_sem_lastro": false,
-        "verificacao": ""
-      },
-      {
-        "descricao": "Elaboração de Plano Diretor de Combate e Redução de Perdas de Águas, com setorização e modelagem matemática, em escala municipal para no mínimo 2.000 ligações (item de pontuação NT2)",
-        "quantidade": "2000",
-        "unidade": "ligacao",
-        "trecho": "Elaboração de Plano Diretor de Combate e Redução de Perdas de Águas, incluindo projeto de setorização em zonas pressão com modelagem matemática, em escala municipal para no mínimo 2.000 ligações.",
-        "pagina": 99,
-        "quantidade_sem_lastro": false,
-        "descricao_sem_lastro": false,
-        "verificacao": ""
-      },
-      {
-        "descricao": "Elaboração de estudos de energia reativas e proposição de melhorias corretivas visando a eficiência energética (item de pontuação NT2)",
-        "quantidade": null,
-        "unidade": null,
-        "trecho": "Elaboração de estudos de energia reativas e proposição de melhorias corretivas visando a eficiência energética.",
-        "pagina": 99,
         "quantidade_sem_lastro": false,
         "descricao_sem_lastro": false,
         "verificacao": ""
@@ -463,6 +423,50 @@
         "pagina": 202,
         "conflito": false,
         "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "impedimento de licitar e contratar",
+        "numero": null,
+        "unidade": "",
+        "trecho": "11.2.3. Impedimento de licitar e contratar; e",
+        "pagina": 21,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa de 0,5% a 15% por infrações dos itens 11.1.1, 11.1.2 e 11.1.3",
+        "numero": "15",
+        "unidade": "%",
+        "trecho": "0,5% (zero vírgula cinco por cento) e 15% (quinze por cento) do valor do contrato licitado ou",
+        "pagina": 22,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "mobilizacao",
+        "tipo": "equipe",
+        "descricao": "equipe técnica multidisciplinar mínima (engenheiro civil, sanitarista/ambiental, recursos hídricos, geoprocessamento, economista, advogado, assistente social, planejamento urbano, coordenador geral)",
+        "numero": null,
+        "unidade": "",
+        "trecho": "A equipe técnica deverá possuir formação multidisciplinar, contemplando, no",
+        "pagina": 58,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "relatorio",
+        "descricao": "relatório das atividades em formato digital e impresso",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O Relatório das atividades deverá ser entregue em formato digital e impressa,",
+        "pagina": 185,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -498,7 +502,7 @@
       }
     ]
   },
-  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "origem": "referencia:sonnet-4-6+auditoria:opus+arbitragem:fable-5-2",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -531,222 +535,222 @@
     "da90c5f8152c": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "5% do valor do contrato, garantia de execução."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "8a96eec17844": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "12 meses de execução a partir da OS; vigência de 14 meses é coisa distinta (conflito sinalizado, ok)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "1b81dd46d1de": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "R$ 280.979,44."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "d1ea2fa09b70": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Vistoria facultativa (Anexo I, 4.1), substituível por declaração."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "efab96797e06": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "2.9.4 veda consórcio, com justificativa."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c41c0d839d72": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Ampla está certo (nada reservado). Mas o trecho é uma das opções de checkbox do preâmbulo, que perdeu a marcação; com estimado de R$ 280 mil, o '§1º art. 4º' nem se aplica, e é mais provável que a opção marcada seja 'Sim'. O valor 'ampla' não muda."
+      "motivo": "arbitragem (Fable 5.2): Nenhum item ou lote é reservado a ME/EPP; o edital só traz tratamento favorecido (4.8, 8.9) e o item 3.6 é cláusula de modelo. 8.9.3 repete o §1º do art. 4º. Valor \"ampla\" correto (o quadro da p. 1 é de caixas de seleção, sem marca visível no texto, mas o resto do edital sustenta)."
     },
     "8c9cfa0cf866": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Cláusula 4.1 da minuta: subcontratação vedada."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "a649d3d766e7": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Rafard/SP."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "9446fcca6962": {
       "fonte": "auditoria",
-      "veredito": "duvida",
-      "motivo": "Está na PROPOSTA TÉCNICA (5.2.7.3, NT3), não na habilitação (5.1). Exige 'no mínimo 02' atestados do coordenador, que é qualificação profissional para pontuar. Falta decidir se o radar trata requisito de proposta técnica como atestado de habilitação."
-    },
-    "98b5eb819891": {
-      "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "Tabela 2 é de PONTUAÇÃO (NT2): o 4 é o número máximo de atestados que pontuam (3,75 pts cada), não um mínimo de habilitação. Como mínimo, eliminaria quem tem 1 a 3 atestados. A habilitação (5.1.3) pede atestados das 'atividades descritas na sequência', sem quantidade. (antes: Elaboração de Planos Municipais de Saneamento Básico, contendo os módulos de abastecimento de água, esgotamento sanitário, drenagem pluvial e resíduos sólidos, com população mínima de 4.570 habitantes (4.0))"
-    },
-    "aa590b2d6117": {
-      "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "Mesma tabela de pontuação: o 2 é o teto de atestados pontuáveis, não um mínimo. (antes: Elaboração de Plano Diretor de Água ou Esgoto ou Resíduos ou Drenagem Pluvial isolados, com população mínima de 4.570 habitantes (2.0))"
-    },
-    "96cae5191e69": {
-      "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "Pontuação: o 4 é o teto de atestados. O único mínimo real está na descrição: 2.000 ligações por plano. (antes: Elaboração de Plano Diretor de Combate e Redução de Perdas de Águas, incluindo projeto de setorização em zonas pressão com modelagem matemática, em escala municipal para no mínimo 2.000 ligações (4.0))"
-    },
-    "ff3479b82a0a": {
-      "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "Pontuação: o 2 é o teto de atestados pontuáveis, não um mínimo. (antes: Elaboração de estudos de energia reativas e proposição de melhorias corretivas visando a eficiência energética (2.0))"
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Item 5.2.7.3 é exigência obrigatória (\"deverá apresentar no mínimo 02 (dois) atestados\") do Coordenador Técnico, capacidade técnico-profissional; não é mera faixa de pontuação. Quantidade 2 un tem lastro no trecho."
     },
     "da39dbba6a7d": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 11.3: para ser habilitada, a empresa apresenta CAT profissional e operacional de serviços similares; sem quantidade."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "2901d42c6735": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "É a exigência de habilitação técnico-operacional propriamente dita (5.1.3); o gabarito só pegou as tabelas de pontuação e o TR."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "502eda5603c5": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Contrato social."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "3e5df3173824": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Certidão federal."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "86a5c6565641": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Certidão estadual."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "eb826e700e39": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Certidão municipal."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "b9fde2f15279": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "CRF do FGTS."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "4c79d7d1fd30": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "CNDT."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "915dd50631b3": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Certidão de falência."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "605ed751fe1d": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Registro da empresa no CREA (5.1.3 a)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "b0b0ff779cea": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Declaração do art. 7º, XXXIII."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "0f6f5c58ca6b": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Exigência econômico-financeira (Anexo I, 3 b). O edital não pede balanço nem índices."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "082fe56f6ad1": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Funcionários do quadro permanente com registro ativo no CREA (5.1.3 b)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "e36defc52136": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Indicação de coordenador e 2 RTs (eng. civil/sanitarista e eletricista). Fica na seção de pontuação NT3, mas define a equipe exigida."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c6ff85e8ab62": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Vínculo por contrato de prestação de serviço ou compromisso futuro (5.1.3 d / TR 30.1 d)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "f3f7ca814280": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Técnica e preço (1.3)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "ca788e535602": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Modo de disputa fechado (4.11)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "42767884c237": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Início em até 10 dias da OS."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "378b9cd47d00": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Pagamento em até 30 dias da NF, conforme cronograma."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "da830f9dec11": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Reajuste pelo IPCA após um ano."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "043c6a0e810d": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa moratória de 0,1% ao dia (11.3.1.1)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "852ffa8b1dbc": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Teto de 10% da multa moratória."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "5f443e3ffc6b": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "É multa compensatória (11.3.2.1 a), não 'outra'; falta descrição. (antes: outra (20.0))"
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Minuta do contrato, 11.3.2.1 a): multa compensatória de 20% do valor da etapa por inexecução total da etapa. Texto literal."
     },
     "a4c4be3ff53f": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Teto de 30% para a soma das multas."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "477aed758c03": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 19.1: 1% do contrato por dia de atraso no início. Conflita com a minuta (0,1%/dia); vale registrar."
+      "motivo": "arbitragem (Fable 5.2): TR, 19.1: multa de 1% do valor do contrato por dia de atraso no início dos serviços. Texto literal (quebras de linha à parte)."
     },
     "e1c731fd53c0": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 19.1 a: 1% por dia de atraso em etapa."
+      "motivo": "arbitragem (Fable 5.2): TR, 19.1, alínea a): multa de 1% do valor do contrato por dia de atraso em cada etapa. Confere."
     },
     "7f4b04ef090d": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "Correto, mas falta a descrição: inexecução total (TR 19.2.1 b). (antes: multa (20.0))"
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): TR, 19.2.1 b): multa de 20% sobre o valor do contrato por inexecução total. Confere."
     },
     "0f06359db3c7": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "Correto, mas falta a descrição: inexecução parcial (TR 19.2.2 b). (antes: multa (10.0))"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "d3b21807ad05": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Sanção prevista em 11.2.3 do edital, sem percentual e sem rescisão: penalidade \"outra\". Não há item equivalente no gabarito."
+    },
+    "265eaf015e63": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Item 11.3.1 do edital: multa de 0,5% a 15% do valor do contrato para as infrações 11.1.1 a 11.1.3 (fase de licitação). Multa com percentual, distinta das multas contratuais já no gabarito."
+    },
+    "5de1cde2ebca": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): ETP (anexo do edital), item 8 Requisitos da Contratação: equipe técnica mínima multidisciplinar com 10 perfis listados. Exigência de equipe mínima, sem número escrito."
+    },
+    "4189f0098991": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): TR, item 12: relatório das atividades entregue em formato digital e impresso, comprovando as ações do período. Exigência operacional de relatório, ausente no gabarito."
     },
     "0063b396e82d": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Abertura em 02/12/2026, 09h30."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "ea921e9b8bfe": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Prazo de impugnação (12.1)."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "b271bfbc9b06": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Prazo para agendar a vistoria facultativa."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     }
   },
   "fora_da_metrica": ""

@@ -1,0 +1,291 @@
+{
+ "edital": "pncp~46068425000133-1-002388/2026",
+ "disputas_ref": [
+  {
+   "campo": "atestados",
+   "indice": 0,
+   "metrica": "atestados",
+   "item": {
+    "descricao": "análises de cor por mês",
+    "quantidade": "15.0",
+    "unidade": "un",
+    "trecho": "No mínimo 15 análises de cor por mês;",
+    "pagina": 39,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "atestados",
+   "indice": 1,
+   "metrica": "atestados",
+   "item": {
+    "descricao": "análises de turbidez por mês",
+    "quantidade": "15.0",
+    "unidade": "un",
+    "trecho": "No mínimo 15 análises de turbidez por mês;",
+    "pagina": 39,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "atestados",
+   "indice": 2,
+   "metrica": "atestados",
+   "item": {
+    "descricao": "análises de coliformes totais por mês",
+    "quantidade": "15.0",
+    "unidade": "un",
+    "trecho": "No mínimo 15 análises de coliformes totais por mês;",
+    "pagina": 39,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "atestados",
+   "indice": 3,
+   "metrica": "atestados",
+   "item": {
+    "descricao": "análises de E. coli por mês",
+    "quantidade": "15.0",
+    "unidade": "un",
+    "trecho": "No mínimo 15 análises de E. coli por mês;",
+    "pagina": 39,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "atestados",
+   "indice": 4,
+   "metrica": "atestados",
+   "item": {
+    "descricao": "análises de DBO por ano",
+    "quantidade": "10.0",
+    "unidade": "un",
+    "trecho": "No mínimo 10 análises de DBO por ano;",
+    "pagina": 39,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "atestados",
+   "indice": 5,
+   "metrica": "atestados",
+   "item": {
+    "descricao": "análises de DQO por ano",
+    "quantidade": "10.0",
+    "unidade": "un",
+    "trecho": "No mínimo 10 análises de DQO por ano;",
+    "pagina": 39,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "atestados",
+   "indice": 6,
+   "metrica": "atestados",
+   "item": {
+    "descricao": "análises de pH por ano",
+    "quantidade": "8.0",
+    "unidade": "un",
+    "trecho": "No mínimo 08 análises de pH por ano;",
+    "pagina": 39,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "atestados",
+   "indice": 7,
+   "metrica": "atestados",
+   "item": {
+    "descricao": "análises de Óleos e graxas por ano",
+    "quantidade": "8.0",
+    "unidade": "un",
+    "trecho": "No mínimo 08 análises de Óleos e graxas por ano.",
+    "pagina": 39,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  },
+  {
+   "campo": "documentos",
+   "indice": 5,
+   "metrica": "documentos",
+   "item": {
+    "valor": "certidao_estadual",
+    "trecho": "Prova de regularidade com a Fazenda Estadual ou Distrital ou Municipal do domicílio ou sede do fornecedor, relativa à atividade em cujo exercício contrata ou concorre;",
+    "pagina": 53,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "motivo": "duvida da auditoria"
+  }
+ ],
+ "candidatos": [
+  {
+   "campo": "atestados",
+   "metrica": "atestados",
+   "item": {
+    "descricao": "análises de cor por mês",
+    "quantidade": "15.0",
+    "unidade": "analises/mes",
+    "trecho": "No mínimo 15 análises de cor por mês;",
+    "pagina": 39,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "atestados",
+   "metrica": "atestados",
+   "item": {
+    "descricao": "análises de DBO por ano",
+    "quantidade": "10.0",
+    "unidade": "analises/ano",
+    "trecho": "No mínimo 10 análises de DBO por ano;",
+    "pagina": 39,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "atestados",
+   "metrica": "atestados",
+   "item": {
+    "descricao": "análises de pH por ano",
+    "quantidade": "8.0",
+    "unidade": "analises/ano",
+    "trecho": "No mínimo 08 análises de pH por ano;",
+    "pagina": 39,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.exigencia_operacional",
+   "item": {
+    "campo": "exigencia_operacional",
+    "tipo": "aplicativo",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Ordem de Serviço expedida pela CONTRATANTE, através de sistema de OS, da qual a",
+    "pagina": 29,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.pagamento",
+   "item": {
+    "campo": "pagamento",
+    "tipo": "",
+    "descricao": "medição mensal",
+    "numero": null,
+    "unidade": "",
+    "trecho": "A medição dos serviços será mensal, compreendendo o período entre o primeiro dia e o último dia do mês",
+    "pagina": 42,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "atestados",
+   "metrica": "atestados",
+   "item": {
+    "descricao": "análises de cor por mês",
+    "quantidade": "15.0",
+    "unidade": "analises por mes",
+    "trecho": "No mínimo 15 análises de cor por mês;",
+    "pagina": 39,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "atestados",
+   "metrica": "atestados",
+   "item": {
+    "descricao": "análises de DBO por ano",
+    "quantidade": "10.0",
+    "unidade": "analises por ano",
+    "trecho": "No mínimo 10 análises de DBO por ano;",
+    "pagina": 39,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "atestados",
+   "metrica": "atestados",
+   "item": {
+    "descricao": "análises de pH por ano",
+    "quantidade": "8.0",
+    "unidade": "analises por ano",
+    "trecho": "No mínimo 08 análises de pH por ano;",
+    "pagina": 39,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  }
+ ]
+}

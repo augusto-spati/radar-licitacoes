@@ -1,0 +1,132 @@
+{
+ "edital": "pncp~45359973000150-1-000249/2026",
+ "disputas_ref": [
+  {
+   "campo": "atestados",
+   "indice": 3,
+   "metrica": "atestados",
+   "item": {
+    "descricao": "Atestado acervado pelo CREA/CAU (capacidade técnico-profissional) em nome de profissional do quadro: fornecimento e instalação de medidor de vazão ultrassônico, comissionamento de macromedidores e pitometria; pesquisa de vazamentos não visíveis; reparo de vazamentos",
+    "quantidade": null,
+    "unidade": "",
+    "trecho": "Atestado acervado pelo CREA/CAU, em nome do profissional pertencente ao quadro da empresa, para fins de comprovação de capacidade técnico-profissional, que comprove o desempenho de atividades pertinentes e compatíveis com o objeto da licitação",
+    "pagina": 15,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "motivo": "nenhum modelo forte achou"
+  }
+ ],
+ "candidatos": [
+  {
+   "campo": "atestados",
+   "metrica": "atestados",
+   "item": {
+    "descricao": "Quantidade mínima de 2 unidades",
+    "quantidade": null,
+    "unidade": "un",
+    "trecho": "Quantidade mínima de 2 unidades",
+    "pagina": 14,
+    "quantidade_sem_lastro": true,
+    "descricao_sem_lastro": true,
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "atestados",
+   "metrica": "atestados",
+   "item": {
+    "descricao": "Atestado acervado pelo CREA/CAU, em nome do profissional pertencente ao quadro da",
+    "quantidade": null,
+    "unidade": null,
+    "trecho": "Atestado acervado pelo CREA/CAU, em nome do profissional pertencente ao quadro da",
+    "pagina": 15,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": true,
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "qualificacao_pessoal",
+   "metrica": "qualificacao_pessoal",
+   "item": {
+    "valor": "registro_cau",
+    "trecho": "profissional de nível superior, devidamente registrado no CREA/CAU",
+    "pagina": 53,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "qualificacao_pessoal",
+   "metrica": "qualificacao_pessoal",
+   "item": {
+    "valor": "responsavel_tecnico",
+    "trecho": "O profissional indicado como responsável técnico deverá participar da execução do",
+    "pagina": 53,
+    "conflito": false,
+    "duvida": false,
+    "origem": "",
+    "divergencia": "",
+    "verificacao": ""
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.pagamento",
+   "item": {
+    "campo": "pagamento",
+    "tipo": "",
+    "descricao": "",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Os pagamentos serão efetuados mensalmente, após a aprovação dos boletins de",
+    "pagina": 51,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-opus-5-5",
+    "claude-api:claude-sonnet-5-5"
+   ]
+  },
+  {
+   "campo": "riscos",
+   "metrica": "riscos.reajuste",
+   "item": {
+    "campo": "reajuste",
+    "tipo": "",
+    "descricao": "IPCA",
+    "numero": "12.0",
+    "unidade": "meses",
+    "trecho": "após 12 meses de vigência inicial do ajuste, o valor poderá ser reajustado com base no índice IPCA/IBGE vigente",
+    "pagina": 21,
+    "conflito": false,
+    "numero_sem_lastro": false
+   },
+   "modelos": [
+    "claude-api:claude-sonnet-5-5"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "edital": "sanepar~OE-301/26",
+ "disputas_ref": [
+  {
+   "campo": "atestados",
+   "indice": 1,
+   "veredito": "corrige",
+   "motivo": "A exigência existe (Quadro A, 22.2.2.1, capacidade técnico-operacional), mas o mínimo escrito é a potência de 15 CV, que o gabarito deixou sem quantidade e com unidade 'un'. Mesma convenção do gabarito do OE-299 (reservatório >= 300 m³ → 300 m3): quantidade 15, unidade cv.",
+   "correcao": {
+    "descricao": "Execução de interligação ou operacionalização de poço tubular profundo ou captação subterrânea profunda para SAA, com conjunto motor-bomba de potência igual ou superior a 15 CV, OU execução de elevatória para SAA ou SES com potência unitária igual ou superior a 15 CV (técnico-operacional)",
+    "quantidade": "15.0",
+    "unidade": "cv",
+    "trecho": "Execução de interligação ou operacionalização de poço tubular profundo ou captação subterrânea profunda para Sistema de Abastecimento de Água, incluindo a instalação de conjunto motor-bomba com potência igual ou superior a 15 CV OU Execução de elevatória para Sistema de Abastecimento de Água ou Sistema de Esgotamento Sanitário, com potência unitária igual ou superior a 15 CV.",
+    "pagina": 12,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "pagina_verificada": 12
+  },
+  {
+   "campo": "atestados",
+   "indice": 2,
+   "veredito": "confirma",
+   "motivo": "Quadro B (22.2.3.1, capacidade técnico-profissional, CAT): assentamento de tubulação para SAA ou SES com diâmetro >= 90 mm, sem extensão mínima; quantidade nula está correta (os 800 m são só do Quadro A).",
+   "correcao": null,
+   "pagina_verificada": 13
+  },
+  {
+   "campo": "atestados",
+   "indice": 3,
+   "veredito": "corrige",
+   "motivo": "Exigência existe (Quadro B, CAT do profissional), mas pelo mesmo motivo do índice 1 o mínimo de 15 CV deve ir em quantidade/unidade.",
+   "correcao": {
+    "descricao": "CAT profissional: interligação/operacionalização de poço tubular profundo com motor-bomba >= 15 CV OU elevatória >= 15 CV",
+    "quantidade": "15.0",
+    "unidade": "cv",
+    "trecho": "Execução de interligação ou operacionalização de poço tubular profundo ou captação subterrânea profunda para Sistema de Abastecimento de Água, incluindo a instalação de conjunto motor-bomba com potência igual ou superior a 15 CV OU Execução de elevatória para Sistema de Abastecimento de Água ou Sistema de Esgotamento Sanitário, com potência unitária igual ou superior a 15 CV.",
+    "pagina": 13,
+    "quantidade_sem_lastro": false,
+    "descricao_sem_lastro": false,
+    "verificacao": ""
+   },
+   "pagina_verificada": 13
+  },
+  {
+   "campo": "riscos",
+   "indice": 8,
+   "veredito": "confirma",
+   "motivo": "Item 41.4.1: fórmulas paramétricas de reajuste por unidade construtiva, com INCC geral como índice A (maior peso); sem periodicidade no trecho.",
+   "correcao": null,
+   "pagina_verificada": 36
+  }
+ ],
+ "candidatos": [
+  {
+   "ordem": 0,
+   "campo": "atestados",
+   "veredito": "rejeita",
+   "motivo": "Já coberto por atestados[0] (assentamento de no mínimo 800 m, 0,8 km, Quadro A); o candidato é o mesmo item com a quantidade em branco.",
+   "item": null
+  },
+  {
+   "ordem": 1,
+   "campo": "atestados",
+   "veredito": "rejeita",
+   "motivo": "Mesma exigência de atestados[1] (Quadro A, poço/elevatória >= 15 CV), que foi corrigido para quantidade 15 cv; o candidato traz trecho truncado e seria duplicata.",
+   "item": null
+  },
+  {
+   "ordem": 2,
+   "campo": "atestados",
+   "veredito": "rejeita",
+   "motivo": "É o caput do item 22.2.3.1 (CAT do profissional), cujas exigências já estão em atestados[2] e atestados[3] (Quadro B); não é atestado adicional.",
+   "item": null
+  },
+  {
+   "ordem": 3,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Item 27.14: o descumprimento dos prazos de execução e dos marcos intermediários sujeita a contratada a multa; sem percentual no texto, tipo 'multa'. O gabarito não tem multa por atraso na execução.",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "multa",
+    "descricao": "multa por descumprimento dos prazos de execução e marcos intermediários",
+    "numero": null,
+    "unidade": "",
+    "trecho": "Os prazos de execução e os marcos intermediários por Unidade Construtiva deverão ser rigorosamente cumpridos ficando a Contratada sujeita às multas previstas para o caso.",
+    "pagina": 21,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  },
+  {
+   "ordem": 4,
+   "campo": "riscos",
+   "veredito": "aceita",
+   "motivo": "Item 37.1, IV: sanção de suspensão de licitar e impedimento de contratar com a Sanepar por até 2 anos; não é multa nem rescisão ('outra') e não está no gabarito.",
+   "item": {
+    "campo": "penalidade",
+    "tipo": "outra",
+    "descricao": "suspensão e impedimento de contratar",
+    "numero": null,
+    "unidade": "",
+    "trecho": "suspensão do direito de participar de licitação e impedimento de contratar com a Sanepar, por até 02 (dois) anos",
+    "pagina": 31,
+    "conflito": false,
+    "numero_sem_lastro": false
+   }
+  }
+ ]
+}

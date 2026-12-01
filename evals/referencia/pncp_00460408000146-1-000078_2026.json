@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 2 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 5 acrescenta, 23 confirma, 1 duvida. Nota do auditor: Valor estimado não consta do texto (planilhas orçamentárias dos Anexos VI/VII são imagens sem texto; a minuta traz 'R$ 000,00'). Sem consórcio, garantia, visita, capital/PL ou índices. O atestado de fornecimento de materiais hidráulicos (sem quantidade) faltou no gabarito.",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 2 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 5 acrescenta, 23 confirma, 1 duvida. Nota do auditor: Valor estimado não consta do texto (planilhas orçamentárias dos Anexos VI/VII são imagens sem texto; a minuta traz 'R$ 000,00'). Sem consórcio, garantia, visita, capital/PL ou índices. O atestado de fornecimento de materiais hidráulicos (sem quantidade) faltou no gabarito. Auditoria independente (Opus): 28 confirma, 1 corrige.",
   "exigencias": {
     "atestados": [
       {
@@ -190,7 +190,7 @@
       "verificacao": ""
     },
     "subcontratacao": {
-      "valor": "vedada",
+      "valor": "permitida",
       "trecho": "A contratada não poderá, no todo ou em parte, subcontratar suas obrigações ou ceder a terceiros a execução do objeto desta Ata, sem prévia autorização por escrito da CONTRATANTE.",
       "pagina": 19,
       "conflito": false,
@@ -339,7 +339,7 @@
       }
     ]
   },
-  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "origem": "referencia:sonnet-4-6+auditoria:opus+arbitragem:fable-5-2",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -372,147 +372,147 @@
     "e23ab4268b51": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Entrega em até 30 dias após a solicitação de fornecimento (TR 7.3.1)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "7f81bf1d7b0f": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Só tratamento favorecido; nenhum item reservado: ampla."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "a54c0735af19": {
       "fonte": "auditoria",
-      "veredito": "duvida",
-      "motivo": "O texto não veda: proíbe subcontratar 'sem prévia autorização por escrito' e trata da 'autorização de subcontratação concedida'. Logo é admitida mediante autorização, sem limite; 'vedada' é forte demais. Tende a 'permitida' (condicionada); o enum não tem valor para 'com autorização'. Sugestão do auditor: permitida."
+      "veredito": "corrige",
+      "motivo": "arbitragem (Fable 5.2): O item 5.1 só proíbe subcontratar \"sem prévia autorização por escrito\" e a frase seguinte trata da \"autorização de subcontratação concedida\": é admitida mediante autorização, sem limite escrito. Mesmo critério de outro edital do gabarito (\"vedada ... sem o expresso consentimento\" = permitida). (antes: vedada)"
     },
     "9878f3ce2b48": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Entrega e uso em Cambuí/MG."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "00443d54f4f3": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Qualificação técnica do Anexo II item 4.1 (atestado sem quantidade) não foi extraída."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "df773cc58a30": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Anexo II 1.2."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "767f35d9be69": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Anexo II 2.3."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "1eb91c340392": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Anexo II 2.4."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "89c3251cb82b": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Anexo II 2.5."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "88ca5beb4ffd": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Anexo II 2.6."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "2139cea0789f": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Anexo II 2.7."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "15c7336d758d": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Anexo II 3.1 (2 últimos exercícios)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "33896dbb690c": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Anexo II 3.2."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "f6441c04bfd9": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Anexo II 2.1."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "665ea0ae01d6": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Anexo II 2.8, exigência incomum (certidão MTE de cota PcD)."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "6c37d0e7ba24": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Anexo II 2.9, exigência incomum (cota de aprendizes)."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "f4a6522f5d19": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Declaração exigida no cadastramento da proposta (2.2.3)."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "eaebe3d55f72": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Menor preço por item."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "93b5fc55aa51": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Modo aberto."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "ce8880a13f0f": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa até 30% por inexecução total (tipo poderia ser 'multa')."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "ce8880a13f0f-2": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa 5% por inexecução parcial (tipo poderia ser 'multa')."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "802ded7f1bd3": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Mora 0,5% ao dia até 15 dias (falta descrição; tipo poderia ser 'multa')."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "cdbef870c56d": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Mora 1% ao dia a partir do 16º dia."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c4ba98e30c8f": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Pagamento em até 15 dias do atesto (TR 11.3)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "07ca47f23c88": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Reajuste INPC/IBGE a cada 12 meses (minuta)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "3aa3bfef68aa": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Rescisão por não cumprimento do objeto."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "e7cfc8f9c12d": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Impugnação até 3 dias úteis antes."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "e7cfc8f9c12d-2": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Esclarecimento no mesmo prazo, mesmo trecho."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "00c23623f1d4": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Sessão 11/11/2026 às 8h30."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     }
   },
   "fora_da_metrica": ""

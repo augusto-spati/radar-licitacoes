@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 2 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 29 confirma, 2 corrige. Nota do auditor: Garantia de proposta: quadro marca 'Não'. Garantia contratual só 'poderá ser exigida' (TR 6.6 e 15.2), sem percentual: não há exigência. Índices: atendimento comprovado por declaração de contador. Não exige registro da empresa no CREA de forma expressa.",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 1 trechos, 2 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 29 confirma, 2 corrige. Nota do auditor: Garantia de proposta: quadro marca 'Não'. Garantia contratual só 'poderá ser exigida' (TR 6.6 e 15.2), sem percentual: não há exigência. Índices: atendimento comprovado por declaração de contador. Não exige registro da empresa no CREA de forma expressa. Auditoria independente (Opus): 4 acrescenta, 35 confirma.",
   "exigencias": {
     "atestados": [
       {
@@ -387,6 +387,50 @@
         "pagina": 1,
         "conflito": false,
         "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "multa",
+        "descricao": "multa sobre o valor da proposta por infração do licitante",
+        "numero": "30.0",
+        "unidade": "%",
+        "trecho": "A multa será recolhida em percentual de 0,5% a 30% incidente sobre o valor da proposta do licitante que deu causa a infração",
+        "pagina": 16,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "medição mensal",
+        "numero": null,
+        "unidade": "",
+        "trecho": "As medições dos serviços serão realizadas mensalmente, observando o avanço físico efetivamente executado",
+        "pagina": 29,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "rescisao",
+        "descricao": "rescisão por atraso superior a 15 dias",
+        "numero": null,
+        "unidade": "",
+        "trecho": "O atraso superior a 15 dias autoriza a Administração a promover a rescisão do contrato",
+        "pagina": 35,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "bdi_referencia",
+        "tipo": "",
+        "descricao": "BDI diferenciado para materiais",
+        "numero": "14.02",
+        "unidade": "%",
+        "trecho": "preços SINAPI-SP 07/2026 e SABESP 05/2026, BDI de 22,12% (serviços) e 14,02% (materiais)",
+        "pagina": 50,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -412,7 +456,7 @@
       }
     ]
   },
-  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "origem": "referencia:sonnet-4-6+auditoria:opus+arbitragem:fable-5-2",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -445,177 +489,197 @@
     "53d74a99ef35": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Anexo I 4.b: capital mínimo OU PL mínimo de 10% do valor estimado (alternativos)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "658fd8f9cda9": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Mesmo trecho, alternativo ao capital."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "ad4ad867ffda": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR: 90 dias corridos da OS."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "bb0928e3cc1b": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Quadro do preâmbulo: R$ 255.581,76."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "139f4e3f3f20": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Visita facultativa com declaração substitutiva."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "a2cc6bcfaa73": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "2.10.4 veda consórcio salvo autorização no quadro, e o quadro do preâmbulo marca 'Não' (p. 1)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "4ad886de2ffa": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Só tratamento favorecido; nenhuma cota ou exclusividade."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "33009ce3112d": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Parcial, itens acessórios até 30% do valor contratado."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c4bc31ebd267": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "São Simão/SP."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "6a575584a5f3": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "Quantidade certa (114,70 m), mas o gabarito converteu para 0,1147 km; o prompt pede a unidade do texto (m). (antes: execução de rede coletora de esgoto com tubulação de diâmetro nominal igual ou superior a DN 200 mm (0.1147))"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "29dbec3e36d4": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Atestado técnico-profissional sem quantidade não extraído."
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Qualificação técnico-profissional: CAT expedida pelo CREA com atestado de experiência do profissional em esgotamento sanitário/rede coletora; exigência de habilitação sem quantidade (regra 12: numero nulo)."
     },
     "be23c5182e52": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Anexo I 1.b."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "2b83c3f2f386": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Anexo I 2.c."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "367296edf59a": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Anexo I 2.d."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "8f8d344039f4": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Anexo I 2.e."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "d10e506b9399": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Anexo I 2.f."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "fb818154e3b5": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Anexo I 2.g."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "667dbc3c0dfe": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Anexo I 4.a."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "d03038ccaf72": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Anexo I 4.d."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "380abd98f10a": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Anexo I 5.d."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "2c56cadabb11": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Anexo I 2.a, CNPJ."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "4617c60bed0e": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Vínculo por CTPS, contrato social, contrato de serviço ou declaração de disponibilidade."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "cb07c98c4728": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Exige profissional registrado no conselho (CAT pelo CREA)."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "621585004350": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "LG superior a 1 (operador >)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "621585004350-2": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "LC superior a 1."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "621585004350-3": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "SG superior a 1."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "83e3967e2afd": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Quadro marca X em Menor Preço."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "3feb5928778b": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Pagamento em até 30 dias da NF."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "b8934640a6db": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Reajuste pelo IPCA após um ano."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "4d2ac0d46b1c": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa moratória 0,5% ao dia até 15 dias."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "f03e58bcd95b": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa compensatória 10% por inexecução total."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "91fb80173b85": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "BDI 22,12% serviços (14,02% materiais)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c01ed034dc8d": {
       "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): No quadro do preâmbulo o 'X' vem antes da opção marcada (como em 'X Menor Preço' e 'Sim X Não' do consórcio); 'X Aberto' = modo de disputa aberto."
+    },
+    "71290e77a8a3": {
+      "fonte": "auditoria",
       "veredito": "acrescenta",
-      "motivo": "Quadro do preâmbulo marca X em Aberto."
+      "motivo": "arbitragem (Fable 5.2): Item 10.3 do edital: multa de 0,5% a 30% sobre o valor da proposta do licitante infrator; penalidade distinta das multas contratuais do gabarito (0,5% ao dia e 10%)."
+    },
+    "4e1e4a64ec82": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Minuta, 5.2.1: medições mensais conforme avanço físico; forma de medição que o gabarito não tem (riscos[1] só traz o prazo de 30 dias)."
+    },
+    "65588df7eee6": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Minuta, 10.2.4, a: atraso superior a 15 dias autoriza a rescisão do contrato; hipótese de rescisão ausente do gabarito (riscos[3] cobre só a multa moratória do mesmo dispositivo)."
+    },
+    "74a0ee1042b1": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): O orçamento do órgão adota dois BDIs: 22,12% para serviços (já em riscos[5]) e 14,02% para materiais; o segundo faltava."
     },
     "2991e12680f3": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Impugnação até 3 dias úteis antes."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "50b36c2bc666": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "A hora está no trecho (10:00h) e ficou null. (antes: sessao)"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     }
   },
   "fora_da_metrica": ""

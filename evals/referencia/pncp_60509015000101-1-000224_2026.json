@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 4 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 3 acrescenta, 43 confirma, 2 corrige, 1 duvida. Auditoria, não aplicado: pncp~60509015000101-1-000224/2026 faltante municipio_execucao: não aplicado, o campo já tem 'Mairiporã' e é um só (faltou: 'Francisco Morato', p. 29). Auditoria, não aplicado: pncp~60509015000101-1-000224/2026 faltante municipio_execucao: não aplicado, o campo já tem 'Mairiporã' e é um só (faltou: 'Franco da Rocha', p. 30). Nota do auditor: Edital da FDE para 3 escolas (Mairiporã, Francisco Morato, Franco da Rocha), sem índices contábeis, sem capital mínimo e sem garantia de proposta. Prazo de execução só por escola na tabela da p. 3 (210, 240 e 210 dias); vigência 390 dias. Sem prazo total escrito, por isso não proponho prazo_execucao. Consórcio admitido com acréscimo de 15% no PL exigido.",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 2 trechos, 4 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 3 acrescenta, 43 confirma, 2 corrige, 1 duvida. Auditoria, não aplicado: pncp~60509015000101-1-000224/2026 faltante municipio_execucao: não aplicado, o campo já tem 'Mairiporã' e é um só (faltou: 'Francisco Morato', p. 29). Auditoria, não aplicado: pncp~60509015000101-1-000224/2026 faltante municipio_execucao: não aplicado, o campo já tem 'Mairiporã' e é um só (faltou: 'Franco da Rocha', p. 30). Nota do auditor: Edital da FDE para 3 escolas (Mairiporã, Francisco Morato, Franco da Rocha), sem índices contábeis, sem capital mínimo e sem garantia de proposta. Prazo de execução só por escola na tabela da p. 3 (210, 240 e 210 dias); vigência 390 dias. Sem prazo total escrito, por isso não proponho prazo_execucao. Consórcio admitido com acréscimo de 15% no PL exigido. Auditoria independente (Opus): 4 acrescenta, 49 confirma.",
   "exigencias": {
     "atestados": [
       {
@@ -276,6 +276,16 @@
         "origem": "",
         "divergencia": "",
         "verificacao": ""
+      },
+      {
+        "valor": "declaracao_menor",
+        "trecho": "não emprega menor de 18 (dezoito) anos em trabalho noturno, perigoso ou insalubre",
+        "pagina": 5,
+        "conflito": false,
+        "duvida": false,
+        "origem": "",
+        "divergencia": "",
+        "verificacao": ""
       }
     ],
     "valor_estimado": {
@@ -516,6 +526,39 @@
         "pagina": 79,
         "conflito": false,
         "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "impedimento de licitar e contratar por até 3 anos",
+        "numero": null,
+        "unidade": "",
+        "trecho": "impedirá o responsável de licitar ou contratar no âmbito da Administração Pública direta e indireta do Estado de São Paulo, pelo prazo máximo de 3 (três) anos",
+        "pagina": 17,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "pagamento",
+        "tipo": "",
+        "descricao": "medição por etapas concluídas do cronograma físico-financeiro",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Os pagamentos serão efetuados em conformidade com as medições, correspondendo às etapas concluídas do cronograma",
+        "pagina": 46,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "relatorio",
+        "descricao": "relatórios de medição em até dois dias úteis após a medição",
+        "numero": null,
+        "unidade": "",
+        "trecho": "a CONTRATADA entregará os relatórios de medição a FDE em até dois dias úteis após a sua realização",
+        "pagina": 47,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -551,7 +594,7 @@
       }
     ]
   },
-  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "origem": "referencia:sonnet-4-6+auditoria:opus+arbitragem:fable-5-2",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -584,247 +627,267 @@
     "4b2921466350": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 8.24.4: PL mínimo de 10% do valor total estimado (R$ 352.410,18 calculado). Em consórcio há acréscimo de 15% (8.24.5)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "67ae595aba19": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Garantia de 5% (arts. 96 e seguintes)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "3d20d8866806": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "1.3: R$ 3.524.101,81."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "f440a8fb81d3": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Vistoria facultativa, substituível por declaração."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "2786f775ede8": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "3.11: admitida a participação em consórcio."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "df3764cc459c": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Item único, sem reserva; 4.4.4 é cláusula de modelo ('na hipótese de item exclusivo'). Ampla."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "ca05e3acc224": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 1.5: subcontratação parcial até 25% do valor do contrato."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "9deb6fa8a939": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Mairiporã é um dos 3 locais (EE B. Jundiaizinho); faltam Francisco Morato e Franco da Rocha (ver faltantes)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "eba871889297": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 8.30, parcela de maior relevância: gabião 207,2 m3 (50% de 414,4)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "e9dc6493bfc4": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Aço CA-50/CA-60 9.968 kg."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "400e7f8be636": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Tubulões concreto 139,3 m3."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "49b5419de78e": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Tubulões escavação manual 172 m3."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "b66d975a3cd1": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "A tabela dá 61,0 M (metros); o gabarito converteu para 0,061 km. O prompt pede a unidade do texto. (antes: FECHAMENTO PARA QUADRA DE ESPORTES - BROCA M 122 61,0 4% (0.0610))"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "8721777a3da6": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Concreto projetado, sem quantidade."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "57ddb975d2d7": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Solo grampeado, sem quantidade."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "54f58e0dea82": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Muro de arrimo, sem quantidade."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "a561c11859a8": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "TR 8.31.1: exigência de atestado restritiva não extraída (3 escolas no lote)."
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Item 8.31.1 (qualificação técnico-operacional): atestados de execução simultânea de igual número de obras do lote. É exigência de habilitação; o texto não escreve o número (o lote tem 3 prédios), então quantidade nula está correta."
     },
     "f97bd02d61c7": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 8.8."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "b91f6a2ea863": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 8.15."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "a443bac76147": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 8.16."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c104b039f3e9": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 8.17."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "082a7ae2784b": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 8.19 (ICMS) - texto de modelo com colchetes, mas é exigência."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "29485e141072": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 8.19 (ISSQN)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "119f9980e939": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 8.23."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "e34965648c64": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 8.24."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "110bf3573c4a": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 8.27, registro da empresa no CREA/CAU."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "2c95ceb991f9": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "TR 8.14, CNPJ."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "4b7d380e0620": {
       "fonte": "auditoria",
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "d63aaaa85d88": {
+      "fonte": "auditoria",
       "veredito": "acrescenta",
-      "motivo": "TR 8.25, declaração de conhecimento do local (qualificação técnica)."
+      "motivo": "arbitragem (Fable 5.2): Item 4.3.2: o licitante declara, no cadastramento da proposta, que não emprega menor (art. 7º, XXXIII, CF); o gabarito não tem declaracao_menor."
     },
     "7b81d57d7247": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "TR 5.4.1: indicar responsável técnico perante o CREA com ART (condição de execução, não de habilitação, mas cabe no campo)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "d49b5353f026": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Menor preço."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "56545f6d77e6": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Modo aberto."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "eb51aaaae047": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa entre 0,5% e 30% do valor do contrato (teto)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "9e8c92a0d560": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Início em 5 dias da assinatura/OIS."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "9e5390a71055": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Medições no sistema SMV/Integra da FDE."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "68544ba3bdfc": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Pagamento em até 30 dias da NF (TR)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "24b8fc6b527a": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Pagamento em até 30 dias (minuta); duplica o anterior."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "2d47c65f65fc": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "O índice está escrito logo adiante (IPO-Edificações-Escolas da FIPE); tipo 'orcamento' não é índice. (antes: orcamento)"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "2fc3504e4ba4": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "0,5% ao dia de atraso no início, até 2%."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "72ee77d65144": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "1% ao dia após 30 dias de atraso na conclusão."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "ec42c4fdac83": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "5% por descumprimento de condição contratual."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "2e1ff2f61b0b": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "10% por não apresentar CND federal."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "451af2d466dd": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "20% por inexecução total."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "b59a7c4f6bd7": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "10% por inexecução parcial."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "24ed0f78ed60": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "BDI 23,00%."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "1fe0db60fe36": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Item 12.8: sanção de impedimento de licitar e contratar com a Administração do Estado de SP por até 3 anos; não é multa nem rescisão ('outra') e não está no gabarito."
+    },
+    "8d1b5720deb3": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Cláusula 6.1 da minuta (e 7.5.10 do TR): pagamento conforme medições das etapas concluídas do cronograma físico-financeiro. É a forma de medir; os itens riscos[5] e riscos[6] do gabarito só trazem o prazo de 30 dias."
+    },
+    "9b8abdf5b62b": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Cláusula sexta, parágrafo terceiro, I: a contratada entrega os relatórios de medição à FDE em até dois dias úteis após a medição; exigência de relatório que o gabarito não tem. Número fica nulo porque o prazo está por extenso ('dois'), sem algarismo no trecho."
     },
     "435907629853": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Impugnação até 3 dias úteis antes."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "435907629853-2": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Esclarecimento até 3 dias úteis antes."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "1cb935407996": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Sessão 07/01/2027 às 09:00."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "3ec0d754e55c": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "8.1.3: somatório dos valores de cada consorciado na habilitação econômico-financeira (com acréscimo de 15%, 8.1.3.1)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "3ec0d754e55c-2": {
       "fonte": "auditoria",
-      "veredito": "duvida",
-      "motivo": "O edital não exige capital social mínimo; a soma vale para o PL. Item de capital é inócuo."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     }
   },
   "fora_da_metrica": ""

@@ -11,7 +11,7 @@
   "conferido": false,
   "conferido_por": null,
   "conferido_em": null,
-  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 8 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 46 confirma, 2 corrige. Nota do auditor: Gabarito bom. Atestados vêm duplicados (edital p. 20-21 e TR p. 64-65) e o trecho de p. 20 serve tanto ao técnico-operacional (14.9.2) quanto ao técnico-profissional (14.9.3) com os mesmos quantitativos; o gabarito não distingue os dois. Soma de atestados admitida para itens I e III. Capital social e PL são alternativos (10% do valor estimado). Edital exige ainda declaração formal de conhecimento das condições locais em substituição à vistoria (14.9.7) e CNPJ/inscrições (documento 'outro'), não registrados. Garantia adicional se proposta < 85% do orçado (13.7.1). BDI de referência está no Apêndice IV, ausente do texto.",
+  "observacoes": "Rascunho de referência gerado por us.anthropic.claude-sonnet-4-6 em 2026-11-30 (prompt professor b38aa04ddf2a, 3 trechos, 8 achados descartados pela ancoragem). Não conferido: serve de régua relativa entre modelos até a conferência humana (radar avaliar conferencia). Auditoria independente (Opus): 4 acrescenta, 46 confirma, 2 corrige. Nota do auditor: Gabarito bom. Atestados vêm duplicados (edital p. 20-21 e TR p. 64-65) e o trecho de p. 20 serve tanto ao técnico-operacional (14.9.2) quanto ao técnico-profissional (14.9.3) com os mesmos quantitativos; o gabarito não distingue os dois. Soma de atestados admitida para itens I e III. Capital social e PL são alternativos (10% do valor estimado). Edital exige ainda declaração formal de conhecimento das condições locais em substituição à vistoria (14.9.7) e CNPJ/inscrições (documento 'outro'), não registrados. Garantia adicional se proposta < 85% do orçado (13.7.1). BDI de referência está no Apêndice IV, ausente do texto. Auditoria independente (Opus): 2 acrescenta, 49 confirma, 3 corrige.",
   "exigencias": {
     "atestados": [
       {
@@ -47,7 +47,7 @@
       {
         "descricao": "Elaboração de projeto de sistema de abastecimento de água com unidades de captação, tratamento ou distribuição (sem quantitativo mínimo)",
         "quantidade": null,
-        "unidade": "un",
+        "unidade": null,
         "trecho": "a licitante deverá indicar profissional legalmente habilitado, detentor de Certidão de Acervo Técnico – CAT referente à elaboração de projeto de sistema de abastecimento de água que contemple unidades de captação, tratamento ou distribuição, sem exigência de quantitativos mínimos.",
         "pagina": 21,
         "quantidade_sem_lastro": false,
@@ -547,6 +547,28 @@
         "pagina": 83,
         "conflito": false,
         "numero_sem_lastro": false
+      },
+      {
+        "campo": "penalidade",
+        "tipo": "outra",
+        "descricao": "impedimento de licitar e contratar por até 3 anos",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Impedimento de licitar e contratar, em decorrência da prática das infrações administrativas previstas nos incisos I, II, III e IX relacionadas no subitem 17.1",
+        "pagina": 24,
+        "conflito": false,
+        "numero_sem_lastro": false
+      },
+      {
+        "campo": "exigencia_operacional",
+        "tipo": "relatorio",
+        "descricao": "Diário de Obra (RDO) organizado e atualizado",
+        "numero": null,
+        "unidade": "",
+        "trecho": "Manter organizado e atualizado o Diário de Obra (Relatório Diário de Obra – RDO, item 6.4.2 do Termo de Referência)",
+        "pagina": 30,
+        "conflito": false,
+        "numero_sem_lastro": false
       }
     ],
     "prazos_processo": [
@@ -562,7 +584,7 @@
       },
       {
         "tipo": "impugnacao",
-        "data": "2027-01-27",
+        "data": null,
         "hora": null,
         "data_fim": null,
         "dias_antes": 3,
@@ -572,7 +594,7 @@
       },
       {
         "tipo": "esclarecimento",
-        "data": "2027-01-27",
+        "data": null,
         "hora": null,
         "data_fim": null,
         "dias_antes": 3,
@@ -592,7 +614,7 @@
       }
     ]
   },
-  "origem": "referencia:sonnet-4-6+auditoria:opus",
+  "origem": "referencia:sonnet-4-6+auditoria:opus+arbitragem:fable-5-2",
   "campos": [
     "capital_social_minimo",
     "patrimonio_liquido_minimo",
@@ -625,262 +647,272 @@
     "ff9c75fd8d1b": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "10% do valor estimado (R$ 10.575.882,81) = R$ 1.057.588,28. Atenção: é capital social OU patrimônio líquido (alternativos), não ambos."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "610f7b5440f3": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Mesmo trecho; exigência alternativa ao capital social (basta um dos dois)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "30412e736d00": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "8% do valor inicial do contrato, seguro-garantia com cláusula de retomada (item 19.1)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "5a66059efd52": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "18 meses de execução (item 18.2) = 540 dias."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "0ced7112caaa": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "R$ 10.575.882,81, total, lote único."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "cede47906386": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Vistoria facultativa (também 14.9.7.1, p. 21: 'A vistoria técnica ao local de execução é facultativa')."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "69c102545dc1": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Item 6.1.1 veda empresas reunidas em consórcio."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "efdc79fcc446": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Sem cota/exclusividade; os benefícios da LC 123 nem se aplicam (art. 4º, §1º, II). 'ampla' é o enum certo."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "924386d419b0": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Parcelas acessórias/especializadas até 30% do contrato; vedada nas parcelas de maior relevância."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "e5b27459289b": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Pains-MG."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "254cd7b535d7": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Item 14.9.2 (técnico-operacional), 5.038,50 m = 5,0385 km; o mesmo texto se repete em 14.9.3 (técnico-profissional)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "def94c3b26d5": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "2,90 m é ALTURA da barragem, não extensão; converter para km (0,0029) não faz sentido e quebra comparação com acervo. Manter em metros. (antes: II – Construção de barragem de nível: mínimo de 2,90 m de altura (0.0029))"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "d8411308ff87": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "92,00 m² de área construída, item 14.9.2/14.9.3."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "f776538bc5e0": {
       "fonte": "auditoria",
-      "veredito": "confirma",
-      "motivo": "CAT de projeto de SAA sem quantitativo (14.9.5). Unidade 'un' com quantidade nula é inócua (poderia ser null)."
+      "veredito": "corrige",
+      "motivo": "arbitragem (Fable 5.2): Item 14.9.5 (p. 21) é exigência real (CAT de projeto de SAA, capacidade técnico-profissional), mas \"sem exigência de quantitativos mínimos\": não há quantidade nem unidade no texto, logo unidade nula (como o próprio gabarito faz na repetição da p. 65, atestados[7]). (antes: Elaboração de projeto de sistema de abastecimento de água com unidades de captação, tratamento ou distribuição (sem quantitativo mínimo))"
     },
     "b3f79c1fffd6": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Mesma exigência repetida no TR (item 11.2); duplicata do índice 0."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "7fcc59ed7707": {
       "fonte": "auditoria",
-      "veredito": "corrige",
-      "motivo": "Duplicata do índice 1 no TR; mesma correção: altura em metros, não km. (antes: Construção de barragem de nível (0.0029))"
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "40464bcefabf": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Duplicata do índice 2 no TR."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "c618d1bfb1a9": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Duplicata do índice 3 no TR (item 11.3-A)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "7086fde69d1a": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "14.6.2."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "d9bd030c7490": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "14.7.3."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "d9bd030c7490-2": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "14.7.3."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "d9bd030c7490-3": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "14.7.3."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "9c4d4d07dd25": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "14.7.4."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "cbc9bf137071": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "14.7.5."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "0aa09f8b0d84": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "14.8.1, 2 últimos exercícios."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "7c29cfc65786": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "14.8.4."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "5175d1dd3434": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "14.9.1, registro da empresa no CREA/CAU."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "d5b7352f019a": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Declaração no envio da proposta (8.5.7)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "5d3e2a81414f": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Registro do RT no CREA ou CAU (14.9.1); aceita CAU também."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "3a9edb286269": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Vínculo por CTPS, contrato de prestação de serviços ou declaração de contratação futura (14.9.4); trecho começa na p. 20 e termina na p. 21."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "fa40e5516cad": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Indicação obrigatória de profissional detentor de CAT (14.9.3)."
+      "veredito": "confirma",
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "d9b9add0ad74": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "ILG >= 1,0."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "59e29c19b5c0": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "ILC >= 1,0."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "65a16dd43072": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "IEG <= 1,0."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "9f6db9a38479": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Menor preço global."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "7bc11503c6db": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Aberto-fechado."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "fa92fa6ce133": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa 1% do valor estimado (infração na licitação)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "75facadf44a6": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa 3%."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "78ad141c80d5": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa 5%."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "9c84963f2c2b": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Multa 15%."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "abe07872b88b": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Pagamento por evento concluído (eventograma)."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "e1277f2370b8": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "INCC-M/FGV, 12 meses da data-base jul/2025."
+      "motivo": "arbitragem (Fable 5.2): Item 20.8 (p. 28): INCC-M/FGV, data-base julho de 2025 (mês do orçamento), interregno mínimo de 12 meses."
     },
     "2740a4334ea6": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Mora 0,1%/dia, limite 10%."
+      "motivo": "arbitragem (Fable 5.2): TR (p. 63), inciso I: multa de mora de 0,1% do valor do contrato por dia de atraso."
     },
     "6632d6985ef1": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Inexecução parcial 5%."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "2096034f632d": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Inexecução parcial grave 10%."
+      "motivo": "arbitragem (Fable 5.2): TR (p. 63), inciso III: 10% do valor do contrato por inexecução parcial com grave dano."
     },
     "b68b4a75a787": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Inexecução total 20%."
+      "motivo": "arbitragem (Fable 5.2): TR (p. 63), inciso IV: 20% do valor do contrato por inexecução total."
     },
     "e2abd6cebfc9": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Duplicata do reajuste (minuta); trecho começa na p. 79 e segue na 80."
+      "motivo": "arbitragem (Fable 5.2): Cláusula 3.2 da minuta: INCC-M/FGV, data-base julho de 2025, interregno de 12 meses. Valores conferem; ressalva: a cláusula começa na p. 79 e o \"12 (doze) meses\" já cai na p. 80 (o trecho atravessa a quebra de página)."
     },
     "57140646c7f2": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Pagamento em até 15 dias corridos após NF."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
+    },
+    "7445deb7e6c1": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Item 17.2.2 (p. 24): sanção de impedimento de licitar e contratar por até 3 anos; não há item igual no gabarito. Sem percentual e sem \"rescisão\" ou \"multa\" no trecho, tipo outra."
+    },
+    "4064c4d6fc47": {
+      "fonte": "auditoria",
+      "veredito": "acrescenta",
+      "motivo": "arbitragem (Fable 5.2): Item 22.4.3 (p. 30): obrigação de manter o Diário de Obra (RDO) atualizado; o gabarito não tem nenhuma exigencia_operacional."
     },
     "afc9e510c5ae": {
       "fonte": "auditoria",
       "veredito": "confirma",
-      "motivo": "Sessão 01/02/2027 às 08h30."
+      "motivo": "arbitragem: consenso com Opus 5.5/Sonnet 5.5"
     },
     "03d9f5c9661f": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Prazo de impugnação (item 4.1) não registrado."
+      "veredito": "corrige",
+      "motivo": "arbitragem (Fable 5.2): Item 4.1 (p. 5): prazo relativo de 3 dias úteis antes da abertura. A data 27/01/2027 está no texto, mas a normalização do sistema deixa o prazo só relativo quando há dias_antes (data nula); com os dois campos preenchidos nenhuma extração casa com o item. (antes: impugnacao)"
     },
     "03d9f5c9661f-2": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "O mesmo item 4.1 vale para pedidos de esclarecimento."
+      "veredito": "corrige",
+      "motivo": "arbitragem (Fable 5.2): Item 4.1 (p. 5) vale também para esclarecimentos: 3 dias úteis antes da abertura. Mesma correção do item de impugnação: prazo só relativo, data nula. (antes: esclarecimento)"
     },
     "f3869495aea0": {
       "fonte": "auditoria",
-      "veredito": "acrescenta",
-      "motivo": "Prazo para agendar a vistoria facultativa (14.9.7.1)."
+      "veredito": "confirma",
+      "motivo": "arbitragem (Fable 5.2): Item 14.9.7.1 (p. 21): a vistoria facultativa deve ser agendada até 3 dias úteis antes da sessão; prazo relativo da visita."
     }
   },
   "fora_da_metrica": ""
