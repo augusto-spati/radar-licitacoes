@@ -2,7 +2,7 @@ import copy
 import json
 import uuid
 from collections.abc import Iterator
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -414,7 +414,9 @@ def test_falha_no_meio_mantem_as_respostas_pagas_e_o_gasto(
     assert "1 falhas" in resultado.output
     with fabrica() as sessao:
         assert sessao.scalar(select(func.count()).select_from(RespostaLLM)) == len(pagas) == 1
-        assert gasto_do_mes(sessao, AGORA) == Decimal("0.000084")
+        # `criada_em` vem do relógio do banco (server_default now()): o mês é o de agora, não o
+        # de AGORA (fixo em novembro de 2026; a partir de dezembro o teste quebrava).
+        assert gasto_do_mes(sessao, datetime.now(UTC)) == Decimal("0.000084")
         assert sessao.scalar(select(func.count()).select_from(AnaliseEdital)) == 0
 
 
