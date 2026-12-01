@@ -255,7 +255,7 @@ max_itens_por_edital = 15
 # análise; o teto daqui soma só o modelo da arbitragem. Ligar muda a versão da análise.
 # Medição e decisão: docs/etapas/06-ia-editais.md, "Arbitragem dos conflitos".
 [arbitragem_conflitos]
-ativa = false
+ativa = true
 modelo = "claude-api:claude-sonnet-5-5"
 teto_mensal_usd = 3.0
 teto_edital_usd = 0.10
@@ -326,7 +326,8 @@ saida_usd_mtok = 0.50
 modo_saida = "ferramenta"
 entrada_usd_mtok = 2.00
 saida_usd_mtok = 10.00
-so_avaliacao = true
+# Sem `so_avaliacao` desde 01/12/2026: é o árbitro dos conflitos em produção
+# (`[arbitragem_conflitos]`). A extração continua no Haiku 5.5 (`modelo_padrao`).
 
 [modelos."claude-api:claude-opus-5-5"]
 modo_saida = "ferramenta"
