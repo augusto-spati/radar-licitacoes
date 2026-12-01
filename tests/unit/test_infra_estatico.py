@@ -227,7 +227,7 @@ def test_pede_o_pncp_distingue_a_fonte_de_contratos() -> None:
 
 def test_coletor_so_retratos() -> None:
     coletor = _tf("coletor.tf")
-    fontes = '"atualizar", "--fontes", "sanepar,compesa,dae_jundiai,caesb"]'
+    fontes = '"atualizar", "--fontes", "sanepar,compesa,caesb"]'
     assert f"command     = [{fontes}" in coletor
     # O agendamento sobrescreve o command: só retratos, sem o PNCP (que vai pelas janelas) e
     # sem os contratos (agenda própria às 02:30).
@@ -657,3 +657,21 @@ def test_querido_diario_tem_agenda_diaria_desligada_por_padrao() -> None:
     variaveis = re.sub(r"\s+", " ", _tf("variables.tf"))
     trecho_var = variaveis[variaveis.index('variable "querido_diario_agendado"') :]
     assert "default = false" in trecho_var[:400]
+
+
+def test_dae_roda_no_github_com_role_so_de_leitura_da_url() -> None:
+    """A DAE Jundiaí recusa a AWS (01/12/2026): coleta no GitHub, role presa ao workflow."""
+    role = re.sub(r"\s+", " ", _tf("github_coleta_dae.tf"))
+    assert '"${var.prefixo_sub_github}:ref:refs/heads/main"' in role
+    assert ".github/workflows/coletar-dae.yml@refs/heads/main" in role
+    assert 'actions = ["ssm:GetParameter"] resources = [aws_ssm_parameter.database_url.arn]' in role
+    acoes = re.findall(r"actions\s*=\s*\[([^\]]*)\]", role)
+    assert sorted(acoes) == [
+        '"kms:Decrypt"',
+        '"ssm:GetParameter"',
+        '"sts:AssumeRoleWithWebIdentity"',
+    ]
+    workflow = (RAIZ / ".github" / "workflows" / "coletar-dae.yml").read_text(encoding="utf-8")
+    assert "radar atualizar --fontes dae_jundiai" in workflow
+    assert "vars.AWS_ROLE_COLETA_DAE_ARN" in workflow
+    assert "dae_jundiai" not in _tf("coletor.tf").split("command")[1].split("]")[0]
