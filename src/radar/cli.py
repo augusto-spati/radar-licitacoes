@@ -3226,16 +3226,17 @@ def avaliar_comparar(
 ) -> None:
     """Comparativo por campo (precisão, recall, F1, alucinação, custo por edital e latência)
     das respostas já gravadas (replay, sem custo). Grave antes com `rodar --modo gravar`."""
-    from radar.analise import comparativo_para_markdown
+    from radar.analise import carregar_pesos, comparativo_para_markdown
 
     configurar_logs("WARNING")
+    pesos = carregar_pesos(obter_config().config_ia)
     relatorios = []
     for item in (m.strip() for m in modelos.split(",") if m.strip()):
         modelo, _, estrategia = item.partition("@")
         relatorios.append(
             _rodar_avaliacao(raiz, modelo, "replay", conjunto, 0.0, contra, estrategia or "unica")
         )
-    texto = comparativo_para_markdown(relatorios)
+    texto = comparativo_para_markdown(relatorios, pesos)
     typer.echo(texto)
     if saida is not None:
         saida.parent.mkdir(parents=True, exist_ok=True)

@@ -82,6 +82,25 @@ medidos = [
     "documento_habilitacao",
 ]
 
+# Pesos do F1 ponderado do comparativo de modelos (`radar avaliar comparar`,
+# src/radar/analise/evals.py: `carregar_pesos`). Ficam aqui, num lugar só, ao lado de
+# `[campos_medidos]`, com os mesmos nomes de `Campo` (exigencias.py); campo fora da lista pesa
+# 1 e nome desconhecido falha. Peso 3: os campos que decidem se a empresa pode participar
+# (habilitação e garantias); os "erros graves por edital" do comparativo são os falsos
+# negativos e as alucinações nos campos de peso maior que 1. Não muda produção, só a leitura
+# dos evals.
+[evals.pesos]
+atestado_tecnico = 3
+capital_social_minimo = 3
+patrimonio_liquido_minimo = 3
+indice_contabil = 3
+garantia_proposta = 3
+garantia_contratual = 3
+visita_tecnica = 3
+consorcio = 3
+me_epp = 3
+documento_habilitacao = 3
+
 [modelos."amazon.nova-lite-v1:0"]
 modo_saida = "ferramenta"
 entrada_usd_mtok = 0.06

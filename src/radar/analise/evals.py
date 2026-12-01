@@ -2,8 +2,10 @@
 
 import hashlib
 import json
+import random
 import re
 import statistics
+import tomllib
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 from datetime import date
@@ -504,6 +506,8 @@ class Relatorio:
     custo_editais_usd: Decimal = Decimal(0)
     editais_medidos: int = 0
     por_campo: dict[str, dict[str, Contagem]] = field(default_factory=dict)
+    # id do edital → contagens dele (conferidas e não): a unidade do bootstrap do comparativo.
+    por_edital: dict[str, dict[str, Contagem]] = field(default_factory=dict)
     nao_conferidos: dict[str, Contagem] = field(default_factory=dict)
     custo_usd: Decimal = Decimal(0)
     latencias_ms: list[int] = field(default_factory=list)
@@ -652,6 +656,7 @@ def avaliar(
         relatorio.itens_em_duvida += len(gabarito.ids_em_duvida())
         campos = [c for c in gabarito.cobertos() if c not in pular]
         contagens = comparar_com_gabarito(previsto, esperado, campos)
+        relatorio.por_edital[gabarito.edital] = contagens
         for campo, contagem in contagens.items():
             destino = (
                 relatorio.por_campo.setdefault(gabarito.conjunto, {})
@@ -1208,9 +1213,244 @@ def _juntas(r: Relatorio) -> tuple[dict[str, Contagem], bool]:
     return soma, bool(r.nao_conferidos)
 
 
-def comparativo_para_markdown(relatorios: list[Relatorio]) -> str:
-    """Uma tabela de resumo (custo por edital, latência, falhas) e uma por métrica (precisão,
-    recall, F1 e alucinação de cada modelo), contra o mesmo gabarito."""
+# --- Estatística do comparativo ------------------------------------------------------------
+# O conjunto de ajuste tem poucos editais (~17): diferença pequena entre modelos pode ser sorte
+# de quais editais entraram. O bootstrap reamostra EDITAIS (não itens: os itens de um edital
+# andam juntos) e mede quanto o F1 varia; o pareado sorteia os mesmos editais para os dois
+# modelos. Os pesos (`[evals.pesos]` em config/ia.toml) dão mais valor aos campos que decidem
+# se a empresa pode participar.
+
+REAMOSTRAS = 2000
+SEMENTE_BOOTSTRAP = 20261130
+Pesos = dict[str, float]
+
+
+def carregar_pesos(caminho: Path) -> Pesos:
+    """Peso de cada métrica de `CAMPOS_EVAL`, da seção `[evals.pesos]` do config/ia.toml.
+
+    As chaves são os nomes de `Campo` (exigencias.py), os mesmos de `[campos_medidos]`,
+    traduzidos para a métrica por `METRICA_DO_CAMPO`. Campo fora da seção pesa 1; seção ausente,
+    tudo pesa 1. Nome desconhecido ou peso que não é número positivo falha.
+    """
+    with caminho.open("rb") as arquivo:
+        dados = tomllib.load(arquivo)
+    brutos: dict[str, Any] = dados.get("evals", {}).get("pesos", {})
+    desconhecidos = sorted(set(brutos) - set(METRICA_DO_CAMPO))
+    if desconhecidos:
+        raise ValueError(
+            f"[evals.pesos]: campos desconhecidos {desconhecidos} (use os nomes de `Campo` em "
+            "exigencias.py)"
+        )
+    pesos: Pesos = {metrica: 1.0 for metrica in CAMPOS_EVAL}
+    for campo, peso in brutos.items():
+        if isinstance(peso, bool) or not isinstance(peso, int | float) or peso <= 0:
+            raise ValueError(f"[evals.pesos]: peso de {campo} precisa ser número > 0: {peso!r}")
+        pesos[METRICA_DO_CAMPO[campo]] = float(peso)
+    return pesos
+
+
+def _peso(pesos: Pesos | None, metrica: str) -> float:
+    return 1.0 if pesos is None else pesos.get(metrica, 1.0)
+
+
+def _criticos(pesos: Pesos | None) -> set[str]:
+    """As métricas acima do peso 1: as que decidem se a empresa pode participar."""
+    return set() if pesos is None else {m for m, p in pesos.items() if p > 1}
+
+
+def _somas_ponderadas(contagens: dict[str, Contagem], pesos: Pesos | None) -> tuple[float, float]:
+    """(2·VP, 2·VP + FP + FN), cada contagem multiplicada pelo peso da métrica."""
+    acertos = total = 0.0
+    for metrica, c in contagens.items():
+        peso = _peso(pesos, metrica)
+        acertos += peso * 2 * c.vp
+        total += peso * (2 * c.vp + c.fp + c.fn)
+    return acertos, total
+
+
+def f1_ponderado(contagens: dict[str, Contagem], pesos: Pesos | None = None) -> float | None:
+    """F1 micro com VP, FP e FN de cada métrica multiplicados pelo peso dela (sem pesos, o F1
+    micro de sempre)."""
+    acertos, total = _somas_ponderadas(contagens, pesos)
+    return None if total == 0 else acertos / total
+
+
+def _quantil(ordenados: list[float], q: float) -> float:
+    """Quantil com interpolação linear (o padrão do numpy)."""
+    posicao = q * (len(ordenados) - 1)
+    baixo = int(posicao)
+    alto = min(baixo + 1, len(ordenados) - 1)
+    return ordenados[baixo] + (ordenados[alto] - ordenados[baixo]) * (posicao - baixo)
+
+
+def _ic95(valores: list[float]) -> tuple[float, float]:
+    ordenados = sorted(valores)
+    return _quantil(ordenados, 0.025), _quantil(ordenados, 0.975)
+
+
+def _sorteios(n: int, reamostras: int, semente: int) -> Iterator[list[int]]:
+    """Os índices de cada reamostra (com reposição), sempre os mesmos para a mesma semente."""
+    sorteio = random.Random(semente)
+    for _ in range(reamostras):
+        yield [sorteio.randrange(n) for _ in range(n)]
+
+
+def _f1_da_amostra(somas: list[tuple[float, float]], indices: list[int]) -> float | None:
+    acertos = sum(somas[i][0] for i in indices)
+    total = sum(somas[i][1] for i in indices)
+    return None if total == 0 else acertos / total
+
+
+def intervalo_f1(
+    por_edital: dict[str, dict[str, Contagem]],
+    pesos: Pesos | None = None,
+    reamostras: int = REAMOSTRAS,
+    semente: int = SEMENTE_BOOTSTRAP,
+) -> tuple[float, float] | None:
+    """IC 95% do F1 (ponderado por `pesos`, ou micro sem eles) por bootstrap de editais."""
+    somas = [_somas_ponderadas(por_edital[e], pesos) for e in sorted(por_edital)]
+    if not somas:
+        return None
+    valores = [
+        f1
+        for indices in _sorteios(len(somas), reamostras, semente)
+        if (f1 := _f1_da_amostra(somas, indices)) is not None
+    ]
+    return _ic95(valores) if valores else None
+
+
+@dataclass
+class Pareado:
+    """`melhor` menos o outro modelo, nos mesmos editais sorteados para os dois."""
+
+    diferenca: float
+    ic: tuple[float, float]
+    # Fração das reamostras em que o melhor fica estritamente à frente.
+    fracao_a_frente: float
+    editais: int
+
+    @property
+    def empate(self) -> bool:
+        """Empate técnico: o IC 95% da diferença contém o zero."""
+        return self.ic[0] <= 0 <= self.ic[1]
+
+
+def comparar_pareado(
+    melhor: dict[str, dict[str, Contagem]],
+    outro: dict[str, dict[str, Contagem]],
+    pesos: Pesos | None = None,
+    reamostras: int = REAMOSTRAS,
+    semente: int = SEMENTE_BOOTSTRAP,
+) -> Pareado | None:
+    """Diferença de F1 ponderado (melhor − outro) com IC 95% por bootstrap pareado, só nos
+    editais medidos nos dois (edital com resposta ausente num deles fica de fora)."""
+    comuns = sorted(set(melhor) & set(outro))
+    a = [_somas_ponderadas(melhor[e], pesos) for e in comuns]
+    b = [_somas_ponderadas(outro[e], pesos) for e in comuns]
+    pontual_a = _f1_da_amostra(a, list(range(len(comuns))))
+    pontual_b = _f1_da_amostra(b, list(range(len(comuns))))
+    if pontual_a is None or pontual_b is None:
+        return None
+    diferencas: list[float] = []
+    for indices in _sorteios(len(comuns), reamostras, semente):
+        f1_a, f1_b = _f1_da_amostra(a, indices), _f1_da_amostra(b, indices)
+        if f1_a is not None and f1_b is not None:
+            diferencas.append(f1_a - f1_b)
+    if not diferencas:
+        return None
+    return Pareado(
+        diferenca=pontual_a - pontual_b,
+        ic=_ic95(diferencas),
+        fracao_a_frente=sum(1 for d in diferencas if d > 0) / len(diferencas),
+        editais=len(comuns),
+    )
+
+
+def erros_graves_por_edital(r: Relatorio, pesos: Pesos | None) -> float | None:
+    """Média por edital de falsos negativos + alucinações nas métricas críticas (peso > 1)."""
+    if not r.por_edital:
+        return None
+    criticos = _criticos(pesos)
+    erros = sum(
+        c.fn + c.alucinacoes
+        for contagens in r.por_edital.values()
+        for metrica, c in contagens.items()
+        if metrica in criticos
+    )
+    return erros / len(r.por_edital)
+
+
+def _fmt_ic(ic: tuple[float, float] | None) -> str:
+    return "-" if ic is None else f"[{ic[0]:.2f}, {ic[1]:.2f}]"
+
+
+def _fmt_diferenca(pareado: Pareado | None) -> str:
+    if pareado is None:
+        return "-"
+    texto = (
+        f"{-pareado.diferenca:+.2f} {_fmt_ic((-pareado.ic[1], -pareado.ic[0]))} "
+        f"em {pareado.editais} editais"
+    )
+    return texto + (", empate técnico" if pareado.empate else "")
+
+
+def _resumo(relatorios: list[Relatorio], pesos: Pesos | None) -> list[str]:
+    """A tabela-resumo do topo: F1 ponderado com IC, diferença para o melhor, erros graves e
+    custo-benefício, do maior F1 ponderado para o menor."""
+    juntas = {id(r): _juntas(r)[0] for r in relatorios}
+    f1s = {id(r): f1_ponderado(juntas[id(r)], pesos) for r in relatorios}
+    # Do maior F1 ponderado para o menor; rodada sem F1 (nenhum edital medido) vai para o fim.
+    ordem = sorted(relatorios, key=lambda r: (f1s[id(r)] is None, -(f1s[id(r)] or 0.0)))
+    melhor = ordem[0]
+    linhas = [
+        "## Resumo",
+        "",
+        f"IC 95% por bootstrap: {REAMOSTRAS} reamostras dos editais (não dos itens), semente "
+        f"{SEMENTE_BOOTSTRAP}. F1 ponderado: VP, FP e FN de cada campo multiplicados pelo peso "
+        "dele (`[evals.pesos]` em config/ia.toml); erros graves = falsos negativos + "
+        "alucinações nos campos de peso maior que 1. Δ vs melhor = este modelo menos o "
+        f"melhor ({nome_da_rodada(melhor)}), só nos editais medidos nos dois e com os mesmos "
+        "editais sorteados para os dois; por isso pode não bater com a diferença das colunas "
+        "de F1 quando um modelo tem respostas ausentes.",
+        "",
+        "| modelo | F1 ponderado | IC 95% | F1 micro [IC 95%] | Δ vs melhor [IC 95%] "
+        "| P(melhor à frente) | erros graves/edital | alucinação | US$/edital "
+        "| US$ por ponto (US$/edital ÷ F1 pond.) |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for r in ordem:
+        f1 = f1s[id(r)]
+        total = Contagem()
+        for c in juntas[id(r)].values():
+            total.somar(c)
+        if r is melhor:
+            diferenca, a_frente = "melhor", "-"
+        else:
+            pareado = comparar_pareado(melhor.por_edital, r.por_edital, pesos)
+            diferenca = _fmt_diferenca(pareado)
+            a_frente = "-" if pareado is None else f"{pareado.fracao_a_frente:.0%}"
+        por_edital = custo_por_edital(r)
+        custo = "-" if por_edital is None else f"{por_edital:.4f}"
+        por_ponto = "-" if por_edital is None or not f1 else f"{float(por_edital) / f1:.4f}"
+        linhas.append(
+            f"| {nome_da_rodada(r)} | {_fmt(f1)} | {_fmt_ic(intervalo_f1(r.por_edital, pesos))} "
+            f"| {_fmt(total.f1)} {_fmt_ic(intervalo_f1(r.por_edital))} | {diferenca} "
+            f"| {a_frente} | {_fmt(erros_graves_por_edital(r, pesos))} "
+            f"| {_fmt(total.taxa_alucinacao)} | {custo} | {por_ponto} |"
+        )
+    linhas += [
+        "",
+        "**Empate técnico**: a diferença para o melhor é pequena para tão poucos editais (o IC "
+        "95% da diferença passa pelo zero): trocando os editais sorteados, ora um ganha, ora o "
+        "outro. Não dá para dizer qual dos dois é melhor; só mais editais desempatam.",
+    ]
+    return linhas
+
+
+def comparativo_para_markdown(relatorios: list[Relatorio], pesos: Pesos | None = None) -> str:
+    """A tabela-resumo estatística no topo (`_resumo`), depois uma de custo, latência e falhas
+    e uma por métrica (precisão, recall, F1 e alucinação de cada modelo), contra o mesmo
+    gabarito. Sem `pesos`, todo campo pesa 1."""
     if not relatorios:
         return "Nenhuma rodada para comparar.\n"
     contra = relatorios[0].contra
@@ -1226,6 +1466,10 @@ def comparativo_para_markdown(relatorios: list[Relatorio]) -> str:
         f"# Comparação de modelos, contra {contra}",
         "",
         aviso,
+        "",
+        *_resumo(relatorios, pesos),
+        "",
+        "## Custo e latência",
         "",
         "| modelo | editais | custo/edital (US$) | custo total (US$) | latência p50/p95 por "
         "chamada (ms) | trechos inválidos | achados descartados | respostas ausentes | F1 micro |",

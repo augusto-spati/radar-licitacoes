@@ -88,6 +88,22 @@ def test_replay_completo_gera_relatorio(raiz: Path) -> None:
     assert "não conferido" not in texto
 
 
+def test_replay_guarda_a_contagem_de_cada_edital(raiz: Path) -> None:
+    """A base do bootstrap do comparativo: a soma dos editais é a soma por campo."""
+    relatorio = avaliar(raiz, _replay(raiz), MODELO, CONFIG, "todos")
+
+    assert len(relatorio.por_edital) == relatorio.editais_medidos
+    soma = Contagem()
+    for contagens in relatorio.por_edital.values():
+        for contagem in contagens.values():
+            soma.somar(contagem)
+    total = Contagem()
+    for contagens in (*relatorio.por_campo.values(), relatorio.nao_conferidos):
+        for contagem in contagens.values():
+            total.somar(contagem)
+    assert soma == total
+
+
 def test_replay_por_conjunto(raiz: Path) -> None:
     relatorio = avaliar(raiz, _replay(raiz), MODELO, CONFIG, "teste")
     assert list(relatorio.por_campo) == ["teste"]
