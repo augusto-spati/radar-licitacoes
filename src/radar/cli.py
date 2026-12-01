@@ -1161,9 +1161,9 @@ def filtrar(
 
 
 def _criar_provedor_ia(config: "ConfigIA") -> "Provedor":
-    from radar.analise import ProvedorBedrock
+    from radar.analise.provedor import ProvedorRoteado
 
-    return ProvedorBedrock(config)
+    return ProvedorRoteado(config)
 
 
 def _criar_documentos_compesa() -> "DocumentosCompesa":

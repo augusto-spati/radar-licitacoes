@@ -268,3 +268,25 @@ lote = 50
 k_vizinhos = 3
 peso_sementes = 0.5
 minimo_por_classe = 5
+
+# Claude 5.5 pela API direta da Anthropic (créditos da conta de API; não existem no Bedrock desta
+# conta). Só avaliação: `uv run --with anthropic radar avaliar ...` com a chave em
+# ANTHROPIC_API_KEY ou ~/.config/radar/anthropic-api-key. Preços da tabela da Anthropic em
+# 30/11/2026 (Haiku 5.5: até 100 mil tokens de entrada; os trechos têm ~11 mil).
+[modelos."claude-api:claude-haiku-5-5"]
+modo_saida = "ferramenta"
+entrada_usd_mtok = 0.10
+saida_usd_mtok = 0.50
+so_avaliacao = true
+
+[modelos."claude-api:claude-sonnet-5-5"]
+modo_saida = "ferramenta"
+entrada_usd_mtok = 2.00
+saida_usd_mtok = 10.00
+so_avaliacao = true
+
+[modelos."claude-api:claude-opus-5-5"]
+modo_saida = "ferramenta"
+entrada_usd_mtok = 4.00
+saida_usd_mtok = 20.00
+so_avaliacao = true

@@ -18,6 +18,9 @@ PREFIXOS_PROIBIDOS = ("us.", "global.", "eu.", "apac.")
 # e o da verificação não podem ser `so_avaliacao`, e a role do analisador só invoca
 # `foundation-model/` de us-east-2.
 PREFIXO_AVALIACAO = "us."
+# Claude pela API direta da Anthropic (créditos da conta de API), só avaliação: os Claude 5.x não
+# existem no Bedrock desta conta. Id no config: "claude-api:<id da Anthropic>".
+PREFIXO_CLAUDE_API = "claude-api:"
 NOME_FERRAMENTA = "registrar_achados"
 TIMEOUT_LEITURA_S = 300
 TENTATIVAS = 5
@@ -107,8 +110,10 @@ def validar_modelo(modelo: str, regiao: str, so_avaliacao: bool = False) -> None
     Claude e o Nova Pro/Nova 2 Lite só existem assim em us-east-2)."""
     if regiao != REGIAO:
         raise ValueError(f"região {regiao!r} recusada: só {REGIAO}")
-    if so_avaliacao and modelo.startswith(PREFIXO_AVALIACAO):
+    if so_avaliacao and modelo.startswith((PREFIXO_AVALIACAO, PREFIXO_CLAUDE_API)):
         return
+    if modelo.startswith(PREFIXO_CLAUDE_API):
+        raise ValueError(f"modelo {modelo!r} recusado: API da Anthropic só em avaliação")
     if modelo.startswith(PREFIXOS_PROIBIDOS):
         raise ValueError(f"modelo {modelo!r} recusado: perfil de inferência cross-region")
     if modelo.startswith("arn:") and f":{REGIAO}::foundation-model/" not in modelo:
@@ -297,3 +302,100 @@ def _texto_da_resposta(bruto: dict[str, Any], modo: ModoSaida) -> str:
     if textos:
         return "".join(textos)
     raise ErroProvedor(f"resposta sem texto nem ferramenta (stopReason={bruto.get('stopReason')})")
+
+
+# Modelos que recusam `tool_choice` forçado (400): ferramenta em `auto` e instrução no prompt.
+SEM_FERRAMENTA_FORCADA = (
+    "claude-opus-5-5",
+    "claude-sonnet-5-5",
+    "claude-fable-5-1",
+    "claude-fable-5-2",
+)
+INSTRUCAO_FERRAMENTA = (
+    "\n\nResponda exclusivamente chamando a ferramenta {nome} uma única vez, com todos os achados."
+)
+# O raciocínio (sempre ligado nos 5.5 grandes) sai do mesmo `max_tokens`: folga para não cortar.
+FOLGA_RACIOCINIO = 24000
+
+
+class ProvedorClaudeAPI:
+    """Messages API da Anthropic, só avaliação. Chave em ANTHROPIC_API_KEY ou no arquivo
+    ~/.config/radar/anthropic-api-key (fora do repositório). Pacote `anthropic` fora das
+    dependências: rodar com `uv run --with anthropic`."""
+
+    def __init__(self, config: ConfigIA, cliente: Any | None = None) -> None:
+        self._config = config
+        self._cliente = cliente
+
+    @staticmethod
+    def _criar_cliente() -> Any:
+        import os
+
+        import anthropic  # type: ignore[import-not-found]
+
+        chave = os.environ.get("ANTHROPIC_API_KEY")
+        if not chave:
+            arquivo = Path.home() / ".config" / "radar" / "anthropic-api-key"
+            chave = arquivo.read_text(encoding="utf-8").strip()
+        return anthropic.Anthropic(
+            api_key=chave, timeout=TIMEOUT_LEITURA_S * 2, max_retries=TENTATIVAS
+        )
+
+    def gerar(self, pedido: Pedido) -> Resposta:
+        preco = self._config.preco(pedido.modelo)
+        validar_modelo(pedido.modelo, self._config.regiao, preco.so_avaliacao)
+        if self._cliente is None:
+            self._cliente = self._criar_cliente()
+        modelo = pedido.modelo.removeprefix(PREFIXO_CLAUDE_API)
+        forcada = modelo not in SEM_FERRAMENTA_FORCADA
+        argumentos: dict[str, Any] = {
+            "model": modelo,
+            "max_tokens": pedido.max_tokens if forcada else pedido.max_tokens + FOLGA_RACIOCINIO,
+            "system": pedido.sistema + INSTRUCAO_FERRAMENTA.format(nome=pedido.ferramenta),
+            "messages": [{"role": "user", "content": pedido.texto}],
+            "tools": [
+                {
+                    "name": pedido.ferramenta,
+                    "description": pedido.descricao,
+                    "input_schema": pedido.esquema,
+                }
+            ],
+            "tool_choice": (
+                {"type": "tool", "name": pedido.ferramenta} if forcada else {"type": "auto"}
+            ),
+        }
+        if forcada:
+            # Ferramenta forçada não convive com raciocínio (Haiku 5.5: desligar vale até `high`).
+            argumentos["thinking"] = {"type": "disabled"}
+        inicio = time.monotonic()
+        entrada = saida = 0
+        parada = None
+        usada = Resposta("", 0, 0, 0)
+        for _ in range(2):  # em `auto` o modelo pode não chamar a ferramenta: mais uma vez
+            with self._cliente.messages.stream(**argumentos) as fluxo:
+                mensagem = fluxo.get_final_message()
+            entrada += int(mensagem.usage.input_tokens)
+            saida += int(mensagem.usage.output_tokens)
+            parada = mensagem.stop_reason
+            usada = Resposta("", entrada, saida, int((time.monotonic() - inicio) * 1000))
+            if parada == "max_tokens" and pedido.recusar_truncada:
+                raise ErroProvedor("resposta cortada em max_tokens", resposta=usada)
+            for bloco in mensagem.content:
+                if bloco.type == "tool_use" and bloco.name == pedido.ferramenta:
+                    return replace(usada, texto=json.dumps(bloco.input, ensure_ascii=False))
+            if parada == "refusal":
+                raise ErroProvedor("recusa do modelo", resposta=usada)
+        raise ErroProvedor(f"sem chamada da ferramenta (stop_reason={parada})", resposta=usada)
+
+
+class ProvedorRoteado:
+    """Bedrock por padrão; modelo `claude-api:` vai para a API da Anthropic (só avaliação)."""
+
+    def __init__(self, config: ConfigIA) -> None:
+        self._bedrock = ProvedorBedrock(config)
+        self._claude = ProvedorClaudeAPI(config)
+
+    def gerar(self, pedido: Pedido) -> Resposta:
+        if pedido.modelo.startswith(PREFIXO_CLAUDE_API):
+            return self._claude.gerar(pedido)
+        return self._bedrock.gerar(pedido)
