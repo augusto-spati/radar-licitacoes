@@ -12,11 +12,12 @@ from typing import Any
 
 from radar.analise import CacheArquivos, ProvedorComCache, carregar_config_ia
 from radar.analise.evals import (
+    _IGUAIS_NA_LISTA,
     CATEGORICOS,
     ESCALARES,
     EXTRAS_AUDITADOS,
-    _IGUAIS_NA_LISTA,
     _gabaritos,
+    _Medidor,
     _perto,
     _sem_texto,
     _valor_categorico,
@@ -25,14 +26,17 @@ from radar.analise.evals import (
     slug,
 )
 from radar.analise.extrator import extrair_exigencias
-from radar.analise.evals import _Medidor
 
 RAIZ = Path("evals")
 saida = Path(sys.argv[1])
 modelos = sys.argv[2:]
 saida.mkdir(parents=True, exist_ok=True)
 config = carregar_config_ia(Path("config/ia.toml"))
-provedor = _Medidor(ProvedorComCache(None, CacheArquivos(RAIZ / "respostas"), "replay", config), config, coletar_ausentes=True)
+provedor = _Medidor(
+    ProvedorComCache(None, CacheArquivos(RAIZ / "respostas"), "replay", config),
+    config,
+    coletar_ausentes=True,
+)
 
 
 def iguais(metrica: str, a: Any, b: Any) -> bool:
@@ -60,7 +64,11 @@ for _, gab in _gabaritos(RAIZ, "referencia"):
         antes = len(getattr(provedor, "ausentes", []))
         try:
             ext = extrair_exigencias(
-                texto.paginas, provedor, modelo, config, texto.valor_estimado,
+                texto.paginas,
+                provedor,
+                modelo,
+                config,
+                texto.valor_estimado,
                 paginas_de_retificacao=frozenset(texto.paginas_de_retificacao),
                 paginas_informativas=frozenset(texto.paginas_informativas),
             )
@@ -80,34 +88,58 @@ for _, gab in _gabaritos(RAIZ, "referencia"):
         if metrica in EXTRAS_AUDITADOS:
             continue
         apoio = [
-            m for m, p in previstos.items()
+            m
+            for m, p in previstos.items()
             if any(mm == metrica and iguais(metrica, item, it) for mm, _, it in itens(p))
         ]
         if ident in duvidas or not apoio:
-            disputas.append({
-                "campo": metrica.split(".")[0], "indice": None if indice < 0 else indice,
-                "metrica": metrica, "item": json.loads(item.model_dump_json()),
-                "motivo": "duvida da auditoria" if ident in duvidas else "nenhum modelo forte achou",
-            })
+            disputas.append(
+                {
+                    "campo": metrica.split(".")[0],
+                    "indice": None if indice < 0 else indice,
+                    "metrica": metrica,
+                    "item": json.loads(item.model_dump_json()),
+                    "motivo": "duvida da auditoria"
+                    if ident in duvidas
+                    else "nenhum modelo forte achou",
+                }
+            )
     for modelo, p in previstos.items():
         for metrica, _, it in itens(p):
             no_ref = any(mm == metrica and iguais(metrica, it, r) for mm, _, r in itens(ref))
             if no_ref:
                 continue
-            igual = next((c for c in candidatos if c["metrica"] == metrica
-                          and iguais(metrica, it, c["_obj"])), None)
+            igual = next(
+                (
+                    c
+                    for c in candidatos
+                    if c["metrica"] == metrica and iguais(metrica, it, c["_obj"])
+                ),
+                None,
+            )
             if igual:
                 if modelo not in igual["modelos"]:
                     igual["modelos"].append(modelo)
                 continue
-            candidatos.append({"campo": metrica.split(".")[0], "metrica": metrica,
-                               "item": json.loads(it.model_dump_json()),
-                               "modelos": [modelo], "_obj": it})
+            candidatos.append(
+                {
+                    "campo": metrica.split(".")[0],
+                    "metrica": metrica,
+                    "item": json.loads(it.model_dump_json()),
+                    "modelos": [modelo],
+                    "_obj": it,
+                }
+            )
     for c in candidatos:
         del c["_obj"]
     (saida / f"{slug(gab.edital)}.json").write_text(
-        json.dumps({"edital": gab.edital, "disputas_ref": disputas, "candidatos": candidatos},
-                   ensure_ascii=False, indent=1), encoding="utf-8")
+        json.dumps(
+            {"edital": gab.edital, "disputas_ref": disputas, "candidatos": candidatos},
+            ensure_ascii=False,
+            indent=1,
+        ),
+        encoding="utf-8",
+    )
     resumo["editais"] += 1
     resumo["disputas_ref"] += len(disputas)
     resumo["candidatos"] += len(candidatos)

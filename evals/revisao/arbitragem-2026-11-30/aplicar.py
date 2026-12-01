@@ -9,6 +9,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from radar.analise import escrever_gabarito
 from radar.analise.auditoria import (
     AuditoriaEdital,
     Faltante,
@@ -17,7 +18,6 @@ from radar.analise.auditoria import (
     relatorio_auditoria,
 )
 from radar.analise.evals import Gabarito, slug
-from radar.analise import escrever_gabarito
 
 ORIGEM = "referencia:sonnet-4-6+auditoria:opus+arbitragem:fable-5-2"
 divergencias, saidas, relatorio = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
@@ -44,24 +44,43 @@ for arq_saida in sorted(saidas.glob("*.json")):
         for par in pares:
             v = vereditos.get(par)
             if v is None:
-                itens.append(ItemAuditado(campo=par[0], indice=par[1], veredito="confirma",
-                                          motivo="arbitragem: consenso com Opus 5.5/Sonnet 5.5"))
+                itens.append(
+                    ItemAuditado(
+                        campo=par[0],
+                        indice=par[1],
+                        veredito="confirma",
+                        motivo="arbitragem: consenso com Opus 5.5/Sonnet 5.5",
+                    )
+                )
             else:
                 ver = v["veredito"]
                 totais[f"ref:{ver}"] += 1
-                itens.append(ItemAuditado(campo=par[0], indice=par[1], veredito=ver,
-                                          motivo=f"arbitragem (Fable 5.2): {v.get('motivo', '')}",
-                                          correcao=v.get("correcao"),
-                                          pagina_verificada=v.get("pagina_verificada")))
+                itens.append(
+                    ItemAuditado(
+                        campo=par[0],
+                        indice=par[1],
+                        veredito=ver,
+                        motivo=f"arbitragem (Fable 5.2): {v.get('motivo', '')}",
+                        correcao=v.get("correcao"),
+                        pagina_verificada=v.get("pagina_verificada"),
+                    )
+                )
     faltantes = []
     for c in arb.get("candidatos", []):
         totais[f"cand:{c['veredito']}"] += 1
         if c["veredito"] == "aceita" and c.get("item"):
-            faltantes.append(Faltante(campo=c["campo"], item=c["item"],
-                                      motivo=f"arbitragem (Fable 5.2): {c.get('motivo', '')}"))
+            faltantes.append(
+                Faltante(
+                    campo=c["campo"],
+                    item=c["item"],
+                    motivo=f"arbitragem (Fable 5.2): {c.get('motivo', '')}",
+                )
+            )
     if len(arb.get("candidatos", [])) != len(div["candidatos"]):
-        problemas.append(f"{arq_saida.name}: candidatos {len(arb.get('candidatos', []))} de "
-                         f"{len(div['candidatos'])}")
+        problemas.append(
+            f"{arq_saida.name}: candidatos {len(arb.get('candidatos', []))} de "
+            f"{len(div['candidatos'])}"
+        )
     auditoria = AuditoriaEdital(edital=div["edital"], itens=itens, faltantes=faltantes)
     try:
         novo, r = aplicar_auditoria(gab, auditoria)
@@ -71,5 +90,10 @@ for arq_saida in sorted(saidas.glob("*.json")):
     escrever_gabarito(destino, novo.model_copy(update={"origem": ORIGEM}))
     resultados.append(r)
 relatorio.write_text(relatorio_auditoria(resultados, {}), encoding="utf-8")
-print(json.dumps({"aplicados": len(resultados), "totais": totais, "problemas": problemas},
-                 ensure_ascii=False, indent=1))
+print(
+    json.dumps(
+        {"aplicados": len(resultados), "totais": totais, "problemas": problemas},
+        ensure_ascii=False,
+        indent=1,
+    )
+)
