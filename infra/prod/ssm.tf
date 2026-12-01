@@ -15,3 +15,13 @@ resource "aws_ssm_parameter" "database_url_api" {
   value_wo         = "preencher"
   value_wo_version = 1
 }
+
+# Chave da API da Anthropic (extração com Claude pela API direta; o Claude 5.x não existe no
+# Bedrock deste projeto). Write-only como os outros: o valor real é posto à mão
+# (`aws ssm put-parameter --overwrite`), nunca passa pelo estado nem pelo repositório.
+resource "aws_ssm_parameter" "anthropic_api_key" {
+  name             = "/radar/prod/anthropic_api_key"
+  type             = "SecureString"
+  value_wo         = "preencher"
+  value_wo_version = 1
+}
