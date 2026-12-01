@@ -107,13 +107,16 @@ def validar_modelo(modelo: str, regiao: str, so_avaliacao: bool = False) -> None
     """Recusa perfis de inferência cross-region e qualquer região que não seja us-east-2.
 
     `so_avaliacao`: o modelo só roda nos evals; aí o perfil geográfico `us.` é aceito (os
-    Claude e o Nova Pro/Nova 2 Lite só existem assim em us-east-2)."""
+    Claude e o Nova Pro/Nova 2 Lite só existem assim em us-east-2).
+
+    `claude-api:`: a API da Anthropic, fora do Bedrock (a região não se aplica). Em produção
+    só quando o modelo não é `so_avaliacao` em config/ia.toml."""
     if regiao != REGIAO:
         raise ValueError(f"região {regiao!r} recusada: só {REGIAO}")
-    if so_avaliacao and modelo.startswith((PREFIXO_AVALIACAO, PREFIXO_CLAUDE_API)):
-        return
     if modelo.startswith(PREFIXO_CLAUDE_API):
-        raise ValueError(f"modelo {modelo!r} recusado: API da Anthropic só em avaliação")
+        return
+    if so_avaliacao and modelo.startswith(PREFIXO_AVALIACAO):
+        return
     if modelo.startswith(PREFIXOS_PROIBIDOS):
         raise ValueError(f"modelo {modelo!r} recusado: perfil de inferência cross-region")
     if modelo.startswith("arn:") and f":{REGIAO}::foundation-model/" not in modelo:
@@ -319,9 +322,10 @@ FOLGA_RACIOCINIO = 24000
 
 
 class ProvedorClaudeAPI:
-    """Messages API da Anthropic, só avaliação. Chave em ANTHROPIC_API_KEY ou no arquivo
-    ~/.config/radar/anthropic-api-key (fora do repositório). Pacote `anthropic` fora das
-    dependências: rodar com `uv run --with anthropic`."""
+    """Messages API da Anthropic. Chave em ANTHROPIC_API_KEY (produção: segredo do SSM na
+    task) ou no arquivo ~/.config/radar/anthropic-api-key (máquina do Augusto, fora do
+    repositório). O prompt de sistema e a ferramenta vão em cache (`cache_control`): repetem
+    em todo trecho de todo edital."""
 
     def __init__(self, config: ConfigIA, cliente: Any | None = None) -> None:
         self._config = config
@@ -331,7 +335,7 @@ class ProvedorClaudeAPI:
     def _criar_cliente() -> Any:
         import os
 
-        import anthropic  # type: ignore[import-not-found]
+        import anthropic
 
         chave = os.environ.get("ANTHROPIC_API_KEY")
         if not chave:
@@ -351,7 +355,13 @@ class ProvedorClaudeAPI:
         argumentos: dict[str, Any] = {
             "model": modelo,
             "max_tokens": pedido.max_tokens if forcada else pedido.max_tokens + FOLGA_RACIOCINIO,
-            "system": pedido.sistema + INSTRUCAO_FERRAMENTA.format(nome=pedido.ferramenta),
+            "system": [
+                {
+                    "type": "text",
+                    "text": pedido.sistema + INSTRUCAO_FERRAMENTA.format(nome=pedido.ferramenta),
+                    "cache_control": {"type": "ephemeral"},
+                }
+            ],
             "messages": [{"role": "user", "content": pedido.texto}],
             "tools": [
                 {
@@ -374,7 +384,7 @@ class ProvedorClaudeAPI:
         for _ in range(2):  # em `auto` o modelo pode não chamar a ferramenta: mais uma vez
             with self._cliente.messages.stream(**argumentos) as fluxo:
                 mensagem = fluxo.get_final_message()
-            entrada += int(mensagem.usage.input_tokens)
+            entrada += _entrada_equivalente(mensagem.usage)
             saida += int(mensagem.usage.output_tokens)
             parada = mensagem.stop_reason
             usada = Resposta("", entrada, saida, int((time.monotonic() - inicio) * 1000))
@@ -386,6 +396,14 @@ class ProvedorClaudeAPI:
             if parada == "refusal":
                 raise ErroProvedor("recusa do modelo", resposta=usada)
         raise ErroProvedor(f"sem chamada da ferramenta (stop_reason={parada})", resposta=usada)
+
+
+def _entrada_equivalente(uso: Any) -> int:
+    """Tokens de entrada no preço cheio: escrita no cache custa 1,25x e leitura 0,1x (tabela
+    da Anthropic). Assim o custo de `custo()` (preço x tokens) continua certo."""
+    escrita = int(getattr(uso, "cache_creation_input_tokens", 0) or 0)
+    leitura = int(getattr(uso, "cache_read_input_tokens", 0) or 0)
+    return int(uso.input_tokens) + round(escrita * 1.25) + round(leitura * 0.1)
 
 
 class ProvedorRoteado:
