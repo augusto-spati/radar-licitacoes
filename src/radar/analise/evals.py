@@ -11,9 +11,9 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, ConfigDict, ValidationError
 
 from radar.analise.cache import RespostaAusente
 from radar.analise.comparacao import comparar
@@ -168,14 +168,44 @@ CAMPOS_LISTA = tuple(
 )
 
 
+class Regra(BaseModel):
+    """Uma expectativa por valor de um caso (`CasoEval.esperado`).
+
+    `campo`: um campo de `Exigencias` (escalar, categórico, lista ou extra auditado) ou
+    `riscos.<campo>`. As demais chaves são filtros sobre os atributos do item: valor exato
+    (texto sem acento e sem caixa; número com a tolerância da métrica; `null` = nulo; lista =
+    um dos valores) ou limite numérico com sufixo `_min` (>=) e `_max` (<=). Nos atestados,
+    `quantidade` e `unidade` são comparadas na unidade canônica (`normalizar_unidade`).
+    `minimo`/`maximo`: quantos itens do campo casam com os filtros. Sem nenhum dos dois, pelo
+    menos 1; só com `maximo`, o mínimo é 0 (`"maximo": 0` = nenhum item assim)."""
+
+    model_config = ConfigDict(extra="allow")
+
+    campo: str
+    minimo: int | None = None
+    maximo: int | None = None
+
+    @property
+    def filtros(self) -> dict[str, Any]:
+        return dict(self.model_extra or {})
+
+    @property
+    def piso(self) -> int:
+        if self.minimo is not None:
+            return self.minimo
+        return 0 if self.maximo is not None else 1
+
+
 class CasoEval(BaseModel):
     """`evals/casos/<nome>.json`: um trecho curto com o que a extração pode e precisa devolver.
 
     O gabarito mede um edital inteiro; o caso fixa um erro conhecido. `maximo`: campo-lista
     de `Exigencias` → quantos itens no máximo (0 = nenhum: cláusula de execução lida como
     atestado). `minimo`: quantos no mínimo (o atestado verdadeiro que uma regra nova não pode
-    derrubar). `edital`: o `id_publico` de onde o texto saiu, quando é real. Entra junto do
-    conjunto `ajuste` (pode olhar ao mexer no prompt): texto real só de edital do `ajuste`.
+    derrubar). `esperado`: expectativas por valor (`Regra`), para o que a contagem não diz
+    (consórcio vedado, garantia de 5%, atestado com quantidade). `edital`: o `id_publico` de
+    onde o texto saiu, quando é real. Entra junto do conjunto `ajuste` (pode olhar ao mexer no
+    prompt): texto real só de edital do `ajuste`.
     """
 
     nome: str
@@ -185,6 +215,7 @@ class CasoEval(BaseModel):
     paginas: list[str]
     maximo: dict[str, int] = {}
     minimo: dict[str, int] = {}
+    esperado: list[Regra] = []
     # Falha que já se sabe que é do modelo (não da normalização), com o motivo: o relatório a
     # mostra como "falha conhecida" e o `rodar` não sai com erro por ela. Vazio: sem limite.
     limite_conhecido: str = ""
@@ -581,7 +612,8 @@ def ler_casos(raiz: Path) -> list[CasoEval]:
 
 
 def conferir_caso(caso: CasoEval, previsto: Exigencias) -> list[str]:
-    """O que passou do máximo ou ficou abaixo do mínimo do caso; vazio = passou."""
+    """O que passou do máximo ou ficou abaixo do mínimo do caso, e as regras de `esperado`
+    que não bateram; vazio = passou."""
     falhas: list[str] = []
     for campo, maximo in sorted(caso.maximo.items()):
         itens = getattr(previsto, campo)
@@ -592,7 +624,134 @@ def conferir_caso(caso: CasoEval, previsto: Exigencias) -> list[str]:
         itens = getattr(previsto, campo)
         if len(itens) < minimo:
             falhas.append(f"{campo}: {len(itens)} < {minimo}")
+    for regra in caso.esperado:
+        falha = _conferir_regra(regra, previsto)
+        if falha:
+            falhas.append(falha)
     return falhas
+
+
+_SUFIXOS_LIMITE = ("_min", "_max")
+
+
+def _itens_do_campo(previsto: Exigencias, campo: str) -> list[Any]:
+    if campo.startswith("riscos."):
+        return [r for r in previsto.riscos if r.campo == campo.removeprefix("riscos.")]
+    valor = getattr(previsto, campo)
+    if isinstance(valor, list):
+        return valor
+    return [] if valor is None else [valor]
+
+
+def _tipo_do_item(campo: str) -> type[BaseModel] | None:
+    """O modelo do item de um campo da regra; None = campo desconhecido."""
+    if campo.startswith("riscos."):
+        return ItemRisco if campo.removeprefix("riscos.") in CAMPOS_RISCO else None
+    info = Exigencias.model_fields.get(campo)
+    if info is None:
+        return None
+    tipos = [t for t in get_args(info.annotation) if t is not type(None)]
+    tipo = tipos[0] if tipos else info.annotation
+    return tipo if isinstance(tipo, type) and issubclass(tipo, BaseModel) else None
+
+
+def _nome_base(chave: str) -> tuple[str, str]:
+    """("quantidade", "_min") para "quantidade_min"; (chave, "") sem sufixo de limite."""
+    for sufixo in _SUFIXOS_LIMITE:
+        if chave.endswith(sufixo):
+            return chave.removesuffix(sufixo), sufixo
+    return chave, ""
+
+
+def _filtros_canonicos(regra: Regra) -> dict[str, Any]:
+    """Os filtros da regra; nos atestados, quantidade e unidade na unidade canônica."""
+    filtros = regra.filtros
+    if regra.campo != "atestados" or not isinstance(filtros.get("unidade"), str):
+        return filtros
+    unidade, fator = normalizar_unidade(filtros["unidade"])
+    filtros["unidade"] = unidade
+    for chave in ("quantidade", "quantidade_min", "quantidade_max"):
+        if _numerico(filtros.get(chave)):
+            filtros[chave] = Decimal(str(filtros[chave])) * fator
+    return filtros
+
+
+def _numerico(valor: object) -> bool:
+    return isinstance(valor, int | float | Decimal) and not isinstance(valor, bool)
+
+
+def _atributo(campo: str, item: Any, nome: str) -> Any:
+    if campo == "atestados" and nome in ("quantidade", "unidade"):
+        unidade, quantidade = _par_atestado(item)
+        return unidade if nome == "unidade" else quantidade
+    return getattr(item, nome)
+
+
+def _bate(atual: Any, esperado: Any) -> bool:
+    if isinstance(esperado, list):
+        return any(_bate(atual, e) for e in esperado)
+    if esperado is None or atual is None:
+        return atual is esperado
+    if isinstance(esperado, bool) or isinstance(atual, bool):
+        return atual is esperado
+    if _numerico(esperado):
+        return _numerico(atual) and _perto(Decimal(str(atual)), Decimal(str(esperado)))
+    if isinstance(atual, date):
+        atual = atual.isoformat()
+    if isinstance(atual, str) and isinstance(esperado, str):
+        return sem_acento(_colapsar(atual)) == sem_acento(_colapsar(esperado))
+    return False
+
+
+def _no_limite(atual: Any, limite: Any, sufixo: str) -> bool:
+    if not _numerico(atual):
+        return False
+    a, e = Decimal(str(atual)), Decimal(str(limite))
+    return a >= e if sufixo == "_min" else a <= e
+
+
+def _casa(campo: str, item: Any, filtros: dict[str, Any]) -> bool:
+    for chave, esperado in filtros.items():
+        nome, sufixo = _nome_base(chave)
+        atual = _atributo(campo, item, nome)
+        if not (_no_limite(atual, esperado, sufixo) if sufixo else _bate(atual, esperado)):
+            return False
+    return True
+
+
+def _mostrar(valor: Any) -> str:
+    if isinstance(valor, Decimal):
+        return f"{valor.normalize():f}"
+    if isinstance(valor, list):
+        return "|".join(_mostrar(v) for v in valor)
+    if isinstance(valor, date):
+        return valor.isoformat()
+    return str(valor)
+
+
+def _conferir_regra(regra: Regra, previsto: Exigencias) -> str:
+    """A falha da regra ("consorcio valor=vedado: 0 < 1 (devolvido: valor=permitido)"), ou ""."""
+    itens = _itens_do_campo(previsto, regra.campo)
+    filtros = _filtros_canonicos(regra)
+    n = sum(1 for item in itens if _casa(regra.campo, item, filtros))
+    if n < regra.piso:
+        conta = f"{n} < {regra.piso}"
+    elif regra.maximo is not None and n > regra.maximo:
+        conta = f"{n} > {regra.maximo}"
+    else:
+        return ""
+    nomes = list(dict.fromkeys(_nome_base(c)[0] for c in filtros))
+    if not itens:
+        devolvido = "nada"
+    elif not nomes:
+        devolvido = f"{len(itens)} {'item' if len(itens) == 1 else 'itens'}"
+    else:
+        devolvido = "; ".join(
+            " ".join(f"{nome}={_mostrar(_atributo(regra.campo, i, nome))}" for nome in nomes)
+            for i in itens
+        )
+    descricao = " ".join([regra.campo, *(f"{c}={_mostrar(v)}" for c, v in regra.filtros.items())])
+    return f"{descricao}: {conta} (devolvido: {devolvido})"
 
 
 def _sem_texto(paginas: list[str]) -> bool:
@@ -891,13 +1050,16 @@ def _validar_marcas(nome: str, pasta: str, gabarito: Gabarito) -> list[str]:
 def _validar_casos(raiz: Path) -> list[str]:
     erros: list[str] = []
     # Os casos rodam com o conjunto `ajuste`: texto de edital do `teste` vazaria nele.
+    # Nos de referência também: há edital do `teste` que só tem gabarito de referência.
     conjuntos: dict[str, str] = {}
-    for caminho in sorted((raiz / "gabarito").glob("*.json")):
-        try:
-            g = Gabarito.model_validate_json(caminho.read_text(encoding="utf-8"))
-        except ValidationError:
-            continue
-        conjuntos[g.edital] = g.conjunto
+    for pasta in (PASTA_REFERENCIA, PASTA_GABARITO):
+        for caminho in sorted((raiz / pasta).glob("*.json")):
+            try:
+                g = Gabarito.model_validate_json(caminho.read_text(encoding="utf-8"))
+            except ValidationError:
+                continue
+            if conjuntos.get(g.edital) != "teste":
+                conjuntos[g.edital] = g.conjunto
     for caminho in sorted((raiz / "casos").glob("*.json")):
         try:
             caso = CasoEval.model_validate_json(caminho.read_text(encoding="utf-8"))
@@ -910,8 +1072,11 @@ def _validar_casos(raiz: Path) -> list[str]:
             erros.append(f"casos/{caminho.name}: sem páginas")
         if caso.edital is not None and conjuntos.get(caso.edital) == "teste":
             erros.append(f"casos/{caminho.name}: texto do conjunto teste ({caso.edital})")
-        if not caso.maximo and not caso.minimo:
-            erros.append(f"casos/{caminho.name}: sem maximo nem minimo")
+        elif caso.edital is not None:
+            erros += _validar_paginas_do_caso(raiz, caminho.name, caso)
+        if not caso.maximo and not caso.minimo and not caso.esperado:
+            erros.append(f"casos/{caminho.name}: sem maximo, minimo nem esperado")
+        erros += [f"casos/{caminho.name}: esperado: {e}" for e in _validar_regras(caso.esperado)]
         for limites in (caso.maximo, caso.minimo):
             for campo, limite in limites.items():
                 if campo not in CAMPOS_LISTA:
@@ -921,6 +1086,45 @@ def _validar_casos(raiz: Path) -> list[str]:
         for campo, minimo in caso.minimo.items():
             if campo in caso.maximo and caso.maximo[campo] < minimo:
                 erros.append(f"casos/{caminho.name}: minimo maior que maximo em {campo}")
+    return erros
+
+
+def _validar_paginas_do_caso(raiz: Path, nome: str, caso: CasoEval) -> list[str]:
+    """Texto real: cada página do caso é cópia de uma página do texto do eval do edital. Sem a
+    pasta `textos/` (só os casos), não confere."""
+    assert caso.edital is not None
+    arquivo = f"textos/{slug(caso.edital)}.json"
+    if not (raiz / "textos").is_dir():
+        return []
+    try:
+        texto = ler_texto(raiz, caso.edital)
+    except FileNotFoundError:
+        return [f"casos/{nome}: falta {arquivo}"]
+    originais = set(texto.paginas)
+    return [
+        f"casos/{nome}: página {i} não é cópia de nenhuma página de {arquivo}"
+        for i, pagina in enumerate(caso.paginas, start=1)
+        if pagina not in originais
+    ]
+
+
+def _validar_regras(regras: list[Regra]) -> list[str]:
+    erros: list[str] = []
+    for regra in regras:
+        tipo = _tipo_do_item(regra.campo)
+        if tipo is None:
+            erros.append(f"campo desconhecido {regra.campo}")
+            continue
+        for chave, valor in regra.filtros.items():
+            nome, sufixo = _nome_base(chave)
+            if nome not in tipo.model_fields:
+                erros.append(f"{regra.campo} não tem {chave}")
+            elif sufixo and not _numerico(valor):
+                erros.append(f"{regra.campo}: {chave} precisa de número")
+        if (regra.minimo or 0) < 0 or (regra.maximo or 0) < 0:
+            erros.append(f"limite negativo em {regra.campo}")
+        elif regra.maximo is not None and regra.piso > regra.maximo:
+            erros.append(f"minimo maior que maximo em {regra.campo}")
     return erros
 
 
