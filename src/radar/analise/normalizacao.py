@@ -94,7 +94,12 @@ class Sinal:
 # 2026-11-30.9: revisão do PR #85. Diâmetro citado ao lado da extensão não deixa a rede em
 # metros; "250 mil" não dá lastro a 1000 e "cinco e dez" não é 15; "responsável pelo projeto"
 # também é o impedimento do art. 14.
-VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.9"
+# 2026-11-30.10: armadilhas do código com Sonnet e Haiku 5.5. Prazo do processo com o nome no
+# começo da frase e índice "acima referido" têm lastro antes do trecho
+# (`_lastro_antes_do_trecho`); "(LOTE 01)" na descrição não zera a quantidade do atestado;
+# "01 (um) atestado" não é quantidade (`_so_conta_atestados`); garantia em reais ou acima de
+# 100% fica sem número.
+VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.10"
 
 
 def sem_acento(texto: str) -> str:
@@ -894,9 +899,40 @@ def _numeros_do_valor_no_trecho(valor: str, trecho: str) -> bool:
     return all(p in palavras for p in _palavras(_dobrar(valor)[0]) if _tem_digito(p))
 
 
+# "(LOTE 01)" ou "item 2" na descrição é a referência do modelo ao lote, que o trecho do item
+# ("a) Sub base ...: 530,40m³.") não repete: não é número da descrição (atestado-quantidades-
+# por-lote, Sonnet 5.5, 30/11/2026, que perdia as 4 quantidades).
+_REFERENCIA_AO_LOTE = re.compile(
+    r"\b(?:lotes?|itens|item|grupos?)\s*(?:n[o.º°]*\s*)?\d+\b", re.IGNORECASE
+)
+
+
+# Quantos atestados o edital pede ("no mínimo, 01 (um) atestado de capacidade técnica") não é
+# quantidade do serviço: os dois modelos devolviam quantidade 1 "un" (atestado-um-atestado-nao-
+# e-quantidade, Sonnet e Haiku 5.5, 30/11/2026), e a comparação cobrava 1 unidade de quem tem
+# o atestado. Vale só quando o número não aparece em mais nenhum lugar do trecho.
+_CONTAGEM_DE_ATESTADOS = re.compile(
+    r"(?:\b\d+\s*(?:\([a-z ]+\)\s*)?|\b(?:um|uma|dois|duas|tres)\s+)"
+    r"(?:atestados?|certidoes|certidao|certificados?|cats?)\b"
+)
+
+
+def _so_conta_atestados(achado: Achado) -> bool:
+    """O número do atestado só tem lastro na contagem de atestados do trecho."""
+    if achado.numero is None:
+        return False
+    plano = sem_acento(_colapsar(achado.trecho))
+    sem_contagem = _CONTAGEM_DE_ATESTADOS.sub(" ", plano)
+    return (
+        sem_contagem != plano
+        and _numero_tem_lastro(achado)
+        and not _numero_tem_lastro(achado.model_copy(update={"trecho": sem_contagem}))
+    )
+
+
 def _valor_do_atestado_no_literal(achado: Achado) -> bool:
     """Número escrito na descrição do atestado ("DN150") precisa estar no trecho do edital."""
-    return _numeros_do_valor_no_trecho(achado.valor, achado.trecho)
+    return _numeros_do_valor_no_trecho(_REFERENCIA_AO_LOTE.sub(" ", achado.valor), achado.trecho)
 
 
 def _negacao_contradiz(campo: str, valor: str, texto: _Texto, negacao: int, fim: int) -> bool:
@@ -1277,6 +1313,40 @@ def _pertinente(campo: str, texto: _Texto, inicio: int, fim: int, anterior: str 
     return regra.compacto and bool(regra.vocabulario.search(re.sub(r"[-\s]", "", alvo)))
 
 
+# Lastro do valor antes do trecho. O modelo cita só a parte da frase com o número: "devendo
+# protocolar o pedido até 3 (três) dias úteis antes da data da abertura" (pncp 000076, 11.1),
+# com "impugnar" no começo da frase; "até o 3º (terceiro) dia útil que anteceder a data de"
+# (Pains/MG, 4.1), com "impugnar" e "esclarecimentos" antes do e-mail. E o limite dos índices
+# fica longe do nome: "resultado IGUAL OU MAIOR A 1,00 (UM), nos índices acima referidos"
+# (pncp 000017, 16.6.3.1), com LC, LG e SG nas fórmulas da página anterior. Sem isso o achado
+# certo saía como `dado_sem_lastro` (bateria de armadilhas, Sonnet e Haiku 5.5, 30/11/2026).
+# Prazo: vale o começo da mesma frase (só ponto, ponto e vírgula, "!" ou "?" a cortam; o "e-
+# mail:" não), salvo se ele fala da resposta do órgão ("A resposta à impugnação ... no prazo de
+# até 3 dias úteis" é prazo da Administração, não do licitante). Índice: só com remissão no
+# trecho ("acima", "referidos"), e o nome do índice nos `JANELA_DOS_INDICES` caracteres antes.
+JANELA_DOS_INDICES = 600
+_CORTE_DE_FRASE = re.compile(r"[.;!?]\s")
+_RESPOSTA_DO_ORGAO = re.compile(r"respost|respond|\bdecid|\bdecisao|julgad|julgament")
+_REMISSAO = re.compile(r"\bacima\b|\bsupra\b|\bretro\b|\banteriormente\b|referid|mencionad|\bcitad")
+
+
+def _lastro_antes_do_trecho(achado: Achado, texto: _Texto, inicio: int, anterior: str) -> bool:
+    """O valor do prazo do processo ou do índice contábil tem lastro logo antes do trecho."""
+    trecho = sem_acento(_colapsar(achado.trecho))
+    valor = _categoria(achado.valor)
+    if achado.campo == "prazo_processo":
+        antes, _ = _janela(texto, inicio, inicio, _JANELA_CURTA, anterior)
+        cortes = list(_CORTE_DE_FRASE.finditer(antes))
+        comeco = antes[cortes[-1].end() :] if cortes else antes
+        if _RESPOSTA_DO_ORGAO.search(comeco):
+            return False
+        return _campo_novo_tem_lastro(achado.campo, valor, f"{comeco} {trecho}")
+    if achado.campo == "indice_contabil" and _REMISSAO.search(trecho):
+        antes, _ = _janela(texto, inicio, inicio, JANELA_DOS_INDICES, anterior)
+        return _campo_novo_tem_lastro(achado.campo, valor, f"{antes} {trecho}")
+    return False
+
+
 # Atestado citado com uma palavra trocada no fim ("item(ns) oferecido(s)" por "ofertado(s)",
 # rodada 5 do P3, 11040912-000017): o quase literal só aceita erro de digitação da mesma
 # palavra, e o achado inteiro sumia, e com ele o item da comparação ("apto" por omissão).
@@ -1442,7 +1512,9 @@ def ancorar(
             # "apto" por omissão). Fica sem número e em dúvida: a comparação dá `verificar`.
             fora_marcado = sem_lastro = True
             logger.info("fora_do_campo_marcado", extra={"campo": achado.campo})
-        if not _dado_tem_lastro(achado):
+        if not _dado_tem_lastro(achado) and not _lastro_antes_do_trecho(
+            achado, dobrado, inicio, contexto
+        ):
             descartados += 1
             _descartar("dado_sem_lastro", achado.campo)
             continue
@@ -1499,6 +1571,10 @@ def ancorar(
                     inicio += 1
                 achado = achado.model_copy(update={"trecho": dobrado.literal(inicio, fim)})
                 logger.info("consorcio_com_justificativa_na_frase", extra={"campo": achado.campo})
+        if achado.campo == "atestado_tecnico" and _so_conta_atestados(achado):
+            # "01 (um) atestado": o atestado não tem quantidade escrita (não é "sem lastro").
+            logger.info("quantidade_de_atestados", extra={"campo": achado.campo})
+            achado = achado.model_copy(update={"numero": None})
         if achado.campo in CAMPOS_NUMERICOS and achado.numero is not None:
             sem_lastro = sem_lastro or not _numero_tem_lastro(achado)
         if sem_lastro:
@@ -2406,6 +2482,17 @@ def _marcar(exigencias: Exigencias, valores: dict[tuple[str, ...], dict[str, str
     return exigencias.model_copy(update={**mudancas, "indices_contabeis": indices})
 
 
+# As garantias só existem em percentual (`garantia_*_percentual`), e a lei as limita a poucos
+# por cento do valor (art. 58 e 98 da Lei 14.133). Valor em reais ("garantia da proposta no
+# valor de R$ 15.509,20", pncp 001039, devolvido como 15509,2 "reais" pelo Haiku 5.5) ou
+# "percentual" acima de 100 fica sem número, a conferir: nunca 15509,2%.
+_UNIDADE_EM_REAIS = re.compile(r"\breais\b|\breal\b|r\$|\bbrl\b")
+
+
+def _garantia_em_percentual(numero: Decimal, unidade: str) -> bool:
+    return numero <= 100 and not _UNIDADE_EM_REAIS.search(sem_acento(unidade))
+
+
 def juntar(
     achados: list[AchadoAncorado],
     valor_estimado: Decimal | None,
@@ -2471,12 +2558,16 @@ def juntar(
 
     def percentual(item: AchadoAncorado) -> None:
         a = item.achado
+        numero = _decimal(a.numero)
+        em_reais = numero is not None and not _garantia_em_percentual(numero, a.unidade)
+        if em_reais:
+            logger.info("garantia_em_reais", extra={"campo": a.campo})
         monetarios[a.campo].append(
             ValorEvidencia(
-                numero=_decimal(a.numero),
+                numero=None if em_reais else numero,
                 trecho=a.trecho,
                 pagina=item.pagina,
-                numero_sem_lastro=item.numero_sem_lastro,
+                numero_sem_lastro=item.numero_sem_lastro or em_reais,
             )
         )
 
