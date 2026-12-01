@@ -80,6 +80,18 @@ def test_consorcio_lido_do_impedimento_do_art_14_e_descartado(valor: str) -> Non
     assert (ancorados, descartados) == ([], 1)
 
 
+def test_impedimento_responsavel_pelo_projeto_basico_tambem_e_do_autor() -> None:
+    texto = (
+        "[[pagina 3]]\n3.5 Não poderão participar: 3.5.8 empresa, isoladamente ou em consórcio,"
+        " responsável pelo projeto básico ou executivo; "
+    )
+    assert [s for s in sinais_do_texto(texto, 3) if s.tipo == "consorcio"] == []
+    ancorados, descartados = ancorar(
+        [_achado("consorcio", "permitido", trecho="isoladamente ou em consórcio")], texto, 3
+    )
+    assert (ancorados, descartados) == ([], 1)
+
+
 def test_consorcio_citado_so_como_isoladamente_ou_em_consorcio_tambem_e_descartado() -> None:
     # O modelo cita só o pedaço; a frase do edital em volta é o impedimento do autor do projeto.
     ancorados, descartados = ancorar(
@@ -151,6 +163,17 @@ def test_profundidade_altura_e_diametro_nao_viram_km(trecho: str, numero: float)
     [
         ("Construção de rede de distribuição de água", 5038.5, REDE_039, "5.0385"),
         ("rede coletora de esgoto DN 200", 114.7, REDE_DN, "0.1147"),
+        # Revisão do PR #85: diâmetro ou largura citados perto da extensão não a fazem medida.
+        ("rede", 3000, "rede de esgoto: extensão de 3.000 m e diâmetro de 300 mm", "3"),
+        ("adutora", 1200, "adutora com 1.200 m com diâmetro mínimo de 150 mm", "1.2"),
+        ("rede", 2500, "rede coletora de 2.500 metros de qualquer diâmetro", "2.5"),
+        (
+            "tubos",
+            2000,
+            "assentamento de tubos de qualquer diâmetro em extensão de 2.000 m",
+            "2",
+        ),
+        ("rede", 1500, "rede de diâmetro variável extensão de 1.500 m", "1.5"),
     ],
 )
 def test_extensao_em_metros_vira_km(descricao: str, numero: float, trecho: str, km: str) -> None:
@@ -253,6 +276,12 @@ def test_artigo_um_sozinho_nao_e_numero() -> None:
         # Fração por extenso não é o inteiro: 0,5% não dá lastro a 5%.
         ("0,5% (cinco décimos por cento)", {Decimal("0.5")}),
         ("um vírgula cinco quilômetros", set()),
+        # "mil" logo depois do algarismo é multiplicador, não 1000 sozinho (revisão do PR #85).
+        ("R$ 250 mil", {250, 250_000}),
+        ("2 mil metros", {2, 2000}),
+        # O "e" só junta a parte menor depois da maior: "cinco e dez" são dois números.
+        ("entre cinco e dez metros", {5, 10}),
+        ("duzentos e trinta e cinco", {235}),
     ],
 )
 def test_numeros_por_extenso(texto: str, esperados: set[Decimal | int]) -> None:

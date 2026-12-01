@@ -91,7 +91,10 @@ class Sinal:
 # 2026-11-30.8: armadilhas do código. Soma em consórcio do texto condicional ("quando permitida
 # a participação de consórcio") só com consórcio permitido; "custo estimado ... sigiloso" é
 # orçamento sigiloso; hora colada no rótulo ("pública:10h") e "08H00M" (`datas.horas_do_texto`).
-VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.8"
+# 2026-11-30.9: revisão do PR #85. Diâmetro citado ao lado da extensão não deixa a rede em
+# metros; "250 mil" não dá lastro a 1000 e "cinco e dez" não é 15; "responsável pelo projeto"
+# também é o impedimento do art. 14.
+VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.9"
 
 
 def sem_acento(texto: str) -> str:
@@ -171,13 +174,15 @@ _FRACAO_POR_EXTENSO = re.compile(r"^(?:decim|centesim|milesim|inteir|virgula)")
 
 def _numeros_por_extenso(plano: str) -> set[Decimal]:
     """Números escritos só com palavras ("mil e quinhentos metros", "quinhentos metros"). Só
-    espaço separa as palavras de um número ("6 (seis) e mil" são dois); depois do "e" vem
-    unidade, dezena ou centena, nunca "mil". "Um" ou "uma" sozinho é artigo, "cento" sozinho é
-    o "por cento", e o número de uma fração ("cinco décimos", "vírgula cinco") não conta."""
+    espaço separa as palavras de um número ("6 (seis) e mil" são dois); depois do "e" vem parte
+    menor que a anterior ("mil e quinhentos", "trinta e cinco"; "cinco e dez" são dois), nunca
+    "mil". "Mil" logo depois de algarismo é o multiplicador de `numeros_do_texto` ("250 mil"),
+    não 1000. "Um" ou "uma" sozinho é artigo, "cento" sozinho é o "por cento", e o número de
+    uma fração ("cinco décimos", "vírgula cinco") não conta."""
     achados: set[Decimal] = set()
     total = grupo = 0
     palavras: list[str] = []
-    fim_anterior = 0
+    fim_anterior = ordem = 0
     depois_do_e = fracao = False
 
     def fechar(seguinte: str = "") -> None:
@@ -199,11 +204,18 @@ def _numeros_por_extenso(plano: str) -> set[Decimal]:
             continue
         if depois_do_e and palavra in _ESCALAS_POR_EXTENSO:
             fechar()  # "seis e mil e quinhentos": o "mil" começa outro número
+        elif depois_do_e and _POR_EXTENSO.get(palavra, 0) >= ordem:
+            fechar()  # "entre cinco e dez": a parte depois do "e" não é menor
+        multiplicador = not palavras and re.search(r"\d\s*$", plano[: casamento.start()])
         if palavra in _POR_EXTENSO:
             grupo += _POR_EXTENSO[palavra]
-        elif palavra in _ESCALAS_POR_EXTENSO and (palavras or palavra == "mil"):
+            ordem = _POR_EXTENSO[palavra]
+        elif (
+            palavra in _ESCALAS_POR_EXTENSO and (palavras or palavra == "mil") and not multiplicador
+        ):
             total += (grupo or 1) * _ESCALAS_POR_EXTENSO[palavra]
             grupo = 0
+            ordem = _ESCALAS_POR_EXTENSO[palavra]
         else:
             fechar(palavra)
             fracao = palavra == "virgula"
@@ -474,7 +486,8 @@ _ORACAO = re.compile(r"[.;]\s+")
 # edital que não trata do assunto (auditoria do gabarito de referência, 30/11/2026).
 _CONSORCIO_DO_AUTOR_DO_PROJETO = re.compile(
     r"\b(?:isoladamente|individualmente) ou (?:em|reunid[ao]s? em|sob a forma de) consorcio,?"
-    r" (?:e |que (?:seja|for|tenha sido) )?responsave(?:l|is) pel[ao] (?:elaboracao|autoria)"
+    r" (?:e |que (?:seja|for|tenha sido) )?responsave(?:l|is)"
+    r" pel[ao] (?:elaboracao|autoria|projeto)"
 )
 
 
@@ -1534,13 +1547,18 @@ def normalizar_unidade(unidade: str) -> tuple[str, Decimal]:
 # Metro que não é extensão: "barragem de nível: mínimo de 2,90 m de altura" (pncp 000039,
 # 14.9.2), profundidade de poço, diâmetro de travessia. Só extensão (rede, adutora, linha) vira
 # km; o resto fica em metros, e "0,0029 km" de altura não aparece na tela nem no CSV. A
-# palavra vem logo depois da unidade ("2,90 m de altura") ou logo antes do número, sem outro
-# número no meio ("diâmetro de 200 mm, com extensão mínima de 114,70 m" é extensão).
+# palavra vem logo depois da unidade, no máximo com "de" no meio ("2,90 m de altura"), ou
+# antes do número, sem outro número nem "extensão", "comprimento" ou "rede" no meio. Diâmetro
+# citado ao lado da extensão ("2.500 metros de qualquer diâmetro", "1.200 m com diâmetro
+# mínimo de 150 mm", "diâmetro variável extensão de 1.500 m") não faz dela medida. Na dúvida,
+# converte.
 _MEDIDA_SEM_EXTENSAO = r"(?:altura|profundidade|diametro|largura|espessura|desnivel)"
 _MEDIDA_DEPOIS = re.compile(
-    rf"^\s*(?:m|metros?|mts?)\b\.?\s*(?:de |da |do )?(?:\w+ )?{_MEDIDA_SEM_EXTENSAO}\b"
+    rf"^\s*(?:m|metros?|mts?)\b\.?\s*(?:de |da |do )?{_MEDIDA_SEM_EXTENSAO}\b"
 )
-_MEDIDA_ANTES = re.compile(rf"\b{_MEDIDA_SEM_EXTENSAO}\b[^,;.\d]{{0,30}}$")
+_MEDIDA_ANTES = re.compile(
+    rf"\b{_MEDIDA_SEM_EXTENSAO}\b(?:(?!extensao|comprimento|rede)[^,;.\d]){{0,30}}$"
+)
 
 
 def _metro_sem_extensao(numero: Decimal | None, trecho: str) -> bool:
