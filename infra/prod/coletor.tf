@@ -107,7 +107,12 @@ resource "aws_iam_role_policy_attachment" "coletor_execucao_basico" {
 data "aws_iam_policy_document" "coletor_segredo" {
   statement {
     actions   = ["ssm:GetParameters"]
-    resources = [local.parametro_db, aws_ssm_parameter.anthropic_api_key.arn]
+    resources = [local.parametro_db]
+  }
+
+  statement {
+    actions   = ["ssm:GetParameters"]
+    resources = [aws_ssm_parameter.anthropic_api_key.arn]
   }
 
   statement {
