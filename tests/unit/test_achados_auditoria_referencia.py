@@ -2,11 +2,17 @@
 que normaliza a resposta do modelo, não do modelo. Os trechos são cópias curtas do texto
 extraído dos PDFs de editais públicos do PNCP."""
 
+import json
+import re
+from datetime import date
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
+from radar.analise.datas import horas_do_texto
 from radar.analise.exigencias import Achado, Exigencias, ItemRisco
+from radar.analise.extrator import extrair_exigencias
 from radar.analise.normalizacao import (
     AchadoAncorado,
     ancorar,
@@ -14,6 +20,7 @@ from radar.analise.normalizacao import (
     numeros_do_texto,
     sinais_do_texto,
 )
+from radar.analise.provedor import Pedido, Resposta, carregar_config_ia
 
 
 def _achado(
@@ -250,3 +257,137 @@ def test_artigo_um_sozinho_nao_e_numero() -> None:
 )
 def test_numeros_por_extenso(texto: str, esperados: set[Decimal | int]) -> None:
     assert numeros_do_texto(texto) == {Decimal(n) for n in esperados}
+
+
+# --- 5) Armadilhas em que o código erra com a resposta ideal do modelo -----------------------
+# As páginas são as dos casos da bateria de armadilhas (evals/casos), copiadas em
+# tests/dados/armadilhas_codigo: texto público do eval, com a máscara de CPF/RG.
+RAIZ = Path(__file__).resolve().parents[2]
+ARMADILHAS = RAIZ / "tests" / "dados" / "armadilhas_codigo"
+CONFIG = carregar_config_ia(RAIZ / "config" / "ia.toml")
+_MARCADOR = re.compile(r"\[\[pagina \d+\]\]")
+
+
+class _Fixo:
+    """Devolve os achados cujo trecho está no texto do pedido (sem os marcadores de página)."""
+
+    def __init__(self, achados: list[Achado]) -> None:
+        self.achados = achados
+
+    def gerar(self, pedido: Pedido) -> Resposta:
+        texto = " ".join(_MARCADOR.sub(" ", pedido.texto).split())
+        presentes = [a.model_dump() for a in self.achados if " ".join(a.trecho.split()) in texto]
+        corpo = json.dumps({"achados": presentes}, ensure_ascii=False)
+        return Resposta(texto=corpo, tokens_entrada=1, tokens_saida=1, latencia_ms=1)
+
+
+def _extrair(nome: str, *achados: Achado) -> Exigencias:
+    caso = json.loads((ARMADILHAS / f"{nome}.json").read_text(encoding="utf-8"))
+    extracao = extrair_exigencias(
+        caso["paginas"], _Fixo(list(achados)), CONFIG.modelo_padrao, CONFIG, None
+    )
+    return extracao.exigencias
+
+
+@pytest.mark.parametrize(
+    "nome", ["consorcio-art14-sem-clausula", "consorcio-art14-e-consorcio-publico"]
+)
+def test_art_14_sem_resposta_do_modelo_nao_da_consorcio(nome: str) -> None:
+    # pncp 000249 (p. 3, 3.2.4) e 000284 (p. 2, 2.5.3; p. 9, consórcio público de municípios).
+    assert _extrair(nome).consorcio is None
+
+
+def test_soma_condicional_nao_vale_em_edital_que_veda_consorcio() -> None:
+    # pncp 001039: 2.6.8 veda ("Pessoas jurídicas reunidas em consórcio"); 7.3 é o texto
+    # padrão "Quando permitida a participação de consórcio de empresas, ... somatório".
+    exigencias = _extrair(
+        "consorcio-vedado-com-soma-condicional",
+        _achado("consorcio", "vedado", trecho="2.6.8. Pessoas jurídicas reunidas em consórcio;"),
+    )
+    assert exigencias.consorcio is not None and exigencias.consorcio.valor == "vedado"
+    assert exigencias.soma_em_consorcio == []
+
+
+SOMA_CONDICIONAL = (
+    "[[pagina 13]]\n7.3. Quando permitida a participação de consórcio de empresas, a habilitação"
+    " técnica, quando exigida, será feita por meio do somatório dos quantitativos de cada"
+    " consorciado e, para efeito de habilitação econômico-financeira, quando exigida, será"
+    " observado o somatório dos valores de cada consorciado. \n"
+)
+
+
+def test_soma_condicional_vale_com_consorcio_permitido() -> None:
+    permitido = (
+        "[[pagina 6]]\n4.1 Admitir-se-á a participação de empresas isoladamente ou reunidas em"
+        " consórcio. \n"
+    )
+    exigencias, _ = juntar([], None, sinais_do_texto(permitido + SOMA_CONDICIONAL, 6))
+    assert exigencias.consorcio is not None and exigencias.consorcio.valor == "permitido"
+    assert {s.valor for s in exigencias.soma_em_consorcio} == {
+        "patrimonio_liquido_minimo",
+        "capital_social_minimo",
+    }
+
+
+def test_soma_condicional_sem_consorcio_no_edital_nao_vale() -> None:
+    exigencias, _ = juntar([], None, sinais_do_texto(SOMA_CONDICIONAL, 13))
+    assert exigencias.soma_em_consorcio == []
+
+
+def test_soma_sem_condicao_continua_valendo() -> None:
+    texto = (
+        "[[pagina 16]]\n22.6.3.3. O Patrimônio Líquido exigido no subitem 22.3.3 poderá ser"
+        " comprovado pelo somatório do \nPatrimônio Líquido das empresas consorciadas. \n"
+    )
+    exigencias, _ = juntar([], None, sinais_do_texto(texto, 16))
+    assert [s.valor for s in exigencias.soma_em_consorcio] == ["patrimonio_liquido_minimo"]
+
+
+def test_hora_da_sessao_colada_nos_dois_pontos() -> None:
+    # sanepar OE-299/26, 7.3 (p. 3): "sessão pública:10h do dia 17/12/2026".
+    trecho = "Dia e hora da Abertura da sessão pública:10h do dia 17/12/2026."
+    exigencias = _extrair(
+        "sessao-hora-sem-minutos", _achado("prazo_processo", "sessao", trecho=trecho)
+    )
+    [sessao] = [p for p in exigencias.prazos_processo if p.tipo == "sessao"]
+    assert (sessao.data, sessao.hora) == (date(2026, 12, 17), "10:00")
+
+
+@pytest.mark.parametrize(
+    ("texto", "horas"),
+    [
+        ("sessão pública:10h do dia 17/12/2026", ["10:00"]),
+        # pncp 000284 (p. 1): "DATA DA SESSÃO PÚBLICA: 23/03/2026 ÀS 08H00M".
+        ("DATA DA SESSÃO PÚBLICA: 23/03/2026 ÀS 08H00M", ["08:00"]),
+        ("às 14h30min", ["14:30"]),
+        # Segundos e duração continuam fora.
+        ("10:00:00", ["10:00"]),
+        ("prazo de 24 horas", []),
+    ],
+)
+def test_horas_do_texto(texto: str, horas: list[str]) -> None:
+    assert horas_do_texto(texto) == horas
+
+
+def test_custo_estimado_sigiloso_e_orcamento_sigiloso() -> None:
+    # pncp 002388, TR 9.1 (p. 55); o "valor final mínimo ... sigiloso" do 3.12 é do lance.
+    trecho = (
+        "O custo estimado da contratação possui caráter sigiloso e será tornado público apenas e"
+        " imediatamente após o julgamento das propostas."
+    )
+    exigencias = _extrair(
+        "orcamento-sigiloso", _achado("valor_estimado", "sigiloso", trecho=trecho)
+    )
+    assert exigencias.orcamento_sigiloso is not None
+    assert exigencias.valor_estimado is None
+
+
+def test_valor_final_minimo_do_lance_sigiloso_nao_e_orcamento() -> None:
+    trecho = (
+        "O valor final mínimo parametrizado na forma do item 3.10 possuirá caráter sigiloso para"
+        " os demais fornecedores"
+    )
+    exigencias = _extrair(
+        "orcamento-sigiloso", _achado("valor_estimado", "sigiloso", trecho=trecho)
+    )
+    assert exigencias.orcamento_sigiloso is None

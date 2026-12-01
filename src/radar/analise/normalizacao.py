@@ -88,7 +88,10 @@ class Sinal:
 # autor do projeto (art. 14, II) não é permitido nem vedado (`consorcio_do_autor_do_projeto`);
 # metro de altura, profundidade ou diâmetro não vira km; penalidade em percentual é multa;
 # quantidade com lastro em km e m trocados e por extenso.
-VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.7"
+# 2026-11-30.8: armadilhas do código. Soma em consórcio do texto condicional ("quando permitida
+# a participação de consórcio") só com consórcio permitido; "custo estimado ... sigiloso" é
+# orçamento sigiloso; hora colada no rótulo ("pública:10h") e "08H00M" (`datas.horas_do_texto`).
+VERSAO_DO_POS_PROCESSAMENTO = "2026-11-30.8"
 
 
 def sem_acento(texto: str) -> str:
@@ -315,9 +318,12 @@ _MENCAO_DE_BDI = re.compile(
 )
 # Orçamento sigiloso: o orçamento (ou valor estimado) vem antes de "sigiloso", sem ";" no meio.
 # O sigilo da proposta, da oferta ou do lance ("sigilo das propostas", "preços ofertados
-# sigilosos") não conta; a proposta citada como o momento da divulgação, sim.
+# sigilosos") não conta; a proposta citada como o momento da divulgação, sim. "O custo estimado
+# da contratação possui caráter sigiloso" (pncp 002388, TR 9.1) é o orçamento; o "valor final
+# mínimo parametrizado ... sigiloso" (o mesmo edital, 3.12) é do lance e fica de fora.
 _ORCAMENTO_SIGILOSO = re.compile(
     r"(orcament|valor(es)? (estimado|de referencia|global|total|maximo)"
+    r"|custos? (estimado|de referencia|global|total)"
     r"|precos? (estimado|de referencia|maximo))[^;]{0,200}?sigilos"
 )
 _PROPOSTA_SIGILOSA = re.compile(
@@ -2171,6 +2177,14 @@ _CONSORCIO_PERMITIDO = re.compile(
 )
 _NEGA_OU_CONDICIONA = re.compile(r"\b(nao|nem|vedad\w*|proibid\w*|quando|caso)\b")
 _SOMA = re.compile(r"\bsomatorio\b|\bsoma d|\bsomad[oa]s\b|\bsomar\b")
+# Soma no texto padrão condicional ("7.3. Quando permitida a participação de consórcio de
+# empresas, ... será observado o somatório dos valores de cada consorciado", pncp 001039, que
+# veda consórcio no 2.6.8; "Se for permitida a participação de pessoas jurídicas em consórcio",
+# pncp 000224). Só vale quando o edital admite consórcio (`juntar`).
+_SOMA_CONDICIONAL = re.compile(
+    r"\b(?:quando|caso|se) (?:for |forem |seja |sejam |estiver )?(?:permitid|admitid|aceit)\w*"
+    r"[^.;]{0,80}consorci"
+)
 _MENCAO_DE_INDICES = re.compile(
     r"liquidez|solvencia|endividamento|\bindices?\b|\bi?l[gc]\b|\bi?sg\b"
 )
@@ -2636,16 +2650,29 @@ def juntar(
     por_codigo: dict[tuple[str, ...], str] = {}
     somas: dict[str, CategoriaEvidencia] = {}
     alternativa: CategoriaEvidencia | None = None
+    condicionais: list[Sinal] = []
     for s in sinais:
         evidencia = CategoriaEvidencia(valor=s.valor, trecho=s.trecho, pagina=s.pagina)
         if s.tipo == "consorcio":
             categorias["consorcio"].append(evidencia)
             so_de_comunicado.discard(("consorcio",))  # o texto do edital também diz
             por_codigo[("consorcio",)] = s.valor
+        elif s.tipo == "soma_em_consorcio" and _SOMA_CONDICIONAL.search(
+            sem_acento(_colapsar(s.trecho))
+        ):
+            condicionais.append(s)
         elif s.tipo == "soma_em_consorcio":
             somas.setdefault(s.valor, evidencia)
         elif s.tipo == "alternativa_aos_indices" and alternativa is None:
             alternativa = evidencia
+    consorcio = _juntar_categorias("consorcio", categorias["consorcio"])
+    if consorcio is not None and consorcio.valor == "permitido" and not consorcio.conflito:
+        for s in condicionais:
+            somas.setdefault(
+                s.valor, CategoriaEvidencia(valor=s.valor, trecho=s.trecho, pagina=s.pagina)
+            )
+    elif condicionais:
+        logger.info("soma_condicional_sem_consorcio", extra={"campo": "soma_em_consorcio"})
 
     exigencias = Exigencias(
         atestados=list(atestados.values()),
@@ -2655,7 +2682,7 @@ def juntar(
         garantia_contratual_percentual=_juntar_valores(monetarios["garantia_contratual"]),
         prazo_execucao_dias=_juntar_valores(monetarios["prazo_execucao"]),
         visita_tecnica=_juntar_categorias("visita_tecnica", categorias["visita_tecnica"]),
-        consorcio=_juntar_categorias("consorcio", categorias["consorcio"]),
+        consorcio=consorcio,
         me_epp=_juntar_categorias("me_epp", categorias["me_epp"]),
         documentos=list(documentos.values()),
         valor_estimado=dados.valor_estimado,
