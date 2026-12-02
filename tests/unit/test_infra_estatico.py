@@ -674,4 +674,7 @@ def test_dae_roda_no_github_com_role_so_de_leitura_da_url() -> None:
     workflow = (RAIZ / ".github" / "workflows" / "coletar-dae.yml").read_text(encoding="utf-8")
     assert "radar atualizar --fontes dae_jundiai" in workflow
     assert "vars.AWS_ROLE_COLETA_DAE_ARN" in workflow
+    # Agenda redundante (o GitHub descarta execuções) com o passo que pula se já coletou.
+    assert len(re.findall(r'- cron: "\d+ \d+ \* \* \*"', workflow)) == 4
+    assert "scripts/coleta_recente.py dae_jundiai --horas 12" in workflow
     assert "dae_jundiai" not in _tf("coletor.tf").split("command")[1].split("]")[0]

@@ -9,9 +9,15 @@
 name: Coletar DAE Jundiaí
 
 on:
+  # O GitHub agenda por "melhor esforço" e descarta execuções (02/12/2026: a das 06:40 não rodou,
+  # sem incidente no Actions). Quatro horários fora da hora cheia; o passo da coleta só acessa o
+  # site se o dado da DAE tem 12 h ou mais, então só a primeira rodada do dia coleta.
+  # Brasília = UTC-3: 06:40, 09:17, 12:23 e 15:47.
   schedule:
-    # 06:40 em Brasília (09:40 UTC): depois da tarefa das 06:00 na AWS. O GitHub pode atrasar.
     - cron: "40 9 * * *"
+    - cron: "17 12 * * *"
+    - cron: "23 15 * * *"
+    - cron: "47 18 * * *"
   workflow_dispatch:
 
 permissions:
@@ -43,13 +49,22 @@ jobs:
           role-to-assume: ${{ vars.AWS_ROLE_COLETA_DAE_ARN }}
           aws-region: ${{ vars.AWS_REGION || 'us-east-2' }}
 
-      # A URL do banco fica só no ambiente deste passo, mascarada no log.
+      # A URL do banco fica só no ambiente deste passo, mascarada no log. Na agenda, só coleta se
+      # o dado da DAE tem 12 h ou mais (scripts/coleta_recente.py sai 3 quando é recente); o
+      # disparo manual coleta sempre.
       - name: radar atualizar --fontes dae_jundiai
         env:
           RADAR_DB_NULLPOOL: "true"
+          EVENTO: ${{ github.event_name }}
         run: |
           RADAR_DATABASE_URL="$(aws ssm get-parameter --name /radar/prod/database_url \
             --with-decryption --query Parameter.Value --output text)"
           echo "::add-mask::${RADAR_DATABASE_URL}"
           export RADAR_DATABASE_URL
+          if [ "$EVENTO" = "schedule" ]; then
+            codigo=0
+            uv run --no-sync python scripts/coleta_recente.py dae_jundiai --horas 12 || codigo=$?
+            if [ "$codigo" = 3 ]; then exit 0; fi
+            if [ "$codigo" != 0 ]; then exit "$codigo"; fi
+          fi
           uv run --no-sync radar atualizar --fontes dae_jundiai
