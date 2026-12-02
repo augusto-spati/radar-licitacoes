@@ -60,6 +60,20 @@ def _mais_novo(sessao: Session, fonte: str) -> datetime | None:
     return _mais_novo_pncp(sessao) if fonte == FONTE_PNCP else _mais_novo_retrato(sessao, fonte)
 
 
+def mais_novo(sessao: Session, fonte: str) -> datetime | None:
+    """Dado mais novo da fonte que já chegou a edital (`None` se não tem nenhum)."""
+    return _mais_novo(sessao, fonte)
+
+
+def precisa_coletar(mais_novo: datetime | None, agora: datetime, horas: float) -> bool:
+    """A rodada redundante só coleta se o dado mais novo tem `horas` ou mais (ou não existe).
+
+    O workflow da DAE (GitHub Actions) tem vários horários porque o GitHub descarta agendas; esta
+    regra mantém uma coleta por dia no site.
+    """
+    return mais_novo is None or (agora - mais_novo).total_seconds() >= horas * 3600
+
+
 def _ultima_leitura_falhou(sessao: Session, fonte: str) -> bool:
     if fonte == FONTE_PNCP:
         status = sessao.scalar(
