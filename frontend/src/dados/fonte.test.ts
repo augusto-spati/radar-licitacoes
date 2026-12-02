@@ -559,12 +559,7 @@ describe('casos de prioridade compartilhados com o back', () => {
       valorMaximoObra: c.sem_teto ? null : Number(casos.perfil.valor_maximo_obra),
     };
     const ordem = resolverOrdem(c.ordem ?? undefined, disponiveisDe(perfil));
-    const ordenados = ordenarPorPrioridade(
-      [...editaisDosCasos].reverse(),
-      ordem,
-      perfil,
-      new Date(casos.agora),
-    );
+    const ordenados = ordenarPorPrioridade([...editaisDosCasos].reverse(), ordem, perfil);
     expect(ordenados.map(e => e.id_publico.replace('pncp~', ''))).toEqual(c.esperado);
   });
   it.each(casos.validacao)('validação: $nome', c => {
