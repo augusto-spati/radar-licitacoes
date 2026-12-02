@@ -15,11 +15,12 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 import pytest
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from radar.editais import carregar_criterios, filtrar, registrar
 from radar.editais.filtro import Dispensa
-from radar.editais.modelos import MODALIDADE_DISPENSA, MODO_DISPENSA_COM_DISPUTA
+from radar.editais.modelos import MODALIDADE_DISPENSA, MODO_DISPENSA_COM_DISPUTA, Edital
 
 RAIZ = Path(__file__).resolve().parent.parent.parent
 AMOSTRA: dict[str, Any] = json.loads(
@@ -53,6 +54,9 @@ POSITIVOS = [
     ("Substituição de hidrômetros", "perdas"),
     ("Corte e religação de ligações de água", "comercial"),
     ("Supressão de ramais inativos de abastecimento", "comercial"),
+    ("Execução dos serviços de implantação da rede de distribuição de água na Rua X", "redes"),
+    ("Implantação de rede coletora de esgoto no Loteamento Sonho Meu", "redes"),
+    ("Execução de rede coletora e ligações prediais de esgoto", "redes"),
 ]
 
 NEGATIVOS = [
@@ -86,6 +90,16 @@ NEGATIVOS = [
     # contexto_fora vale também para termo solto.
     "Fornecimento de água mineral e religação de bebedouros",
     "Fornecimento de água mineral para a equipe de leitura de hidrômetros",
+    # "Implantação de rede" e "rede coletora" sem saneamento (casos reais de 02/12/2026).
+    "Aquisição de sistema pedagógico de ensino e suporte à implantação na Rede Municipal de Ensino",
+    "Implantação, operação e gestão de conectividade, abrangendo a infraestrutura de rede de dados",
+    "Drenagem pluvial em rede coletora convencional e galerias por tunnel liner",
+    "Implantação de rede condutora de águas pluviais junto à rodovia",
+    # Fora do ramo, mesmo citando rede de esgoto, e compra de material (contexto_fora).
+    "Controle de pragas urbanas com desinsetização e desratização na rede de esgoto",
+    "Registro de preços para aquisição de tubos e conexões para manutenção das redes de esgoto",
+    "Aquisição de 01 equipamento de hidrojateamento para limpeza de redes de esgoto",
+    "Fornecimento parcelado de materiais para obras em geral e insumos para rede de esgoto",
 ]
 
 
@@ -120,6 +134,17 @@ def test_termo_ambiguo_sem_contexto_nao_casa(sessao: Session, objeto: str) -> No
 def test_supressao_vegetal_em_obra_de_rede_e_redes_e_nao_comercial(sessao: Session) -> None:
     objeto = "Supressão vegetal para implantação de rede coletora de esgoto e ramal"
     registrar(sessao, [_registro("v/2026", objeto)])
+
+    assert [r.linhas for r in filtrar(sessao, CRITERIOS, AGORA)] == [["redes"]]
+
+
+def test_portal_de_companhia_e_contexto_de_saneamento(sessao: Session) -> None:
+    """Na Compesa, "implantação de rede" é rede de água; no PNCP o mesmo texto não basta."""
+    objeto = "Implantação de rede para atendimento do aeroporto de Petrolina"
+    registrar(sessao, [_registro("c/2026", objeto)])
+    assert filtrar(sessao, CRITERIOS, AGORA) == []
+
+    sessao.execute(update(Edital).values(fonte="compesa"))
 
     assert [r.linhas for r in filtrar(sessao, CRITERIOS, AGORA)] == [["redes"]]
 

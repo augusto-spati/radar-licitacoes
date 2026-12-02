@@ -303,13 +303,13 @@ const VEREDITO_FAIXA: Record<string, number> = {apto: 0, verificar: 1};
 const SEM_ANALISE = 2;
 const INAPTO = 3;
 
+const prazoExato = (e: EditalResumo) =>
+  e.data_encerramento_proposta === null ? Infinity : instante(e.data_encerramento_proposta);
+
 // Faixa de cada critério (menor vem antes); as mesmas do back (radar.editais.filtro).
-function faixa(c: Criterio, e: EditalResumo, p: PerfilOrdenacao, agora: Date): number[] {
-  if (c === 'prazo') {
-    if (e.data_encerramento_proposta === null) return [2];
-    const dias = diasAteEncerrar(e.data_encerramento_proposta, agora);
-    return [dias <= DIAS_RETA_FINAL ? 0 : dias <= DIAS_DECIDIR ? 1 : 2];
-  }
+function faixa(c: Criterio, e: EditalResumo, p: PerfilOrdenacao): number[] {
+  // Prazo exato, como o back: a faixa deixava "encerra amanhã" atrás de um de 7 dias.
+  if (c === 'prazo') return [prazoExato(e)];
   if (c === 'aderencia') {
     if (e.veredito === null || e.veredito === undefined) return [SEM_ANALISE];
     return [VEREDITO_FAIXA[e.veredito] ?? INAPTO];
@@ -325,9 +325,6 @@ function faixa(c: Criterio, e: EditalResumo, p: PerfilOrdenacao, agora: Date): n
   return [e.uf !== null && e.uf === p.ufSede ? 0 : 1];
 }
 
-const prazoExato = (e: EditalResumo) =>
-  e.data_encerramento_proposta === null ? Infinity : instante(e.data_encerramento_proposta);
-
 /**
  * Ordena pelas faixas dos critérios, na ordem dada (já resolvida); desempate pelo prazo
  * exato (nulo por último), depois `fonte` e `id_publico`.
@@ -336,9 +333,8 @@ export function ordenarPorPrioridade<T extends EditalResumo>(
   editais: T[],
   ordem: Criterio[],
   perfil: PerfilOrdenacao,
-  agora: Date,
 ): T[] {
-  const faixas = new Map(editais.map(e => [e, ordem.flatMap(c => faixa(c, e, perfil, agora))]));
+  const faixas = new Map(editais.map(e => [e, ordem.flatMap(c => faixa(c, e, perfil))]));
   return [...editais].sort((a, b) => {
     const fa = faixas.get(a) ?? [];
     const fb = faixas.get(b) ?? [];
@@ -377,7 +373,6 @@ export function criarFonteExemplo(
         selecionar(editais(), f, agora()),
         resolverOrdem(f.ordem, disponiveis),
         perfil,
-        agora(),
       ),
       perfil_exemplo: true,
     }),
@@ -387,7 +382,6 @@ export function criarFonteExemplo(
         selecionar(editais(), {naoVamos: true}, hoje),
         resolverOrdem(ordem, disponiveis),
         perfil,
-        hoje,
       );
       const p = separarPainel(base, hoje);
       return {

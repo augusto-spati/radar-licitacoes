@@ -303,9 +303,11 @@ _COLUNAS_RESUMO: list[Any] = [
 
 def _casa_regra(criterios: Criterios, regra: Regra) -> ColumnElement[bool]:
     condicoes = [_casa_termos(regra.termos)]
-    contexto = criterios.contexto if regra.contexto is None else regra.contexto
-    if contexto:
-        condicoes.append(_casa_termos(contexto))
+    if regra.contexto is None:
+        # Contexto de saneamento: o portal da companhia (Sanepar, Compesa...) já é o contexto.
+        condicoes.append(or_(_casa_termos(criterios.contexto), Edital.fonte != Fonte.pncp.value))
+    elif regra.contexto:
+        condicoes.append(_casa_termos(regra.contexto))
     fora = [*regra.fora, *criterios.contexto_fora]
     if fora:
         condicoes.append(_casa_termos(fora).is_(false()))
@@ -491,15 +493,11 @@ def _campos_resumo(linha: Any, criterios: Criterios) -> dict[str, Any]:
 def _faixa_prazo(
     prioridade: Prioridade, agora: datetime, veredito: ColumnElement[Any], valor: ColumnElement[Any]
 ) -> list[ColumnElement[Any]]:
-    """Encerra em até 7 dias; até 20; depois (prazo nulo vai para a última)."""
-    encerramento = Edital.data_encerramento_proposta
-    return [
-        case(
-            (encerramento < limite_encerra_em(agora, DIAS_RETA_FINAL), 0),
-            (encerramento < limite_encerra_em(agora, DIAS_DECIDIR), 1),
-            else_=2,
-        )
-    ]
+    """Prazo exato, do que encerra antes (prazo nulo por último).
+
+    Data exata e não faixa: com faixas, "encerra amanhã" ficava atrás de um de 7 dias que
+    ganhava em aderência ou valor (02/12/2026)."""
+    return [Edital.data_encerramento_proposta.asc().nulls_last()]
 
 
 def _faixa_aderencia(

@@ -4,7 +4,8 @@ modalidades = [4, 5, 6, 7]
 # Termos: busca de frase do Postgres em português, sem acento (plural regular casa, mas o
 # stemmer não junta "-ção" e "-ções", religacao/religacoes: os dois entram).
 # `[linhas]`: o termo basta sozinho. `[[regras]]`: termo ambíguo, que só conta com algum termo
-# de contexto (o `contexto` da regra; sem ele, a lista `contexto` abaixo, de saneamento) e sem
+# de contexto (o `contexto` da regra; sem ele, a lista `contexto` abaixo, de saneamento, que o
+# portal de uma companhia de saneamento já satisfaz) e sem
 # nenhum termo de fora (o `fora` da regra mais `contexto_fora`). `contexto = []` na regra: não
 # exige contexto, só o `fora` vale. A nota de aderência usa as linhas que este filtro casa.
 # Casos que precisam casar e que não podem casar ficam em tests/integration/test_filtro_termos.py:
@@ -19,13 +20,22 @@ contexto = [
     "saae", "semae", "samae", "dae", "dmae", "autarquia de agua",
 ]
 # Fora de todo casamento (termo solto e regras): compra de água para beber.
-contexto_fora = ["agua mineral", "bebedouro", "bebedouros", "garrafao", "garrafoes"]
+contexto_fora = [
+    "agua mineral", "bebedouro", "bebedouros", "garrafao", "garrafoes",
+    # Fora do ramo que casava por "rede"/"esgoto" (medido em 02/12/2026): ensino, TI, pragas.
+    "rede municipal de ensino", "rede de ensino", "sistema pedagogico", "rede de dados",
+    "pragas urbanas", "desinsetizacao", "desratizacao",
+    # Compra de material ou equipamento: a FR presta serviço e obra, não vende material.
+    "aquisicao de materiais", "aquisicao de tubos", "aquisicao de conexoes",
+    "aquisicao de equipamento", "aquisicao de 01", "aquisicao de um", "aquisicao de valvulas",
+    "fornecimento parcelado de materiais",
+]
 
 [linhas]
 redes = [
     "rede de agua", "rede de esgoto", "ligacao de agua", "ligacao de esgoto", "ligacoes de agua",
-    "ligacoes de esgoto", "adutora", "assentamento de tubulacao", "implantacao de rede",
-    "rede coletora", "ramal predial", "ramais prediais", "ligacao intradomiciliar",
+    "ligacoes de esgoto", "adutora", "assentamento de tubulacao", "rede coletora de esgoto",
+    "rede de distribuicao de agua", "ramal predial", "ramais prediais", "ligacao intradomiciliar",
     "ligacoes intradomiciliares",
 ]
 perdas = [
@@ -52,6 +62,12 @@ termos = [
     "recomposicao asfaltica", "reposicao de calcada", "recomposicao de calcada",
     "reparo de calcada", "recomposicao de passeio", "reposicao de passeio",
 ]
+
+# "Implantação de rede" e "rede coletora" soltos casavam rede de ensino, de dados e de
+# drenagem pluvial: só com contexto de saneamento (ou vindo do portal de uma companhia).
+[[regras]]
+linha = "redes"
+termos = ["implantacao de rede", "rede coletora"]
 
 # Hidrômetro só como serviço (substituição, instalação, aferição...): a aquisição pura de
 # material fica de fora, como a de medidores.

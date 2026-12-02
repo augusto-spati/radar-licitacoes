@@ -45,7 +45,7 @@
       "nome": "prazo primeiro (sem ordem: padrão)",
       "ordem": null,
       "considerar_veredito": true,
-      "esperado": ["a", "c", "b", "e", "d", "f", "g"]
+      "esperado": ["a", "b", "c", "d", "e", "f", "g"]
     },
     {
       "nome": "aderência primeiro",
@@ -63,7 +63,7 @@
       "nome": "local primeiro, ordem parcial completada",
       "ordem": ["local"],
       "considerar_veredito": true,
-      "esperado": ["b", "e", "d", "f", "a", "c", "g"]
+      "esperado": ["b", "d", "e", "f", "a", "c", "g"]
     },
     {
       "nome": "valor e local, ordem parcial completada",
