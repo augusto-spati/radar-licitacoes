@@ -16,7 +16,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
-  sessionStorage.clear();
+  localStorage.clear();
 });
 
 const abrir = () => renderizar(<Entrar />, {fonte: fonteFalsa(), endereco: '/entrar', padrao: '/entrar'});
@@ -77,7 +77,7 @@ describe('Entrar (login real, Cognito)', () => {
       Session: 'sessao-1',
       ChallengeResponses: {USERNAME: 'tio@fr.com.br', EMAIL_OTP_CODE: '123456'},
     });
-    expect(sessionStorage.getItem('radar.sessao')).toContain('id-token-1');
+    expect(localStorage.getItem('radar.sessao')).toContain('id-token-1');
   });
 
   it('código errado mostra a mensagem e continua na tela', async () => {
@@ -94,7 +94,7 @@ describe('Entrar (login real, Cognito)', () => {
     const alerta = await screen.findByRole('alert');
     expect(alerta.textContent).toContain('Código incorreto. Confira o e-mail e tente de novo.');
     expect(endereco()).toBe('/entrar');
-    expect(sessionStorage.getItem('radar.sessao')).toBeNull();
+    expect(localStorage.getItem('radar.sessao')).toBeNull();
   });
 
   it('Enter envia o e-mail e o código; os campos pedem o preenchimento automático certo', async () => {
