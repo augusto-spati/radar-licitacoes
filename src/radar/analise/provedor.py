@@ -35,7 +35,11 @@ ERRO_DO_MODELO = "ModelErrorException"
 
 logger = logging.getLogger(__name__)
 
-ModoSaida = Literal["json_schema", "ferramenta"]
+# "ferramenta_estrita": ferramenta com `strict: true` (só API da Anthropic). A resposta segue o
+# esquema à risca: sem ela o Haiku 5.5 inventava `campo` fora do enum ("medicao",
+# "alteracao_contratual") e o trecho inteiro virava inválido (22 de 75 editais incompletos em
+# 03/12/2026). Modo novo também muda a chave do cache: respostas antigas não são reaproveitadas.
+ModoSaida = Literal["json_schema", "ferramenta", "ferramenta_estrita"]
 
 
 @dataclass(frozen=True)
@@ -138,8 +142,10 @@ def carregar_config_ia(caminho: Path) -> ConfigIA:
             raise ValueError(f"so_avaliacao de {modelo} precisa ser true ou false")
         validar_modelo(modelo, regiao, so_avaliacao)
         modo = valores["modo_saida"]
-        if modo not in ("json_schema", "ferramenta"):
+        if modo not in ("json_schema", "ferramenta", "ferramenta_estrita"):
             raise ValueError(f"modo_saida inválido para {modelo}: {modo!r}")
+        if modo == "ferramenta_estrita" and not modelo.startswith(PREFIXO_CLAUDE_API):
+            raise ValueError(f"ferramenta_estrita só vale na API da Anthropic: {modelo}")
         modelos[modelo] = PrecoModelo(
             modo_saida=modo,
             entrada_usd_mtok=_decimal(valores["entrada_usd_mtok"]),
@@ -409,6 +415,7 @@ class ProvedorClaudeAPI:
                     "name": pedido.ferramenta,
                     "description": pedido.descricao,
                     "input_schema": pedido.esquema,
+                    **({"strict": True} if preco.modo_saida == "ferramenta_estrita" else {}),
                 }
             ],
             "tool_choice": (

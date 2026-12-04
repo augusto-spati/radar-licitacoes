@@ -381,7 +381,7 @@ def detalhe_out(
 
 
 AVISO_ANALISE = (
-    "Segundo o que foi extraído do edital por IA: exigência que a extração perdeu não aparece."
+    "Exigências extraídas do edital por IA. Se a IA deixou passar alguma, ela não aparece aqui."
     " Confira cada item no trecho e na página indicados."
 )
 

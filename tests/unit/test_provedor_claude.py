@@ -214,3 +214,16 @@ def test_falha_transitoria_da_api_perde_o_trecho_e_spend_limit_sobe() -> None:
     ):
         with pytest.raises(type(erro)):
             _chamar(Quebra(erro), {})
+
+
+def test_ferramenta_estrita_manda_strict_e_a_comum_nao() -> None:
+    config = _config()
+    estrita = replace(config.modelos[HAIKU], modo_saida="ferramenta_estrita")
+    config = replace(config, modelos={**config.modelos, HAIKU: estrita})
+    cliente = ClienteFalso(
+        _mensagem([_ferramenta({"achados": []})]), _mensagem([_ferramenta({"achados": []})])
+    )
+    ProvedorClaudeAPI(config, cliente).gerar(_pedido())
+    ProvedorClaudeAPI(_config(), cliente).gerar(_pedido())
+    assert cliente.chamadas[0]["tools"][0]["strict"] is True
+    assert "strict" not in cliente.chamadas[1]["tools"][0]
