@@ -323,7 +323,8 @@ minimo_por_classe = 5
 # 30/11/2026 (Haiku 5.5: até 100 mil tokens de entrada; os trechos têm ~11 mil).
 # Haiku 5.5: modelo de produção (modelo_padrao); a chave vem do SSM na task.
 [modelos."claude-api:claude-haiku-5-5"]
-modo_saida = "ferramenta"
+# Estrita: o enum de `campo` vale à risca (ver ModoSaida em provedor.py).
+modo_saida = "ferramenta_estrita"
 entrada_usd_mtok = 0.10
 saida_usd_mtok = 0.50
 

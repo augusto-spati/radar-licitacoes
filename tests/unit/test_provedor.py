@@ -201,6 +201,21 @@ def test_carregar_config_ia_do_repositorio() -> None:
     assert (config.caracteres_por_trecho, config.max_trechos) == (30000, 34)
     assert config.modelos["amazon.nova-lite-v1:0"].modo_saida == "ferramenta"
     assert config.modelos["amazon.nova-lite-v1:0"].entrada_usd_mtok == Decimal("0.06")
+    # Produção em ferramenta estrita: o enum de `campo` vale à risca (22 de 75 editais caíam em
+    # "incompleta" por `campo` inventado, 03/12/2026).
+    assert config.modelos[config.modelo_padrao].modo_saida == "ferramenta_estrita"
+
+
+def test_ferramenta_estrita_so_na_api_da_anthropic(tmp_path: Path) -> None:
+    texto = (RAIZ / "config" / "ia.toml").read_text(encoding="utf-8")
+    alvo = '[modelos."amazon.nova-lite-v1:0"]\nmodo_saida = "ferramenta"'
+    assert alvo in texto
+    arquivo = tmp_path / "ia.toml"
+    arquivo.write_text(
+        texto.replace(alvo, alvo.replace('"ferramenta"', '"ferramenta_estrita"')), "utf-8"
+    )
+    with pytest.raises(ValueError, match="ferramenta_estrita"):
+        carregar_config_ia(arquivo)
 
 
 def test_carregar_config_ia_recusa_perfil(tmp_path: Path) -> None:
