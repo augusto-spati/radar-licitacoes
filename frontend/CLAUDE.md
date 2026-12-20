@@ -8,7 +8,7 @@ Antes de criar um componente: `astryx search`, depois `src/componentes/`; compon
 
 - **Rotas (lista fechada)**, todas em `src/rotas.tsx`, que também gera o menu lateral, na ordem em que aparecem lá:
   - `/`: Hoje (primeiro no menu): contadores, fila de decisão e prévia do edital com a triagem e o "ver depois" (tecla `D`: 7 dias)
-  - `/editais`: lista de editais em tabela (no menu); as abas são os recortes fixos (o último é "Adiados", `?adiados=true`) e, depois deles, as visões salvas de quem usa (só os filtros; a ordenação e a página não entram)
+  - `/editais`: lista de editais em tabela (no menu); as abas são os recortes fixos (o último é "Adiados", `?adiados=true`) e, depois deles, as visões salvas de quem usa (só os filtros; a ordenação e a página não entram; a visão aberta vai na URL em `?visao_salva=<nome>`, só para marcar a aba dela)
   - `/acompanhamento`: Acompanhamento (no menu, depois de "Editais"): os editais triados por etapa (Avaliando, Vamos participar, Proposta enviada, Resultado), em quadro ou em lista (`?visao=lista`), com os prazos dos próximos 7 dias; a etapa muda pelo menu do cartão
   - `/edital/:id`: detalhe (fora do menu; com ele aberto, "Editais" fica marcado); a etapa depois de "Vamos participar" e o "ver depois" (só sem triagem) ficam ao lado da triagem, com as anotações e o "pôr na agenda"; o checklist, na aba `?aba=checklist`; na aba Análise cada exigência tem "Está errado" (não muda o veredito)
   - Seção **Prospecção** do menu (`grupo: 'prospeccao'`):

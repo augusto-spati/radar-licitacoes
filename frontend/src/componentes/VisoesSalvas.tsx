@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useRef, useState} from 'react';
 import {Bookmark, Trash2} from 'lucide-react';
 import {AlertDialog} from '@astryxdesign/core/AlertDialog';
 import {Banner} from '@astryxdesign/core/Banner';
@@ -45,7 +45,10 @@ export const mesmosFiltros = (a: string, b: string): boolean => assinatura(a) ==
 
 // O mesmo limite do back (radar.editais.modelos); maiúsculas não distinguem nomes.
 const MAX_NOME = 40;
-const mesmoNome = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+export const mesmoNome = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+// A mesma frase da API (radar.editais.visoes): o navegador resolve `.` e `..` no caminho da
+// URL antes de pedir, e a visão com esse nome não abriria nem seria apagada.
+const NOME_SO_PONTO = 'O nome da visão não pode ser só ponto (“.” ou “..”).';
 const FALHA_AO_SALVAR = 'Não foi possível salvar a visão. Tente de novo.';
 const RECUSADA = 'A API não aceitou este nome ou estes filtros. Confira o nome e tente de novo.';
 const FALHA_AO_EXCLUIR = 'Não foi possível excluir a visão. Ela voltou para as abas.';
@@ -66,17 +69,21 @@ export function useVisoesSalvas(): UsoVisoes {
   // Se a leitura falhar, a lista segue sem as abas salvas: não é motivo para derrubar a tela.
   const {carga} = useCarga(() => fonte.visoes(), 'visoes');
   const [locais, setLocais] = useState<Visao[] | null>(null);
-  const visoes = locais ?? (carga.estado === 'pronto' ? carga.dados : []);
+  const carregadas = carga.estado === 'pronto' ? carga.dados : [];
+  const visoes = locais ?? carregadas;
+  // Sempre sobre o estado de agora: uma resposta que chega tarde (a falha de uma exclusão, por
+  // exemplo) não repõe um retrato antigo por cima do que mudou no meio.
+  const mudar = (como: (atuais: Visao[]) => Visao[]) =>
+    setLocais(atuais => como(atuais ?? carregadas));
 
   const salvar = (nome: string, consulta: string) =>
     fonte.salvarVisao(nome, consulta).then(
       gravada => {
         // Nome que já existe troca a consulta e fica no lugar; nome novo vai para o fim.
-        const jaTem = visoes.some(v => mesmoNome(v.nome, gravada.nome));
-        setLocais(
-          jaTem
-            ? visoes.map(v => (mesmoNome(v.nome, gravada.nome) ? gravada : v))
-            : [...visoes, gravada],
+        mudar(atuais =>
+          atuais.some(v => mesmoNome(v.nome, gravada.nome))
+            ? atuais.map(v => (mesmoNome(v.nome, gravada.nome) ? gravada : v))
+            : [...atuais, gravada],
         );
         return null;
       },
@@ -86,9 +93,15 @@ export function useVisoesSalvas(): UsoVisoes {
     );
 
   const excluir = (visao: Visao) => {
-    setLocais(visoes.filter(v => v.nome !== visao.nome));
+    const lugar = visoes.findIndex(v => v.nome === visao.nome);
+    mudar(atuais => atuais.filter(v => v.nome !== visao.nome));
     fonte.apagarVisao(visao.nome).catch(() => {
-      setLocais(visoes);
+      // Volta só ela, para o lugar em que estava (a menos que já tenha sido salva de novo).
+      mudar(atuais =>
+        atuais.some(v => mesmoNome(v.nome, visao.nome))
+          ? atuais
+          : [...atuais.slice(0, lugar), visao, ...atuais.slice(lugar)],
+      );
       mostrar({type: 'error', body: FALHA_AO_EXCLUIR, uniqueID: 'visao'});
     });
   };
@@ -107,18 +120,28 @@ function DialogoSalvarVisao({salvar, consulta, aoFechar}: PropsSalvar) {
   const [nome, setNome] = useState('');
   const [recusa, setRecusa] = useState<string | null>(null);
   const [gravando, setGravando] = useState(false);
+  // Enter duas vezes (ou Enter e o botão): o segundo não grava de novo enquanto o primeiro está
+  // no ar. Em ref, porque os dois toques podem vir antes de o estado redesenhar.
+  const noAr = useRef(false);
   const confirmar = async () => {
+    if (noAr.current) return;
     const limpo = nome.trim().split(/\s+/).join(' ');
     if (limpo === '') {
       setRecusa('Dê um nome à visão.');
+      return;
+    }
+    if (limpo === '.' || limpo === '..') {
+      setRecusa(NOME_SO_PONTO);
       return;
     }
     if ([...limpo].length > MAX_NOME) {
       setRecusa(`O nome pode ter até ${MAX_NOME} caracteres (este tem ${[...limpo].length}).`);
       return;
     }
+    noAr.current = true;
     setGravando(true);
     const falha = await salvar(limpo, consulta);
+    noAr.current = false;
     setGravando(false);
     if (falha === null) aoFechar();
     else setRecusa(falha);

@@ -6,7 +6,8 @@ type Opcoes = {
   ids: readonly string[];
   selecionado: string | null;
   aoSelecionar: (id: string) => void;
-  aoTriar: (estado: EstadoTriagem) => void;
+  /** Sem ela (o edital marcado tem etapa registrada e a triagem não muda), P, A e N não agem. */
+  aoTriar?: (estado: EstadoTriagem) => void;
   /** "Ver depois" do edital marcado (tecla D); sem ela (edital já triado), a tecla não faz nada. */
   aoAdiar?: () => void;
 };
@@ -40,8 +41,8 @@ export function useAtalhosTriagem({ids, selecionado, aoSelecionar, aoTriar, aoAd
     {keys: 'k', onPress: () => andar(-1), isDisabled: ids.length === 0},
     ...Object.entries(TRIAGEM_POR_TECLA).map(([keys, estado]) => ({
       keys,
-      onPress: umaVez(() => aoTriar(estado)),
-      isDisabled: semEdital,
+      onPress: umaVez(() => aoTriar?.(estado)),
+      isDisabled: semEdital || aoTriar === undefined,
     })),
     {
       keys: 'd',

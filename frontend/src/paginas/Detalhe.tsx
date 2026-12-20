@@ -13,7 +13,7 @@ import {Tab, TabList} from '@astryxdesign/core/TabList';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {TextArea} from '@astryxdesign/core/TextArea';
 import {useToast} from '@astryxdesign/core/Toast';
-import {Aderencia} from '../componentes/Aderencia';
+import {Aderencia, useContestacoesNovas} from '../componentes/Aderencia';
 import {AnotacoesEdital} from '../componentes/AnotacoesEdital';
 import {ChecklistEdital} from '../componentes/ChecklistEdital';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
@@ -30,7 +30,7 @@ import {SeloAderencia} from '../componentes/SeloAderencia';
 import {SeloFonte} from '../componentes/SeloFonte';
 import {SeloMercado} from '../componentes/SeloMercado';
 import {TokensLinhas} from '../componentes/TokensLinhas';
-import {TriagemEdital} from '../componentes/TriagemEdital';
+import {bloqueioPorEtapa, TriagemEdital} from '../componentes/TriagemEdital';
 import {useMudarAdiamento, VerDepois} from '../componentes/VerDepois';
 import {baixarArquivo} from '../dados/csv';
 import {useFonte} from '../dados/FonteContext';
@@ -154,13 +154,15 @@ const FALHA_MOTIVO: Partial<Record<ResultadoTriagem, string>> = {
   limite: 'Muitas alterações seguidas. Espere alguns segundos e tente de novo.',
 };
 
-// Com etapa gravada (proposta enviada ou resultado) a API recusa mudar a triagem (409).
-const TRIAGEM_COM_ETAPA = 'Desfaça a etapa antes de mudar a triagem';
-
-type PropsTriagem = {edital: EditalDetalhe; triagem: UsoTriagem; comEtapa: boolean};
+type PropsTriagem = {
+  edital: EditalDetalhe;
+  triagem: UsoTriagem;
+  /** A etapa gravada (com ela a API recusa mudar a triagem); `null` sem etapa. */
+  etapa: string | null;
+};
 
 // Triagem do edital e, só em "Não vamos", o motivo opcional.
-function TriagemDoDetalhe({edital, triagem, comEtapa}: PropsTriagem) {
+function TriagemDoDetalhe({edital, triagem, etapa}: PropsTriagem) {
   const atual = triagem.de(edital);
   return (
     <VStack gap={3}>
@@ -169,7 +171,7 @@ function TriagemDoDetalhe({edital, triagem, comEtapa}: PropsTriagem) {
         idPublico={edital.id_publico}
         triagem={atual}
         aoMudar={(estado, m) => triagem.mudar(edital, estado, m)}
-        bloqueio={comEtapa ? TRIAGEM_COM_ETAPA : undefined}
+        bloqueio={bloqueioPorEtapa(etapa)}
       />
       {atual?.estado === 'nao_vamos' && (
         <MotivoNaoVamos
@@ -348,25 +350,28 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
   // uma vez aqui. Se falharem, os dados do edital continuam na tela.
   const analise = useCarga(() => fonte.analise(id), id);
   const historico = useCarga(() => fonte.historico(id), id);
+  // "Está errado" feito agora: junto da análise, para não sumir ao trocar de aba e voltar.
+  const contestacoesNovas = useContestacoesNovas();
   const reguas = historico.carga.estado === 'pronto' ? (historico.carga.dados?.reguas ?? []) : [];
   // Abaixo de 1024 px não há coluna lateral: a triagem sobe para antes das abas (decidir não
   // pode exigir rolar a análise inteira) e os prazos e os dados descem para o fim. O estado
   // da triagem mora aqui, para não se perder quando a tela cruza esse limite.
   const estreita = useMediaQuery('(max-width: 1023px)');
-  const triagem = useTriagem();
+  // "Ver depois" é só para quem ainda não foi triado (a API recusa com 409 e triar o apaga:
+  // a triagem gravada avisa aqui, para o "Adiado até" não voltar se ela for desfeita).
+  const adiamentos = useAdiamentos();
+  const triagem = useTriagem(adiamentos.esquecer);
   // A etapa vem depois de "Vamos participar"; enquanto houver uma gravada, a triagem não muda.
   const etapas = useEtapas();
   const mudarEtapa = useMudarEtapa(etapas);
   const etapa = etapas.de(id, edital.acompanhamento ?? null);
-  // "Ver depois" é só para quem ainda não foi triado (a API recusa com 409 e triar o apaga).
-  const adiamentos = useAdiamentos();
   // Sem aviso de sucesso: o controle fica na tela, com "Adiado até" e "Desfazer".
   const mudarAdiamento = useMudarAdiamento(adiamentos, false);
   const triagemAtual = triagem.de(edital);
   const decisao = (
     <VStack gap={6}>
       <VStack gap={3}>
-        <TriagemDoDetalhe edital={edital} triagem={triagem} comEtapa={etapa !== null} />
+        <TriagemDoDetalhe edital={edital} triagem={triagem} etapa={etapa?.etapa ?? null} />
         {triagemAtual === null && (
           <VerDepois
             edital={edital}
@@ -406,7 +411,12 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
       </TabList>
       {aba === 'analise' && (
         <VStack gap={6}>
-          <Aderencia id={id} carga={analise.carga} onTentarDeNovo={analise.tentarDeNovo} />
+          <Aderencia
+            id={id}
+            carga={analise.carga}
+            onTentarDeNovo={analise.tentarDeNovo}
+            novas={contestacoesNovas}
+          />
           {edital.aderencia && <PontuacaoAderencia aderencia={edital.aderencia} />}
           <VStack gap={2}>
             <Heading level={2}>Objeto</Heading>

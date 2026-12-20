@@ -212,16 +212,35 @@ function DialogoContestar({item, aoEnviar, aoFechar}: PropsDialogoContestar) {
   );
 }
 
-type PropsContestacoes = {id: string; analise: Analise; children: ReactNode};
+/** As contestações feitas nesta tela e como acrescentar uma (a que a API acabou de gravar). */
+export type ContestacoesNovas = {lista: Contestacao[]; juntar: (gravada: Contestacao) => void};
+
+/**
+ * O estado das contestações feitas agora. Mora em quem carrega a análise (a página do edital),
+ * não na aba: a análise é carregada uma vez, e o que foi apontado não pode sumir ao trocar de
+ * aba e voltar.
+ */
+export function useContestacoesNovas(): ContestacoesNovas {
+  const [lista, setLista] = useState<Contestacao[]>([]);
+  const juntar = (gravada: Contestacao) =>
+    setLista(atual => [...atual.filter(c => !mesmoPonto(c, gravada)), gravada]);
+  return {lista, juntar};
+}
+
+type PropsContestacoes = {
+  id: string;
+  analise: Analise;
+  novas: ContestacoesNovas;
+  children: ReactNode;
+};
 
 /**
  * Dá às exigências a ação "Está errado" e as contestações já registradas (as da análise e as
  * feitas agora), e mostra, no fim, as que não casam com nenhuma exigência.
  */
-function ContestacoesDaAnalise({id, analise, children}: PropsContestacoes) {
+function ContestacoesDaAnalise({id, analise, novas: {lista: novas, juntar}, children}: PropsContestacoes) {
   const fonte = useFonte();
   const mostrar = useToast();
-  const [novas, setNovas] = useState<Contestacao[]>([]);
   const [contestando, setContestando] = useState<ItemAnalise | null>(null);
   const antigas = (analise.contestacoes ?? []).filter(c => !novas.some(n => mesmoPonto(n, c)));
   const todas = [...antigas, ...novas];
@@ -230,7 +249,7 @@ function ContestacoesDaAnalise({id, analise, children}: PropsContestacoes) {
   const enviar = (item: ItemAnalise) => (tipo: Tipo, texto: string | null) =>
     fonte.contestar(id, {campo: item.campo, trecho: trechoContestado(item.trecho), tipo, texto}).then(
       gravada => {
-        setNovas(lista => [...lista.filter(c => !mesmoPonto(c, gravada)), gravada]);
+        juntar(gravada);
         mostrar({body: 'Registrado para a conferência. O veredito não muda.', uniqueID: `contestar-${id}`});
         return null;
       },
@@ -528,10 +547,12 @@ type Props = {
   id: string;
   carga: Carga<Analise | null>;
   onTentarDeNovo: () => void;
+  /** As contestações feitas nesta tela (`useContestacoesNovas`, em quem carrega a análise). */
+  novas: ContestacoesNovas;
 };
 
 /** Bloco "Aderência à FR" do detalhe: o resultado da análise por IA, quando há. */
-export function Aderencia({id, carga, onTentarDeNovo}: Props) {
+export function Aderencia({id, carga, onTentarDeNovo, novas}: Props) {
   return (
     <VStack gap={2}>
       <Heading level={2}>Aderência à FR</Heading>
@@ -550,7 +571,7 @@ export function Aderencia({id, carga, onTentarDeNovo}: Props) {
           </Text>
         ) : (
           <VStack gap={4}>
-            <ContestacoesDaAnalise id={id} analise={carga.dados}>
+            <ContestacoesDaAnalise id={id} analise={carga.dados} novas={novas}>
               <Resultado analise={carga.dados} />
             </ContestacoesDaAnalise>
             <RiscosPagamento analise={carga.dados} />

@@ -48,6 +48,21 @@ describe('useAtalhosTriagem', () => {
     expect(aoTriar).toHaveBeenLastCalledWith('nao_vamos');
   });
 
+  it('sem `aoTriar` (edital com etapa registrada) P, A e N não fazem nada; J e K andam', () => {
+    const aoSelecionar = vi.fn<(id: string) => void>();
+    renderHook(() => useAtalhosTriagem({ids: IDS, selecionado: 'pncp~1', aoSelecionar}));
+    // Sem quem trie, a tecla não é atalho: o evento nem é consumido.
+    for (const key of ['p', 'a', 'n']) expect(tecla(key)).toBe(true);
+    tecla('j');
+    expect(aoSelecionar).toHaveBeenCalledExactlyOnceWith('pncp~2');
+    cleanup();
+
+    // Com quem trie, a tecla é atalho e o evento é consumido.
+    const {aoTriar} = montar(IDS, 'pncp~1');
+    expect(tecla('p')).toBe(false);
+    expect(aoTriar).toHaveBeenCalledExactlyOnceWith('participar');
+  });
+
   it('d adia o marcado, uma vez só com a tecla segurada', () => {
     const {aoAdiar, aoTriar, aoSelecionar} = montar(IDS, 'pncp~2');
     tecla('d');

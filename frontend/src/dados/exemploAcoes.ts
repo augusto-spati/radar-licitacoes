@@ -19,8 +19,9 @@ export const erroApi = (status: number, detalhe?: string) =>
   new ErroFonte(`A API respondeu ${status}`, status, detalhe);
 
 // Os mesmos textos de radar.api.app para os tetos que a tela mostra como vieram.
+// No exemplo toda anotação é de quem usa: o teto que aparece é o por autor.
 export const DETALHE_ANOTACOES_CHEIAS =
-  'o edital já tem 50 anotações: apague alguma antes de escrever outra';
+  'você já tem 50 anotações neste edital: apague alguma das suas antes de escrever outra';
 export const DETALHE_VISOES_CHEIAS =
   'você já tem 10 visões salvas: exclua alguma antes de salvar outra';
 
@@ -69,12 +70,13 @@ export function contestacaoValida({campo, trecho = '', tipo, texto}: Contestacao
 
 /**
  * O nome da visão como é gravado (radar.editais.visoes): espaços reduzidos a um, NFC, de 1 a
- * 40 caracteres e sem caractere de controle (422 fora disso).
+ * 40 caracteres, sem caractere de controle e diferente de `.` e `..` (422 fora disso).
  */
 export function nomeDeVisao(nome: string): string {
   const limpo = nome.split(/\s+/).filter(Boolean).join(' ').normalize('NFC');
   const tamanho = [...limpo].length;
-  if (tamanho < 1 || tamanho > NOME_VISAO_MAX || /\p{Cc}|\p{Cs}|\p{Co}/u.test(limpo)) {
+  const soPonto = limpo === '.' || limpo === '..';
+  if (tamanho < 1 || tamanho > NOME_VISAO_MAX || soPonto || /\p{Cc}|\p{Cs}|\p{Co}/u.test(limpo)) {
     throw erroApi(422);
   }
   return limpo;

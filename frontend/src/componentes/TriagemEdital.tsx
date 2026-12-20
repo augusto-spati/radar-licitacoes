@@ -25,6 +25,14 @@ type Props = {
   bloqueio?: string;
 };
 
+/**
+ * O `bloqueio` do edital com etapa gravada (proposta enviada ou resultado): a API recusaria
+ * mudar a triagem (409). `null` sem etapa. Vale no Edital, na prévia do Hoje e nos atalhos.
+ */
+export const BLOQUEIO_POR_ETAPA = 'Desfaça a etapa antes de mudar a triagem';
+export const bloqueioPorEtapa = (etapa: string | null | undefined): string | undefined =>
+  etapa === null || etapa === undefined ? undefined : BLOQUEIO_POR_ETAPA;
+
 const DESFAZER_MS = 10_000;
 const FALHAS: Record<FalhaDeTriagem, string> = {
   erro: 'Não foi possível salvar a triagem. Ela voltou ao que era.',

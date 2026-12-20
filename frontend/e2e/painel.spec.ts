@@ -37,6 +37,40 @@ test('a prévia mostra o edital marcado na fila', async ({page}, info) => {
   await expect(page.getByRole('button', {name: 'Vamos participar'})).toHaveCount(1);
 });
 
+// Numa janela baixa a prévia, presa na rolagem, não pode passar da altura da janela: rola por
+// dentro, e a decisão não fica abaixo da dobra esperando o fim da fila.
+test('numa janela baixa a prévia cabe na janela e rola por dentro', async ({page}, info) => {
+  test.skip(info.project.name === 'celular', 'no celular não há prévia');
+  const ALTURA = 600;
+  await page.setViewportSize({width: 1366, height: ALTURA});
+  await page.goto('/');
+  await expect(filaDoHoje(page).first()).toBeVisible();
+  await page.getByRole('button', {name: 'Ver depois', exact: true}).click();
+  const ultimo = page.getByLabel('Escolher data');
+  await expect(ultimo).toBeAttached();
+  // No meio da fila, com a prévia presa no topo.
+  await page.evaluate(() => window.scrollTo(0, 900));
+  const caixaDaPrevia = () =>
+    page.getByRole('heading', {level: 3}).evaluate(titulo => {
+      let caixa: Element | null = titulo;
+      while (caixa !== null && getComputedStyle(caixa).position !== 'sticky') caixa = caixa.parentElement;
+      const {top, bottom} = (caixa ?? titulo).getBoundingClientRect();
+      return {top, bottom, rola: (caixa?.scrollHeight ?? 0) > (caixa?.clientHeight ?? 0)};
+    });
+  await expect.poll(async () => (await caixaDaPrevia()).top).toBeLessThan(40);
+  const caixa = await caixaDaPrevia();
+  expect(caixa.bottom, 'a prévia termina dentro da janela').toBeLessThanOrEqual(ALTURA);
+  expect(caixa.rola, 'o que não coube rola dentro da prévia').toBe(true);
+  // O fim da prévia aparece rolando a prévia, não a página até o fim da fila.
+  await ultimo.scrollIntoViewIfNeeded();
+  await expect(ultimo).toBeInViewport({ratio: 1});
+  const [rolagem, fim] = await page.evaluate(() => [
+    window.scrollY,
+    document.documentElement.scrollHeight - window.innerHeight,
+  ]);
+  expect(rolagem, 'a página não precisou ir ao fim').toBeLessThan(fim / 2);
+});
+
 // No celular (390 px) os contadores, a fila e a tabela têm de caber sem rolagem horizontal.
 test('Hoje e a lista não passam da largura da tela', async ({page}, info) => {
   const largura = info.project.use.viewport?.width ?? 0;

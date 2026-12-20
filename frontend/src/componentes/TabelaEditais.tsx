@@ -140,6 +140,10 @@ function textoDasFalhas({ids, comEtapa}: Falhas): string {
   return `${gravados}: ${travados}. Desfaça a etapa no edital antes de mudar a triagem.`;
 }
 
+/** Os que o lote pulou por terem etapa registrada (a API recusaria com 409). */
+const textoDosPulados = (pulados: number): string =>
+  `${pulados} ${pulados === 1 ? 'pulado: tem' : 'pulados: têm'} etapa registrada.`;
+
 function statusDoPrazo({edital: e}: Linha, agora: Date) {
   if (e.data_encerramento_proposta === null) return null;
   const dias = diasAteEncerrar(e.data_encerramento_proposta, agora);
@@ -207,6 +211,8 @@ type Props = {
   hrefDe: (e: EditalResumo) => string;
   comAderencia: boolean;
   triagem: UsoTriagem;
+  /** O "ver depois" a mostrar no selo (o da tela, que a triagem gravada apaga). */
+  adiadoAte: (e: EditalResumo) => string | null;
   /** Vem da URL e volta para ela: sobrevive ao "Voltar" do detalhe e pode ser compartilhada. */
   ordenacao: Ordenacao;
   aoOrdenar: (o: Ordenacao) => void;
@@ -227,6 +233,7 @@ export function TabelaEditais({
   hrefDe,
   comAderencia,
   triagem,
+  adiadoAte,
   ordenacao: escolhida,
   aoOrdenar,
   atualizando = false,
@@ -271,7 +278,7 @@ export function TabelaEditais({
               <Token label="novo" size="sm" color="blue" />
             )}
             <SeloAlterado mudouEm={e.mudou_em} agora={agora} />
-            {t === null && <SeloAdiado ate={e.adiado_ate} />}
+            {t === null && <SeloAdiado ate={adiadoAte(e)} />}
           </HStack>
         </VStack>
       ),
@@ -362,10 +369,23 @@ export function TabelaEditais({
     }
     return falhas;
   };
-  const avisarFalhas = (falhas: Falhas) =>
-    mostrar({type: 'error', body: textoDasFalhas(falhas), uniqueID: 'lote'});
+  const avisarFalhas = (falhas: Falhas, complemento = '') =>
+    mostrar({type: 'error', body: `${textoDasFalhas(falhas)}${complemento}`, uniqueID: 'lote'});
   const triarSelecionados = async (estado: EstadoTriagem | null) => {
-    const alvos = linhas.filter(l => selectionState.selectedKeys.has(l.id));
+    const marcados = linhas.filter(l => selectionState.selectedKeys.has(l.id));
+    // Quem tem etapa registrada fica de fora: a triagem dele só muda depois de desfazer a etapa.
+    const alvos = marcados.filter(l => (l.edital.etapa ?? null) === null);
+    const pulados = marcados.length - alvos.length;
+    const sobreOsPulados = pulados === 0 ? '' : ` ${textoDosPulados(pulados)}`;
+    if (alvos.length === 0) {
+      setSelecionados(new Set());
+      mostrar({
+        type: 'error',
+        body: `${textoDosPulados(pulados)} Desfaça a etapa no edital antes de mudar a triagem.`,
+        uniqueID: 'lote',
+      });
+      return;
+    }
     const anteriores = alvos.map(l => ({
       edital: l.edital,
       estado: l.triagem?.estado ?? null,
@@ -374,11 +394,11 @@ export function TabelaEditais({
     const falhas = await aplicar(alvos.map(l => ({edital: l.edital, estado})));
     setSelecionados(falhas.ids);
     if (falhas.ids.size > 0) {
-      avisarFalhas(falhas);
+      avisarFalhas(falhas, sobreOsPulados);
       return;
     }
     const fechar = mostrar({
-      body: `${alvos.length} marcados como ${rotuloDoLote(estado)}.`,
+      body: `${alvos.length} marcados como ${rotuloDoLote(estado)}.${sobreOsPulados}`,
       uniqueID: 'lote',
       autoHideDuration: DESFAZER_LOTE_MS,
       endContent: (

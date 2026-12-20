@@ -45,16 +45,13 @@ function etapasAtuais(quadro: Quadro, etapas: UsoEtapas): EtapaDoQuadro[] {
   return CHAVES.map(chave => ({chave, editais: colunas.get(chave) ?? []}));
 }
 
-// "Não vamos" não é etapa: fica só a contagem, com o caminho para a lista.
+// "Não vamos" não é etapa: fica só o caminho para a lista. Sem número: a lista só conta os
+// abertos e até o limite da API, e a frase prometeria um total que não é esse.
 function Descartados() {
-  const fonte = useFonte();
-  const {carga} = useCarga(() => fonte.listar({triagens: ['nao_vamos']}), 'descartados');
-  const total = carga.estado === 'pronto' ? carga.dados.editais.length : 0;
-  if (total === 0) return null;
   return (
     <Text type="body" color="secondary">
-      {`Não vamos: ${total} ${total === 1 ? 'descartado' : 'descartados'}. `}
-      <Link href={HREF_DESCARTADOS}>Ver na lista de editais</Link>
+      {'Os descartados ficam na '}
+      <Link href={HREF_DESCARTADOS}>aba Descartados da lista de editais</Link>.
     </Text>
   );
 }

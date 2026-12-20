@@ -475,6 +475,20 @@ describe('Painel', () => {
       expect(linhaDe('Adutora em Jundiaí')).toBeTruthy();
     });
 
+    it('painel_edital_com_etapa_tem_a_triagem_travada_nos_botoes_e_nos_atalhos', async () => {
+      const comEtapa = {...naReta, etapa: 'proposta_enviada'} as const;
+      const triar = ecoar();
+      mostrar(completo({secoes: [{chave: 'reta_final', total: 1, editais: [comEtapa]}]}), {triar});
+      await pronto();
+      abrirAba('Acompanhando · 1');
+      expect(screen.getByText('Desfaça a etapa antes de mudar a triagem')).toBeTruthy();
+      for (const key of ['p', 'a', 'n']) await tecla(key);
+      await tocar('Não vamos');
+      expect(triar).not.toHaveBeenCalled();
+      expect(linhaDe('Adutora em Jundiaí')).toBeTruthy();
+      expect(screen.queryByRole('region', {hidden: true})).toBeNull();
+    });
+
     it('painel_nao_vamos_tambem_tira_a_linha_do_acompanhando', async () => {
       triarCom(ecoar());
       await pronto();
@@ -568,6 +582,19 @@ describe('Painel', () => {
         within(linhaDe('Hidrometria em Santos') as HTMLElement).getByText('adiado até 09/12'),
       ).toBeTruthy();
       expect(within(linhaDe(ESGOTO) as HTMLElement).queryByText(/adiado até/)).toBeNull();
+    });
+
+    it('painel_adiado_que_foi_triado_e_voltou_a_sem_triagem_nao_mostra_mais_o_adiamento', async () => {
+      const voltou = {...naSemana, adiado_ate: '2026-12-09'};
+      mostrar(painel({secoes: [{chave: 'decidir', total: 1, editais: [voltou]}]}), {triar: ecoar()});
+      await pronto();
+      expect(screen.getByText('Adiado até 09/12')).toBeTruthy();
+      await tocar('Avaliando');
+      // "Desfazer" do aviso devolve o edital a "sem triagem": o servidor já apagou o adiamento.
+      await desfazer();
+      expect(pressionado('Avaliando')).toBe('false');
+      expect(screen.queryByText(/adiado até/i)).toBeNull();
+      expect(screen.getByRole('button', {name: 'Ver depois'})).toBeTruthy();
     });
 
     it('painel_falha_ao_adiar_traz_a_linha_de_volta_e_avisa', async () => {

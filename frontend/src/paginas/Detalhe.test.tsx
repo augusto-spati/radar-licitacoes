@@ -1615,6 +1615,18 @@ describe('Detalhe: ver depois, agenda e anotações', () => {
     expect(screen.queryByRole('button', {name: 'Ver depois'})).toBeNull();
   });
 
+  it('adiado que foi triado e voltou a "sem triagem" não diz mais "Adiado até" (triar apaga)', async () => {
+    abrirFonte({obter: async () => edital({adiado_ate: '2026-12-09'}), triar: ecoar()});
+    await titulo();
+    expect(screen.getByText('Adiado até 09/12')).toBeTruthy();
+    await clicar('Avaliando');
+    expect(screen.queryByText(/^Adiado até/)).toBeNull();
+    // Tocar de novo na opção marcada remove a triagem.
+    await clicar('Avaliando');
+    expect(screen.queryByText(/^Adiado até/)).toBeNull();
+    expect(screen.getByRole('button', {name: 'Ver depois'})).toBeTruthy();
+  });
+
   it('"Pôr na agenda" busca o .ics na fonte e baixa com o nome do edital', async () => {
     const {clique, blob, nome} = prepararDownload();
     const arquivo = new Blob(['BEGIN:VCALENDAR'], {type: 'text/calendar'});
@@ -1687,5 +1699,12 @@ describe('Detalhe: ver depois, agenda e anotações', () => {
       tipo: 'errado',
       texto: null,
     });
+    // A contestação feita agora sobrevive à troca de aba (a análise é carregada uma vez só).
+    const APONTADO = 'Apontado por ana, 29/11/2026 09:00: A leitura está errada';
+    expect(screen.getByText(APONTADO)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', {name: 'Preços e concorrência'}));
+    expect(screen.queryByText(APONTADO)).toBeNull();
+    fireEvent.click(screen.getByRole('button', {name: 'Análise'}));
+    expect(screen.getByText(APONTADO)).toBeTruthy();
   });
 });

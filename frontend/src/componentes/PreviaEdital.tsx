@@ -16,7 +16,7 @@ import {type Carga, useCarga} from '../dados/useCarga';
 import type {UsoTriagem} from '../dados/useTriagem';
 import {Carregando} from './EstadoCarga';
 import {FatosEdital} from './FatosEdital';
-import {TriagemEdital} from './TriagemEdital';
+import {bloqueioPorEtapa, TriagemEdital} from './TriagemEdital';
 import {VerDepois} from './VerDepois';
 
 type Props = {
@@ -136,6 +136,7 @@ function Conteudo(props: Props & {edital: EditalResumo}) {
         idPublico={id}
         triagem={triagem.de(edital)}
         aoMudar={(estado, motivo) => triagem.mudar(edital, estado, motivo)}
+        bloqueio={bloqueioPorEtapa(edital.etapa)}
       />
       {/* Só para quem ainda não foi triado: a API recusa adiar edital com triagem. */}
       {adiamento !== undefined && triagem.de(edital) === null && (

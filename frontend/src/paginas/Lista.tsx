@@ -14,13 +14,16 @@ import {
   AvisoFiltroRecusado,
   CHAVES_DE_FILTRO,
   consultaDosFiltros,
+  mesmoNome,
   mesmosFiltros,
   useVisoesSalvas,
 } from '../componentes/VisoesSalvas';
+import {trocarNaConsulta} from '../dados/consulta';
 import type {Filtros} from '../dados/fonte';
 import {useFonte} from '../dados/FonteContext';
 import {DIAS_RETA_FINAL, ROTULOS_TRIAGEM, ehFiltroTriagem, ehFiltroVeredito} from '../dados/formatos';
 import type {FiltroTriagem} from '../dados/tipos';
+import {useAdiamentos} from '../dados/useAdiamentos';
 import {useCarga} from '../dados/useCarga';
 import {useFiltrosDaUrl} from '../dados/useFiltrosDaUrl';
 import {usePrioridade} from '../dados/usePrioridade';
@@ -32,7 +35,13 @@ const ORDENAR = 'ordenar';
 const SENTIDO = 'sentido';
 // A página da tabela também: voltar do edital cai na mesma página.
 const PAGINA = 'pagina';
-const SO_APRESENTACAO = ['visao', ORDENAR, SENTIDO, PAGINA];
+// O nome da visão salva que foi aberta: só marca a aba dela (duas visões podem ter os mesmos
+// filtros, e uma visão pode ter os de uma aba fixa). Não vai para a API nem para a consulta
+// que uma visão guarda.
+const VISAO_SALVA = 'visao_salva';
+const SO_APRESENTACAO = ['visao', ORDENAR, SENTIDO, PAGINA, VISAO_SALVA];
+// Mexer na linha ou na UF sai da visão aberta: o nome dela não fica para trás na URL.
+const AO_FILTRAR_SAI = [VISAO_SALVA];
 
 // O recorte da lista (o que as abas trocam); linha e UF são filtros à parte e ficam.
 const CHAVES_RECORTE = ['encerra_em_dias', 'novos', 'veredito', 'triagem', 'nao_vamos', 'adiados'];
@@ -86,7 +95,7 @@ function lerDias(valor: string | null): number | null {
 export function Lista() {
   const fonte = useFonte();
   // Só valores do contrato da API: o resto da URL é ignorado (a API daria 422).
-  const {consulta, setConsulta, linha, ufs, linhaEUfs} = useFiltrosDaUrl();
+  const {consulta, setConsulta, linha, ufs, linhaEUfs} = useFiltrosDaUrl(AO_FILTRAR_SAI);
   const dias = lerDias(consulta.get('encerra_em_dias'));
   const novos = consulta.get('novos') === 'true';
   const vereditos = consulta.getAll('veredito').filter(ehFiltroVeredito);
@@ -106,7 +115,9 @@ export function Lista() {
   if (adiados) filtros.adiados = true;
   // Marcado agora como "Não vamos" some da tela, a menos que o recorte peça os descartados.
   const mostraDescartados = naoVamos || triagens.includes('nao_vamos');
-  const triagem = useTriagem();
+  // Triar apaga o "ver depois" no servidor: a triagem gravada tira o selo "adiado até" daqui.
+  const adiamentos = useAdiamentos();
+  const triagem = useTriagem(adiamentos.esquecer);
   // Preferência, não filtro: não vai para a URL. Sem ela, a ordem padrão do servidor.
   const prioridade = usePrioridade();
   if (prioridade.ordem.length > 0) filtros.ordem = prioridade.ordem;
@@ -121,13 +132,21 @@ export function Lista() {
     nao_vamos: naoVamos ? ['true'] : [],
     adiados: adiados ? ['true'] : [],
   };
-  // Uma visão salva com exatamente os filtros da URL marca a aba dela; senão, a aba fixa do
-  // recorte. A comparação é com a URL como veio: um filtro que saiu do contrato (e que a tela
+  // Qual aba fica marcada, nesta ordem: a visão salva que foi aberta (o nome dela está na URL e
+  // os filtros ainda são os dela); a aba fixa, quando a URL é exatamente o recorte dela, sem
+  // linha nem UF; uma visão salva com exatamente os filtros da URL; a aba fixa do recorte. A
+  // comparação com a visão é com a URL como veio: um filtro que saiu do contrato (e que a tela
   // ignora) ainda marca a visão, e o aviso abaixo diz que ela não vale mais.
   const visoes = useVisoesSalvas();
   const pedidos = consultaDosFiltros(consulta);
-  const salvaAtiva = visoes.visoes.find(v => mesmosFiltros(v.consulta, pedidos)) ?? null;
-  const visao = salvaAtiva === null ? visaoDoRecorte(validados) : `${SALVA}${salvaAtiva.nome}`;
+  const comOsFiltros = visoes.visoes.filter(v => mesmosFiltros(v.consulta, pedidos));
+  const nomeAberto = consulta.get(VISAO_SALVA);
+  const aberta =
+    nomeAberto === null ? undefined : comOsFiltros.find(v => mesmoNome(v.nome, nomeAberto));
+  const fixa = visaoDoRecorte(validados);
+  const soRecorte = fixa !== OUTRO_RECORTE && linha === null && ufs.length === 0;
+  const salvaAtiva = aberta ?? (soRecorte ? null : (comOsFiltros[0] ?? null));
+  const visao = salvaAtiva === null ? fixa : `${SALVA}${salvaAtiva.nome}`;
   const aceitos = new URLSearchParams();
   for (const chave of CHAVES_DE_FILTRO)
     for (const valor of validados[chave] ?? []) aceitos.append(chave, valor);
@@ -186,30 +205,40 @@ export function Lista() {
       return nova;
     });
 
-  // Trocar de aba tira o recorte atual e põe o da aba; linha, UF e ordenação ficam.
-  const trocarRecorte = (novo: Record<string, string[]>) =>
+  // Trocar de aba tira o recorte atual e põe o da aba; linha, UF e ordenação ficam. Com uma
+  // visão salva aberta, a aba fixa sai da visão: linha e UF (que eram dela) saem também.
+  const trocarRecorte = (novo: Record<string, string[]>, sairDaVisao = false) =>
     setConsulta(atual => {
       const nova = new URLSearchParams(atual);
       for (const chave of CHAVES_RECORTE) nova.delete(chave);
+      for (const chave of sairDaVisao ? ['linha', 'uf'] : []) nova.delete(chave);
       nova.delete(PAGINA);
+      nova.delete(VISAO_SALVA);
       for (const [chave, valores] of Object.entries(novo))
         for (const valor of valores) nova.append(chave, valor);
       return nova;
     });
 
-  // Abrir uma visão salva põe os filtros dela no lugar dos atuais (linha e UF inclusive); a
-  // ordenação por coluna fica e a página volta à primeira.
-  const abrirVisao = (guardada: string) =>
+  // Abrir uma visão salva põe os filtros dela no lugar dos atuais (linha e UF inclusive) e o
+  // nome dela, para marcar a aba; a ordenação por coluna fica e a página volta à primeira.
+  const abrirVisao = (guardada: string, nome?: string) =>
     setConsulta(atual => {
       const nova = new URLSearchParams(guardada);
+      if (nome !== undefined) nova.set(VISAO_SALVA, nome);
       for (const chave of [ORDENAR, SENTIDO])
         for (const valor of atual.getAll(chave)) nova.append(chave, valor);
       return nova;
     });
   const trocarAba = (valor: string) => {
     const salva = visoes.visoes.find(v => `${SALVA}${v.nome}` === valor);
-    if (salva !== undefined) abrirVisao(salva.consulta);
-    else trocarRecorte(VISOES.find(v => v.valor === valor)?.recorte ?? {});
+    if (salva !== undefined) abrirVisao(salva.consulta, salva.nome);
+    else trocarRecorte(VISOES.find(v => v.valor === valor)?.recorte ?? {}, salvaAtiva !== null);
+  };
+  // A visão recém-salva fica aberta (marcada), mesmo com os filtros de uma aba fixa.
+  const salvarEAbrir: typeof visoes.salvar = async (nome, guardada) => {
+    const falha = await visoes.salvar(nome, guardada);
+    if (falha === null) setConsulta(atual => trocarNaConsulta(atual, VISAO_SALVA, [nome]));
+    return falha;
   };
   // "Mostrar todos" de um filtro recusado tira todos os filtros, não só o recorte.
   const semFiltros = () => abrirVisao('');
@@ -258,7 +287,11 @@ export function Lista() {
             <HStack gap={3} vAlign="center" wrap="wrap">
               <FiltrosEditais {...linhaEUfs} />
               <OrdemCriterios ordem={prioridade.ordem} aoPorEmPrimeiro={prioridade.porEmPrimeiro} />
-              <AcoesDeVisao uso={visoes} consulta={aceitos.toString()} ativa={salvaAtiva} />
+              <AcoesDeVisao
+                uso={{...visoes, salvar: salvarEAbrir}}
+                consulta={aceitos.toString()}
+                ativa={salvaAtiva}
+              />
             </HStack>
             {carga.estado === 'carregando' && (
               <Carregando rotulo="Carregando editais" alturas={[48, 48, 48, 48]} />
@@ -283,6 +316,7 @@ export function Lista() {
                   hrefDe={hrefDe}
                   comAderencia={comAderencia}
                   triagem={triagem}
+                  adiadoAte={adiamentos.de}
                   ordenacao={ordenacao}
                   aoOrdenar={ordenarPor}
                   atualizando={atualizando}

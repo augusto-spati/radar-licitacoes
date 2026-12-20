@@ -58,6 +58,44 @@ describe('QuadroEtapas', () => {
   });
 });
 
+describe('cartão com resultado registrado', () => {
+  const VENCIDO = cartao('Adutora', {
+    acompanhamento: {
+      etapa: 'resultado',
+      resultado: 'vencemos',
+      motivo: null,
+      observacao: null,
+      alterado_por: 'ana',
+      // 01:30 em Brasília do dia 21 (ainda dia 20 em UTC seria errado: é 04:30Z do dia 21).
+      alterado_em: '2026-11-21T04:30:00+00:00',
+    },
+  });
+  const COM_RESULTADO: EtapaDoQuadro[] = [...ETAPAS.slice(0, 3), {chave: 'resultado', editais: [VENCIDO]}];
+  const mostrar = (Visao: typeof QuadroEtapas, estreita = false) =>
+    renderizar(
+      <Visao etapas={COM_RESULTADO} agora={AGORA} estreita={estreita} aoMudar={vi.fn()} />,
+      {fonte: fonteFalsa()},
+    );
+
+  it('no quadro, o selo diz quando o resultado foi registrado, não em quantos dias encerra', () => {
+    mostrar(QuadroEtapas);
+    const resultado = within(screen.getByRole('region', {name: 'Resultado'}));
+    expect(resultado.getByText('registrado em 21/11')).toBeTruthy();
+    expect(resultado.queryByText(/encerr/)).toBeNull();
+    // Nas outras colunas o prazo continua.
+    expect(
+      within(screen.getByRole('region', {name: 'Vamos participar'})).getByText(/^encerra em 14 dias/),
+    ).toBeTruthy();
+  });
+
+  it.each([false, true])('na lista também (estreita: %s)', estreita => {
+    mostrar(ListaEtapas, estreita);
+    const linha = within(screen.getByRole('row', {name: /Adutora/}));
+    expect(linha.getByText('registrado em 21/11')).toBeTruthy();
+    expect(linha.queryByText(/encerr/)).toBeNull();
+  });
+});
+
 describe('ListaEtapas', () => {
   const cabecalhos = () => screen.getAllByRole('columnheader').map(c => c.textContent);
 

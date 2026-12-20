@@ -2,8 +2,9 @@
 import {act, cleanup, fireEvent, screen, within} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import type {Fonte} from '../dados/fonte';
+import {ErroFonte} from '../dados/fonteApi';
 import type {Checklist, ItemChecklist} from '../dados/tipos';
-import {fonteFalsa, renderizar} from '../testes/apoio';
+import {fonteFalsa, pendente, renderizar} from '../testes/apoio';
 import {ChecklistEdital} from './ChecklistEdital';
 
 afterEach(cleanup);
@@ -161,11 +162,93 @@ describe('ChecklistEdital', () => {
     expect(within(sugestoes).getByText(SUGESTAO.texto)).toBeTruthy();
   });
 
-  it('falha ao remover devolve o item e avisa', async () => {
+  it('falha ao remover devolve o item ao lugar em que estava', async () => {
     await abrir(COM_DOIS, {tirarItem: falhar});
     await clicar('Remover: Certidão negativa');
     expect(await aviso().findByText(FALHA)).toBeTruthy();
-    expect(itens()).toContain('Certidão negativa');
+    expect(itens()).toEqual(['Certidão negativa', 'Atestado de capacidade']);
+  });
+
+  it('falha ao gravar a sugestão aceita devolve a sugestão', async () => {
+    await abrir(COM_DOIS, {marcarItem: falhar});
+    const adicionar = within(screen.getByRole('list', {name: 'Sugestões da análise'})).getByRole(
+      'button',
+      {name: 'Adicionar'},
+    );
+    await act(async () => fireEvent.click(adicionar));
+    expect(await aviso().findByText(FALHA)).toBeTruthy();
+    expect(itens()).not.toContain(SUGESTAO.texto);
+    expect(
+      within(screen.getByRole('list', {name: 'Sugestões da análise'})).getByText(SUGESTAO.texto),
+    ).toBeTruthy();
+  });
+
+  it('o 409 do teto de itens mostra a frase da API', async () => {
+    const detalhe = 'o checklist do edital já tem 100 itens: tire algum antes de pôr outro';
+    await abrir(COM_DOIS, {
+      marcarItem: async () => {
+        throw new ErroFonte('A API respondeu 409', 409, detalhe);
+      },
+    });
+    digitar('Mais um');
+    await clicar('Adicionar item');
+    expect(
+      await aviso().findByText('O checklist do edital já tem 100 itens: tire algum antes de pôr outro.'),
+    ).toBeTruthy();
+    expect(aviso().queryByText(FALHA)).toBeNull();
+  });
+
+  describe('dois toques seguidos no mesmo item (marca e logo desmarca)', () => {
+    const ATESTADO = 'Atestado de capacidade';
+    async function tocarDuasVezes() {
+      const marca = pendente<ItemChecklist>();
+      const desmarca = pendente<ItemChecklist>();
+      const marcarItem = vi
+        .fn<Fonte['marcarItem']>()
+        .mockReturnValueOnce(marca.promessa)
+        .mockReturnValueOnce(desmarca.promessa);
+      await abrir(COM_DOIS, {marcarItem});
+      await act(async () => fireEvent.click(caixa(ATESTADO)));
+      await act(async () => fireEvent.click(caixa(ATESTADO)));
+      expect(marcarItem.mock.calls.map(c => c[2])).toEqual([true, false]);
+      const soltar = (acao: () => void) => act(async () => acao());
+      return {marca, desmarca, soltar};
+    }
+
+    it('o novo falha e o antigo dá certo depois: fica a marca que o servidor gravou', async () => {
+      const {marca, desmarca, soltar} = await tocarDuasVezes();
+      await soltar(() => desmarca.rejeitar(new Error('A API respondeu 500')));
+      await soltar(() => marca.resolver(item(ATESTADO, true)));
+      expect(caixa(ATESTADO).checked).toBe(true);
+      expect(screen.getByText('2 de 2 prontos')).toBeTruthy();
+    });
+
+    it('a falha tardia do antigo não repõe por cima do novo, nem avisa', async () => {
+      const {marca, desmarca, soltar} = await tocarDuasVezes();
+      await soltar(() => desmarca.resolver(item(ATESTADO, false)));
+      await soltar(() => marca.rejeitar(new Error('A API respondeu 500')));
+      expect(caixa(ATESTADO).checked).toBe(false);
+      // Sem aviso nenhum: o viewport dos avisos nem chega a existir.
+      expect(screen.queryByRole('region', {hidden: true})).toBeNull();
+    });
+
+    it('os dois falham: volta à marca de antes dos dois', async () => {
+      const {marca, desmarca, soltar} = await tocarDuasVezes();
+      await soltar(() => desmarca.rejeitar(new Error('A API respondeu 500')));
+      expect(caixa(ATESTADO).checked).toBe(true);
+      await soltar(() => marca.rejeitar(new Error('A API respondeu 500')));
+      expect(caixa(ATESTADO).checked).toBe(false);
+    });
+  });
+
+  it('item removido, posto de novo e a remoção falha depois: não aparece duas vezes', async () => {
+    const tirando = pendente<undefined>();
+    await abrir(COM_DOIS, {tirarItem: () => tirando.promessa});
+    await clicar('Remover: Certidão negativa');
+    digitar('Certidão negativa');
+    await clicar('Adicionar item');
+    await act(async () => tirando.rejeitar(new Error('A API respondeu 500')));
+    expect(itens()).toEqual(['Atestado de capacidade', 'Certidão negativa']);
   });
 
   it('falha ao carregar oferece tentar de novo', async () => {

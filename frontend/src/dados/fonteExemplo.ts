@@ -210,7 +210,7 @@ const DIAS_ATRASO_PCA = 90;
 const DIA_MS = 24 * 60 * 60 * 1000;
 // "Ver depois" vai de amanhã a 60 dias à frente (radar.editais.acoes.DIAS_ADIAR_MAX).
 const DIAS_ADIAR_MAX = 60;
-// Tetos por edital e por usuário (radar.editais: ITENS_CHECKLIST_MAX, ANOTACOES_MAX,
+// Tetos por edital e por usuário (radar.editais: ITENS_CHECKLIST_MAX, ANOTACOES_POR_AUTOR_MAX,
 // CONTESTACOES_MAX e VISOES_MAX).
 const ITENS_CHECKLIST_MAX = 100;
 const ANOTACOES_MAX = 50;
@@ -444,6 +444,8 @@ export function criarFonteExemplo(
       ...e,
       triagem: triagens.get(e.id_publico) ?? null,
       adiado_ate: adiadoAte(e.id_publico),
+      // Como o resumo da API: a etapa gravada, que trava a triagem.
+      etapa: etapas.get(e.id_publico)?.etapa ?? null,
     }));
   const existe = (id: string) => dados.editais.some(e => e.id_publico === id);
   const exigir = (id: string) => {

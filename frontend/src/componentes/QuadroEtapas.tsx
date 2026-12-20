@@ -10,7 +10,9 @@ import {proportional, Table, type TableColumn, useTableGroupedRows} from '@astry
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
 import {
+  formatarDiaMes,
   formatarPrazo,
+  hojeEmBrasilia,
   instante,
   localidadeDoEdital,
   MOTIVOS_PERDA,
@@ -58,7 +60,14 @@ const corDoSelo = (cartao: CartaoAcompanhamento, agora: Date) =>
 
 type PropsCartao = {cartao: CartaoAcompanhamento; chave: Chave; agora: Date};
 
+// Com o resultado registrado o prazo de encerramento não diz mais nada: o selo mostra o dia
+// (de Brasília) em que o resultado entrou.
 function SeloDePrazo({cartao, agora}: Omit<PropsCartao, 'chave'>) {
+  const {etapa, alterado_em: quando} = cartao.acompanhamento ?? {};
+  if (etapa === 'resultado' && quando !== undefined) {
+    const dia = formatarDiaMes(hojeEmBrasilia(new Date(quando)));
+    return <Token label={`registrado em ${dia}`} size="sm" color="gray" />;
+  }
   return (
     <Token
       label={formatarPrazo(cartao.data_encerramento_proposta, agora, cartao.prazo_a_confirmar)}

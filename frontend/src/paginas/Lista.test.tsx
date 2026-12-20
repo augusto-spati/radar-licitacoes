@@ -721,6 +721,33 @@ describe('Lista: seleção, triagem em lote e páginas', () => {
     ).toBeTruthy();
   });
 
+  it('o lote pula quem tem etapa registrada e diz quantos pulou', async () => {
+    const participando = {...gravada('participar')};
+    const comEtapa = (indice: number) =>
+      ({...tres[indice], triagem: participando, etapa: 'proposta_enviada'}) as const;
+    const triar = triarOk();
+    abrir('', resposta([comEtapa(0), tres[1], comEtapa(2)]), {triar});
+    await tabela();
+    for (const objeto of [REDE, PERDAS, HIDRO]) marcar(objeto);
+    await triarMarcados(NAO_VAMOS);
+    expect(triar.mock.calls.map(([id]) => id)).toEqual(['compesa~b']);
+    expect(
+      (await avisos()).getByText('1 marcados como Não vamos. 2 pulados: têm etapa registrada.'),
+    ).toBeTruthy();
+    expect(objetos()).toEqual([REDE, HIDRO]);
+    expect(within(linhaDe(REDE)).getByText('Vamos participar')).toBeTruthy();
+
+    // Só quem tem etapa selecionado: nada é pedido à API e o aviso diz o que fazer.
+    marcar(REDE);
+    await triarMarcados('Avaliando');
+    expect(triar).toHaveBeenCalledTimes(1);
+    expect(
+      (await avisos()).getByText(
+        '1 pulado: tem etapa registrada. Desfaça a etapa no edital antes de mudar a triagem.',
+      ),
+    ).toBeTruthy();
+  });
+
   it('"Avaliando" e "Vamos participar" em lote mudam a coluna Triagem e a linha fica', async () => {
     const triar = triarOk();
     abrirTres('', {triar});
@@ -806,6 +833,28 @@ describe('Lista: adiados', () => {
   });
 });
 
+describe('Lista: adiado que foi triado', () => {
+  it('triado em lote e devolvido a "sem triagem", o selo de adiado não volta (triar apaga)', async () => {
+    const lote = (rotulo: string) =>
+      act(async () =>
+        fireEvent.click(
+          within(screen.getByRole('toolbar', {name: 'Triagem em lote'})).getByRole('button', {
+            name: rotulo,
+          }),
+        ),
+      );
+    abrir('', resposta([edital({adiado_ate: '2026-12-09'})]));
+    await tabela();
+    expect(within(linhaDe(OBJETO)).getByText('adiado até 09/12')).toBeTruthy();
+    marcar(OBJETO);
+    await lote('Avaliando');
+    marcar(OBJETO);
+    await lote('Sem triagem');
+    expect(within(linhaDe(OBJETO)).getByText('sem triagem')).toBeTruthy();
+    expect(screen.queryByText(/adiado até/)).toBeNull();
+  });
+});
+
 describe('Lista: visões salvas', () => {
   const REDES_SP: Visao = {nome: 'Redes SP', consulta: 'linha=redes&uf=SP'};
   const NOVOS_PE: Visao = {nome: 'Novos PE', consulta: 'uf=PE&novos=true'};
@@ -839,11 +888,86 @@ describe('Lista: visões salvas', () => {
 
     await irParaAba('Novos PE');
     // Os filtros de antes saem (a linha, inclusive); a ordenação fica e a página volta à 1.
-    expect(endereco()).toBe('/editais?uf=PE&novos=true&ordenar=valor&sentido=desc');
+    expect(endereco()).toBe('/editais?uf=PE&novos=true&visao_salva=Novos+PE&ordenar=valor&sentido=desc');
     await ultimaChamada(listar, {ufs: ['PE'], novos: true});
     await tabela();
     expect(abaMarcada()).toEqual([expect.stringContaining('Novos PE')]);
     expect(botao('Excluir visão')).toBeTruthy();
+  });
+
+  it('visão com os filtros de uma aba fixa não toma a aba: a fixa vale até a visão ser clicada', async () => {
+    const TUDO: Visao = {nome: 'Tudo', consulta: ''};
+    const listar = comVisoes('', [TUDO]);
+    await tabela();
+    await navegacao(0).findByRole('button', {name: 'Tudo'});
+    expect(abaMarcada()).toEqual([expect.stringContaining('Abertos')]);
+    semBotao('Excluir visão');
+
+    await irParaAba('Tudo');
+    // O nome da visão aberta vai na URL só para marcar a aba: a API não o recebe.
+    expect(endereco()).toBe('/editais?visao_salva=Tudo');
+    expect(abaMarcada()).toEqual([expect.stringContaining('Tudo')]);
+    expect(botao('Excluir visão')).toBeTruthy();
+    expect(listar).toHaveBeenCalledTimes(1);
+
+    await irParaAba('Abertos');
+    expect(endereco()).toBe('/editais');
+    expect(abaMarcada()).toEqual([expect.stringContaining('Abertos')]);
+  });
+
+  it('clicar numa aba fixa com uma visão salva aberta sai da visão (linha e UF inclusive)', async () => {
+    const listar = comVisoes('?ordenar=valor', [REDES_SP]);
+    await tabela();
+    await irParaAba('Redes SP');
+    await ultimaChamada(listar, {linha: 'redes', ufs: ['SP']});
+    await tabela();
+    expect(abaMarcada()).toEqual([expect.stringContaining('Redes SP')]);
+
+    await irParaAba('Novos');
+    expect(endereco()).toBe('/editais?ordenar=valor&novos=true');
+    await ultimaChamada(listar, {novos: true});
+    await tabela();
+    expect(abaMarcada()).toEqual([expect.stringContaining('Novos')]);
+    semBotao('Excluir visão');
+  });
+
+  it('sem visão aberta, trocar de aba fixa mantém linha e UF', async () => {
+    comVisoes('?linha=redes&uf=PE', [REDES_SP]);
+    await tabela();
+    await irParaAba('Novos');
+    expect(endereco()).toBe('/editais?linha=redes&uf=PE&novos=true');
+  });
+
+  it('mexer num filtro com a visão aberta tira o nome dela da URL', async () => {
+    comVisoes('', [REDES_SP]);
+    await tabela();
+    await irParaAba('Redes SP');
+    expect(endereco()).toBe('/editais?linha=redes&uf=SP&visao_salva=Redes+SP');
+    await tabela();
+    fireEvent.click(botao('Perdas'));
+    expect(endereco()).toBe('/editais?uf=SP&linha=perdas');
+  });
+
+  it('duas visões com os mesmos filtros: fica marcada a que foi clicada', async () => {
+    const GEMEA: Visao = {nome: 'Redes paulistas', consulta: REDES_SP.consulta};
+    comVisoes('', [REDES_SP, GEMEA]);
+    await tabela();
+    await irParaAba('Redes paulistas');
+    expect(endereco()).toBe('/editais?linha=redes&uf=SP&visao_salva=Redes+paulistas');
+    await tabela();
+    expect(abaMarcada()).toEqual([expect.stringContaining('Redes paulistas')]);
+    await irParaAba('Redes SP');
+    await vi.waitFor(() => expect(abaMarcada()).toEqual([expect.stringContaining('Redes SP')]));
+  });
+
+  it('salvar uma visão igual a uma aba fixa marca a visão nova; o nome não entra no que é gravado', async () => {
+    const salvarVisao = vi.fn<Fonte['salvarVisao']>(async (nome, consulta) => ({nome, consulta}));
+    comVisoes('?novos=true&visao_salva=Antiga', [], {salvarVisao});
+    await tabela();
+    expect(abaMarcada()).toEqual([expect.stringContaining('Novos')]);
+    await salvarComo('Só novos');
+    expect(salvarVisao).toHaveBeenCalledExactlyOnceWith('Só novos', 'novos=true');
+    expect(abaMarcada()).toEqual([expect.stringContaining('Só novos')]);
   });
 
   it('"Salvar visão" grava só os filtros (sem ordenação, página nem visão) e marca a aba nova', async () => {
@@ -948,6 +1072,51 @@ describe('Lista: visões salvas', () => {
       ),
     ).toBeTruthy();
     expect(aba('Redes SP')).toBeTruthy();
+  });
+
+  it('falha ao excluir repõe só a visão excluída, sem desfazer o que foi salvo no meio', async () => {
+    const apagando = pendente<undefined>();
+    comVisoes('?linha=redes&uf=SP', [REDES_SP, NOVOS_PE], {apagarVisao: () => apagando.promessa});
+    await tabela();
+    fireEvent.click(await screen.findByRole('button', {name: 'Excluir visão'}));
+    await tocarNoDialogo('alertdialog', 'Excluir');
+    semBotao('Redes SP');
+    // Com a exclusão ainda no ar, outra visão é salva.
+    await salvarComo('Do meio');
+    await act(async () => apagando.rejeitar(new Error('A API respondeu 500')));
+    // A excluída volta para o lugar dela; a salva no meio continua.
+    expect(abas().map(a => a.textContent).slice(-3)).toEqual([
+      expect.stringContaining('Redes SP'),
+      expect.stringContaining('Novos PE'),
+      expect.stringContaining('Do meio'),
+    ]);
+  });
+
+  it('Enter duas vezes no nome grava uma vez só', async () => {
+    const gravando = pendente<Visao>();
+    const salvarVisao = vi.fn<Fonte['salvarVisao']>(() => gravando.promessa);
+    comVisoes('', [], {salvarVisao});
+    await tabela();
+    fireEvent.click(botao('Salvar visão'));
+    nomear('Rápida');
+    const campo = noDialogo().getByLabelText(/^Nome da visão/);
+    await act(async () => {
+      fireEvent.keyDown(campo, {key: 'Enter'});
+      fireEvent.keyDown(campo, {key: 'Enter'});
+    });
+    await act(async () => fireEvent.keyDown(campo, {key: 'Enter'}));
+    expect(salvarVisao).toHaveBeenCalledTimes(1);
+    await act(async () => gravando.resolver({nome: 'Rápida', consulta: ''}));
+    expect(screen.queryByRole('dialog', {hidden: true})).toBeNull();
+  });
+
+  it.each(['.', '..', ' .. '])('o nome "%s" é recusado na tela, com a frase da API', async nome => {
+    const salvarVisao = vi.fn<Fonte['salvarVisao']>();
+    comVisoes('', [], {salvarVisao});
+    await tabela();
+    await salvarComo(nome);
+    expect(noDialogo().getByText('O nome da visão não pode ser só ponto (“.” ou “..”).')).toBeTruthy();
+    expect(salvarVisao).not.toHaveBeenCalled();
   });
 
   it('422 ao abrir uma visão mostra o aviso em português, sem quebrar; "Mostrar todos" limpa', async () => {

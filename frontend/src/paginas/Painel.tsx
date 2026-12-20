@@ -18,7 +18,7 @@ import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {FilaEditais} from '../componentes/FilaEditais';
 import {OrdemCriterios} from '../componentes/OrdemCriterios';
 import {PreviaEdital} from '../componentes/PreviaEdital';
-import {useMudarTriagem} from '../componentes/TriagemEdital';
+import {bloqueioPorEtapa, useMudarTriagem} from '../componentes/TriagemEdital';
 import {DIAS_DA_TECLA, ficaNaFila, useMudarAdiamento} from '../componentes/VerDepois';
 import {useFonte} from '../dados/FonteContext';
 import {
@@ -193,12 +193,16 @@ function TalvezInteresseDaFila({agora}: {agora: Date}) {
 const estilos = stylex.create({
   fila: {flexGrow: 5, flexBasis: 0, minWidth: 0},
   // A prévia acompanha a rolagem: quem marca a 15ª linha da fila continua vendo a decisão.
+  // Nunca mais alta que a janela (menos a folga de cima e a de baixo): numa janela baixa ela
+  // rola por dentro, e a triagem não fica abaixo da dobra esperando o fim da fila.
   previa: {
     flexGrow: 4,
     flexBasis: 0,
     minWidth: 0,
     position: 'sticky',
     top: spacingVars['--spacing-4'],
+    maxHeight: `calc(100dvh - ${spacingVars['--spacing-8']})`,
+    overflowY: 'auto',
   },
 });
 
@@ -270,7 +274,8 @@ function FilaComPrevia({dados, aba, triagem, adiamentos, estreita}: PropsFila) {
       porTeclado.current = true;
       selecionar(id);
     },
-    aoTriar: mudar,
+    // Com etapa registrada a triagem não muda (os botões da prévia ficam desabilitados).
+    aoTriar: bloqueioPorEtapa(atual?.etapa) === undefined ? mudar : undefined,
     // A tecla D adia por 7 dias; edital triado não tem "ver depois".
     aoAdiar: adiavel
       ? () => mudarAdiamento(atual, somarDias(hojeEmBrasilia(agora), DIAS_DA_TECLA))
@@ -428,8 +433,9 @@ function PainelCarregado() {
     ordem?.join(',') ?? '',
   );
   // Um só para a página: o "Desfazer" de uma linha que já sumiu ainda passa por aqui.
-  const triagem = useTriagem();
+  // Triar apaga o "ver depois" no servidor: a triagem gravada avisa o adiamento da tela.
   const adiamentos = useAdiamentos();
+  const triagem = useTriagem(adiamentos.esquecer);
   return (
     <Layout
       header={

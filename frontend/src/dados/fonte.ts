@@ -39,6 +39,12 @@ import type {
 import {fonteApi} from './fonteApi';
 import {fonteExemplo} from './fonteExemplo';
 
+/**
+ * Quantos editais `listar` traz no máximo: o padrão de `limite` de `GET /api/editais` (o front
+ * não manda outro). Uma lista com esse tamanho pode ter sido cortada.
+ */
+export const LIMITE_DA_LISTA = 200;
+
 export type Filtros = {
   linha?: Linha;
   ufs?: UF[];

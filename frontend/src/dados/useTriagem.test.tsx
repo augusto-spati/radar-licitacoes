@@ -161,6 +161,24 @@ describe('useTriagem', () => {
     expect(resultados).toEqual(['erro', 'limite']);
   });
 
+  it('avisa `aoTriar` quando a API grava a triagem; não ao limpar nem quando ela falha', async () => {
+    const aoTriar = vi.fn();
+    const triar = vi
+      .fn<Fonte['triar']>()
+      .mockResolvedValueOnce(servidor('avaliando'))
+      .mockRejectedValueOnce(new ErroFonte('falhou', 500));
+    const {result} = renderizarHook(() => useTriagem(aoTriar), {triar});
+    await act(async () => {
+      await result.current.mudar(base, 'avaliando');
+    });
+    expect(aoTriar).toHaveBeenCalledExactlyOnceWith(base.id_publico);
+    await act(async () => {
+      await result.current.mudar(base, null);
+      await result.current.mudar(base, 'participar');
+    });
+    expect(aoTriar).toHaveBeenCalledTimes(1);
+  });
+
   it('null limpa a triagem com limparTriagem', async () => {
     const limparTriagem = vi.fn().mockResolvedValue(undefined);
     const comTriagem = edital({triagem: servidor('avaliando')});

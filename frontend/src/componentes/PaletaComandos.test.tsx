@@ -2,7 +2,7 @@
 import {act, cleanup, fireEvent, screen, within} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import type {Fonte} from '../dados/fonte';
-import {edital, fonteFalsa, renderizar, simularDialogo} from '../testes/apoio';
+import {edital, fonteFalsa, pendente, renderizar, simularDialogo} from '../testes/apoio';
 import {PaletaComandos} from './PaletaComandos';
 
 afterEach(cleanup);
@@ -23,12 +23,11 @@ const ADUTORA = edital({
   uf: 'PR',
 });
 
+type Lista = Awaited<ReturnType<Fonte['listar']>>;
+const VAZIA: Lista = {atualizado_em: null, perfil_exemplo: false, editais: []};
+
 function montar(parcial: Partial<Fonte> = {}) {
-  const listar = vi.fn<Fonte['listar']>(async () => ({
-    atualizado_em: null,
-    perfil_exemplo: false,
-    editais: [ESGOTO, ADUTORA],
-  }));
+  const listar = vi.fn<Fonte['listar']>(async () => ({...VAZIA, editais: [ESGOTO, ADUTORA]}));
   renderizar(<PaletaComandos paginas={PAGINAS} />, {
     fonte: fonteFalsa({listar, ...parcial}),
     endereco: '/editais',
@@ -103,6 +102,38 @@ describe('PaletaComandos', () => {
     expect(
       within(paleta() as HTMLElement).getByText('Nenhuma página ou edital aberto com esse texto.'),
     ).toBeTruthy();
+  });
+
+  it('as páginas aparecem na busca na hora, sem esperar os editais; eles entram quando chegam', async () => {
+    const chegando = pendente<Lista>();
+    montar({listar: () => chegando.promessa});
+    await ctrlK();
+    await buscar('saude');
+    await vi.waitFor(() => expect(opcoes()).toEqual(['Saúde das coletas']));
+    await buscar('e');
+    await vi.waitFor(() => expect(opcoes()).toEqual(['Hoje', 'Editais', 'Saúde das coletas']));
+    // Os editais chegam com a busca na tela: entram sem digitar de novo.
+    await act(async () => chegando.resolver({...VAZIA, editais: [ESGOTO, ADUTORA]}));
+    await vi.waitFor(() => expect(opcoes()).toHaveLength(5));
+    expect(campo().value).toBe('e');
+  });
+
+  it('lista cortada no limite da API: o rodapé diz que a busca cobre só os primeiros', async () => {
+    const AVISO = 'A busca cobre só os 200 primeiros editais abertos.';
+    const muitos = Array.from({length: 200}, (_, i) =>
+      edital({id_publico: `pncp~${i}`, objeto: `Edital ${i}`}),
+    );
+    montar({listar: async () => ({...VAZIA, editais: muitos})});
+    await ctrlK();
+    expect(await within(paleta() as HTMLElement).findByText(AVISO)).toBeTruthy();
+    cleanup();
+
+    // Abaixo do limite a lista veio inteira: sem aviso.
+    montar();
+    await ctrlK();
+    await buscar('esgoto');
+    await vi.waitFor(() => expect(opcoes()).toHaveLength(1));
+    expect(within(paleta() as HTMLElement).queryByText(AVISO)).toBeNull();
   });
 
   it('escolher um edital navega para /edital/:id (com a barra do id codificada) e fecha', async () => {

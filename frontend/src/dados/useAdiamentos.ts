@@ -1,4 +1,4 @@
-import {useRef, useState} from 'react';
+import {useCallback, useRef, useState} from 'react';
 import {statusDoErro} from './fonteApi';
 import {useFonte} from './FonteContext';
 import type {EditalResumo} from './tipos';
@@ -19,6 +19,11 @@ export type UsoAdiamentos = {
   aqui(e: Adiavel): string | null;
   /** Mostra na hora e grava; `null` desfaz o "ver depois". Se a gravação falha, volta ao que era. */
   mudar(e: Adiavel, ate: string | null): Promise<ResultadoAdiar>;
+  /**
+   * O servidor apagou o adiamento deste edital (é o que triar faz): a tela deixa de mostrá-lo,
+   * mesmo o que veio da API. É o `aoTriar` de `useTriagem`.
+   */
+  esquecer(id: string): void;
 };
 
 const FALHAS_POR_STATUS: Record<number, ResultadoAdiar> = {409: 'triado', 429: 'limite'};
@@ -52,5 +57,11 @@ export function useAdiamentos(): UsoAdiamentos {
     }
   };
 
-  return {de, aqui, mudar};
+  const esquecer = useCallback((id: string) => {
+    // Conta como toque: a resposta de um "ver depois" ainda no ar não repõe o que foi apagado.
+    toques.current[id] = (toques.current[id] ?? 0) + 1;
+    setLocais(atuais => ({...atuais, [id]: null}));
+  }, []);
+
+  return {de, aqui, mudar, esquecer};
 }

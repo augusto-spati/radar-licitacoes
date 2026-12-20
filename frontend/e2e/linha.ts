@@ -42,14 +42,29 @@ export async function confereListaDeRedes(page: Page): Promise<void> {
 export const aba = (page: Page, nome: string, papel: 'button' | 'link' = 'button'): Locator =>
   page.getByRole('navigation', {name: 'Guias'}).getByRole(papel, {name: nome, exact: true});
 
+// Cada clique do `escolherNoMenu` tem prazo curto próprio: quem decide se tenta de novo é o
+// laço, não os 30 s do teste.
+const PRAZO_DO_CLIQUE = {timeout: 2_000};
+
 /**
  * Clica na `opcao` do menu que o `gatilho` abre. A página ainda pode estar chegando (uma carga
  * ou um aviso que some redesenha a tela) e isso fecha o menu recém-aberto: reabre se ele fechou.
+ *
+ * `feito` é o que a escolha deixa na tela e que não estava lá antes (o cartão na coluna nova).
+ * Com ele, cada volta começa conferindo o resultado: se o clique já pegou e o gatilho nem
+ * existe mais (o cartão mudou de coluna), acabou, em vez de esperar por um gatilho que não
+ * volta.
  */
-export async function escolherNoMenu(gatilho: Locator, opcao: Locator): Promise<void> {
+export async function escolherNoMenu(
+  gatilho: Locator,
+  opcao: Locator,
+  feito?: Locator,
+): Promise<void> {
   await expect(async () => {
-    if (!(await opcao.isVisible())) await gatilho.click();
-    await opcao.click({timeout: 2_000});
+    if (feito !== undefined && (await feito.isVisible())) return;
+    if (!(await opcao.isVisible())) await gatilho.click(PRAZO_DO_CLIQUE);
+    await opcao.click(PRAZO_DO_CLIQUE);
+    if (feito !== undefined) await expect(feito).toBeVisible(PRAZO_DO_CLIQUE);
   }).toPass({timeout: 20_000});
 }
 

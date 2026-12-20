@@ -60,6 +60,26 @@ describe('useAdiamentos', () => {
     expect(result.current.de(jaAdiado)).toBe('2026-12-10');
   });
 
+  it('esquecer tira o adiamento da tela, mesmo o que veio da API e o que ainda está no ar', async () => {
+    const espera = pendente<Adiamento>();
+    const {result} = montar({adiar: () => espera.promessa});
+    act(() => result.current.esquecer(jaAdiado.id_publico));
+    expect(result.current.de(jaAdiado)).toBeNull();
+    expect(result.current.aqui(jaAdiado)).toBeNull();
+
+    // Um "ver depois" no ar quando o servidor apagou o adiamento: a falha dele não repõe nada.
+    let noAr!: Promise<string>;
+    act(() => {
+      noAr = result.current.mudar(livre, '2026-12-03');
+    });
+    act(() => result.current.esquecer(livre.id_publico));
+    await act(async () => {
+      espera.rejeitar(new ErroFonte('falhou', 500));
+      expect(await noAr).toBe('obsoleto');
+    });
+    expect(result.current.de(livre)).toBeNull();
+  });
+
   it('a resposta de um toque antigo não mexe na tela', async () => {
     const primeira = pendente<Adiamento>();
     const adiar = vi

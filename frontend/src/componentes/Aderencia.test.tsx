@@ -5,7 +5,7 @@ import type {Fonte} from '../dados/fonte';
 import {ErroFonte} from '../dados/fonteApi';
 import type {Analise, Contestacao, ItemAnalise} from '../dados/tipos';
 import {analiseSemItens, fonteFalsa, renderizar, simularDialogo} from '../testes/apoio';
-import {Aderencia, trechoContestado} from './Aderencia';
+import {Aderencia, trechoContestado, useContestacoesNovas} from './Aderencia';
 
 afterEach(cleanup);
 simularDialogo();
@@ -46,10 +46,19 @@ function montar(dados: Analise, parcial: Partial<Fonte> = {}) {
     por: 'ana',
     em: '2026-11-29T09:00:00-03:00',
   }));
-  renderizar(
-    <Aderencia id={ID} carga={{estado: 'pronto', dados}} onTentarDeNovo={() => undefined} />,
-    {fonte: fonteFalsa({contestar, ...parcial})},
-  );
+  // O estado das contestações novas mora em quem carrega a análise (a página do edital).
+  function NoEdital() {
+    const novas = useContestacoesNovas();
+    return (
+      <Aderencia
+        id={ID}
+        carga={{estado: 'pronto', dados}}
+        onTentarDeNovo={() => undefined}
+        novas={novas}
+      />
+    );
+  }
+  renderizar(<NoEdital />, {fonte: fonteFalsa({contestar, ...parcial})});
   return contestar;
 }
 

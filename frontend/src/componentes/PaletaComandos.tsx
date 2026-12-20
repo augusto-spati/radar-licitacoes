@@ -1,11 +1,16 @@
 import {useMemo, useRef, useState} from 'react';
 import * as stylex from '@stylexjs/stylex';
 import {useNavigate} from 'react-router';
-import {CommandPalette, CommandPaletteInput} from '@astryxdesign/core/CommandPalette';
+import {
+  CommandPalette,
+  CommandPaletteFooter,
+  CommandPaletteInput,
+} from '@astryxdesign/core/CommandPalette';
 import {useHotkeys} from '@astryxdesign/core/hooks';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import type {SearchableItem, SearchSource} from '@astryxdesign/core/Typeahead';
+import {LIMITE_DA_LISTA} from '../dados/fonte';
 import {useFonte} from '../dados/FonteContext';
 import {localidadeDoEdital} from '../dados/formatos';
 import type {EditalResumo} from '../dados/tipos';
@@ -28,6 +33,7 @@ const GRUPO_PAGINAS = 'Páginas';
 const GRUPO_EDITAIS = 'Editais abertos';
 // A lista é para escolher, não para ler: os primeiros que casam bastam.
 const MAX_EDITAIS = 20;
+const SEM_EDITAIS: {itens: Item[]; cortada: boolean} = {itens: [], cortada: false};
 
 /** Sem acento e em minúsculas: "licitacao" acha "Licitação". */
 const semAcento = (texto: string): string =>
@@ -64,14 +70,25 @@ export function PaletaComandos({paginas}: Props) {
   const fonte = useFonte();
   const navegar = useNavigate();
   const [aberta, setAberta] = useState(false);
-  // Os editais desta abertura; se a leitura falhar, a paleta segue só com as páginas.
-  const editais = useRef<Promise<Item[]>>(Promise.resolve([]));
+  // Os editais desta abertura: vazio enquanto não chegam (e se a leitura falhar, a paleta segue
+  // só com as páginas). `cortada`: a lista veio no limite da API, então pode haver mais abertos.
+  const [editais, setEditais] = useState(SEM_EDITAIS);
+  // Cada abertura lê de novo; a resposta de uma abertura antiga não vale para a seguinte.
+  const abertura = useRef(0);
 
   const abrirOuFechar = () => {
     if (!aberta) {
-      editais.current = fonte.listar({}).then(
-        lista => lista.editais.map(itemDoEdital),
-        () => [],
+      const esta = ++abertura.current;
+      setEditais(SEM_EDITAIS);
+      fonte.listar({}).then(
+        lista => {
+          if (abertura.current !== esta) return;
+          setEditais({
+            itens: lista.editais.map(itemDoEdital),
+            cortada: lista.editais.length >= LIMITE_DA_LISTA,
+          });
+        },
+        () => undefined,
       );
     }
     setAberta(!aberta);
@@ -79,20 +96,21 @@ export function PaletaComandos({paginas}: Props) {
   // Vale também com o foco num campo de texto: é o atalho de sair de onde se está.
   useHotkeys([{keys: 'mod+k', onPress: abrirOuFechar, allowInInputs: true}]);
 
+  // A busca é sobre o que já está aqui, sem esperar nada: as páginas respondem na hora. Quando
+  // os editais chegam a origem muda, e a paleta refaz sozinha a busca que está na tela.
   const origem = useMemo((): SearchSource<Item> => {
     const dasPaginas = paginas.map(itemDaPagina);
     return {
       bootstrap: () => dasPaginas,
-      search: async consulta => {
+      search: consulta => {
         const palavras = semAcento(consulta).split(/\s+/).filter(Boolean);
-        const dosEditais = (await editais.current).filter(item => casa(item, palavras));
         return [
           ...dasPaginas.filter(item => casa(item, palavras)),
-          ...dosEditais.slice(0, MAX_EDITAIS),
+          ...editais.itens.filter(item => casa(item, palavras)).slice(0, MAX_EDITAIS),
         ];
       },
     };
-  }, [paginas]);
+  }, [paginas, editais]);
 
   return (
     <CommandPalette<Item>
@@ -109,6 +127,14 @@ export function PaletaComandos({paginas}: Props) {
           label="Buscar página ou edital"
           placeholder="Ir para uma página ou buscar edital por objeto ou órgão"
         />
+      }
+      // Com a lista cortada, o rodapé avisa no lugar das dicas de teclado.
+      footer={
+        editais.cortada ? (
+          <CommandPaletteFooter>
+            {`A busca cobre só os ${LIMITE_DA_LISTA} primeiros editais abertos.`}
+          </CommandPaletteFooter>
+        ) : undefined
       }
       emptySearchText="Nenhuma página ou edital aberto com esse texto."
       emptyBootstrapText="Digite para buscar."

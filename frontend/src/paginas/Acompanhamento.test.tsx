@@ -7,7 +7,6 @@ import type {Acompanhamento as Etapa, CartaoAcompanhamento, Quadro} from '../dad
 import {
   abrirMenuDoCartao as abrirMenu,
   cartaoAcompanhamento as cartao,
-  edital,
   escolherNoMenuDoCartao as escolher,
   fixarRelogio,
   fonteFalsa,
@@ -257,29 +256,16 @@ describe('Acompanhamento', () => {
     expect(linhas.some(l => /^Vamos participar/.test(l ?? ''))).toBe(false);
   });
 
-  it('no fim diz quantos foram descartados, com o link para a lista', async () => {
-    const listar = vi.fn<Fonte['listar']>(async () => ({
-      atualizado_em: null,
-      perfil_exemplo: false,
-      editais: [edital(), edital({id_publico: 'pncp~2'})],
-    }));
+  it('no fim diz onde ficam os descartados, com o link, sem prometer número nem pedir a lista', async () => {
+    const listar = vi.fn<Fonte['listar']>();
     await abrir(CHEIO, {listar});
-    const link = await screen.findByRole('link', {name: 'Ver na lista de editais'});
-    expect(listar).toHaveBeenCalledWith({triagens: ['nao_vamos']});
+    const link = screen.getByRole('link', {name: 'aba Descartados da lista de editais'});
     expect(link.getAttribute('href')).toBe('/editais?triagem=nao_vamos');
     expect(link.parentElement?.textContent).toBe(
-      'Não vamos: 2 descartados. Ver na lista de editais',
+      'Os descartados ficam na aba Descartados da lista de editais.',
     );
-  });
-
-  it('sem descartados (ou se a contagem falhar) a frase não aparece', async () => {
-    const listar = vi.fn<Fonte['listar']>(async () => {
-      throw new Error('A API respondeu 500');
-    });
-    await abrir(CHEIO, {listar});
-    await act(async () => undefined);
-    expect(listar).toHaveBeenCalled();
     expect(screen.queryByText(/^Não vamos:/)).toBeNull();
+    expect(listar).not.toHaveBeenCalled();
   });
 
   it('sem nenhum edital acompanhado mostra o vazio com o caminho para o Hoje', async () => {

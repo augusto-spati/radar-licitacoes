@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
+import {readFileSync} from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {ErroFonte, PRAZO_PRIORIDADE_MS, fonteApi, mensagemDoErro, statusDoErro} from './fonteApi';
 import casosPrioridade from './casos-prioridade.json';
+import {LIMITE_DA_LISTA} from './fonte';
 import {
   PERFIL_EXEMPLO,
   criarFonteExemplo,
@@ -427,6 +431,17 @@ describe('fonteApi', () => {
   });
 });
 
+describe('limite da lista', () => {
+  it('LIMITE_DA_LISTA é o padrão de `limite` de GET /api/editais no contrato', () => {
+    type Parametro = {name: string; schema: {default?: number}};
+    const contrato = JSON.parse(
+      readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../openapi.json'), 'utf8'),
+    ) as {paths: Record<string, {get: {parameters: Parametro[]}}>};
+    const limite = contrato.paths['/api/editais'].get.parameters.find(p => p.name === 'limite');
+    expect(limite?.schema.default).toBe(LIMITE_DA_LISTA);
+  });
+});
+
 describe('fonteApi: prioridade', () => {
   const resposta = (corpo: unknown, status = 200) =>
     new Response(JSON.stringify(corpo), {status, headers: {'Content-Type': 'application/json'}});
@@ -707,6 +722,26 @@ describe('fonteExemplo: ações da fase 2', () => {
     expect((await f.obter('pncp~perto'))?.triagem).toBeNull();
   });
 
+  it('o resumo diz a etapa na lista, no painel e no quadro; sem etapa, nulo', async () => {
+    const f = nova();
+    await f.triar('pncp~perto', 'participar');
+    const naLista = async () =>
+      (await f.listar({})).editais.find(e => e.id_publico === 'pncp~perto')?.etapa;
+    const noPainel = async () =>
+      (await f.painel()).secoes
+        .flatMap(s => s.editais)
+        .filter(e => e.id_publico === 'pncp~perto')
+        .map(e => e.etapa);
+    expect(await naLista()).toBeNull();
+    await f.marcarEtapa('pncp~perto', {etapa: 'proposta_enviada'});
+    expect(await naLista()).toBe('proposta_enviada');
+    expect(await noPainel()).toEqual(['proposta_enviada']);
+    expect((await f.obter('pncp~perto'))?.etapa).toBe('proposta_enviada');
+    expect((await f.acompanhamento()).etapas[2].editais[0].etapa).toBe('proposta_enviada');
+    await f.limparEtapa('pncp~perto');
+    expect(await naLista()).toBeNull();
+  });
+
   it.each([
     {etapa: 'resultado'},
     {etapa: 'proposta_enviada', resultado: 'vencemos'},
@@ -885,6 +920,8 @@ describe('fonteExemplo: ações da fase 2', () => {
     ['', 'uf=SP'],
     ['x'.repeat(41), 'uf=SP'],
     ['com\u0007controle', 'uf=SP'],
+    ['.', 'uf=SP'],
+    [' .. ', 'uf=SP'],
     ['Visão', 'ordem=prazo'],
     ['Visão', 'uf=RJ'],
     ['Visão', 'linha=redes&linha=perdas'],
@@ -1013,13 +1050,13 @@ describe('fonteApi: fase 2', () => {
   });
 
   it('a recusa de uma escrita leva o detalhe da API, que vira a frase da tela', async () => {
-    const detalhe = 'o edital já tem 50 anotações: apague alguma antes de escrever outra';
+    const detalhe = 'você já tem 50 anotações neste edital: apague alguma das suas antes de escrever outra';
     simularFetch(respostaJson({detail: detalhe}, 409));
     const erro: unknown = await fonteApi.anotar(ID, 'mais uma').catch((e: unknown) => e);
     expect(erro).toMatchObject({name: 'ErroFonte', status: 409, detalhe});
     expect(statusDoErro(erro)).toBe(409);
     expect(mensagemDoErro(erro, 'padrão')).toBe(
-      'O edital já tem 50 anotações: apague alguma antes de escrever outra.',
+      'Você já tem 50 anotações neste edital: apague alguma das suas antes de escrever outra.',
     );
   });
 

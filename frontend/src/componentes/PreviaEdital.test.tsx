@@ -93,6 +93,26 @@ describe('PreviaEdital', () => {
     expect(screen.queryByText('Corte provável')).toBeNull();
   });
 
+  it('edital com etapa registrada: a triagem fica desabilitada, com a frase que diz o que fazer', async () => {
+    const triagem = {estado: 'participar', motivo: null, alterado_por: 'ana', alterado_em: ''} as const;
+    const triar = vi.fn<Fonte['triar']>();
+    montar({...adutora, triagem, etapa: 'proposta_enviada'}, {triar});
+    await pronta();
+    for (const rotulo of ['Avaliando', 'Vamos participar', 'Não vamos']) {
+      const opcao = screen.getByRole('button', {name: rotulo}) as HTMLButtonElement;
+      expect(opcao.disabled || opcao.getAttribute('aria-disabled') === 'true').toBe(true);
+      fireEvent.click(opcao);
+    }
+    expect(triar).not.toHaveBeenCalled();
+    expect(screen.getByText('Desfaça a etapa antes de mudar a triagem')).toBeTruthy();
+    cleanup();
+
+    // Sem etapa, nada disso.
+    montar({...adutora, triagem, etapa: null});
+    await pronta();
+    expect(screen.queryByText('Desfaça a etapa antes de mudar a triagem')).toBeNull();
+  });
+
   it('"Ver depois" aparece no edital sem triagem e adia pelo atalho', async () => {
     aoAdiar.mockClear();
     montar(adutora);

@@ -11,10 +11,12 @@ import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {useToast} from '@astryxdesign/core/Toast';
+import {mensagemDoErro} from '../dados/fonteApi';
 import {useFonte} from '../dados/FonteContext';
 import {formatarDataHora} from '../dados/formatos';
 import type {Checklist, ItemChecklist, SugestaoChecklist} from '../dados/tipos';
 import {useCarga} from '../dados/useCarga';
+import {useToques} from '../dados/useToques';
 import {Carregando, ErroAoCarregar} from './EstadoCarga';
 
 const estilos = stylex.create({
@@ -32,31 +34,62 @@ const quemFez = ({feito, por, em}: ItemChecklist): string | undefined =>
 
 type PropsLista = {id: string; inicial: Checklist};
 
+/** `lista` com `item` de volta na posição `lugar` (a menos que já esteja lá, por `chave`). */
+function repor<T>(lista: T[], lugar: number, item: T, chave: (de: T) => string): T[] {
+  if (lista.some(outro => chave(outro) === chave(item))) return lista;
+  return [...lista.slice(0, lugar), item, ...lista.slice(lugar)];
+}
+const textoDoItem = (i: ItemChecklist) => i.item;
+const textoDaSugestao = (s: SugestaoChecklist) => s.texto;
+
 function Lista({id, inicial}: PropsLista) {
   const fonte = useFonte();
   const mostrar = useToast();
-  const [itens, setItens] = useState(inicial.itens);
+  // Quais itens há e em que ordem, com o que o servidor disse de cada um.
+  const [gravados, setGravados] = useState(inicial.itens);
+  // A marca de cada item passa por `useToques` (a chave é o texto do item): com dois toques no
+  // ar, a falha tardia do antigo não passa por cima do novo, e a falha do novo não esconde o
+  // que o antigo gravou.
+  const marcas = useToques<ItemChecklist>();
+  const itens = gravados.map(i => marcas.de(i.item, i));
   const [sugestoes, setSugestoes] = useState(inicial.sugestoes);
   const [novo, setNovo] = useState('');
   const [recusa, setRecusa] = useState<string | null>(null);
 
-  const falhou = (voltar: () => void) => {
-    voltar();
-    mostrar({type: 'error', body: FALHA, uniqueID: `checklist-${id}`});
-  };
-  const trocar = (gravado: ItemChecklist) =>
-    setItens(lista => lista.map(i => (i.item === gravado.item ? gravado : i)));
+  // A recusa da API com frase própria (o 409 do teto de itens) aparece como veio.
+  const avisar = (erro: unknown) =>
+    mostrar({type: 'error', body: mensagemDoErro(erro, FALHA), uniqueID: `checklist-${id}`});
 
   const marcar = (item: ItemChecklist, feito: boolean) => {
-    trocar({...item, feito, por: ''});
-    fonte.marcarItem(id, item.item, feito).then(trocar, () => falhou(() => trocar(item)));
+    let recusada: unknown;
+    const gravar = () =>
+      fonte.marcarItem(id, item.item, feito).catch((erro: unknown) => {
+        recusada = erro;
+        throw erro;
+      });
+    const original = gravados.find(i => i.item === item.item) ?? item;
+    void marcas
+      .tocar(item.item, original, {...item, feito, por: ''}, gravar, {})
+      .then(resultado => resultado === 'erro' && avisar(recusada));
   };
 
-  const acrescentar = (texto: string) => {
-    setItens(lista => [...lista, {item: texto, feito: false, por: '', em: new Date().toISOString()}]);
-    return fonte
-      .marcarItem(id, texto, false)
-      .then(trocar, () => falhou(() => setItens(lista => lista.filter(i => i.item !== texto))));
+  /** Põe o item no fim da lista e grava; devolve se gravou (se não, o item sai e a tela avisa). */
+  const acrescentar = (texto: string): Promise<boolean> => {
+    // Um item com esse texto pode ter existido antes: as marcas dele não valem para o novo.
+    marcas.esquecer(texto);
+    const naHora = {item: texto, feito: false, por: '', em: new Date().toISOString()};
+    setGravados(lista => repor(lista, lista.length, naHora, textoDoItem));
+    return fonte.marcarItem(id, texto, false).then(
+      gravado => {
+        setGravados(lista => lista.map(i => (i.item === gravado.item ? gravado : i)));
+        return true;
+      },
+      (erro: unknown) => {
+        setGravados(lista => lista.filter(i => i.item !== texto));
+        avisar(erro);
+        return false;
+      },
+    );
   };
 
   const adicionar = () => {
@@ -74,14 +107,22 @@ function Lista({id, inicial}: PropsLista) {
     void acrescentar(texto);
   };
 
+  // A sugestão sai na hora; se a gravação falhar, volta para o lugar dela.
   const aceitar = (sugestao: SugestaoChecklist) => {
+    const lugar = sugestoes.indexOf(sugestao);
     setSugestoes(lista => lista.filter(s => s.texto !== sugestao.texto));
-    void acrescentar(sugestao.texto);
+    void acrescentar(sugestao.texto).then(
+      gravou =>
+        gravou || setSugestoes(lista => repor(lista, lugar, sugestao, textoDaSugestao)),
+    );
   };
 
-  // Quem sai da lista pode ter vindo de uma sugestão: a lista nova de sugestões vem da API.
+  // Quem sai da lista pode ter vindo de uma sugestão: a lista nova de sugestões vem da API. Se
+  // a remoção falhar, o item volta para o lugar em que estava.
   const remover = (item: ItemChecklist) => {
-    setItens(lista => lista.filter(i => i.item !== item.item));
+    const lugar = gravados.findIndex(i => i.item === item.item);
+    const removido = gravados[lugar] ?? item;
+    setGravados(lista => lista.filter(i => i.item !== item.item));
     fonte.tirarItem(id, item.item).then(
       () =>
         // Se esta leitura falhar, as sugestões ficam como estavam até a aba abrir de novo.
@@ -89,7 +130,10 @@ function Lista({id, inicial}: PropsLista) {
           atual => atual !== null && setSugestoes(atual.sugestoes),
           () => undefined,
         ),
-      () => falhou(() => setItens(lista => [...lista, item])),
+      (erro: unknown) => {
+        setGravados(lista => repor(lista, lugar, removido, textoDoItem));
+        avisar(erro);
+      },
     );
   };
 

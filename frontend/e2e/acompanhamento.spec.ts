@@ -51,10 +51,12 @@ test('do Hoje ao Acompanhamento: proposta enviada pelo menu do cartão e checkli
   await expect(cartao('Vamos participar')).toHaveCount(1);
   await cabeNaTela(page, info, 'quadro');
   // No container do CI o menu às vezes fechava antes do clique no item (o teste estourava os
-  // 30 s esperando por ele): o apoio reabre o menu se isso acontecer.
+  // 30 s esperando por ele): o apoio reabre o menu se isso acontecer, e para quando o cartão já
+  // está na coluna nova.
   await escolherNoMenu(
     cartao('Vamos participar').getByRole('button', {name: /^Ações: /}),
     page.getByRole('menuitem', {name: 'Proposta enviada', exact: true}),
+    cartao('Proposta enviada'),
   );
   await expect(cartao('Proposta enviada')).toHaveCount(1);
   await expect(cartao('Vamos participar')).toHaveCount(0);

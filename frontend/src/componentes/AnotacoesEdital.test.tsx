@@ -100,7 +100,7 @@ describe('AnotacoesEdital', () => {
   });
 
   it('409 do teto de 50 mostra a frase da API e mantém o texto', async () => {
-    const detalhe = 'o edital já tem 50 anotações: apague alguma antes de escrever outra';
+    const detalhe = 'você já tem 50 anotações neste edital: apague alguma das suas antes de escrever outra';
     await abrir(DUAS, {
       anotar: async () => {
         throw new ErroFonte('A API respondeu 409', 409, detalhe);
@@ -109,7 +109,7 @@ describe('AnotacoesEdital', () => {
     digitar('Mais uma');
     await tocar('Anotar');
     expect(
-      screen.getByText('O edital já tem 50 anotações: apague alguma antes de escrever outra.'),
+      screen.getByText('Você já tem 50 anotações neste edital: apague alguma das suas antes de escrever outra.'),
     ).toBeTruthy();
     expect(campo().value).toBe('Mais uma');
     expect(itens()).toHaveLength(2);
