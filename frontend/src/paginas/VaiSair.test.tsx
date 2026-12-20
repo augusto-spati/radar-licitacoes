@@ -111,4 +111,10 @@ describe('VaiSair', () => {
       true,
     );
   });
+
+  it('a aba "Vai sair" vem marcada entre as de prospecção', async () => {
+    montar([]);
+    expect(await screen.findByRole('link', {name: 'Vai sair', current: true})).toBeTruthy();
+    expect(screen.getByRole('link', {name: 'Mercado'}).getAttribute('aria-current')).toBeNull();
+  });
 });

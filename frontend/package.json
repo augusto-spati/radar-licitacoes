@@ -14,8 +14,8 @@
     "contrato:verificar": "node scripts/verificar-contrato.mjs"
   },
   "dependencies": {
-    "@astryxdesign/core": "0.7.17",
-    "@astryxdesign/theme-neutral": "0.7.17",
+    "@astryxdesign/core": "0.7.30",
+    "@astryxdesign/theme-neutral": "0.7.30",
     "@stylexjs/stylex": "^0.19.2",
     "lucide-react": "^1.81.0",
     "react": "^19.3.1",
@@ -23,7 +23,7 @@
     "react-router": "^8.5.3"
   },
   "devDependencies": {
-    "@astryxdesign/cli": "0.7.17",
+    "@astryxdesign/cli": "0.7.30",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "1.65.1",
     "@stylexjs/unplugin": "^0.19.2",

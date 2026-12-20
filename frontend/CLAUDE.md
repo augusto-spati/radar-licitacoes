@@ -1,26 +1,31 @@
 # Front do Radar de Licitações
 
-React + Vite + Astryx 0.7.17 (versão exata em core, tema e cli). Texto da interface em pt-BR.
+React + Vite + Astryx 0.7.30 (versão exata em core, tema e cli). Texto da interface em pt-BR.
 
 ## Contrato (não negociável)
 
 Antes de criar um componente: `astryx search`, depois `src/componentes/`; componente novo só com pedido explícito. A lista de componentes (e de pastas de `src/`) é fechada em `src/componentes.test.ts`.
 
-- **Rotas (lista fechada da v1)**, todas em `src/rotas.tsx`, que também gera o menu:
-  - `/`: painel (primeiro no menu)
-  - `/editais`: lista de editais (no menu)
-  - `/contratos`: contratos a vencer (no menu, depois da lista; contratos do PNCP que vencem em 6 a 24 meses e os rescindidos há até 12 meses)
-  - `/mercado`: mapa de prospecção, indicadores de água (SINISA) por município (no menu)
-  - `/edital/:id`: detalhe
-  - `/vai-sair`: itens do Plano de Contratações Anual (PCA) dos órgãos, em tabela com filtros e CSV (no menu)
+- **Rotas (lista fechada)**, todas em `src/rotas.tsx`, que também gera o menu lateral, na ordem em que aparecem lá:
+  - `/`: Hoje (primeiro no menu): contadores, fila de decisão e prévia do edital com a triagem e o "ver depois" (tecla `D`: 7 dias)
+  - `/editais`: lista de editais em tabela (no menu); as abas são os recortes fixos (o último é "Adiados", `?adiados=true`) e, depois deles, as visões salvas de quem usa (só os filtros; a ordenação e a página não entram; a visão aberta vai na URL em `?visao_salva=<nome>`, só para marcar a aba dela)
+  - `/acompanhamento`: Acompanhamento (no menu, depois de "Editais"): os editais triados por etapa (Avaliando, Vamos participar, Proposta enviada, Resultado), em quadro ou em lista (`?visao=lista`), com os prazos dos próximos 7 dias; a etapa muda pelo menu do cartão
+  - `/edital/:id`: detalhe (fora do menu; com ele aberto, "Editais" fica marcado); a etapa depois de "Vamos participar" e o "ver depois" (só sem triagem) ficam ao lado da triagem, com as anotações e o "pôr na agenda"; o checklist, na aba `?aba=checklist`; na aba Análise cada exigência tem "Está errado" (não muda o veredito)
+  - Seção **Prospecção** do menu (`grupo: 'prospeccao'`):
+    - `/vai-sair`: itens do Plano de Contratações Anual (PCA) dos órgãos, em tabela com filtros e CSV
+    - `/contratos`: contratos a vencer (contratos do PNCP que vencem em 6 a 24 meses e os rescindidos há até 12 meses)
+    - `/mercado`: mapa de prospecção, indicadores de água (SINISA) por município
+    - `/diarios`: avisos dos diários oficiais (Querido Diário, CC-BY 4.0)
+  - Seção **Sistema** do menu (`grupo: 'sistema'`), a última:
+    - `/saude`: Saúde das coletas: situação de cada fonte (em dia, atrasada, falhou, sem leitura), o último dado e a saúde da IA; o selo "atualizado às…" do rodapé do menu leva para lá
   - `/entrar`: login por código no e-mail (Cognito, `src/dados/sessao.ts`); com a fonte de exemplo é só visual
-  - `/diarios`: avisos dos diários oficiais (Querido Diário, CC-BY 4.0), fora do menu, com link no painel
   - `*`: 404 ("Página não encontrada", com link para a lista (`/editais`)); captura o resto, fica por último e fora do menu
 
   Rota nova, página nova ou item de menu novo só com pedido explícito. O roteador é `HashRouter` e o build usa `base: './'`.
-- **Shell fixo**: `src/componentes/Shell.tsx` (template `shell-top-nav`). Não mude a moldura, o cabeçalho nem a navegação; o menu sai de `rotas`.
+- **Shell fixo**: `src/componentes/Shell.tsx` (template `shell-side-nav`). Não mude a moldura nem a navegação; o menu sai de `rotas` (os sem grupo no topo, depois Prospecção e Sistema).
 - **Fronteiras** (`npm run lint`, eslint-plugin-boundaries): só `src/rotas.tsx` importa páginas (além do teste da própria página); páginas não importam páginas; componentes não importam páginas; ninguém importa arquivo `*.test.*`.
 - Só o Shell e o App leem `rotas`; página não importa `src/rotas.tsx`.
+- **Paleta de comandos** (`Ctrl K`/`Cmd K`, `src/componentes/PaletaComandos.tsx`): montada no App, ao lado do Shell, em qualquer tela; oferece as páginas do menu (o App as passa, de `rotas`) e os editais abertos, carregados só quando ela abre. Não é rota nem item de menu.
 - **Sem HTML cru** (`react/forbid-elements`): nada de `button`, `input`, `select`, `textarea`, `form`, `label`, `table`, `a`, `img`, `div`, `span`, `section`, `p`, `ul`, `li`, `h1`–`h6` fora de `src/componentes/base/`. Também nada de `style` ou `className` em elemento do DOM (`react/forbid-dom-props`).
 - **Sem outra biblioteca de UI nem CSS** (`no-restricted-imports`): MUI, antd, Chakra, Bootstrap, Tailwind, styled-components, Emotion, Mantine, Radix, Headless UI, PrimeReact, Semantic UI, Fluent UI, daisyUI, NextUI/HeroUI e shadcn são proibidos. CSS/SCSS/Sass/Less (inclusive `?inline`) só em `src/main.tsx`. Nada de cor ou medida fixa: props, `xstyle` e tokens.
 - **Dependências de runtime**: só as de `src/dependencias.test.ts`. Dependência nova só com pedido explícito, editando essa lista.
@@ -51,12 +56,13 @@ Antes de commitar, dentro de `frontend/`: `npm test`, `npm run lint`, `npm run d
 ## Astryx (bloco gerenciado pelo `npx astryx init`; não edite à mão)
 
 <!-- ASTRYX:START -->
-Astryx v0.7.17 · 174 components
+Astryx v0.7.30 · 180 components
 CLI: run every command as `npx astryx <cmd>` (shown below as `astryx ...`).
 
 SETUP (once, in app entry e.g. main.tsx) — without these, components render unstyled:
   import "@astryxdesign/core/reset.css";
   import "@astryxdesign/core/astryx.css";
+  reset.css makes the page follow the OS light/dark setting. Existing app whose own colors don't follow it (no light-dark() or prefers-color-scheme): add :where(html:not([data-theme])) { color-scheme: light } after the imports, plus .dark { color-scheme: dark } if it puts .dark on <html>. A <Theme> doesn't change the app's own colors.
 
 WORKFLOW — start every page from a template, never from scratch:
 1. `astryx build "<idea>"` — names the template to scaffold from and the parts it lacks.
@@ -64,13 +70,14 @@ WORKFLOW — start every page from a template, never from scratch:
 3. `astryx component <Name>` to read props before using one; `astryx template <Block>` prints a block example to read for a part it lacks. Astryx names differ from other libraries: buttons, badges, tokens and tabs take their text in `label` (Text, Heading and Link take children), booleans start with `is` or `has` (`isOpen`, `isDisabled`), and every input takes `value` and `onChange`.
 Changing an existing page? Keep it: skip step 2 and add components inside its sections; read a block example when it helps.
 Before you deliver a build, run `astryx doctor --built <dir>`; don't deliver it if it fails.
+When asked to share a page as one file, run `astryx experimental export <page.tsx>`: the file opens anywhere and its controls work; `--reverse` gets the source back.
 
 RULES:
 - No <div> — components handle all layout and spacing.
 - Read `astryx docs layout` before changing a template's frame.
 - Dense data = rows (Table, List/Item), not Card-wrapped lists. Badge = counts only.
 - Style with component props first, then the xstyle prop / StyleX tokens. No raw hex/px.
-- THEMES: palettes and custom colors go through the theme, never :root overrides; so does a denser or roomier app (`editor set <name> spacing tight`), never gap and padding changes page by page. A change to one kind of part (the sidebar, its selected item, the gaps in a form) is a theme change too, not props on one page: `editor how "<ask>"` names the `set … --on <part>` line. No app yet: `astryx experimental theme preview app <dir>` makes a starter app that shows the theme. To make or change a theme (colors, fonts, corners, spacing, a look from a picture), prefer the experimental theme editor over hand-written theme files: `astryx experimental theme editor new <name> --like neutral`, then `editor set <name> <thing> <value>` or `editor how "<what you want>"`; wire it with `astryx theme add <name>`; after each change look at it with `astryx experimental theme editor show <name> --png` (takes pictures of real components) and open the PNGs it writes; a theme change is not done until you have looked at the pictures. In code, extend an imported theme to customize it; `theme eject <slug>` only forks source. See `astryx docs theme`.
+- Palettes and custom colors go through the theme, never :root overrides; so does a denser or roomier app, never gap and padding changes page by page. A change to one kind of part (the sidebar, its selected item, the gaps in a form) is a theme change too, not props on one page. Run `astryx theme add <slug>` to import; in code, extend an imported theme to customize it; `theme eject <slug>` only forks source. See `astryx docs theme`.
 - SELF-CHECK: re-read the file; replace any className=, style={{…}}, raw <div>/<span>, imported .css/@apply, or hardcoded #hex/px with the component or the xstyle prop + a token.
 
 `astryx help` lists every command. Key ones beyond the workflow:

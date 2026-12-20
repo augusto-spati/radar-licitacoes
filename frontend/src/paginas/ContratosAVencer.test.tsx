@@ -203,6 +203,12 @@ describe('ContratosAVencer', () => {
     expect(await screen.findByText('Não foi possível carregar os contratos')).toBeTruthy();
     expect(screen.getByRole('button', {name: 'Tentar de novo'})).toBeTruthy();
   });
+
+  it('a aba "Contratos a vencer" vem marcada entre as de prospecção', () => {
+    renderizar(<ContratosAVencer />, {fonte: fonteFalsa()});
+    const aba = screen.getByRole('link', {name: 'Contratos a vencer', current: true});
+    expect(aba.getAttribute('href')).toBe('/contratos');
+  });
 });
 
 describe('fonte de exemplo: contratos a vencer', () => {

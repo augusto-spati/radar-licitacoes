@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
+import {readFileSync} from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {ErroFonte, PRAZO_PRIORIDADE_MS, fonteApi} from './fonteApi';
+import {ErroFonte, PRAZO_PRIORIDADE_MS, fonteApi, mensagemDoErro, statusDoErro} from './fonteApi';
 import casosPrioridade from './casos-prioridade.json';
+import {LIMITE_DA_LISTA} from './fonte';
 import {
   PERFIL_EXEMPLO,
   criarFonteExemplo,
@@ -9,7 +13,7 @@ import {
   ordenarPorPrioridade,
   resolverOrdem,
 } from './fonteExemplo';
-import {edital} from '../testes/apoio';
+import {edital, respostaJson, simularFetch} from '../testes/apoio';
 import type {Criterio, EditalDetalhe, Linha} from './tipos';
 
 // Sem sessão por padrão; os testes da escrita põem um token.
@@ -427,6 +431,17 @@ describe('fonteApi', () => {
   });
 });
 
+describe('limite da lista', () => {
+  it('LIMITE_DA_LISTA é o padrão de `limite` de GET /api/editais no contrato', () => {
+    type Parametro = {name: string; schema: {default?: number}};
+    const contrato = JSON.parse(
+      readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../openapi.json'), 'utf8'),
+    ) as {paths: Record<string, {get: {parameters: Parametro[]}}>};
+    const limite = contrato.paths['/api/editais'].get.parameters.find(p => p.name === 'limite');
+    expect(limite?.schema.default).toBe(LIMITE_DA_LISTA);
+  });
+});
+
 describe('fonteApi: prioridade', () => {
   const resposta = (corpo: unknown, status = 200) =>
     new Response(JSON.stringify(corpo), {status, headers: {'Content-Type': 'application/json'}});
@@ -604,5 +619,477 @@ describe('fonteExemplo: prioridade', () => {
       await expect(f.salvarPrioridade(ruim as Criterio[])).rejects.toMatchObject({status: 422});
     }
     expect((await f.preferencias()).prioridade).toEqual(nova);
+  });
+});
+
+describe('fonteExemplo: ações da fase 2', () => {
+  // Vistos na véspera: os abertos contam como novos.
+  const com = (id: string, encerra: string | null) =>
+    edital({
+      id_publico: `pncp~${id}`,
+      data_encerramento_proposta: encerra,
+      primeiro_visto_em: '2026-11-25T10:00:00-03:00',
+    });
+  const base = {
+    atualizado_em: '2026-11-26T09:00:00-03:00',
+    editais: [
+      com('reta', '2026-12-02T08:00:00'),
+      com('perto', '2026-12-10T08:00:00'),
+      com('longe', '2026-12-17T08:00:00'),
+      com('encerrado', '2026-11-20T08:00:00'),
+    ],
+  };
+  const nova = (em: () => Date = () => agora) => criarFonteExemplo(em, base);
+  const ids = (editais: {id_publico: string}[]) => editais.map(e => e.id_publico);
+  const fila = async (f: ReturnType<typeof nova>) => ids((await f.listar({triagens: ['sem']})).editais);
+  const coluna = async (f: ReturnType<typeof nova>, chave: string) =>
+    ids((await f.acompanhamento()).etapas.find(e => e.chave === chave)?.editais ?? []);
+  const recusa = (promessa: Promise<unknown>, status: number) =>
+    expect(promessa).rejects.toMatchObject({status});
+
+  it('adiar tira o edital da fila, do Decidir e dos novos, e ele aparece nos adiados', async () => {
+    const f = nova();
+    expect(await f.adiar('pncp~perto', '2026-12-03')).toEqual({
+      ate: '2026-12-03',
+      por: 'local',
+      em: agora.toISOString(),
+    });
+    expect(await fila(f)).toEqual(['pncp~reta', 'pncp~longe']);
+    expect(ids((await f.listar({adiados: true})).editais)).toEqual(['pncp~perto']);
+    // A lista sem recorte continua mostrando o adiado, com a data de volta.
+    const perto = (await f.listar({})).editais.find(e => e.id_publico === 'pncp~perto');
+    expect(perto?.adiado_ate).toBe('2026-12-03');
+    expect((await f.obter('pncp~perto'))?.adiado_ate).toBe('2026-12-03');
+    const painel = await f.painel();
+    expect(painel.secoes.map(s => ids(s.editais))).toEqual([[], ['pncp~reta'], [], ['pncp~longe'], []]);
+    expect(painel.contadores).toEqual({abertos: 3, decidir: 1, novos: 2, reta_final: 0});
+  });
+
+  it('o adiado que encerra em até 7 dias não sai da fila, e o adiamento vence no dia de volta', async () => {
+    const f = nova();
+    await f.adiar('pncp~reta', '2026-12-01');
+    expect(await fila(f)).toContain('pncp~reta');
+    expect(ids((await f.listar({adiados: true})).editais)).toEqual(['pncp~reta']);
+    // O "longe" some até 30/11; no dia 30 já voltou e não conta mais como adiado.
+    let dia = agora;
+    const g = nova(() => dia);
+    await g.adiar('pncp~longe', '2026-11-30');
+    expect(await fila(g)).not.toContain('pncp~longe');
+    dia = new Date('2026-11-30T08:00:00-03:00');
+    expect(await fila(g)).toContain('pncp~longe');
+    expect((await g.listar({adiados: true})).editais).toEqual([]);
+    expect((await g.obter('pncp~longe'))?.adiado_ate).toBeNull();
+  });
+
+  it('adiar recusa data fora de amanhã a 60 dias, edital triado e id inexistente; triar apaga o adiamento', async () => {
+    const f = nova();
+    await recusa(f.adiar('pncp~perto', '2026-11-26'), 422);
+    await recusa(f.adiar('pncp~perto', '2027-01-26'), 422);
+    await recusa(f.adiar('pncp~perto', 'amanhã'), 422);
+    await recusa(f.adiar('pncp~nada', '2026-12-03'), 404);
+    await recusa(f.desfazerAdiar('pncp~nada'), 404);
+    expect((await f.adiar('pncp~perto', '2027-01-25')).ate).toBe('2027-01-25');
+    await f.triar('pncp~perto', 'avaliando');
+    await recusa(f.adiar('pncp~perto', '2026-12-03'), 409);
+    await f.limparTriagem('pncp~perto');
+    expect(await fila(f)).toContain('pncp~perto');
+    await f.adiar('pncp~longe', '2026-12-03');
+    await f.desfazerAdiar('pncp~longe');
+    expect(await fila(f)).toContain('pncp~longe');
+  });
+
+  it('a etapa só entra com "Vamos participar", trava a triagem e é lida de volta', async () => {
+    const f = nova();
+    await recusa(f.marcarEtapa('pncp~perto', {etapa: 'proposta_enviada'}), 409);
+    await f.triar('pncp~perto', 'avaliando');
+    await recusa(f.marcarEtapa('pncp~perto', {etapa: 'proposta_enviada'}), 409);
+    await recusa(f.marcarEtapa('pncp~nada', {etapa: 'proposta_enviada'}), 404);
+    await f.triar('pncp~perto', 'participar');
+    const gravada = await f.marcarEtapa('pncp~perto', {
+      etapa: 'resultado',
+      resultado: 'perdemos',
+      motivo: 'preco',
+      observacao: '  por pouco ',
+    });
+    expect(gravada).toMatchObject({motivo: 'preco', observacao: 'por pouco', alterado_por: 'local'});
+    expect((await f.obter('pncp~perto'))?.acompanhamento).toEqual(gravada);
+    await recusa(f.triar('pncp~perto', 'nao_vamos'), 409);
+    await recusa(f.limparTriagem('pncp~perto'), 409);
+    expect((await f.triar('pncp~perto', 'participar')).estado).toBe('participar');
+    await f.limparEtapa('pncp~perto');
+    expect((await f.obter('pncp~perto'))?.acompanhamento).toBeNull();
+    await f.limparTriagem('pncp~perto');
+    expect((await f.obter('pncp~perto'))?.triagem).toBeNull();
+  });
+
+  it('o resumo diz a etapa na lista, no painel e no quadro; sem etapa, nulo', async () => {
+    const f = nova();
+    await f.triar('pncp~perto', 'participar');
+    const naLista = async () =>
+      (await f.listar({})).editais.find(e => e.id_publico === 'pncp~perto')?.etapa;
+    const noPainel = async () =>
+      (await f.painel()).secoes
+        .flatMap(s => s.editais)
+        .filter(e => e.id_publico === 'pncp~perto')
+        .map(e => e.etapa);
+    expect(await naLista()).toBeNull();
+    await f.marcarEtapa('pncp~perto', {etapa: 'proposta_enviada'});
+    expect(await naLista()).toBe('proposta_enviada');
+    expect(await noPainel()).toEqual(['proposta_enviada']);
+    expect((await f.obter('pncp~perto'))?.etapa).toBe('proposta_enviada');
+    expect((await f.acompanhamento()).etapas[2].editais[0].etapa).toBe('proposta_enviada');
+    await f.limparEtapa('pncp~perto');
+    expect(await naLista()).toBeNull();
+  });
+
+  it.each([
+    {etapa: 'resultado'},
+    {etapa: 'proposta_enviada', resultado: 'vencemos'},
+    {etapa: 'resultado', resultado: 'vencemos', motivo: 'preco'},
+    {etapa: 'proposta_enviada', observacao: 'x'},
+    {etapa: 'resultado', resultado: 'vencemos', observacao: 'x'.repeat(201)},
+  ] as const)('etapa incoerente dá 422: %o', async etapa => {
+    const f = nova();
+    await f.triar('pncp~perto', 'participar');
+    await recusa(f.marcarEtapa('pncp~perto', etapa), 422);
+  });
+
+  it('o quadro põe cada edital numa etapa só e mantém o encerrado com proposta enviada', async () => {
+    let dia = new Date('2026-11-19T12:00:00-03:00');
+    const f = nova(() => dia);
+    await f.triar('pncp~encerrado', 'participar');
+    await f.marcarEtapa('pncp~encerrado', {etapa: 'proposta_enviada'});
+    dia = agora;
+    await f.triar('pncp~longe', 'avaliando');
+    await f.triar('pncp~reta', 'participar');
+    await f.triar('pncp~perto', 'nao_vamos');
+    await f.marcarItem('pncp~reta', 'Certidão negativa', true);
+    await f.marcarItem('pncp~reta', 'Atestado', false);
+    const quadro = await f.acompanhamento();
+    expect(quadro.etapas.map(e => [e.chave, ids(e.editais)])).toEqual([
+      ['avaliando', ['pncp~longe']],
+      ['participar', ['pncp~reta']],
+      ['proposta_enviada', ['pncp~encerrado']],
+      ['resultado', []],
+    ]);
+    expect(quadro.etapas[1].editais[0]).toMatchObject({
+      checklist_feitos: 1,
+      checklist_total: 2,
+      alterado: false,
+      acompanhamento: null,
+    });
+    expect(quadro.etapas[2].editais[0].acompanhamento?.etapa).toBe('proposta_enviada');
+    // Só o que encerra em até 7 dias, e ainda não encerrou, entra na semana.
+    expect(quadro.semana).toEqual([
+      {
+        id_publico: 'pncp~reta',
+        objeto: base.editais[0].objeto,
+        orgao_nome: base.editais[0].orgao_nome,
+        tipo: 'encerramento',
+        quando: '2026-12-02T08:00:00',
+        ate: null,
+        dia_inteiro: false,
+        a_conferir: false,
+      },
+    ]);
+  });
+
+  it('o resultado sai do quadro depois de 90 dias e o "Vamos participar" encerrado, depois de uma semana', async () => {
+    let dia = new Date('2026-11-19T12:00:00-03:00');
+    const f = nova(() => dia);
+    await f.triar('pncp~encerrado', 'participar');
+    await f.triar('pncp~reta', 'participar');
+    await f.marcarEtapa('pncp~reta', {etapa: 'resultado', resultado: 'vencemos'});
+    dia = agora;
+    expect(await coluna(f, 'participar')).toEqual(['pncp~encerrado']);
+    expect(await coluna(f, 'resultado')).toEqual(['pncp~reta']);
+    dia = new Date('2026-11-28T12:00:00-03:00');
+    expect(await coluna(f, 'participar')).toEqual([]);
+    dia = new Date('2027-02-20T12:00:00-03:00');
+    expect(await coluna(f, 'resultado')).toEqual([]);
+  });
+
+  it('checklist: põe, marca, tira e lê de volta; as sugestões da análise são objetos', async () => {
+    const f = nova();
+    const {sugestoes} = (await f.checklist('pncp~reta')) ?? {sugestoes: []};
+    expect(sugestoes[0]).toEqual({
+      campo: 'capital_social_minimo',
+      exigido: 'R$ 150.000,00',
+      texto: 'Capital social mínimo: R$ 150.000,00',
+    });
+    expect((await f.checklist('pncp~perto'))?.sugestoes).toEqual([]);
+    expect(await f.checklist('pncp~nada')).toBeNull();
+    await f.marcarItem('pncp~reta', `  ${sugestoes[0].texto} `, false);
+    await f.marcarItem('pncp~reta', 'Atestado', false);
+    expect(await f.marcarItem('pncp~reta', sugestoes[0].texto, true)).toMatchObject({
+      feito: true,
+      por: 'local',
+    });
+    const lido = await f.checklist('pncp~reta');
+    expect(lido?.itens.map(i => [i.item, i.feito])).toEqual([
+      [sugestoes[0].texto, true],
+      ['Atestado', false],
+    ]);
+    expect(lido?.sugestoes).toHaveLength(sugestoes.length - 1);
+    await f.tirarItem('pncp~reta', ' Atestado ');
+    await f.tirarItem('pncp~reta', 'não está na lista');
+    expect((await f.checklist('pncp~reta'))?.itens).toHaveLength(1);
+    await recusa(f.marcarItem('pncp~reta', '   ', true), 422);
+    await recusa(f.marcarItem('pncp~reta', 'x'.repeat(121), true), 422);
+    await recusa(f.marcarItem('pncp~nada', 'Atestado', true), 404);
+    await recusa(f.tirarItem('pncp~nada', 'Atestado'), 404);
+  });
+
+  it('o checklist recusa o item 101 mas ainda troca a marca de um que já está lá', async () => {
+    const f = nova();
+    for (let n = 1; n <= 100; n += 1) await f.marcarItem('pncp~perto', `item ${n}`, false);
+    await recusa(f.marcarItem('pncp~perto', 'item 101', false), 409);
+    expect((await f.marcarItem('pncp~perto', 'item 7', true)).feito).toBe(true);
+  });
+
+  it('anotações: escreve, lista na ordem, apaga e respeita os limites', async () => {
+    const f = nova();
+    expect(await f.anotacoes('pncp~nada')).toBeNull();
+    const primeira = await f.anotar('pncp~perto', '  ligar para o órgão ');
+    expect(primeira).toMatchObject({texto: 'ligar para o órgão', por: 'local', minha: true});
+    const segunda = await f.anotar('pncp~perto', 'visita marcada');
+    expect(segunda.id).not.toBe(primeira.id);
+    expect(await f.anotacoes('pncp~perto')).toEqual([primeira, segunda]);
+    expect(await f.anotacoes('pncp~longe')).toEqual([]);
+    await f.apagarAnotacao('pncp~perto', primeira.id);
+    await f.apagarAnotacao('pncp~perto', 9999);
+    expect(await f.anotacoes('pncp~perto')).toEqual([segunda]);
+    await recusa(f.anotar('pncp~perto', ' '), 422);
+    await recusa(f.anotar('pncp~perto', 'x'.repeat(1001)), 422);
+    await recusa(f.anotar('pncp~nada', 'oi'), 404);
+    await recusa(f.apagarAnotacao('pncp~nada', 1), 404);
+    for (let n = 2; n <= 50; n += 1) await f.anotar('pncp~perto', `nota ${n}`);
+    await recusa(f.anotar('pncp~perto', 'a 51ª'), 409);
+  });
+
+  it('a contestação aparece na análise e, repetida no mesmo ponto, só troca o texto', async () => {
+    const f = nova();
+    const ponto = {campo: 'consorcio', trecho: 'será admitida', tipo: 'errado'} as const;
+    expect(await f.contestar('pncp~reta', {...ponto, texto: ' é vedado '})).toMatchObject({
+      ...ponto,
+      texto: 'é vedado',
+      por: 'local',
+    });
+    await f.contestar('pncp~reta', {campo: 'atestados', tipo: 'faltou', texto: 'faltou o atestado'});
+    await f.contestar('pncp~reta', {...ponto, texto: 'na verdade é vedado'});
+    expect((await f.analise('pncp~reta'))?.contestacoes?.map(c => [c.campo, c.trecho, c.texto])).toEqual([
+      ['consorcio', 'será admitida', 'na verdade é vedado'],
+      ['atestados', '', 'faltou o atestado'],
+    ]);
+    await recusa(f.contestar('pncp~reta', {campo: 'atestados', tipo: 'faltou'}), 422);
+    await recusa(f.contestar('pncp~reta', {campo: ' ', tipo: 'errado'}), 422);
+    await recusa(f.contestar('pncp~reta', {...ponto, texto: 'x'.repeat(501)}), 422);
+    await recusa(f.contestar('pncp~nada', ponto), 404);
+  });
+
+  it('agendaDoEdital devolve um .ics com o encerramento', async () => {
+    const f = nova();
+    const agenda = await f.agendaDoEdital('pncp~reta');
+    expect(agenda.type).toContain('text/calendar');
+    const texto = await agenda.text();
+    expect(texto).toContain('BEGIN:VCALENDAR');
+    expect(texto).toContain('DTSTART;TZID=America/Sao_Paulo:20261202T080000');
+    await recusa(f.agendaDoEdital('pncp~nada'), 404);
+    const semPrazo = criarFonteExemplo(() => agora, {atualizado_em: null, editais: [com('x', null)]});
+    expect(await (await semPrazo.agendaDoEdital('pncp~x')).text()).not.toContain('VEVENT');
+  });
+
+  it('visões: salva com a consulta normalizada, troca a de mesmo nome e apaga', async () => {
+    const f = nova();
+    expect(await f.salvarVisao('  Obras   SP ', '?triagem=sem&uf=PR&uf=SP&uf=PR&novos=false')).toEqual({
+      nome: 'Obras SP',
+      consulta: 'uf=SP&uf=PR&triagem=sem',
+    });
+    await f.salvarVisao('Adiados', 'adiados=true&encerra_em_dias=007');
+    await f.salvarVisao('obras sp', '');
+    expect(await f.visoes()).toEqual([
+      {nome: 'obras sp', consulta: ''},
+      {nome: 'Adiados', consulta: 'encerra_em_dias=7&adiados=true'},
+    ]);
+    await f.apagarVisao('ADIADOS');
+    await f.apagarVisao('não existe');
+    expect((await f.visoes()).map(v => v.nome)).toEqual(['obras sp']);
+  });
+
+  it.each([
+    ['', 'uf=SP'],
+    ['x'.repeat(41), 'uf=SP'],
+    ['com\u0007controle', 'uf=SP'],
+    ['.', 'uf=SP'],
+    [' .. ', 'uf=SP'],
+    ['Visão', 'ordem=prazo'],
+    ['Visão', 'uf=RJ'],
+    ['Visão', 'linha=redes&linha=perdas'],
+    ['Visão', 'encerra_em_dias=366'],
+    ['Visão', 'novos=talvez'],
+  ])('visão recusada com 422: nome %j, consulta %j', async (nome, consulta) => {
+    await recusa(nova().salvarVisao(nome, consulta), 422);
+  });
+
+  it('a 11ª visão é recusada, mas regravar uma das dez não', async () => {
+    const f = nova();
+    for (let n = 1; n <= 10; n += 1) await f.salvarVisao(`Visão ${n}`, 'uf=SP');
+    await recusa(f.salvarVisao('Visão 11', 'uf=SP'), 409);
+    expect(await f.salvarVisao('visão 3', 'uf=PR')).toEqual({nome: 'visão 3', consulta: 'uf=PR'});
+  });
+
+  it('saúde das coletas do exemplo: toda fonte em dia com a data do arquivo; sem data, sem leitura', async () => {
+    const {fontes} = await nova().saudeColetas();
+    expect(fontes.map(s => s.fonte)).toEqual(['pncp', 'sanepar', 'compesa', 'dae_jundiai', 'caesb']);
+    expect(fontes[0]).toEqual({
+      fonte: 'pncp',
+      situacao: 'em_dia',
+      dados_de: base.atualizado_em,
+      ultima_execucao: base.atualizado_em,
+      ultimo_status: 'concluida',
+      problema: null,
+      registros: 4,
+      pendentes: 0,
+    });
+    const vazia = criarFonteExemplo(() => agora, {atualizado_em: null, editais: []});
+    expect((await vazia.saudeColetas()).fontes.every(s => s.situacao === 'sem_leitura')).toBe(true);
+  });
+
+  it('saúde da IA do exemplo traz as duas janelas com a fonte do edital analisado', async () => {
+    const saude = await nova().saudeIa();
+    expect(saude?.janelas.map(j => [j.dias, j.fontes.map(m => m.fonte)])).toEqual([
+      [7, ['todas', 'pncp']],
+      [30, ['todas', 'pncp']],
+    ]);
+  });
+});
+
+describe('fonteApi: fase 2', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const ID = 'sanepar~OE-345/26';
+  const JSON_TIPO = {'Content-Type': 'application/json'};
+
+  it.each([
+    ['saudeColetas', () => fonteApi.saudeColetas(), '/api/saude-coletas'],
+    ['saudeIa', () => fonteApi.saudeIa(), '/api/saude-ia'],
+    ['acompanhamento', () => fonteApi.acompanhamento(), '/api/acompanhamento'],
+    ['checklist', () => fonteApi.checklist(ID), `/api/checklist/${ID}`],
+    ['anotacoes', () => fonteApi.anotacoes(ID), `/api/anotacoes/${ID}`],
+    ['visoes', () => fonteApi.visoes(), '/api/visoes'],
+    ['listar adiados', () => fonteApi.listar({adiados: true}), '/api/editais?adiados=true'],
+  ] as const)('%s lê %s', async (_nome, chamar, caminho) => {
+    const mock = simularFetch(respostaJson({ok: true}));
+    expect(await chamar()).toEqual({ok: true});
+    expect(mock).toHaveBeenCalledWith(caminho);
+  });
+
+  it.each([
+    ['saudeIa', 503, () => fonteApi.saudeIa()],
+    ['checklist', 404, () => fonteApi.checklist(ID)],
+    ['anotacoes', 404, () => fonteApi.anotacoes(ID)],
+  ] as const)('%s com %i devolve null', async (_nome, status, chamar) => {
+    simularFetch(respostaJson({detail: 'x'}, status));
+    expect(await chamar()).toBeNull();
+  });
+
+  it.each([
+    [
+      'marcarEtapa',
+      () => fonteApi.marcarEtapa(ID, {etapa: 'resultado', resultado: 'vencemos'}),
+      `/api/acompanhamento/${ID}`,
+      'PUT',
+      '{"etapa":"resultado","resultado":"vencemos"}',
+    ],
+    [
+      'marcarItem',
+      () => fonteApi.marcarItem(ID, 'Atestado', true),
+      `/api/checklist/${ID}`,
+      'PUT',
+      '{"item":"Atestado","feito":true}',
+    ],
+    ['adiar', () => fonteApi.adiar(ID, '2026-12-03'), `/api/adiar/${ID}`, 'PUT', '{"ate":"2026-12-03"}'],
+    ['anotar', () => fonteApi.anotar(ID, 'oi'), `/api/anotacoes/${ID}`, 'POST', '{"texto":"oi"}'],
+    [
+      'contestar',
+      () => fonteApi.contestar(ID, {campo: 'consorcio', tipo: 'errado'}),
+      `/api/contestacoes/${ID}`,
+      'POST',
+      '{"campo":"consorcio","tipo":"errado"}',
+    ],
+    [
+      'salvarVisao',
+      () => fonteApi.salvarVisao('Obras/SP 1', 'uf=SP'),
+      '/api/visoes/Obras%2FSP%201',
+      'PUT',
+      '{"consulta":"uf=SP"}',
+    ],
+  ] as const)('%s grava com corpo JSON e devolve o que a API gravou', async (_nome, chamar, caminho, method, body) => {
+    const mock = simularFetch(respostaJson({gravado: true}));
+    expect(await chamar()).toEqual({gravado: true});
+    expect(mock).toHaveBeenCalledWith(caminho, {method, headers: JSON_TIPO, body});
+  });
+
+  it.each([
+    ['limparEtapa', () => fonteApi.limparEtapa(ID), `/api/acompanhamento/${ID}`],
+    ['tirarItem', () => fonteApi.tirarItem(ID, 'Certidão & CND'), `/api/checklist/${ID}?item=Certid%C3%A3o+%26+CND`],
+    ['desfazerAdiar', () => fonteApi.desfazerAdiar(ID), `/api/adiar/${ID}`],
+    ['apagarAnotacao', () => fonteApi.apagarAnotacao(ID, 12), `/api/anotacoes/${ID}/12`],
+    ['apagarVisao', () => fonteApi.apagarVisao('Obras SP'), '/api/visoes/Obras%20SP'],
+  ] as const)('%s faz DELETE e aceita 204', async (_nome, chamar, caminho) => {
+    const mock = simularFetch(new Response(null, {status: 204}));
+    await expect(chamar()).resolves.toBeUndefined();
+    expect(mock).toHaveBeenCalledWith(caminho, {method: 'DELETE'});
+  });
+
+  it('409 na etapa vira ErroFonte com o status', async () => {
+    simularFetch(respostaJson({detail: 'a etapa só pode ser registrada...'}, 409));
+    await expect(fonteApi.marcarEtapa(ID, {etapa: 'proposta_enviada'})).rejects.toMatchObject({
+      name: 'ErroFonte',
+      status: 409,
+    });
+  });
+
+  it('a recusa de uma escrita leva o detalhe da API, que vira a frase da tela', async () => {
+    const detalhe = 'você já tem 50 anotações neste edital: apague alguma das suas antes de escrever outra';
+    simularFetch(respostaJson({detail: detalhe}, 409));
+    const erro: unknown = await fonteApi.anotar(ID, 'mais uma').catch((e: unknown) => e);
+    expect(erro).toMatchObject({name: 'ErroFonte', status: 409, detalhe});
+    expect(statusDoErro(erro)).toBe(409);
+    expect(mensagemDoErro(erro, 'padrão')).toBe(
+      'Você já tem 50 anotações neste edital: apague alguma das suas antes de escrever outra.',
+    );
+  });
+
+  it('sem detalhe em texto (422 do FastAPI, corpo vazio, erro de fora) vale a frase padrão', async () => {
+    simularFetch(
+      respostaJson({detail: [{loc: ['body', 'texto'], msg: 'String should have at most 1000'}]}, 422),
+      new Response('', {status: 500}),
+    );
+    const invalido: unknown = await fonteApi.anotar(ID, 'x').catch((e: unknown) => e);
+    expect(invalido).toMatchObject({status: 422, detalhe: undefined});
+    expect(mensagemDoErro(invalido, 'padrão')).toBe('padrão');
+    const semCorpo: unknown = await fonteApi.anotar(ID, 'x').catch((e: unknown) => e);
+    expect(semCorpo).toMatchObject({status: 500, detalhe: undefined});
+    expect(mensagemDoErro(new Error('sem rede'), 'padrão')).toBe('padrão');
+    expect(statusDoErro(new Error('sem rede'))).toBeUndefined();
+    // Frase que já termina com pontuação não ganha outro ponto.
+    expect(mensagemDoErro(new ErroFonte('x', 409, 'já existe!'), 'padrão')).toBe('Já existe!');
+  });
+
+  it('agendaDoEdital busca o .ics com o token e devolve o arquivo', async () => {
+    sessao.token = 'tok';
+    const ics = 'BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n';
+    const mock = simularFetch(new Response(ics, {headers: {'Content-Type': 'text/calendar'}}));
+    const arquivo = await fonteApi.agendaDoEdital(ID);
+    sessao.token = null;
+    expect(await arquivo.text()).toBe(ics);
+    expect(mock).toHaveBeenCalledWith(`/api/agenda/${ID}.ics`, {
+      headers: {Authorization: 'Bearer tok'},
+    });
+  });
+
+  it('agendaDoEdital com 404 vira ErroFonte', async () => {
+    simularFetch(respostaJson({detail: 'edital não encontrado'}, 404));
+    await expect(fonteApi.agendaDoEdital(ID)).rejects.toMatchObject({status: 404});
   });
 });

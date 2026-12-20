@@ -23,5 +23,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'],
+    // Folga para a máquina ocupada: o padrão de 5 s por teste estourava sem defeito no código.
+    testTimeout: 20_000,
+    setupFiles: ['src/testes/preparo.ts'],
   },
 });

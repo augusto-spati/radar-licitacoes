@@ -7,18 +7,37 @@ import {ToggleButton, ToggleButtonGroup} from '@astryxdesign/core/ToggleButton';
 import {borderVars, colorVars, spacingVars} from '@astryxdesign/core/theme/tokens.stylex';
 import {ROTULOS_TRIAGEM, quemTriou} from '../dados/formatos';
 import type {EstadoTriagem, Triagem} from '../dados/tipos';
-import type {ResultadoTriagem} from '../dados/useTriagem';
+import {
+  ehFalhaDeTriagem,
+  type FalhaDeTriagem,
+  type ResultadoTriagem,
+  TRIAGEM_COM_ETAPA,
+} from '../dados/useTriagem';
 
 type Props = {
   idPublico: string;
   triagem: Triagem | null;
   aoMudar: (estado: EstadoTriagem | null, motivo?: string | null) => Promise<ResultadoTriagem>;
+  /**
+   * Por que a triagem não pode mudar agora (o edital tem etapa gravada e a API recusaria com
+   * 409): com ele os botões ficam desabilitados e a frase aparece abaixo deles.
+   */
+  bloqueio?: string;
 };
 
+/**
+ * O `bloqueio` do edital com etapa gravada (proposta enviada ou resultado): a API recusaria
+ * mudar a triagem (409). `null` sem etapa. Vale no Edital, na prévia do Hoje e nos atalhos.
+ */
+export const BLOQUEIO_POR_ETAPA = 'Desfaça a etapa antes de mudar a triagem';
+export const bloqueioPorEtapa = (etapa: string | null | undefined): string | undefined =>
+  etapa === null || etapa === undefined ? undefined : BLOQUEIO_POR_ETAPA;
+
 const DESFAZER_MS = 10_000;
-const FALHAS: Record<'erro' | 'limite', string> = {
+const FALHAS: Record<FalhaDeTriagem, string> = {
   erro: 'Não foi possível salvar a triagem. Ela voltou ao que era.',
   limite: 'Muitas alterações seguidas. Espere alguns segundos e tente de novo.',
+  etapa: TRIAGEM_COM_ETAPA,
 };
 
 const estilos = stylex.create({
@@ -89,42 +108,71 @@ const VISIVEL: Partial<Record<EstadoTriagem, string>> = {participar: 'Participar
 const ehDoGrupo = (v: unknown): v is 'avaliando' | 'participar' =>
   v === 'avaliando' || v === 'participar';
 
-/** Triagem do edital: Avaliando / Vamos participar, "Não vamos" à parte, e o aviso com Desfazer. */
-export function TriagemEdital({idPublico, triagem, aoMudar}: Props) {
+/**
+ * O aviso de uma mudança gravada, com "Desfazer" por 10 s, e o aviso de falha. Um aviso por
+ * `chave`: o novo (inclusive o de falha) troca o anterior no lugar.
+ */
+export function useAvisoDesfazer() {
   const mostrar = useToast();
-  const estado = triagem?.estado ?? null;
-  // Um aviso por edital: o novo (inclusive o de falha) troca o anterior no lugar.
-  const avisar = (opcoes: ToastOptions) => mostrar({...opcoes, uniqueID: `triagem-${idPublico}`});
+  const avisar = (chave: string, opcoes: ToastOptions) => mostrar({...opcoes, uniqueID: chave});
+  return {
+    feito(chave: string, texto: string, aoDesfazer: () => void) {
+      const fechar = avisar(chave, {
+        body: texto,
+        autoHideDuration: DESFAZER_MS,
+        endContent: (
+          <Button
+            label="Desfazer"
+            variant="ghost"
+            size="md"
+            onClick={() => {
+              fechar();
+              aoDesfazer();
+            }}
+          />
+        ),
+      });
+    },
+    falhou: (chave: string, texto: string) => void avisar(chave, {type: 'error', body: texto}),
+  };
+}
+
+/**
+ * Muda a triagem e mostra o aviso com "Desfazer" (ou a falha). Serve aos botões e aos
+ * atalhos de teclado, para os dois avisarem igual.
+ */
+export function useMudarTriagem({idPublico, triagem, aoMudar}: Props) {
+  const aviso = useAvisoDesfazer();
+  const chave = `triagem-${idPublico}`;
   const conferir = (resultado: ResultadoTriagem) => {
     // 'obsoleto' (resposta superada por um toque mais novo) não avisa: quem manda é o último.
-    if (resultado === 'erro' || resultado === 'limite')
-      avisar({type: 'error', body: FALHAS[resultado]});
+    if (ehFalhaDeTriagem(resultado)) aviso.falhou(chave, FALHAS[resultado]);
   };
 
   const mudar = (novo: EstadoTriagem | null) => {
     const anterior = triagem;
-    const fechar = avisar({
-      body: novo === null ? 'Triagem removida.' : `Marcado como ${ROTULOS_TRIAGEM[novo]}.`,
-      autoHideDuration: DESFAZER_MS,
-      endContent: (
-        <Button
-          label="Desfazer"
-          variant="ghost"
-          size="md"
-          onClick={() => {
-            fechar();
-            void aoMudar(anterior?.estado ?? null, anterior?.motivo ?? null).then(conferir);
-          }}
-        />
-      ),
-    });
+    aviso.feito(
+      chave,
+      novo === null ? 'Triagem removida.' : `Marcado como ${ROTULOS_TRIAGEM[novo]}.`,
+      () => void aoMudar(anterior?.estado ?? null, anterior?.motivo ?? null).then(conferir),
+    );
     void aoMudar(novo).then(conferir);
   };
+  return mudar;
+}
+
+/** Triagem do edital: Avaliando / Vamos participar, "Não vamos" à parte, e o aviso com Desfazer. */
+export function TriagemEdital(props: Props) {
+  const {triagem, bloqueio} = props;
+  const bloqueada = bloqueio !== undefined;
+  const estado = triagem?.estado ?? null;
+  const mudar = useMudarTriagem(props);
 
   const opcao = (valor: 'avaliando' | 'participar') => (
     <ToggleButton
       label={ROTULOS_TRIAGEM[valor]}
       value={valor}
+      isDisabled={bloqueada}
       xstyle={[
         estilos.alvo,
         estilos.contorno,
@@ -144,6 +192,7 @@ export function TriagemEdital({idPublico, triagem, aoMudar}: Props) {
           type="single"
           label="Triagem"
           size="lg"
+          isDisabled={bloqueada}
           xstyle={estilos.grupo}
           value={ehDoGrupo(estado) ? estado : null}
           onChange={v => mudar(ehDoGrupo(v) ? v : null)}>
@@ -153,6 +202,7 @@ export function TriagemEdital({idPublico, triagem, aoMudar}: Props) {
         <ToggleButton
           label={ROTULOS_TRIAGEM.nao_vamos}
           size="lg"
+          isDisabled={bloqueada}
           xstyle={[
             estilos.alvo,
             estilos.contorno,
@@ -167,6 +217,11 @@ export function TriagemEdital({idPublico, triagem, aoMudar}: Props) {
       {triagem !== null && (
         <Text type="supporting" color="secondary">
           {quemTriou(triagem)}
+        </Text>
+      )}
+      {bloqueada && (
+        <Text type="supporting" color="secondary">
+          {bloqueio}
         </Text>
       )}
     </VStack>

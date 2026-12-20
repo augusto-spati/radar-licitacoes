@@ -1,8 +1,10 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
+import {statusDoErro} from './fonteApi';
 
 export type Carga<T> =
   | {estado: 'carregando'}
-  | {estado: 'erro'}
+  // `status`: o da resposta, quando a falha foi uma recusa da API (422 num filtro, por exemplo).
+  | {estado: 'erro'; status?: number}
   | {estado: 'pronto'; dados: T};
 
 /**
@@ -53,10 +55,11 @@ export function useCarga<T>(
           setCarga({estado: 'pronto', dados});
           setAtualizando(false);
         },
-        () => {
+        (erro: unknown) => {
           if (!vale) return;
           comDados.current = false;
-          setCarga({estado: 'erro'});
+          const status = statusDoErro(erro);
+          setCarga(status === undefined ? {estado: 'erro'} : {estado: 'erro', status});
           setAtualizando(false);
         },
       );

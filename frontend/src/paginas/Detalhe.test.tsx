@@ -2,20 +2,40 @@
 import {act, cleanup, fireEvent, screen, within} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import type {Fonte} from '../dados/fonte';
-import type {Analise, Historico, ReferenciaPreco} from '../dados/tipos';
-import {edital, fonteFalsa, municipioMercado, renderizar} from '../testes/apoio';
+import type {Analise, EditalDetalhe, Historico, ReferenciaPreco} from '../dados/tipos';
+import {
+  analiseSemItens,
+  edital,
+  fonteFalsa,
+  municipioMercado,
+  prepararDownload,
+  renderizar,
+  simularDialogo,
+} from '../testes/apoio';
 import {Detalhe} from './Detalhe';
 
 afterEach(cleanup);
 
 const ID = 'pncp~13127340000120-1-000036/2025';
 // A lista navega com o id codificado num segmento só (%2F no lugar da barra).
-const abrir = (obter: (id: string) => Promise<ReturnType<typeof edital> | null>, consulta = '') =>
+// `consulta` leva os filtros da lista e a aba (`?aba=precos`); `id` troca o edital pedido.
+const abrirFonte = (parcial: Partial<Fonte>, consulta = '', id = ID) =>
   renderizar(<Detalhe />, {
-    fonte: fonteFalsa({obter}),
-    endereco: `/edital/${encodeURIComponent(ID)}${consulta}`,
+    fonte: fonteFalsa(parcial),
+    endereco: `/edital/${encodeURIComponent(id)}${consulta}`,
     padrao: '/edital/:id',
   });
+const abrir = (obter: Fonte['obter'], consulta = '') => abrirFonte({obter}, consulta);
+
+// O objeto é o título da página (e aparece de novo na aba Análise): o título diz que carregou.
+const ORGAO = 'SERVIÇO AUTÔNOMO DE ÁGUA E ESGOTO';
+const OBJETO = 'Execução de rede de esgoto no bairro Centro';
+const tituloVisivel = () => screen.getByRole('heading', {level: 1, name: OBJETO});
+const titulo = () => screen.findByRole('heading', {level: 1, name: OBJETO});
+const linkEditais = () => screen.getByRole('link', {name: 'Editais'}).getAttribute('href');
+// As abas são botões; a aberta leva `aria-current`.
+const abaAberta = (rotulo: string) => screen.getByRole('button', {name: rotulo, current: true});
+const PRECOS = '?aba=precos';
 
 const valorDe = (rotulo: string) =>
   screen.getByText(rotulo, {selector: 'dt'}).nextElementSibling?.textContent;
@@ -39,11 +59,7 @@ const abrirDescartado = (motivo: string | null, triar: Fonte['triar']) => {
       alterado_em: '2026-11-28T10:00:00-03:00',
     },
   });
-  renderizar(<Detalhe />, {
-    fonte: fonteFalsa({obter: async () => descartado, triar}),
-    endereco: `/edital/${encodeURIComponent(ID)}`,
-    padrao: '/edital/:id',
-  });
+  abrirFonte({obter: async () => descartado, triar});
 };
 
 const valorDoMotivo = async () =>
@@ -54,11 +70,11 @@ describe('Detalhe', () => {
     const obter = vi.fn(async () => edital());
     abrir(obter, '?linha=redes&uf=SP');
 
-    expect(await screen.findByText('Execução de rede de esgoto no bairro Centro')).toBeTruthy();
+    expect(await titulo()).toBeTruthy();
     expect(obter).toHaveBeenCalledWith(ID);
-    expect(screen.getByRole('heading', {level: 1}).textContent).toBe(
-      'SERVIÇO AUTÔNOMO DE ÁGUA E ESGOTO',
-    );
+    // O órgão fecha a trilha e segue nos dados do edital.
+    expect(within(screen.getByRole('navigation', {name: 'Caminho'})).getByText(ORGAO)).toBeTruthy();
+    expect(valorDe('Órgão')).toBe(ORGAO);
     expect(valorDe('CNPJ do órgão')).toBe('13.127.340/0001-20');
     expect(valorDe('Município/UF')).toBe('Holambra/SP');
     expect(valorDe('Modalidade')).toBe('Concorrência - Eletrônica');
@@ -79,10 +95,8 @@ describe('Detalhe', () => {
     expect(origem.getAttribute('rel')).toContain('noopener');
 
     expect(screen.getByRole('heading', {level: 2, name: 'Aderência à FR'})).toBeTruthy();
-    // "Voltar" leva os filtros de volta para a lista.
-    expect(screen.getByRole('link', {name: /Voltar/}).getAttribute('href')).toBe(
-      '/editais?linha=redes&uf=SP',
-    );
+    // "Editais", na trilha, leva os filtros de volta para a lista.
+    expect(linkEditais()).toBe('/editais?linha=redes&uf=SP');
   });
 
   it('detalhe_campos_nulos_mostram_traco', async () => {
@@ -98,15 +112,16 @@ describe('Detalhe', () => {
       }),
     );
 
-    await screen.findByText('Execução de rede de esgoto no bairro Centro');
+    await titulo();
     expect(valorDe('Município/UF')).toBe('—');
     expect(valorDe('Valor estimado')).toBe('—');
     expect(valorDe('Abertura das propostas')).toBe('—');
     expect(valorDe('Encerramento das propostas')).toBe('—');
-    expect(valorDe('Linhas de serviço')).toBe('—');
+    // Sem linha de serviço, o cabeçalho não mostra token nenhum.
+    expect(screen.queryByText('Redes')).toBeNull();
     // Sem link (a API já manda o de reserva): o front não monta um por conta própria.
     expect(screen.queryByRole('link', {name: /Abrir no/})).toBeNull();
-    expect(screen.getByRole('link', {name: /Voltar/}).getAttribute('href')).toBe('/editais');
+    expect(linkEditais()).toBe('/editais');
   });
 
   it('detalhe_valor_e_municipio_tirados_do_edital', async () => {
@@ -114,7 +129,7 @@ describe('Detalhe', () => {
       edital({uf: 'PR', municipio: 'Curitiba', municipio_do_edital: true, valor_do_edital: true}),
     );
 
-    await screen.findByText('Execução de rede de esgoto no bairro Centro');
+    await titulo();
     expect(valorDe('Município/UF')).toBe('Curitiba/PR (lido pela IA no edital, a conferir)');
     expect(valorDe('Valor estimado')).toBe('R$ 845 mil (lido pela IA no edital, a conferir)');
   });
@@ -122,7 +137,7 @@ describe('Detalhe', () => {
   it('detalhe_orcamento_sigiloso', async () => {
     abrir(async () => edital({valor_estimado: null, orcamento_sigiloso: true}));
 
-    await screen.findByText('Execução de rede de esgoto no bairro Centro');
+    await titulo();
     expect(valorDe('Valor estimado')).toBe('sigiloso');
   });
 
@@ -138,13 +153,14 @@ describe('Detalhe', () => {
       estimado_do_processo: false,
       desconto: '0.1455',
     };
-    abrir(async () => edital({proponentes: [proposta]}));
+    abrir(async () => edital({proponentes: [proposta]}), PRECOS);
     expect(await screen.findByRole('heading', {name: 'Propostas desta licitação'})).toBeTruthy();
     expect(screen.getByText('CONSTRUTORA MOGNO LTDA')).toBeTruthy();
     cleanup();
 
-    abrir(async () => edital());
-    await screen.findByText('Execução de rede de esgoto no bairro Centro');
+    abrir(async () => edital(), PRECOS);
+    await titulo();
+    expect(abaAberta('Preços e concorrência')).toBeTruthy();
     expect(screen.queryByRole('heading', {name: 'Propostas desta licitação'})).toBeNull();
   });
 
@@ -152,7 +168,7 @@ describe('Detalhe', () => {
     'link %j (vazio ou sem http) não vira botão: o front não monta link por conta própria',
     async link => {
       abrir(async () => edital({link_origem: link}));
-      await screen.findByText('Execução de rede de esgoto no bairro Centro');
+      await titulo();
       expect(screen.queryByRole('link', {name: /Abrir no/})).toBeNull();
     },
   );
@@ -165,13 +181,9 @@ describe('Detalhe', () => {
         link_origem: 'https://www.sanepar.com.br/licitacao/detalhe/345/26',
       }),
     );
-    renderizar(<Detalhe />, {
-      fonte: fonteFalsa({obter}),
-      endereco: `/edital/${encodeURIComponent('sanepar~OE-345/26')}`,
-      padrao: '/edital/:id',
-    });
+    abrirFonte({obter}, '', 'sanepar~OE-345/26');
 
-    expect(await screen.findByText('Execução de rede de esgoto no bairro Centro')).toBeTruthy();
+    expect(await titulo()).toBeTruthy();
     expect(obter).toHaveBeenCalledWith('sanepar~OE-345/26');
     expect(valorDe('Fonte')).toBe('Sanepar');
     expect(valorDe('Identificador na fonte')).toBe('OE-345/26');
@@ -183,7 +195,10 @@ describe('Detalhe', () => {
   it('detalhe_inexistente_mostra_nao_encontrado', async () => {
     abrir(async () => null);
     expect(await screen.findByText('Edital não encontrado')).toBeTruthy();
-    expect(screen.getByRole('link', {name: /Voltar/})).toBeTruthy();
+    // Sem edital, a trilha continua levando de volta à lista.
+    expect(linkEditais()).toBe('/editais');
+    expect(screen.queryByRole('heading', {level: 1})).toBeNull();
+    expect(screen.queryByRole('button', {name: 'Análise'})).toBeNull();
   });
 
   it('erro ao carregar oferece tentar de novo, que repete a chamada', async () => {
@@ -196,7 +211,7 @@ describe('Detalhe', () => {
 
     fireEvent.click(screen.getByRole('button', {name: 'Tentar de novo'}));
 
-    expect(await screen.findByText('Execução de rede de esgoto no bairro Centro')).toBeTruthy();
+    expect(await titulo()).toBeTruthy();
     expect(obter).toHaveBeenCalledTimes(2);
     expect(obter).toHaveBeenLastCalledWith(ID);
     // O título visível some (a região viva do Astryx pode guardar o anúncio).
@@ -247,24 +262,17 @@ describe('Detalhe', () => {
     });
     expect(await valorDoMotivo()).toBe('Prazo curto');
     await act(async () => fireEvent.click(screen.getByRole('button', {name: 'Salvar motivo'})));
+    // O Astryx mantém o texto do aviso também no tooltip do campo.
     expect(
-      await screen.findByText('Não foi possível salvar o motivo. Tente de novo.'),
-    ).toBeTruthy();
+      (await screen.findAllByText('Não foi possível salvar o motivo. Tente de novo.')).length,
+    ).toBeGreaterThan(0);
     // Voltou ao que estava gravado.
     expect(screen.getByText('Motivo: Prazo curto')).toBeTruthy();
   });
 });
 
 const analise = (parcial: Partial<Analise> = {}): Analise => ({
-  id_publico: ID,
-  modelo: 'amazon.nova-lite-v1:0',
-  versao_prompt: 'v1',
-  criada_em: '2026-11-27T12:05:00+00:00',
-  veredito: 'verificar',
-  incompleta: false,
-  aviso: 'Segundo o que foi extraído do edital por IA.',
-  documentos_lidos: 1,
-  documentos_disponiveis: 1,
+  ...analiseSemItens(ID),
   itens: [
     {
       campo: 'capital_social_minimo',
@@ -318,11 +326,7 @@ const analise = (parcial: Partial<Analise> = {}): Analise => ({
 
 describe('Detalhe: aderência (análise por IA)', () => {
   const abrirCom = (analiseFn: Fonte['analise']) =>
-    renderizar(<Detalhe />, {
-      fonte: fonteFalsa({obter: async () => edital(), analise: analiseFn}),
-      endereco: `/edital/${encodeURIComponent(ID)}`,
-      padrao: '/edital/:id',
-    });
+    abrirFonte({obter: async () => edital(), analise: analiseFn});
 
   it('sem análise diz que ainda não foi analisado', async () => {
     const pedir = vi.fn(async () => null);
@@ -521,10 +525,13 @@ describe('Detalhe: aderência (análise por IA)', () => {
     );
     expect(await screen.findByRole('heading', {name: 'Riscos e pagamento'})).toBeTruthy();
     expect(screen.getByText(/Informativo: não muda o veredito/)).toBeTruthy();
-    expect(screen.getByText('Sessão pública')).toBeTruthy();
-    expect(screen.getByText('10/12/2026 às 09:30')).toBeTruthy();
+    // Os prazos lidos aparecem na análise e, ao lado, na lista de prazos do edital.
+    expect(screen.getAllByText('Sessão pública')).toHaveLength(2);
+    expect(screen.getAllByText('10/12/2026 às 09:30')).toHaveLength(2);
+    expect(valorDe('Sessão pública')).toBe('10/12/2026 às 09:30');
     expect(screen.getByText('Limite para impugnação')).toBeTruthy();
-    expect(screen.getByText('até 3 dias úteis antes da abertura')).toBeTruthy();
+    expect(screen.getAllByText('até 3 dias úteis antes da abertura')).toHaveLength(2);
+    expect(valorDe('Impugnação')).toBe('até 3 dias úteis antes da abertura');
     // Pagamento vem antes de penalidade, qualquer que seja a ordem da API.
     const grupos = screen.getAllByText(/^(Pagamento|Penalidade|BDI do orçamento do órgão)$/);
     expect(grupos.map(g => g.textContent)).toEqual([
@@ -599,7 +606,7 @@ describe('Detalhe: aderência (análise por IA)', () => {
       .mockResolvedValueOnce(null);
     abrirCom(pedir);
     expect(await screen.findByText('Não foi possível carregar a análise')).toBeTruthy();
-    expect(screen.getByText('Execução de rede de esgoto no bairro Centro')).toBeTruthy();
+    expect(tituloVisivel()).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: 'Tentar de novo'}));
     expect(await screen.findByText(/Este edital ainda não foi analisado/)).toBeTruthy();
     expect(pedir).toHaveBeenCalledTimes(2);
@@ -686,15 +693,9 @@ const regua = (parcial: Partial<Historico['reguas'][number]>) => ({
 });
 
 describe('Detalhe: histórico do órgão', () => {
+  // O histórico fica na aba "Preços e concorrência".
   const abrirCom = (historicoFn: Fonte['historico']) =>
-    renderizar(<Detalhe />, {
-      fonte: fonteFalsa({
-        obter: async () => edital(),
-        historico: historicoFn,
-      }),
-      endereco: `/edital/${encodeURIComponent(ID)}`,
-      padrao: '/edital/:id',
-    });
+    abrirFonte({obter: async () => edital(), historico: historicoFn}, PRECOS);
 
   it('com histórico mostra contagens, quem vence, últimas, régua e limite', async () => {
     const pedir = vi.fn(async () => historico());
@@ -894,8 +895,8 @@ describe('Detalhe: histórico do órgão', () => {
       .mockResolvedValueOnce(historico());
     abrirCom(pedir);
     expect(await screen.findByText('Não foi possível carregar o histórico')).toBeTruthy();
-    expect(screen.getByText('Execução de rede de esgoto no bairro Centro')).toBeTruthy();
-    expect(screen.getByRole('heading', {level: 2, name: 'Aderência à FR'})).toBeTruthy();
+    expect(tituloVisivel()).toBeTruthy();
+    expect(screen.getByRole('heading', {level: 2, name: 'Dados do edital'})).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: 'Tentar de novo'}));
     expect(await screen.findByText(/^12 licitações/)).toBeTruthy();
     expect(pedir).toHaveBeenCalledTimes(2);
@@ -937,8 +938,8 @@ describe('Detalhe: preços de referência', () => {
     precos: Fonte['precos'],
     extra: {historico?: Fonte['historico']; valor?: string | null; valorDoEdital?: boolean} = {},
   ) =>
-    renderizar(<Detalhe />, {
-      fonte: fonteFalsa({
+    abrirFonte(
+      {
         obter: async () =>
           edital({
             uf: 'PE',
@@ -947,11 +948,15 @@ describe('Detalhe: preços de referência', () => {
           }),
         precos,
         ...(extra.historico ? {historico: extra.historico} : {}),
-      }),
-      endereco: `/edital/${encodeURIComponent(ID)}`,
-      padrao: '/edital/:id',
-    });
-  const textos = (linha: HTMLElement) => within(linha).getAllByRole('cell').map(c => c.textContent);
+      },
+      PRECOS,
+    );
+  // Célula com o texto curto à vista e o detalhe no tooltip.
+  const comTooltip = (celula: HTMLElement, curto: string, detalhe: string) => {
+    expect(within(celula).getByText(curto)).toBeTruthy();
+    expect(within(celula).getByText(detalhe)).toBeTruthy();
+    expect(celula.textContent).toBe(curto + detalhe);
+  };
 
   it('mostra a tabela por serviço: amostras, quartis, desconto e data-base/fonte', async () => {
     const pedir = vi.fn(async () => ({uf: 'PE', referencias: [referencia()]}));
@@ -975,7 +980,8 @@ describe('Detalhe: preços de referência', () => {
       'Data-base e fonte',
     ]);
     const [, linha] = tabela.getAllByRole('row');
-    expect(textos(linha!)).toEqual([
+    const celulas = within(linha!).getAllByRole('cell');
+    expect(celulas.slice(0, 8).map(c => c.textContent)).toEqual([
       'Rede de água · PVC DN 150 · fornecimento e assentamento',
       'm',
       '14',
@@ -984,18 +990,14 @@ describe('Detalhe: preços de referência', () => {
       '182,40',
       '210,00',
       '320,00',
-      '17% · 9 proc.',
-      '05/2025–06/2025 · PE',
     ]);
-    // O detalhe do desconto e a fonte ficam no tooltip.
-    fireEvent.focus(screen.getByText('17% · 9 proc.'));
-    expect(
-      await screen.findByText(
-        'contratado R$ 151,10 sobre estimado R$ 190,00 dos mesmos itens, 9 processos',
-      ),
-    ).toBeTruthy();
-    fireEvent.focus(screen.getByText('05/2025–06/2025 · PE'));
-    expect(await screen.findByText('preços de 05/2025 a 06/2025, PE (TCE-PE)')).toBeTruthy();
+    // O detalhe do desconto e a fonte ficam no tooltip, que o Astryx mantém na própria célula.
+    comTooltip(
+      celulas[8]!,
+      '17% · 9 proc.',
+      'contratado R$ 151,10 sobre estimado R$ 190,00 dos mesmos itens, 9 processos',
+    );
+    comTooltip(celulas[9]!, '05/2025–06/2025 · PE', 'preços de 05/2025 a 06/2025, PE (TCE-PE)');
     expect(screen.queryByText(/na UF do edital/)).toBeNull();
     expect(screen.getByText(/^Estimado é o preço do órgão, com BDI, por unidade/)).toBeTruthy();
     expect(screen.queryByText('menos de 3')).toBeNull();
@@ -1044,22 +1046,19 @@ describe('Detalhe: preços de referência', () => {
     }));
     expect(await screen.findByText('Escavação mecânica de vala · 1,5 a 3 m')).toBeTruthy();
     const [, primeira, segunda] = screen.getAllByRole('row');
-    const celulas = textos(primeira!);
-    expect(celulas[0]).toBe('Escavação mecânica de vala · 1,5 a 3 mmenos de 3 amostras');
-    expect(celulas[1]).toBe('m³');
-    expect(celulas[2]).toBe('1');
-    expect(celulas[5]).toBe('1.234,50');
-    expect(celulas[8]).toBe('—');
-    expect(celulas[9]).toBe('sem data-base · MG, PE*');
+    const celulas = within(primeira!).getAllByRole('cell');
+    expect(celulas[0]!.textContent).toBe('Escavação mecânica de vala · 1,5 a 3 mmenos de 3 amostras');
+    expect([1, 2, 5, 8].map(i => celulas[i]!.textContent)).toEqual(['m³', '1', '1.234,50', '—']);
+    comTooltip(
+      celulas[9]!,
+      'sem data-base · MG, PE*',
+      'sem data-base, MG, PE (planilhas de editais do PNCP, TCE-PE)',
+    );
     // O aviso de fora da UF sai das linhas e vira uma nota só, acima da tabela.
     expect(
       screen.getByText(
         '* 1 serviço sem dados na UF do edital (SP): o preço vem das UFs indicadas.',
       ),
-    ).toBeTruthy();
-    fireEvent.focus(screen.getByText('sem data-base · MG, PE*'));
-    expect(
-      await screen.findByText('sem data-base, MG, PE (planilhas de editais do PNCP, TCE-PE)'),
     ).toBeTruthy();
     expect(screen.getAllByText('menos de 3 amostras')).toHaveLength(1);
     expect(screen.getByText(/^Com menos de 3 amostras a referência não basta sozinha/)).toBeTruthy();
@@ -1163,14 +1162,13 @@ describe('Detalhe: preços de referência', () => {
 
   it('objeto sem como saber diz "se for obra"; fornecimento comum não tem piso', async () => {
     const abrirObjeto = (objeto: string) =>
-      renderizar(<Detalhe />, {
-        fonte: fonteFalsa({
+      abrirFonte(
+        {
           obter: async () => edital({objeto, linhas: ['perdas']}),
           historico: async () => historico(),
-        }),
-        endereco: `/edital/${encodeURIComponent(ID)}`,
-        padrao: '/edital/:id',
-      });
+        },
+        PRECOS,
+      );
     abrirObjeto('Pesquisa de vazamentos não visíveis');
     expect(
       await screen.findByText(
@@ -1248,7 +1246,7 @@ describe('Detalhe: preços de referência', () => {
       .mockResolvedValueOnce({uf: 'PE', referencias: [referencia()]});
     abrirCom(pedir);
     expect(await screen.findByText('Não foi possível carregar os preços')).toBeTruthy();
-    expect(screen.getByText('Execução de rede de esgoto no bairro Centro')).toBeTruthy();
+    expect(tituloVisivel()).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: 'Tentar de novo'}));
     expect(await screen.findByText('182,40')).toBeTruthy();
     expect(pedir).toHaveBeenCalledTimes(2);
@@ -1257,11 +1255,7 @@ describe('Detalhe: preços de referência', () => {
 
 describe('Detalhe: mercado do município', () => {
   const abrirComMercado = (mercadoDoEdital: Fonte['mercadoDoEdital']) =>
-    renderizar(<Detalhe />, {
-      fonte: fonteFalsa({obter: async () => edital(), mercadoDoEdital}),
-      endereco: `/edital/${encodeURIComponent(ID)}`,
-      padrao: '/edital/:id',
-    });
+    abrirFonte({obter: async () => edital(), mercadoDoEdital});
 
   it('mostra os indicadores do município numa linha dos dados do edital', async () => {
     const mercadoDoEdital = vi.fn<Fonte['mercadoDoEdital']>(async () => ({
@@ -1299,7 +1293,7 @@ describe('Detalhe: mercado do município', () => {
   it('sem indicador para o município, a linha não aparece', async () => {
     abrirComMercado(async () => ({municipio: null, origem: null}));
 
-    await screen.findByText('Execução de rede de esgoto no bairro Centro');
+    await titulo();
     expect(screen.queryByText(/^Mercado de /)).toBeNull();
   });
 });
@@ -1307,16 +1301,410 @@ describe('Detalhe: mercado do município', () => {
 describe('Detalhe: pontos contestáveis', () => {
   it('pede os pontos do edital e mostra o bloco sem derrubar a página se falhar', async () => {
     const pedir = vi.fn<Fonte['contestaveis']>().mockRejectedValue(new Error('500'));
-    renderizar(<Detalhe />, {
-      fonte: fonteFalsa({obter: async () => edital(), contestaveis: pedir}),
-      endereco: `/edital/${encodeURIComponent(ID)}`,
-      padrao: '/edital/:id',
-    });
+    abrirFonte({obter: async () => edital(), contestaveis: pedir}, '?aba=impugnacao');
     expect(
       await screen.findByText('Não foi possível carregar os pontos contestáveis'),
     ).toBeTruthy();
     expect(pedir).toHaveBeenCalledWith(ID);
     expect(screen.getByRole('heading', {level: 2, name: 'Pontos contestáveis'})).toBeTruthy();
-    expect(screen.getByText('Execução de rede de esgoto no bairro Centro')).toBeTruthy();
+    expect(tituloVisivel()).toBeTruthy();
+  });
+});
+
+describe('Detalhe: cabeçalho, fatos e abas', () => {
+  const ROTULOS_DAS_ABAS = ['Análise', 'Preços e concorrência', 'Planilha', 'Impugnação', 'Checklist'];
+  const endereco = () => screen.getByRole('status', {name: 'endereço'}).textContent;
+  // Fonte que conta o que cada parte da tela pediu.
+  const espias = () => ({
+    obter: vi.fn<Fonte['obter']>(async () => edital()),
+    analise: vi.fn<Fonte['analise']>(async () => null),
+    historico: vi.fn<Fonte['historico']>(async () => null),
+    precos: vi.fn<Fonte['precos']>(async () => null),
+    planilha: vi.fn<Fonte['planilha']>(async () => null),
+    contestaveis: vi.fn<Fonte['contestaveis']>(async () => null),
+  });
+  const abrirEspiando = async (consulta = '') => {
+    const fonte = espias();
+    abrirFonte(fonte, consulta);
+    await titulo();
+    return fonte;
+  };
+
+  it('o título é o objeto do edital e a trilha volta à lista sem a aba', async () => {
+    await abrirEspiando('?linha=redes&aba=precos&uf=SP');
+    expect(screen.getByRole('heading', {level: 1}).textContent).toBe(OBJETO);
+    expect(linkEditais()).toBe('/editais?linha=redes&uf=SP');
+  });
+
+  it('sem `aba` abre em Análise e não pede preços, planilha nem pontos contestáveis', async () => {
+    const fonte = await abrirEspiando();
+    const abas = within(screen.getByRole('navigation', {name: 'Tabs'}));
+    expect(abas.getAllByRole('button')).toHaveLength(ROTULOS_DAS_ABAS.length);
+    for (const rotulo of ROTULOS_DAS_ABAS) {
+      expect(abas.getByRole('button', {name: rotulo})).toBeTruthy();
+    }
+    expect(abaAberta('Análise')).toBeTruthy();
+    expect(screen.getByRole('heading', {level: 2, name: 'Aderência à FR'})).toBeTruthy();
+    expect(screen.getByRole('heading', {level: 2, name: 'Objeto'})).toBeTruthy();
+    // A análise e o histórico servem ao topo: carregam sempre, uma vez.
+    expect(fonte.analise).toHaveBeenCalledTimes(1);
+    expect(fonte.historico).toHaveBeenCalledTimes(1);
+    expect(fonte.precos).not.toHaveBeenCalled();
+    expect(fonte.planilha).not.toHaveBeenCalled();
+    expect(fonte.contestaveis).not.toHaveBeenCalled();
+  });
+
+  it('`?aba=planilha` abre a Planilha e só então pede a planilha', async () => {
+    const fonte = await abrirEspiando('?aba=planilha');
+    expect(abaAberta('Planilha')).toBeTruthy();
+    expect(await screen.findByRole('heading', {level: 2, name: 'Planilha do edital'})).toBeTruthy();
+    expect(fonte.planilha).toHaveBeenCalledWith(ID);
+    expect(fonte.precos).not.toHaveBeenCalled();
+    expect(fonte.contestaveis).not.toHaveBeenCalled();
+    // O que é da aba Análise sai da tela.
+    expect(screen.queryByRole('heading', {level: 2, name: 'Aderência à FR'})).toBeNull();
+  });
+
+  it('`aba` desconhecida cai em Análise', async () => {
+    const fonte = await abrirEspiando('?aba=xyz');
+    expect(abaAberta('Análise')).toBeTruthy();
+    expect(screen.getByRole('heading', {level: 2, name: 'Aderência à FR'})).toBeTruthy();
+    expect(fonte.planilha).not.toHaveBeenCalled();
+  });
+
+  it('trocar de aba vai para a consulta, mantém os filtros e carrega o que a aba pede', async () => {
+    const fonte = await abrirEspiando('?uf=SP');
+    fireEvent.click(screen.getByRole('button', {name: 'Preços e concorrência'}));
+    expect(await screen.findByRole('heading', {level: 2, name: 'Preços de referência'})).toBeTruthy();
+    expect(endereco()).toBe(`/edital/${encodeURIComponent(ID)}?uf=SP&aba=precos`);
+    expect(fonte.precos).toHaveBeenCalledWith(ID);
+    fireEvent.click(screen.getByRole('button', {name: 'Impugnação'}));
+    expect(await screen.findByRole('heading', {level: 2, name: 'Pontos contestáveis'})).toBeTruthy();
+    expect(fonte.contestaveis).toHaveBeenCalledWith(ID);
+    // Voltar à Análise tira a aba da consulta; o histórico não é pedido de novo.
+    fireEvent.click(screen.getByRole('button', {name: 'Análise'}));
+    expect(await screen.findByRole('heading', {level: 2, name: 'Aderência à FR'})).toBeTruthy();
+    expect(endereco()).toBe(`/edital/${encodeURIComponent(ID)}?uf=SP`);
+    expect(fonte.historico).toHaveBeenCalledTimes(1);
+    expect(fonte.obter).toHaveBeenCalledTimes(1);
+  });
+
+  it('"O que mudou" só aparece quando o edital tem mudanças', async () => {
+    abrir(async () => edital());
+    await titulo();
+    expect(screen.queryByRole('heading', {name: 'O que mudou'})).toBeNull();
+    cleanup();
+
+    abrir(async () =>
+      edital({
+        mudancas: [
+          {
+            momento: '2026-11-10T07:00:00-03:00',
+            campo: 'situacao',
+            valor_anterior: 'Divulgada no PNCP',
+            valor_novo: 'Suspensa',
+            tipo_documento: null,
+            origem: 'coleta',
+            relevante: true,
+          },
+        ],
+      }),
+    );
+    expect(await screen.findByRole('heading', {level: 2, name: 'O que mudou'})).toBeTruthy();
+    expect(screen.getByText('Situação: Divulgada no PNCP → Suspensa')).toBeTruthy();
+  });
+
+  it('a faixa de fatos mostra o corte provável só com régua aplicável no histórico', async () => {
+    const abrirCom = (reguas: Historico['reguas'], consulta = '') =>
+      abrirFonte(
+        {obter: async () => edital(), historico: async () => historico({reguas})},
+        consulta,
+      );
+    // 845 mil × (1 − 24%), pela régua da linha do edital (Redes).
+    abrirCom(historico().reguas);
+    expect(await screen.findByText('Corte provável')).toBeTruthy();
+    expect(screen.getByText('R$ 642 mil')).toBeTruthy();
+    expect(screen.getByText('pelo desconto mediano do órgão')).toBeTruthy();
+    cleanup();
+
+    // Régua de outra linha (Perdas): com o histórico já na tela, o fato não aparece.
+    abrirCom([regua({casos: 40, mediana: '0.10', poucos_casos: false})], PRECOS);
+    expect(await screen.findByText(/^12 licitações/)).toBeTruthy();
+    expect(screen.getByText('Propostas até')).toBeTruthy();
+    expect(screen.queryByText('Corte provável')).toBeNull();
+  });
+});
+
+describe('Detalhe: etapa e checklist', () => {
+  simularDialogo();
+  const participando = (acompanhamento: EditalDetalhe['acompanhamento'] = null) =>
+    edital({
+      triagem: {
+        estado: 'participar',
+        motivo: null,
+        alterado_por: 'ana',
+        alterado_em: '2026-11-28T10:00:00-03:00',
+      },
+      acompanhamento,
+    });
+  const ENVIADA: NonNullable<EditalDetalhe['acompanhamento']> = {
+    etapa: 'proposta_enviada',
+    resultado: null,
+    motivo: null,
+    observacao: null,
+    alterado_por: 'ana',
+    alterado_em: '2026-11-29T09:00:00-03:00',
+  };
+  const BLOQUEIO = 'Desfaça a etapa antes de mudar a triagem';
+  const botoesDaTriagem = () =>
+    ['Avaliando', 'Vamos participar', 'Não vamos'].map(
+      nome => screen.getByRole('button', {name: nome}) as HTMLButtonElement,
+    );
+  // O Astryx desabilita com `aria-disabled` (o botão continua alcançável pelo teclado).
+  const bloqueado = (b: HTMLButtonElement) => b.disabled || b.getAttribute('aria-disabled') === 'true';
+  const clicar = (nome: string) =>
+    act(async () => fireEvent.click(screen.getByRole('button', {name: nome})));
+
+  it('a etapa só aparece com a triagem em "Vamos participar"', async () => {
+    abrir(async () => edital());
+    await titulo();
+    expect(screen.queryByRole('heading', {level: 2, name: 'Etapa'})).toBeNull();
+    await clicar('Vamos participar');
+    expect(screen.getByRole('heading', {level: 2, name: 'Etapa'})).toBeTruthy();
+    expect(screen.getByRole('button', {name: 'Proposta enviada'})).toBeTruthy();
+    // Sem etapa gravada a triagem continua livre.
+    expect(botoesDaTriagem().some(bloqueado)).toBe(false);
+    expect(screen.queryByText(BLOQUEIO)).toBeNull();
+  });
+
+  it('com etapa gravada mostra a etapa e a triagem fica desabilitada, com a explicação', async () => {
+    const triar = ecoar();
+    const limparTriagem = vi.fn<Fonte['limparTriagem']>(async () => undefined);
+    abrirFonte({obter: async () => participando(ENVIADA), triar, limparTriagem});
+    await titulo();
+    expect(screen.getByText('Registrado por ana em 29/11/2026 09:00')).toBeTruthy();
+    expect(botoesDaTriagem().every(bloqueado)).toBe(true);
+    expect(screen.getByText(BLOQUEIO)).toBeTruthy();
+    // Tocar num botão desabilitado não chama a API (que responderia 409).
+    for (const nome of ['Avaliando', 'Vamos participar', 'Não vamos']) await clicar(nome);
+    expect(triar).not.toHaveBeenCalled();
+    expect(limparTriagem).not.toHaveBeenCalled();
+  });
+
+  it('marcar "Proposta enviada" grava, bloqueia a triagem e o Desfazer libera de novo', async () => {
+    const marcarEtapa = vi.fn<Fonte['marcarEtapa']>(async () => ENVIADA);
+    const limparEtapa = vi.fn<Fonte['limparEtapa']>(async () => undefined);
+    abrirFonte({obter: async () => participando(), marcarEtapa, limparEtapa});
+    await titulo();
+    await clicar('Proposta enviada');
+    expect(marcarEtapa).toHaveBeenCalledWith(ID, {etapa: 'proposta_enviada'});
+    expect(screen.getByRole('button', {name: 'Resultado: vencemos'})).toBeTruthy();
+    expect(botoesDaTriagem().every(bloqueado)).toBe(true);
+
+    await clicar('Voltar para Vamos participar');
+    expect(limparEtapa).toHaveBeenCalledWith(ID);
+    expect(botoesDaTriagem().some(bloqueado)).toBe(false);
+    expect(screen.queryByText(BLOQUEIO)).toBeNull();
+  });
+
+  it('"perdemos" pede o motivo e grava o resultado', async () => {
+    const marcarEtapa = vi.fn<Fonte['marcarEtapa']>(async (_id, e) => ({...ENVIADA, ...e}) as never);
+    abrirFonte({obter: async () => participando(ENVIADA), marcarEtapa});
+    await titulo();
+    await clicar('Resultado: perdemos…');
+    const dialogo = within(screen.getByRole('dialog', {hidden: true}));
+    await act(async () => fireEvent.click(dialogo.getByLabelText('Preço')));
+    await act(async () =>
+      fireEvent.click(dialogo.getByText('Registrar resultado').closest('button') as HTMLElement),
+    );
+    expect(marcarEtapa).toHaveBeenCalledWith(ID, {
+      etapa: 'resultado',
+      resultado: 'perdemos',
+      motivo: 'preco',
+      observacao: null,
+    });
+    expect(await screen.findByText('Motivo: Preço')).toBeTruthy();
+    expect(screen.getByRole('button', {name: 'Desfazer o resultado'})).toBeTruthy();
+  });
+
+  it('a aba Checklist só pede o checklist quando é aberta', async () => {
+    const checklist = vi.fn<Fonte['checklist']>(async () => ({
+      itens: [{item: 'Certidão negativa', feito: false, por: 'ana', em: '2026-11-28T10:00:00-03:00'}],
+      sugestoes: [],
+    }));
+    abrirFonte({obter: async () => edital(), checklist});
+    await titulo();
+    expect(checklist).not.toHaveBeenCalled();
+    await clicar('Checklist');
+    expect(screen.getByRole('status', {name: 'endereço'}).textContent).toContain('?aba=checklist');
+    expect(await screen.findByRole('checkbox', {name: 'Certidão negativa'})).toBeTruthy();
+    expect(checklist).toHaveBeenCalledWith(ID);
+    expect(screen.getByText('0 de 1 pronto')).toBeTruthy();
+  });
+
+  it('`?aba=checklist` abre direto no checklist', async () => {
+    abrirFonte({obter: async () => edital()}, '?aba=checklist');
+    await titulo();
+    expect(abaAberta('Checklist')).toBeTruthy();
+    expect(await screen.findByLabelText('Novo item')).toBeTruthy();
+  });
+});
+
+describe('Detalhe: ver depois, agenda e anotações', () => {
+  simularDialogo();
+  const noAviso = () => within(screen.getByRole('region', {hidden: true}));
+  const clicar = (nome: string) =>
+    act(async () => fireEvent.click(screen.getByRole('button', {name: nome})));
+
+  it('edital sem triagem tem "Ver depois"; adiado mostra até quando e "Desfazer"', async () => {
+    vi.useFakeTimers({toFake: ['Date']});
+    vi.setSystemTime(new Date('2026-11-26T12:00:00-03:00'));
+    try {
+      const adiar = vi.fn<Fonte['adiar']>(async (_id, ate) => ({ate, por: 'ana', em: ''}));
+      const desfazerAdiar = vi.fn<Fonte['desfazerAdiar']>(async () => undefined);
+      abrirFonte({obter: async () => edital(), adiar, desfazerAdiar});
+      await titulo();
+      await clicar('Ver depois');
+      await clicar('7 dias');
+      expect(adiar).toHaveBeenCalledExactlyOnceWith(ID, '2026-12-03');
+      expect(screen.getByText('Adiado até 03/12')).toBeTruthy();
+      // O controle já diz e desfaz: no edital não há aviso de sucesso por cima.
+      expect(screen.queryByText('Adiado até 03/12.')).toBeNull();
+      await clicar('Desfazer');
+      expect(desfazerAdiar).toHaveBeenCalledExactlyOnceWith(ID);
+      expect(screen.getByRole('button', {name: 'Ver depois'})).toBeTruthy();
+      cleanup();
+
+      // A falha avisa.
+      abrirFonte({
+        obter: async () => edital(),
+        adiar: async () => {
+          throw new Error('A API respondeu 500');
+        },
+      });
+      await titulo();
+      await clicar('Ver depois');
+      await clicar('3 dias');
+      expect(
+        await noAviso().findByText('Não foi possível salvar o "ver depois". Ele voltou ao que era.'),
+      ).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('edital que já veio adiado mostra "Adiado até"', async () => {
+    abrir(async () => edital({adiado_ate: '2026-12-09'}));
+    await titulo();
+    expect(screen.getByText('Adiado até 09/12')).toBeTruthy();
+    expect(screen.queryByRole('button', {name: 'Ver depois'})).toBeNull();
+  });
+
+  it('com triagem o "Ver depois" não aparece (nem o "Adiado até"), e some ao triar', async () => {
+    const triagem = {estado: 'avaliando', motivo: null, alterado_por: 'ana', alterado_em: ''} as const;
+    abrir(async () => edital({triagem, adiado_ate: '2026-12-09'}));
+    await titulo();
+    expect(screen.queryByRole('button', {name: 'Ver depois'})).toBeNull();
+    expect(screen.queryByText(/^Adiado até/)).toBeNull();
+    cleanup();
+
+    abrirFonte({obter: async () => edital(), triar: ecoar()});
+    await titulo();
+    expect(screen.getByRole('button', {name: 'Ver depois'})).toBeTruthy();
+    await clicar('Avaliando');
+    expect(screen.queryByRole('button', {name: 'Ver depois'})).toBeNull();
+  });
+
+  it('adiado que foi triado e voltou a "sem triagem" não diz mais "Adiado até" (triar apaga)', async () => {
+    abrirFonte({obter: async () => edital({adiado_ate: '2026-12-09'}), triar: ecoar()});
+    await titulo();
+    expect(screen.getByText('Adiado até 09/12')).toBeTruthy();
+    await clicar('Avaliando');
+    expect(screen.queryByText(/^Adiado até/)).toBeNull();
+    // Tocar de novo na opção marcada remove a triagem.
+    await clicar('Avaliando');
+    expect(screen.queryByText(/^Adiado até/)).toBeNull();
+    expect(screen.getByRole('button', {name: 'Ver depois'})).toBeTruthy();
+  });
+
+  it('"Pôr na agenda" busca o .ics na fonte e baixa com o nome do edital', async () => {
+    const {clique, blob, nome} = prepararDownload();
+    const arquivo = new Blob(['BEGIN:VCALENDAR'], {type: 'text/calendar'});
+    const agendaDoEdital = vi.fn<Fonte['agendaDoEdital']>(async () => arquivo);
+    abrirFonte({obter: async () => edital(), agendaDoEdital});
+    await titulo();
+    await clicar('Pôr na agenda');
+    expect(agendaDoEdital).toHaveBeenCalledExactlyOnceWith(ID);
+    expect(clique).toHaveBeenCalledTimes(1);
+    expect(blob()).toBe(arquivo);
+    expect(nome()).toBe('prazos-13127340000120-1-000036-2025.ics');
+    clique.mockRestore();
+  });
+
+  it('falha ao baixar a agenda avisa e não baixa nada', async () => {
+    const {clique} = prepararDownload();
+    abrirFonte({
+      obter: async () => edital(),
+      agendaDoEdital: async () => {
+        throw new Error('A API respondeu 500');
+      },
+    });
+    await titulo();
+    await clicar('Pôr na agenda');
+    expect(
+      await noAviso().findByText('Não foi possível baixar a agenda. Tente de novo.'),
+    ).toBeTruthy();
+    expect(clique).not.toHaveBeenCalled();
+    clique.mockRestore();
+  });
+
+  it('as anotações do edital aparecem na página e dá para anotar', async () => {
+    const anotar = vi.fn<Fonte['anotar']>(async (_id, texto) => ({
+      id: 7,
+      texto,
+      por: 'ana',
+      em: '2026-11-28T10:15:00-03:00',
+      minha: true,
+    }));
+    const anotacoes = vi.fn<Fonte['anotacoes']>(async () => []);
+    abrirFonte({obter: async () => edital(), anotacoes, anotar});
+    await titulo();
+    expect(await screen.findByRole('heading', {level: 2, name: 'Anotações'})).toBeTruthy();
+    expect(anotacoes).toHaveBeenCalledWith(ID);
+    fireEvent.change(screen.getByLabelText('Nova anotação'), {target: {value: 'Ligar para o órgão'}});
+    await clicar('Anotar');
+    expect(anotar).toHaveBeenCalledExactlyOnceWith(ID, 'Ligar para o órgão');
+    expect(screen.getByText('ana · 28/11/2026 10:15')).toBeTruthy();
+  });
+
+  it('na aba Análise, "Está errado" registra a contestação deste edital', async () => {
+    const contestar = vi.fn<Fonte['contestar']>(async (_id, c) => ({
+      campo: c.campo,
+      trecho: c.trecho ?? '',
+      tipo: c.tipo,
+      texto: c.texto ?? null,
+      por: 'ana',
+      em: '2026-11-29T09:00:00-03:00',
+    }));
+    abrirFonte({obter: async () => edital(), analise: async () => analise(), contestar});
+    await titulo();
+    fireEvent.click(await screen.findByRole('button', {name: 'Está errado: Capital social mínimo'}));
+    const dialogo = within(screen.getByRole('dialog', {hidden: true}));
+    await act(async () =>
+      fireEvent.click(dialogo.getByText('Registrar').closest('button') as HTMLElement),
+    );
+    expect(contestar).toHaveBeenCalledExactlyOnceWith(ID, {
+      campo: 'capital_social_minimo',
+      trecho: 'capital social mínimo de R$ 100.000,00',
+      tipo: 'errado',
+      texto: null,
+    });
+    // A contestação feita agora sobrevive à troca de aba (a análise é carregada uma vez só).
+    const APONTADO = 'Apontado por ana, 29/11/2026 09:00: A leitura está errada';
+    expect(screen.getByText(APONTADO)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', {name: 'Preços e concorrência'}));
+    expect(screen.queryByText(APONTADO)).toBeNull();
+    fireEvent.click(screen.getByRole('button', {name: 'Análise'}));
+    expect(screen.getByText(APONTADO)).toBeTruthy();
   });
 });

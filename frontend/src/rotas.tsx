@@ -7,13 +7,18 @@ export type Rota = {
   caminho: string;
   nome: string;
   noMenu: boolean;
+  /** Seção do menu lateral; sem grupo, o item fica no topo. `sistema` é a última seção. */
+  grupo?: 'prospeccao' | 'sistema';
   elemento: ComponentType;
 };
 
-// O painel e a lista são a porta de entrada e vêm no pacote inicial (sem ida e volta a
-// mais). Detalhe, login, contratos a vencer, mercado, "Vai sair" e diários viram pedaços
-// próprios do build (import dinâmico): quem abre a lista não baixa os outros. O App põe o
+// "Hoje" e a lista são a porta de entrada e vêm no pacote inicial (sem ida e volta a
+// mais). Acompanhamento, detalhe, login, contratos a vencer, mercado, "Vai sair", diários e saúde
+// viram pedaços próprios do build (import dinâmico): quem abre a lista não baixa os outros. O App põe o
 // <Suspense> em volta.
+const Acompanhamento = lazy(() =>
+  import('./paginas/Acompanhamento').then(m => ({default: m.Acompanhamento})),
+);
 const Detalhe = lazy(() => import('./paginas/Detalhe').then(m => ({default: m.Detalhe})));
 const VaiSair = lazy(() => import('./paginas/VaiSair').then(m => ({default: m.VaiSair})));
 const Entrar = lazy(() => import('./paginas/Entrar').then(m => ({default: m.Entrar})));
@@ -22,19 +27,38 @@ const ContratosAVencer = lazy(() =>
 );
 const Mercado = lazy(() => import('./paginas/Mercado').then(m => ({default: m.Mercado})));
 const Diarios = lazy(() => import('./paginas/Diarios').then(m => ({default: m.Diarios})));
+const Saude = lazy(() => import('./paginas/Saude').then(m => ({default: m.Saude})));
 
-// Lista fechada das rotas da v1. É o único arquivo que importa páginas e
-// também alimenta o menu do Shell. Rota nova só com pedido explícito.
+// Lista fechada das rotas. É o único arquivo que importa páginas e também alimenta o menu
+// lateral do Shell, na ordem em que aparecem aqui: os sem `grupo` no topo, os de
+// `prospeccao` na seção Prospecção e os de `sistema` na seção Sistema, no fim. Rota nova só
+// com pedido explícito.
 export const rotas: readonly Rota[] = [
-  {caminho: '/', nome: 'Painel', noMenu: true, elemento: Painel},
+  {caminho: '/', nome: 'Hoje', noMenu: true, elemento: Painel},
   {caminho: '/editais', nome: 'Editais', noMenu: true, elemento: Lista},
-  {caminho: '/contratos', nome: 'Contratos a vencer', noMenu: true, elemento: ContratosAVencer},
-  {caminho: '/mercado', nome: 'Mercado', noMenu: true, elemento: Mercado},
+  // O que foi marcado, por etapa: da avaliação ao resultado.
+  {caminho: '/acompanhamento', nome: 'Acompanhamento', noMenu: true, elemento: Acompanhamento},
   {caminho: '/edital/:id', nome: 'Edital', noMenu: false, elemento: Detalhe},
-  {caminho: '/vai-sair', nome: 'Vai sair', noMenu: true, elemento: VaiSair},
+  {caminho: '/vai-sair', nome: 'Vai sair', noMenu: true, grupo: 'prospeccao', elemento: VaiSair},
+  {
+    caminho: '/contratos',
+    nome: 'Contratos a vencer',
+    noMenu: true,
+    grupo: 'prospeccao',
+    elemento: ContratosAVencer,
+  },
+  {caminho: '/mercado', nome: 'Mercado', noMenu: true, grupo: 'prospeccao', elemento: Mercado},
+  // Avisos dos diários oficiais (Querido Diário).
+  {
+    caminho: '/diarios',
+    nome: 'Diários oficiais',
+    noMenu: true,
+    grupo: 'prospeccao',
+    elemento: Diarios,
+  },
+  // Se cada fonte foi lida e de quando é o dado (o selo do rodapé do menu também leva aqui).
+  {caminho: '/saude', nome: 'Saúde das coletas', noMenu: true, grupo: 'sistema', elemento: Saude},
   {caminho: '/entrar', nome: 'Entrar', noMenu: false, elemento: Entrar},
-  // Avisos dos diários oficiais (Querido Diário): fora do menu, com link no painel.
-  {caminho: '/diarios', nome: 'Diários oficiais', noMenu: false, elemento: Diarios},
   // Captura todo o resto (fica por último, fora do menu).
   {caminho: '*', nome: 'Página não encontrada', noMenu: false, elemento: NaoEncontrada},
 ];
