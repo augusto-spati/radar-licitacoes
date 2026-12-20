@@ -8,6 +8,7 @@ import type {
   Linha,
   PrazoProcesso,
   MunicipioMercado,
+  Regua,
   Triagem,
   UF,
 } from './tipos';
@@ -532,3 +533,29 @@ export const ATRIBUICAO_DIARIOS = {
   nota:
     'Só campos extraídos do diário (tipo, números, datas e órgão): o texto dele não é reproduzido; o objeto mostrado é o do edital casado.',
 } as const;
+
+/** A régua de desconto que vale para o edital: a primeira de uma linha dele, com mediana e casos. */
+export function reguaDoEdital<R extends Pick<Regua, 'linha' | 'mediana' | 'poucos_casos'>>(
+  linhas: readonly string[],
+  reguas: readonly R[],
+): R | undefined {
+  return reguas.find(
+    r => r.linha !== null && linhas.includes(r.linha) && r.mediana !== null && !r.poucos_casos,
+  );
+}
+
+/**
+ * Valor estimado menos o desconto mediano de quem vence no órgão: usa a primeira régua de
+ * uma linha do edital que tenha mediana e casos suficientes. Sem valor ou sem régua, null.
+ */
+export function corteProvavel(
+  valorEstimado: string | null,
+  linhas: readonly string[],
+  reguas: readonly Pick<Regua, 'linha' | 'mediana' | 'poucos_casos'>[],
+): number | null {
+  const valor = valorEstimado === null || valorEstimado.trim() === '' ? NaN : Number(valorEstimado);
+  if (!Number.isFinite(valor)) return null;
+  const regua = reguaDoEdital(linhas, reguas);
+  const mediana = regua?.mediana == null ? NaN : Number(regua.mediana);
+  return Number.isFinite(mediana) ? valor * (1 - mediana) : null;
+}

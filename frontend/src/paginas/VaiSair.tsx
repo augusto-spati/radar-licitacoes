@@ -6,6 +6,7 @@ import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {proportional, Table, type TableColumn} from '@astryxdesign/core/Table';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {ToggleButton, ToggleButtonGroup} from '@astryxdesign/core/ToggleButton';
+import {AbasProspeccao} from '../componentes/AbasProspeccao';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {FiltrosEditais} from '../componentes/FiltrosEditais';
 import {baixarCsv} from '../dados/csv';
@@ -109,8 +110,9 @@ export function VaiSair() {
   return (
     <Layout
       header={
-        <LayoutHeader hasDivider padding={6}>
-          <VStack gap={1}>
+        <LayoutHeader padding={6}>
+          <VStack gap={3}>
+            <AbasProspeccao atual="/vai-sair" />
             <Heading level={1}>Vai sair</Heading>
             <Text type="supporting" color="secondary">
               O que os órgãos planejam contratar, pelo Plano de Contratações Anual publicado no PNCP.

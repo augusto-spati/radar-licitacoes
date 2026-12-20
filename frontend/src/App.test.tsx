@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {Suspense, createElement} from 'react';
-import {cleanup, fireEvent, screen} from '@testing-library/react';
+import {cleanup, fireEvent, screen, within} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {tituloDaRota} from './App';
 import type {Fonte} from './dados/fonte';
@@ -49,8 +49,11 @@ describe('rotas reais', () => {
       ufs: ['SP'],
     });
 
-    fireEvent.click(screen.getAllByRole('link', {name: /^Abrir edital/})[0]);
-    const voltar = await screen.findByRole('link', {name: /Voltar/});
-    expect(voltar.getAttribute('href')).toBe('/editais?linha=redes&uf=SP');
+    // O objeto da primeira linha da tabela abre o edital; a trilha volta para a lista filtrada.
+    fireEvent.click(within(await screen.findByRole('table')).getAllByRole('link')[0]);
+    // A página do edital chega por import dinâmico: a espera padrão de 1 s não basta.
+    await screen.findByRole('navigation', {name: 'Caminho'}, {timeout: 10_000});
+    const volta = within(screen.getByRole('navigation', {name: 'Caminho'})).getByRole('link');
+    expect(volta.getAttribute('href')).toBe('/editais?linha=redes&uf=SP');
   });
 });

@@ -2,6 +2,7 @@ import {describe, expect, expectTypeOf, it} from 'vitest';
 import type {Linha, UF} from './tipos';
 import {
   naturezaDoObjeto,
+  corteProvavel,
   LINHAS,
   UFS,
   ehLinha,
@@ -409,5 +410,41 @@ describe('API antiga sem o campo', () => {
   it('formatarPercentual e formatarReais aceitam undefined', () => {
     expect(formatarPercentual(undefined)).toBe('—');
     expect(formatarReais(undefined)).toBe('—');
+  });
+});
+
+describe('corteProvavel', () => {
+  const regua = (parcial: {linha?: string | null; mediana?: string | null; poucos_casos?: boolean}) => ({
+    linha: 'redes',
+    mediana: '0.11',
+    poucos_casos: false,
+    ...parcial,
+  });
+
+  it('valor estimado menos o desconto mediano da régua da linha', () => {
+    expect(corteProvavel('1000000', ['redes'], [regua({})])).toBe(890000);
+    // A primeira régua que serve é a que vale: a de outra linha fica de fora.
+    expect(
+      corteProvavel('1000000', ['perdas', 'redes'], [regua({linha: 'esgoto', mediana: '0.50'}), regua({})]),
+    ).toBe(890000);
+  });
+
+  it('sem valor estimado não há corte', () => {
+    expect(corteProvavel(null, ['redes'], [regua({})])).toBeNull();
+    expect(corteProvavel(' ', ['redes'], [regua({})])).toBeNull();
+    expect(corteProvavel('sigiloso', ['redes'], [regua({})])).toBeNull();
+  });
+
+  it('sem régua da linha do edital não há corte', () => {
+    expect(corteProvavel('1000000', ['redes'], [])).toBeNull();
+    expect(corteProvavel('1000000', ['redes'], [regua({linha: 'perdas'})])).toBeNull();
+    expect(corteProvavel('1000000', ['redes'], [regua({linha: null})])).toBeNull();
+    expect(corteProvavel('1000000', [], [regua({})])).toBeNull();
+  });
+
+  it('régua com poucos casos ou sem mediana não dá corte', () => {
+    expect(corteProvavel('1000000', ['redes'], [regua({poucos_casos: true})])).toBeNull();
+    expect(corteProvavel('1000000', ['redes'], [regua({mediana: null})])).toBeNull();
+    expect(corteProvavel('1000000', ['redes'], [regua({mediana: 'x'})])).toBeNull();
   });
 });

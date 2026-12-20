@@ -89,10 +89,12 @@ const VISIVEL: Partial<Record<EstadoTriagem, string>> = {participar: 'Participar
 const ehDoGrupo = (v: unknown): v is 'avaliando' | 'participar' =>
   v === 'avaliando' || v === 'participar';
 
-/** Triagem do edital: Avaliando / Vamos participar, "Não vamos" à parte, e o aviso com Desfazer. */
-export function TriagemEdital({idPublico, triagem, aoMudar}: Props) {
+/**
+ * Muda a triagem e mostra o aviso com "Desfazer" (ou a falha). Serve aos botões e aos
+ * atalhos de teclado, para os dois avisarem igual.
+ */
+export function useMudarTriagem({idPublico, triagem, aoMudar}: Props) {
   const mostrar = useToast();
-  const estado = triagem?.estado ?? null;
   // Um aviso por edital: o novo (inclusive o de falha) troca o anterior no lugar.
   const avisar = (opcoes: ToastOptions) => mostrar({...opcoes, uniqueID: `triagem-${idPublico}`});
   const conferir = (resultado: ResultadoTriagem) => {
@@ -120,6 +122,14 @@ export function TriagemEdital({idPublico, triagem, aoMudar}: Props) {
     });
     void aoMudar(novo).then(conferir);
   };
+  return mudar;
+}
+
+/** Triagem do edital: Avaliando / Vamos participar, "Não vamos" à parte, e o aviso com Desfazer. */
+export function TriagemEdital(props: Props) {
+  const {triagem} = props;
+  const estado = triagem?.estado ?? null;
+  const mudar = useMudarTriagem(props);
 
   const opcao = (valor: 'avaliando' | 'participar') => (
     <ToggleButton

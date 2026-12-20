@@ -3,7 +3,7 @@ import {cleanup, screen} from '@testing-library/react';
 import {afterEach, describe, expect, it} from 'vitest';
 import type {AderenciaEmpresa} from '../dados/tipos';
 import {edital, fonteFalsa, renderizar} from '../testes/apoio';
-import {CartaoEdital} from './CartaoEdital';
+import {FilaEditais} from './FilaEditais';
 import {PontuacaoAderencia} from './PontuacaoAderencia';
 
 const ENCAIXE: AderenciaEmpresa = {
@@ -80,27 +80,36 @@ describe('PontuacaoAderencia', () => {
   });
 });
 
-describe('CartaoEdital com encaixe', () => {
+describe('FilaEditais com encaixe', () => {
   const agora = new Date('2026-11-26T12:00:00-03:00');
+  const mostrar = (aderencia?: AderenciaEmpresa) =>
+    renderizar(
+      <FilaEditais
+        editais={[edital({aderencia})]}
+        agora={agora}
+        comAderencia
+        selecionado={null}
+        hrefDe={() => '/x'}
+      />,
+      {fonte: fonteFalsa()},
+    );
+  const corDoSelo = (texto: string) =>
+    screen.getByText(texto).closest('[data-color]')?.getAttribute('data-color');
 
   it('mostra o número do encaixe quando a API manda', () => {
-    renderizar(<CartaoEdital edital={edital({aderencia: ENCAIXE})} href="/x" agora={agora} />, {
-      fonte: fonteFalsa(),
-    });
+    mostrar(ENCAIXE);
 
-    expect(screen.getByText('encaixe 35')).toBeTruthy();
+    expect(corDoSelo('encaixe 35')).toBe('blue');
   });
 
-  it('com porta fora, o número diz "fora"', () => {
-    renderizar(<CartaoEdital edital={edital({aderencia: FORA})} href="/x" agora={agora} />, {
-      fonte: fonteFalsa(),
-    });
+  it('com porta fora, o número diz "fora" e fica vermelho', () => {
+    mostrar(FORA);
 
-    expect(screen.getByText('encaixe 30 · fora')).toBeTruthy();
+    expect(corDoSelo('encaixe 30 · fora')).toBe('red');
   });
 
-  it('sem encaixe, nada muda no cartão', () => {
-    renderizar(<CartaoEdital edital={edital()} href="/x" agora={agora} />, {fonte: fonteFalsa()});
+  it('sem encaixe, nada muda na linha', () => {
+    mostrar();
 
     expect(screen.queryByText(/encaixe/)).toBeNull();
   });

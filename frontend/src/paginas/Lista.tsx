@@ -1,43 +1,59 @@
-import * as stylex from '@stylexjs/stylex';
-import {EmptyState} from '@astryxdesign/core/EmptyState';
-import {Grid} from '@astryxdesign/core/Grid';
-import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
 import {Button} from '@astryxdesign/core/Button';
+import {EmptyState} from '@astryxdesign/core/EmptyState';
+import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
+import {Tab, TabList} from '@astryxdesign/core/TabList';
 import {Heading, Text} from '@astryxdesign/core/Text';
-import {spacingVars} from '@astryxdesign/core/theme/tokens.stylex';
-import {ToggleButton} from '@astryxdesign/core/ToggleButton';
 import {AvisoDesatualizado} from '../componentes/AvisoDesatualizado';
-import {CartaoEdital} from '../componentes/CartaoEdital';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {FiltrosEditais} from '../componentes/FiltrosEditais';
-import {PrioridadeCriterios} from '../componentes/PrioridadeCriterios';
+import {OrdemCriterios} from '../componentes/OrdemCriterios';
 import {type Ordenacao, TabelaEditais} from '../componentes/TabelaEditais';
 import type {Filtros} from '../dados/fonte';
 import {useFonte} from '../dados/FonteContext';
-import {ROTULOS_TRIAGEM, ehFiltroTriagem, ehFiltroVeredito} from '../dados/formatos';
+import {DIAS_RETA_FINAL, ROTULOS_TRIAGEM, ehFiltroTriagem, ehFiltroVeredito} from '../dados/formatos';
 import type {FiltroTriagem} from '../dados/tipos';
 import {useCarga} from '../dados/useCarga';
 import {useFiltrosDaUrl} from '../dados/useFiltrosDaUrl';
 import {usePrioridade} from '../dados/usePrioridade';
 import {useTriagem} from '../dados/useTriagem';
 
-// Uma coluna no celular (390 px), mais colunas conforme a tela abre.
-const COLUNAS = {minWidth: 280, max: 3} as const;
-
-// Alvo de toque de 44 px no botão da tabela: --spacing-11 (2,75rem).
-const estilos = stylex.create({alvo: {minHeight: spacingVars['--spacing-11']}});
-
-// `?visao=tabela` mostra a tabela compacta; sem ela (o padrão), os cartões. É só apresentação:
-// não vai para a API nem recarrega a lista.
-const VISAO = 'visao';
-// A ordenação por coluna da tabela também é só apresentação (no navegador, sobre o carregado).
+// A ordenação por coluna é só apresentação (no navegador, sobre o carregado): não vai para a
+// API nem recarrega a lista. `visao` é da tela antiga (cartões ou tabela) e é ignorado.
 const ORDENAR = 'ordenar';
 const SENTIDO = 'sentido';
-const SO_APRESENTACAO = [VISAO, ORDENAR, SENTIDO];
+const SO_APRESENTACAO = ['visao', ORDENAR, SENTIDO];
 
-// "Mostrar todos" tira o recorte; o `nao_vamos` tem o próprio botão e fica.
-const CHAVES_RECORTE = ['encerra_em_dias', 'novos', 'veredito', 'triagem'];
+// O recorte da lista (o que as abas trocam); linha e UF são filtros à parte e ficam.
+const CHAVES_RECORTE = ['encerra_em_dias', 'novos', 'veredito', 'triagem', 'nao_vamos'];
+
+type Visao = {valor: string; rotulo: string; recorte: Record<string, string[]>; soComPerfil?: boolean};
+
+// As abas: cada uma é um recorte pronto. Uma URL com outro recorte (a de um contador do
+// "Hoje", por exemplo) não marca aba nenhuma e mostra o recorte em texto.
+const VISOES: Visao[] = [
+  {valor: 'abertos', rotulo: 'Abertos', recorte: {}},
+  {valor: 'novos', rotulo: 'Novos', recorte: {novos: ['true']}},
+  {
+    valor: 'semana',
+    rotulo: `Encerram em ${DIAS_RETA_FINAL} dias`,
+    recorte: {encerra_em_dias: [String(DIAS_RETA_FINAL)]},
+  },
+  {valor: 'aptos', rotulo: 'Aptos', recorte: {veredito: ['apto']}, soComPerfil: true},
+  {valor: 'descartados', rotulo: 'Descartados', recorte: {triagem: ['nao_vamos']}},
+];
+const OUTRO_RECORTE = 'outro';
+
+const mesmosValores = (a: string[], b: string[]) =>
+  a.length === b.length && a.every((valor, i) => valor === b[i]);
+
+/** A aba do recorte em vigor (só os valores já validados); nenhuma bate: `OUTRO_RECORTE`. */
+function visaoDoRecorte(recorte: Record<string, string[]>): string {
+  const atual = VISOES.find(v =>
+    CHAVES_RECORTE.every(chave => mesmosValores(recorte[chave] ?? [], v.recorte[chave] ?? [])),
+  );
+  return atual?.valor ?? OUTRO_RECORTE;
+}
 
 const rotuloFiltroTriagem = (t: FiltroTriagem) =>
   t === 'sem' ? 'sem triagem' : ROTULOS_TRIAGEM[t].toLowerCase();
@@ -49,19 +65,18 @@ function lerDias(valor: string | null): number | null {
   return dias <= 365 ? dias : null;
 }
 
-// A partir do template `library`: cabeçalho, filtros e grade de cartões, com
-// os estados de carregando, vazio e erro. Os filtros vivem na consulta da URL
-// (#/editais?linha=redes&uf=SP&uf=PR), para o "Voltar" do detalhe trazê-los de volta.
+// A partir do template `table-filter`: abas de recorte, filtros e a tabela, com os estados de
+// carregando, vazio e erro. Tudo vive na consulta da URL (#/editais?linha=redes&uf=SP), para
+// o caminho de volta do edital trazer os filtros de volta.
 export function Lista() {
   const fonte = useFonte();
   // Só valores do contrato da API: o resto da URL é ignorado (a API daria 422).
-  const {consulta, setConsulta, mudar, linha, ufs, linhaEUfs} = useFiltrosDaUrl();
+  const {consulta, setConsulta, linha, ufs, linhaEUfs} = useFiltrosDaUrl();
   const dias = lerDias(consulta.get('encerra_em_dias'));
   const novos = consulta.get('novos') === 'true';
   const vereditos = consulta.getAll('veredito').filter(ehFiltroVeredito);
   const triagens = consulta.getAll('triagem').filter(ehFiltroTriagem);
   const naoVamos = consulta.get('nao_vamos') === 'true';
-  const emTabela = consulta.get(VISAO) === 'tabela';
   const coluna = consulta.get(ORDENAR);
   const ordenacao: Ordenacao =
     coluna === null ? null : {coluna, sentido: consulta.get(SENTIDO) === 'desc' ? 'desc' : 'asc'};
@@ -78,6 +93,14 @@ export function Lista() {
   // Preferência, não filtro: não vai para a URL. Sem ela, a ordem padrão do servidor.
   const prioridade = usePrioridade();
   if (prioridade.ordem.length > 0) filtros.ordem = prioridade.ordem;
+  // Valor inválido na URL não é recorte: a API não o recebe e a aba não deixa de ser marcada.
+  const visao = visaoDoRecorte({
+    encerra_em_dias: dias === null ? [] : [String(dias)],
+    novos: novos ? ['true'] : [],
+    veredito: vereditos,
+    triagem: triagens,
+    nao_vamos: naoVamos ? ['true'] : [],
+  });
   const recorte = [
     dias === null ? null : `Só os que encerram em até ${dias} dias`,
     novos ? 'só os novos' : null,
@@ -85,18 +108,20 @@ export function Lista() {
       ? null
       : `aderência: ${vereditos.map(v => v.replace('sem_analise', 'sem análise')).join(', ')}`,
     triagens.length === 0 ? null : `triagem: ${triagens.map(rotuloFiltroTriagem).join(', ')}`,
+    naoVamos ? 'com os que não vamos' : null,
   ].filter(parte => parte !== null);
   const texto = consulta.toString();
-  const semVisao = new URLSearchParams(consulta);
-  for (const chave of SO_APRESENTACAO) semVisao.delete(chave);
-  // Trocar a prioridade recarrega sem tirar os cartões da tela (`suave`); filtro novo, não.
+  const semApresentacao = new URLSearchParams(consulta);
+  for (const chave of SO_APRESENTACAO) semApresentacao.delete(chave);
+  // Trocar a ordem recarrega sem tirar a tabela da tela (`suave`); filtro novo, não.
   const {carga, atualizando, tentarDeNovo} = useCarga(
     () => fonte.listar(filtros),
-    semVisao.toString(),
+    semApresentacao.toString(),
     prioridade.estado !== 'carregando',
     prioridade.ordem.join(','),
   );
   const agora = new Date();
+  const comAderencia = carga.estado === 'pronto' && !carga.dados.perfil_exemplo;
   const visiveis =
     carga.estado === 'pronto'
       ? carga.dados.editais.filter(e => mostraDescartados || triagem.de(e)?.estado !== 'nao_vamos')
@@ -116,56 +141,58 @@ export function Lista() {
       return nova;
     });
 
-  const mostrarTodos = () =>
+  // Trocar de aba tira o recorte atual e põe o da aba; linha, UF e ordenação ficam.
+  const trocarRecorte = (novo: Record<string, string[]>) =>
     setConsulta(atual => {
       const nova = new URLSearchParams(atual);
       for (const chave of CHAVES_RECORTE) nova.delete(chave);
+      for (const [chave, valores] of Object.entries(novo))
+        for (const valor of valores) nova.append(chave, valor);
       return nova;
     });
+
+  // Sem perfil carregado não há veredito: a aba "Aptos" não aparece. Só se sabe disso com a
+  // lista pronta; enquanto carrega a aba fica, para as outras não mudarem de lugar.
+  const semPerfil = carga.estado === 'pronto' && carga.dados.perfil_exemplo;
+  const abas = VISOES.filter(v => !v.soComPerfil || !semPerfil || visao === v.valor);
 
   return (
     <Layout
       header={
-        <LayoutHeader hasDivider padding={6}>
-          <Heading level={1}>Editais abertos</Heading>
+        <LayoutHeader padding={6}>
+          <VStack gap={3}>
+            <Heading level={1}>Editais</Heading>
+            <TabList
+              value={visao}
+              onChange={valor => trocarRecorte(VISOES.find(v => v.valor === valor)?.recorte ?? {})}
+              hasDivider>
+              {abas.map(v => (
+                <Tab key={v.valor} value={v.valor} label={v.rotulo} />
+              ))}
+            </TabList>
+          </VStack>
         </LayoutHeader>
       }
       content={
         <LayoutContent padding={6}>
-          <VStack gap={6}>
+          <VStack gap={4}>
             {carga.estado === 'pronto' && (
               <AvisoDesatualizado atualizadoEm={carga.dados.atualizado_em} agora={agora} />
             )}
-            {recorte.length > 0 && (
-              <HStack gap={3} align="center">
+            {visao === OUTRO_RECORTE && recorte.length > 0 && (
+              <HStack gap={3} vAlign="center" wrap="wrap">
                 <Text type="supporting" color="secondary">
                   {recorte.join(' · ')}
                 </Text>
-                <Button label="Mostrar todos" variant="secondary" onClick={mostrarTodos} />
+                <Button label="Mostrar todos" variant="secondary" onClick={() => trocarRecorte({})} />
               </HStack>
             )}
-            <FiltrosEditais {...linhaEUfs} />
-            <HStack gap={2} wrap="wrap">
-              <ToggleButton
-                label="Ver em tabela"
-                size="lg"
-                xstyle={estilos.alvo}
-                isPressed={emTabela}
-                onPressedChange={marcado => mudar(VISAO, marcado ? ['tabela'] : [])}
-              />
-              <ToggleButton
-                label="Mostrar os que não vamos"
-                size="lg"
-                isPressed={naoVamos}
-                onPressedChange={marcado => mudar('nao_vamos', marcado ? ['true'] : [])}
-              />
+            <HStack gap={3} vAlign="center" wrap="wrap">
+              <FiltrosEditais {...linhaEUfs} />
+              <OrdemCriterios ordem={prioridade.ordem} aoPorEmPrimeiro={prioridade.porEmPrimeiro} />
             </HStack>
-            <PrioridadeCriterios
-              ordem={prioridade.ordem}
-              aoPorEmPrimeiro={prioridade.porEmPrimeiro}
-            />
             {carga.estado === 'carregando' && (
-              <Carregando rotulo="Carregando editais" alturas={[160, 160, 160]} />
+              <Carregando rotulo="Carregando editais" alturas={[48, 48, 48, 48]} />
             )}
             {carga.estado === 'erro' && (
               <ErroAoCarregar
@@ -177,33 +204,20 @@ export function Lista() {
             {carga.estado === 'pronto' &&
               (visiveis.length === 0 ? (
                 <EmptyState
-                  title="Nenhum edital aberto com esses filtros"
-                  description="Troque a linha de serviço ou as UFs para ver mais editais."
+                  title="Nenhum edital com esses filtros"
+                  description="Troque a aba, a linha de serviço ou as UFs para ver mais editais."
                 />
-              ) : emTabela ? (
+              ) : (
                 <TabelaEditais
                   editais={visiveis}
                   agora={agora}
                   hrefDe={hrefDe}
-                  comAderencia={!carga.dados.perfil_exemplo}
+                  comAderencia={comAderencia}
                   triagem={triagem}
                   ordenacao={ordenacao}
                   aoOrdenar={ordenarPor}
                   atualizando={atualizando}
                 />
-              ) : (
-                <Grid columns={COLUNAS} gap={4} aria-busy={atualizando}>
-                  {visiveis.map(e => (
-                    <CartaoEdital
-                      key={e.id_publico}
-                      edital={e}
-                      agora={agora}
-                      comAderencia={!carga.dados.perfil_exemplo}
-                      triagem={triagem}
-                      href={hrefDe(e)}
-                    />
-                  ))}
-                </Grid>
               ))}
           </VStack>
         </LayoutContent>

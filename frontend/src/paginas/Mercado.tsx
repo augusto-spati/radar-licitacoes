@@ -7,6 +7,7 @@ import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {proportional, Table, type TableColumn, useTableSortable} from '@astryxdesign/core/Table';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {ToggleButton} from '@astryxdesign/core/ToggleButton';
+import {AbasProspeccao} from '../componentes/AbasProspeccao';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import type {FiltrosMercado} from '../dados/fonte';
 import {useFonte} from '../dados/FonteContext';
@@ -171,8 +172,9 @@ export function Mercado() {
   return (
     <Layout
       header={
-        <LayoutHeader hasDivider padding={6}>
-          <VStack gap={1}>
+        <LayoutHeader padding={6}>
+          <VStack gap={3}>
+            <AbasProspeccao atual="/mercado" />
             <Heading level={1}>Mercado</Heading>
             <Text type="supporting" color="secondary">
               Indicadores de água por município: perdas na distribuição, perdas por ligação,

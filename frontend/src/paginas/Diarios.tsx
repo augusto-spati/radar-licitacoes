@@ -4,6 +4,7 @@ import {Link} from '@astryxdesign/core/Link';
 import {VStack} from '@astryxdesign/core/Stack';
 import {proportional, Table} from '@astryxdesign/core/Table';
 import {Heading, Text} from '@astryxdesign/core/Text';
+import {AbasProspeccao} from '../componentes/AbasProspeccao';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {useFonte} from '../dados/FonteContext';
 import {LINHAS, ehLinha} from '../dados/formatos';
@@ -165,8 +166,11 @@ export function Diarios() {
   return (
     <Layout
       header={
-        <LayoutHeader hasDivider padding={6}>
-          <Heading level={1}>Diários oficiais</Heading>
+        <LayoutHeader padding={6}>
+          <VStack gap={3}>
+            <Heading level={1}>Diários oficiais</Heading>
+            <AbasProspeccao atual="/diarios" />
+          </VStack>
         </LayoutHeader>
       }
       content={

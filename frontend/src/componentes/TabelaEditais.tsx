@@ -1,15 +1,30 @@
+import {useState} from 'react';
 import * as stylex from '@stylexjs/stylex';
 import {Download} from 'lucide-react';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Link} from '@astryxdesign/core/Link';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
-import {proportional, Table, type TableColumn, useTableSortable} from '@astryxdesign/core/Table';
+import {
+  proportional,
+  Table,
+  type TableColumn,
+  TableSelectionToolbar,
+  useTablePagination,
+  useTableRowStatus,
+  useTableSelection,
+  useTableSelectionState,
+  useTableSortable,
+} from '@astryxdesign/core/Table';
 import {Text} from '@astryxdesign/core/Text';
+import {Token} from '@astryxdesign/core/Token';
+import {useToast} from '@astryxdesign/core/Toast';
 import {spacingVars} from '@astryxdesign/core/theme/tokens.stylex';
 import {baixarCsv, numeroCsv, paraCsv, textoCsv} from '../dados/csv';
 import {
+  DIAS_RETA_FINAL,
   diasAteEncerrar,
+  ehNovo,
   formatarDataHora,
   formatarPrazo,
   instante,
@@ -20,10 +35,11 @@ import {
   rotuloAderencia,
   valorDoEdital,
 } from '../dados/formatos';
-import type {EditalResumo, Triagem} from '../dados/tipos';
+import type {EditalResumo, EstadoTriagem, Triagem} from '../dados/tipos';
 import type {UsoTriagem} from '../dados/useTriagem';
-import {SeloAConferir, SeloAderencia} from './CartaoEdital';
-import {SeloFonte} from './SeloFonte';
+import {SeloAConferir, SeloAderencia} from './SeloAderencia';
+import {SeloAlterado} from './SeloAlterado';
+import {TokensLinhas} from './TokensLinhas';
 
 /** Uma linha da tabela: o edital, a posição na ordem do servidor e a triagem atual. */
 type Linha = {
@@ -88,6 +104,21 @@ const paraOrdenacao = ([criterio]: Ordem): Ordenacao =>
   criterio === undefined
     ? null
     : {coluna: criterio.sortKey, sentido: criterio.direction === 'ascending' ? 'asc' : 'desc'};
+
+/** Editais por página da tabela (a paginação é no navegador, sobre o que a API mandou). */
+export const POR_PAGINA = 25;
+// Até 3 dias a linha é marcada em vermelho; até o fim da reta final (7 dias), em amarelo.
+const DIAS_URGENTE = 3;
+const EM_LOTE: EstadoTriagem[] = ['avaliando', 'participar', 'nao_vamos'];
+
+function statusDoPrazo({edital: e}: Linha, agora: Date) {
+  if (e.data_encerramento_proposta === null) return null;
+  const dias = diasAteEncerrar(e.data_encerramento_proposta, agora);
+  if (dias < 0 || dias > DIAS_RETA_FINAL) return null;
+  return dias <= DIAS_URGENTE
+    ? ({status: 'error', label: `Encerra em até ${DIAS_URGENTE} dias`} as const)
+    : ({status: 'warning', label: `Encerra em até ${DIAS_RETA_FINAL} dias`} as const);
+}
 
 const rotuloTriagem = (t: Triagem | null) => (t === null ? 'sem triagem' : ROTULOS_TRIAGEM[t.estado]);
 
@@ -179,65 +210,42 @@ export function TabelaEditais({
   );
 
   const colunas: TableColumn<Linha>[] = [
-    // Pesos iguais aos pisos (em décimos), com sobra para órgão e objeto.
-    {
-      key: 'prioridade',
-      header: 'Prior.',
-      sortable: true,
-      align: 'end',
-      width: proportional(7, {minWidth: 70}),
-      renderCell: l => l.prioridade,
-    },
     {
       key: 'prazo',
       header: 'Prazo',
-      width: proportional(13, {minWidth: 130}),
+      width: proportional(14, {minWidth: 130}),
       sortable: true,
       renderCell: ({edital: e}) =>
         formatarPrazo(e.data_encerramento_proposta, agora, e.prazo_a_confirmar),
     },
     {
       key: 'orgao',
-      header: 'Órgão/UF',
-      width: proportional(18, {minWidth: 160}),
+      header: 'Objeto e órgão',
+      width: proportional(40, {minWidth: 260}),
       sortable: true,
-      renderCell: ({edital: e}) => (
+      renderCell: ({edital: e, triagem: t}) => (
         <VStack gap={0}>
-          <Text type="supporting" maxLines={2}>
-            {e.orgao_nome}
-          </Text>
+          <Link href={hrefDe(e)} weight="semibold" maxLines={2}>
+            {e.objeto}
+          </Link>
           <HStack gap={1} vAlign="center" wrap="wrap">
             <Text type="supporting" color="secondary">
-              {localidadeDoEdital(e)}
+              {`${e.orgao_nome} · ${localidadeDoEdital(e)} · ${NOMES_FONTE[e.fonte]}`}
             </Text>
             {e.municipio_do_edital && <SeloAConferir dado="local" />}
+            {t === null && ehNovo(e.primeiro_visto_em, agora) && (
+              <Token label="novo" size="sm" color="blue" />
+            )}
+            <SeloAlterado mudouEm={e.mudou_em} agora={agora} />
           </HStack>
         </VStack>
       ),
     },
     {
-      key: 'objeto',
-      header: 'Objeto',
-      width: proportional(24, {minWidth: 200}),
-      renderCell: ({edital: e}) => (
-        <Link href={hrefDe(e)} type="supporting" maxLines={2} tooltip={e.objeto}>
-          {e.objeto}
-        </Link>
-      ),
-    },
-    {
-      key: 'fonte',
-      header: 'Fonte',
-      sortable: true,
-      width: proportional(9, {minWidth: 90}),
-      renderCell: ({edital: e}) => <SeloFonte fonte={e.fonte} />,
-    },
-    {
-      key: 'modalidade',
-      header: 'Modalidade',
-      sortable: true,
-      width: proportional(13, {minWidth: 130}),
-      renderCell: l => l.edital.modalidade_nome,
+      key: 'linha',
+      header: 'Linha',
+      width: proportional(11, {minWidth: 110}),
+      renderCell: ({edital: e}) => (e.linhas.length > 0 ? <TokensLinhas linhas={e.linhas} /> : '—'),
     },
     {
       key: 'valor',
@@ -258,7 +266,7 @@ export function TabelaEditais({
       key: 'veredito',
       header: 'Aderência',
       sortable: true,
-      width: proportional(10, {minWidth: 100}),
+      width: proportional(12, {minWidth: 110}),
       renderCell: ({edital: e}) =>
         comAderencia ? <SeloAderencia veredito={e.veredito} motivo={e.motivo_verificar} /> : '—',
     },
@@ -270,7 +278,6 @@ export function TabelaEditais({
       renderCell: l => rotuloTriagem(l.triagem),
     },
   ];
-
   const exportar = () =>
     baixarCsv(
       'editais.csv',
@@ -279,6 +286,49 @@ export function TabelaEditais({
         linhas.map(l => linhaCsv(l, agora, comAderencia)),
       ),
     );
+
+  // Página atual da tabela; se os editais diminuem (triagem, filtro), volta para a última.
+  const paginas = Math.max(1, Math.ceil(linhas.length / POR_PAGINA));
+  const [paginaPedida, setPagina] = useState(1);
+  const pagina = Math.min(paginaPedida, paginas);
+  const daPagina = linhas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
+  const paginacao = useTablePagination<Linha>({
+    page: pagina,
+    onPageChange: setPagina,
+    totalItems: linhas.length,
+    pageSize: POR_PAGINA,
+  });
+
+  const [selecionados, setSelecionados] = useState<Set<string>>(new Set());
+  const {selectionConfig, selectionState} = useTableSelectionState<Linha>({
+    data: daPagina,
+    idKey: 'id',
+    selectedKeys: selecionados,
+    setSelectedKeys: setSelecionados,
+  });
+  const selecao = useTableSelection<Linha>({
+    ...selectionConfig,
+    getRowLabel: l => l.edital.objeto,
+  });
+  const prazoDaLinha = useTableRowStatus<Linha>({getStatus: l => statusDoPrazo(l, agora)});
+
+  // Tria os selecionados um a um e avisa uma vez só, com o total que não foi gravado.
+  const mostrar = useToast();
+  const triarSelecionados = async (estado: EstadoTriagem) => {
+    const alvos = linhas.filter(l => selectionState.selectedKeys.has(l.id));
+    selectionState.clearSelection();
+    const resultados = await Promise.all(alvos.map(l => triagem.mudar(l.edital, estado)));
+    const falhas = resultados.filter(r => r === 'erro' || r === 'limite').length;
+    mostrar(
+      falhas === 0
+        ? {body: `${alvos.length} marcados como ${ROTULOS_TRIAGEM[estado]}.`, uniqueID: 'lote'}
+        : {
+            type: 'error',
+            body: `${falhas} ${falhas === 1 ? 'não foi gravado' : 'não foram gravados'}. Tente de novo.`,
+            uniqueID: 'lote',
+          },
+    );
+  };
 
   return (
     <VStack gap={3}>
@@ -292,19 +342,35 @@ export function TabelaEditais({
           icon={<Icon icon={Download} />}
         />
         <Text type="supporting" color="secondary">
-          {`Prior. é a ordem do servidor. Ordenar pelo cabeçalho reordena só os ${linhas.length} editais carregados. O CSV sai como está na tela.`}
+          {`Ordenar pelo cabeçalho reordena só os ${linhas.length} editais carregados. O CSV sai como está na tela.`}
         </Text>
       </HStack>
+      {selectionState.selectedKeys.size > 0 && (
+        <TableSelectionToolbar
+          selection={selectionState}
+          label="Triagem em lote"
+          clearLabel="Limpar seleção"
+          renderSelectionLabel={n => (n === 1 ? '1 selecionado' : `${n} selecionados`)}
+          startContent={EM_LOTE.map(estado => (
+            <Button
+              key={estado}
+              label={ROTULOS_TRIAGEM[estado]}
+              variant="secondary"
+              onClick={() => void triarSelecionados(estado)}
+            />
+          ))}
+        />
+      )}
       <Table<Linha>
-        data={linhas}
+        data={daPagina}
         columns={colunas}
         idKey="id"
-        aria-label="Editais abertos"
+        aria-label="Editais"
         aria-busy={atualizando}
         density="compact"
         verticalAlign="top"
         hasHover
-        plugins={{ordenacao}}
+        plugins={{prazoDaLinha, selecao, ordenacao, paginacao}}
       />
     </VStack>
   );

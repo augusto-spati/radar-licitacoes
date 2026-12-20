@@ -3,6 +3,30 @@ import {expect, type Locator, type Page} from '@playwright/test';
 // Larguras de celular em que cada linha de botões precisa caber numa linha só.
 export const LARGURAS_CELULAR = [390, 360] as const;
 
+/** As linhas da fila do "Hoje" (os itens de lista do conteúdo, fora do menu). */
+export const filaDoHoje = (page: Page): Locator => page.getByRole('main').getByRole('listitem');
+
+/** Os links dos editais na tabela da lista (o objeto de cada linha). */
+export const linksDaTabela = (page: Page): Locator =>
+  page.getByRole('table', {name: 'Editais'}).getByRole('link');
+
+/** A lista aberta com o filtro de linha "Redes" na URL e o botão dele marcado. */
+export async function confereListaDeRedes(page: Page): Promise<void> {
+  await expect(page).toHaveURL(/#\/editais\?linha=redes$/);
+  await expect(page.getByRole('heading', {level: 1, name: 'Editais'})).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Redes'})).toHaveAttribute('aria-pressed', 'true');
+}
+
+/** Uma aba (da lista, do edital ou da prospecção); as abas-link da prospecção são links. */
+export const aba = (page: Page, nome: string, papel: 'button' | 'link' = 'button'): Locator =>
+  page.getByRole('navigation', {name: 'Guias'}).getByRole(papel, {name: nome, exact: true});
+
+/** Escolhe um critério no seletor "Ordem" (do Hoje ou da lista). */
+export async function ordenarPor(page: Page, criterio: string): Promise<void> {
+  await page.getByRole('combobox', {name: 'Ordem'}).click();
+  await page.getByRole('option', {name: `Ordem: ${criterio}`}).click();
+}
+
 // Os botões ficam numa linha só (mesmo topo, com 1 px de folga), cada um com pelo menos
 // 44 x 44 px na caixa do próprio elemento, e a página não rola para o lado.
 export async function confereUmaLinha(page: Page, botoes: Locator[], onde: string): Promise<void> {

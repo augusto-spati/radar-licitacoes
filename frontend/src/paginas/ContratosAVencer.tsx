@@ -7,6 +7,7 @@ import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Table, proportional} from '@astryxdesign/core/Table';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {ToggleButton, ToggleButtonGroup} from '@astryxdesign/core/ToggleButton';
+import {AbasProspeccao} from '../componentes/AbasProspeccao';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {FiltrosEditais} from '../componentes/FiltrosEditais';
 import {trocarNaConsulta} from '../dados/consulta';
@@ -233,8 +234,11 @@ export function ContratosAVencer() {
   return (
     <Layout
       header={
-        <LayoutHeader hasDivider padding={6}>
-          <Heading level={1}>Contratos a vencer</Heading>
+        <LayoutHeader padding={6}>
+          <VStack gap={3}>
+            <Heading level={1}>Contratos a vencer</Heading>
+            <AbasProspeccao atual="/contratos" />
+          </VStack>
         </LayoutHeader>
       }
       content={

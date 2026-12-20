@@ -1,47 +1,42 @@
 import {expect, test, type Page} from '@playwright/test';
-import {LARGURAS_CELULAR, confereUmaLinha} from './linha';
+import {LARGURAS_CELULAR, aba, confereUmaLinha, filaDoHoje, linksDaTabela} from './linha';
 import {congelarRelogio} from './relogio';
 
 test.beforeEach(async ({page}) => {
   await congelarRelogio(page);
 });
 
-// A seção do painel pelo título: o ancestral mais próximo que já contém os cartões.
-const secao = (page: Page, titulo: string) =>
-  page.locator(`xpath=//h2[normalize-space()="${titulo}"]/ancestor::*[.//a][1]`);
+const botao = (page: Page, nome: string) => page.getByRole('button', {name: nome, exact: true});
 
-// Abre o Painel e devolve a seção Decidir e o nome do primeiro cartão dela (nunca vazio).
-const abrirDecidir = async (page: Page) => {
+// Abre o "Hoje" e devolve o objeto do edital marcado na fila (o da prévia; nunca vazio).
+const abrirHoje = async (page: Page) => {
   await page.goto('/');
-  const decidir = secao(page, 'Decidir');
-  const link = decidir.getByRole('link', {name: /^Abrir edital:/}).first();
-  const nome = (await link.getAttribute('aria-label')) ?? '';
-  expect(nome).not.toBe('');
-  return {decidir, nome};
+  const titulo = page.getByRole('heading', {level: 3}).first();
+  await expect(titulo).toBeVisible();
+  const objeto = await titulo.innerText();
+  expect(objeto).not.toBe('');
+  return objeto;
 };
 
-test('Vamos participar mostra o estado e quem, e o cartão segue no painel', async ({page}) => {
-  const {nome} = await abrirDecidir(page);
-  const botao = secao(page, 'Decidir').getByRole('button', {name: 'Vamos participar'}).first();
-  await botao.click();
-  await expect(botao).toHaveAttribute('aria-pressed', 'true');
-  await expect(
-    secao(page, 'Decidir')
-      .getByText(/^Vamos participar \(local\)/)
-      .first(),
-  ).toBeVisible();
-  // O cartão triado fica onde estava até a próxima carga.
-  await expect(
-    secao(page, 'Decidir')
-      .getByRole('link', {name: nome, exact: true})
-      .first(),
-  ).toBeVisible();
+// A triagem do "Hoje" fica na prévia, que só existe com a tela larga.
+const soNoDesktop = (projeto: string) =>
+  test.skip(projeto === 'celular', 'no celular a triagem fica no edital');
+
+test('Vamos participar mostra o estado e quem, e a linha segue na fila', async ({page}, info) => {
+  soNoDesktop(info.project.name);
+  const objeto = await abrirHoje(page);
+  await botao(page, 'Vamos participar').click();
+  await expect(botao(page, 'Vamos participar')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText(/^Vamos participar \(local\)/).first()).toBeVisible();
+  // A linha triada fica onde estava até a próxima carga.
+  await expect(filaDoHoje(page).filter({hasText: objeto})).toHaveCount(1);
 });
 
-test('Não vamos some do painel, Desfazer traz de volta', async ({page}) => {
-  const {decidir, nome} = await abrirDecidir(page);
-  await decidir.getByRole('button', {name: 'Não vamos', exact: true}).first().click();
-  await expect(decidir.getByRole('link', {name: nome, exact: true})).toHaveCount(0);
+test('Não vamos some da fila, Desfazer traz de volta', async ({page}, info) => {
+  soNoDesktop(info.project.name);
+  const objeto = await abrirHoje(page);
+  await botao(page, 'Não vamos').click();
+  await expect(filaDoHoje(page).filter({hasText: objeto})).toHaveCount(0);
 
   // O aviso é em português, inclusive o botão de fechar do Astryx.
   const avisos = page.getByRole('region', {name: 'Notificações'});
@@ -49,34 +44,41 @@ test('Não vamos some do painel, Desfazer traz de volta', async ({page}) => {
   await expect(avisos.getByRole('button', {name: /dismiss|notification/i})).toHaveCount(0);
   await expect(avisos.getByRole('button', {name: /fechar|dispensar/i})).toHaveCount(1);
 
-  await page.getByRole('button', {name: 'Desfazer'}).click();
-  await expect(decidir.getByRole('link', {name: nome, exact: true})).toHaveCount(1);
+  await botao(page, 'Desfazer').click();
+  await expect(filaDoHoje(page).filter({hasText: objeto})).toHaveCount(1);
 });
 
-test('lista: Não vamos some e "Mostrar os que não vamos" traz de volta', async ({page}) => {
+test('atalhos: J anda na fila e N descarta o edital marcado', async ({page}, info) => {
+  soNoDesktop(info.project.name);
+  const primeiro = await abrirHoje(page);
+  await page.keyboard.press('j');
+  const titulo = page.getByRole('heading', {level: 3}).first();
+  await expect(titulo).not.toHaveText(primeiro);
+  const segundo = await titulo.innerText();
+  await page.keyboard.press('n');
+  await expect(filaDoHoje(page).filter({hasText: segundo})).toHaveCount(0);
+  await expect(filaDoHoje(page).filter({hasText: primeiro})).toHaveCount(1);
+});
+
+test('lista: Não vamos em lote some e a aba Descartados traz de volta', async ({page}) => {
   await page.goto('/#/editais');
-  const links = page.getByRole('link', {name: /^Abrir edital:/});
+  const links = linksDaTabela(page);
   await expect(links.first()).toBeVisible();
-  const nome = (await links.first().getAttribute('aria-label')) ?? '';
-  await page.getByRole('button', {name: 'Não vamos', exact: true}).first().click();
-  await expect(page.getByRole('link', {name: nome, exact: true})).toHaveCount(0);
+  const objeto = await links.first().innerText();
+  const tabela = page.getByRole('table', {name: 'Editais'});
+  // A primeira caixa é a de "selecionar todos"; a segunda é a da primeira linha.
+  await tabela.getByRole('checkbox').nth(1).check();
+  await page.getByRole('toolbar', {name: 'Triagem em lote'}).getByRole('button', {name: 'Não vamos'}).click();
+  await expect(links.filter({hasText: objeto})).toHaveCount(0);
 
-  await page.getByRole('button', {name: 'Mostrar os que não vamos'}).click();
-  await expect(page).toHaveURL(/nao_vamos=true/);
-  await expect(page.getByRole('link', {name: nome, exact: true})).toHaveCount(1);
-});
-
-test('botões de triagem ficam fora do link do cartão', async ({page}) => {
-  await page.goto('/');
-  await expect(
-    secao(page, 'Decidir').getByRole('button', {name: 'Vamos participar'}).first(),
-  ).toBeVisible();
-  await expect(page.getByRole('link', {name: /^Abrir edital:/}).locator('button')).toHaveCount(0);
+  await aba(page, 'Descartados').click();
+  await expect(page).toHaveURL(/triagem=nao_vamos/);
+  await expect(links.filter({hasText: objeto})).toHaveCount(1);
 });
 
 // Alvo de toque de 44 px: o botão desenhado (a caixa do elemento) tem pelo menos 44 x 44 px,
-// sem depender da faixa invisível do Astryx. Avaliando, Vamos participar e Não vamos ficam
-// numa linha só em 390 e 360 px, no Painel e na Lista, com toque emulado e sem rolagem lateral.
+// sem depender da faixa invisível do Astryx. No celular a triagem fica no edital: Avaliando,
+// Vamos participar e Não vamos numa linha só em 390 e 360 px, sem rolagem lateral.
 test.describe('botões de triagem no celular, com toque', () => {
   test.use({hasTouch: true, isMobile: true});
 
@@ -84,19 +86,13 @@ test.describe('botões de triagem no celular, com toque', () => {
     test.skip(info.project.name !== 'celular', 'só o celular emula toque');
     for (const largura of LARGURAS_CELULAR) {
       await page.setViewportSize({width: largura, height: 844});
-      const {decidir} = await abrirDecidir(page);
+      await page.goto('/');
       expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
-      for (const [tela, onde] of [
-        ['painel', decidir],
-        ['lista', null],
-      ] as const) {
-        if (onde === null) await page.goto('/#/editais');
-        const raiz = onde ?? page;
-        const botoes = ['Avaliando', 'Vamos participar', 'Não vamos'].map(nome =>
-          raiz.getByRole('button', {name: nome, exact: true}).first(),
-        );
-        await confereUmaLinha(page, botoes, `${tela} em ${largura} px`);
-      }
+      // Sem prévia, a linha da fila é o link para o edital.
+      await filaDoHoje(page).first().getByRole('link').click();
+      await expect(page).toHaveURL(/#\/edital\//);
+      const botoes = ['Avaliando', 'Vamos participar', 'Não vamos'].map(nome => botao(page, nome));
+      await confereUmaLinha(page, botoes, `edital em ${largura} px`);
     }
   });
 });
@@ -126,25 +122,25 @@ const lerContadores = async (page: Page) => {
   return alvos;
 };
 
-test('cada contador do painel, depois de triar, leva a uma Lista com o mesmo número', async ({
+test('cada contador do Hoje, depois de triar, leva a uma Lista com o mesmo número', async ({
   page,
-}) => {
-  await page.goto('/');
+}, info) => {
+  soNoDesktop(info.project.name);
+  await abrirHoje(page);
   const antes = await lerContadores(page);
   const abertosAntes = antes.find(a => a.rotulo.endsWith('abertos ao todo'))!.numero;
 
-  // Avaliando num cartão de Decidir e Não vamos em outro; depois o Painel carrega de novo.
-  const decidir = secao(page, 'Decidir');
-  await decidir.getByRole('button', {name: 'Avaliando', exact: true}).first().click();
-  await expect(
-    decidir.getByRole('button', {name: 'Avaliando', exact: true}).first(),
-  ).toHaveAttribute('aria-pressed', 'true');
-  await decidir.getByRole('button', {name: 'Não vamos', exact: true}).nth(1).click();
+  // Avaliando no primeiro da fila e Não vamos no segundo; depois o Hoje carrega de novo.
+  await botao(page, 'Avaliando').click();
+  await expect(botao(page, 'Avaliando')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('j');
+  await expect(botao(page, 'Avaliando')).toHaveAttribute('aria-pressed', 'false');
+  await botao(page, 'Não vamos').click();
   await expect(
     page.getByRole('region', {name: 'Notificações'}).getByText('Marcado como Não vamos.'),
   ).toBeVisible();
   await irPorHash(page, '#/editais');
-  await expect(page.getByRole('heading', {level: 1, name: 'Editais abertos'})).toBeVisible();
+  await expect(page.getByRole('heading', {level: 1, name: 'Editais'})).toBeVisible();
   await irPorHash(page, '#/');
 
   const alvos = await lerContadores(page);
@@ -152,11 +148,10 @@ test('cada contador do painel, depois de triar, leva a uma Lista com o mesmo nú
   expect(alvos.find(a => a.rotulo.endsWith('abertos ao todo'))!.numero).toBe(abertosAntes - 1);
   for (const {rotulo, numero, href} of alvos) {
     await irPorHash(page, href.replace(/^#?/, '#'));
-    await expect(page.getByRole('heading', {level: 1, name: 'Editais abertos'})).toBeVisible();
-    if (numero > 0) {
-      await expect(page.getByRole('link', {name: /^Abrir edital:/}).first()).toBeVisible();
-    }
-    await expect(page.getByRole('link', {name: /^Abrir edital:/}), rotulo).toHaveCount(numero);
+    await expect(page.getByRole('heading', {level: 1, name: 'Editais'})).toBeVisible();
+    // A tabela pagina de 25 em 25: o total carregado está na frase acima dela.
+    if (numero === 0) await expect(linksDaTabela(page), rotulo).toHaveCount(0);
+    else await expect(page.getByText(`só os ${numero} editais carregados`), rotulo).toBeVisible();
     await irPorHash(page, '#/');
     await expect(page.getByRole('link', {name: /abertos ao todo$/})).toBeVisible();
   }
