@@ -48,6 +48,8 @@ ESCRITA_API = {
     "edital_adiado": {"SELECT", "INSERT", "UPDATE", "DELETE"},
     "edital_anotacao": {"SELECT", "INSERT", "DELETE"},
     "analise_contestacao": {"SELECT", "INSERT", "UPDATE"},
+    # 0034: visões salvas da lista, por usuário.
+    "visao_salva": {"SELECT", "INSERT", "UPDATE", "DELETE"},
 }
 # Leitura acrescentada depois da 0016 (0027: talvez interesse).
 LEITURA_NOVA = ("talvez_interesse",)

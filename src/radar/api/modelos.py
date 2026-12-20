@@ -307,6 +307,10 @@ class FiltroVeredito(StrEnum):
     sem_analise = "sem_analise"
 
 
+# Filtro "encerra em até N dias" da lista: o mesmo tipo na rota e na consulta das visões salvas.
+EncerraEmDias = Annotated[int, Field(ge=0, le=365)]
+
+
 class StatusOut(BaseModel):
     atualizado_em: str | None
 

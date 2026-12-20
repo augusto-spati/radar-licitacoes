@@ -688,6 +688,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/visoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Visoes
+         * @description As visões salvas de quem pede (nunca as de outro usuário), na ordem em que foram
+         *     criadas.
+         */
+        get: operations["visoes_api_visoes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/visoes/{nome}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Salvar Visao Da Lista
+         * @description Salva um recorte da lista com um nome; com um nome que o usuário já tem, troca a
+         *     consulta e mantém o lugar.
+         *
+         *     O nome vai aparado, de 1 a 40 caracteres; maiúsculas e minúsculas não distinguem
+         *     ("Obras SP" e "obras sp" são a mesma visão, com a grafia da última gravação). A barra
+         *     vale, crua ou como `%2F`. `consulta` é a query string dos filtros de `GET /api/editais`
+         *     (`linha`, `uf`, `encerra_em_dias`, `novos`, `veredito`, `triagem`, `nao_vamos`,
+         *     `adiados`), com as mesmas regras de lá, e volta normalizada; vazia é a lista sem filtro.
+         *     Chave ou valor fora disso é 422. 409 se o nome é novo e o usuário já tem 10.
+         */
+        put: operations["salvar_visao_da_lista_api_visoes__nome__put"];
+        post?: never;
+        /**
+         * Apagar Visao Da Lista
+         * @description Apaga a visão do usuário com esse nome (sem distinguir maiúsculas); a que não existe
+         *     também devolve 204.
+         */
+        delete: operations["apagar_visao_da_lista_api_visoes__nome__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2532,6 +2586,18 @@ export interface components {
             /** Versao */
             versao: string;
         };
+        /** VisaoIn */
+        VisaoIn: {
+            /** Consulta */
+            consulta: string;
+        };
+        /** VisaoOut */
+        VisaoOut: {
+            /** Consulta */
+            consulta: string;
+            /** Nome */
+            nome: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -3625,6 +3691,90 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["VaiSairOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    visoes_api_visoes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisaoOut"][];
+                };
+            };
+        };
+    };
+    salvar_visao_da_lista_api_visoes__nome__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nome: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisaoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisaoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apagar_visao_da_lista_api_visoes__nome__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nome: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

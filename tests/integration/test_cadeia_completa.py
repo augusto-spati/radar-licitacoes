@@ -30,6 +30,7 @@ NOVAS = {
     "edital_adiado",
     "edital_anotacao",
     "analise_contestacao",
+    "visao_salva",
 }
 
 
@@ -50,4 +51,4 @@ def test_cadeia_inteira_sobe_desce_e_sobe(banco_migracao: tuple[AlembicConfig, E
     command.downgrade(config, "base")
     command.upgrade(config, "head")
     with alvo.connect() as conexao:
-        assert conexao.scalar(text("SELECT version_num FROM alembic_version")) == "0033"
+        assert conexao.scalar(text("SELECT version_num FROM alembic_version")) == "0034"

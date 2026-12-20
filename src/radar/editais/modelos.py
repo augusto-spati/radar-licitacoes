@@ -511,6 +511,38 @@ class PreferenciaUsuario(Base):
     atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+# Visões salvas da lista (UI nova, fase 2).
+NOME_VISAO_MAX = 40
+CONSULTA_VISAO_MAX = 500
+
+
+class VisaoSalva(Base):
+    """Um recorte da lista que o usuário guardou com um nome; dele (`sub` do JWT), como a
+    preferência, e não da empresa.
+
+    `chave` é o nome sem distinção de maiúsculas (`radar.editais.visoes`): com o `sub`, garante
+    um nome só por usuário. `nome` é a grafia mostrada. `consulta` é a query string da lista,
+    validada e normalizada pela API.
+    """
+
+    __tablename__ = "visao_salva"
+    __table_args__ = (
+        CheckConstraint("char_length(chave) >= 1", name="ck_visao_salva_chave"),
+        CheckConstraint(
+            f"char_length(nome) BETWEEN 1 AND {NOME_VISAO_MAX}", name="ck_visao_salva_nome"
+        ),
+        CheckConstraint(
+            f"char_length(consulta) <= {CONSULTA_VISAO_MAX}", name="ck_visao_salva_consulta"
+        ),
+    )
+
+    sub: Mapped[str] = mapped_column(Text, primary_key=True)
+    chave: Mapped[str] = mapped_column(Text, primary_key=True)
+    nome: Mapped[str] = mapped_column(Text)
+    consulta: Mapped[str] = mapped_column(Text)
+    criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class ResumoEnviado(Base):
     """Um resumo diário por destinatário e dia (Brasília): a trava contra envio duplo.
 

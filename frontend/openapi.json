@@ -6044,6 +6044,37 @@
         ],
         "title": "VersaoPromptOut",
         "type": "object"
+      },
+      "VisaoIn": {
+        "properties": {
+          "consulta": {
+            "title": "Consulta",
+            "type": "string"
+          }
+        },
+        "required": [
+          "consulta"
+        ],
+        "title": "VisaoIn",
+        "type": "object"
+      },
+      "VisaoOut": {
+        "properties": {
+          "consulta": {
+            "title": "Consulta",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "consulta"
+        ],
+        "title": "VisaoOut",
+        "type": "object"
       }
     }
   },
@@ -7815,6 +7846,110 @@
           }
         },
         "summary": "Vai Sair Lista"
+      }
+    },
+    "/api/visoes": {
+      "get": {
+        "description": "As visões salvas de quem pede (nunca as de outro usuário), na ordem em que foram\ncriadas.",
+        "operationId": "visoes_api_visoes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VisaoOut"
+                  },
+                  "title": "Response Visoes Api Visoes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Visoes"
+      }
+    },
+    "/api/visoes/{nome}": {
+      "delete": {
+        "description": "Apaga a visão do usuário com esse nome (sem distinguir maiúsculas); a que não existe\ntambém devolve 204.",
+        "operationId": "apagar_visao_da_lista_api_visoes__nome__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nome",
+            "required": true,
+            "schema": {
+              "title": "Nome",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apagar Visao Da Lista"
+      },
+      "put": {
+        "description": "Salva um recorte da lista com um nome; com um nome que o usuário já tem, troca a\nconsulta e mantém o lugar.\n\nO nome vai aparado, de 1 a 40 caracteres; maiúsculas e minúsculas não distinguem\n(\"Obras SP\" e \"obras sp\" são a mesma visão, com a grafia da última gravação). A barra\nvale, crua ou como `%2F`. `consulta` é a query string dos filtros de `GET /api/editais`\n(`linha`, `uf`, `encerra_em_dias`, `novos`, `veredito`, `triagem`, `nao_vamos`,\n`adiados`), com as mesmas regras de lá, e volta normalizada; vazia é a lista sem filtro.\nChave ou valor fora disso é 422. 409 se o nome é novo e o usuário já tem 10.",
+        "operationId": "salvar_visao_da_lista_api_visoes__nome__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nome",
+            "required": true,
+            "schema": {
+              "title": "Nome",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisaoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisaoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Salvar Visao Da Lista"
       }
     }
   }

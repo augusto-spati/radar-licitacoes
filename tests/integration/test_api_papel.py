@@ -157,6 +157,24 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
     ("preferencias", "GET", "/api/preferencias", "/api/preferencias", {}),
     ("vai_sair", "GET", "/api/vai-sair", "/api/vai-sair", {}),
     ("preferencias_put", "PUT", "/api/preferencias", "/api/preferencias", {"json": PRIORIDADE}),
+    # As visões salvas do usuário (só visao_salva): grava duas, lista, apaga uma e lista de novo.
+    (
+        "visao_put",
+        "PUT",
+        "/api/visoes/{nome:path}",
+        "/api/visoes/Obras%20de%20SP",
+        {"json": {"consulta": "triagem=sem&uf=SP"}},
+    ),
+    (
+        "visao_put_outra",
+        "PUT",
+        "/api/visoes/{nome:path}",
+        "/api/visoes/Novos",
+        {"json": {"consulta": "novos=true"}},
+    ),
+    ("visoes", "GET", "/api/visoes", "/api/visoes", {}),
+    ("visao_delete", "DELETE", "/api/visoes/{nome:path}", "/api/visoes/novos", {}),
+    ("visoes_depois", "GET", "/api/visoes", "/api/visoes", {}),
     (
         "talvez",
         "GET",
@@ -313,6 +331,12 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
         "capital_social_minimo"
     ]
     assert respostas["agenda_edital"].text.count("BEGIN:VEVENT") == 1
+    # Relógio parado: criadas no mesmo instante, saem pela ordem do nome.
+    assert respostas["visoes"].json() == [
+        {"nome": "Novos", "consulta": "novos=true"},
+        {"nome": "Obras de SP", "consulta": "uf=SP&triagem=sem"},
+    ]
+    assert [v["nome"] for v in respostas["visoes_depois"].json()] == ["Obras de SP"]
     assert [c["id_pncp"] for c in respostas["contratos"].json()["contratos"]] == ["x-1/2026"]
     assert respostas["preferencias"].json()["disponiveis"] == [
         "prazo",

@@ -1,6 +1,6 @@
 """Aplicação FastAPI sob /api: leitura dos editais; escrita só do que é da empresa ou do usuário
-(triagem, acompanhamento, checklist, ver depois, anotações, contestação da análise e
-preferências)."""
+(triagem, acompanhamento, checklist, ver depois, anotações, contestação da análise,
+preferências e visões salvas)."""
 
 import logging
 import tomllib
@@ -42,6 +42,7 @@ from radar.api.modelos import (
     ContratosAVencerOut,
     Criterio,
     EditalDetalheOut,
+    EncerraEmDias,
     FiltroTriagem,
     FiltroVeredito,
     HistoricoOut,
@@ -102,6 +103,13 @@ from radar.api.modelos_acompanhamento import (
     quadro_out,
 )
 from radar.api.modelos_propostas import ConcorrenciaPropostasOut, concorrencia_out
+from radar.api.modelos_visoes import (
+    VisaoIn,
+    VisaoOut,
+    modelo_da_consulta,
+    normalizar_consulta,
+    visao_out,
+)
 from radar.coleta import (
     ATRIBUICAO_QUERIDO_DIARIO,
     LICENCA_URL,
@@ -129,6 +137,7 @@ from radar.editais import (
     Prioridade,
     Recorte,
     TriagemComEtapa,
+    VisoesCheias,
     acompanhados_fora_dos_abertos,
     aderencias,
     adiar,
@@ -136,6 +145,7 @@ from radar.editais import (
     anotar,
     apagar_anotacao,
     apagar_triagem,
+    apagar_visao,
     carregar_criterios,
     carregar_parametros,
     checklist,
@@ -157,14 +167,17 @@ from radar.editais import (
     limpar_etapa,
     listar_mercado,
     listar_talvez,
+    listar_visoes,
     marcar_item,
     mercado_do_edital,
     mudancas_do_edital,
+    normalizar_nome_visao,
     obter_edital,
     ordenar_por_aderencia,
     propostas_do_edital,
     quadro,
     resolver_prioridade,
+    salvar_visao,
     selecionar_acompanhados,
     separar_id_publico,
     separar_painel,
@@ -194,6 +207,7 @@ DETALHE_ADIAR_TRIADO = (
 DETALHE_ANOTACOES_CHEIAS = "o edital já tem 50 anotações: apague alguma antes de escrever outra"
 DETALHE_ANOTACAO_DE_OUTRO = "só quem escreveu a anotação pode apagá-la"
 DETALHE_CONTESTACOES_CHEIAS = "o edital já tem 100 contestações da análise registradas"
+DETALHE_VISOES_CHEIAS = "você já tem 10 visões salvas: exclua alguma antes de salvar outra"
 
 
 def _agora() -> datetime:
@@ -344,6 +358,9 @@ def criar_app(
     else:
         Linha = StrEnum("Linha", {nome: nome for nome in criterios.linhas})
         UF = StrEnum("UF", {uf: uf for uf in criterios.ufs})
+    # Os filtros da lista como modelo, para validar a consulta das visões salvas com os mesmos
+    # enums e limites da rota `GET /api/editais`.
+    consulta_da_visao = modelo_da_consulta(Linha, UF)
     app = FastAPI(title="Radar de licitações", docs_url=None, redoc_url=None)
 
     def sessao_da_requisicao() -> Iterator[Session]:
@@ -396,7 +413,7 @@ def criar_app(
         uf: Annotated[list[UF] | None, Query()] = None,
         todos: bool = False,
         limite: Annotated[int, Query(ge=1, le=500)] = 200,
-        encerra_em_dias: Annotated[int | None, Query(ge=0, le=365)] = None,
+        encerra_em_dias: Annotated[EncerraEmDias | None, Query()] = None,
         novos: bool = False,
         veredito: Annotated[list[FiltroVeredito] | None, Query()] = None,
         triagem: Annotated[list[FiltroTriagem] | None, Query()] = None,
@@ -1131,6 +1148,46 @@ def criar_app(
         )
         return _preferencias_out(gravada, ler_perfil_resumo(sessao))
 
+    @app.get("/api/visoes")
+    def visoes(sessao: SessaoDep, identidade: IdentidadeDep) -> list[VisaoOut]:
+        """As visões salvas de quem pede (nunca as de outro usuário), na ordem em que foram
+        criadas."""
+        return [visao_out(v) for v in listar_visoes(sessao, identidade.sub)]
+
+    @app.put("/api/visoes/{nome:path}")
+    def salvar_visao_da_lista(
+        nome: str, corpo: VisaoIn, sessao: SessaoDep, identidade: IdentidadeDep
+    ) -> VisaoOut:
+        """Salva um recorte da lista com um nome; com um nome que o usuário já tem, troca a
+        consulta e mantém o lugar.
+
+        O nome vai aparado, de 1 a 40 caracteres; maiúsculas e minúsculas não distinguem
+        ("Obras SP" e "obras sp" são a mesma visão, com a grafia da última gravação). A barra
+        vale, crua ou como `%2F`. `consulta` é a query string dos filtros de `GET /api/editais`
+        (`linha`, `uf`, `encerra_em_dias`, `novos`, `veredito`, `triagem`, `nao_vamos`,
+        `adiados`), com as mesmas regras de lá, e volta normalizada; vazia é a lista sem filtro.
+        Chave ou valor fora disso é 422. 409 se o nome é novo e o usuário já tem 10.
+        """
+        try:
+            limpo = normalizar_nome_visao(nome)
+            consulta = normalizar_consulta(corpo.consulta, consulta_da_visao)
+            gravada = salvar_visao(sessao, identidade.sub, limpo, consulta, relogio())
+        except VisoesCheias as erro:
+            raise HTTPException(status_code=409, detail=DETALHE_VISOES_CHEIAS) from erro
+        except ValueError as erro:
+            raise HTTPException(status_code=422, detail=str(erro)) from erro
+        sessao.commit()
+        _log_visao("visao_salva", identidade)
+        return visao_out(gravada)
+
+    @app.delete("/api/visoes/{nome:path}", status_code=204, response_class=Response)
+    def apagar_visao_da_lista(nome: str, sessao: SessaoDep, identidade: IdentidadeDep) -> None:
+        """Apaga a visão do usuário com esse nome (sem distinguir maiúsculas); a que não existe
+        também devolve 204."""
+        apagar_visao(sessao, identidade.sub, nome)
+        sessao.commit()
+        _log_visao("visao_apagada", identidade)
+
     return app
 
 
@@ -1158,3 +1215,8 @@ def _log_checklist(id_publico: str, identidade: Identidade) -> None:
 def _log_acao(evento: str, id_publico: str, identidade: Identidade) -> None:
     # Só o edital e o `sub`: data de volta, anotação e contestação são dado da empresa.
     logger.info(evento, extra={"id_publico": id_publico, "sub": identidade.sub})
+
+
+def _log_visao(evento: str, identidade: Identidade) -> None:
+    # Só o `sub`: o nome e a consulta da visão são do usuário e não vão para o log.
+    logger.info(evento, extra={"sub": identidade.sub})

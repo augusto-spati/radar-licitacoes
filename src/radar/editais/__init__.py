@@ -127,7 +127,9 @@ from radar.editais.mercado import (
 )
 from radar.editais.modelos import (
     CAMPOS_MUDANCA,
+    CONSULTA_VISAO_MAX,
     CRITERIOS,
+    NOME_VISAO_MAX,
     Acompanhamento,
     AnaliseContestacao,
     CampoMudanca,
@@ -145,6 +147,7 @@ from radar.editais.modelos import (
     TalvezInteresse,
     TipoDocumento,
     Triagem,
+    VisaoSalva,
 )
 from radar.editais.mudancas import MudancaLida, mudancas_do_edital, tipo_documento
 from radar.editais.painel import (
@@ -232,8 +235,27 @@ from radar.editais.triagem import (
     apagar_triagem,
     gravar_triagem,
 )
+from radar.editais.visoes import (
+    VISOES_MAX,
+    Visao,
+    VisoesCheias,
+    apagar_visao,
+    listar_visoes,
+    normalizar_nome_visao,
+    salvar_visao,
+)
 
 __all__ = [
+    "CONSULTA_VISAO_MAX",
+    "NOME_VISAO_MAX",
+    "VISOES_MAX",
+    "Visao",
+    "VisaoSalva",
+    "VisoesCheias",
+    "apagar_visao",
+    "listar_visoes",
+    "normalizar_nome_visao",
+    "salvar_visao",
     "Adiamento",
     "AnaliseContestacao",
     "Anotacao",
