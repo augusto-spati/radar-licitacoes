@@ -7,10 +7,12 @@ export type Rota = {
   caminho: string;
   nome: string;
   noMenu: boolean;
+  /** Seção do menu lateral; sem grupo, o item fica no topo. */
+  grupo?: 'prospeccao';
   elemento: ComponentType;
 };
 
-// O painel e a lista são a porta de entrada e vêm no pacote inicial (sem ida e volta a
+// "Hoje" e a lista são a porta de entrada e vêm no pacote inicial (sem ida e volta a
 // mais). Detalhe, login, contratos a vencer, mercado, "Vai sair" e diários viram pedaços
 // próprios do build (import dinâmico): quem abre a lista não baixa os outros. O App põe o
 // <Suspense> em volta.
@@ -23,18 +25,31 @@ const ContratosAVencer = lazy(() =>
 const Mercado = lazy(() => import('./paginas/Mercado').then(m => ({default: m.Mercado})));
 const Diarios = lazy(() => import('./paginas/Diarios').then(m => ({default: m.Diarios})));
 
-// Lista fechada das rotas da v1. É o único arquivo que importa páginas e
-// também alimenta o menu do Shell. Rota nova só com pedido explícito.
+// Lista fechada das rotas. É o único arquivo que importa páginas e também alimenta o menu
+// lateral do Shell, na ordem em que aparecem aqui: os sem `grupo` no topo, os de
+// `prospeccao` na seção Prospecção. Rota nova só com pedido explícito.
 export const rotas: readonly Rota[] = [
-  {caminho: '/', nome: 'Painel', noMenu: true, elemento: Painel},
+  {caminho: '/', nome: 'Hoje', noMenu: true, elemento: Painel},
   {caminho: '/editais', nome: 'Editais', noMenu: true, elemento: Lista},
-  {caminho: '/contratos', nome: 'Contratos a vencer', noMenu: true, elemento: ContratosAVencer},
-  {caminho: '/mercado', nome: 'Mercado', noMenu: true, elemento: Mercado},
   {caminho: '/edital/:id', nome: 'Edital', noMenu: false, elemento: Detalhe},
-  {caminho: '/vai-sair', nome: 'Vai sair', noMenu: true, elemento: VaiSair},
+  {caminho: '/vai-sair', nome: 'Vai sair', noMenu: true, grupo: 'prospeccao', elemento: VaiSair},
+  {
+    caminho: '/contratos',
+    nome: 'Contratos a vencer',
+    noMenu: true,
+    grupo: 'prospeccao',
+    elemento: ContratosAVencer,
+  },
+  {caminho: '/mercado', nome: 'Mercado', noMenu: true, grupo: 'prospeccao', elemento: Mercado},
+  // Avisos dos diários oficiais (Querido Diário).
+  {
+    caminho: '/diarios',
+    nome: 'Diários oficiais',
+    noMenu: true,
+    grupo: 'prospeccao',
+    elemento: Diarios,
+  },
   {caminho: '/entrar', nome: 'Entrar', noMenu: false, elemento: Entrar},
-  // Avisos dos diários oficiais (Querido Diário): fora do menu, com link no painel.
-  {caminho: '/diarios', nome: 'Diários oficiais', noMenu: false, elemento: Diarios},
   // Captura todo o resto (fica por último, fora do menu).
   {caminho: '*', nome: 'Página não encontrada', noMenu: false, elemento: NaoEncontrada},
 ];

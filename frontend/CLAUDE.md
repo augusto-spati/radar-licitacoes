@@ -6,19 +6,20 @@ React + Vite + Astryx 0.7.17 (versão exata em core, tema e cli). Texto da inter
 
 Antes de criar um componente: `astryx search`, depois `src/componentes/`; componente novo só com pedido explícito. A lista de componentes (e de pastas de `src/`) é fechada em `src/componentes.test.ts`.
 
-- **Rotas (lista fechada da v1)**, todas em `src/rotas.tsx`, que também gera o menu:
-  - `/`: painel (primeiro no menu)
-  - `/editais`: lista de editais (no menu)
-  - `/contratos`: contratos a vencer (no menu, depois da lista; contratos do PNCP que vencem em 6 a 24 meses e os rescindidos há até 12 meses)
-  - `/mercado`: mapa de prospecção, indicadores de água (SINISA) por município (no menu)
-  - `/edital/:id`: detalhe
-  - `/vai-sair`: itens do Plano de Contratações Anual (PCA) dos órgãos, em tabela com filtros e CSV (no menu)
+- **Rotas (lista fechada)**, todas em `src/rotas.tsx`, que também gera o menu lateral, na ordem em que aparecem lá:
+  - `/`: Hoje (primeiro no menu): contadores, fila de decisão e prévia do edital com a triagem
+  - `/editais`: lista de editais em tabela (no menu)
+  - `/edital/:id`: detalhe (fora do menu; com ele aberto, "Editais" fica marcado)
+  - Seção **Prospecção** do menu (`grupo: 'prospeccao'`):
+    - `/vai-sair`: itens do Plano de Contratações Anual (PCA) dos órgãos, em tabela com filtros e CSV
+    - `/contratos`: contratos a vencer (contratos do PNCP que vencem em 6 a 24 meses e os rescindidos há até 12 meses)
+    - `/mercado`: mapa de prospecção, indicadores de água (SINISA) por município
+    - `/diarios`: avisos dos diários oficiais (Querido Diário, CC-BY 4.0)
   - `/entrar`: login por código no e-mail (Cognito, `src/dados/sessao.ts`); com a fonte de exemplo é só visual
-  - `/diarios`: avisos dos diários oficiais (Querido Diário, CC-BY 4.0), fora do menu, com link no painel
   - `*`: 404 ("Página não encontrada", com link para a lista (`/editais`)); captura o resto, fica por último e fora do menu
 
   Rota nova, página nova ou item de menu novo só com pedido explícito. O roteador é `HashRouter` e o build usa `base: './'`.
-- **Shell fixo**: `src/componentes/Shell.tsx` (template `shell-top-nav`). Não mude a moldura, o cabeçalho nem a navegação; o menu sai de `rotas`.
+- **Shell fixo**: `src/componentes/Shell.tsx` (template `shell-side-nav`). Não mude a moldura nem a navegação; o menu sai de `rotas`.
 - **Fronteiras** (`npm run lint`, eslint-plugin-boundaries): só `src/rotas.tsx` importa páginas (além do teste da própria página); páginas não importam páginas; componentes não importam páginas; ninguém importa arquivo `*.test.*`.
 - Só o Shell e o App leem `rotas`; página não importa `src/rotas.tsx`.
 - **Sem HTML cru** (`react/forbid-elements`): nada de `button`, `input`, `select`, `textarea`, `form`, `label`, `table`, `a`, `img`, `div`, `span`, `section`, `p`, `ul`, `li`, `h1`–`h6` fora de `src/componentes/base/`. Também nada de `style` ou `className` em elemento do DOM (`react/forbid-dom-props`).
