@@ -1,5 +1,24 @@
 """Módulo editais."""
 
+from radar.editais.acompanhamento import (
+    AcompanhamentoResumo,
+    Cartao,
+    ChaveEtapa,
+    Checklist,
+    ChecklistCheio,
+    EtapaDoQuadro,
+    EtapaSemParticipar,
+    ItemChecklist,
+    PrazoDaSemana,
+    Quadro,
+    checklist,
+    gravar_etapa,
+    ler_etapa,
+    limpar_etapa,
+    marcar_item,
+    quadro,
+    tirar_item,
+)
 from radar.editais.aderencia import (
     Aderencia,
     CacheDescontos,
@@ -92,7 +111,9 @@ from radar.editais.mercado import (
 from radar.editais.modelos import (
     CAMPOS_MUDANCA,
     CRITERIOS,
+    Acompanhamento,
     CampoMudanca,
+    ChecklistItem,
     Fonte,
     OrigemMudanca,
     PreferenciaUsuario,
@@ -184,9 +205,35 @@ from radar.editais.talvez import (
 from radar.editais.talvez import (
     pontuar as pontuar_talvez,
 )
-from radar.editais.triagem import EstadoTriagem, TriagemResumo, apagar_triagem, gravar_triagem
+from radar.editais.triagem import (
+    EstadoTriagem,
+    TriagemComEtapa,
+    TriagemResumo,
+    apagar_triagem,
+    gravar_triagem,
+)
 
 __all__ = [
+    "Acompanhamento",
+    "AcompanhamentoResumo",
+    "Cartao",
+    "ChaveEtapa",
+    "Checklist",
+    "ChecklistCheio",
+    "ChecklistItem",
+    "EtapaDoQuadro",
+    "EtapaSemParticipar",
+    "ItemChecklist",
+    "PrazoDaSemana",
+    "Quadro",
+    "TriagemComEtapa",
+    "checklist",
+    "gravar_etapa",
+    "ler_etapa",
+    "limpar_etapa",
+    "marcar_item",
+    "quadro",
+    "tirar_item",
     "CAMPOS_MUDANCA",
     "CampoMudanca",
     "MudancaLida",

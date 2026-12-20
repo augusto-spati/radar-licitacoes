@@ -4,6 +4,57 @@
  */
 
 export interface paths {
+    "/api/acompanhamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Acompanhamento
+         * @description O quadro de acompanhamento: quatro etapas e os prazos dos próximos 7 dias.
+         *
+         *     `avaliando` e `participar` vêm da triagem dos editais abertos (e dos "Vamos participar"
+         *     encerrados há até uma semana); `proposta_enviada` e `resultado`, da etapa gravada, e
+         *     incluem os editais já encerrados (`resultado`, só os dos últimos 90 dias). Cada edital
+         *     aparece numa etapa só.
+         */
+        get: operations["acompanhamento_api_acompanhamento_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/acompanhamento/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Marcar Etapa
+         * @description Grava (ou troca) a etapa depois de "Vamos participar"; o último a gravar vence.
+         *
+         *     409 se a triagem do edital não é "Vamos participar".
+         */
+        put: operations["marcar_etapa_api_acompanhamento__id_publico__put"];
+        post?: never;
+        /**
+         * Desmarcar Etapa
+         * @description Desfaz a etapa: o edital volta a "Vamos participar" (idempotente).
+         */
+        delete: operations["desmarcar_etapa_api_acompanhamento__id_publico__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/agenda.ics": {
         parameters: {
             query?: never;
@@ -67,6 +118,36 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/checklist/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ler Checklist
+         * @description Os itens do checklist do edital e as sugestões tiradas da análise (modelo padrão).
+         */
+        get: operations["ler_checklist_api_checklist__id_publico__get"];
+        /**
+         * Marcar Item Do Checklist
+         * @description Põe o item na lista ou troca a marca dele; o último a gravar vence.
+         *
+         *     409 se o item é novo e a lista já tem 100 itens.
+         */
+        put: operations["marcar_item_do_checklist_api_checklist__id_publico__put"];
+        post?: never;
+        /**
+         * Tirar Item Do Checklist
+         * @description Tira o item da lista; item que não está lá também devolve 204.
+         */
+        delete: operations["tirar_item_do_checklist_api_checklist__id_publico__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -438,12 +519,17 @@ export interface paths {
         /**
          * Marcar Triagem
          * @description Grava (ou troca) a triagem; o último a gravar vence. Quem vem só do token.
+         *
+         *     409 se o edital tem etapa de acompanhamento (proposta enviada ou resultado) e o estado
+         *     pedido não é `participar`: a etapa tem de ser desfeita antes.
          */
         put: operations["marcar_triagem_api_triagem__id_publico__put"];
         post?: never;
         /**
          * Desmarcar Triagem
          * @description Volta o edital a "sem triagem" (idempotente para edital existente).
+         *
+         *     409 se o edital tem etapa de acompanhamento (como no PUT com outro estado).
          */
         delete: operations["desmarcar_triagem_api_triagem__id_publico__delete"];
         options?: never;
@@ -479,6 +565,41 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AcompanhamentoIn */
+        AcompanhamentoIn: {
+            /**
+             * Etapa
+             * @enum {string}
+             */
+            etapa: "proposta_enviada" | "resultado";
+            /** Motivo */
+            motivo?: ("preco" | "inabilitacao" | "desclassificacao" | "prazo_perdido" | "cancelada" | "outro") | null;
+            /** Observacao */
+            observacao?: string | null;
+            /** Resultado */
+            resultado?: ("vencemos" | "perdemos") | null;
+        };
+        /**
+         * AcompanhamentoOut
+         * @description A etapa do edital depois de "Vamos participar". Sem ela (nulo), vale a da triagem.
+         */
+        AcompanhamentoOut: {
+            /** Alterado Em */
+            alterado_em: string;
+            /** Alterado Por */
+            alterado_por: string;
+            /**
+             * Etapa
+             * @enum {string}
+             */
+            etapa: "proposta_enviada" | "resultado";
+            /** Motivo */
+            motivo: ("preco" | "inabilitacao" | "desclassificacao" | "prazo_perdido" | "cancelada" | "outro") | null;
+            /** Observacao */
+            observacao: string | null;
+            /** Resultado */
+            resultado: ("vencemos" | "perdemos") | null;
+        };
         /**
          * AderenciaOut
          * @description Encaixe com a empresa, 0 a 100, sem IA, calculado na leitura (aderencia.toml + perfil).
@@ -616,11 +737,84 @@ export interface components {
             verificar: number;
         };
         /**
+         * CartaoAcompanhamentoOut
+         * @description O resumo do edital (sem a nota de aderência, como no painel) e o que o quadro mostra.
+         */
+        CartaoAcompanhamentoOut: {
+            acompanhamento: components["schemas"]["AcompanhamentoOut"] | null;
+            aderencia?: components["schemas"]["AderenciaOut"] | null;
+            /** Alterado */
+            alterado: boolean;
+            /** Checklist Feitos */
+            checklist_feitos: number;
+            /** Checklist Total */
+            checklist_total: number;
+            /** Data Encerramento Proposta */
+            data_encerramento_proposta: string | null;
+            fonte: components["schemas"]["Fonte"];
+            /** Id Publico */
+            id_publico: string;
+            /** Linhas */
+            linhas: string[];
+            /** Link Origem */
+            link_origem: string | null;
+            /** Modalidade Id */
+            modalidade_id: number | null;
+            /** Modalidade Nome */
+            modalidade_nome: string;
+            /** Motivo Verificar */
+            motivo_verificar: string | null;
+            /** Mudou Em */
+            mudou_em?: string | null;
+            /** Municipio */
+            municipio: string | null;
+            /**
+             * Municipio Do Edital
+             * @default false
+             */
+            municipio_do_edital: boolean;
+            /** Objeto */
+            objeto: string;
+            /**
+             * Orcamento Sigiloso
+             * @default false
+             */
+            orcamento_sigiloso: boolean;
+            /** Orgao Nome */
+            orgao_nome: string;
+            /**
+             * Prazo A Confirmar
+             * @default false
+             */
+            prazo_a_confirmar: boolean;
+            /** Primeiro Visto Em */
+            primeiro_visto_em: string | null;
+            triagem: components["schemas"]["TriagemOut"] | null;
+            /** Uf */
+            uf: string | null;
+            /**
+             * Valor Do Edital
+             * @default false
+             */
+            valor_do_edital: boolean;
+            /** Valor Estimado */
+            valor_estimado: string | null;
+            /** Veredito */
+            veredito: ("apto" | "inapto" | "verificar") | null;
+        };
+        /**
          * CasamentoPca
          * @description O item virou edital? `publicado`: objeto parecido de verdade; `possivel`: na dúvida.
          * @enum {string}
          */
         CasamentoPca: "publicado" | "possivel";
+        /** ChecklistOut */
+        ChecklistOut: {
+            /** Itens */
+            itens: components["schemas"]["ItemChecklistOut"][];
+            /** Sugestoes */
+            sugestoes: string[];
+        };
         /** ClasseAbcOut */
         ClasseAbcOut: {
             /**
@@ -924,6 +1118,7 @@ export interface components {
         };
         /** EditalDetalheOut */
         EditalDetalheOut: {
+            acompanhamento?: components["schemas"]["AcompanhamentoOut"] | null;
             aderencia?: components["schemas"]["AderenciaOut"] | null;
             /** Data Abertura Proposta */
             data_abertura_proposta: string | null;
@@ -1062,6 +1257,16 @@ export interface components {
          * @enum {string}
          */
         EstadoTriagem: "avaliando" | "participar" | "nao_vamos";
+        /** EtapaDoQuadroOut */
+        EtapaDoQuadroOut: {
+            /**
+             * Chave
+             * @enum {string}
+             */
+            chave: "avaliando" | "participar" | "proposta_enviada" | "resultado";
+            /** Editais */
+            editais: components["schemas"]["CartaoAcompanhamentoOut"][];
+        };
         /** EvidenciaOut */
         EvidenciaOut: {
             /** Campo */
@@ -1212,6 +1417,24 @@ export interface components {
              * @enum {string}
              */
             verificacao: "" | "confirmada" | "divergente";
+        };
+        /** ItemChecklistIn */
+        ItemChecklistIn: {
+            /** Feito */
+            feito: boolean;
+            /** Item */
+            item: string;
+        };
+        /** ItemChecklistOut */
+        ItemChecklistOut: {
+            /** Em */
+            em: string;
+            /** Feito */
+            feito: boolean;
+            /** Item */
+            item: string;
+            /** Por */
+            por: string;
         };
         /** ItemTalvezOut */
         ItemTalvezOut: {
@@ -1665,6 +1888,35 @@ export interface components {
             /** Rotulo */
             rotulo: string;
         };
+        /**
+         * PrazoDaSemanaOut
+         * @description Um prazo dos próximos 7 dias de um edital acompanhado.
+         *
+         *     `quando`: data e hora de Brasília sem fuso (como as datas do edital) ou, com `dia_inteiro`,
+         *     só a data; `ate` é o último dia de um período (visita "de 01/12 a 05/12"). `a_conferir`:
+         *     data lida pela IA no edital, sem acerto medido.
+         */
+        PrazoDaSemanaOut: {
+            /** A Conferir */
+            a_conferir: boolean;
+            /** Ate */
+            ate: string | null;
+            /** Dia Inteiro */
+            dia_inteiro: boolean;
+            /** Id Publico */
+            id_publico: string;
+            /** Objeto */
+            objeto: string;
+            /** Orgao Nome */
+            orgao_nome: string;
+            /** Quando */
+            quando: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "encerramento" | "sessao" | "visita_tecnica" | "impugnacao" | "esclarecimento";
+        };
         /** PrazoOut */
         PrazoOut: {
             /** Aviso */
@@ -1773,6 +2025,13 @@ export interface components {
             valor: string | null;
             /** Valor Estimado */
             valor_estimado: string | null;
+        };
+        /** QuadroOut */
+        QuadroOut: {
+            /** Etapas */
+            etapas: components["schemas"]["EtapaDoQuadroOut"][];
+            /** Semana */
+            semana: components["schemas"]["PrazoDaSemanaOut"][];
         };
         /** ReferenciaOut */
         ReferenciaOut: {
@@ -2055,6 +2314,90 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    acompanhamento_api_acompanhamento_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuadroOut"];
+                };
+            };
+        };
+    };
+    marcar_etapa_api_acompanhamento__id_publico__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcompanhamentoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcompanhamentoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    desmarcar_etapa_api_acompanhamento__id_publico__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     agenda_api_agenda_ics_get: {
         parameters: {
             query?: never;
@@ -2126,6 +2469,103 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AvisosDiarioOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ler_checklist_api_checklist__id_publico__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    marcar_item_do_checklist_api_checklist__id_publico__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemChecklistIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemChecklistOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tirar_item_do_checklist_api_checklist__id_publico__delete: {
+        parameters: {
+            query: {
+                item: string;
+            };
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

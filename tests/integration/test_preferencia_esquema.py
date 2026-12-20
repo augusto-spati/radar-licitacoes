@@ -41,6 +41,9 @@ ESCRITA_API = {
     "preferencia_usuario": {"SELECT", "INSERT", "UPDATE"},
     # 0029: mapa de prospecção, só leitura.
     "indicador_municipio": {"SELECT"},
+    # 0032: etapa depois de "Vamos participar" e checklist do edital.
+    "acompanhamento": {"SELECT", "INSERT", "UPDATE", "DELETE"},
+    "checklist_item": {"SELECT", "INSERT", "UPDATE", "DELETE"},
 }
 # Leitura acrescentada depois da 0016 (0027: talvez interesse).
 LEITURA_NOVA = ("talvez_interesse",)

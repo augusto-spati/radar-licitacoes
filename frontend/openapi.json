@@ -1,6 +1,144 @@
 {
   "components": {
     "schemas": {
+      "AcompanhamentoIn": {
+        "properties": {
+          "etapa": {
+            "enum": [
+              "proposta_enviada",
+              "resultado"
+            ],
+            "title": "Etapa",
+            "type": "string"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "enum": [
+                  "preco",
+                  "inabilitacao",
+                  "desclassificacao",
+                  "prazo_perdido",
+                  "cancelada",
+                  "outro"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          },
+          "observacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observacao"
+          },
+          "resultado": {
+            "anyOf": [
+              {
+                "enum": [
+                  "vencemos",
+                  "perdemos"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resultado"
+          }
+        },
+        "required": [
+          "etapa"
+        ],
+        "title": "AcompanhamentoIn",
+        "type": "object"
+      },
+      "AcompanhamentoOut": {
+        "description": "A etapa do edital depois de \"Vamos participar\". Sem ela (nulo), vale a da triagem.",
+        "properties": {
+          "alterado_em": {
+            "title": "Alterado Em",
+            "type": "string"
+          },
+          "alterado_por": {
+            "title": "Alterado Por",
+            "type": "string"
+          },
+          "etapa": {
+            "enum": [
+              "proposta_enviada",
+              "resultado"
+            ],
+            "title": "Etapa",
+            "type": "string"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "enum": [
+                  "preco",
+                  "inabilitacao",
+                  "desclassificacao",
+                  "prazo_perdido",
+                  "cancelada",
+                  "outro"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          },
+          "observacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observacao"
+          },
+          "resultado": {
+            "anyOf": [
+              {
+                "enum": [
+                  "vencemos",
+                  "perdemos"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resultado"
+          }
+        },
+        "required": [
+          "etapa",
+          "resultado",
+          "motivo",
+          "observacao",
+          "alterado_por",
+          "alterado_em"
+        ],
+        "title": "AcompanhamentoOut",
+        "type": "object"
+      },
       "AderenciaOut": {
         "description": "Encaixe com a empresa, 0 a 100, sem IA, calculado na leitura (aderencia.toml + perfil).",
         "properties": {
@@ -441,6 +579,238 @@
         "title": "CampoVerificarOut",
         "type": "object"
       },
+      "CartaoAcompanhamentoOut": {
+        "description": "O resumo do edital (sem a nota de aderência, como no painel) e o que o quadro mostra.",
+        "properties": {
+          "acompanhamento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcompanhamentoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "aderencia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AderenciaOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "alterado": {
+            "title": "Alterado",
+            "type": "boolean"
+          },
+          "checklist_feitos": {
+            "title": "Checklist Feitos",
+            "type": "integer"
+          },
+          "checklist_total": {
+            "title": "Checklist Total",
+            "type": "integer"
+          },
+          "data_encerramento_proposta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Encerramento Proposta"
+          },
+          "fonte": {
+            "$ref": "#/components/schemas/Fonte"
+          },
+          "id_publico": {
+            "title": "Id Publico",
+            "type": "string"
+          },
+          "linhas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Linhas",
+            "type": "array"
+          },
+          "link_origem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Origem"
+          },
+          "modalidade_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modalidade Id"
+          },
+          "modalidade_nome": {
+            "title": "Modalidade Nome",
+            "type": "string"
+          },
+          "motivo_verificar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo Verificar"
+          },
+          "mudou_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mudou Em"
+          },
+          "municipio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio"
+          },
+          "municipio_do_edital": {
+            "default": false,
+            "title": "Municipio Do Edital",
+            "type": "boolean"
+          },
+          "objeto": {
+            "title": "Objeto",
+            "type": "string"
+          },
+          "orcamento_sigiloso": {
+            "default": false,
+            "title": "Orcamento Sigiloso",
+            "type": "boolean"
+          },
+          "orgao_nome": {
+            "title": "Orgao Nome",
+            "type": "string"
+          },
+          "prazo_a_confirmar": {
+            "default": false,
+            "title": "Prazo A Confirmar",
+            "type": "boolean"
+          },
+          "primeiro_visto_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primeiro Visto Em"
+          },
+          "triagem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TriagemOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          },
+          "valor_do_edital": {
+            "default": false,
+            "title": "Valor Do Edital",
+            "type": "boolean"
+          },
+          "valor_estimado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Estimado"
+          },
+          "veredito": {
+            "anyOf": [
+              {
+                "enum": [
+                  "apto",
+                  "inapto",
+                  "verificar"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Veredito"
+          }
+        },
+        "required": [
+          "fonte",
+          "id_publico",
+          "objeto",
+          "orgao_nome",
+          "uf",
+          "municipio",
+          "modalidade_id",
+          "modalidade_nome",
+          "valor_estimado",
+          "data_encerramento_proposta",
+          "link_origem",
+          "linhas",
+          "veredito",
+          "motivo_verificar",
+          "primeiro_visto_em",
+          "triagem",
+          "acompanhamento",
+          "checklist_feitos",
+          "checklist_total",
+          "alterado"
+        ],
+        "title": "CartaoAcompanhamentoOut",
+        "type": "object"
+      },
       "CasamentoPca": {
         "description": "O item virou edital? `publicado`: objeto parecido de verdade; `possivel`: na dúvida.",
         "enum": [
@@ -449,6 +819,30 @@
         ],
         "title": "CasamentoPca",
         "type": "string"
+      },
+      "ChecklistOut": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemChecklistOut"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "sugestoes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sugestoes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "itens",
+          "sugestoes"
+        ],
+        "title": "ChecklistOut",
+        "type": "object"
       },
       "ClasseAbcOut": {
         "properties": {
@@ -1449,6 +1843,16 @@
       },
       "EditalDetalheOut": {
         "properties": {
+          "acompanhamento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcompanhamentoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "aderencia": {
             "anyOf": [
               {
@@ -1934,6 +2338,33 @@
         "title": "EstadoTriagem",
         "type": "string"
       },
+      "EtapaDoQuadroOut": {
+        "properties": {
+          "chave": {
+            "enum": [
+              "avaliando",
+              "participar",
+              "proposta_enviada",
+              "resultado"
+            ],
+            "title": "Chave",
+            "type": "string"
+          },
+          "editais": {
+            "items": {
+              "$ref": "#/components/schemas/CartaoAcompanhamentoOut"
+            },
+            "title": "Editais",
+            "type": "array"
+          }
+        },
+        "required": [
+          "chave",
+          "editais"
+        ],
+        "title": "EtapaDoQuadroOut",
+        "type": "object"
+      },
       "EvidenciaOut": {
         "properties": {
           "campo": {
@@ -2348,6 +2779,52 @@
           "pagina"
         ],
         "title": "ItemAnaliseOut",
+        "type": "object"
+      },
+      "ItemChecklistIn": {
+        "properties": {
+          "feito": {
+            "title": "Feito",
+            "type": "boolean"
+          },
+          "item": {
+            "title": "Item",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "feito"
+        ],
+        "title": "ItemChecklistIn",
+        "type": "object"
+      },
+      "ItemChecklistOut": {
+        "properties": {
+          "em": {
+            "title": "Em",
+            "type": "string"
+          },
+          "feito": {
+            "title": "Feito",
+            "type": "boolean"
+          },
+          "item": {
+            "title": "Item",
+            "type": "string"
+          },
+          "por": {
+            "title": "Por",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "feito",
+          "por",
+          "em"
+        ],
+        "title": "ItemChecklistOut",
         "type": "object"
       },
       "ItemTalvezOut": {
@@ -3850,6 +4327,69 @@
         "title": "PortaAderenciaOut",
         "type": "object"
       },
+      "PrazoDaSemanaOut": {
+        "description": "Um prazo dos próximos 7 dias de um edital acompanhado.\n\n`quando`: data e hora de Brasília sem fuso (como as datas do edital) ou, com `dia_inteiro`,\nsó a data; `ate` é o último dia de um período (visita \"de 01/12 a 05/12\"). `a_conferir`:\ndata lida pela IA no edital, sem acerto medido.",
+        "properties": {
+          "a_conferir": {
+            "title": "A Conferir",
+            "type": "boolean"
+          },
+          "ate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ate"
+          },
+          "dia_inteiro": {
+            "title": "Dia Inteiro",
+            "type": "boolean"
+          },
+          "id_publico": {
+            "title": "Id Publico",
+            "type": "string"
+          },
+          "objeto": {
+            "title": "Objeto",
+            "type": "string"
+          },
+          "orgao_nome": {
+            "title": "Orgao Nome",
+            "type": "string"
+          },
+          "quando": {
+            "title": "Quando",
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "encerramento",
+              "sessao",
+              "visita_tecnica",
+              "impugnacao",
+              "esclarecimento"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id_publico",
+          "objeto",
+          "orgao_nome",
+          "tipo",
+          "quando",
+          "ate",
+          "dia_inteiro",
+          "a_conferir"
+        ],
+        "title": "PrazoDaSemanaOut",
+        "type": "object"
+      },
       "PrazoOut": {
         "properties": {
           "aviso": {
@@ -4296,6 +4836,30 @@
           "desconto"
         ],
         "title": "PropostaOut",
+        "type": "object"
+      },
+      "QuadroOut": {
+        "properties": {
+          "etapas": {
+            "items": {
+              "$ref": "#/components/schemas/EtapaDoQuadroOut"
+            },
+            "title": "Etapas",
+            "type": "array"
+          },
+          "semana": {
+            "items": {
+              "$ref": "#/components/schemas/PrazoDaSemanaOut"
+            },
+            "title": "Semana",
+            "type": "array"
+          }
+        },
+        "required": [
+          "etapas",
+          "semana"
+        ],
+        "title": "QuadroOut",
         "type": "object"
       },
       "ReferenciaOut": {
@@ -5253,6 +5817,106 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/acompanhamento": {
+      "get": {
+        "description": "O quadro de acompanhamento: quatro etapas e os prazos dos próximos 7 dias.\n\n`avaliando` e `participar` vêm da triagem dos editais abertos (e dos \"Vamos participar\"\nencerrados há até uma semana); `proposta_enviada` e `resultado`, da etapa gravada, e\nincluem os editais já encerrados (`resultado`, só os dos últimos 90 dias). Cada edital\naparece numa etapa só.",
+        "operationId": "acompanhamento_api_acompanhamento_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuadroOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Acompanhamento"
+      }
+    },
+    "/api/acompanhamento/{id_publico}": {
+      "delete": {
+        "description": "Desfaz a etapa: o edital volta a \"Vamos participar\" (idempotente).",
+        "operationId": "desmarcar_etapa_api_acompanhamento__id_publico__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_publico",
+            "required": true,
+            "schema": {
+              "title": "Id Publico",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Desmarcar Etapa"
+      },
+      "put": {
+        "description": "Grava (ou troca) a etapa depois de \"Vamos participar\"; o último a gravar vence.\n\n409 se a triagem do edital não é \"Vamos participar\".",
+        "operationId": "marcar_etapa_api_acompanhamento__id_publico__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_publico",
+            "required": true,
+            "schema": {
+              "title": "Id Publico",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcompanhamentoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcompanhamentoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Marcar Etapa"
+      }
+    },
     "/api/agenda.ics": {
       "get": {
         "description": "Prazos dos editais acompanhados em iCalendar (RFC 5545), para baixar e importar.\n\nAcompanhados: triados como Avaliando ou Vamos participar; sem nenhum triado, apto e\nverificar (perfil real). O triado que saiu dos abertos por situação anormal vem com\nSTATUS:CANCELLED. Atrás do mesmo JWT das outras rotas: não serve para assinatura\npor URL no calendário (o app de calendário não manda o token).",
@@ -5369,6 +6033,135 @@
           }
         },
         "summary": "Avisos Diario"
+      }
+    },
+    "/api/checklist/{id_publico}": {
+      "delete": {
+        "description": "Tira o item da lista; item que não está lá também devolve 204.",
+        "operationId": "tirar_item_do_checklist_api_checklist__id_publico__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_publico",
+            "required": true,
+            "schema": {
+              "title": "Id Publico",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "item",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "title": "Item",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tirar Item Do Checklist"
+      },
+      "get": {
+        "description": "Os itens do checklist do edital e as sugestões tiradas da análise (modelo padrão).",
+        "operationId": "ler_checklist_api_checklist__id_publico__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_publico",
+            "required": true,
+            "schema": {
+              "title": "Id Publico",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ler Checklist"
+      },
+      "put": {
+        "description": "Põe o item na lista ou troca a marca dele; o último a gravar vence.\n\n409 se o item é novo e a lista já tem 100 itens.",
+        "operationId": "marcar_item_do_checklist_api_checklist__id_publico__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_publico",
+            "required": true,
+            "schema": {
+              "title": "Id Publico",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemChecklistIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemChecklistOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Marcar Item Do Checklist"
       }
     },
     "/api/concorrentes": {
@@ -6306,7 +7099,7 @@
     },
     "/api/triagem/{id_publico}": {
       "delete": {
-        "description": "Volta o edital a \"sem triagem\" (idempotente para edital existente).",
+        "description": "Volta o edital a \"sem triagem\" (idempotente para edital existente).\n\n409 se o edital tem etapa de acompanhamento (como no PUT com outro estado).",
         "operationId": "desmarcar_triagem_api_triagem__id_publico__delete",
         "parameters": [
           {
@@ -6337,7 +7130,7 @@
         "summary": "Desmarcar Triagem"
       },
       "put": {
-        "description": "Grava (ou troca) a triagem; o último a gravar vence. Quem vem só do token.",
+        "description": "Grava (ou troca) a triagem; o último a gravar vence. Quem vem só do token.\n\n409 se o edital tem etapa de acompanhamento (proposta enviada ou resultado) e o estado\npedido não é `participar`: a etapa tem de ser desfeita antes.",
         "operationId": "marcar_triagem_api_triagem__id_publico__put",
         "parameters": [
           {

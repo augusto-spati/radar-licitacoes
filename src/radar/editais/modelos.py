@@ -315,6 +315,93 @@ class Triagem(Base):
     alterado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+# O que vem depois de "Vamos participar" (a triagem não ganha estado): tabela `acompanhamento`.
+ETAPAS_ACOMPANHAMENTO = ("proposta_enviada", "resultado")
+RESULTADOS_ACOMPANHAMENTO = ("vencemos", "perdemos")
+MOTIVOS_PERDA = (
+    "preco",
+    "inabilitacao",
+    "desclassificacao",
+    "prazo_perdido",
+    "cancelada",
+    "outro",
+)
+OBSERVACAO_MAX = 200
+ITEM_CHECKLIST_MAX = 120
+
+
+class Acompanhamento(Base):
+    """Etapa do edital depois de "Vamos participar": proposta enviada ou resultado.
+
+    Uma linha por edital, da empresa (como a triagem) e sem FK para `edital`. Sem linha, o
+    edital está na etapa da triagem. `resultado` só existe na etapa `resultado`; `motivo` (lista
+    fechada) só em `perdemos`; `observacao` (texto livre curto) só na etapa `resultado`.
+    """
+
+    __tablename__ = "acompanhamento"
+    __table_args__ = (
+        CheckConstraint(
+            f"etapa IN ({_lista_sql(ETAPAS_ACOMPANHAMENTO)})", name="ck_acompanhamento_etapa"
+        ),
+        CheckConstraint(
+            f"resultado IS NULL OR resultado IN ({_lista_sql(RESULTADOS_ACOMPANHAMENTO)})",
+            name="ck_acompanhamento_resultado",
+        ),
+        CheckConstraint(
+            "(etapa = 'resultado') = (resultado IS NOT NULL)",
+            name="ck_acompanhamento_resultado_so_na_etapa",
+        ),
+        CheckConstraint(
+            f"motivo IS NULL OR motivo IN ({_lista_sql(MOTIVOS_PERDA)})",
+            name="ck_acompanhamento_motivo",
+        ),
+        CheckConstraint(
+            "motivo IS NULL OR resultado = 'perdemos'",
+            name="ck_acompanhamento_motivo_so_perdemos",
+        ),
+        CheckConstraint(
+            f"observacao IS NULL OR char_length(observacao) <= {OBSERVACAO_MAX}",
+            name="ck_acompanhamento_observacao_curta",
+        ),
+        CheckConstraint(
+            "observacao IS NULL OR etapa = 'resultado'",
+            name="ck_acompanhamento_observacao_so_resultado",
+        ),
+    )
+
+    fonte: Mapped[str] = mapped_column(Text, primary_key=True)
+    id_na_fonte: Mapped[str] = mapped_column(Text, primary_key=True)
+    etapa: Mapped[str] = mapped_column(Text)
+    resultado: Mapped[str | None] = mapped_column(Text)
+    motivo: Mapped[str | None] = mapped_column(Text)
+    observacao: Mapped[str | None] = mapped_column(Text)
+    alterado_por: Mapped[str] = mapped_column(Text)
+    alterado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ChecklistItem(Base):
+    """Item do checklist de um edital: lista livre da empresa, sem FK para `edital`.
+
+    `criado_em` só entra na inserção: é a ordem da lista (marcar e desmarcar não a muda).
+    """
+
+    __tablename__ = "checklist_item"
+    __table_args__ = (
+        CheckConstraint(
+            f"char_length(item) BETWEEN 1 AND {ITEM_CHECKLIST_MAX}",
+            name="ck_checklist_item_tamanho",
+        ),
+    )
+
+    fonte: Mapped[str] = mapped_column(Text, primary_key=True)
+    id_na_fonte: Mapped[str] = mapped_column(Text, primary_key=True)
+    item: Mapped[str] = mapped_column(Text, primary_key=True)
+    feito: Mapped[bool] = mapped_column(Boolean)
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    alterado_por: Mapped[str] = mapped_column(Text)
+    alterado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 CRITERIOS = ("prazo", "aderencia", "valor", "local")
 
 

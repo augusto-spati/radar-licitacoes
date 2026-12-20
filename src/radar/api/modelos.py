@@ -31,6 +31,7 @@ from radar.api.identidade import nome_de_exibicao
 from radar.api.modelos_propostas import PropostaOut, propostas_out
 from radar.coleta import AvisoDiario, FalhaColeta, ListaContratos, SaudeFonte
 from radar.editais import (
+    AcompanhamentoResumo,
     Aderencia,
     CampoMudanca,
     Concorrencia,
@@ -125,6 +126,38 @@ def triagem_out(triagem: TriagemResumo) -> TriagemOut:
         estado=EstadoTriagem(triagem.estado),
         motivo=triagem.motivo,
         alterado_por=nome_de_exibicao(triagem.alterado_por),
+        alterado_em=alterado_em,
+    )
+
+
+MotivoPerda = Literal[
+    "preco", "inabilitacao", "desclassificacao", "prazo_perdido", "cancelada", "outro"
+]
+
+
+class AcompanhamentoOut(BaseModel):
+    """A etapa do edital depois de "Vamos participar". Sem ela (nulo), vale a da triagem."""
+
+    etapa: Literal["proposta_enviada", "resultado"]
+    # Só na etapa `resultado`.
+    resultado: Literal["vencemos", "perdemos"] | None
+    # Só em `perdemos`, e opcional.
+    motivo: MotivoPerda | None
+    observacao: str | None
+    # Só a parte antes do `@`, como na triagem.
+    alterado_por: str
+    alterado_em: str
+
+
+def acompanhamento_out(acompanhamento: AcompanhamentoResumo) -> AcompanhamentoOut:
+    alterado_em = iso_com_fuso(acompanhamento.alterado_em)
+    assert alterado_em is not None
+    return AcompanhamentoOut(
+        etapa=acompanhamento.etapa,  # type: ignore[arg-type]
+        resultado=acompanhamento.resultado,  # type: ignore[arg-type]
+        motivo=acompanhamento.motivo,  # type: ignore[arg-type]
+        observacao=acompanhamento.observacao,
+        alterado_por=nome_de_exibicao(acompanhamento.alterado_por),
         alterado_em=alterado_em,
     )
 
@@ -252,6 +285,8 @@ class EditalDetalheOut(EditalResumoOut):
     mudancas: list[MudancaOut] = []
     # Propostas de todas as proponentes (Sanepar, depois do resultado); vazio sem dados.
     proponentes: list[PropostaOut] = []
+    # Etapa depois de "Vamos participar" (proposta enviada, resultado); nula sem etapa gravada.
+    acompanhamento: AcompanhamentoOut | None = None
 
 
 class ListaOut(BaseModel):
@@ -367,6 +402,7 @@ def detalhe_out(
     mudancas: list[MudancaLida] | None = None,
     proponentes: Sequence[Proposta] = (),
     aderencia: Aderencia | None = None,
+    acompanhamento: AcompanhamentoResumo | None = None,
 ) -> EditalDetalheOut:
     return EditalDetalheOut(
         **resumo_out(edital, aderencia).model_dump(),
@@ -377,6 +413,7 @@ def detalhe_out(
         data_abertura_proposta=_iso(edital.data_abertura_proposta),
         mudancas=[mudanca_out(m) for m in mudancas or []],
         proponentes=propostas_out(proponentes),
+        acompanhamento=None if acompanhamento is None else acompanhamento_out(acompanhamento),
     )
 
 

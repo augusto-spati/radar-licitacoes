@@ -1,4 +1,4 @@
-"""A API inteira roda como o papel `radar_api`: só lê o que tem grant e só escreve em triagem."""
+"""A API inteira roda como o papel `radar_api`: só lê e só escreve no que tem grant."""
 
 from collections.abc import Callable
 from datetime import timedelta
@@ -81,6 +81,38 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
     ),
     # Depois do PUT: o edital triado entra na agenda (lê edital, triagem e analise_edital).
     ("agenda", "GET", "/api/agenda.ics", "/api/agenda.ics", {}),
+    # Com a triagem `participar`: a etapa, o quadro (lê edital, triagem, acompanhamento,
+    # checklist_item e analise_edital) e o checklist. O DELETE da etapa vem antes do da triagem.
+    (
+        "etapa_put",
+        "PUT",
+        "/api/acompanhamento/{id_publico:path}",
+        f"/api/acompanhamento/{ID_PUB}",
+        {"json": {"etapa": "resultado", "resultado": "perdemos", "motivo": "preco"}},
+    ),
+    (
+        "checklist_put",
+        "PUT",
+        "/api/checklist/{id_publico:path}",
+        f"/api/checklist/{ID_PUB}",
+        {"json": {"item": "Garantia de proposta", "feito": True}},
+    ),
+    ("checklist", "GET", "/api/checklist/{id_publico:path}", f"/api/checklist/{ID_PUB}", {}),
+    ("quadro", "GET", "/api/acompanhamento", "/api/acompanhamento", {}),
+    (
+        "checklist_delete",
+        "DELETE",
+        "/api/checklist/{id_publico:path}",
+        f"/api/checklist/{ID_PUB}",
+        {"params": {"item": "Garantia de proposta"}},
+    ),
+    (
+        "etapa_delete",
+        "DELETE",
+        "/api/acompanhamento/{id_publico:path}",
+        f"/api/acompanhamento/{ID_PUB}",
+        {},
+    ),
     ("delete", "DELETE", "/api/triagem/{id_publico:path}", f"/api/triagem/{ID_PUB}", {}),
     ("preferencias", "GET", "/api/preferencias", "/api/preferencias", {}),
     ("vai_sair", "GET", "/api/vai-sair", "/api/vai-sair", {}),
@@ -212,6 +244,11 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     assert respostas["mercado"].json()["total"] == 2
     assert respostas["preferencias_put"].json()["prioridade"][0] == "local"
     assert respostas["agenda"].text.count("BEGIN:VEVENT") == 1
+    [cartao] = respostas["quadro"].json()["etapas"][3]["editais"]
+    assert (cartao["id_publico"], cartao["checklist_feitos"]) == (ID_PUB, 1)
+    assert cartao["acompanhamento"]["motivo"] == "preco"
+    assert [i["item"] for i in respostas["checklist"].json()["itens"]] == ["Garantia de proposta"]
+    assert respostas["checklist"].json()["sugestoes"] == ["R$ 250.000,00"]
     assert [c["id_pncp"] for c in respostas["contratos"].json()["contratos"]] == ["x-1/2026"]
     assert respostas["preferencias"].json()["disponiveis"] == [
         "prazo",
