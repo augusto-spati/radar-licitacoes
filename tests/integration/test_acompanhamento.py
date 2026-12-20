@@ -484,19 +484,24 @@ def test_checklist_vazio_sem_analise(ana: TestClient) -> None:
 @pytest.mark.usefixtures("_alvo")
 def test_checklist_marca_devolve_e_tira_das_sugestoes(ana: TestClient, sessao: Session) -> None:
     _gravar_analise(sessao, ALVO)
-    assert ana.get(f"/api/checklist/{ID_PUB}").json()["sugestoes"] == ["R$ 250.000,00"]
+    [sugestao] = ana.get(f"/api/checklist/{ID_PUB}").json()["sugestoes"]
+    assert sugestao == {
+        "campo": "capital_social_minimo",
+        "exigido": "R$ 250.000,00",
+        "texto": "Capital social mínimo: R$ 250.000,00",
+    }
 
-    r = ana.put(f"/api/checklist/{ID_PUB}", json={"item": " R$ 250.000,00 ", "feito": True})
+    r = ana.put(f"/api/checklist/{ID_PUB}", json={"item": f" {sugestao['texto']} ", "feito": True})
 
     assert r.status_code == 200
     assert r.json() == {
-        "item": "R$ 250.000,00",
+        "item": "Capital social mínimo: R$ 250.000,00",
         "feito": True,
         "por": "ana",
         "em": AGORA.isoformat(),
     }
     assert ana.get(f"/api/checklist/{ID_PUB}").json() == {"itens": [r.json()], "sugestoes": []}
-    gravado = sessao.get(ChecklistItem, ("pncp", ALVO, "R$ 250.000,00"))
+    gravado = sessao.get(ChecklistItem, ("pncp", ALVO, "Capital social mínimo: R$ 250.000,00"))
     assert gravado is not None and gravado.alterado_por == "ana@exemplo.com"
 
 
@@ -596,20 +601,44 @@ def test_sugestoes_sem_repetir_sem_vazio_e_no_maximo_vinte(
 ) -> None:
     _gravar_analise(sessao, ALVO)
     itens = [
-        {"campo": "a", "exigido": "Atestado de rede"},
-        {"campo": "b", "exigido": "  Atestado de rede "},
-        {"campo": "c", "exigido": ""},
-        {"campo": "d"},
-        {"campo": "e", "exigido": "y" * 130},
-        *({"campo": f"n{n}", "exigido": f"Exigência {n:02d}"} for n in range(30)),
+        {"campo": "atestados", "exigido": "Rede de  água, 500 m"},
+        {"campo": "atestados", "exigido": "  Rede de água, 500 m "},
+        {"campo": "atestados", "exigido": "Ligação predial, 100 un"},
+        {"campo": "consorcio", "exigido": ""},
+        {"campo": "visita_tecnica"},
+        {"campo": "documentos", "exigido": "y" * 130},
+        {"campo": "indice_lg", "exigido": "≥ 1,00"},
+        {"campo": "indice_xy", "exigido": "≥ 2,00"},
+        {"campo": "campo_novo", "exigido": "sim"},
+        {"exigido": "sem campo"},
+        *({"campo": "atestados", "exigido": f"Exigência {n:02d}"} for n in range(30)),
     ]
     sessao.execute(
         text("UPDATE analise_edital SET comparacao = CAST(:c AS jsonb)"),
         {"c": json.dumps({"veredito": "apto", "itens": itens})},
     )
-    ana.put(f"/api/checklist/{ID_PUB}", json={"item": "Exigência 00", "feito": False})
+    ja_na_lista = "Atestado técnico: Exigência 00"
+    ana.put(f"/api/checklist/{ID_PUB}", json={"item": ja_na_lista, "feito": False})
 
     sugestoes = ana.get(f"/api/checklist/{ID_PUB}").json()["sugestoes"]
 
     assert len(sugestoes) == 20
-    assert sugestoes[:3] == ["Atestado de rede", "y" * 119 + "…", "Exigência 01"]
+    assert all(len(s["texto"]) <= 120 for s in sugestoes)
+    assert sugestoes[0] == {
+        "campo": "atestados",
+        "exigido": "Rede de água, 500 m",
+        "texto": "Atestado técnico: Rede de água, 500 m",
+    }
+    longo = "Documentos de habilitação: " + "y" * 130
+    assert [s["texto"] for s in sugestoes[1:8]] == [
+        "Atestado técnico: Ligação predial, 100 un",
+        longo[:119] + "…",
+        "Liquidez geral (LG): ≥ 1,00",
+        "Índice XY: ≥ 2,00",
+        "Campo novo: sim",
+        "sem campo",
+        "Atestado técnico: Exigência 01",
+    ]
+    # O exigido vem inteiro (só o texto do item é cortado), e o campo ausente vem vazio.
+    assert sugestoes[2]["exigido"] == "y" * 130
+    assert sugestoes[6]["campo"] == ""

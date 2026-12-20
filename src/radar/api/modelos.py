@@ -8,7 +8,7 @@ from enum import StrEnum
 from typing import Annotated, Literal, Self, cast
 from zoneinfo import ZoneInfo
 
-from pydantic import BaseModel, StringConstraints, model_validator
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 from radar.analise import (
     ZIP_SEM_DOCUMENTO_UTIL,
@@ -35,6 +35,7 @@ from radar.editais import (
     Aderencia,
     CampoMudanca,
     Concorrencia,
+    Contestacao,
     ContratoVencido,
     EditalDetalhe,
     EditalResumo,
@@ -256,6 +257,10 @@ class EditalResumoOut(BaseModel):
     # Última mudança relevante que o radar percebeu (prazo, valor, objeto, modalidade, documento
     # novo, situação anormal), com fuso; nula se nunca houve. O selo "alterado" vale 7 dias.
     mudou_em: str | None = None
+    # "Ver depois" valendo: o dia (AAAA-MM-DD, Brasília) em que o edital volta para a fila de
+    # decisão; nulo sem adiamento ou com a data já alcançada. O adiado que encerra em até 7 dias
+    # continua na fila (Decidir e `triagem=sem`) mesmo com a data aqui.
+    adiado_ate: str | None = None
     # Nulo quando a API está sem config/aderencia.toml (ou no painel, que não calcula).
     aderencia: AderenciaOut | None = None
 
@@ -379,6 +384,7 @@ def resumo_out(edital: EditalResumo, aderencia: Aderencia | None = None) -> Edit
         municipio_do_edital=edital.municipio_do_edital,
         orcamento_sigiloso=edital.orcamento_sigiloso,
         mudou_em=iso_com_fuso(edital.mudou_em),
+        adiado_ate=None if edital.adiado_ate is None else edital.adiado_ate.isoformat(),
         aderencia=aderencia_out(aderencia),
     )
 
@@ -498,6 +504,36 @@ class PrazoProcessoOut(BaseModel):
     medido: bool = True
 
 
+class ContestacaoOut(BaseModel):
+    """ "A análise está errada": o que alguém da empresa apontou num ponto da análise. Ancorada
+    no `campo` e no `trecho` (não na análise): continua aparecendo quando a análise é refeita.
+    Não muda o veredito."""
+
+    # O campo do item, do risco ou do prazo contestado (`capital_social_minimo`, `atestados`...).
+    campo: str
+    # O trecho do edital do ponto contestado (até 500 caracteres; vazio se o ponto não tem).
+    trecho: str
+    # `errado`: o que a análise leu não confere; `faltou`: o edital exige e ela não trouxe.
+    tipo: Literal["errado", "faltou"]
+    texto: str | None
+    # Só a parte antes do `@`, como na triagem.
+    por: str
+    em: str
+
+
+def contestacao_out(contestacao: Contestacao) -> ContestacaoOut:
+    em = iso_com_fuso(contestacao.em)
+    assert em is not None
+    return ContestacaoOut(
+        campo=contestacao.campo,
+        trecho=contestacao.trecho,
+        tipo=contestacao.tipo,  # type: ignore[arg-type]
+        texto=contestacao.texto,
+        por=nome_de_exibicao(contestacao.por),
+        em=em,
+    )
+
+
 class AnaliseOut(BaseModel):
     id_publico: str
     modelo: str
@@ -516,6 +552,11 @@ class AnaliseOut(BaseModel):
     riscos: list[RiscoOut]
     prazos_processo: list[PrazoProcessoOut]
     documentos: list[DocumentoAnaliseOut]
+    # O que a empresa apontou como errado ou faltando nesta análise (da mais antiga para a mais
+    # nova); vale para o edital, qualquer que seja a rodada da análise. `default_factory` (e não
+    # `= []`): sem `default` no OpenAPI o campo sai opcional no api.d.ts, e o front que ainda
+    # não o conhece continua compilando.
+    contestacoes: list[ContestacaoOut] = Field(default_factory=list)
 
 
 def _local(lida: AnaliseLida, pagina: object) -> tuple[str | None, int | None]:
@@ -583,7 +624,9 @@ def _ficha_out(
     return riscos_out, prazos_out
 
 
-def analise_out(lida: AnaliseLida, medidos: frozenset[str]) -> AnaliseOut:
+def analise_out(
+    lida: AnaliseLida, medidos: frozenset[str], contestacoes: Sequence[Contestacao] = ()
+) -> AnaliseOut:
     """O veredito gravado, salvo `inapto` ou `apto` que um campo sem acerto medido decidia:
     esse vira `verificar` já na leitura (o `radar recomparar` regrava)."""
     analise = lida.analise
@@ -617,6 +660,7 @@ def analise_out(lida: AnaliseLida, medidos: frozenset[str]) -> AnaliseOut:
             )
             for d in lida.documentos
         ],
+        contestacoes=[contestacao_out(c) for c in contestacoes],
     )
 
 

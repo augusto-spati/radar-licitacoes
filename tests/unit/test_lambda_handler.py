@@ -76,7 +76,12 @@ def test_handler_id_com_barra(
     recebidos: list[tuple[str, str]] = []
 
     def falso(
-        sessao: object, fonte: str, id_na_fonte: str, criterios: object, modelo: object
+        sessao: object,
+        fonte: str,
+        id_na_fonte: str,
+        criterios: object,
+        modelo: object,
+        agora: object = None,
     ) -> None:
         recebidos.append((fonte, id_na_fonte))
 

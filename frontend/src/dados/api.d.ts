@@ -55,6 +55,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/adiar/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Adiar Edital
+         * @description "Ver depois": tira o edital sem triagem da fila de decisão até o dia `ate` (nesse
+         *     dia ele já voltou). O último a gravar vence.
+         *
+         *     `ate` vai de amanhã a 60 dias à frente (422 fora disso). 409 se o edital já foi triado;
+         *     triar depois apaga o adiamento. O edital que encerra em até 7 dias não sai da fila.
+         */
+        put: operations["adiar_edital_api_adiar__id_publico__put"];
+        post?: never;
+        /**
+         * Desfazer Adiar
+         * @description Desfaz o "ver depois": o edital volta para a fila agora (idempotente).
+         */
+        delete: operations["desfazer_adiar_api_adiar__id_publico__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/agenda.ics": {
         parameters: {
             query?: never;
@@ -80,6 +108,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/agenda/{id_publico}.ics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Agenda Do Edital
+         * @description Os prazos de um edital em iCalendar (o "pôr na agenda"), triado ou não.
+         *
+         *     Os mesmos eventos que ele tem em `/api/agenda.ics` (mesmo `UID`: importar os dois não
+         *     duplica): o encerramento e os prazos que a análise leu. Edital sem prazo conhecido
+         *     devolve um calendário válido sem eventos; o que saiu dos abertos, eventos cancelados.
+         */
+        get: operations["agenda_do_edital_api_agenda__id_publico__ics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/analises/{id_publico}": {
         parameters: {
             query?: never;
@@ -95,6 +147,51 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/anotacoes/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ler Anotacoes
+         * @description As anotações da empresa no edital, da mais antiga para a mais nova.
+         */
+        get: operations["ler_anotacoes_api_anotacoes__id_publico__get"];
+        put?: never;
+        /**
+         * Escrever Anotacao
+         * @description Acrescenta uma anotação (até 1000 caracteres). 409 se o edital já tem 50.
+         */
+        post: operations["escrever_anotacao_api_anotacoes__id_publico__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/anotacoes/{id_publico}/{id_anotacao}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Apagar Anotacao Do Edital
+         * @description Apaga a anotação; só quem escreveu (403 para os outros). A que já não existe também
+         *     devolve 204.
+         */
+        delete: operations["apagar_anotacao_do_edital_api_anotacoes__id_publico___id_anotacao__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -175,6 +272,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/contestacoes/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Contestar Analise
+         * @description "A análise está errada": registra que a análise errou ou deixou passar um ponto.
+         *
+         *     Ancorada em `campo` e `trecho`, não na análise: aparece em `contestacoes` de
+         *     `GET /api/analises/{id}` também depois de a análise ser refeita. Não muda o veredito.
+         *     A mesma pessoa no mesmo ponto só troca o texto. 409 se o edital já tem 100.
+         */
+        post: operations["contestar_analise_api_contestacoes__id_publico__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/contestaveis/{id_publico}": {
         parameters: {
             query?: never;
@@ -230,6 +351,10 @@ export interface paths {
         /**
          * Listar
          * @description Sem `triagem`, esconde "Não vamos" (`nao_vamos=true` traz de volta).
+         *
+         *     `triagem=sem` é a fila de decisão: não traz o edital adiado ("ver depois") até a data
+         *     de volta, salvo o que encerra em até 7 dias. `adiados=true` traz só os que têm
+         *     adiamento valendo (`adiado_ate` preenchido), estejam ou não fora da fila.
          *
          *     `ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os
          *     critérios disponíveis na ordem padrão. `ordenar=aderencia`: maior nota de aderência
@@ -345,6 +470,8 @@ export interface paths {
          *
          *     A base traz os "Não vamos" (a Lista os esconde por padrão): a seção deles precisa.
          *     `ordem` só ordena dentro de cada seção: a base não tem corte, os contadores não mudam.
+         *     O edital adiado ("ver depois") fica fora de Decidir, de Mais adiante e dos contadores
+         *     `decidir` e `novos` até a data de volta, salvo se encerra em até 7 dias.
          */
         get: operations["painel_api_painel_get"];
         put?: never;
@@ -616,10 +743,29 @@ export interface components {
             /** Portas */
             portas: components["schemas"]["PortaAderenciaOut"][];
         };
+        /** AdiamentoOut */
+        AdiamentoOut: {
+            /** Ate */
+            ate: string;
+            /** Em */
+            em: string;
+            /** Por */
+            por: string;
+        };
+        /** AdiarIn */
+        AdiarIn: {
+            /**
+             * Ate
+             * Format: date
+             */
+            ate: string;
+        };
         /** AnaliseOut */
         AnaliseOut: {
             /** Aviso */
             aviso: string;
+            /** Contestacoes */
+            contestacoes?: components["schemas"]["ContestacaoOut"][];
             /** Criada Em */
             criada_em: string | null;
             /** Documentos */
@@ -647,6 +793,24 @@ export interface components {
             veredito: "apto" | "inapto" | "verificar";
             /** Versao Prompt */
             versao_prompt: string;
+        };
+        /** AnotacaoIn */
+        AnotacaoIn: {
+            /** Texto */
+            texto: string;
+        };
+        /** AnotacaoOut */
+        AnotacaoOut: {
+            /** Em */
+            em: string;
+            /** Id */
+            id: number;
+            /** Minha */
+            minha: boolean;
+            /** Por */
+            por: string;
+            /** Texto */
+            texto: string;
         };
         /**
          * AvisoDiarioOut
@@ -743,6 +907,8 @@ export interface components {
         CartaoAcompanhamentoOut: {
             acompanhamento: components["schemas"]["AcompanhamentoOut"] | null;
             aderencia?: components["schemas"]["AderenciaOut"] | null;
+            /** Adiado Ate */
+            adiado_ate?: string | null;
             /** Alterado */
             alterado: boolean;
             /** Checklist Feitos */
@@ -813,7 +979,7 @@ export interface components {
             /** Itens */
             itens: components["schemas"]["ItemChecklistOut"][];
             /** Sugestoes */
-            sugestoes: string[];
+            sugestoes: components["schemas"]["SugestaoChecklistOut"][];
         };
         /** ClasseAbcOut */
         ClasseAbcOut: {
@@ -927,6 +1093,51 @@ export interface components {
             novos: number;
             /** Reta Final */
             reta_final: number;
+        };
+        /**
+         * ContestacaoIn
+         * @description `campo` e `trecho` são os do ponto da análise (item, risco ou prazo). Trecho mais longo
+         *     que 500 caracteres vai cortado em 500 por quem chama. Em `faltou`, pelo menos o trecho do
+         *     edital ou o texto.
+         */
+        ContestacaoIn: {
+            /** Campo */
+            campo: string;
+            /** Texto */
+            texto?: string | null;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "errado" | "faltou";
+            /**
+             * Trecho
+             * @default
+             */
+            trecho: string;
+        };
+        /**
+         * ContestacaoOut
+         * @description "A análise está errada": o que alguém da empresa apontou num ponto da análise. Ancorada
+         *     no `campo` e no `trecho` (não na análise): continua aparecendo quando a análise é refeita.
+         *     Não muda o veredito.
+         */
+        ContestacaoOut: {
+            /** Campo */
+            campo: string;
+            /** Em */
+            em: string;
+            /** Por */
+            por: string;
+            /** Texto */
+            texto: string | null;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "errado" | "faltou";
+            /** Trecho */
+            trecho: string;
         };
         /** ContestaveisOut */
         ContestaveisOut: {
@@ -1120,6 +1331,8 @@ export interface components {
         EditalDetalheOut: {
             acompanhamento?: components["schemas"]["AcompanhamentoOut"] | null;
             aderencia?: components["schemas"]["AderenciaOut"] | null;
+            /** Adiado Ate */
+            adiado_ate?: string | null;
             /** Data Abertura Proposta */
             data_abertura_proposta: string | null;
             /** Data Encerramento Proposta */
@@ -1199,6 +1412,8 @@ export interface components {
         /** EditalResumoOut */
         EditalResumoOut: {
             aderencia?: components["schemas"]["AderenciaOut"] | null;
+            /** Adiado Ate */
+            adiado_ate?: string | null;
             /** Data Encerramento Proposta */
             data_encerramento_proposta: string | null;
             fonte: components["schemas"]["Fonte"];
@@ -2219,6 +2434,18 @@ export interface components {
             /** Atualizado Em */
             atualizado_em: string | null;
         };
+        /**
+         * SugestaoChecklistOut
+         * @description Uma exigência que a análise leu no edital, pronta para virar item do checklist.
+         */
+        SugestaoChecklistOut: {
+            /** Campo */
+            campo: string;
+            /** Exigido */
+            exigido: string;
+            /** Texto */
+            texto: string;
+        };
         /** TalvezOut */
         TalvezOut: {
             /** Calculado Em */
@@ -2398,6 +2625,70 @@ export interface operations {
             };
         };
     };
+    adiar_edital_api_adiar__id_publico__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdiarIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdiamentoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    desfazer_adiar_api_adiar__id_publico__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     agenda_api_agenda_ics_get: {
         parameters: {
             query?: never;
@@ -2414,6 +2705,37 @@ export interface operations {
                 };
                 content: {
                     "text/calendar": string;
+                };
+            };
+        };
+    };
+    agenda_do_edital_api_agenda__id_publico__ics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -2437,6 +2759,102 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AnaliseOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ler_anotacoes_api_anotacoes__id_publico__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnotacaoOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    escrever_anotacao_api_anotacoes__id_publico__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnotacaoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnotacaoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apagar_anotacao_do_edital_api_anotacoes__id_publico___id_anotacao__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+                id_anotacao: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -2612,6 +3030,41 @@ export interface operations {
             };
         };
     };
+    contestar_analise_api_contestacoes__id_publico__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContestacaoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContestacaoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     contestaveis_api_contestaveis__id_publico__get: {
         parameters: {
             query?: never;
@@ -2688,6 +3141,7 @@ export interface operations {
                 veredito?: components["schemas"]["FiltroVeredito"][] | null;
                 triagem?: components["schemas"]["FiltroTriagem"][] | null;
                 nao_vamos?: boolean;
+                adiados?: boolean;
                 ordem?: components["schemas"]["Criterio"][] | null;
                 ordenar?: components["schemas"]["OrdenarLista"];
             };

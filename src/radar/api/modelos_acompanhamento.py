@@ -18,7 +18,7 @@ from radar.api.modelos import (
     iso_com_fuso,
     resumo_out,
 )
-from radar.editais import Checklist, ItemChecklist, PrazoDaSemana, Quadro
+from radar.editais import Checklist, ItemChecklist, PrazoDaSemana, Quadro, SugestaoChecklist
 
 OBSERVACAO_MAX = 200
 ITEM_MAX = 120
@@ -146,11 +146,25 @@ class ItemChecklistOut(BaseModel):
     em: str
 
 
+class SugestaoChecklistOut(BaseModel):
+    """Uma exigência que a análise leu no edital, pronta para virar item do checklist."""
+
+    # Campo da comparação da análise (`capital_social_minimo`, `atestados`...); vazio se a
+    # análise não disse.
+    campo: str
+    # O que a análise diz que o edital exige ("R$ 250.000,00").
+    exigido: str
+    # A frase para gravar como item: nome do campo e o exigido, com no máximo 120 caracteres
+    # ("Capital social mínimo: R$ 250.000,00").
+    texto: str
+
+
 class ChecklistOut(BaseModel):
     # Na ordem em que entraram na lista.
     itens: list[ItemChecklistOut]
-    # O que a análise diz que o edital exige e ainda não está na lista (no máximo 20).
-    sugestoes: list[str]
+    # O que a análise diz que o edital exige e cujo `texto` ainda não está na lista (no máximo
+    # 20).
+    sugestoes: list[SugestaoChecklistOut]
 
 
 def item_checklist_out(item: ItemChecklist) -> ItemChecklistOut:
@@ -161,7 +175,14 @@ def item_checklist_out(item: ItemChecklist) -> ItemChecklistOut:
     )
 
 
+def _sugestao_out(sugestao: SugestaoChecklist) -> SugestaoChecklistOut:
+    return SugestaoChecklistOut(
+        campo=sugestao.campo, exigido=sugestao.exigido, texto=sugestao.texto
+    )
+
+
 def checklist_out(checklist: Checklist) -> ChecklistOut:
     return ChecklistOut(
-        itens=[item_checklist_out(i) for i in checklist.itens], sugestoes=checklist.sugestoes
+        itens=[item_checklist_out(i) for i in checklist.itens],
+        sugestoes=[_sugestao_out(s) for s in checklist.sugestoes],
     )

@@ -8,7 +8,14 @@ from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from radar.editais.modelos import ESTADOS_TRIAGEM, MOTIVO_MAX, Acompanhamento, Edital, Triagem
+from radar.editais.modelos import (
+    ESTADOS_TRIAGEM,
+    MOTIVO_MAX,
+    Acompanhamento,
+    Edital,
+    EditalAdiado,
+    Triagem,
+)
 
 EstadoTriagem = Literal["avaliando", "participar", "nao_vamos"]
 
@@ -74,6 +81,10 @@ def gravar_triagem(
 
     None se o edital não existe. ValueError para estado ou motivo inválidos. `TriagemComEtapa`
     se o edital tem etapa de acompanhamento e o estado pedido não é `participar`.
+
+    Triar apaga o "ver depois" do edital, na mesma transação: o adiamento é de quem ainda não
+    decidiu, e quem desfizer a triagem depois recebe o edital de volta na fila, não escondido
+    por uma data esquecida.
     """
     limpo = _motivo_valido(estado, motivo)
     if not edital_existe(sessao, fonte, id_na_fonte):
@@ -90,6 +101,11 @@ def gravar_triagem(
         insert(Triagem)
         .values(fonte=fonte, id_na_fonte=id_na_fonte, **valores)
         .on_conflict_do_update(index_elements=["fonte", "id_na_fonte"], set_=valores)
+    )
+    sessao.execute(
+        delete(EditalAdiado).where(
+            EditalAdiado.fonte == fonte, EditalAdiado.id_na_fonte == id_na_fonte
+        )
     )
     return TriagemResumo(estado, limpo, alterado_por, agora)
 

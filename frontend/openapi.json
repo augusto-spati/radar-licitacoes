@@ -179,11 +179,55 @@
         "title": "AderenciaOut",
         "type": "object"
       },
+      "AdiamentoOut": {
+        "properties": {
+          "ate": {
+            "title": "Ate",
+            "type": "string"
+          },
+          "em": {
+            "title": "Em",
+            "type": "string"
+          },
+          "por": {
+            "title": "Por",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ate",
+          "por",
+          "em"
+        ],
+        "title": "AdiamentoOut",
+        "type": "object"
+      },
+      "AdiarIn": {
+        "properties": {
+          "ate": {
+            "format": "date",
+            "title": "Ate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ate"
+        ],
+        "title": "AdiarIn",
+        "type": "object"
+      },
       "AnaliseOut": {
         "properties": {
           "aviso": {
             "title": "Aviso",
             "type": "string"
+          },
+          "contestacoes": {
+            "items": {
+              "$ref": "#/components/schemas/ContestacaoOut"
+            },
+            "title": "Contestacoes",
+            "type": "array"
           },
           "criada_em": {
             "anyOf": [
@@ -288,6 +332,52 @@
           "documentos"
         ],
         "title": "AnaliseOut",
+        "type": "object"
+      },
+      "AnotacaoIn": {
+        "properties": {
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "texto"
+        ],
+        "title": "AnotacaoIn",
+        "type": "object"
+      },
+      "AnotacaoOut": {
+        "properties": {
+          "em": {
+            "title": "Em",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "minha": {
+            "title": "Minha",
+            "type": "boolean"
+          },
+          "por": {
+            "title": "Por",
+            "type": "string"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "texto",
+          "por",
+          "em",
+          "minha"
+        ],
+        "title": "AnotacaoOut",
         "type": "object"
       },
       "AvisoDiarioOut": {
@@ -602,6 +692,17 @@
               }
             ]
           },
+          "adiado_ate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adiado Ate"
+          },
           "alterado": {
             "title": "Alterado",
             "type": "boolean"
@@ -831,7 +932,7 @@
           },
           "sugestoes": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/SugestaoChecklistOut"
             },
             "title": "Sugestoes",
             "type": "array"
@@ -1227,6 +1328,95 @@
           "abertos"
         ],
         "title": "ContadoresOut",
+        "type": "object"
+      },
+      "ContestacaoIn": {
+        "description": "`campo` e `trecho` são os do ponto da análise (item, risco ou prazo). Trecho mais longo\nque 500 caracteres vai cortado em 500 por quem chama. Em `faltou`, pelo menos o trecho do\nedital ou o texto.",
+        "properties": {
+          "campo": {
+            "title": "Campo",
+            "type": "string"
+          },
+          "texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Texto"
+          },
+          "tipo": {
+            "enum": [
+              "errado",
+              "faltou"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
+          "trecho": {
+            "default": "",
+            "title": "Trecho",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campo",
+          "tipo"
+        ],
+        "title": "ContestacaoIn",
+        "type": "object"
+      },
+      "ContestacaoOut": {
+        "description": "\"A análise está errada\": o que alguém da empresa apontou num ponto da análise. Ancorada\nno `campo` e no `trecho` (não na análise): continua aparecendo quando a análise é refeita.\nNão muda o veredito.",
+        "properties": {
+          "campo": {
+            "title": "Campo",
+            "type": "string"
+          },
+          "em": {
+            "title": "Em",
+            "type": "string"
+          },
+          "por": {
+            "title": "Por",
+            "type": "string"
+          },
+          "texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Texto"
+          },
+          "tipo": {
+            "enum": [
+              "errado",
+              "faltou"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
+          "trecho": {
+            "title": "Trecho",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campo",
+          "trecho",
+          "tipo",
+          "texto",
+          "por",
+          "em"
+        ],
+        "title": "ContestacaoOut",
         "type": "object"
       },
       "ContestaveisOut": {
@@ -1863,6 +2053,17 @@
               }
             ]
           },
+          "adiado_ate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adiado Ate"
+          },
           "data_abertura_proposta": {
             "anyOf": [
               {
@@ -2135,6 +2336,17 @@
                 "type": "null"
               }
             ]
+          },
+          "adiado_ate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adiado Ate"
           },
           "data_encerramento_proposta": {
             "anyOf": [
@@ -5527,6 +5739,30 @@
         "title": "StatusOut",
         "type": "object"
       },
+      "SugestaoChecklistOut": {
+        "description": "Uma exigência que a análise leu no edital, pronta para virar item do checklist.",
+        "properties": {
+          "campo": {
+            "title": "Campo",
+            "type": "string"
+          },
+          "exigido": {
+            "title": "Exigido",
+            "type": "string"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campo",
+          "exigido",
+          "texto"
+        ],
+        "title": "SugestaoChecklistOut",
+        "type": "object"
+      },
       "TalvezOut": {
         "properties": {
           "calculado_em": {
@@ -5917,6 +6153,87 @@
         "summary": "Marcar Etapa"
       }
     },
+    "/api/adiar/{id_publico}": {
+      "delete": {
+        "description": "Desfaz o \"ver depois\": o edital volta para a fila agora (idempotente).",
+        "operationId": "desfazer_adiar_api_adiar__id_publico__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_publico",
+            "required": true,
+            "schema": {
+              "title": "Id Publico",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Desfazer Adiar"
+      },
+      "put": {
+        "description": "\"Ver depois\": tira o edital sem triagem da fila de decisão até o dia `ate` (nesse\ndia ele já voltou). O último a gravar vence.\n\n`ate` vai de amanhã a 60 dias à frente (422 fora disso). 409 se o edital já foi triado;\ntriar depois apaga o adiamento. O edital que encerra em até 7 dias não sai da fila.",
+        "operationId": "adiar_edital_api_adiar__id_publico__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_publico",
+            "required": true,
+            "schema": {
+              "title": "Id Publico",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdiarIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdiamentoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Adiar Edital"
+      }
+    },
     "/api/agenda.ics": {
       "get": {
         "description": "Prazos dos editais acompanhados em iCalendar (RFC 5545), para baixar e importar.\n\nAcompanhados: triados como Avaliando ou Vamos participar; sem nenhum triado, apto e\nverificar (perfil real). O triado que saiu dos abertos por situação anormal vem com\nSTATUS:CANCELLED. Atrás do mesmo JWT das outras rotas: não serve para assinatura\npor URL no calendário (o app de calendário não manda o token).",
@@ -5934,6 +6251,46 @@
           }
         },
         "summary": "Agenda"
+      }
+    },
+    "/api/agenda/{id_publico}.ics": {
+      "get": {
+        "description": "Os prazos de um edital em iCalendar (o \"pôr na agenda\"), triado ou não.\n\nOs mesmos eventos que ele tem em `/api/agenda.ics` (mesmo `UID`: importar os dois não\nduplica): o encerramento e os prazos que a análise leu. Edital sem prazo conhecido\ndevolve um calendário válido sem eventos; o que saiu dos abertos, eventos cancelados.",
+        "operationId": "agenda_do_edital_api_agenda__id_publico__ics_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_publico",
+            "required": true,
+            "schema": {
+              "title": "Id Publico",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/calendar": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Agenda Do Edital"
       }
     },
     "/api/analises/{id_publico}": {
@@ -5974,6 +6331,140 @@
           }
         },
         "summary": "Analise"
+      }
+    },
+    "/api/anotacoes/{id_publico}": {
+      "get": {
+        "description": "As anotações da empresa no edital, da mais antiga para a mais nova.",
+        "operationId": "ler_anotacoes_api_anotacoes__id_publico__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_publico",
+            "required": true,
+            "schema": {
+              "title": "Id Publico",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AnotacaoOut"
+                  },
+                  "title": "Response Ler Anotacoes Api Anotacoes  Id Publico  Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ler Anotacoes"
+      },
+      "post": {
+        "description": "Acrescenta uma anotação (até 1000 caracteres). 409 se o edital já tem 50.",
+        "operationId": "escrever_anotacao_api_anotacoes__id_publico__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_publico",
+            "required": true,
+            "schema": {
+              "title": "Id Publico",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnotacaoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnotacaoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Escrever Anotacao"
+      }
+    },
+    "/api/anotacoes/{id_publico}/{id_anotacao}": {
+      "delete": {
+        "description": "Apaga a anotação; só quem escreveu (403 para os outros). A que já não existe também\ndevolve 204.",
+        "operationId": "apagar_anotacao_do_edital_api_anotacoes__id_publico___id_anotacao__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_publico",
+            "required": true,
+            "schema": {
+              "title": "Id Publico",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id_anotacao",
+            "required": true,
+            "schema": {
+              "title": "Id Anotacao",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apagar Anotacao Do Edital"
       }
     },
     "/api/avisos-diario": {
@@ -6257,6 +6748,56 @@
         "summary": "Concorrencia"
       }
     },
+    "/api/contestacoes/{id_publico}": {
+      "post": {
+        "description": "\"A análise está errada\": registra que a análise errou ou deixou passar um ponto.\n\nAncorada em `campo` e `trecho`, não na análise: aparece em `contestacoes` de\n`GET /api/analises/{id}` também depois de a análise ser refeita. Não muda o veredito.\nA mesma pessoa no mesmo ponto só troca o texto. 409 se o edital já tem 100.",
+        "operationId": "contestar_analise_api_contestacoes__id_publico__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_publico",
+            "required": true,
+            "schema": {
+              "title": "Id Publico",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContestacaoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContestacaoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Contestar Analise"
+      }
+    },
     "/api/contestaveis/{id_publico}": {
       "get": {
         "description": "Pontos contestáveis (regras sobre um catálogo fechado, sem IA), prazo-limite estimado\ne a minuta por template. Edital sem análise: só o prazo, com `analisado` falso.",
@@ -6373,7 +6914,7 @@
     },
     "/api/editais": {
       "get": {
-        "description": "Sem `triagem`, esconde \"Não vamos\" (`nao_vamos=true` traz de volta).\n\n`ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os\ncritérios disponíveis na ordem padrão. `ordenar=aderencia`: maior nota de aderência\nprimeiro (a prioridade desempata; porta \"Fora\" por último), antes do `limite`, entre os\nprimeiros 1000 da prioridade.",
+        "description": "Sem `triagem`, esconde \"Não vamos\" (`nao_vamos=true` traz de volta).\n\n`triagem=sem` é a fila de decisão: não traz o edital adiado (\"ver depois\") até a data\nde volta, salvo o que encerra em até 7 dias. `adiados=true` traz só os que têm\nadiamento valendo (`adiado_ate` preenchido), estejam ou não fora da fila.\n\n`ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os\ncritérios disponíveis na ordem padrão. `ordenar=aderencia`: maior nota de aderência\nprimeiro (a prioridade desempata; porta \"Fora\" por último), antes do `limite`, entre os\nprimeiros 1000 da prioridade.",
         "operationId": "listar_api_editais_get",
         "parameters": [
           {
@@ -6506,6 +7047,16 @@
             "schema": {
               "default": false,
               "title": "Nao Vamos",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "adiados",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Adiados",
               "type": "boolean"
             }
           },
@@ -6774,7 +7325,7 @@
     },
     "/api/painel": {
       "get": {
-        "description": "Home em cinco seções; contadores da base inteira, nunca de lista cortada.\n\nA base traz os \"Não vamos\" (a Lista os esconde por padrão): a seção deles precisa.\n`ordem` só ordena dentro de cada seção: a base não tem corte, os contadores não mudam.",
+        "description": "Home em cinco seções; contadores da base inteira, nunca de lista cortada.\n\nA base traz os \"Não vamos\" (a Lista os esconde por padrão): a seção deles precisa.\n`ordem` só ordena dentro de cada seção: a base não tem corte, os contadores não mudam.\nO edital adiado (\"ver depois\") fica fora de Decidir, de Mais adiante e dos contadores\n`decidir` e `novos` até a data de volta, salvo se encerra em até 7 dias.",
         "operationId": "painel_api_painel_get",
         "parameters": [
           {

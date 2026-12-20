@@ -114,6 +114,46 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
         {},
     ),
     ("delete", "DELETE", "/api/triagem/{id_publico:path}", f"/api/triagem/{ID_PUB}", {}),
+    # Sem triagem de novo: o ver depois (lê triagem, escreve edital_adiado), a lista dos adiados,
+    # as anotações, a contestação (que a rota da análise lê) e a agenda de um edital.
+    (
+        "adiar_put",
+        "PUT",
+        "/api/adiar/{id_publico:path}",
+        f"/api/adiar/{ID_PUB}",
+        {"json": {"ate": (AGORA.date() + timedelta(days=3)).isoformat()}},
+    ),
+    ("lista_adiados", "GET", "/api/editais", "/api/editais", {"params": {"adiados": "true"}}),
+    ("adiar_delete", "DELETE", "/api/adiar/{id_publico:path}", f"/api/adiar/{ID_PUB}", {}),
+    (
+        "anotacao_post",
+        "POST",
+        "/api/anotacoes/{id_publico:path}",
+        f"/api/anotacoes/{ID_PUB}",
+        {"json": {"texto": "Ligar para o órgão"}},
+    ),
+    ("anotacoes", "GET", "/api/anotacoes/{id_publico:path}", f"/api/anotacoes/{ID_PUB}", {}),
+    (
+        "contestacao_post",
+        "POST",
+        "/api/contestacoes/{id_publico:path}",
+        f"/api/contestacoes/{ID_PUB}",
+        {"json": {"campo": "capital_social_minimo", "trecho": "capital", "tipo": "errado"}},
+    ),
+    (
+        "analise_contestada",
+        "GET",
+        "/api/analises/{id_publico:path}",
+        f"/api/analises/{ID_PUB}",
+        {},
+    ),
+    (
+        "agenda_edital",
+        "GET",
+        "/api/agenda/{id_publico:path}.ics",
+        f"/api/agenda/{ID_PUB}.ics",
+        {},
+    ),
     ("preferencias", "GET", "/api/preferencias", "/api/preferencias", {}),
     ("vai_sair", "GET", "/api/vai-sair", "/api/vai-sair", {}),
     ("preferencias_put", "PUT", "/api/preferencias", "/api/preferencias", {"json": PRIORIDADE}),
@@ -132,7 +172,9 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
         {"params": {"meses": 12, "uf": ["SP"]}},
     ),
 ]
-EXERCITADAS = {(metodo, rota) for _, metodo, rota, _, _ in CHAMADAS}
+# O DELETE da anotação precisa do id que o POST devolve: o teste o chama à parte.
+ROTA_APAGAR_ANOTACAO = ("DELETE", "/api/anotacoes/{id_publico:path}/{id_anotacao}")
+EXERCITADAS = {(metodo, rota) for _, metodo, rota, _, _ in CHAMADAS} | {ROTA_APAGAR_ANOTACAO}
 
 
 def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -> None:  # noqa: F811
@@ -228,7 +270,7 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     }
 
     status = {nome: r.status_code for nome, r in respostas.items()}
-    assert all(s in (200, 204) for s in status.values()), status
+    assert all(s in (200, 201, 204) for s in status.values()), status
     assert sessao.scalar(text("SELECT current_user")) == "radar_api"
     assert respostas["historico"].json()["total"] >= 1
     assert len(respostas["avisos_diario"].json()["avisos"]) == 1
@@ -248,7 +290,29 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     assert (cartao["id_publico"], cartao["checklist_feitos"]) == (ID_PUB, 1)
     assert cartao["acompanhamento"]["motivo"] == "preco"
     assert [i["item"] for i in respostas["checklist"].json()["itens"]] == ["Garantia de proposta"]
-    assert respostas["checklist"].json()["sugestoes"] == ["R$ 250.000,00"]
+    assert respostas["checklist"].json()["sugestoes"] == [
+        {
+            "campo": "capital_social_minimo",
+            "exigido": "R$ 250.000,00",
+            "texto": "Capital social mínimo: R$ 250.000,00",
+        }
+    ]
+    assert [e["id_publico"] for e in respostas["lista_adiados"].json()["editais"]] == [ID_PUB]
+    [anotacao] = respostas["anotacoes"].json()
+    assert (anotacao["texto"], anotacao["por"], anotacao["minha"]) == (
+        "Ligar para o órgão",
+        "ana",
+        True,
+    )
+    # O DELETE da anotação vem depois, com o id que o POST devolveu.
+    apagada = cliente.delete(f"/api/anotacoes/{ID_PUB}/{anotacao['id']}")
+    assert apagada.status_code == 204
+    assert cliente.get(f"/api/anotacoes/{ID_PUB}").json() == []
+    assert respostas["analise"].json()["contestacoes"] == []
+    assert [c["campo"] for c in respostas["analise_contestada"].json()["contestacoes"]] == [
+        "capital_social_minimo"
+    ]
+    assert respostas["agenda_edital"].text.count("BEGIN:VEVENT") == 1
     assert [c["id_pncp"] for c in respostas["contratos"].json()["contratos"]] == ["x-1/2026"]
     assert respostas["preferencias"].json()["disponiveis"] == [
         "prazo",

@@ -70,6 +70,28 @@ DIAS_SEMANA = DIAS_RETA_FINAL
 # O selo "edital alterado" do cartão vale o mesmo que o do front (`mudou_em` da lista).
 DIAS_ALTERADO = 7
 SUGESTOES_MAX = 20
+# Nome legível dos campos da comparação (`radar.analise.comparacao`), para a sugestão dizer de
+# qual exigência é o valor. Os mesmos nomes da tela da análise (`CAMPOS` em
+# frontend/src/dados/formatos.ts); `editais` não importa `analise`. Campo novo sem nome aqui sai
+# pelo próprio nome, sem os sublinhados (`_rotulo_campo`).
+ROTULOS_CAMPO_ANALISE = {
+    "capital_social_minimo": "Capital social mínimo",
+    "patrimonio_liquido_minimo": "Patrimônio líquido mínimo",
+    "garantia_proposta_percentual": "Garantia da proposta",
+    "garantia_contratual_percentual": "Garantia contratual",
+    "visita_tecnica": "Visita técnica",
+    "consorcio": "Consórcio",
+    "me_epp": "Participação de ME/EPP",
+    "prazo_execucao_dias": "Prazo de execução",
+    "documentos": "Documentos de habilitação",
+    "atestados": "Atestado técnico",
+    "subcontratacao": "Subcontratação",
+    "qualificacao_pessoal": "Qualificação do profissional",
+    "indice_lg": "Liquidez geral (LG)",
+    "indice_lc": "Liquidez corrente (LC)",
+    "indice_sg": "Solvência geral (SG)",
+    "indice_eg": "Endividamento geral (EG)",
+}
 # Teto de itens por edital: a lista é livre, mas não é depósito.
 ITENS_CHECKLIST_MAX = 100
 
@@ -148,9 +170,19 @@ class ItemChecklist:
 
 
 @dataclass(frozen=True)
+class SugestaoChecklist:
+    # Campo da comparação da análise ("" se o item da análise veio sem campo).
+    campo: str
+    # O `exigido` da análise, como ela escreveu (só os espaços arrumados).
+    exigido: str
+    # A frase pronta para virar item: nome do campo e o exigido, no limite do item.
+    texto: str
+
+
+@dataclass(frozen=True)
 class Checklist:
     itens: list[ItemChecklist]
-    sugestoes: list[str]
+    sugestoes: list[SugestaoChecklist]
 
 
 # ---------- etapa ----------
@@ -459,22 +491,40 @@ def _exigidos(sessao: Session, fonte: str, id_na_fonte: str, modelo: str) -> lis
     return itens if isinstance(itens, list) else []
 
 
-def _sugestoes(exigidos: Sequence[Any], ja_na_lista: set[str]) -> list[str]:
-    """O `exigido` de cada item da análise, sem repetir e sem o que já está na lista; texto
-    acima do limite do item sai cortado (com reticências) para caber."""
+def _rotulo_campo(campo: str) -> str:
+    """Nome legível do campo da análise; o desconhecido sai pelo próprio nome ("indice_xy" vira
+    "Índice XY", "novo_campo" vira "Novo campo")."""
+    if campo in ROTULOS_CAMPO_ANALISE:
+        return ROTULOS_CAMPO_ANALISE[campo]
+    if campo.startswith("indice_") and len(campo) > len("indice_"):
+        return f"Índice {campo.removeprefix('indice_').upper()}"
+    solto = campo.replace("_", " ").strip()
+    return solto[:1].upper() + solto[1:]
+
+
+def _sugestoes(exigidos: Sequence[Any], ja_na_lista: set[str]) -> list[SugestaoChecklist]:
+    """Uma sugestão por item da análise com `exigido`: o texto é "<nome do campo>: <exigido>"
+    (o exigido sozinho, "R$ 250.000,00", não diz de qual exigência é), sem repetir e sem o que
+    já está na lista; acima do limite do item sai cortado (com reticências) para caber."""
     vistas = set(ja_na_lista)
-    sugestoes: list[str] = []
+    sugestoes: list[SugestaoChecklist] = []
     for item in exigidos:
         exigido = item.get("exigido") if isinstance(item, dict) else None
         if not isinstance(exigido, str):
             continue
-        texto = " ".join(exigido.split())
+        exigido = " ".join(exigido.split())
+        if not exigido:
+            continue
+        campo = item.get("campo")
+        campo = campo.strip() if isinstance(campo, str) else ""
+        rotulo = _rotulo_campo(campo)
+        texto = f"{rotulo}: {exigido}" if rotulo else exigido
         if len(texto) > ITEM_CHECKLIST_MAX:
             texto = texto[: ITEM_CHECKLIST_MAX - 1].rstrip() + "…"
-        if not texto or texto in vistas:
+        if texto in vistas:
             continue
         vistas.add(texto)
-        sugestoes.append(texto)
+        sugestoes.append(SugestaoChecklist(campo, exigido, texto))
         if len(sugestoes) == SUGESTOES_MAX:
             break
     return sugestoes

@@ -402,6 +402,96 @@ class ChecklistItem(Base):
     alterado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+# Ações no edital (UI nova, fase 2): ver depois, anotações e "a análise está errada".
+ANOTACAO_MAX = 1000
+CAMPO_CONTESTACAO_MAX = 80
+TRECHO_CONTESTACAO_MAX = 500
+TEXTO_CONTESTACAO_MAX = 500
+TIPOS_CONTESTACAO = ("errado", "faltou")
+
+
+class EditalAdiado(Base):
+    """ "Ver depois": o edital sem triagem fica fora da fila de decisão até o dia `ate`.
+
+    Uma linha por edital, da empresa (como a triagem) e sem FK para `edital`. A linha vencida
+    fica guardada e não vale nada: quem decide é a consulta (`radar.editais.filtro`).
+    """
+
+    __tablename__ = "edital_adiado"
+
+    fonte: Mapped[str] = mapped_column(Text, primary_key=True)
+    id_na_fonte: Mapped[str] = mapped_column(Text, primary_key=True)
+    # Dia de Brasília em que o edital volta para a fila (nesse dia ele já está de volta).
+    ate: Mapped[date] = mapped_column(Date)
+    por: Mapped[str] = mapped_column(Text)
+    em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class EditalAnotacao(Base):
+    """Anotação livre da empresa num edital. Sem FK para `edital`.
+
+    `por` é o e-mail de quem escreveu (a API só mostra a parte antes do `@`); `por_sub` é o
+    `sub` do JWT, que decide quem pode apagar.
+    """
+
+    __tablename__ = "edital_anotacao"
+    __table_args__ = (
+        CheckConstraint(
+            f"char_length(texto) BETWEEN 1 AND {ANOTACAO_MAX}", name="ck_edital_anotacao_tamanho"
+        ),
+        Index("ix_edital_anotacao_edital", "fonte", "id_na_fonte", "em"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    fonte: Mapped[str] = mapped_column(Text)
+    id_na_fonte: Mapped[str] = mapped_column(Text)
+    texto: Mapped[str] = mapped_column(Text)
+    por: Mapped[str] = mapped_column(Text)
+    por_sub: Mapped[str] = mapped_column(Text)
+    em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class AnaliseContestacao(Base):
+    """ "A análise está errada": registro da empresa sobre um ponto da análise por IA.
+
+    Ancorado no edital, no `campo` e no `trecho` (nunca no id da análise): a análise refeita
+    continua mostrando o registro. `errado`: o que a análise leu não confere; `faltou`: o edital
+    exige algo que ela não trouxe. Não muda veredito; sem FK para `edital`.
+    """
+
+    __tablename__ = "analise_contestacao"
+    __table_args__ = (
+        CheckConstraint(
+            f"char_length(campo) BETWEEN 1 AND {CAMPO_CONTESTACAO_MAX}",
+            name="ck_analise_contestacao_campo",
+        ),
+        CheckConstraint(
+            f"char_length(trecho) <= {TRECHO_CONTESTACAO_MAX}",
+            name="ck_analise_contestacao_trecho",
+        ),
+        CheckConstraint(
+            f"tipo IN ({_lista_sql(TIPOS_CONTESTACAO)})", name="ck_analise_contestacao_tipo"
+        ),
+        CheckConstraint(
+            f"texto IS NULL OR char_length(texto) BETWEEN 1 AND {TEXTO_CONTESTACAO_MAX}",
+            name="ck_analise_contestacao_texto",
+        ),
+        Index("ix_analise_contestacao_edital", "fonte", "id_na_fonte", "em"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    fonte: Mapped[str] = mapped_column(Text)
+    id_na_fonte: Mapped[str] = mapped_column(Text)
+    campo: Mapped[str] = mapped_column(Text)
+    # Vazio quando o ponto não tem trecho (item sem trecho, ou `faltou` só com o texto).
+    trecho: Mapped[str] = mapped_column(Text)
+    tipo: Mapped[str] = mapped_column(Text)
+    texto: Mapped[str | None] = mapped_column(Text)
+    por: Mapped[str] = mapped_column(Text)
+    por_sub: Mapped[str] = mapped_column(Text)
+    em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 CRITERIOS = ("prazo", "aderencia", "valor", "local")
 
 
