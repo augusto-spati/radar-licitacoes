@@ -11,12 +11,13 @@ describe('rotas', () => {
       '/contratos',
       '/mercado',
       '/diarios',
+      '/saude',
       '/entrar',
       '*',
     ]);
   });
 
-  it('o menu tem Hoje e Editais e, em Prospecção, Vai sair, Contratos, Mercado e Diários', () => {
+  it('o menu tem Hoje e Editais; em Prospecção, Vai sair, Contratos, Mercado e Diários; em Sistema, a Saúde', () => {
     const noMenu = rotas.filter(rota => rota.noMenu);
     expect(noMenu.filter(r => r.grupo === undefined).map(r => [r.caminho, r.nome])).toEqual([
       ['/', 'Hoje'],
@@ -28,6 +29,11 @@ describe('rotas', () => {
       ['/mercado', 'Mercado'],
       ['/diarios', 'Diários oficiais'],
     ]);
+    expect(noMenu.filter(r => r.grupo === 'sistema').map(r => [r.caminho, r.nome])).toEqual([
+      ['/saude', 'Saúde das coletas'],
+    ]);
+    // Todo item do menu está numa das três seções que o Shell mostra.
+    expect(noMenu.every(r => [undefined, 'prospeccao', 'sistema'].includes(r.grupo))).toBe(true);
   });
 
   it('fora do menu ficam só o edital, o login e a página não encontrada', () => {

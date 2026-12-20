@@ -174,6 +174,8 @@ describe('Painel', () => {
         'A última leitura de Sanepar falhou; os editais dela são de 24/11/2026 06:10',
       ),
     ).toBeTruthy();
+    // A faixa termina com o caminho para a tela que explica o que houve.
+    expect(hrefDe('Ver a saúde das coletas')).toBe('/saude');
   });
 
   it('painel_aviso_de_coleta_com_varias_fontes_resume_e_detalha', async () => {
@@ -186,6 +188,7 @@ describe('Painel', () => {
       }),
     );
     expect(await screen.findByText('2 fontes podem estar desatualizadas')).toBeTruthy();
+    expect(hrefDe('Ver a saúde das coletas')).toBe('/saude');
     fireEvent.click(screen.getByRole('button', {name: 'detalhes'}));
     expect(
       await screen.findByText('DAE Jundiaí pode estar desatualizado desde 24/11/2026 06:10'),

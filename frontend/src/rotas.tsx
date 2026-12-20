@@ -7,13 +7,13 @@ export type Rota = {
   caminho: string;
   nome: string;
   noMenu: boolean;
-  /** Seção do menu lateral; sem grupo, o item fica no topo. */
-  grupo?: 'prospeccao';
+  /** Seção do menu lateral; sem grupo, o item fica no topo. `sistema` é a última seção. */
+  grupo?: 'prospeccao' | 'sistema';
   elemento: ComponentType;
 };
 
 // "Hoje" e a lista são a porta de entrada e vêm no pacote inicial (sem ida e volta a
-// mais). Detalhe, login, contratos a vencer, mercado, "Vai sair" e diários viram pedaços
+// mais). Detalhe, login, contratos a vencer, mercado, "Vai sair", diários e saúde viram pedaços
 // próprios do build (import dinâmico): quem abre a lista não baixa os outros. O App põe o
 // <Suspense> em volta.
 const Detalhe = lazy(() => import('./paginas/Detalhe').then(m => ({default: m.Detalhe})));
@@ -24,10 +24,12 @@ const ContratosAVencer = lazy(() =>
 );
 const Mercado = lazy(() => import('./paginas/Mercado').then(m => ({default: m.Mercado})));
 const Diarios = lazy(() => import('./paginas/Diarios').then(m => ({default: m.Diarios})));
+const Saude = lazy(() => import('./paginas/Saude').then(m => ({default: m.Saude})));
 
 // Lista fechada das rotas. É o único arquivo que importa páginas e também alimenta o menu
 // lateral do Shell, na ordem em que aparecem aqui: os sem `grupo` no topo, os de
-// `prospeccao` na seção Prospecção. Rota nova só com pedido explícito.
+// `prospeccao` na seção Prospecção e os de `sistema` na seção Sistema, no fim. Rota nova só
+// com pedido explícito.
 export const rotas: readonly Rota[] = [
   {caminho: '/', nome: 'Hoje', noMenu: true, elemento: Painel},
   {caminho: '/editais', nome: 'Editais', noMenu: true, elemento: Lista},
@@ -49,6 +51,8 @@ export const rotas: readonly Rota[] = [
     grupo: 'prospeccao',
     elemento: Diarios,
   },
+  // Se cada fonte foi lida e de quando é o dado (o selo do rodapé do menu também leva aqui).
+  {caminho: '/saude', nome: 'Saúde das coletas', noMenu: true, grupo: 'sistema', elemento: Saude},
   {caminho: '/entrar', nome: 'Entrar', noMenu: false, elemento: Entrar},
   // Captura todo o resto (fica por último, fora do menu).
   {caminho: '*', nome: 'Página não encontrada', noMenu: false, elemento: NaoEncontrada},

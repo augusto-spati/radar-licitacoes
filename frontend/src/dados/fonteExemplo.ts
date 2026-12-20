@@ -1,7 +1,21 @@
 import contratosExemplo from './contratos-exemplo.json';
 import exemplo from './exemplo.json';
 import exemploVaiSair from './exemplo-vai-sair.json';
-import {ErroFonte} from './fonteApi';
+import {
+  ANOTACAO_MAX,
+  ITEM_CHECKLIST_MAX,
+  agendaExemplo,
+  alteradoHaPouco,
+  chaveDeVisao,
+  consultaDeVisao,
+  contestacaoValida,
+  erroApi,
+  etapaValida,
+  nomeDeVisao,
+  saudeColetasExemplo,
+  saudeIaExemplo,
+  textoValido,
+} from './exemploAcoes';
 import type {Fonte, Filtros} from './fonte';
 import {
   ATRIBUICAO_DIARIOS,
@@ -12,20 +26,33 @@ import {
   ehNovo,
   hojeEmBrasilia,
   instante,
+  nomeCampo,
+  somarDias,
   somarMeses,
 } from './formatos';
 import type {
+  Acompanhamento,
+  Adiamento,
   Analise,
+  Anotacao,
+  CartaoAcompanhamento,
+  Contestacao,
   ContratoAVencer,
   Criterio,
   EditalDetalhe,
   EditalResumo,
+  EtapaDoQuadro,
+  ItemChecklist,
   Lista,
   Painel,
+  PrazoDaSemana,
   Preferencias,
+  Quadro,
   SecaoDoPainel,
+  SugestaoChecklist,
   Triagem,
   ItemVaiSair,
+  Visao,
 } from './tipos';
 
 type Dados = {atualizado_em: string | null; editais: EditalDetalhe[]};
@@ -179,6 +206,20 @@ const MOTIVO_MAX = 200;
 // E a folga dos atrasados do "Vai sair" (radar.pca.consulta.DIAS_ATRASO).
 const DIAS_ATRASO_PCA = 90;
 const DIA_MS = 24 * 60 * 60 * 1000;
+// "Ver depois" vai de amanhã a 60 dias à frente (radar.editais.acoes.DIAS_ADIAR_MAX).
+const DIAS_ADIAR_MAX = 60;
+// Tetos por edital e por usuário (radar.editais: ITENS_CHECKLIST_MAX, ANOTACOES_MAX,
+// CONTESTACOES_MAX e VISOES_MAX).
+const ITENS_CHECKLIST_MAX = 100;
+const ANOTACOES_MAX = 50;
+const CONTESTACOES_MAX = 100;
+const VISOES_MAX = 10;
+// O resultado fica no quadro por 90 dias e o "Vamos participar" encerrado, por uma semana
+// (radar.editais.acompanhamento).
+const DIAS_RESULTADO_NO_QUADRO = 90;
+const DIAS_PARTICIPAR_ENCERRADO = 7;
+// Quem grava na fonte de exemplo.
+const QUEM = 'local';
 
 // Mesma semântica de GET /api/editais: linha pelos itens de `linhas`, UFs por
 // pertencimento (sem diferenciar caixa), sem `todos` só os abertos (situação
@@ -186,6 +227,19 @@ const DIA_MS = 24 * 60 * 60 * 1000;
 // crescente com nulos por último. O recorte (encerra em N dias, novos, vereditos) segue as
 // regras do back: dias de calendário de Brasília, 3 dias de novo, sem_analise = veredito nulo,
 // `triagens` (com "sem" = sem triagem) ou, sem elas, "Não vamos" escondido salvo `naoVamos`.
+// "sem" é a fila de decisão: o adiado ("ver depois") fica fora dela, salvo na reta final.
+const diasDoPrazo = (e: EditalResumo, agora: Date): number =>
+  e.data_encerramento_proposta === null
+    ? Infinity
+    : diasAteEncerrar(e.data_encerramento_proposta, agora);
+
+/** Mesma regra de radar.editais.filtro.fora_da_fila. */
+const foraDaFila = (e: EditalResumo, agora: Date): boolean =>
+  (e.adiado_ate ?? null) !== null && diasDoPrazo(e, agora) > DIAS_RETA_FINAL;
+
+const naTriagem = (e: EditalResumo, triagens: NonNullable<Filtros['triagens']>, agora: Date) =>
+  e.triagem ? triagens.includes(e.triagem.estado) : triagens.includes('sem') && !foraDaFila(e, agora);
+
 const estaAberto = (e: EditalDetalhe, agora: Date) =>
   e.situacao_normalizada === 'aberta' &&
   (e.data_encerramento_proposta === null
@@ -194,7 +248,17 @@ const estaAberto = (e: EditalDetalhe, agora: Date) =>
 
 function selecionar(
   editais: EditalDetalhe[],
-  {linha, ufs, todos = false, encerraEmDias, novos = false, vereditos, triagens, naoVamos}: Filtros,
+  {
+    linha,
+    ufs,
+    todos = false,
+    encerraEmDias,
+    novos = false,
+    vereditos,
+    triagens,
+    naoVamos,
+    adiados,
+  }: Filtros,
   agora: Date,
 ): EditalDetalhe[] {
   const ufsPedidas = ufs && ufs.length > 0 ? new Set(ufs.map(u => u.toUpperCase())) : null;
@@ -219,9 +283,10 @@ function selecionar(
     )
     .filter(e =>
       triagens !== undefined && triagens.length > 0
-        ? triagens.includes(e.triagem?.estado ?? 'sem')
+        ? naTriagem(e, triagens, agora)
         : naoVamos === true || e.triagem?.estado !== 'nao_vamos',
     )
+    .filter(e => adiados !== true || (e.adiado_ate ?? null) !== null)
     .sort((a, b) => chave(a) - chave(b));
 }
 
@@ -233,15 +298,13 @@ const secao = (chave: SecaoDoPainel['chave'], editais: EditalDetalhe[], limite: 
 
 // Mesmas regras de radar.editais.painel.separar_painel (sem veredito: o exemplo não tem análise).
 function separarPainel(base: EditalDetalhe[], hoje: Date) {
-  const dias = (e: EditalDetalhe) =>
-    e.data_encerramento_proposta === null
-      ? Infinity
-      : diasAteEncerrar(e.data_encerramento_proposta, hoje);
+  const dias = (e: EditalDetalhe) => diasDoPrazo(e, hoje);
   const triados = base.filter(e => e.triagem !== null);
   const naoVamos = triados.filter(e => e.triagem?.estado === 'nao_vamos');
   const seguindo = triados.filter(e => !naoVamos.includes(e));
   const reta = seguindo.filter(e => dias(e) <= DIAS_RETA_FINAL);
-  const livres = base.filter(e => e.triagem === null);
+  // O adiado fora da fila não entra em Decidir, em Mais adiante nem em "novos".
+  const livres = base.filter(e => e.triagem === null && !foraDaFila(e, hoje));
   const decidir = livres.filter(e => dias(e) <= DIAS_DECIDIR);
   const recentes = [...naoVamos].sort(
     (a, b) => instante(b.triagem?.alterado_em ?? '') - instante(a.triagem?.alterado_em ?? ''),
@@ -284,7 +347,7 @@ export const disponiveisDe = (p: PerfilOrdenacao): Criterio[] =>
       (c === 'local' && p.ufSede !== null),
   );
 
-const erro422 = () => new ErroFonte('A API respondeu 422', 422);
+const erro422 = () => erroApi(422);
 
 /**
  * Mesmas regras de radar.editais.prioridade.resolver_prioridade: critério repetido ou
@@ -360,11 +423,114 @@ export function criarFonteExemplo(
   let prioridade: Criterio[] = [...ORDEM_PADRAO];
   const preferencias = (): Preferencias => ({prioridade: [...prioridade], disponiveis});
   const triagens = new Map<string, Triagem>();
+  // O resto do que a empresa grava, também só em memória.
+  const etapas = new Map<string, Acompanhamento>();
+  const adiamentos = new Map<string, Adiamento>();
+  const checklists = new Map<string, ItemChecklist[]>();
+  const anotacoes = new Map<string, Anotacao[]>();
+  const contestacoes = new Map<string, Contestacao[]>();
+  let visoes: Visao[] = [];
+  let proximaAnotacao = 1;
+  const hoje = () => hojeEmBrasilia(agora());
+  // O adiamento vale até a véspera do dia de volta; vencido, fica sem efeito.
+  const adiadoAte = (id: string): string | null => {
+    const ate = adiamentos.get(id)?.ate;
+    return ate !== undefined && ate > hoje() ? ate : null;
+  };
   const editais = () =>
-    dados.editais.map(e => ({...e, triagem: triagens.get(e.id_publico) ?? null}));
+    dados.editais.map(e => ({
+      ...e,
+      triagem: triagens.get(e.id_publico) ?? null,
+      adiado_ate: adiadoAte(e.id_publico),
+    }));
   const existe = (id: string) => dados.editais.some(e => e.id_publico === id);
   const exigir = (id: string) => {
-    if (!existe(id)) throw new ErroFonte('A API respondeu 404', 404);
+    if (!existe(id)) throw erroApi(404);
+  };
+  const temAnalise = (id: string) => id === dados.editais[0]?.id_publico;
+  // Como radar.editais.acompanhamento._sugestoes: "<nome do campo>: <exigido>", sem o que já
+  // está na lista.
+  const sugestoes = (id: string): SugestaoChecklist[] => {
+    const naLista = new Set((checklists.get(id) ?? []).map(i => i.item));
+    return (temAnalise(id) ? analiseExemplo(id).itens : [])
+      .map(({campo, exigido}) => ({campo, exigido, texto: `${nomeCampo(campo)}: ${exigido}`}))
+      .filter(s => !naLista.has(s.texto));
+  };
+  const cartao = (e: EditalDetalhe, momento: Date): CartaoAcompanhamento => {
+    const itens = checklists.get(e.id_publico) ?? [];
+    return {
+      ...e,
+      acompanhamento: etapas.get(e.id_publico) ?? null,
+      checklist_feitos: itens.filter(i => i.feito).length,
+      checklist_total: itens.length,
+      alterado: alteradoHaPouco(e.mudou_em, momento),
+    };
+  };
+  // Mesmas colunas de radar.editais.acompanhamento.quadro: com etapa gravada o edital fica na
+  // coluna dela (aberto ou não; resultado, só o dos últimos 90 dias); sem ela, na da triagem
+  // se está aberto ou é um "Vamos participar" encerrado há até uma semana.
+  const quadro = (momento: Date): Quadro => {
+    const todos = editais();
+    const abertos = selecionar(todos, {triagens: ['avaliando', 'participar']}, momento);
+    const desde = (dias: number) => momento.getTime() - dias * DIA_MS;
+    const recemEncerrado = (e: EditalDetalhe) =>
+      e.triagem?.estado === 'participar' &&
+      e.data_encerramento_proposta !== null &&
+      instante(e.data_encerramento_proposta) >= desde(DIAS_PARTICIPAR_ENCERRADO);
+    const colunas: Record<EtapaDoQuadro['chave'], EditalDetalhe[]> = {
+      avaliando: [],
+      participar: [],
+      proposta_enviada: [],
+      resultado: [],
+    };
+    for (const e of todos) {
+      const linha = etapas.get(e.id_publico);
+      const estado = e.triagem?.estado;
+      if (linha !== undefined) {
+        const noQuadro =
+          linha.etapa !== 'resultado' ||
+          instante(linha.alterado_em) >= desde(DIAS_RESULTADO_NO_QUADRO);
+        if (noQuadro) colunas[linha.etapa].push(e);
+      } else if (
+        estado !== undefined &&
+        estado !== 'nao_vamos' &&
+        (abertos.includes(e) || recemEncerrado(e))
+      ) {
+        colunas[estado].push(e);
+      }
+    }
+    const porPrazo = (lista: EditalDetalhe[]) => ordenarPorPrioridade(lista, ['prazo'], perfil);
+    const registradoEm = (e: EditalDetalhe) => instante(etapas.get(e.id_publico)?.alterado_em ?? '');
+    const ordenadas: typeof colunas = {
+      avaliando: porPrazo(colunas.avaliando),
+      participar: porPrazo(colunas.participar),
+      proposta_enviada: porPrazo(colunas.proposta_enviada),
+      resultado: [...colunas.resultado].sort((a, b) => registradoEm(b) - registradoEm(a)),
+    };
+    // A semana cobre as três primeiras etapas; o exemplo só conhece o encerramento.
+    const comPrazo = [...ordenadas.avaliando, ...ordenadas.participar, ...ordenadas.proposta_enviada];
+    const semana: PrazoDaSemana[] = comPrazo
+      .flatMap(e => (e.data_encerramento_proposta === null ? [] : [{e, quando: e.data_encerramento_proposta}]))
+      .filter(
+        ({e, quando}) =>
+          instante(quando) >= momento.getTime() && diasDoPrazo(e, momento) <= DIAS_RETA_FINAL,
+      )
+      .map(({e, quando}) => ({
+        id_publico: e.id_publico,
+        objeto: e.objeto,
+        orgao_nome: e.orgao_nome,
+        tipo: 'encerramento' as const,
+        quando,
+        ate: null,
+        dia_inteiro: false,
+        a_conferir: false,
+      }))
+      .sort((a, b) => a.quando.localeCompare(b.quando));
+    const chaves = Object.keys(ordenadas) as EtapaDoQuadro['chave'][];
+    return {
+      etapas: chaves.map(chave => ({chave, editais: ordenadas[chave].map(e => cartao(e, momento))})),
+      semana,
+    };
   };
   return {
     listar: async (f): Promise<Lista> => ({
@@ -424,9 +590,13 @@ export function criarFonteExemplo(
       prioridade = [...nova];
       return preferencias();
     },
-    obter: async id => editais().find(e => e.id_publico === id) ?? null,
+    obter: async id => {
+      const achado = editais().find(e => e.id_publico === id);
+      return achado ? {...achado, acompanhamento: etapas.get(id) ?? null} : null;
+    },
     // Só o primeiro edital tem análise (fictícia); os outros mostram "ainda não analisado".
-    analise: async id => (id === dados.editais[0]?.id_publico ? analiseExemplo(id) : null),
+    analise: async id =>
+      temAnalise(id) ? {...analiseExemplo(id), contestacoes: contestacoes.get(id) ?? []} : null,
     // Nem histórico do órgão: o detalhe mostra "sem histórico".
     historico: async () => null,
     // Nem preços de referência: o detalhe mostra "sem preços".
@@ -465,8 +635,10 @@ export function criarFonteExemplo(
       // e só com "Não vamos" (a API responde 422).
       const limpo = (motivo ?? '').trim() || null;
       if (limpo !== null && (limpo.length > MOTIVO_MAX || estado !== 'nao_vamos')) {
-        throw new ErroFonte('A API respondeu 422', 422);
+        throw erro422();
       }
+      // Com etapa registrada a triagem não muda: a etapa tem de ser desfeita antes (409).
+      if (etapas.has(id) && estado !== 'participar') throw erroApi(409);
       const triagem: Triagem = {
         estado,
         motivo: limpo,
@@ -474,11 +646,114 @@ export function criarFonteExemplo(
         alterado_em: agora().toISOString(),
       };
       triagens.set(id, triagem);
+      // Triar apaga o "ver depois": quem desfaz a triagem recebe o edital de volta na fila.
+      adiamentos.delete(id);
       return triagem;
     },
     limparTriagem: async id => {
       exigir(id);
+      if (etapas.has(id)) throw erroApi(409);
       triagens.delete(id);
+    },
+    saudeColetas: async () => saudeColetasExemplo(dados),
+    saudeIa: async () => saudeIaExemplo(dados.editais[0], agora()),
+    acompanhamento: async () => quadro(agora()),
+    marcarEtapa: async (id, etapa) => {
+      const valida = etapaValida(etapa);
+      exigir(id);
+      // A etapa só existe depois de "Vamos participar" (409).
+      if (triagens.get(id)?.estado !== 'participar') throw erroApi(409);
+      const gravada = {...valida, alterado_por: QUEM, alterado_em: agora().toISOString()};
+      etapas.set(id, gravada);
+      return gravada;
+    },
+    limparEtapa: async id => {
+      exigir(id);
+      etapas.delete(id);
+    },
+    checklist: async id =>
+      existe(id) ? {itens: [...(checklists.get(id) ?? [])], sugestoes: sugestoes(id)} : null,
+    // Item novo entra no fim; o que já está na lista só troca a marca (e fica no lugar).
+    marcarItem: async (id, item, feito) => {
+      const novo = {item: textoValido(item, ITEM_CHECKLIST_MAX), feito, por: QUEM, em: agora().toISOString()};
+      exigir(id);
+      const lista = checklists.get(id) ?? [];
+      const jaTem = lista.some(i => i.item === novo.item);
+      if (!jaTem && lista.length >= ITENS_CHECKLIST_MAX) throw erroApi(409);
+      checklists.set(
+        id,
+        jaTem ? lista.map(i => (i.item === novo.item ? novo : i)) : [...lista, novo],
+      );
+      return novo;
+    },
+    tirarItem: async (id, item) => {
+      exigir(id);
+      checklists.set(id, (checklists.get(id) ?? []).filter(i => i.item !== item.trim()));
+    },
+    // Como radar.editais.acoes.adiar: de amanhã a 60 dias (422), só edital sem triagem (409).
+    adiar: async (id, ate) => {
+      const dia = hoje();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(ate) || ate <= dia || ate > somarDias(dia, DIAS_ADIAR_MAX)) {
+        throw erro422();
+      }
+      exigir(id);
+      if (triagens.has(id)) throw erroApi(409);
+      const adiamento = {ate, por: QUEM, em: agora().toISOString()};
+      adiamentos.set(id, adiamento);
+      return adiamento;
+    },
+    desfazerAdiar: async id => {
+      exigir(id);
+      adiamentos.delete(id);
+    },
+    anotacoes: async id => (existe(id) ? [...(anotacoes.get(id) ?? [])] : null),
+    anotar: async (id, texto) => {
+      const limpo = textoValido(texto, ANOTACAO_MAX);
+      exigir(id);
+      const lista = anotacoes.get(id) ?? [];
+      if (lista.length >= ANOTACOES_MAX) throw erroApi(409);
+      const nova = {id: proximaAnotacao, texto: limpo, por: QUEM, em: agora().toISOString(), minha: true};
+      proximaAnotacao += 1;
+      anotacoes.set(id, [...lista, nova]);
+      return nova;
+    },
+    // No exemplo toda anotação é de quem usa: não há o 403 de "anotação de outro".
+    apagarAnotacao: async (id, idAnotacao) => {
+      exigir(id);
+      anotacoes.set(id, (anotacoes.get(id) ?? []).filter(a => a.id !== idAnotacao));
+    },
+    // A mesma pessoa no mesmo ponto (campo, trecho e tipo) só troca o texto, no mesmo lugar.
+    contestar: async (id, contestacao) => {
+      const nova = {...contestacaoValida(contestacao), por: QUEM, em: agora().toISOString()};
+      exigir(id);
+      const lista = contestacoes.get(id) ?? [];
+      const mesmoPonto = (c: Contestacao) =>
+        c.campo === nova.campo && c.trecho === nova.trecho && c.tipo === nova.tipo;
+      const repetida = lista.some(mesmoPonto);
+      if (!repetida && lista.length >= CONTESTACOES_MAX) throw erroApi(409);
+      contestacoes.set(
+        id,
+        repetida ? lista.map(c => (mesmoPonto(c) ? nova : c)) : [...lista, nova],
+      );
+      return nova;
+    },
+    agendaDoEdital: async id => {
+      const achado = dados.editais.find(e => e.id_publico === id);
+      if (achado === undefined) throw erroApi(404);
+      return agendaExemplo(achado, agora());
+    },
+    visoes: async () => [...visoes],
+    // Nome que já existe (sem distinguir maiúsculas) troca a consulta e a grafia, no lugar.
+    salvarVisao: async (nome, consulta) => {
+      const nova = {nome: nomeDeVisao(nome), consulta: consultaDeVisao(consulta)};
+      const mesma = (v: Visao) => chaveDeVisao(v.nome) === chaveDeVisao(nova.nome);
+      const jaTem = visoes.some(mesma);
+      if (!jaTem && visoes.length >= VISOES_MAX) throw erroApi(409);
+      visoes = jaTem ? visoes.map(v => (mesma(v) ? nova : v)) : [...visoes, nova];
+      return nova;
+    },
+    apagarVisao: async nome => {
+      visoes = visoes.filter(v => chaveDeVisao(v.nome) !== chaveDeVisao(nome));
     },
     // Como GET /api/vai-sair: data desejada de 90 dias atrás até `meses` à frente, por data;
     // UF desconhecida entra com qualquer UF; "previstos" tira só o publicado.

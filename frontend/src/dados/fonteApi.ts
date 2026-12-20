@@ -2,6 +2,8 @@ import type {Fonte, Filtros, FiltrosContratos, FiltrosMercado} from './fonte';
 import {obterToken, sair} from './sessao';
 import type {
   Analise,
+  Anotacao,
+  Checklist,
   Contestaveis,
   EditalDetalhe,
   Historico,
@@ -9,6 +11,7 @@ import type {
   MercadoEdital,
   Precos,
   Preferencias,
+  SaudeIa,
   Triagem,
 } from './tipos';
 
@@ -58,6 +61,7 @@ function consulta({
   triagens,
   naoVamos,
   ordem,
+  adiados,
 }: Filtros): string {
   const params = new URLSearchParams();
   if (linha !== undefined) params.set('linha', linha);
@@ -69,6 +73,7 @@ function consulta({
   for (const t of triagens ?? []) params.append('triagem', t);
   if (naoVamos === true) params.set('nao_vamos', 'true');
   for (const c of ordem ?? []) params.append('ordem', c);
+  if (adiados === true) params.set('adiados', 'true');
   const texto = params.toString();
   return texto === '' ? '' : `?${texto}`;
 }
@@ -116,6 +121,30 @@ async function escrever(caminho: string, init: RequestInit): Promise<Response> {
   return resposta;
 }
 
+/** Escrita com corpo JSON (PUT ou POST); devolve o JSON da resposta. */
+async function gravar<T>(
+  caminho: string,
+  method: 'PUT' | 'POST',
+  corpo: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
+  const init = {method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(corpo)};
+  const resposta = await escrever(caminho, signal ? {...init, signal} : init);
+  return (await resposta.json()) as T;
+}
+
+/** DELETE que responde 204. */
+async function apagar(caminho: string): Promise<void> {
+  await escrever(caminho, {method: 'DELETE'});
+}
+
+/** Arquivo da API (o `.ics` da agenda), buscado com o token: um link direto iria sem ele. */
+async function lerArquivo(caminho: string): Promise<Blob> {
+  const resposta = await buscar(caminho);
+  if (!resposta.ok) throw new ErroFonte(`A API respondeu ${resposta.status}`, resposta.status);
+  return resposta.blob();
+}
+
 /**
  * Prazo do PUT da prioridade. Os PUTs dela saem um de cada vez (usePrioridade): um pendurado
  * travaria todos os toques seguintes. Passado o prazo, o fetch é abortado e vira erro; a tela
@@ -144,13 +173,7 @@ export const fonteApi: Fonte = {
     const controle = new AbortController();
     const prazo = setTimeout(() => controle.abort(), PRAZO_PRIORIDADE_MS);
     try {
-      const resposta = await escrever('/api/preferencias', {
-        method: 'PUT',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({prioridade}),
-        signal: controle.signal,
-      });
-      return (await resposta.json()) as Preferencias;
+      return await gravar<Preferencias>('/api/preferencias', 'PUT', {prioridade}, controle.signal);
     } finally {
       clearTimeout(prazo);
     }
@@ -167,18 +190,34 @@ export const fonteApi: Fonte = {
     lerOuNulo<Contestaveis>(`/api/contestaveis/${caminhoDoId(id)}`, [404, 503]),
   // 404: edital não encontrado; sem planilha lida vem vazia (200).
   planilha: lerPlanilha,
-  triar: async (id, estado, motivo) => {
-    const corpo = motivo ? {estado, motivo} : {estado};
-    const resposta = await escrever(`/api/triagem/${caminhoDoId(id)}`, {
-      method: 'PUT',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(corpo),
-    });
-    return (await resposta.json()) as Triagem;
-  },
-  limparTriagem: async id => {
-    await escrever(`/api/triagem/${caminhoDoId(id)}`, {method: 'DELETE'});
-  },
+  triar: (id, estado, motivo) =>
+    gravar<Triagem>(`/api/triagem/${caminhoDoId(id)}`, 'PUT', motivo ? {estado, motivo} : {estado}),
+  limparTriagem: id => apagar(`/api/triagem/${caminhoDoId(id)}`),
+  saudeColetas: () => lerJson('/api/saude-coletas'),
+  // 503: a API está sem modelo de IA configurado.
+  saudeIa: () => lerOuNulo<SaudeIa>('/api/saude-ia', [503]),
+  acompanhamento: () => lerJson('/api/acompanhamento'),
+  marcarEtapa: (id, etapa) => gravar(`/api/acompanhamento/${caminhoDoId(id)}`, 'PUT', etapa),
+  limparEtapa: id => apagar(`/api/acompanhamento/${caminhoDoId(id)}`),
+  checklist: id => lerOuNulo<Checklist>(`/api/checklist/${caminhoDoId(id)}`),
+  marcarItem: (id, item, feito) =>
+    gravar(`/api/checklist/${caminhoDoId(id)}`, 'PUT', {item, feito}),
+  tirarItem: (id, item) =>
+    apagar(`/api/checklist/${caminhoDoId(id)}?${new URLSearchParams({item}).toString()}`),
+  adiar: (id, ate) => gravar(`/api/adiar/${caminhoDoId(id)}`, 'PUT', {ate}),
+  desfazerAdiar: id => apagar(`/api/adiar/${caminhoDoId(id)}`),
+  anotacoes: id => lerOuNulo<Anotacao[]>(`/api/anotacoes/${caminhoDoId(id)}`),
+  anotar: (id, texto) => gravar(`/api/anotacoes/${caminhoDoId(id)}`, 'POST', {texto}),
+  apagarAnotacao: (id, idAnotacao) =>
+    apagar(`/api/anotacoes/${caminhoDoId(id)}/${idAnotacao}`),
+  contestar: (id, contestacao) =>
+    gravar(`/api/contestacoes/${caminhoDoId(id)}`, 'POST', contestacao),
+  agendaDoEdital: id => lerArquivo(`/api/agenda/${caminhoDoId(id)}.ics`),
+  visoes: () => lerJson('/api/visoes'),
+  // O nome vai num trecho só do caminho (a barra dele como %2F, que a API aceita).
+  salvarVisao: (nome, consulta) =>
+    gravar(`/api/visoes/${encodeURIComponent(nome)}`, 'PUT', {consulta}),
+  apagarVisao: nome => apagar(`/api/visoes/${encodeURIComponent(nome)}`),
   vaiSair: ({meses, ufs, linha, previstos}) => {
     const params = new URLSearchParams({meses: String(meses)});
     for (const uf of ufs ?? []) params.append('uf', uf);

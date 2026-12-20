@@ -15,11 +15,13 @@ Antes de criar um componente: `astryx search`, depois `src/componentes/`; compon
     - `/contratos`: contratos a vencer (contratos do PNCP que vencem em 6 a 24 meses e os rescindidos há até 12 meses)
     - `/mercado`: mapa de prospecção, indicadores de água (SINISA) por município
     - `/diarios`: avisos dos diários oficiais (Querido Diário, CC-BY 4.0)
+  - Seção **Sistema** do menu (`grupo: 'sistema'`), a última:
+    - `/saude`: Saúde das coletas: situação de cada fonte (em dia, atrasada, falhou, sem leitura), o último dado e a saúde da IA; o selo "atualizado às…" do rodapé do menu leva para lá
   - `/entrar`: login por código no e-mail (Cognito, `src/dados/sessao.ts`); com a fonte de exemplo é só visual
   - `*`: 404 ("Página não encontrada", com link para a lista (`/editais`)); captura o resto, fica por último e fora do menu
 
   Rota nova, página nova ou item de menu novo só com pedido explícito. O roteador é `HashRouter` e o build usa `base: './'`.
-- **Shell fixo**: `src/componentes/Shell.tsx` (template `shell-side-nav`). Não mude a moldura nem a navegação; o menu sai de `rotas`.
+- **Shell fixo**: `src/componentes/Shell.tsx` (template `shell-side-nav`). Não mude a moldura nem a navegação; o menu sai de `rotas` (os sem grupo no topo, depois Prospecção e Sistema).
 - **Fronteiras** (`npm run lint`, eslint-plugin-boundaries): só `src/rotas.tsx` importa páginas (além do teste da própria página); páginas não importam páginas; componentes não importam páginas; ninguém importa arquivo `*.test.*`.
 - Só o Shell e o App leem `rotas`; página não importa `src/rotas.tsx`.
 - **Sem HTML cru** (`react/forbid-elements`): nada de `button`, `input`, `select`, `textarea`, `form`, `label`, `table`, `a`, `img`, `div`, `span`, `section`, `p`, `ul`, `li`, `h1`–`h6` fora de `src/componentes/base/`. Também nada de `style` ou `className` em elemento do DOM (`react/forbid-dom-props`).

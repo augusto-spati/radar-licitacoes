@@ -27,6 +27,8 @@ export function fixarRelogio(agora: Date) {
 }
 
 const TODOS_OS_CRITERIOS: Criterio[] = ['prazo', 'aderencia', 'valor', 'local'];
+// Quando a fonte falsa diz que gravou.
+const QUANDO = '2026-11-26T12:00:00-03:00';
 
 export function fonteFalsa(parcial: Partial<Fonte> = {}): Fonte {
   return {
@@ -46,7 +48,7 @@ export function fonteFalsa(parcial: Partial<Fonte> = {}): Fonte {
       estado,
       motivo: motivo ?? null,
       alterado_por: 'ana',
-      alterado_em: '2026-11-26T12:00:00-03:00',
+      alterado_em: QUANDO,
     }),
     limparTriagem: async () => undefined,
     painel: async () => ({
@@ -85,6 +87,38 @@ export function fonteFalsa(parcial: Partial<Fonte> = {}): Fonte {
     mercado: async () => ({total: 0, municipios: []}),
     mercadoDoEdital: async () => null,
     avisosDiario: async dias => ({...ATRIBUICAO_DIARIOS, dias, cortada: false, avisos: []}),
+    saudeColetas: async () => ({fontes: []}),
+    saudeIa: async () => null,
+    acompanhamento: async () => ({etapas: [], semana: []}),
+    marcarEtapa: async (_id, {etapa, resultado = null, motivo = null, observacao = null}) => ({
+      etapa,
+      resultado,
+      motivo,
+      observacao,
+      alterado_por: 'ana',
+      alterado_em: QUANDO,
+    }),
+    limparEtapa: async () => undefined,
+    checklist: async () => ({itens: [], sugestoes: []}),
+    marcarItem: async (_id, item, feito) => ({item, feito, por: 'ana', em: QUANDO}),
+    tirarItem: async () => undefined,
+    adiar: async (_id, ate) => ({ate, por: 'ana', em: QUANDO}),
+    desfazerAdiar: async () => undefined,
+    anotacoes: async () => [],
+    anotar: async (_id, texto) => ({id: 1, texto, por: 'ana', em: QUANDO, minha: true}),
+    apagarAnotacao: async () => undefined,
+    contestar: async (_id, {campo, trecho = '', tipo, texto = null}) => ({
+      campo,
+      trecho,
+      tipo,
+      texto,
+      por: 'ana',
+      em: QUANDO,
+    }),
+    agendaDoEdital: async () => new Blob([], {type: 'text/calendar'}),
+    visoes: async () => [],
+    salvarVisao: async (nome, consulta) => ({nome, consulta}),
+    apagarVisao: async () => undefined,
     ...parcial,
   };
 }

@@ -389,6 +389,10 @@ export function somarMeses(dia: string, meses: number): string {
   return `${alvoAno}-${dois(alvoMes)}-${dois(Math.min(d, ultimo))}`;
 }
 
+/** "aaaa-mm-dd" mais `dias` de calendário (negativo volta). */
+export const somarDias = (dia: string, dias: number): string =>
+  new Date(Date.parse(`${dia}T00:00:00Z`) + dias * UM_DIA_MS).toISOString().slice(0, 10);
+
 /** Percentual que a API já manda de 0 a 100 ("48.5") em inteiro ("49%"); nulo vira travessão. */
 export function formatarPercentual100(v: string | null): string {
   const n = v === null || v.trim() === '' ? NaN : Number(v);

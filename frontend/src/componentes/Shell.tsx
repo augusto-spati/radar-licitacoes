@@ -1,8 +1,8 @@
 import type {ReactNode} from 'react';
 import {useLocation} from 'react-router';
 import {AppShell} from '@astryxdesign/core/AppShell';
+import {Link} from '@astryxdesign/core/Link';
 import {SideNav, SideNavHeading, SideNavItem, SideNavSection} from '@astryxdesign/core/SideNav';
-import {Text} from '@astryxdesign/core/Text';
 import {useFonte} from '../dados/FonteContext';
 import {formatarHora} from '../dados/formatos';
 import type {Status} from '../dados/tipos';
@@ -11,8 +11,8 @@ import {type Rota, rotas} from '../rotas';
 
 type Props = {children: ReactNode};
 
-// Selo de atualização: lê o status da fonte uma vez, ao abrir o app.
-// Falha ao ler o status não é "sem atualização": mostra só o travessão.
+// Selo de atualização: lê o status da fonte uma vez, ao abrir o app, e leva à Saúde das
+// coletas. Falha ao ler o status não é "sem atualização": mostra só o travessão.
 function textoDoSelo(carga: Carga<Status>): string | null {
   if (carga.estado === 'carregando') return null;
   if (carga.estado === 'erro') return '—';
@@ -26,15 +26,16 @@ function Selo() {
   const texto = textoDoSelo(carga);
   if (texto === null) return null;
   return (
-    <Text type="supporting" color="secondary">
+    <Link href="/saude" type="supporting" color="secondary">
       {texto}
-    </Text>
+    </Link>
   );
 }
 
 const noMenu = rotas.filter(rota => rota.noMenu);
 const principais = noMenu.filter(rota => rota.grupo === undefined);
 const prospeccao = noMenu.filter(rota => rota.grupo === 'prospeccao');
+const sistema = noMenu.filter(rota => rota.grupo === 'sistema');
 
 // O edital aberto pertence à lista: "Editais" fica marcado em /edital/:id.
 function selecionada(rota: Rota, pathname: string): boolean {
@@ -54,7 +55,7 @@ function itens(lista: readonly Rota[], pathname: string) {
 }
 
 // Moldura fixa do app, a partir do template `shell-side-nav` do Astryx: menu lateral com
-// "Hoje" e "Editais" no topo e a seção Prospecção. No celular o AppShell troca o menu por
+// "Hoje" e "Editais" no topo, a seção Prospecção e, no fim, a seção Sistema. No celular o AppShell troca o menu por
 // um botão que abre a gaveta com os mesmos itens. O menu sai de `rotas` (as com noMenu);
 // não crie itens à mão.
 export function Shell({children}: Props) {
@@ -72,6 +73,7 @@ export function Shell({children}: Props) {
             {itens(principais, pathname)}
           </SideNavSection>
           <SideNavSection title="Prospecção">{itens(prospeccao, pathname)}</SideNavSection>
+          <SideNavSection title="Sistema">{itens(sistema, pathname)}</SideNavSection>
         </SideNav>
       }>
       {children}

@@ -10,7 +10,8 @@ describe('selo do Shell', () => {
   it('mostra a hora da última atualização em Brasília, lendo o status uma vez', async () => {
     const status = vi.fn(async () => ({atualizado_em: '2026-11-26T16:09:37Z'}));
     renderizar(<Shell>conteúdo</Shell>, {fonte: fonteFalsa({status})});
-    expect(await screen.findByText('atualizado às 13:09')).toBeTruthy();
+    const selo = await screen.findByRole('link', {name: 'atualizado às 13:09'});
+    expect(selo.getAttribute('href')).toBe('/saude');
     expect(status).toHaveBeenCalledTimes(1);
   });
 
@@ -30,9 +31,10 @@ describe('selo do Shell', () => {
 });
 
 describe('menu lateral do Shell', () => {
-  it('tem Hoje e Editais no topo e a seção Prospecção', async () => {
+  it('tem Hoje e Editais no topo, a seção Prospecção e, no fim, Sistema e o selo', async () => {
     renderizar(<Shell>conteúdo</Shell>, {fonte: fonteFalsa()});
     const nav = screen.getByRole('navigation');
+    await within(nav).findByText('sem atualização');
     const nomes = within(nav)
       .getAllByRole('link')
       .map(link => link.textContent);
@@ -44,8 +46,11 @@ describe('menu lateral do Shell', () => {
       'Contratos a vencer',
       'Mercado',
       'Diários oficiais',
+      'Saúde das coletas',
+      'sem atualização',
     ]);
     expect(within(nav).getByText('Prospecção')).toBeTruthy();
+    expect(within(nav).getByText('Sistema')).toBeTruthy();
   });
 
   it('marca Hoje em / e Editais com um edital aberto', () => {
@@ -55,5 +60,11 @@ describe('menu lateral do Shell', () => {
     renderizar(<Shell>conteúdo</Shell>, {fonte: fonteFalsa(), endereco: '/edital/pncp~1', padrao: '/edital/:id'});
     expect(screen.getByRole('link', {name: 'Editais'}).getAttribute('aria-current')).toBe('page');
     expect(screen.getByRole('link', {name: 'Hoje'}).getAttribute('aria-current')).toBeNull();
+  });
+
+  it('marca Saúde das coletas em /saude', () => {
+    renderizar(<Shell>conteúdo</Shell>, {fonte: fonteFalsa(), endereco: '/saude', padrao: '/saude'});
+    const item = screen.getByRole('link', {name: 'Saúde das coletas'});
+    expect(item.getAttribute('aria-current')).toBe('page');
   });
 });

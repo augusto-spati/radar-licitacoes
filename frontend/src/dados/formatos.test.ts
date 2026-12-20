@@ -34,6 +34,7 @@ import {
   porEmPrimeiro,
   textoDoPrazo,
   hojeEmBrasilia,
+  somarDias,
   somarMeses,
 } from './formatos';
 
@@ -378,6 +379,9 @@ describe('contratos a vencer: dias sem hora', () => {
     expect(somarMeses('2026-12-15', 1)).toBe('2027-01-15');
     expect(somarMeses('2026-11-26', -12)).toBe('2025-11-26');
     expect(somarMeses('2026-03-31', -1)).toBe('2026-02-28');
+    expect(somarDias('2026-11-26', 7)).toBe('2026-12-03');
+    expect(somarDias('2026-12-31', 1)).toBe('2027-01-01');
+    expect(somarDias('2028-03-01', -1)).toBe('2028-02-29');
   });
 });
 

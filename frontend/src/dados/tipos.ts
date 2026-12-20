@@ -67,3 +67,30 @@ export type OrdenacaoMercado = components['schemas']['OrdenacaoMercado'];
 export type AvisosDiario = components['schemas']['AvisosDiarioOut'];
 export type AvisoDiario = components['schemas']['AvisoDiarioOut'];
 export type TipoAvisoDiario = components['schemas']['TipoAvisoDiario'];
+// Saúde das coletas (uma linha por fonte, com a categoria do problema e nunca o texto do erro)
+// e saúde da IA (análises gravadas, por janela e por fonte).
+export type SaudeColetas = components['schemas']['SaudeColetasOut'];
+export type SaudeFonte = components['schemas']['SaudeFonteOut'];
+export type SaudeIa = components['schemas']['SaudeIAOut'];
+export type MetricasIa = components['schemas']['MetricasIAOut'];
+// Acompanhamento: a etapa depois de "Vamos participar", o quadro e os prazos da semana.
+export type Acompanhamento = components['schemas']['AcompanhamentoOut'];
+export type EtapaIn = components['schemas']['AcompanhamentoIn'];
+export type Quadro = components['schemas']['QuadroOut'];
+export type EtapaDoQuadro = components['schemas']['EtapaDoQuadroOut'];
+export type CartaoAcompanhamento = components['schemas']['CartaoAcompanhamentoOut'];
+export type PrazoDaSemana = components['schemas']['PrazoDaSemanaOut'];
+// Checklist do edital: itens livres e sugestões tiradas das exigências da análise.
+export type Checklist = components['schemas']['ChecklistOut'];
+export type ItemChecklist = components['schemas']['ItemChecklistOut'];
+export type SugestaoChecklist = components['schemas']['SugestaoChecklistOut'];
+// "Ver depois", anotações e "a análise está errada".
+export type Adiamento = components['schemas']['AdiamentoOut'];
+export type Anotacao = components['schemas']['AnotacaoOut'];
+export type Contestacao = components['schemas']['ContestacaoOut'];
+// `trecho` tem padrão ("") na API; o tipo gerado o marca como obrigatório, e aqui ele é opcional.
+export type ContestacaoIn = Omit<components['schemas']['ContestacaoIn'], 'trecho'> & {
+  trecho?: string;
+};
+// Visões salvas da lista: um nome e a consulta (query string dos filtros), por usuário.
+export type Visao = components['schemas']['VisaoOut'];
