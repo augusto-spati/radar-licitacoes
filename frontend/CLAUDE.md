@@ -1,6 +1,6 @@
 # Front do Radar de Licitações
 
-React + Vite + Astryx 0.7.17 (versão exata em core, tema e cli). Texto da interface em pt-BR.
+React + Vite + Astryx 0.7.30 (versão exata em core, tema e cli). Texto da interface em pt-BR.
 
 ## Contrato (não negociável)
 
@@ -9,7 +9,8 @@ Antes de criar um componente: `astryx search`, depois `src/componentes/`; compon
 - **Rotas (lista fechada)**, todas em `src/rotas.tsx`, que também gera o menu lateral, na ordem em que aparecem lá:
   - `/`: Hoje (primeiro no menu): contadores, fila de decisão e prévia do edital com a triagem
   - `/editais`: lista de editais em tabela (no menu)
-  - `/edital/:id`: detalhe (fora do menu; com ele aberto, "Editais" fica marcado)
+  - `/acompanhamento`: Acompanhamento (no menu, depois de "Editais"): os editais triados por etapa (Avaliando, Vamos participar, Proposta enviada, Resultado), em quadro ou em lista (`?visao=lista`), com os prazos dos próximos 7 dias; a etapa muda pelo menu do cartão
+  - `/edital/:id`: detalhe (fora do menu; com ele aberto, "Editais" fica marcado); a etapa depois de "Vamos participar" fica ao lado da triagem e o checklist, na aba `?aba=checklist`
   - Seção **Prospecção** do menu (`grupo: 'prospeccao'`):
     - `/vai-sair`: itens do Plano de Contratações Anual (PCA) dos órgãos, em tabela com filtros e CSV
     - `/contratos`: contratos a vencer (contratos do PNCP que vencem em 6 a 24 meses e os rescindidos há até 12 meses)

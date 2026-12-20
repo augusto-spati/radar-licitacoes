@@ -44,7 +44,9 @@ function oQueAconteceu(f: SaudeFonte): string {
       ? 'A leitura rodou, mas ainda não chegou nenhum dado'
       : 'Não chega dado novo há mais tempo que o esperado';
   }
-  return f.registros === null
+  // No PNCP `registros` é de uma janela (um dia e uma modalidade), não da leitura inteira:
+  // mostrar o número passaria por total do dia.
+  return f.registros === null || f.fonte === 'pncp'
     ? 'Leitura concluída'
     : `Leitura concluída, com ${f.registros} ${f.registros === 1 ? 'registro' : 'registros'}`;
 }

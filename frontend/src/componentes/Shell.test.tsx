@@ -31,7 +31,7 @@ describe('selo do Shell', () => {
 });
 
 describe('menu lateral do Shell', () => {
-  it('tem Hoje e Editais no topo, a seção Prospecção e, no fim, Sistema e o selo', async () => {
+  it('tem Hoje, Editais e Acompanhamento no topo, a seção Prospecção e, no fim, Sistema e o selo', async () => {
     renderizar(<Shell>conteúdo</Shell>, {fonte: fonteFalsa()});
     const nav = screen.getByRole('navigation');
     await within(nav).findByText('sem atualização');
@@ -42,6 +42,7 @@ describe('menu lateral do Shell', () => {
       'Radar FR',
       'Hoje',
       'Editais',
+      'Acompanhamento',
       'Vai sair',
       'Contratos a vencer',
       'Mercado',
@@ -60,6 +61,17 @@ describe('menu lateral do Shell', () => {
     renderizar(<Shell>conteúdo</Shell>, {fonte: fonteFalsa(), endereco: '/edital/pncp~1', padrao: '/edital/:id'});
     expect(screen.getByRole('link', {name: 'Editais'}).getAttribute('aria-current')).toBe('page');
     expect(screen.getByRole('link', {name: 'Hoje'}).getAttribute('aria-current')).toBeNull();
+  });
+
+  it('marca Acompanhamento em /acompanhamento', () => {
+    renderizar(<Shell>conteúdo</Shell>, {
+      fonte: fonteFalsa(),
+      endereco: '/acompanhamento?visao=lista',
+      padrao: '/acompanhamento',
+    });
+    const item = screen.getByRole('link', {name: 'Acompanhamento'});
+    expect(item.getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('link', {name: 'Editais'}).getAttribute('aria-current')).toBeNull();
   });
 
   it('marca Saúde das coletas em /saude', () => {

@@ -13,9 +13,12 @@ export type Rota = {
 };
 
 // "Hoje" e a lista são a porta de entrada e vêm no pacote inicial (sem ida e volta a
-// mais). Detalhe, login, contratos a vencer, mercado, "Vai sair", diários e saúde viram pedaços
-// próprios do build (import dinâmico): quem abre a lista não baixa os outros. O App põe o
+// mais). Acompanhamento, detalhe, login, contratos a vencer, mercado, "Vai sair", diários e saúde
+// viram pedaços próprios do build (import dinâmico): quem abre a lista não baixa os outros. O App põe o
 // <Suspense> em volta.
+const Acompanhamento = lazy(() =>
+  import('./paginas/Acompanhamento').then(m => ({default: m.Acompanhamento})),
+);
 const Detalhe = lazy(() => import('./paginas/Detalhe').then(m => ({default: m.Detalhe})));
 const VaiSair = lazy(() => import('./paginas/VaiSair').then(m => ({default: m.VaiSair})));
 const Entrar = lazy(() => import('./paginas/Entrar').then(m => ({default: m.Entrar})));
@@ -33,6 +36,8 @@ const Saude = lazy(() => import('./paginas/Saude').then(m => ({default: m.Saude}
 export const rotas: readonly Rota[] = [
   {caminho: '/', nome: 'Hoje', noMenu: true, elemento: Painel},
   {caminho: '/editais', nome: 'Editais', noMenu: true, elemento: Lista},
+  // O que foi marcado, por etapa: da avaliação ao resultado.
+  {caminho: '/acompanhamento', nome: 'Acompanhamento', noMenu: true, elemento: Acompanhamento},
   {caminho: '/edital/:id', nome: 'Edital', noMenu: false, elemento: Detalhe},
   {caminho: '/vai-sair', nome: 'Vai sair', noMenu: true, grupo: 'prospeccao', elemento: VaiSair},
   {

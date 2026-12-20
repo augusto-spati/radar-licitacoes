@@ -1,12 +1,18 @@
 import {expect, test, type Page} from '@playwright/test';
-import {LARGURAS_CELULAR, aba, confereUmaLinha, filaDoHoje, linksDaTabela} from './linha';
+import {
+  LARGURAS_CELULAR,
+  aba,
+  botao,
+  confereUmaLinha,
+  filaDoHoje,
+  irPorHash,
+  linksDaTabela,
+} from './linha';
 import {congelarRelogio} from './relogio';
 
 test.beforeEach(async ({page}) => {
   await congelarRelogio(page);
 });
-
-const botao = (page: Page, nome: string) => page.getByRole('button', {name: nome, exact: true});
 
 // Abre o "Hoje" e devolve o objeto do edital marcado na fila (o da prévia; nunca vazio).
 const abrirHoje = async (page: Page) => {
@@ -96,13 +102,6 @@ test.describe('botões de triagem no celular, com toque', () => {
     }
   });
 });
-
-// Troca só o hash: a fonte de exemplo fica na memória, com as triagens feitas no teste.
-const irPorHash = async (page: Page, hash: string) => {
-  await page.evaluate(h => {
-    window.location.hash = h;
-  }, hash);
-};
 
 const lerContadores = async (page: Page) => {
   const contadores = page.getByRole('link', {

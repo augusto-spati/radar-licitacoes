@@ -6,6 +6,7 @@ describe('rotas', () => {
     expect(rotas.map(rota => rota.caminho)).toEqual([
       '/',
       '/editais',
+      '/acompanhamento',
       '/edital/:id',
       '/vai-sair',
       '/contratos',
@@ -17,11 +18,12 @@ describe('rotas', () => {
     ]);
   });
 
-  it('o menu tem Hoje e Editais; em Prospecção, Vai sair, Contratos, Mercado e Diários; em Sistema, a Saúde', () => {
+  it('o menu tem Hoje, Editais e Acompanhamento; em Prospecção, Vai sair, Contratos, Mercado e Diários; em Sistema, a Saúde', () => {
     const noMenu = rotas.filter(rota => rota.noMenu);
     expect(noMenu.filter(r => r.grupo === undefined).map(r => [r.caminho, r.nome])).toEqual([
       ['/', 'Hoje'],
       ['/editais', 'Editais'],
+      ['/acompanhamento', 'Acompanhamento'],
     ]);
     expect(noMenu.filter(r => r.grupo === 'prospeccao').map(r => [r.caminho, r.nome])).toEqual([
       ['/vai-sair', 'Vai sair'],

@@ -2,8 +2,8 @@
 import {act, cleanup, fireEvent, screen, within} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import type {Fonte} from '../dados/fonte';
-import type {Analise, Historico, ReferenciaPreco} from '../dados/tipos';
-import {edital, fonteFalsa, municipioMercado, renderizar} from '../testes/apoio';
+import type {Analise, EditalDetalhe, Historico, ReferenciaPreco} from '../dados/tipos';
+import {edital, fonteFalsa, municipioMercado, renderizar, simularDialogo} from '../testes/apoio';
 import {Detalhe} from './Detalhe';
 
 afterEach(cleanup);
@@ -1312,7 +1312,7 @@ describe('Detalhe: pontos contestáveis', () => {
 });
 
 describe('Detalhe: cabeçalho, fatos e abas', () => {
-  const ROTULOS_DAS_ABAS = ['Análise', 'Preços e concorrência', 'Planilha', 'Impugnação'];
+  const ROTULOS_DAS_ABAS = ['Análise', 'Preços e concorrência', 'Planilha', 'Impugnação', 'Checklist'];
   const endereco = () => screen.getByRole('status', {name: 'endereço'}).textContent;
   // Fonte que conta o que cada parte da tela pediu.
   const espias = () => ({
@@ -1432,5 +1432,120 @@ describe('Detalhe: cabeçalho, fatos e abas', () => {
     expect(await screen.findByText(/^12 licitações/)).toBeTruthy();
     expect(screen.getByText('Propostas até')).toBeTruthy();
     expect(screen.queryByText('Corte provável')).toBeNull();
+  });
+});
+
+describe('Detalhe: etapa e checklist', () => {
+  simularDialogo();
+  const participando = (acompanhamento: EditalDetalhe['acompanhamento'] = null) =>
+    edital({
+      triagem: {
+        estado: 'participar',
+        motivo: null,
+        alterado_por: 'ana',
+        alterado_em: '2026-11-28T10:00:00-03:00',
+      },
+      acompanhamento,
+    });
+  const ENVIADA: NonNullable<EditalDetalhe['acompanhamento']> = {
+    etapa: 'proposta_enviada',
+    resultado: null,
+    motivo: null,
+    observacao: null,
+    alterado_por: 'ana',
+    alterado_em: '2026-11-29T09:00:00-03:00',
+  };
+  const BLOQUEIO = 'Desfaça a etapa antes de mudar a triagem';
+  const botoesDaTriagem = () =>
+    ['Avaliando', 'Vamos participar', 'Não vamos'].map(
+      nome => screen.getByRole('button', {name: nome}) as HTMLButtonElement,
+    );
+  // O Astryx desabilita com `aria-disabled` (o botão continua alcançável pelo teclado).
+  const bloqueado = (b: HTMLButtonElement) => b.disabled || b.getAttribute('aria-disabled') === 'true';
+  const clicar = (nome: string) =>
+    act(async () => fireEvent.click(screen.getByRole('button', {name: nome})));
+
+  it('a etapa só aparece com a triagem em "Vamos participar"', async () => {
+    abrir(async () => edital());
+    await titulo();
+    expect(screen.queryByRole('heading', {level: 2, name: 'Etapa'})).toBeNull();
+    await clicar('Vamos participar');
+    expect(screen.getByRole('heading', {level: 2, name: 'Etapa'})).toBeTruthy();
+    expect(screen.getByRole('button', {name: 'Proposta enviada'})).toBeTruthy();
+    // Sem etapa gravada a triagem continua livre.
+    expect(botoesDaTriagem().some(bloqueado)).toBe(false);
+    expect(screen.queryByText(BLOQUEIO)).toBeNull();
+  });
+
+  it('com etapa gravada mostra a etapa e a triagem fica desabilitada, com a explicação', async () => {
+    const triar = ecoar();
+    const limparTriagem = vi.fn<Fonte['limparTriagem']>(async () => undefined);
+    abrirFonte({obter: async () => participando(ENVIADA), triar, limparTriagem});
+    await titulo();
+    expect(screen.getByText('Registrado por ana em 29/11/2026 09:00')).toBeTruthy();
+    expect(botoesDaTriagem().every(bloqueado)).toBe(true);
+    expect(screen.getByText(BLOQUEIO)).toBeTruthy();
+    // Tocar num botão desabilitado não chama a API (que responderia 409).
+    for (const nome of ['Avaliando', 'Vamos participar', 'Não vamos']) await clicar(nome);
+    expect(triar).not.toHaveBeenCalled();
+    expect(limparTriagem).not.toHaveBeenCalled();
+  });
+
+  it('marcar "Proposta enviada" grava, bloqueia a triagem e o Desfazer libera de novo', async () => {
+    const marcarEtapa = vi.fn<Fonte['marcarEtapa']>(async () => ENVIADA);
+    const limparEtapa = vi.fn<Fonte['limparEtapa']>(async () => undefined);
+    abrirFonte({obter: async () => participando(), marcarEtapa, limparEtapa});
+    await titulo();
+    await clicar('Proposta enviada');
+    expect(marcarEtapa).toHaveBeenCalledWith(ID, {etapa: 'proposta_enviada'});
+    expect(screen.getByRole('button', {name: 'Resultado: vencemos'})).toBeTruthy();
+    expect(botoesDaTriagem().every(bloqueado)).toBe(true);
+
+    await clicar('Voltar para Vamos participar');
+    expect(limparEtapa).toHaveBeenCalledWith(ID);
+    expect(botoesDaTriagem().some(bloqueado)).toBe(false);
+    expect(screen.queryByText(BLOQUEIO)).toBeNull();
+  });
+
+  it('"perdemos" pede o motivo e grava o resultado', async () => {
+    const marcarEtapa = vi.fn<Fonte['marcarEtapa']>(async (_id, e) => ({...ENVIADA, ...e}) as never);
+    abrirFonte({obter: async () => participando(ENVIADA), marcarEtapa});
+    await titulo();
+    await clicar('Resultado: perdemos…');
+    const dialogo = within(screen.getByRole('dialog', {hidden: true}));
+    await act(async () => fireEvent.click(dialogo.getByLabelText('Preço')));
+    await act(async () =>
+      fireEvent.click(dialogo.getByText('Registrar resultado').closest('button') as HTMLElement),
+    );
+    expect(marcarEtapa).toHaveBeenCalledWith(ID, {
+      etapa: 'resultado',
+      resultado: 'perdemos',
+      motivo: 'preco',
+      observacao: null,
+    });
+    expect(await screen.findByText('Motivo: Preço')).toBeTruthy();
+    expect(screen.getByRole('button', {name: 'Desfazer o resultado'})).toBeTruthy();
+  });
+
+  it('a aba Checklist só pede o checklist quando é aberta', async () => {
+    const checklist = vi.fn<Fonte['checklist']>(async () => ({
+      itens: [{item: 'Certidão negativa', feito: false, por: 'ana', em: '2026-11-28T10:00:00-03:00'}],
+      sugestoes: [],
+    }));
+    abrirFonte({obter: async () => edital(), checklist});
+    await titulo();
+    expect(checklist).not.toHaveBeenCalled();
+    await clicar('Checklist');
+    expect(screen.getByRole('status', {name: 'endereço'}).textContent).toContain('?aba=checklist');
+    expect(await screen.findByRole('checkbox', {name: 'Certidão negativa'})).toBeTruthy();
+    expect(checklist).toHaveBeenCalledWith(ID);
+    expect(screen.getByText('0 de 1 pronto')).toBeTruthy();
+  });
+
+  it('`?aba=checklist` abre direto no checklist', async () => {
+    abrirFonte({obter: async () => edital()}, '?aba=checklist');
+    await titulo();
+    expect(abaAberta('Checklist')).toBeTruthy();
+    expect(await screen.findByLabelText('Novo item')).toBeTruthy();
   });
 });

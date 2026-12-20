@@ -13,7 +13,9 @@ import {Tab, TabList} from '@astryxdesign/core/TabList';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {TextArea} from '@astryxdesign/core/TextArea';
 import {Aderencia} from '../componentes/Aderencia';
+import {ChecklistEdital} from '../componentes/ChecklistEdital';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
+import {EtapaDoEdital, useMudarEtapa} from '../componentes/EtapaDoEdital';
 import {FatosEdital} from '../componentes/FatosEdital';
 import {HistoricoOrgao} from '../componentes/HistoricoOrgao';
 import {MudancasEdital} from '../componentes/MudancasEdital';
@@ -42,6 +44,7 @@ import {
 } from '../dados/formatos';
 import type {Analise, EditalDetalhe, Historico, PrazoProcesso} from '../dados/tipos';
 import {type Carga, useCarga} from '../dados/useCarga';
+import {useEtapas} from '../dados/useEtapas';
 import {type ResultadoTriagem, type UsoTriagem, useTriagem} from '../dados/useTriagem';
 
 // A lista navega com o id num segmento só (a barra vira %2F); o roteador já
@@ -56,6 +59,7 @@ const ABAS = [
   {valor: 'precos', rotulo: 'Preços e concorrência'},
   {valor: 'planilha', rotulo: 'Planilha'},
   {valor: 'impugnacao', rotulo: 'Impugnação'},
+  {valor: 'checklist', rotulo: 'Checklist'},
 ] as const;
 type Aba = (typeof ABAS)[number]['valor'];
 const ABA = 'aba';
@@ -145,8 +149,13 @@ const FALHA_MOTIVO: Partial<Record<ResultadoTriagem, string>> = {
   limite: 'Muitas alterações seguidas. Espere alguns segundos e tente de novo.',
 };
 
+// Com etapa gravada (proposta enviada ou resultado) a API recusa mudar a triagem (409).
+const TRIAGEM_COM_ETAPA = 'Desfaça a etapa antes de mudar a triagem';
+
+type PropsTriagem = {edital: EditalDetalhe; triagem: UsoTriagem; comEtapa: boolean};
+
 // Triagem do edital e, só em "Não vamos", o motivo opcional.
-function TriagemDoDetalhe({edital, triagem}: {edital: EditalDetalhe; triagem: UsoTriagem}) {
+function TriagemDoDetalhe({edital, triagem, comEtapa}: PropsTriagem) {
   const atual = triagem.de(edital);
   return (
     <VStack gap={3}>
@@ -155,6 +164,7 @@ function TriagemDoDetalhe({edital, triagem}: {edital: EditalDetalhe; triagem: Us
         idPublico={edital.id_publico}
         triagem={atual}
         aoMudar={(estado, m) => triagem.mudar(edital, estado, m)}
+        bloqueio={comEtapa ? TRIAGEM_COM_ETAPA : undefined}
       />
       {atual?.estado === 'nao_vamos' && (
         <MotivoNaoVamos
@@ -310,7 +320,18 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
   // da triagem mora aqui, para não se perder quando a tela cruza esse limite.
   const estreita = useMediaQuery('(max-width: 1023px)');
   const triagem = useTriagem();
-  const decisao = <TriagemDoDetalhe edital={edital} triagem={triagem} />;
+  // A etapa vem depois de "Vamos participar"; enquanto houver uma gravada, a triagem não muda.
+  const etapas = useEtapas();
+  const mudarEtapa = useMudarEtapa(etapas);
+  const etapa = etapas.de(id, edital.acompanhamento ?? null);
+  const decisao = (
+    <VStack gap={6}>
+      <TriagemDoDetalhe edital={edital} triagem={triagem} comEtapa={etapa !== null} />
+      {triagem.de(edital)?.estado === 'participar' && (
+        <EtapaDoEdital atual={etapa} aoMudar={mudanca => mudarEtapa(id, etapa, mudanca)} />
+      )}
+    </VStack>
+  );
   const prazosEDados = (
     <VStack gap={6}>
       <Prazos edital={edital} analise={analise.carga} />
@@ -344,6 +365,7 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
       {aba === 'precos' && <PrecosDoEdital edital={edital} historico={historico} />}
       {aba === 'planilha' && <PlanilhaEdital id={id} />}
       {aba === 'impugnacao' && <ContestaveisDoEdital id={id} />}
+      {aba === 'checklist' && <ChecklistEdital id={id} />}
       {estreita && prazosEDados}
     </VStack>
   );
@@ -366,8 +388,8 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
 }
 
 // A partir do template `work-item-detail`: trilha de volta, o objeto como título, a faixa de
-// fatos, as abas (análise, preços e concorrência, planilha, impugnação) e, ao lado, a
-// decisão, os prazos e os dados do edital.
+// fatos, as abas (análise, preços e concorrência, planilha, impugnação, checklist) e, ao lado,
+// a decisão (triagem e etapa), os prazos e os dados do edital.
 export function Detalhe() {
   const fonte = useFonte();
   const id = useIdDoEdital();

@@ -1,6 +1,8 @@
 import type {
+  Acompanhamento,
   Criterio,
   EditalResumo,
+  EtapaDoQuadro,
   EstadoTriagem,
   FiltroTriagem,
   FiltroVeredito,
@@ -293,6 +295,37 @@ export const quemTriou = (t: Triagem): string =>
   t.alterado_por === ''
     ? ROTULOS_TRIAGEM[t.estado]
     : `${ROTULOS_TRIAGEM[t.estado]} (${t.alterado_por}) · ${formatarDataHora(t.alterado_em)}`;
+
+/** As quatro colunas do Acompanhamento: as duas triagens e as duas etapas depois delas. */
+export const ROTULOS_ETAPA: Record<EtapaDoQuadro['chave'], string> = {
+  avaliando: ROTULOS_TRIAGEM.avaliando,
+  participar: ROTULOS_TRIAGEM.participar,
+  proposta_enviada: 'Proposta enviada',
+  resultado: 'Resultado',
+};
+
+export const ROTULOS_RESULTADO: Record<NonNullable<Acompanhamento['resultado']>, string> = {
+  vencemos: 'Vencemos',
+  perdemos: 'Perdemos',
+};
+
+/** Por que perdemos: a lista fechada da API, na ordem em que a tela oferece. */
+export const MOTIVOS_PERDA: Record<NonNullable<Acompanhamento['motivo']>, string> = {
+  preco: 'Preço',
+  inabilitacao: 'Inabilitação',
+  desclassificacao: 'Desclassificação',
+  prazo_perdido: 'Prazo perdido',
+  cancelada: 'Licitação cancelada',
+  outro: 'Outro',
+};
+
+/** "Vamos participar" (sem etapa), "Proposta enviada", "Resultado: vencemos" ou "Resultado: perdemos". */
+export function textoDaEtapa(a: Pick<Acompanhamento, 'etapa' | 'resultado'> | null): string {
+  if (a === null) return ROTULOS_ETAPA.participar;
+  return a.resultado === null
+    ? ROTULOS_ETAPA[a.etapa]
+    : `Resultado: ${ROTULOS_RESULTADO[a.resultado].toLowerCase()}`;
+}
 
 export const ehUF = (v: string): v is UF => Object.hasOwn(ORDEM_UFS, v);
 

@@ -1,4 +1,5 @@
-import {expect, type Locator, type Page, type TestInfo, test} from '@playwright/test';
+import {expect, test} from '@playwright/test';
+import {abrirMenu, larguraDaPagina} from './linha';
 import {congelarRelogio} from './relogio';
 
 // Orçamento absoluto, não proporcional: em duas execuções seguidas no container
@@ -12,15 +13,6 @@ test.beforeEach(async ({page}) => {
   await page.goto('/');
   await expect(page.getByRole('heading', {level: 1, name: 'Hoje'})).toBeVisible();
 });
-
-/** O menu lateral; no celular ele mora na gaveta, que é aberta antes. */
-async function abrirMenu(page: Page, info: TestInfo): Promise<Locator> {
-  if (info.project.name === 'celular')
-    await page.getByRole('button', {name: 'Abrir navegação'}).click();
-  return page.getByRole('navigation').filter({hasText: 'Prospecção'});
-}
-
-const larguraDaPagina = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth);
 
 // Guarda contra mudança de moldura/navegação por IA. No desktop a imagem é do menu lateral
 // (marca, itens e as seções Prospecção e Sistema); no celular, da barra do topo (marca e botão da
@@ -40,6 +32,7 @@ test('shell: moldura e navegação', async ({page}, info) => {
 const ITENS_DO_MENU = [
   'Hoje',
   'Editais',
+  'Acompanhamento',
   'Vai sair',
   'Contratos a vencer',
   'Mercado',
@@ -47,7 +40,7 @@ const ITENS_DO_MENU = [
   'Saúde das coletas',
 ];
 
-test('o menu tem Hoje e Editais e as seções Prospecção e Sistema', async ({page}, info) => {
+test('o menu tem Hoje, Editais e Acompanhamento e as seções Prospecção e Sistema', async ({page}, info) => {
   const menu = await abrirMenu(page, info);
   for (const nome of ITENS_DO_MENU) {
     await expect(menu.getByRole('link', {name: nome, exact: true})).toBeVisible();

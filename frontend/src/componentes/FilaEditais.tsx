@@ -32,7 +32,11 @@ type Props = {
 // Até 3 dias o prazo fica em vermelho; até o fim da reta final (7 dias), em amarelo.
 const DIAS_URGENTE = 3;
 
-function corDoPrazo(e: EditalResumo, agora: Date): 'red' | 'yellow' | 'gray' {
+/** A cor do selo de prazo: vermelho até 3 dias, amarelo na reta final, cinza no resto. */
+export function corDoPrazo(
+  e: Pick<EditalResumo, 'data_encerramento_proposta'>,
+  agora: Date,
+): 'red' | 'yellow' | 'gray' {
   if (e.data_encerramento_proposta === null) return 'gray';
   const dias = diasAteEncerrar(e.data_encerramento_proposta, agora);
   if (dias <= DIAS_URGENTE) return 'red';

@@ -13,6 +13,11 @@ type Props = {
   idPublico: string;
   triagem: Triagem | null;
   aoMudar: (estado: EstadoTriagem | null, motivo?: string | null) => Promise<ResultadoTriagem>;
+  /**
+   * Por que a triagem não pode mudar agora (o edital tem etapa gravada e a API recusaria com
+   * 409): com ele os botões ficam desabilitados e a frase aparece abaixo deles.
+   */
+  bloqueio?: string;
 };
 
 const DESFAZER_MS = 10_000;
@@ -90,36 +95,53 @@ const ehDoGrupo = (v: unknown): v is 'avaliando' | 'participar' =>
   v === 'avaliando' || v === 'participar';
 
 /**
+ * O aviso de uma mudança gravada, com "Desfazer" por 10 s, e o aviso de falha. Um aviso por
+ * `chave`: o novo (inclusive o de falha) troca o anterior no lugar.
+ */
+export function useAvisoDesfazer() {
+  const mostrar = useToast();
+  const avisar = (chave: string, opcoes: ToastOptions) => mostrar({...opcoes, uniqueID: chave});
+  return {
+    feito(chave: string, texto: string, aoDesfazer: () => void) {
+      const fechar = avisar(chave, {
+        body: texto,
+        autoHideDuration: DESFAZER_MS,
+        endContent: (
+          <Button
+            label="Desfazer"
+            variant="ghost"
+            size="md"
+            onClick={() => {
+              fechar();
+              aoDesfazer();
+            }}
+          />
+        ),
+      });
+    },
+    falhou: (chave: string, texto: string) => void avisar(chave, {type: 'error', body: texto}),
+  };
+}
+
+/**
  * Muda a triagem e mostra o aviso com "Desfazer" (ou a falha). Serve aos botões e aos
  * atalhos de teclado, para os dois avisarem igual.
  */
 export function useMudarTriagem({idPublico, triagem, aoMudar}: Props) {
-  const mostrar = useToast();
-  // Um aviso por edital: o novo (inclusive o de falha) troca o anterior no lugar.
-  const avisar = (opcoes: ToastOptions) => mostrar({...opcoes, uniqueID: `triagem-${idPublico}`});
+  const aviso = useAvisoDesfazer();
+  const chave = `triagem-${idPublico}`;
   const conferir = (resultado: ResultadoTriagem) => {
     // 'obsoleto' (resposta superada por um toque mais novo) não avisa: quem manda é o último.
-    if (resultado === 'erro' || resultado === 'limite')
-      avisar({type: 'error', body: FALHAS[resultado]});
+    if (resultado === 'erro' || resultado === 'limite') aviso.falhou(chave, FALHAS[resultado]);
   };
 
   const mudar = (novo: EstadoTriagem | null) => {
     const anterior = triagem;
-    const fechar = avisar({
-      body: novo === null ? 'Triagem removida.' : `Marcado como ${ROTULOS_TRIAGEM[novo]}.`,
-      autoHideDuration: DESFAZER_MS,
-      endContent: (
-        <Button
-          label="Desfazer"
-          variant="ghost"
-          size="md"
-          onClick={() => {
-            fechar();
-            void aoMudar(anterior?.estado ?? null, anterior?.motivo ?? null).then(conferir);
-          }}
-        />
-      ),
-    });
+    aviso.feito(
+      chave,
+      novo === null ? 'Triagem removida.' : `Marcado como ${ROTULOS_TRIAGEM[novo]}.`,
+      () => void aoMudar(anterior?.estado ?? null, anterior?.motivo ?? null).then(conferir),
+    );
     void aoMudar(novo).then(conferir);
   };
   return mudar;
@@ -127,7 +149,8 @@ export function useMudarTriagem({idPublico, triagem, aoMudar}: Props) {
 
 /** Triagem do edital: Avaliando / Vamos participar, "Não vamos" à parte, e o aviso com Desfazer. */
 export function TriagemEdital(props: Props) {
-  const {triagem} = props;
+  const {triagem, bloqueio} = props;
+  const bloqueada = bloqueio !== undefined;
   const estado = triagem?.estado ?? null;
   const mudar = useMudarTriagem(props);
 
@@ -135,6 +158,7 @@ export function TriagemEdital(props: Props) {
     <ToggleButton
       label={ROTULOS_TRIAGEM[valor]}
       value={valor}
+      isDisabled={bloqueada}
       xstyle={[
         estilos.alvo,
         estilos.contorno,
@@ -154,6 +178,7 @@ export function TriagemEdital(props: Props) {
           type="single"
           label="Triagem"
           size="lg"
+          isDisabled={bloqueada}
           xstyle={estilos.grupo}
           value={ehDoGrupo(estado) ? estado : null}
           onChange={v => mudar(ehDoGrupo(v) ? v : null)}>
@@ -163,6 +188,7 @@ export function TriagemEdital(props: Props) {
         <ToggleButton
           label={ROTULOS_TRIAGEM.nao_vamos}
           size="lg"
+          isDisabled={bloqueada}
           xstyle={[
             estilos.alvo,
             estilos.contorno,
@@ -177,6 +203,11 @@ export function TriagemEdital(props: Props) {
       {triagem !== null && (
         <Text type="supporting" color="secondary">
           {quemTriou(triagem)}
+        </Text>
+      )}
+      {bloqueada && (
+        <Text type="supporting" color="secondary">
+          {bloqueio}
         </Text>
       )}
     </VStack>

@@ -64,9 +64,12 @@ async function linhaDa(nome: string) {
 
 describe('Saude', () => {
   it('mostra uma linha por fonte, com a situação em texto, o último dado e os pendentes', async () => {
-    mostrar([fonteLida({pendentes: 3}), fonteLida({fonte: 'dae_jundiai', registros: 1})]);
-    const [fonte, situacao, ultimo, aconteceu, pendentes] = await linhaDa('PNCP');
-    expect(fonte.textContent).toBe('PNCP');
+    mostrar([
+      fonteLida({fonte: 'sanepar', pendentes: 3}),
+      fonteLida({fonte: 'dae_jundiai', registros: 1}),
+    ]);
+    const [fonte, situacao, ultimo, aconteceu, pendentes] = await linhaDa('Sanepar');
+    expect(fonte.textContent).toBe('Sanepar');
     expect(within(situacao).getByText('Em dia')).toBeTruthy();
     expect(within(ultimo).getByText('26/11/2026 06:10')).toBeTruthy();
     expect(within(aconteceu).getByText('Leitura concluída, com 12 registros')).toBeTruthy();
@@ -77,6 +80,14 @@ describe('Saude', () => {
     expect(
       screen.getAllByRole('columnheader').map(c => c.textContent),
     ).toEqual(['Fonte', 'Situação', 'Último dado', 'O que aconteceu', 'Pendentes']);
+  });
+
+  it('no PNCP não mostra a contagem de registros (ela é de uma janela, não do dia)', async () => {
+    mostrar([fonteLida({registros: 12})]);
+    const [, , , aconteceu] = await linhaDa('PNCP');
+    expect(within(aconteceu).getByText('Leitura concluída')).toBeTruthy();
+    expect(within(aconteceu).queryByText(/registro/)).toBeNull();
+    expect(within(aconteceu).getByText('Última leitura em 26/11/2026 06:00')).toBeTruthy();
   });
 
   it('com tudo em dia não mostra a faixa de aviso', async () => {

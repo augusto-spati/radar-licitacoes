@@ -1,4 +1,25 @@
-import {expect, type Locator, type Page} from '@playwright/test';
+import {expect, type Locator, type Page, type TestInfo} from '@playwright/test';
+
+/** O menu lateral; no celular ele mora na gaveta, que é aberta antes. */
+export async function abrirMenu(page: Page, info: TestInfo): Promise<Locator> {
+  if (info.project.name === 'celular')
+    await page.getByRole('button', {name: 'Abrir navegação'}).click();
+  return page.getByRole('navigation').filter({hasText: 'Prospecção'});
+}
+
+/** Um botão pelo nome exato. */
+export const botao = (page: Page, nome: string): Locator =>
+  page.getByRole('button', {name: nome, exact: true});
+
+export const larguraDaPagina = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth);
+
+/** Troca só o hash: a fonte de exemplo fica na memória, com o que o teste gravou. */
+export const irPorHash = async (page: Page, hash: string) => {
+  await page.evaluate(h => {
+    window.location.hash = h;
+  }, hash);
+};
 
 // Larguras de celular em que cada linha de botões precisa caber numa linha só.
 export const LARGURAS_CELULAR = [390, 360] as const;
