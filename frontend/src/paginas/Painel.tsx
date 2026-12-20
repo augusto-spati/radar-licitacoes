@@ -443,7 +443,8 @@ function PainelCarregado() {
         </LayoutHeader>
       }
       content={
-        <LayoutContent padding={6}>
+        // Sem rolagem própria: quem rola é a página, e é nela que a prévia fica presa.
+        <LayoutContent padding={6} isScrollable={false}>
           {carga.estado === 'carregando' && (
             <Carregando rotulo="Carregando o painel" alturas={[64, 160, 160]} />
           )}

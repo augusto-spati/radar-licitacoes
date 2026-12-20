@@ -247,7 +247,7 @@ export function TabelaEditais({
     {
       key: 'prazo',
       header: 'Prazo',
-      width: proportional(14, {minWidth: 130}),
+      width: proportional(14, {minWidth: 118}),
       sortable: true,
       renderCell: ({edital: e}) =>
         formatarPrazo(e.data_encerramento_proposta, agora, e.prazo_a_confirmar),
@@ -255,7 +255,7 @@ export function TabelaEditais({
     {
       key: 'orgao',
       header: 'Objeto e órgão',
-      width: proportional(40, {minWidth: 260}),
+      width: proportional(40, {minWidth: 220}),
       sortable: true,
       renderCell: ({edital: e, triagem: t}) => (
         <VStack gap={0}>
@@ -279,7 +279,7 @@ export function TabelaEditais({
     {
       key: 'linha',
       header: 'Linha',
-      width: proportional(11, {minWidth: 110}),
+      width: proportional(11, {minWidth: 96}),
       renderCell: ({edital: e}) => (e.linhas.length > 0 ? <TokensLinhas linhas={e.linhas} /> : '—'),
     },
     {
@@ -287,7 +287,7 @@ export function TabelaEditais({
       header: 'Valor estimado',
       sortable: true,
       align: 'end',
-      width: proportional(12, {minWidth: 120}),
+      width: proportional(12, {minWidth: 100}),
       renderCell: l => (
         <VStack gap={0} hAlign="end">
           <Text type="inherit" textWrap="nowrap" hasTabularNumbers>
@@ -301,7 +301,7 @@ export function TabelaEditais({
       key: 'veredito',
       header: 'Aderência',
       sortable: true,
-      width: proportional(12, {minWidth: 110}),
+      width: proportional(12, {minWidth: 96}),
       renderCell: ({edital: e}) =>
         comAderencia ? <SeloAderencia veredito={e.veredito} motivo={e.motivo_verificar} /> : '—',
     },
@@ -309,7 +309,7 @@ export function TabelaEditais({
       key: 'triagem',
       header: 'Triagem',
       sortable: true,
-      width: proportional(11, {minWidth: 110}),
+      width: proportional(11, {minWidth: 96}),
       renderCell: l => rotuloTriagem(l.triagem),
     },
   ];
