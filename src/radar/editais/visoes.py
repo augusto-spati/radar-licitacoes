@@ -1,7 +1,9 @@
 """Visões salvas da lista: um recorte com nome, do usuário (`sub`), como a preferência. Sem commit.
 
 O nome: aparado, com cada sequência de espaços (tab e quebra de linha inclusive) reduzida a um
-espaço, em NFC, de 1 a `NOME_VISAO_MAX` caracteres e sem caractere de controle. Maiúsculas e
+espaço, em NFC, de 1 a `NOME_VISAO_MAX` caracteres, sem caractere de controle e diferente de
+`.` e `..` (o nome vai no caminho da URL, e o navegador resolve esses dois antes de pedir: a
+visão não seria mais aberta nem apagada pela tela). Maiúsculas e
 minúsculas não distinguem nomes ("Obras SP" e "obras sp" são a mesma visão); acento distingue
 ("Agua" e "Água" são duas). Quem decide é a `chave` (o nome em `casefold`), calculada aqui e não
 no banco, para não depender da collation.
@@ -47,13 +49,16 @@ def _chave(nome_aparado: str) -> str:
 
 def normalizar_nome_visao(nome: str) -> str:
     """O nome como é gravado (regras no cabeçalho do módulo). ValueError, com mensagem para a
-    tela, se ficar vazio, passar de `NOME_VISAO_MAX` ou tiver caractere de controle."""
+    tela, se ficar vazio, passar de `NOME_VISAO_MAX`, tiver caractere de controle ou for `.`
+    ou `..`."""
     aparado = _aparar(nome)
     if not 1 <= len(aparado) <= NOME_VISAO_MAX:
         raise ValueError(f"o nome da visão tem de ter de 1 a {NOME_VISAO_MAX} caracteres")
     # Cc: controle (NUL, ESC...); Cs e Co: substituto solto e uso privado, que não são texto.
     if any(unicodedata.category(c) in ("Cc", "Cs", "Co") for c in aparado):
         raise ValueError("o nome da visão tem caractere inválido")
+    if aparado in (".", ".."):
+        raise ValueError("o nome da visão não pode ser só ponto (“.” ou “..”)")
     return aparado
 
 

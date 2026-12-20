@@ -126,6 +126,7 @@ from radar.editais import (
     Aderencia,
     AnotacaoDeOutro,
     AnotacoesCheias,
+    AnotacoesDoEditalCheias,
     CacheDescontos,
     ChecklistCheio,
     ContestacoesCheias,
@@ -204,7 +205,10 @@ DETALHE_CHECKLIST_CHEIO = "o checklist do edital já tem 100 itens: tire algum a
 DETALHE_ADIAR_TRIADO = (
     "o edital já foi triado: ver depois é só para edital sem triagem (limpe a triagem antes)"
 )
-DETALHE_ANOTACOES_CHEIAS = "o edital já tem 50 anotações: apague alguma antes de escrever outra"
+DETALHE_ANOTACOES_CHEIAS = (
+    "você já tem 50 anotações neste edital: apague alguma das suas antes de escrever outra"
+)
+DETALHE_ANOTACOES_DO_EDITAL_CHEIAS = "o edital já tem 300 anotações: não cabe mais nenhuma"
 DETALHE_ANOTACAO_DE_OUTRO = "só quem escreveu a anotação pode apagá-la"
 DETALHE_CONTESTACOES_CHEIAS = "o edital já tem 100 contestações da análise registradas"
 DETALHE_VISOES_CHEIAS = "você já tem 10 visões salvas: exclua alguma antes de salvar outra"
@@ -993,7 +997,11 @@ def criar_app(
     ) -> None:
         """Tira o item da lista; item que não está lá também devolve 204."""
         chave = separar_id_publico(id_publico)
-        if chave is None or not tirar_item(sessao, *chave, item):
+        try:
+            tirado = chave is not None and tirar_item(sessao, *chave, item)
+        except ValueError as erro:
+            raise HTTPException(status_code=422, detail=str(erro)) from erro
+        if not tirado:
             raise HTTPException(status_code=404, detail="edital não encontrado")
         sessao.commit()
         _log_checklist(id_publico, identidade)
@@ -1049,7 +1057,8 @@ def criar_app(
     def escrever_anotacao(
         id_publico: str, corpo: AnotacaoIn, sessao: SessaoDep, identidade: IdentidadeDep
     ) -> AnotacaoOut:
-        """Acrescenta uma anotação (até 1000 caracteres). 409 se o edital já tem 50."""
+        """Acrescenta uma anotação (até 1000 caracteres). 409 se quem escreve já tem 50 no
+        edital (pode apagar das suas) ou se o edital já tem 300 no total."""
         chave = separar_id_publico(id_publico)
         try:
             gravada = (
@@ -1061,6 +1070,10 @@ def criar_app(
             )
         except AnotacoesCheias as erro:
             raise HTTPException(status_code=409, detail=DETALHE_ANOTACOES_CHEIAS) from erro
+        except AnotacoesDoEditalCheias as erro:
+            raise HTTPException(
+                status_code=409, detail=DETALHE_ANOTACOES_DO_EDITAL_CHEIAS
+            ) from erro
         except ValueError as erro:
             raise HTTPException(status_code=422, detail=str(erro)) from erro
         if gravada is None:
@@ -1077,8 +1090,8 @@ def criar_app(
     def apagar_anotacao_do_edital(
         id_publico: str, id_anotacao: int, sessao: SessaoDep, identidade: IdentidadeDep
     ) -> None:
-        """Apaga a anotação; só quem escreveu (403 para os outros). A que já não existe também
-        devolve 204."""
+        """Apaga a anotação; só quem escreveu (403 para os outros). A que já não existe (ou cujo
+        número nem poderia existir) também devolve 204."""
         chave = separar_id_publico(id_publico)
         try:
             apagada = chave is not None and apagar_anotacao(

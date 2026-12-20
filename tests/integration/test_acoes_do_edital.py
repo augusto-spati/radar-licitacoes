@@ -437,23 +437,52 @@ def test_anotacao_de_outro_edital_nao_e_apagada_pelo_id(ana: TestClient, sessao:
     assert sessao.get(EditalAnotacao, id_anotacao) is not None
 
 
-@pytest.mark.usefixtures("_alvo")
-def test_anotacoes_tem_teto_por_edital(ana: TestClient, sessao: Session) -> None:
+def _encher_anotacoes(sessao: Session, por_sub: str, quantas: int = 50) -> None:
     sessao.execute(
         text(
             "INSERT INTO edital_anotacao (fonte, id_na_fonte, texto, por, por_sub, em) "
-            "SELECT 'pncp', :id, 'anotação ' || n, 'local', 'sub-local', now() "
-            "FROM generate_series(1, 50) AS n"
+            "SELECT 'pncp', :id, 'anotação ' || n, 'local', :sub, now() "
+            "FROM generate_series(1, :quantas) AS n"
         ),
-        {"id": ALVO},
+        {"id": ALVO, "sub": por_sub, "quantas": quantas},
     )
 
+
+@pytest.mark.usefixtures("_alvo")
+def test_teto_de_anotacoes_e_por_autor(ana: TestClient, bia: TestClient, sessao: Session) -> None:
+    """50 de outra pessoa não travam quem chega: ela não teria o que apagar."""
+    _encher_anotacoes(sessao, "sub-bia")
+
+    de_quem_chega = _anotar(ana, "cheguei agora")
+    de_quem_encheu = _anotar(bia, "mais uma")
+    no_vizinho = _anotar(bia, "mais uma", "pncp~vizinho/2026")
+
+    assert de_quem_chega.status_code == 201
+    assert de_quem_encheu.status_code == 409
+    assert "você já tem 50 anotações neste edital" in de_quem_encheu.json()["detail"]
+    assert no_vizinho.status_code == 201
+
+
+@pytest.mark.usefixtures("_alvo")
+def test_teto_total_de_anotacoes_nao_manda_apagar(ana: TestClient, sessao: Session) -> None:
+    for n in range(6):
+        _encher_anotacoes(sessao, f"sub-{n}")
+
     cheia = _anotar(ana, "mais uma")
-    no_vizinho = _anotar(ana, "mais uma", "pncp~vizinho/2026")
 
     assert cheia.status_code == 409
-    assert "50 anotações" in cheia.json()["detail"]
-    assert no_vizinho.status_code == 201
+    assert "300 anotações" in cheia.json()["detail"]
+    # Quem recebe não escreveu nenhuma: a frase não pode mandar apagar.
+    assert "apague" not in cheia.json()["detail"]
+
+
+@pytest.mark.usefixtures("_alvo")
+@pytest.mark.parametrize("id_anotacao", ["9223372036854775808", "9" * 30, "0", "-1"])
+def test_apagar_anotacao_com_numero_que_nao_cabe_e_204(ana: TestClient, id_anotacao: str) -> None:
+    """`bigint out of range` era 500: número que nem poderia existir é "não existe"."""
+    r = ana.delete(f"/api/anotacoes/{ID_PUB}/{id_anotacao}")
+
+    assert (r.status_code, r.content) == (204, b"")
 
 
 def test_anotacao_de_edital_inexistente_404(ana: TestClient) -> None:

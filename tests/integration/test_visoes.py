@@ -243,6 +243,25 @@ def test_nome_com_caractere_de_controle_422(ana: TestClient, sessao: Session, no
     assert _total(sessao) == 0
 
 
+@pytest.mark.parametrize("nome", [".", "..", " . ", " .. "])
+def test_nome_ponto_e_ponto_ponto_422(ana: TestClient, sessao: Session, nome: str) -> None:
+    """O navegador normaliza `/visoes/.` e `/visoes/..` antes de pedir: a visão com esse nome
+    nunca mais seria aberta nem apagada pela tela."""
+    # `%2E`: o cliente de teste também normalizaria o ponto cru.
+    r = ana.put(
+        f"/api/visoes/{quote(nome, safe='').replace('.', '%2E')}", json={"consulta": CONSULTA}
+    )
+
+    assert r.status_code == 422
+    assert r.json()["detail"] == "o nome da visão não pode ser só ponto (“.” ou “..”)"
+    assert _total(sessao) == 0
+
+
+@pytest.mark.parametrize("nome", ["...", ".a", "a.", "v. 2", ". ."])
+def test_nome_com_ponto_no_meio_de_outra_coisa_vale(ana: TestClient, nome: str) -> None:
+    assert _salvar(ana, nome).json()["nome"] == nome
+
+
 # ---------- a consulta ----------
 
 

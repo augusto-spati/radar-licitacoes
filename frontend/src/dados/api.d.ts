@@ -167,7 +167,8 @@ export interface paths {
         put?: never;
         /**
          * Escrever Anotacao
-         * @description Acrescenta uma anotação (até 1000 caracteres). 409 se o edital já tem 50.
+         * @description Acrescenta uma anotação (até 1000 caracteres). 409 se quem escreve já tem 50 no
+         *     edital (pode apagar das suas) ou se o edital já tem 300 no total.
          */
         post: operations["escrever_anotacao_api_anotacoes__id_publico__post"];
         delete?: never;
@@ -188,8 +189,8 @@ export interface paths {
         post?: never;
         /**
          * Apagar Anotacao Do Edital
-         * @description Apaga a anotação; só quem escreveu (403 para os outros). A que já não existe também
-         *     devolve 204.
+         * @description Apaga a anotação; só quem escreveu (403 para os outros). A que já não existe (ou cujo
+         *     número nem poderia existir) também devolve 204.
          */
         delete: operations["apagar_anotacao_do_edital_api_anotacoes__id_publico___id_anotacao__delete"];
         options?: never;
@@ -971,6 +972,8 @@ export interface components {
             checklist_total: number;
             /** Data Encerramento Proposta */
             data_encerramento_proposta: string | null;
+            /** Etapa */
+            etapa?: ("proposta_enviada" | "resultado") | null;
             fonte: components["schemas"]["Fonte"];
             /** Id Publico */
             id_publico: string;
@@ -1393,6 +1396,8 @@ export interface components {
             data_encerramento_proposta: string | null;
             /** Data Publicacao */
             data_publicacao: string | null;
+            /** Etapa */
+            etapa?: ("proposta_enviada" | "resultado") | null;
             fonte: components["schemas"]["Fonte"];
             /** Id Publico */
             id_publico: string;
@@ -1470,6 +1475,8 @@ export interface components {
             adiado_ate?: string | null;
             /** Data Encerramento Proposta */
             data_encerramento_proposta: string | null;
+            /** Etapa */
+            etapa?: ("proposta_enviada" | "resultado") | null;
             fonte: components["schemas"]["Fonte"];
             /** Id Publico */
             id_publico: string;

@@ -261,6 +261,9 @@ class EditalResumoOut(BaseModel):
     # decisão; nulo sem adiamento ou com a data já alcançada. O adiado que encerra em até 7 dias
     # continua na fila (Decidir e `triagem=sem`) mesmo com a data aqui.
     adiado_ate: str | None = None
+    # Etapa depois de "Vamos participar"; nula sem etapa gravada. Com ela a triagem não muda
+    # (409): a etapa tem de ser desfeita antes. (`| None = None`: opcional no api.d.ts.)
+    etapa: Literal["proposta_enviada", "resultado"] | None = None
     # Nulo quando a API está sem config/aderencia.toml (ou no painel, que não calcula).
     aderencia: AderenciaOut | None = None
 
@@ -389,6 +392,7 @@ def resumo_out(edital: EditalResumo, aderencia: Aderencia | None = None) -> Edit
         orcamento_sigiloso=edital.orcamento_sigiloso,
         mudou_em=iso_com_fuso(edital.mudou_em),
         adiado_ate=None if edital.adiado_ate is None else edital.adiado_ate.isoformat(),
+        etapa=edital.etapa,  # type: ignore[arg-type]
         aderencia=aderencia_out(aderencia),
     )
 

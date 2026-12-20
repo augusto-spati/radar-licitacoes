@@ -31,12 +31,18 @@ from radar.editais.modelos import (
     EditalAnotacao,
     Triagem,
 )
+from radar.editais.texto import recusar_caractere_invalido
 from radar.editais.triagem import edital_existe
 
 # Até quando dá para adiar, em dias de calendário de Brasília a partir de hoje.
 DIAS_ADIAR_MAX = 60
-# Tetos por edital: anotação e contestação são texto livre, mas não são depósito.
-ANOTACOES_MAX = 50
+# Tetos por edital: anotação e contestação são texto livre, mas não são depósito. O da anotação
+# é por autor (só quem escreveu apaga: um teto do edital inteiro travaria quem chega depois, que
+# não tem o que apagar); o total do edital é folgado e só segura o abuso.
+ANOTACOES_POR_AUTOR_MAX = 50
+ANOTACOES_MAX = 300
+# O `id` da anotação é `bigint`: fora desta faixa não existe linha (e o banco recusaria o valor).
+_ID_MAX = 2**63 - 1
 CONTESTACOES_MAX = 100
 
 
@@ -45,7 +51,11 @@ class EditalTriado(Exception):
 
 
 class AnotacoesCheias(Exception):
-    """O edital já tem `ANOTACOES_MAX` anotações."""
+    """Quem escreve já tem `ANOTACOES_POR_AUTOR_MAX` anotações no edital (pode apagar das suas)."""
+
+
+class AnotacoesDoEditalCheias(Exception):
+    """O edital já tem `ANOTACOES_MAX` anotações, somadas as de todo mundo."""
 
 
 class AnotacaoDeOutro(Exception):
@@ -154,23 +164,26 @@ def anotar(
 ) -> Anotacao | None:
     """Acrescenta uma anotação ao edital. Sem commit.
 
-    None se o edital não existe. ValueError para texto vazio ou acima de `ANOTACAO_MAX`.
-    `AnotacoesCheias` se o edital já está no teto.
+    None se o edital não existe. ValueError para texto vazio, acima de `ANOTACAO_MAX` ou com
+    caractere inválido. `AnotacoesCheias` se quem escreve já tem `ANOTACOES_POR_AUTOR_MAX` no
+    edital; `AnotacoesDoEditalCheias` se o edital já tem `ANOTACOES_MAX` no total.
     """
-    limpo = texto.strip()
+    limpo = recusar_caractere_invalido(texto.strip())
     if not limpo:
         raise ValueError("anotação vazia")
     if len(limpo) > ANOTACAO_MAX:
         raise ValueError(f"anotação acima de {ANOTACAO_MAX} caracteres")
     if not edital_existe(sessao, fonte, id_na_fonte):
         return None
-    total = sessao.scalar(
-        select(func.count())
+    total, do_autor = sessao.execute(
+        select(func.count(), func.count().filter(EditalAnotacao.por_sub == por_sub))
         .select_from(EditalAnotacao)
         .where(EditalAnotacao.fonte == fonte, EditalAnotacao.id_na_fonte == id_na_fonte)
-    )
-    if (total or 0) >= ANOTACOES_MAX:
+    ).one()
+    if do_autor >= ANOTACOES_POR_AUTOR_MAX:
         raise AnotacoesCheias
+    if total >= ANOTACOES_MAX:
+        raise AnotacoesDoEditalCheias
     nova = EditalAnotacao(
         fonte=fonte, id_na_fonte=id_na_fonte, texto=limpo, por=por, por_sub=por_sub, em=agora
     )
@@ -182,13 +195,16 @@ def anotar(
 def apagar_anotacao(
     sessao: Session, fonte: str, id_na_fonte: str, id_anotacao: int, por_sub: str
 ) -> bool:
-    """Apaga a anotação do edital; a que não existe (ou é de outro edital) não é erro.
+    """Apaga a anotação do edital; a que não existe (ou é de outro edital, ou tem `id` que
+    nem cabe na coluna) não é erro.
 
     False se o edital não existe. `AnotacaoDeOutro` se quem pede não é quem escreveu. Sem
     commit.
     """
     if not edital_existe(sessao, fonte, id_na_fonte):
         return False
+    if not 1 <= id_anotacao <= _ID_MAX:
+        return True
     da_chave = and_(
         EditalAnotacao.id == id_anotacao,
         EditalAnotacao.fonte == fonte,
@@ -225,12 +241,14 @@ def contestar(
     repetido não duplica. Sem commit.
 
     None se o edital não existe. ValueError para campo vazio ou longo, tipo fora da lista,
-    trecho ou texto acima do limite, ou `faltou` sem trecho nem texto. `ContestacoesCheias` se o
-    edital já está no teto.
+    trecho ou texto acima do limite ou com caractere inválido, ou `faltou` sem trecho nem texto.
+    `ContestacoesCheias` se o edital já está no teto.
     """
     campo_limpo = campo.strip()
     trecho_limpo = trecho.strip()
     texto_limpo = (texto or "").strip() or None
+    for parte in (campo_limpo, trecho_limpo, texto_limpo or ""):
+        recusar_caractere_invalido(parte)
     if not campo_limpo:
         raise ValueError("campo vazio")
     if len(campo_limpo) > CAMPO_CONTESTACAO_MAX:

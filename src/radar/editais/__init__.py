@@ -5,6 +5,7 @@ from radar.editais.acoes import (
     Anotacao,
     AnotacaoDeOutro,
     AnotacoesCheias,
+    AnotacoesDoEditalCheias,
     Contestacao,
     ContestacoesCheias,
     EditalTriado,
@@ -228,6 +229,7 @@ from radar.editais.talvez import (
 from radar.editais.talvez import (
     pontuar as pontuar_talvez,
 )
+from radar.editais.texto import recusar_caractere_invalido
 from radar.editais.triagem import (
     EstadoTriagem,
     TriagemComEtapa,
@@ -255,6 +257,8 @@ __all__ = [
     "apagar_visao",
     "listar_visoes",
     "normalizar_nome_visao",
+    "recusar_caractere_invalido",
+    "AnotacoesDoEditalCheias",
     "salvar_visao",
     "Adiamento",
     "AnaliseContestacao",

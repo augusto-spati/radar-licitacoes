@@ -49,6 +49,7 @@ from radar.editais.modelos import (
     Edital,
     Triagem,
 )
+from radar.editais.texto import recusar_caractere_invalido
 from radar.editais.triagem import edital_existe
 
 Etapa = Literal["proposta_enviada", "resultado"]
@@ -214,6 +215,8 @@ def _campos_validos(
     if motivo is not None and resultado != "perdemos":
         raise ValueError("motivo só vale para perdemos")
     limpa = (observacao or "").strip() or None
+    if limpa is not None:
+        recusar_caractere_invalido(limpa)
     if limpa is not None and len(limpa) > OBSERVACAO_MAX:
         raise ValueError(f"observação acima de {OBSERVACAO_MAX} caracteres")
     if limpa is not None and etapa != "resultado":
@@ -383,7 +386,8 @@ def quadro(
 
     `avaliando` e `participar` vêm da triagem dos editais abertos (a base da Lista), mais os
     "Vamos participar" encerrados há até uma semana. `proposta_enviada` e `resultado` vêm da
-    linha de `acompanhamento` e incluem os editais que já saíram dos abertos; `resultado`, só os
+    linha de `acompanhamento` e incluem os editais que já saíram dos abertos e os de UF fora dos
+    critérios (todo edital com linha aparece); `resultado`, só os
     registrados nos últimos `DIAS_RESULTADO_NO_QUADRO` dias. Cada edital aparece numa coluna só:
     com linha, na etapa dela. Sem corte por coluna: são editais triados à mão, poucos.
 
@@ -407,10 +411,14 @@ def quadro(
         for chave, linha in linhas.items()
         if linha.etapa != "resultado" or linha.alterado_em >= corte_resultado
     }
-    # A Lista parte só dos abertos: os que saíram deles vêm pela chave, na mesma consulta do
-    # resumo (`obter_editais_nas_ufs`), em vez de uma consulta paralela.
+    # A Lista parte só dos abertos nas UFs do filtro: os que saíram deles vêm pela chave, na
+    # mesma consulta do resumo (`obter_editais_nas_ufs`), em vez de uma consulta paralela. O que
+    # tem etapa vem de qualquer UF: a triagem dele fica presa (`TriagemComEtapa`) e é pelo quadro
+    # que se chega à etapa para desfazê-la.
     fora = (no_quadro | set(_participar_recem_encerrados(sessao, agora))) - editais.keys()
-    for detalhe in obter_editais_nas_ufs(sessao, sorted(fora), criterios, modelo):
+    for detalhe in obter_editais_nas_ufs(
+        sessao, sorted(fora), criterios, modelo, com_etapa_de_qualquer_uf=True
+    ):
         editais[(detalhe.fonte, detalhe.id_na_fonte)] = detalhe
 
     colunas: dict[str, list[EditalResumo]] = {chave: [] for chave in CHAVES_ETAPA}
@@ -456,7 +464,7 @@ def quadro(
 
 
 def _item_valido(item: str) -> str:
-    limpo = item.strip()
+    limpo = recusar_caractere_invalido(item.strip())
     if not limpo:
         raise ValueError("item vazio")
     if len(limpo) > ITEM_CHECKLIST_MAX:
@@ -580,15 +588,17 @@ def marcar_item(
 
 def tirar_item(sessao: Session, fonte: str, id_na_fonte: str, item: str) -> bool:
     """Tira o item da lista; item que não está lá não é erro. False se o edital não existe.
+    ValueError para item com caractere inválido (a consulta nem chegaria ao banco).
 
     Sem commit."""
+    limpo = recusar_caractere_invalido(item.strip())
     if not edital_existe(sessao, fonte, id_na_fonte):
         return False
     sessao.execute(
         delete(ChecklistItem).where(
             ChecklistItem.fonte == fonte,
             ChecklistItem.id_na_fonte == id_na_fonte,
-            ChecklistItem.item == item.strip(),
+            ChecklistItem.item == limpo,
         )
     )
     return True

@@ -383,6 +383,71 @@ def test_resultados_do_mais_recente_para_o_mais_antigo(
     assert [e["id_publico"] for e in _quadro(ana)["resultado"]] == [primeiro, segundo]
 
 
+@pytest.mark.parametrize(
+    "corpo",
+    [{"etapa": "proposta_enviada"}, {"etapa": "resultado", "resultado": "vencemos"}],
+    ids=["proposta_enviada", "resultado"],
+)
+def test_edital_com_etapa_fora_das_ufs_do_filtro_continua_no_quadro(
+    ana: TestClient, sessao: Session, corpo: dict[str, Any]
+) -> None:
+    """A triagem dele fica presa pelo 409 enquanto houver etapa: se sumisse do quadro, não
+    haveria onde desfazê-la. O filtro dos testes só tem SP e PR."""
+    id_publico = _triado(sessao, ana, "do-rio/2026", "participar", uf="RJ")
+    assert _onde(ana, id_publico) == []  # só com a triagem, a UF de fora não entra
+
+    assert _etapa(ana, corpo, id_publico).status_code == 200
+
+    assert _onde(ana, id_publico) == [corpo["etapa"]]
+
+
+def test_resultado_antigo_fora_das_ufs_tambem_sai_depois_de_90_dias(
+    ana: TestClient, sessao: Session, relogio: _Relogio
+) -> None:
+    id_publico = _triado(sessao, ana, "do-rio/2026", "participar", uf="RJ")
+    assert (
+        _etapa(ana, {"etapa": "resultado", "resultado": "vencemos"}, id_publico).status_code == 200
+    )
+
+    relogio.agora = AGORA + timedelta(days=91)
+
+    assert _onde(ana, id_publico) == []
+
+
+@pytest.mark.usefixtures("_alvo")
+def test_resumo_diz_a_etapa_na_lista_no_painel_e_no_quadro(
+    ana: TestClient, sessao: Session
+) -> None:
+    def na_lista() -> Any:
+        [edital] = ana.get("/api/editais").json()["editais"]
+        return edital["etapa"]
+
+    def no_painel() -> list[Any]:
+        secoes = ana.get("/api/painel").json()["secoes"]
+        return [e["etapa"] for s in secoes for e in s["editais"] if e["id_publico"] == ID_PUB]
+
+    assert na_lista() is None
+    assert no_painel() == [None]
+    assert _quadro(ana)["participar"][0]["etapa"] is None
+    assert ana.get(f"/api/editais/{ID_PUB}").json()["etapa"] is None
+
+    assert _etapa(ana, {"etapa": "proposta_enviada"}).status_code == 200
+
+    assert na_lista() == "proposta_enviada"
+    assert no_painel() == ["proposta_enviada"]
+    assert _quadro(ana)["proposta_enviada"][0]["etapa"] == "proposta_enviada"
+    assert ana.get(f"/api/editais/{ID_PUB}").json()["etapa"] == "proposta_enviada"
+
+    assert _etapa(ana, {"etapa": "resultado", "resultado": "perdemos"}).status_code == 200
+
+    assert na_lista() == "resultado"
+    assert _quadro(ana)["resultado"][0]["etapa"] == "resultado"
+
+    assert ana.delete(f"/api/acompanhamento/{ID_PUB}").status_code == 204
+
+    assert na_lista() is None
+
+
 @pytest.mark.usefixtures("_alvo")
 def test_cartao_traz_checklist_e_selo_de_alterado(ana: TestClient, sessao: Session) -> None:
     [cartao] = _quadro(ana)["participar"]

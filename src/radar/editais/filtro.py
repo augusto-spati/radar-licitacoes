@@ -36,6 +36,7 @@ from radar.comum.prazos import SITUACAO_DATA_A_CONFIRMAR
 from radar.editais.modelos import (
     MODALIDADE_DISPENSA,
     MODO_DISPENSA_COM_DISPUTA,
+    Acompanhamento,
     Edital,
     EditalAdiado,
     Fonte,
@@ -214,6 +215,9 @@ class EditalResumo:
     # "Ver depois" valendo: o dia de Brasília em que o edital volta para a fila. Nulo sem
     # adiamento, com a data já alcançada ou em leitura feita sem `agora`.
     adiado_ate: date | None = field(default=None, kw_only=True)
+    # Etapa depois de "Vamos participar" (`proposta_enviada` ou `resultado`), da linha de
+    # `acompanhamento`; nula sem etapa gravada. Com ela a triagem não muda (`TriagemComEtapa`).
+    etapa: str | None = field(default=None, kw_only=True)
 
     @property
     def id_publico(self) -> str:
@@ -422,23 +426,39 @@ def _colunas_analise(modelo: str | None) -> tuple[list[Any], LateralFromClause |
     return [*colunas, *_colunas_dados(ultima)], ultima
 
 
+# A triagem e a etapa que vem depois dela: quem lê o resumo por `_origem` leva as duas (o
+# "talvez interesse" inclusive, que reusa esta lista e `_campos_resumo`).
 _COLUNAS_TRIAGEM: list[Any] = [
     Triagem.estado.label("triagem_estado"),
     Triagem.motivo.label("triagem_motivo"),
     Triagem.alterado_por.label("triagem_alterado_por"),
     Triagem.alterado_em.label("triagem_alterado_em"),
+    Acompanhamento.etapa.label("etapa"),
 ]
 
 
 def _origem(lateral: LateralFromClause | None) -> FromClause:
-    """`edital` com a triagem e o adiamento (LEFT JOIN pela chave) e, se houver, o lateral da
-    análise."""
-    origem: FromClause = Edital.__table__.outerjoin(
-        Triagem.__table__,
-        and_(Triagem.fonte == Edital.fonte, Triagem.id_na_fonte == Edital.id_na_fonte),
-    ).outerjoin(
-        EditalAdiado.__table__,
-        and_(EditalAdiado.fonte == Edital.fonte, EditalAdiado.id_na_fonte == Edital.id_na_fonte),
+    """`edital` com a triagem, o adiamento e a etapa de acompanhamento (LEFT JOIN pela chave
+    primária de cada uma: no máximo uma linha por edital, em tabelas pequenas) e, se houver, o
+    lateral da análise."""
+    origem: FromClause = (
+        Edital.__table__.outerjoin(
+            Triagem.__table__,
+            and_(Triagem.fonte == Edital.fonte, Triagem.id_na_fonte == Edital.id_na_fonte),
+        )
+        .outerjoin(
+            EditalAdiado.__table__,
+            and_(
+                EditalAdiado.fonte == Edital.fonte, EditalAdiado.id_na_fonte == Edital.id_na_fonte
+            ),
+        )
+        .outerjoin(
+            Acompanhamento.__table__,
+            and_(
+                Acompanhamento.fonte == Edital.fonte,
+                Acompanhamento.id_na_fonte == Edital.id_na_fonte,
+            ),
+        )
     )
     return origem if lateral is None else origem.outerjoin(lateral, true())
 
@@ -528,6 +548,7 @@ def _campos_resumo(linha: Any, criterios: Criterios) -> dict[str, Any]:
     mapa = linha._mapping
     campos.update({chave: mapa[chave] for chave in _CHAVES_DADOS})
     campos["adiado_ate"] = mapa["adiado_ate"]
+    campos["etapa"] = mapa["etapa"]
     campos["triagem"] = (
         None
         if mapa["triagem_estado"] is None
@@ -784,11 +805,19 @@ def obter_editais_nas_ufs(
     chaves: list[tuple[str, str]],
     criterios: Criterios,
     modelo_analise: str | None = None,
+    com_etapa_de_qualquer_uf: bool = False,
 ) -> list[EditalDetalhe]:
     """Os editais das `chaves` nas UFs dos critérios, numa consulta só, sem filtro de aberto,
-    linha ou modalidade (como `obter_edital`)."""
+    linha ou modalidade (como `obter_edital`).
+
+    `com_etapa_de_qualquer_uf`: o edital com etapa de acompanhamento vem também de UF fora dos
+    critérios (o quadro: a triagem dele fica presa enquanto houver etapa, e é lá que se desfaz).
+    """
     if not chaves:
         return []
+    na_uf: ColumnElement[bool] = Edital.uf.in_(criterios.ufs)
+    if com_etapa_de_qualquer_uf:
+        na_uf = or_(na_uf, Acompanhamento.etapa.is_not(None))
     colunas, lateral = _colunas_analise(modelo_analise)
     consulta = (
         select(
@@ -801,7 +830,7 @@ def obter_editais_nas_ufs(
         )
         .select_from(_origem(lateral))
         .where(tuple_(Edital.fonte, Edital.id_na_fonte).in_(chaves))
-        .where(Edital.uf.in_(criterios.ufs))
+        .where(na_uf)
         .order_by(Edital.data_encerramento_proposta.asc().nulls_last(), Edital.id_na_fonte)
     )
     return [_detalhe(linha, criterios) for linha in sessao.execute(consulta)]

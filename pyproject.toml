@@ -107,6 +107,7 @@ forbidden_modules = [
     "radar.editais.acompanhamento",
     "radar.editais.acoes",
     "radar.editais.visoes",
+    "radar.editais.texto",
     "radar.editais.preferencia",
     "radar.editais.prioridade",
     "radar.editais.painel",
