@@ -1,4 +1,4 @@
-import {type ReactNode, useState} from 'react';
+import {type ReactNode, useEffect, useRef, useState} from 'react';
 import * as stylex from '@stylexjs/stylex';
 import {Navigate, useSearchParams} from 'react-router';
 import {Card} from '@astryxdesign/core/Card';
@@ -11,6 +11,7 @@ import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/Segment
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Table, type TableColumn} from '@astryxdesign/core/Table';
 import {Heading, Text} from '@astryxdesign/core/Text';
+import {spacingVars} from '@astryxdesign/core/theme/tokens.stylex';
 import {AvisoColeta} from '../componentes/AvisoColeta';
 import {ContadorPainel} from '../componentes/ContadorPainel';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
@@ -53,7 +54,10 @@ const hrefDecidir = (perfilExemplo: boolean) =>
   `/editais?encerra_em_dias=${DIAS_DECIDIR}&triagem=sem${perfilExemplo ? '' : `&${VEREDITOS_DECIDIR}`}`;
 
 type Chave = SecaoDoPainel['chave'];
-type Aba = 'decidir' | 'acompanhando' | 'talvez';
+const NOMES_DE_ABA = ['decidir', 'acompanhando', 'talvez'] as const;
+type Aba = (typeof NOMES_DE_ABA)[number];
+const FILA = 'fila';
+const ehAba = (valor: string | null): valor is Aba => NOMES_DE_ABA.some(nome => nome === valor);
 
 // As abas da fila e as seções do painel que cada uma junta, na ordem em que aparecem.
 // O link para a Lista não leva número: o recorte de lá não é o mesmo das seções somadas.
@@ -184,7 +188,14 @@ function TalvezInteresseDaFila({agora}: {agora: Date}) {
 // Fila e prévia lado a lado, em proporção (5 para 4), sem medida fixa; as duas encolhem.
 const estilos = stylex.create({
   fila: {flexGrow: 5, flexBasis: 0, minWidth: 0},
-  previa: {flexGrow: 4, flexBasis: 0, minWidth: 0},
+  // A prévia acompanha a rolagem: quem marca a 15ª linha da fila continua vendo a decisão.
+  previa: {
+    flexGrow: 4,
+    flexBasis: 0,
+    minWidth: 0,
+    position: 'sticky',
+    top: spacingVars['--spacing-4'],
+  },
 });
 
 /** A fila num cartão e, com espaço na tela, a prévia em outro ao lado. */
@@ -225,6 +236,16 @@ function FilaComPrevia({dados, aba, triagem, estreita}: PropsFila) {
     visiveis[indice === -1 ? Math.min(marcado?.indice ?? 0, visiveis.length - 1) : indice] ?? null;
   const selecionar = (id: string) =>
     setMarcado({id, indice: visiveis.findIndex(e => e.id_publico === id)});
+  // Andar com J e K traz a linha marcada para a tela; o clique não rola nada.
+  const porTeclado = useRef(false);
+  const idAtual = atual?.id_publico ?? null;
+  useEffect(() => {
+    if (!porTeclado.current) return;
+    porTeclado.current = false;
+    const linha = document.querySelector('[role="main"] li [aria-current="true"]');
+    // O jsdom dos testes não tem `scrollIntoView`.
+    linha?.scrollIntoView?.({block: 'nearest'});
+  }, [idAtual]);
 
   // Os atalhos triam o edital marcado com o mesmo aviso (e o mesmo "Desfazer") dos botões.
   const mudar = useMudarTriagem({
@@ -236,7 +257,10 @@ function FilaComPrevia({dados, aba, triagem, estreita}: PropsFila) {
   useAtalhosTriagem({
     ids: estreita ? [] : visiveis.map(e => e.id_publico),
     selecionado: estreita ? null : (atual?.id_publico ?? null),
-    aoSelecionar: selecionar,
+    aoSelecionar: id => {
+      porTeclado.current = true;
+      selecionar(id);
+    },
     aoTriar: mudar,
   });
 
@@ -284,7 +308,20 @@ type PropsConteudo = {
 };
 
 function Conteudo({dados, triagem, prioridade, atualizando}: PropsConteudo) {
-  const [aba, setAba] = useState<Aba>('decidir');
+  // A aba da fila vai na URL (`?fila=acompanhando`): voltar do edital cai na mesma aba.
+  const [consulta, setConsulta] = useSearchParams();
+  const pedida = consulta.get(FILA);
+  const aba: Aba = ehAba(pedida) ? pedida : 'decidir';
+  const setAba = (nova: Aba) =>
+    setConsulta(
+      atual => {
+        const proxima = new URLSearchParams(atual);
+        if (nova === 'decidir') proxima.delete(FILA);
+        else proxima.set(FILA, nova);
+        return proxima;
+      },
+      {replace: true},
+    );
   // Abaixo de 1024 px não cabe fila e prévia lado a lado. Sem `matchMedia` vale o desktop.
   const estreita = useMediaQuery('(max-width: 1023px)');
   const decidir = hrefDecidir(dados.perfil_exemplo);
@@ -309,7 +346,7 @@ function Conteudo({dados, triagem, prioridade, atualizando}: PropsConteudo) {
           label="Fila"
           size="lg"
           value={aba}
-          onChange={valor => setAba(valor as Aba)}>
+          onChange={valor => setAba(ehAba(valor) ? valor : 'decidir')}>
           <SegmentedControlItem value="decidir" label={`Decidir · ${totalDe('decidir')}`} />
           <SegmentedControlItem
             value="acompanhando"

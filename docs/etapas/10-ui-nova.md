@@ -15,12 +15,24 @@ O painel antigo não respondia "o que faço agora?": quatro contadores, três bo
 
 ## Trocas
 
-- **Linhas no lugar de cartões.** Cabem mais editais na tela e a triagem deixa de ocupar mais espaço que o conteúdo. O custo: no celular a decisão saiu do cartão e passou a exigir abrir o edital.
+- **Linhas no lugar de cartões.** Cabem mais editais na tela e a triagem deixa de ocupar mais espaço que o conteúdo. O custo: no celular a decisão saiu do cartão e passou a exigir abrir o edital. Por isso, abaixo de 1024 px a triagem do edital fica antes das abas, e não no fim da página.
 - **Abas no lugar da página longa.** O veredito fica no topo e seção vazia não ocupa a tela. O custo: preços, planilha e impugnação ficam a um clique, e o `Ctrl+F` não acha o que está em outra aba.
 - **Filtros como estavam, não `PowerSearch`.** O desenho previa a busca por tokens do Astryx. Ela oferece operadores ("não é", "contém") que a API não tem: os filtros da lista são aplicados no servidor, antes do corte, e só aceitam igualdade. Usar o componente prometeria filtros que não funcionam.
 - **Alvo de toque do seletor "Ordem".** O `Selector` do Astryx não aceita `xstyle`, então a caixa dele fica em 36 px; o alvo de 44 px vem da faixa de toque do próprio Astryx. Os botões de triagem continuam com 44 px na caixa.
 - **O título `h1` das páginas de prospecção** continua o nome de cada página; o desenho previa "Prospecção" em todas, mas o nome próprio orienta melhor quem chega por link.
 
+## O que a revisão da branch mudou
+
+Uma revisão independente, antes do PR, apontou seis problemas de uso, todos corrigidos:
+
+- **Tecla segurada.** O `keydown` repetido triava a fila inteira; os atalhos de triagem agora ignoram a repetição.
+- **Prévia fora da tela.** A prévia fica fixa durante a rolagem e J/K trazem a linha marcada para a tela.
+- **Lote sem volta.** O aviso do lote ganhou "Desfazer", que devolve cada edital ao estado anterior, e a barra ganhou "Sem triagem".
+- **Rajada da API.** O lote grava em sequência e, acima de 10 editais, em ritmo (o stage aceita rajadas de 10 e 5 pedidos por segundo). Os que falham continuam selecionados.
+- **Volta do edital.** A página da tabela (`?pagina=`) e a aba da fila do Hoje (`?fila=`) foram para a URL.
+- **Triagem no celular.** Subiu para antes das abas do edital.
+
+Ficaram como estão, por escolha: a contagem das abas da fila só muda na próxima carga; "Talvez" busca de novo a cada abertura; a seção "Não vamos" recente saiu do Hoje (os descartados estão na aba "Descartados" da lista).
 ## O que ficou para a fase 2
 
 Pedem API nova, cada um com plano próprio: Acompanhamento (etapas "Proposta enviada" e "Resultado", checklist de documentos), Perfil da empresa, Saúde das coletas, "ver depois", anotações, "a análise está errada", visões salvas pelo usuário e paleta de comandos. O e-mail da manhã e a agenda dos prazos já existem desde a etapa 9 (`radar resumo enviar`, `GET /api/agenda.ics`); falta ligá-los à tela.

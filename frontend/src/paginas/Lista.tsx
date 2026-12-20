@@ -22,7 +22,9 @@ import {useTriagem} from '../dados/useTriagem';
 // API nem recarrega a lista. `visao` é da tela antiga (cartões ou tabela) e é ignorado.
 const ORDENAR = 'ordenar';
 const SENTIDO = 'sentido';
-const SO_APRESENTACAO = ['visao', ORDENAR, SENTIDO];
+// A página da tabela também: voltar do edital cai na mesma página.
+const PAGINA = 'pagina';
+const SO_APRESENTACAO = ['visao', ORDENAR, SENTIDO, PAGINA];
 
 // O recorte da lista (o que as abas trocam); linha e UF são filtros à parte e ficam.
 const CHAVES_RECORTE = ['encerra_em_dias', 'novos', 'veredito', 'triagem', 'nao_vamos'];
@@ -129,11 +131,24 @@ export function Lista() {
   const sufixo = texto === '' ? '' : `?${texto}`;
   const hrefDe = (e: {id_publico: string}) => `/edital/${encodeURIComponent(e.id_publico)}${sufixo}`;
 
+  // Página 1 não vai para a URL; número inválido vale 1 (a tabela ainda limita ao total).
+  const paginaLida = Number(consulta.get(PAGINA) ?? '1');
+  const pagina = Number.isInteger(paginaLida) && paginaLida >= 1 ? paginaLida : 1;
+  const paginar = (nova: number) =>
+    setConsulta(atual => {
+      const proxima = new URLSearchParams(atual);
+      if (nova <= 1) proxima.delete(PAGINA);
+      else proxima.set(PAGINA, String(nova));
+      return proxima;
+    });
+
+  // Ordem nova começa da primeira página.
   const ordenarPor = (o: Ordenacao) =>
     setConsulta(atual => {
       const nova = new URLSearchParams(atual);
       nova.delete(ORDENAR);
       nova.delete(SENTIDO);
+      nova.delete(PAGINA);
       if (o !== null) {
         nova.set(ORDENAR, o.coluna);
         nova.set(SENTIDO, o.sentido);
@@ -146,6 +161,7 @@ export function Lista() {
     setConsulta(atual => {
       const nova = new URLSearchParams(atual);
       for (const chave of CHAVES_RECORTE) nova.delete(chave);
+      nova.delete(PAGINA);
       for (const [chave, valores] of Object.entries(novo))
         for (const valor of valores) nova.append(chave, valor);
       return nova;
@@ -217,6 +233,8 @@ export function Lista() {
                   ordenacao={ordenacao}
                   aoOrdenar={ordenarPor}
                   atualizando={atualizando}
+                  pagina={pagina}
+                  aoPaginar={paginar}
                 />
               ))}
           </VStack>

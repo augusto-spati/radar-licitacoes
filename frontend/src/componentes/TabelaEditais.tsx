@@ -109,7 +109,16 @@ const paraOrdenacao = ([criterio]: Ordem): Ordenacao =>
 export const POR_PAGINA = 25;
 // Até 3 dias a linha é marcada em vermelho; até o fim da reta final (7 dias), em amarelo.
 const DIAS_URGENTE = 3;
-const EM_LOTE: EstadoTriagem[] = ['avaliando', 'participar', 'nao_vamos'];
+// As ações do lote: os três estados e, por último, voltar a "sem triagem".
+const EM_LOTE: (EstadoTriagem | null)[] = ['avaliando', 'participar', 'nao_vamos', null];
+const SEM_TRIAGEM = 'Sem triagem';
+const rotuloDoLote = (estado: EstadoTriagem | null) =>
+  estado === null ? SEM_TRIAGEM : ROTULOS_TRIAGEM[estado];
+// A API aceita rajadas de 10 e 5 pedidos por segundo: lote maior que a rajada vai no ritmo.
+const RAJADA = 10;
+const PAUSA_MS = 220;
+const pausa = () => new Promise(resolve => setTimeout(resolve, PAUSA_MS));
+const DESFAZER_LOTE_MS = 10_000;
 
 function statusDoPrazo({edital: e}: Linha, agora: Date) {
   if (e.data_encerramento_proposta === null) return null;
@@ -183,6 +192,9 @@ type Props = {
   aoOrdenar: (o: Ordenacao) => void;
   /** Recarregando com a tabela na tela (troca de prioridade). */
   atualizando?: boolean;
+  /** Página da tabela, a partir de 1. Vem da URL, como a ordenação, e volta para ela. */
+  pagina: number;
+  aoPaginar: (pagina: number) => void;
 };
 
 /**
@@ -198,6 +210,8 @@ export function TabelaEditais({
   ordenacao: escolhida,
   aoOrdenar,
   atualizando = false,
+  pagina: paginaPedida,
+  aoPaginar,
 }: Props) {
   const ordem = paraOrdem(escolhida);
   const ordenacao = useTableSortable<Linha>({
@@ -289,12 +303,11 @@ export function TabelaEditais({
 
   // Página atual da tabela; se os editais diminuem (triagem, filtro), volta para a última.
   const paginas = Math.max(1, Math.ceil(linhas.length / POR_PAGINA));
-  const [paginaPedida, setPagina] = useState(1);
   const pagina = Math.min(paginaPedida, paginas);
   const daPagina = linhas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
   const paginacao = useTablePagination<Linha>({
     page: pagina,
-    onPageChange: setPagina,
+    onPageChange: aoPaginar,
     totalItems: linhas.length,
     pageSize: POR_PAGINA,
   });
@@ -312,24 +325,59 @@ export function TabelaEditais({
   });
   const prazoDaLinha = useTableRowStatus<Linha>({getStatus: l => statusDoPrazo(l, agora)});
 
-  // Tria os selecionados um a um e avisa uma vez só, com o total que não foi gravado.
+  // Tria os selecionados em sequência (em ritmo, quando passam da rajada da API) e avisa uma
+  // vez só. Os que falharam continuam selecionados, para tentar de novo; o aviso de sucesso
+  // traz "Desfazer", que devolve cada um ao estado em que estava.
   const mostrar = useToast();
-  const triarSelecionados = async (estado: EstadoTriagem) => {
-    const alvos = linhas.filter(l => selectionState.selectedKeys.has(l.id));
-    selectionState.clearSelection();
-    const resultados = await Promise.all(alvos.map(l => triagem.mudar(l.edital, estado)));
-    const falhas = resultados.filter(r => r === 'erro' || r === 'limite').length;
-    mostrar(
-      falhas === 0
-        ? {body: `${alvos.length} marcados como ${ROTULOS_TRIAGEM[estado]}.`, uniqueID: 'lote'}
-        : {
-            type: 'error',
-            body: `${falhas} ${falhas === 1 ? 'não foi gravado' : 'não foram gravados'}. Tente de novo.`,
-            uniqueID: 'lote',
-          },
-    );
+  const aplicar = async (
+    alvos: {edital: EditalResumo; estado: EstadoTriagem | null; motivo?: string | null}[],
+  ) => {
+    const falhas = new Set<string>();
+    for (const [i, alvo] of alvos.entries()) {
+      if (i > 0 && alvos.length > RAJADA) await pausa();
+      const resultado = await triagem.mudar(alvo.edital, alvo.estado, alvo.motivo);
+      if (resultado === 'erro' || resultado === 'limite') falhas.add(alvo.edital.id_publico);
+    }
+    return falhas;
   };
-
+  const avisarFalhas = (falhas: Set<string>) =>
+    mostrar({
+      type: 'error',
+      body: `${falhas.size} ${falhas.size === 1 ? 'não foi gravado' : 'não foram gravados'}. Tente de novo.`,
+      uniqueID: 'lote',
+    });
+  const triarSelecionados = async (estado: EstadoTriagem | null) => {
+    const alvos = linhas.filter(l => selectionState.selectedKeys.has(l.id));
+    const anteriores = alvos.map(l => ({
+      edital: l.edital,
+      estado: l.triagem?.estado ?? null,
+      motivo: l.triagem?.motivo ?? null,
+    }));
+    const falhas = await aplicar(alvos.map(l => ({edital: l.edital, estado})));
+    setSelecionados(falhas);
+    if (falhas.size > 0) {
+      avisarFalhas(falhas);
+      return;
+    }
+    const fechar = mostrar({
+      body: `${alvos.length} marcados como ${rotuloDoLote(estado)}.`,
+      uniqueID: 'lote',
+      autoHideDuration: DESFAZER_LOTE_MS,
+      endContent: (
+        <Button
+          label="Desfazer"
+          variant="ghost"
+          size="md"
+          onClick={() => {
+            fechar();
+            void aplicar(anteriores).then(naoVoltaram => {
+              if (naoVoltaram.size > 0) avisarFalhas(naoVoltaram);
+            });
+          }}
+        />
+      ),
+    });
+  };
   return (
     <VStack gap={3}>
       <HStack gap={3} vAlign="center" wrap="wrap">
@@ -353,8 +401,8 @@ export function TabelaEditais({
           renderSelectionLabel={n => (n === 1 ? '1 selecionado' : `${n} selecionados`)}
           startContent={EM_LOTE.map(estado => (
             <Button
-              key={estado}
-              label={ROTULOS_TRIAGEM[estado]}
+              key={estado ?? SEM_TRIAGEM}
+              label={rotuloDoLote(estado)}
               variant="secondary"
               onClick={() => void triarSelecionados(estado)}
             />

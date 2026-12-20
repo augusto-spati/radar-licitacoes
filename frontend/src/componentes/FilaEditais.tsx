@@ -12,7 +12,7 @@ import {
 } from '../dados/formatos';
 import type {EditalResumo} from '../dados/tipos';
 import type {UsoTriagem} from '../dados/useTriagem';
-import {SeloAderencia, SeloEncaixe} from './SeloAderencia';
+import {SeloAConferir, SeloAderencia, SeloEncaixe} from './SeloAderencia';
 import {SeloAlterado} from './SeloAlterado';
 import {TokensLinhas} from './TokensLinhas';
 
@@ -53,6 +53,8 @@ function Selos({edital, agora, comAderencia, triado}: PropsSelos) {
       {edital.aderencia && <SeloEncaixe encaixe={edital.aderencia} />}
       {edital.linhas.length > 0 && <TokensLinhas linhas={edital.linhas} />}
       <Token label={valorDoEdital(edital)} size="sm" color="gray" />
+      {edital.valor_do_edital && <SeloAConferir dado="valor" />}
+      {edital.municipio_do_edital && <SeloAConferir dado="local" />}
       {!triado && ehNovo(edital.primeiro_visto_em, agora) && (
         <Token label="novo" size="sm" color="blue" />
       )}

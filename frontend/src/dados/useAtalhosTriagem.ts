@@ -29,9 +29,12 @@ export function useAtalhosTriagem({ids, selecionado, aoSelecionar, aoTriar}: Opc
   useHotkeys([
     {keys: 'j', onPress: () => andar(1), isDisabled: ids.length === 0},
     {keys: 'k', onPress: () => andar(-1), isDisabled: ids.length === 0},
+    // Tecla segurada repete o keydown: sem este corte, um N longo descartaria a fila inteira.
     ...Object.entries(TRIAGEM_POR_TECLA).map(([keys, estado]) => ({
       keys,
-      onPress: () => aoTriar(estado),
+      onPress: (evento: KeyboardEvent) => {
+        if (!evento.repeat) aoTriar(estado);
+      },
       isDisabled: semEdital,
     })),
   ]);

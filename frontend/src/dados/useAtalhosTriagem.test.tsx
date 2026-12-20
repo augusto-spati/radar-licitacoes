@@ -30,6 +30,14 @@ describe('useAtalhosTriagem', () => {
     expect(aoTriar).not.toHaveBeenCalled();
   });
 
+  it('tecla segurada (keydown repetido) tria uma vez só', () => {
+    const {aoTriar} = montar(IDS, 'pncp~1');
+    tecla('n');
+    fireEvent.keyDown(document, {key: 'n', repeat: true});
+    fireEvent.keyDown(document, {key: 'n', repeat: true});
+    expect(aoTriar).toHaveBeenCalledTimes(1);
+    expect(aoTriar).toHaveBeenLastCalledWith('nao_vamos');
+  });
   it('k no primeiro e j no último não fazem nada', () => {
     const primeiro = montar(IDS, 'pncp~1');
     tecla('k');

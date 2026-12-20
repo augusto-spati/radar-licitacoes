@@ -42,7 +42,7 @@ import {
 } from '../dados/formatos';
 import type {Analise, EditalDetalhe, Historico, PrazoProcesso} from '../dados/tipos';
 import {type Carga, useCarga} from '../dados/useCarga';
-import {type ResultadoTriagem, useTriagem} from '../dados/useTriagem';
+import {type ResultadoTriagem, type UsoTriagem, useTriagem} from '../dados/useTriagem';
 
 // A lista navega com o id num segmento só (a barra vira %2F); o roteador já
 // devolve o parâmetro decodificado, com a barra de volta.
@@ -146,8 +146,7 @@ const FALHA_MOTIVO: Partial<Record<ResultadoTriagem, string>> = {
 };
 
 // Triagem do edital e, só em "Não vamos", o motivo opcional.
-function TriagemDoDetalhe({edital}: {edital: EditalDetalhe}) {
-  const triagem = useTriagem();
+function TriagemDoDetalhe({edital, triagem}: {edital: EditalDetalhe; triagem: UsoTriagem}) {
   const atual = triagem.de(edital);
   return (
     <VStack gap={3}>
@@ -306,11 +305,14 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
   const analise = useCarga(() => fonte.analise(id), id);
   const historico = useCarga(() => fonte.historico(id), id);
   const reguas = historico.carga.estado === 'pronto' ? (historico.carga.dados?.reguas ?? []) : [];
-  // Abaixo de 1024 px a coluna lateral desce para o fim da página.
+  // Abaixo de 1024 px não há coluna lateral: a triagem sobe para antes das abas (decidir não
+  // pode exigir rolar a análise inteira) e os prazos e os dados descem para o fim. O estado
+  // da triagem mora aqui, para não se perder quando a tela cruza esse limite.
   const estreita = useMediaQuery('(max-width: 1023px)');
-  const lateral = (
+  const triagem = useTriagem();
+  const decisao = <TriagemDoDetalhe edital={edital} triagem={triagem} />;
+  const prazosEDados = (
     <VStack gap={6}>
-      <TriagemDoDetalhe edital={edital} />
       <Prazos edital={edital} analise={analise.carga} />
       <DadosDoEdital edital={edital} />
     </VStack>
@@ -322,6 +324,7 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
         agora={new Date()}
         corte={corteProvavel(edital.valor_estimado, edital.linhas, reguas)}
       />
+      {estreita && decisao}
       {edital.mudancas.length > 0 && <MudancasEdital mudancas={edital.mudancas} />}
       <TabList value={aba} onChange={trocarAba} hasDivider>
         {ABAS.map(a => (
@@ -341,7 +344,7 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
       {aba === 'precos' && <PrecosDoEdital edital={edital} historico={historico} />}
       {aba === 'planilha' && <PlanilhaEdital id={id} />}
       {aba === 'impugnacao' && <ContestaveisDoEdital id={id} />}
-      {estreita && lateral}
+      {estreita && prazosEDados}
     </VStack>
   );
   return (
@@ -351,7 +354,10 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
       end={
         estreita ? undefined : (
           <LayoutPanel label="Decisão, prazos e dados" width={380} hasDivider padding={6}>
-            {lateral}
+            <VStack gap={6}>
+              {decisao}
+              {prazosEDados}
+            </VStack>
           </LayoutPanel>
         )
       }

@@ -618,6 +618,33 @@ describe('Lista: seleção, triagem em lote e páginas', () => {
     expect(screen.getByText(/reordena só os 1 editais carregados/)).toBeTruthy();
   });
 
+  it('"Desfazer" do lote devolve cada edital ao estado em que estava', async () => {
+    const triar = triarOk();
+    const limparTriagem = vi.fn<Fonte['limparTriagem']>(async () => undefined);
+    abrirTres('', {triar, limparTriagem});
+    await tabela();
+    marcar(REDE);
+    marcar(HIDRO);
+    await triarMarcados(NAO_VAMOS);
+    expect(objetos()).toEqual([PERDAS]);
+
+    // No jsdom o viewport dos avisos fica fora da árvore acessível: o botão sai pelo texto.
+    const desfazer = (await screen.findByText('Desfazer')).closest('button');
+    fireEvent.click(desfazer as HTMLElement);
+    // Os dois estavam sem triagem: voltar é limpar a triagem de cada um.
+    await vi.waitFor(() => expect(limparTriagem).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(objetos()).toHaveLength(3));
+  });
+
+  it('"Sem triagem" na barra limpa a triagem dos selecionados', async () => {
+    const limparTriagem = vi.fn<Fonte['limparTriagem']>(async () => undefined);
+    abrirTres('', {limparTriagem});
+    await tabela();
+    marcar(REDE);
+    await triarMarcados('Sem triagem');
+    expect(limparTriagem).toHaveBeenCalledTimes(1);
+    expect((await avisos()).getAllByText('1 marcados como Sem triagem.')).toHaveLength(1);
+  });
   it('com uma das duas gravações falhando, uma linha fica e o aviso diz "1 não foi gravado"', async () => {
     const triar = vi.fn<Fonte['triar']>(async (id, estado) => {
       if (id === 'pncp~c') throw new Error('A API respondeu 500');
@@ -703,7 +730,9 @@ describe('Lista: seleção, triagem em lote e páginas', () => {
 
     // O último botão da paginação é o de ir para a página seguinte.
     fireEvent.click(navegacao(-1).getAllByRole('button').at(-1)!);
-    expect(linhas()).toHaveLength(5);
+    // A página vai para a URL (`?pagina=2`), para o caminho de volta do edital cair nela.
+    await vi.waitFor(() => expect(linhas()).toHaveLength(5));
     expect(objetos()[0]).toBe('Edital 26');
+    expect(endereco()).toContain('pagina=2');
   });
 });
