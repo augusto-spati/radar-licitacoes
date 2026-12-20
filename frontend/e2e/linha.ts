@@ -23,8 +23,16 @@ export const aba = (page: Page, nome: string, papel: 'button' | 'link' = 'button
 
 /** Escolhe um critério no seletor "Ordem" (do Hoje ou da lista). */
 export async function ordenarPor(page: Page, criterio: string): Promise<void> {
-  await page.getByRole('combobox', {name: 'Ordem'}).click();
-  await page.getByRole('option', {name: `Ordem: ${criterio}`}).click();
+  const seletor = page.getByRole('combobox', {name: 'Ordem'});
+  const opcao = page.getByRole('option', {name: `Ordem: ${criterio}`});
+  // A página ainda pode estar chegando (a fila ou a tabela recarregam depois da preferência)
+  // e isso fecha o menu recém-aberto: espera o conteúdo e reabre o menu se ele fechou.
+  await expect(page.getByText(/^encerra/).first()).toBeVisible();
+  await expect(async () => {
+    if (!(await opcao.isVisible())) await seletor.click();
+    await opcao.click({timeout: 2_000});
+  }).toPass({timeout: 20_000});
+  await expect(seletor).toContainText(`Ordem: ${criterio}`);
 }
 
 // Os botões ficam numa linha só (mesmo topo, com 1 px de folga), cada um com pelo menos
