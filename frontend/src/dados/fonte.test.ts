@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {ErroFonte, PRAZO_PRIORIDADE_MS, fonteApi} from './fonteApi';
+import {ErroFonte, PRAZO_PRIORIDADE_MS, fonteApi, mensagemDoErro, statusDoErro} from './fonteApi';
 import casosPrioridade from './casos-prioridade.json';
 import {
   PERFIL_EXEMPLO,
@@ -1010,6 +1010,33 @@ describe('fonteApi: fase 2', () => {
       name: 'ErroFonte',
       status: 409,
     });
+  });
+
+  it('a recusa de uma escrita leva o detalhe da API, que vira a frase da tela', async () => {
+    const detalhe = 'o edital já tem 50 anotações: apague alguma antes de escrever outra';
+    simularFetch(respostaJson({detail: detalhe}, 409));
+    const erro: unknown = await fonteApi.anotar(ID, 'mais uma').catch((e: unknown) => e);
+    expect(erro).toMatchObject({name: 'ErroFonte', status: 409, detalhe});
+    expect(statusDoErro(erro)).toBe(409);
+    expect(mensagemDoErro(erro, 'padrão')).toBe(
+      'O edital já tem 50 anotações: apague alguma antes de escrever outra.',
+    );
+  });
+
+  it('sem detalhe em texto (422 do FastAPI, corpo vazio, erro de fora) vale a frase padrão', async () => {
+    simularFetch(
+      respostaJson({detail: [{loc: ['body', 'texto'], msg: 'String should have at most 1000'}]}, 422),
+      new Response('', {status: 500}),
+    );
+    const invalido: unknown = await fonteApi.anotar(ID, 'x').catch((e: unknown) => e);
+    expect(invalido).toMatchObject({status: 422, detalhe: undefined});
+    expect(mensagemDoErro(invalido, 'padrão')).toBe('padrão');
+    const semCorpo: unknown = await fonteApi.anotar(ID, 'x').catch((e: unknown) => e);
+    expect(semCorpo).toMatchObject({status: 500, detalhe: undefined});
+    expect(mensagemDoErro(new Error('sem rede'), 'padrão')).toBe('padrão');
+    expect(statusDoErro(new Error('sem rede'))).toBeUndefined();
+    // Frase que já termina com pontuação não ganha outro ponto.
+    expect(mensagemDoErro(new ErroFonte('x', 409, 'já existe!'), 'padrão')).toBe('Já existe!');
   });
 
   it('agendaDoEdital busca o .ics com o token e devolve o arquivo', async () => {

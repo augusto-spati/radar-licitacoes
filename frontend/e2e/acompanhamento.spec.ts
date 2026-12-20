@@ -1,5 +1,13 @@
 import {expect, type Page, type TestInfo, test} from '@playwright/test';
-import {aba, abrirMenu, botao, filaDoHoje, irPorHash, larguraDaPagina} from './linha';
+import {
+  aba,
+  abrirMenu,
+  botao,
+  escolherNoMenu,
+  filaDoHoje,
+  irPorHash,
+  larguraDaPagina,
+} from './linha';
 import {congelarRelogio} from './relogio';
 
 test.beforeEach(async ({page}) => {
@@ -42,8 +50,12 @@ test('do Hoje ao Acompanhamento: proposta enviada pelo menu do cartão e checkli
   const cartao = (etapa: string) => coluna(page, etapa).getByRole('listitem').filter({hasText: objeto});
   await expect(cartao('Vamos participar')).toHaveCount(1);
   await cabeNaTela(page, info, 'quadro');
-  await cartao('Vamos participar').getByRole('button', {name: /^Ações: /}).click();
-  await page.getByRole('menuitem', {name: 'Proposta enviada', exact: true}).click();
+  // No container do CI o menu às vezes fechava antes do clique no item (o teste estourava os
+  // 30 s esperando por ele): o apoio reabre o menu se isso acontecer.
+  await escolherNoMenu(
+    cartao('Vamos participar').getByRole('button', {name: /^Ações: /}),
+    page.getByRole('menuitem', {name: 'Proposta enviada', exact: true}),
+  );
   await expect(cartao('Proposta enviada')).toHaveCount(1);
   await expect(cartao('Vamos participar')).toHaveCount(0);
   await expect(

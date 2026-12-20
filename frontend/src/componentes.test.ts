@@ -18,11 +18,13 @@ const src = path.dirname(fileURLToPath(import.meta.url));
 const COMPONENTES = [
   'AbasProspeccao.tsx',
   'Aderencia.tsx',
+  'AnotacoesEdital.tsx',
   'AvisoColeta.tsx',
   'AvisoDesatualizado.tsx',
   'ChecklistEdital.tsx',
   'ConcorrentesProvaveis.tsx',
   'ContadorPainel.tsx',
+  'DialogoFormulario.tsx',
   'EstadoCarga.tsx',
   'EtapaDoEdital.tsx',
   'FatosEdital.tsx',
@@ -31,6 +33,7 @@ const COMPONENTES = [
   'HistoricoOrgao.tsx',
   'MudancasEdital.tsx',
   'OrdemCriterios.tsx',
+  'PaletaComandos.tsx',
   'PlanilhaEdital.tsx',
   'PontosContestaveis.tsx',
   'PontuacaoAderencia.tsx',
@@ -48,6 +51,8 @@ const COMPONENTES = [
   'TabelaEditais.tsx',
   'TokensLinhas.tsx',
   'TriagemEdital.tsx',
+  'VerDepois.tsx',
+  'VisoesSalvas.tsx',
   'base/README.md',
 ];
 

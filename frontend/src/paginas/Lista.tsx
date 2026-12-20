@@ -9,6 +9,14 @@ import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {FiltrosEditais} from '../componentes/FiltrosEditais';
 import {OrdemCriterios} from '../componentes/OrdemCriterios';
 import {type Ordenacao, TabelaEditais} from '../componentes/TabelaEditais';
+import {
+  AcoesDeVisao,
+  AvisoFiltroRecusado,
+  CHAVES_DE_FILTRO,
+  consultaDosFiltros,
+  mesmosFiltros,
+  useVisoesSalvas,
+} from '../componentes/VisoesSalvas';
 import type {Filtros} from '../dados/fonte';
 import {useFonte} from '../dados/FonteContext';
 import {DIAS_RETA_FINAL, ROTULOS_TRIAGEM, ehFiltroTriagem, ehFiltroVeredito} from '../dados/formatos';
@@ -27,7 +35,7 @@ const PAGINA = 'pagina';
 const SO_APRESENTACAO = ['visao', ORDENAR, SENTIDO, PAGINA];
 
 // O recorte da lista (o que as abas trocam); linha e UF são filtros à parte e ficam.
-const CHAVES_RECORTE = ['encerra_em_dias', 'novos', 'veredito', 'triagem', 'nao_vamos'];
+const CHAVES_RECORTE = ['encerra_em_dias', 'novos', 'veredito', 'triagem', 'nao_vamos', 'adiados'];
 
 type Visao = {valor: string; rotulo: string; recorte: Record<string, string[]>; soComPerfil?: boolean};
 
@@ -43,8 +51,13 @@ const VISOES: Visao[] = [
   },
   {valor: 'aptos', rotulo: 'Aptos', recorte: {veredito: ['apto']}, soComPerfil: true},
   {valor: 'descartados', rotulo: 'Descartados', recorte: {triagem: ['nao_vamos']}},
+  // Os que têm "ver depois" valendo, estejam ou não fora da fila do Hoje.
+  {valor: 'adiados', rotulo: 'Adiados', recorte: {adiados: ['true']}},
 ];
 const OUTRO_RECORTE = 'outro';
+// As abas das visões salvas vêm depois das fixas; o valor leva o prefixo para não colidir.
+const SALVA = 'salva:';
+const STATUS_FILTRO_RECUSADO = 422;
 
 const mesmosValores = (a: string[], b: string[]) =>
   a.length === b.length && a.every((valor, i) => valor === b[i]);
@@ -67,7 +80,7 @@ function lerDias(valor: string | null): number | null {
   return dias <= 365 ? dias : null;
 }
 
-// A partir do template `table-filter`: abas de recorte, filtros e a tabela, com os estados de
+// A partir do template `table-filter`: abas de recorte (as fixas e as visões salvas), filtros e a tabela, com os estados de
 // carregando, vazio e erro. Tudo vive na consulta da URL (#/editais?linha=redes&uf=SP), para
 // o caminho de volta do edital trazer os filtros de volta.
 export function Lista() {
@@ -79,6 +92,7 @@ export function Lista() {
   const vereditos = consulta.getAll('veredito').filter(ehFiltroVeredito);
   const triagens = consulta.getAll('triagem').filter(ehFiltroTriagem);
   const naoVamos = consulta.get('nao_vamos') === 'true';
+  const adiados = consulta.get('adiados') === 'true';
   const coluna = consulta.get(ORDENAR);
   const ordenacao: Ordenacao =
     coluna === null ? null : {coluna, sentido: consulta.get(SENTIDO) === 'desc' ? 'desc' : 'asc'};
@@ -89,6 +103,7 @@ export function Lista() {
   if (vereditos.length > 0) filtros.vereditos = vereditos;
   if (triagens.length > 0) filtros.triagens = triagens;
   if (naoVamos) filtros.naoVamos = true;
+  if (adiados) filtros.adiados = true;
   // Marcado agora como "Não vamos" some da tela, a menos que o recorte peça os descartados.
   const mostraDescartados = naoVamos || triagens.includes('nao_vamos');
   const triagem = useTriagem();
@@ -96,13 +111,27 @@ export function Lista() {
   const prioridade = usePrioridade();
   if (prioridade.ordem.length > 0) filtros.ordem = prioridade.ordem;
   // Valor inválido na URL não é recorte: a API não o recebe e a aba não deixa de ser marcada.
-  const visao = visaoDoRecorte({
+  const validados: Record<string, string[]> = {
+    linha: linha === null ? [] : [linha],
+    uf: ufs,
     encerra_em_dias: dias === null ? [] : [String(dias)],
     novos: novos ? ['true'] : [],
     veredito: vereditos,
     triagem: triagens,
     nao_vamos: naoVamos ? ['true'] : [],
-  });
+    adiados: adiados ? ['true'] : [],
+  };
+  // Uma visão salva com exatamente os filtros da URL marca a aba dela; senão, a aba fixa do
+  // recorte. A comparação é com a URL como veio: um filtro que saiu do contrato (e que a tela
+  // ignora) ainda marca a visão, e o aviso abaixo diz que ela não vale mais.
+  const visoes = useVisoesSalvas();
+  const pedidos = consultaDosFiltros(consulta);
+  const salvaAtiva = visoes.visoes.find(v => mesmosFiltros(v.consulta, pedidos)) ?? null;
+  const visao = salvaAtiva === null ? visaoDoRecorte(validados) : `${SALVA}${salvaAtiva.nome}`;
+  const aceitos = new URLSearchParams();
+  for (const chave of CHAVES_DE_FILTRO)
+    for (const valor of validados[chave] ?? []) aceitos.append(chave, valor);
+  const temFiltroIgnorado = salvaAtiva !== null && !mesmosFiltros(pedidos, aceitos.toString());
   const recorte = [
     dias === null ? null : `Só os que encerram em até ${dias} dias`,
     novos ? 'só os novos' : null,
@@ -111,6 +140,7 @@ export function Lista() {
       : `aderência: ${vereditos.map(v => v.replace('sem_analise', 'sem análise')).join(', ')}`,
     triagens.length === 0 ? null : `triagem: ${triagens.map(rotuloFiltroTriagem).join(', ')}`,
     naoVamos ? 'com os que não vamos' : null,
+    adiados ? 'só os adiados' : null,
   ].filter(parte => parte !== null);
   const texto = consulta.toString();
   const semApresentacao = new URLSearchParams(consulta);
@@ -167,6 +197,25 @@ export function Lista() {
       return nova;
     });
 
+  // Abrir uma visão salva põe os filtros dela no lugar dos atuais (linha e UF inclusive); a
+  // ordenação por coluna fica e a página volta à primeira.
+  const abrirVisao = (guardada: string) =>
+    setConsulta(atual => {
+      const nova = new URLSearchParams(guardada);
+      for (const chave of [ORDENAR, SENTIDO])
+        for (const valor of atual.getAll(chave)) nova.append(chave, valor);
+      return nova;
+    });
+  const trocarAba = (valor: string) => {
+    const salva = visoes.visoes.find(v => `${SALVA}${v.nome}` === valor);
+    if (salva !== undefined) abrirVisao(salva.consulta);
+    else trocarRecorte(VISOES.find(v => v.valor === valor)?.recorte ?? {});
+  };
+  // "Mostrar todos" de um filtro recusado tira todos os filtros, não só o recorte.
+  const semFiltros = () => abrirVisao('');
+  const filtroRecusado =
+    temFiltroIgnorado || (carga.estado === 'erro' && carga.status === STATUS_FILTRO_RECUSADO);
+
   // Sem perfil carregado não há veredito: a aba "Aptos" não aparece. Só se sabe disso com a
   // lista pronta; enquanto carrega a aba fica, para as outras não mudarem de lugar.
   const semPerfil = carga.estado === 'pronto' && carga.dados.perfil_exemplo;
@@ -178,12 +227,12 @@ export function Lista() {
         <LayoutHeader padding={6}>
           <VStack gap={3}>
             <Heading level={1}>Editais</Heading>
-            <TabList
-              value={visao}
-              onChange={valor => trocarRecorte(VISOES.find(v => v.valor === valor)?.recorte ?? {})}
-              hasDivider>
+            <TabList value={visao} onChange={trocarAba} hasDivider>
               {abas.map(v => (
                 <Tab key={v.valor} value={v.valor} label={v.rotulo} />
+              ))}
+              {visoes.visoes.map(v => (
+                <Tab key={`${SALVA}${v.nome}`} value={`${SALVA}${v.nome}`} label={v.nome} />
               ))}
             </TabList>
           </VStack>
@@ -194,6 +243,9 @@ export function Lista() {
           <VStack gap={4}>
             {carga.estado === 'pronto' && (
               <AvisoDesatualizado atualizadoEm={carga.dados.atualizado_em} agora={agora} />
+            )}
+            {filtroRecusado && (
+              <AvisoFiltroRecusado daVisao={salvaAtiva !== null} aoMostrarTodos={semFiltros} />
             )}
             {visao === OUTRO_RECORTE && recorte.length > 0 && (
               <HStack gap={3} vAlign="center" wrap="wrap">
@@ -206,11 +258,12 @@ export function Lista() {
             <HStack gap={3} vAlign="center" wrap="wrap">
               <FiltrosEditais {...linhaEUfs} />
               <OrdemCriterios ordem={prioridade.ordem} aoPorEmPrimeiro={prioridade.porEmPrimeiro} />
+              <AcoesDeVisao uso={visoes} consulta={aceitos.toString()} ativa={salvaAtiva} />
             </HStack>
             {carga.estado === 'carregando' && (
               <Carregando rotulo="Carregando editais" alturas={[48, 48, 48, 48]} />
             )}
-            {carga.estado === 'erro' && (
+            {carga.estado === 'erro' && !filtroRecusado && (
               <ErroAoCarregar
                 titulo="Não foi possível carregar os editais"
                 descricao="Verifique a conexão e tente de novo."

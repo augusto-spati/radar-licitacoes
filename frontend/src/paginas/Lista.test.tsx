@@ -3,20 +3,32 @@ import {act, cleanup, fireEvent, screen, within} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 import {POR_PAGINA} from '../componentes/TabelaEditais';
 import type {Fonte} from '../dados/fonte';
-import type {EditalResumo} from '../dados/tipos';
-import {edital, fixarRelogio, fonteFalsa, pendente, renderizar} from '../testes/apoio';
+import {ErroFonte} from '../dados/fonteApi';
+import type {EditalResumo, Visao} from '../dados/tipos';
+import {
+  edital,
+  fixarRelogio,
+  fonteFalsa,
+  pendente,
+  prepararDownload,
+  renderizar,
+  simularDialogo,
+} from '../testes/apoio';
 import {Lista} from './Lista';
 
 // 26/11/2026 12:00 em Brasília.
 const AGORA = new Date('2026-11-26T12:00:00-03:00');
 
 fixarRelogio(AGORA);
+simularDialogo();
 
 const recente = '2026-11-26T09:00:00-03:00';
 const ORDEM = ['prazo', 'aderencia', 'valor', 'local'];
 const OBJETO = 'Execução de rede de esgoto no bairro Centro';
 const NAO_VAMOS = 'Não vamos';
 const MOSTRAR_TODOS = 'Mostrar todos';
+const TRIAGEM_COM_ETAPA =
+  'Este edital tem etapa registrada: desfaça a etapa no edital antes de mudar a triagem.';
 
 type Resposta = Awaited<ReturnType<Fonte['listar']>>;
 const resposta = (editais: EditalResumo[], parcial: Partial<Resposta> = {}): Resposta => ({
@@ -113,6 +125,7 @@ describe('Lista', () => {
       expect.stringContaining('Encerram em 7 dias'),
       expect.stringContaining('Aptos'),
       expect.stringContaining('Descartados'),
+      expect.stringContaining('Adiados'),
     ]);
     expect(aba('Abertos').getAttribute('aria-current')).toBe('true');
     expect(abaMarcada()).toHaveLength(1);
@@ -296,7 +309,7 @@ describe('Lista', () => {
     await tabela();
     expect(selos()).toEqual([undefined, undefined, undefined, undefined]);
     semBotao('Aptos');
-    expect(abas()).toHaveLength(4);
+    expect(abas()).toHaveLength(5);
   });
 
   it('manda a ordem junto com os filtros; trocar a ordem recarrega e não entra na URL', async () => {
@@ -474,15 +487,6 @@ describe('Lista: ordenação e CSV', () => {
     await tabela();
     expect(objetos()).toEqual([REDE, PERDAS, HIDRO]);
   });
-
-  /** Simula o download: devolve o que foi parar no Blob e o clique no link. */
-  function prepararDownload() {
-    const criar = vi.fn<(blob: Blob) => string>(() => 'blob:editais');
-    const soltar = vi.fn();
-    const clique = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    Object.assign(URL, {createObjectURL: criar, revokeObjectURL: soltar});
-    return {soltar, clique, blob: () => criar.mock.calls[0]![0]};
-  }
 
   it('exportar CSV baixa o que está na tela: ";", BOM e na ordem da tabela', async () => {
     const {soltar, clique, blob} = prepararDownload();
@@ -677,6 +681,46 @@ describe('Lista: seleção, triagem em lote e páginas', () => {
     expect(objetos()).toEqual([REDE, PERDAS, HIDRO]);
   });
 
+  it('409 de edital com etapa registrada: o aviso do lote diz para desfazer a etapa', async () => {
+    const comEtapa = () => Promise.reject(new ErroFonte('A API respondeu 409', 409));
+    const triar = vi.fn<Fonte['triar']>(comEtapa);
+    abrirTres('', {triar});
+    await tabela();
+    marcar(REDE);
+    await triarMarcados(NAO_VAMOS);
+    expect((await avisos()).getAllByText(TRIAGEM_COM_ETAPA)).toHaveLength(1);
+    expect((await avisos()).queryByText(/Tente de novo/)).toBeNull();
+    expect(objetos()).toEqual([REDE, PERDAS, HIDRO]);
+    cleanup();
+
+    // Dois selecionados, um com etapa e um que grava: só o travado fica, com a explicação.
+    const misto = vi.fn<Fonte['triar']>((id, estado) =>
+      id === 'pncp~c' ? comEtapa() : Promise.resolve(gravada(estado)),
+    );
+    abrirTres('', {triar: misto});
+    await tabela();
+    marcar(REDE);
+    marcar(HIDRO);
+    await triarMarcados(NAO_VAMOS);
+    expect((await avisos()).getByText(TRIAGEM_COM_ETAPA)).toBeTruthy();
+    expect(objetos()).toEqual([PERDAS, HIDRO]);
+    cleanup();
+
+    // Dois travados e um que falha por outro motivo.
+    const tresFalhas = vi.fn<Fonte['triar']>(id =>
+      id === 'compesa~b' ? Promise.reject(new Error('A API respondeu 500')) : comEtapa(),
+    );
+    abrirTres('', {triar: tresFalhas});
+    await tabela();
+    for (const objeto of [REDE, PERDAS, HIDRO]) marcar(objeto);
+    await triarMarcados(NAO_VAMOS);
+    expect(
+      (await avisos()).getByText(
+        '3 não foram gravados: 2 têm etapa registrada. Desfaça a etapa no edital antes de mudar a triagem.',
+      ),
+    ).toBeTruthy();
+  });
+
   it('"Avaliando" e "Vamos participar" em lote mudam a coluna Triagem e a linha fica', async () => {
     const triar = triarOk();
     abrirTres('', {triar});
@@ -734,5 +778,230 @@ describe('Lista: seleção, triagem em lote e páginas', () => {
     await vi.waitFor(() => expect(linhas()).toHaveLength(5));
     expect(objetos()[0]).toBe('Edital 26');
     expect(endereco()).toContain('pagina=2');
+  });
+});
+
+describe('Lista: adiados', () => {
+  it('a aba "Adiados" vem depois de "Descartados", vai para a URL e pede só os adiados', async () => {
+    const adiado = edital({id_publico: 'pncp~x', objeto: 'Adutora adiada', adiado_ate: '2026-12-09'});
+    const listar = abrir('?linha=redes', resposta([adiado]));
+    await tabela();
+    expect(abas().map(a => a.textContent).at(-1)).toContain('Adiados');
+    await irParaAba('Adiados');
+    await ultimaChamada(listar, {linha: 'redes', adiados: true});
+    expect(endereco()).toBe('/editais?linha=redes&adiados=true');
+    await tabela();
+    expect(abaMarcada()).toEqual([expect.stringContaining('Adiados')]);
+    expect(within(linhaDe('Adutora adiada')).getByText('adiado até 09/12')).toBeTruthy();
+  });
+
+  it('edital triado não mostra o selo de adiado (triar apaga o adiamento)', async () => {
+    const triado = edital({
+      adiado_ate: '2026-12-09',
+      triagem: {estado: 'avaliando', motivo: null, alterado_por: 'ana', alterado_em: recente},
+    });
+    abrir('', resposta([triado]));
+    await tabela();
+    expect(screen.queryByText(/adiado até/)).toBeNull();
+  });
+});
+
+describe('Lista: visões salvas', () => {
+  const REDES_SP: Visao = {nome: 'Redes SP', consulta: 'linha=redes&uf=SP'};
+  const NOVOS_PE: Visao = {nome: 'Novos PE', consulta: 'uf=PE&novos=true'};
+  const comVisoes = (consulta: string, visoes: Visao[], parcial: Partial<Fonte> = {}) =>
+    abrir(consulta, resposta(tres), {visoes: async () => visoes, ...parcial});
+  const noDialogo = () => within(screen.getByRole('dialog', {hidden: true}));
+  const nomear = (nome: string) =>
+    fireEvent.change(noDialogo().getByLabelText(/^Nome da visão/), {target: {value: nome}});
+  const tocarNoDialogo = (papel: 'dialog' | 'alertdialog', rotulo: string) =>
+    act(async () =>
+      fireEvent.click(
+        within(screen.getByRole(papel, {hidden: true})).getByText(rotulo).closest('button') as HTMLElement,
+      ),
+    );
+  const salvarComo = async (nome: string) => {
+    fireEvent.click(botao('Salvar visão'));
+    nomear(nome);
+    await tocarNoDialogo('dialog', 'Salvar');
+  };
+
+  it('as visões salvas viram abas depois das fixas; abrir uma põe os filtros dela na URL', async () => {
+    const listar = comVisoes('?linha=perdas&ordenar=valor&sentido=desc&pagina=2', [REDES_SP, NOVOS_PE]);
+    await tabela();
+    await navegacao(0).findByRole('button', {name: 'Redes SP'});
+    expect(abas().map(a => a.textContent).slice(-3)).toEqual([
+      expect.stringContaining('Adiados'),
+      expect.stringContaining('Redes SP'),
+      expect.stringContaining('Novos PE'),
+    ]);
+    semBotao('Excluir visão');
+
+    await irParaAba('Novos PE');
+    // Os filtros de antes saem (a linha, inclusive); a ordenação fica e a página volta à 1.
+    expect(endereco()).toBe('/editais?uf=PE&novos=true&ordenar=valor&sentido=desc');
+    await ultimaChamada(listar, {ufs: ['PE'], novos: true});
+    await tabela();
+    expect(abaMarcada()).toEqual([expect.stringContaining('Novos PE')]);
+    expect(botao('Excluir visão')).toBeTruthy();
+  });
+
+  it('"Salvar visão" grava só os filtros (sem ordenação, página nem visão) e marca a aba nova', async () => {
+    const salvarVisao = vi.fn<Fonte['salvarVisao']>(async (nome, consulta) => ({nome, consulta}));
+    comVisoes(
+      '?uf=SP&linha=redes&novos=true&veredito=apto&triagem=sem&ordenar=valor&sentido=desc&pagina=2&visao=tabela',
+      [],
+      {salvarVisao},
+    );
+    await tabela();
+    await salvarComo('  Redes   novas  ');
+    expect(salvarVisao).toHaveBeenCalledExactlyOnceWith(
+      'Redes novas',
+      'linha=redes&uf=SP&novos=true&veredito=apto&triagem=sem',
+    );
+    expect(screen.queryByRole('dialog', {hidden: true})).toBeNull();
+    expect(abaMarcada()).toEqual([expect.stringContaining('Redes novas')]);
+  });
+
+  it('sem filtro nenhum a visão guarda a consulta vazia; valor fora do contrato não entra', async () => {
+    const salvarVisao = vi.fn<Fonte['salvarVisao']>(async (nome, consulta) => ({nome, consulta}));
+    comVisoes('?linha=nao-existe&uf=XX&encerra_em_dias=abc', [], {salvarVisao});
+    await tabela();
+    await salvarComo('Tudo');
+    expect(salvarVisao).toHaveBeenCalledExactlyOnceWith('Tudo', '');
+  });
+
+  it('nome vazio ou com mais de 40 caracteres não é enviado', async () => {
+    const salvarVisao = vi.fn<Fonte['salvarVisao']>();
+    comVisoes('', [], {salvarVisao});
+    await tabela();
+    await salvarComo('   ');
+    expect(noDialogo().getByText('Dê um nome à visão.')).toBeTruthy();
+    nomear('n'.repeat(41));
+    await tocarNoDialogo('dialog', 'Salvar');
+    expect(noDialogo().getByText('O nome pode ter até 40 caracteres (este tem 41).')).toBeTruthy();
+    expect(salvarVisao).not.toHaveBeenCalled();
+    nomear('n'.repeat(40));
+    await tocarNoDialogo('dialog', 'Cancelar');
+    expect(screen.queryByRole('dialog', {hidden: true})).toBeNull();
+  });
+
+  it('409 do teto de 10 visões mostra a frase da API; 422 e outras falhas, a frase própria', async () => {
+    const detalhe = 'você já tem 10 visões salvas: exclua alguma antes de salvar outra';
+    const salvarVisao = vi
+      .fn<Fonte['salvarVisao']>()
+      .mockRejectedValueOnce(new ErroFonte('A API respondeu 409', 409, detalhe))
+      .mockRejectedValueOnce(new ErroFonte('A API respondeu 422', 422))
+      .mockRejectedValueOnce(new Error('sem rede'));
+    comVisoes('', [], {salvarVisao});
+    await tabela();
+    await salvarComo('Mais uma');
+    expect(
+      noDialogo().getByText('Você já tem 10 visões salvas: exclua alguma antes de salvar outra.'),
+    ).toBeTruthy();
+    await tocarNoDialogo('dialog', 'Salvar');
+    expect(noDialogo().getByText(/^A API não aceitou este nome ou estes filtros\./)).toBeTruthy();
+    await tocarNoDialogo('dialog', 'Salvar');
+    expect(noDialogo().getByText('Não foi possível salvar a visão. Tente de novo.')).toBeTruthy();
+    semBotao('Mais uma');
+  });
+
+  it('salvar com um nome que já existe troca a consulta da aba, sem criar outra', async () => {
+    comVisoes('?uf=PE', [REDES_SP]);
+    await tabela();
+    await navegacao(0).findByRole('button', {name: 'Redes SP'});
+    await salvarComo('redes sp');
+    expect(abas().filter(a => /redes sp/i.test(a.textContent ?? ''))).toHaveLength(1);
+    expect(abaMarcada()).toEqual([expect.stringContaining('redes sp')]);
+  });
+
+  it('"Excluir visão" pede confirmação, apaga e tira a aba', async () => {
+    const apagarVisao = vi.fn<Fonte['apagarVisao']>(async () => undefined);
+    comVisoes('?linha=redes&uf=SP', [REDES_SP, NOVOS_PE], {apagarVisao});
+    await tabela();
+    fireEvent.click(await screen.findByRole('button', {name: 'Excluir visão'}));
+    expect(apagarVisao).not.toHaveBeenCalled();
+    expect(
+      within(screen.getByRole('alertdialog', {hidden: true})).getByText('Excluir a visão “Redes SP”?'),
+    ).toBeTruthy();
+    await tocarNoDialogo('alertdialog', 'Excluir');
+    expect(apagarVisao).toHaveBeenCalledExactlyOnceWith('Redes SP');
+    semBotao('Redes SP');
+    expect(aba('Novos PE')).toBeTruthy();
+    semBotao('Excluir visão');
+    // Os filtros continuam na URL: só a aba some.
+    expect(endereco()).toBe('/editais?linha=redes&uf=SP');
+  });
+
+  it('falha ao excluir devolve a aba e avisa', async () => {
+    comVisoes('?linha=redes&uf=SP', [REDES_SP], {
+      apagarVisao: async () => {
+        throw new Error('A API respondeu 500');
+      },
+    });
+    await tabela();
+    fireEvent.click(await screen.findByRole('button', {name: 'Excluir visão'}));
+    await tocarNoDialogo('alertdialog', 'Excluir');
+    expect(
+      await within(screen.getByRole('region', {hidden: true})).findByText(
+        'Não foi possível excluir a visão. Ela voltou para as abas.',
+      ),
+    ).toBeTruthy();
+    expect(aba('Redes SP')).toBeTruthy();
+  });
+
+  it('422 ao abrir uma visão mostra o aviso em português, sem quebrar; "Mostrar todos" limpa', async () => {
+    const listar = vi.fn<Fonte['listar']>(async f => {
+      if (f.linha === 'redes') throw new ErroFonte('A API respondeu 422', 422);
+      return resposta(tres);
+    });
+    renderizar(<Lista />, {
+      fonte: fonteFalsa({listar, visoes: async () => [REDES_SP]}),
+      endereco: '/editais',
+      padrao: '/editais',
+    });
+    await tabela();
+    await irParaAba('Redes SP');
+    expect(await screen.findByText('Esta visão usa um filtro que não existe mais')).toBeTruthy();
+    expect(screen.queryByText('Não foi possível carregar os editais')).toBeNull();
+    expect(abaMarcada()).toEqual([expect.stringContaining('Redes SP')]);
+    expect(botao('Excluir visão')).toBeTruthy();
+
+    fireEvent.click(botao(MOSTRAR_TODOS));
+    expect(endereco()).toBe('/editais');
+    await tabela();
+    expect(screen.queryByText(/filtro que não existe mais/)).toBeNull();
+  });
+
+  it('422 num endereço sem visão salva também avisa em português', async () => {
+    abrir('?uf=SP', resposta([]), {
+      listar: async () => {
+        throw new ErroFonte('A API respondeu 422', 422);
+      },
+    });
+    expect(await screen.findByText('Este endereço usa um filtro que não existe mais')).toBeTruthy();
+    semBotao('Tentar de novo');
+  });
+
+  it('visão com linha que saiu do contrato: a tela ignora o filtro, marca a aba e avisa', async () => {
+    const antiga: Visao = {nome: 'Drenagem', consulta: 'linha=drenagem&uf=SP'};
+    const listar = comVisoes('', [antiga]);
+    await tabela();
+    await irParaAba('Drenagem');
+    await ultimaChamada(listar, {ufs: ['SP']});
+    expect(await screen.findByText('Esta visão usa um filtro que não existe mais')).toBeTruthy();
+    expect(abaMarcada()).toEqual([expect.stringContaining('Drenagem')]);
+    await tabela();
+  });
+
+  it('falha ao ler as visões não derruba a lista', async () => {
+    abrir('', resposta(tres), {
+      visoes: async () => {
+        throw new Error('A API respondeu 500');
+      },
+    });
+    await tabela();
+    expect(abas().map(a => a.textContent).at(-1)).toContain('Adiados');
+    expect(botao('Salvar visão')).toBeTruthy();
   });
 });

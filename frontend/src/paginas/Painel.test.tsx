@@ -66,6 +66,13 @@ const linhaDe = (objeto: string) => screen.queryByRole('button', {name: new RegE
 const marcada = () => screen.getByRole('button', {current: true});
 // A prévia: o objeto do edital marcado é o título de nível 3.
 const naPrevia = () => screen.getByRole('heading', {level: 3}).textContent;
+// A linha do esgoto saiu da fila de duas e a marcação (com a prévia) passou para a de perdas.
+const esgotoSaiuDaFila = () => {
+  expect(linhaDe(ESGOTO)).toBeNull();
+  expect(linhas()).toHaveLength(1);
+  expect(marcada()).toBe(linhaDe(PERDAS));
+  expect(naPrevia()).toBe(PERDAS);
+};
 const aba = (nome: string | RegExp) => screen.getByRole('radio', {name: nome});
 const abrirAba = (nome: string | RegExp) => fireEvent.click(aba(nome));
 const tocar = (botao: string) =>
@@ -403,10 +410,7 @@ describe('Painel', () => {
 
       await tocar('Não vamos');
       expect(triar).toHaveBeenCalledWith('pncp~1', 'nao_vamos', undefined);
-      expect(linhaDe(ESGOTO)).toBeNull();
-      expect(linhas()).toHaveLength(1);
-      expect(marcada()).toBe(linhaDe(PERDAS));
-      expect(naPrevia()).toBe(PERDAS);
+      esgotoSaiuDaFila();
       expect(pressionado('Não vamos')).toBe('false');
     });
 
@@ -455,6 +459,22 @@ describe('Painel', () => {
       expect(marcada()).toBe(linhaDe(ESGOTO));
     });
 
+    it('painel_409_de_edital_com_etapa_avisa_para_desfazer_a_etapa', async () => {
+      triarCom(async () => {
+        throw new ErroFonte('A API respondeu 409', 409);
+      });
+      await pronto();
+      abrirAba('Acompanhando · 2');
+      await tocar('Não vamos');
+      expect(
+        await noAviso().findByText(
+          'Este edital tem etapa registrada: desfaça a etapa no edital antes de mudar a triagem.',
+        ),
+      ).toBeTruthy();
+      expect(noAviso().queryByText(/Não foi possível salvar a triagem/)).toBeNull();
+      expect(linhaDe('Adutora em Jundiaí')).toBeTruthy();
+    });
+
     it('painel_nao_vamos_tambem_tira_a_linha_do_acompanhando', async () => {
       triarCom(ecoar());
       await pronto();
@@ -462,6 +482,107 @@ describe('Painel', () => {
       await tocar('Não vamos');
       expect(linhaDe('Adutora em Jundiaí')).toBeNull();
       expect(marcada()).toBe(linhaDe('Reservatório em Recife'));
+    });
+  });
+
+  describe('ver depois', () => {
+    // Encerra em 5 dias (01/12): adiado, continua na fila pela regra dos 7 dias.
+    const naSemana = edital({
+      id_publico: 'pncp~3',
+      objeto: 'Hidrometria em Santos',
+      data_encerramento_proposta: '2026-12-01T08:00:00',
+    });
+    const comTres = () =>
+      painel({secoes: [{chave: 'decidir', total: 3, editais: [proximo, naSemana, distante]}]});
+    const adiarOk = () =>
+      vi.fn<Fonte['adiar']>(async (_id, ate) => ({ate, por: 'ana', em: AGORA.toISOString()}));
+
+    it('painel_ver_depois_pelo_botao_tira_o_edital_da_fila_e_o_desfazer_traz_de_volta', async () => {
+      const adiar = adiarOk();
+      const desfazerAdiar = vi.fn<Fonte['desfazerAdiar']>(async () => undefined);
+      mostrar(painel(), {adiar, desfazerAdiar});
+      await pronto();
+      await tocar('Ver depois');
+      await tocar('3 dias');
+      expect(adiar).toHaveBeenCalledExactlyOnceWith('pncp~1', '2026-11-29');
+      esgotoSaiuDaFila();
+      expect(noAviso().getByText('Adiado até 29/11.')).toBeTruthy();
+
+      await desfazer();
+      expect(desfazerAdiar).toHaveBeenCalledExactlyOnceWith('pncp~1');
+      expect(linhaDe(ESGOTO)).toBeTruthy();
+      expect(linhas()).toHaveLength(2);
+    });
+
+    it('painel_tecla_d_adia_o_marcado_por_7_dias_uma_vez_so_com_a_tecla_segurada', async () => {
+      const adiar = adiarOk();
+      mostrar(painel(), {adiar});
+      await pronto();
+      await tecla('d');
+      await act(async () => fireEvent.keyDown(document, {key: 'd', repeat: true}));
+      expect(adiar).toHaveBeenCalledExactlyOnceWith('pncp~1', '2026-12-03');
+      expect(linhaDe(ESGOTO)).toBeNull();
+      expect(linhaDe(PERDAS)).toBeTruthy();
+      expect(noAviso().getByText('Adiado até 03/12.')).toBeTruthy();
+    });
+
+    it('painel_tecla_d_com_o_foco_num_campo_de_texto_ou_em_edital_triado_nao_faz_nada', async () => {
+      const adiar = adiarOk();
+      mostrar(completo(), {adiar, triar: ecoar()});
+      await pronto();
+      const campo = document.body.appendChild(document.createElement('input'));
+      campo.focus();
+      await tecla('d', campo);
+      campo.remove();
+      expect(adiar).not.toHaveBeenCalled();
+      // Triado agora: o "Ver depois" some da prévia e a tecla não adia.
+      await tocar('Avaliando');
+      expect(screen.queryByRole('button', {name: 'Ver depois'})).toBeNull();
+      await tecla('d');
+      // Na aba dos acompanhados (todos triados) também não.
+      abrirAba('Acompanhando · 2');
+      expect(screen.queryByRole('button', {name: 'Ver depois'})).toBeNull();
+      await tecla('d');
+      expect(adiar).not.toHaveBeenCalled();
+    });
+
+    it('painel_adiado_que_encerra_em_ate_7_dias_fica_na_fila_com_o_selo', async () => {
+      mostrar(comTres(), {adiar: adiarOk()});
+      await pronto();
+      await tecla('j');
+      await tecla('d');
+      const linha = linhaDe('Hidrometria em Santos') as HTMLElement;
+      expect(linha).toBeTruthy();
+      expect(within(linha).getByText('adiado até 03/12')).toBeTruthy();
+      expect(linhas()).toHaveLength(3);
+      // A prévia mostra até quando e que ele continua na fila.
+      expect(screen.getByText('Adiado até 03/12')).toBeTruthy();
+      expect(screen.getByText(/continua na fila do Hoje/)).toBeTruthy();
+    });
+
+    it('painel_edital_que_voltou_adiado_da_api_mostra_o_selo_so_ele', async () => {
+      const voltou = {...naSemana, adiado_ate: '2026-12-09'};
+      mostrar(painel({secoes: [{chave: 'decidir', total: 2, editais: [voltou, proximo]}]}));
+      await pronto();
+      expect(
+        within(linhaDe('Hidrometria em Santos') as HTMLElement).getByText('adiado até 09/12'),
+      ).toBeTruthy();
+      expect(within(linhaDe(ESGOTO) as HTMLElement).queryByText(/adiado até/)).toBeNull();
+    });
+
+    it('painel_falha_ao_adiar_traz_a_linha_de_volta_e_avisa', async () => {
+      mostrar(painel(), {
+        adiar: async () => {
+          throw new ErroFonte('A API respondeu 500', 500);
+        },
+      });
+      await pronto();
+      await tecla('d');
+      expect(
+        await noAviso().findByText('Não foi possível salvar o "ver depois". Ele voltou ao que era.'),
+      ).toBeTruthy();
+      expect(linhaDe(ESGOTO)).toBeTruthy();
+      expect(marcada()).toBe(linhaDe(ESGOTO));
     });
   });
 

@@ -46,7 +46,8 @@ function oQueAconteceu(f: SaudeFonte): string {
   }
   // No PNCP `registros` é de uma janela (um dia e uma modalidade), não da leitura inteira:
   // mostrar o número passaria por total do dia.
-  return f.registros === null || f.fonte === 'pncp'
+  // Zero registros não é notícia ("com 0 registros" parecia defeito): fica só a conclusão.
+  return f.registros === null || f.registros === 0 || f.fonte === 'pncp'
     ? 'Leitura concluída'
     : `Leitura concluída, com ${f.registros} ${f.registros === 1 ? 'registro' : 'registros'}`;
 }

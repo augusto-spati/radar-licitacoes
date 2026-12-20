@@ -82,6 +82,13 @@ describe('Saude', () => {
     ).toEqual(['Fonte', 'Situação', 'Último dado', 'O que aconteceu', 'Pendentes']);
   });
 
+  it('leitura concluída com 0 registros diz só "Leitura concluída"', async () => {
+    mostrar([fonteLida({fonte: 'sanepar', registros: 0})]);
+    const [, , , aconteceu] = await linhaDa('Sanepar');
+    expect(within(aconteceu).getByText('Leitura concluída')).toBeTruthy();
+    expect(within(aconteceu).queryByText(/registro/)).toBeNull();
+  });
+
   it('no PNCP não mostra a contagem de registros (ela é de uma janela, não do dia)', async () => {
     mostrar([fonteLida({registros: 12})]);
     const [, , , aconteceu] = await linhaDa('PNCP');

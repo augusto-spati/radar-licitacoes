@@ -42,17 +42,24 @@ export async function confereListaDeRedes(page: Page): Promise<void> {
 export const aba = (page: Page, nome: string, papel: 'button' | 'link' = 'button'): Locator =>
   page.getByRole('navigation', {name: 'Guias'}).getByRole(papel, {name: nome, exact: true});
 
+/**
+ * Clica na `opcao` do menu que o `gatilho` abre. A página ainda pode estar chegando (uma carga
+ * ou um aviso que some redesenha a tela) e isso fecha o menu recém-aberto: reabre se ele fechou.
+ */
+export async function escolherNoMenu(gatilho: Locator, opcao: Locator): Promise<void> {
+  await expect(async () => {
+    if (!(await opcao.isVisible())) await gatilho.click();
+    await opcao.click({timeout: 2_000});
+  }).toPass({timeout: 20_000});
+}
+
 /** Escolhe um critério no seletor "Ordem" (do Hoje ou da lista). */
 export async function ordenarPor(page: Page, criterio: string): Promise<void> {
   const seletor = page.getByRole('combobox', {name: 'Ordem'});
   const opcao = page.getByRole('option', {name: `Ordem: ${criterio}`});
-  // A página ainda pode estar chegando (a fila ou a tabela recarregam depois da preferência)
-  // e isso fecha o menu recém-aberto: espera o conteúdo e reabre o menu se ele fechou.
+  // A fila ou a tabela recarregam depois da preferência: espera o conteúdo antes de abrir.
   await expect(page.getByText(/^encerra/).first()).toBeVisible();
-  await expect(async () => {
-    if (!(await opcao.isVisible())) await seletor.click();
-    await opcao.click({timeout: 2_000});
-  }).toPass({timeout: 20_000});
+  await escolherNoMenu(seletor, opcao);
   await expect(seletor).toContainText(`Ordem: ${criterio}`);
 }
 

@@ -3,6 +3,8 @@ import exemplo from './exemplo.json';
 import exemploVaiSair from './exemplo-vai-sair.json';
 import {
   ANOTACAO_MAX,
+  DETALHE_ANOTACOES_CHEIAS,
+  DETALHE_VISOES_CHEIAS,
   ITEM_CHECKLIST_MAX,
   agendaExemplo,
   alteradoHaPouco,
@@ -711,7 +713,7 @@ export function criarFonteExemplo(
       const limpo = textoValido(texto, ANOTACAO_MAX);
       exigir(id);
       const lista = anotacoes.get(id) ?? [];
-      if (lista.length >= ANOTACOES_MAX) throw erroApi(409);
+      if (lista.length >= ANOTACOES_MAX) throw erroApi(409, DETALHE_ANOTACOES_CHEIAS);
       const nova = {id: proximaAnotacao, texto: limpo, por: QUEM, em: agora().toISOString(), minha: true};
       proximaAnotacao += 1;
       anotacoes.set(id, [...lista, nova]);
@@ -748,7 +750,7 @@ export function criarFonteExemplo(
       const nova = {nome: nomeDeVisao(nome), consulta: consultaDeVisao(consulta)};
       const mesma = (v: Visao) => chaveDeVisao(v.nome) === chaveDeVisao(nova.nome);
       const jaTem = visoes.some(mesma);
-      if (!jaTem && visoes.length >= VISOES_MAX) throw erroApi(409);
+      if (!jaTem && visoes.length >= VISOES_MAX) throw erroApi(409, DETALHE_VISOES_CHEIAS);
       visoes = jaTem ? visoes.map(v => (mesma(v) ? nova : v)) : [...visoes, nova];
       return nova;
     },

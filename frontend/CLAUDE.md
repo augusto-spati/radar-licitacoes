@@ -7,10 +7,10 @@ React + Vite + Astryx 0.7.30 (versão exata em core, tema e cli). Texto da inter
 Antes de criar um componente: `astryx search`, depois `src/componentes/`; componente novo só com pedido explícito. A lista de componentes (e de pastas de `src/`) é fechada em `src/componentes.test.ts`.
 
 - **Rotas (lista fechada)**, todas em `src/rotas.tsx`, que também gera o menu lateral, na ordem em que aparecem lá:
-  - `/`: Hoje (primeiro no menu): contadores, fila de decisão e prévia do edital com a triagem
-  - `/editais`: lista de editais em tabela (no menu)
+  - `/`: Hoje (primeiro no menu): contadores, fila de decisão e prévia do edital com a triagem e o "ver depois" (tecla `D`: 7 dias)
+  - `/editais`: lista de editais em tabela (no menu); as abas são os recortes fixos (o último é "Adiados", `?adiados=true`) e, depois deles, as visões salvas de quem usa (só os filtros; a ordenação e a página não entram)
   - `/acompanhamento`: Acompanhamento (no menu, depois de "Editais"): os editais triados por etapa (Avaliando, Vamos participar, Proposta enviada, Resultado), em quadro ou em lista (`?visao=lista`), com os prazos dos próximos 7 dias; a etapa muda pelo menu do cartão
-  - `/edital/:id`: detalhe (fora do menu; com ele aberto, "Editais" fica marcado); a etapa depois de "Vamos participar" fica ao lado da triagem e o checklist, na aba `?aba=checklist`
+  - `/edital/:id`: detalhe (fora do menu; com ele aberto, "Editais" fica marcado); a etapa depois de "Vamos participar" e o "ver depois" (só sem triagem) ficam ao lado da triagem, com as anotações e o "pôr na agenda"; o checklist, na aba `?aba=checklist`; na aba Análise cada exigência tem "Está errado" (não muda o veredito)
   - Seção **Prospecção** do menu (`grupo: 'prospeccao'`):
     - `/vai-sair`: itens do Plano de Contratações Anual (PCA) dos órgãos, em tabela com filtros e CSV
     - `/contratos`: contratos a vencer (contratos do PNCP que vencem em 6 a 24 meses e os rescindidos há até 12 meses)
@@ -25,6 +25,7 @@ Antes de criar um componente: `astryx search`, depois `src/componentes/`; compon
 - **Shell fixo**: `src/componentes/Shell.tsx` (template `shell-side-nav`). Não mude a moldura nem a navegação; o menu sai de `rotas` (os sem grupo no topo, depois Prospecção e Sistema).
 - **Fronteiras** (`npm run lint`, eslint-plugin-boundaries): só `src/rotas.tsx` importa páginas (além do teste da própria página); páginas não importam páginas; componentes não importam páginas; ninguém importa arquivo `*.test.*`.
 - Só o Shell e o App leem `rotas`; página não importa `src/rotas.tsx`.
+- **Paleta de comandos** (`Ctrl K`/`Cmd K`, `src/componentes/PaletaComandos.tsx`): montada no App, ao lado do Shell, em qualquer tela; oferece as páginas do menu (o App as passa, de `rotas`) e os editais abertos, carregados só quando ela abre. Não é rota nem item de menu.
 - **Sem HTML cru** (`react/forbid-elements`): nada de `button`, `input`, `select`, `textarea`, `form`, `label`, `table`, `a`, `img`, `div`, `span`, `section`, `p`, `ul`, `li`, `h1`–`h6` fora de `src/componentes/base/`. Também nada de `style` ou `className` em elemento do DOM (`react/forbid-dom-props`).
 - **Sem outra biblioteca de UI nem CSS** (`no-restricted-imports`): MUI, antd, Chakra, Bootstrap, Tailwind, styled-components, Emotion, Mantine, Radix, Headless UI, PrimeReact, Semantic UI, Fluent UI, daisyUI, NextUI/HeroUI e shadcn são proibidos. CSS/SCSS/Sass/Less (inclusive `?inline`) só em `src/main.tsx`. Nada de cor ou medida fixa: props, `xstyle` e tokens.
 - **Dependências de runtime**: só as de `src/dependencias.test.ts`. Dependência nova só com pedido explícito, editando essa lista.

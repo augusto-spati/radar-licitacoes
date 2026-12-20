@@ -15,7 +15,14 @@ import type {
 } from './tipos';
 
 /** O erro que a fonte da API daria para esse status. */
-export const erroApi = (status: number) => new ErroFonte(`A API respondeu ${status}`, status);
+export const erroApi = (status: number, detalhe?: string) =>
+  new ErroFonte(`A API respondeu ${status}`, status, detalhe);
+
+// Os mesmos textos de radar.api.app para os tetos que a tela mostra como vieram.
+export const DETALHE_ANOTACOES_CHEIAS =
+  'o edital já tem 50 anotações: apague alguma antes de escrever outra';
+export const DETALHE_VISOES_CHEIAS =
+  'você já tem 10 visões salvas: exclua alguma antes de salvar outra';
 
 // Limites de texto do back (radar.editais.modelos).
 export const ITEM_CHECKLIST_MAX = 120;

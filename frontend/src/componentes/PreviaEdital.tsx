@@ -17,6 +17,7 @@ import type {UsoTriagem} from '../dados/useTriagem';
 import {Carregando} from './EstadoCarga';
 import {FatosEdital} from './FatosEdital';
 import {TriagemEdital} from './TriagemEdital';
+import {VerDepois} from './VerDepois';
 
 type Props = {
   /** O edital marcado na fila; null com a fila vazia. */
@@ -24,6 +25,8 @@ type Props = {
   agora: Date;
   triagem: UsoTriagem;
   hrefCompleto: string;
+  /** "Ver depois" do edital marcado: até quando está adiado e como mudar. Sem ele, não aparece. */
+  adiamento?: {ate: string | null; aoMudar: (ate: string | null) => void};
 };
 
 // O que precisa de atenção vem primeiro; o informativo não entra no resumo.
@@ -98,7 +101,8 @@ function fraseDoOrgao(historico: Historico, linhas: readonly string[]): string |
   return `${contratou} Desconto mediano de quem venceu: ${formatarPercentual(regua.mediana)}.`;
 }
 
-function Conteudo({edital, agora, triagem, hrefCompleto}: Props & {edital: EditalResumo}) {
+function Conteudo(props: Props & {edital: EditalResumo}) {
+  const {edital, agora, triagem, hrefCompleto, adiamento} = props;
   const fonte = useFonte();
   const id = edital.id_publico;
   const analise = useCarga(() => fonte.analise(id), id);
@@ -133,6 +137,15 @@ function Conteudo({edital, agora, triagem, hrefCompleto}: Props & {edital: Edita
         triagem={triagem.de(edital)}
         aoMudar={(estado, motivo) => triagem.mudar(edital, estado, motivo)}
       />
+      {/* Só para quem ainda não foi triado: a API recusa adiar edital com triagem. */}
+      {adiamento !== undefined && triagem.de(edital) === null && (
+        <VerDepois
+          edital={edital}
+          adiadoAte={adiamento.ate}
+          agora={agora}
+          aoMudar={adiamento.aoMudar}
+        />
+      )}
     </VStack>
   );
 }

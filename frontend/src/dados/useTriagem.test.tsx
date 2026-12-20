@@ -55,6 +55,24 @@ describe('useTriagem', () => {
     expect(result.current.de(comTriagem)).toEqual(anterior);
   });
 
+  it('409 (edital com etapa registrada) volta e devolve "etapa"', async () => {
+    const anterior = servidor('participar');
+    const comTriagem = edital({triagem: anterior});
+    const recusar = () => Promise.reject(new ErroFonte('A API respondeu 409', 409));
+    const {result} = montar({triar: recusar, limparTriagem: recusar});
+    let r = '';
+    await act(async () => {
+      r = await result.current.mudar(comTriagem, 'nao_vamos');
+    });
+    expect(r).toBe('etapa');
+    expect(result.current.de(comTriagem)).toEqual(anterior);
+    await act(async () => {
+      r = await result.current.mudar(comTriagem, null);
+    });
+    expect(r).toBe('etapa');
+    expect(result.current.de(comTriagem)).toEqual(anterior);
+  });
+
   // Dois toques seguidos no mesmo edital (Avaliando e logo Vamos participar), com as
   // respostas de triar na ordem dada.
   function tocarDuasVezes(primeira: Promise<Triagem>, segunda: Promise<Triagem>) {

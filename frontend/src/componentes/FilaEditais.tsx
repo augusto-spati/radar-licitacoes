@@ -15,6 +15,7 @@ import type {UsoTriagem} from '../dados/useTriagem';
 import {SeloAConferir, SeloAderencia, SeloEncaixe} from './SeloAderencia';
 import {SeloAlterado} from './SeloAlterado';
 import {TokensLinhas} from './TokensLinhas';
+import {SeloAdiado} from './VerDepois';
 
 type Props = {
   editais: EditalResumo[];
@@ -27,6 +28,8 @@ type Props = {
   hrefDe: (e: EditalResumo) => string;
   /** Com ela vale a triagem do último toque: quem acabou de ser triado deixa de ser "novo". */
   triagem?: UsoTriagem;
+  /** Com ela vale o "ver depois" do último toque; sem ela, o `adiado_ate` que veio da API. */
+  adiadoAte?: (e: EditalResumo) => string | null;
 };
 
 // Até 3 dias o prazo fica em vermelho; até o fim da reta final (7 dias), em amarelo.
@@ -43,9 +46,15 @@ export function corDoPrazo(
   return dias <= DIAS_RETA_FINAL ? 'yellow' : 'gray';
 }
 
-type PropsSelos = {edital: EditalResumo; agora: Date; comAderencia: boolean; triado: boolean};
+type PropsSelos = {
+  edital: EditalResumo;
+  agora: Date;
+  comAderencia: boolean;
+  triado: boolean;
+  adiadoAte: string | null;
+};
 
-function Selos({edital, agora, comAderencia, triado}: PropsSelos) {
+function Selos({edital, agora, comAderencia, triado, adiadoAte}: PropsSelos) {
   return (
     <HStack gap={1} vAlign="center" wrap="wrap">
       <Token
@@ -63,6 +72,8 @@ function Selos({edital, agora, comAderencia, triado}: PropsSelos) {
         <Token label="novo" size="sm" color="blue" />
       )}
       <SeloAlterado mudouEm={edital.mudou_em} agora={agora} />
+      {/* Adiado que continua na fila: voltou pela regra dos 7 dias. Triar apaga o adiamento. */}
+      {!triado && <SeloAdiado ate={adiadoAte} />}
     </HStack>
   );
 }
@@ -70,6 +81,7 @@ function Selos({edital, agora, comAderencia, triado}: PropsSelos) {
 /** Fila de editais em linhas: objeto, órgão e local, e os selos (prazo, aderência, valor). */
 export function FilaEditais(props: Props) {
   const {editais, agora, comAderencia, selecionado, aoSelecionar, hrefDe, triagem} = props;
+  const adiadoAte = props.adiadoAte ?? ((e: EditalResumo) => e.adiado_ate ?? null);
   const triado = (e: EditalResumo) => (triagem ? triagem.de(e) : e.triagem) !== null;
   return (
     <List hasDividers density="compact">
@@ -90,7 +102,13 @@ export function FilaEditais(props: Props) {
               <Text type="supporting" color="secondary" maxLines={1}>
                 {`${e.orgao_nome} · ${localidadeDoEdital(e)}`}
               </Text>
-              <Selos edital={e} agora={agora} comAderencia={comAderencia} triado={triado(e)} />
+              <Selos
+                edital={e}
+                agora={agora}
+                comAderencia={comAderencia}
+                triado={triado(e)}
+                adiadoAte={adiadoAte(e)}
+              />
             </VStack>
           }
         />

@@ -19,6 +19,7 @@ import {FilaEditais} from '../componentes/FilaEditais';
 import {OrdemCriterios} from '../componentes/OrdemCriterios';
 import {PreviaEdital} from '../componentes/PreviaEdital';
 import {useMudarTriagem} from '../componentes/TriagemEdital';
+import {DIAS_DA_TECLA, ficaNaFila, useMudarAdiamento} from '../componentes/VerDepois';
 import {useFonte} from '../dados/FonteContext';
 import {
   DIAS_DECIDIR,
@@ -26,8 +27,10 @@ import {
   ROTULOS_TRIAGEM,
   formatarDataHora,
   formatarPrazo,
+  hojeEmBrasilia,
   idNaFonte,
   localidade,
+  somarDias,
 } from '../dados/formatos';
 import type {
   Painel as DadosPainel,
@@ -36,6 +39,7 @@ import type {
   SecaoDoPainel,
   TalvezInteresse,
 } from '../dados/tipos';
+import {type UsoAdiamentos, useAdiamentos} from '../dados/useAdiamentos';
 import {useAtalhosTriagem} from '../dados/useAtalhosTriagem';
 import {useCarga} from '../dados/useCarga';
 import {type UsoPrioridade, usePrioridade} from '../dados/usePrioridade';
@@ -218,17 +222,20 @@ type PropsFila = {
   dados: DadosPainel;
   aba: Exclude<Aba, 'talvez'>;
   triagem: UsoTriagem;
+  adiamentos: UsoAdiamentos;
   /** Tela estreita: sem prévia, a linha abre o edital. */
   estreita: boolean;
 };
 
-// A fila de uma aba e a prévia do edital marcado. "Não vamos" tira a linha na hora (na aba
-// de decidir) e a marcação passa para a linha que ocupou o lugar.
-function FilaComPrevia({dados, aba, triagem, estreita}: PropsFila) {
+// A fila de uma aba e a prévia do edital marcado. "Não vamos" e "ver depois" tiram a linha na
+// hora e a marcação passa para a linha que ocupou o lugar. O adiado que encerra em até 7 dias
+// continua na fila (a regra da API), com o selo "adiado até".
+function FilaComPrevia({dados, aba, triagem, adiamentos, estreita}: PropsFila) {
   const agora = new Date();
   const {chaves, vazio, hrefLista, rotuloLista} = ABAS[aba];
   const {editais, total} = daAba(dados, chaves);
-  const visiveis = editais.filter(e => triagem.de(e)?.estado !== 'nao_vamos');
+  const adiadoAgora = (e: EditalResumo) => adiamentos.aqui(e) !== null && !ficaNaFila(e, agora);
+  const visiveis = editais.filter(e => triagem.de(e)?.estado !== 'nao_vamos' && !adiadoAgora(e));
   const [marcado, setMarcado] = useState<{id: string; indice: number} | null>(null);
   // O marcado saiu da fila (foi descartado): fica a linha que ocupou o lugar dele.
   const indice = marcado === null ? 0 : visiveis.findIndex(e => e.id_publico === marcado.id);
@@ -254,6 +261,8 @@ function FilaComPrevia({dados, aba, triagem, estreita}: PropsFila) {
     aoMudar: (estado, motivo) =>
       atual === null ? Promise.resolve('obsoleto') : triagem.mudar(atual, estado, motivo),
   });
+  const mudarAdiamento = useMudarAdiamento(adiamentos);
+  const adiavel = atual !== null && triagem.de(atual) === null;
   useAtalhosTriagem({
     ids: estreita ? [] : visiveis.map(e => e.id_publico),
     selecionado: estreita ? null : (atual?.id_publico ?? null),
@@ -262,6 +271,10 @@ function FilaComPrevia({dados, aba, triagem, estreita}: PropsFila) {
       selecionar(id);
     },
     aoTriar: mudar,
+    // A tecla D adia por 7 dias; edital triado não tem "ver depois".
+    aoAdiar: adiavel
+      ? () => mudarAdiamento(atual, somarDias(hojeEmBrasilia(agora), DIAS_DA_TECLA))
+      : undefined,
   });
 
   const previa = estreita ? null : (
@@ -270,6 +283,11 @@ function FilaComPrevia({dados, aba, triagem, estreita}: PropsFila) {
       agora={agora}
       triagem={triagem}
       hrefCompleto={atual === null ? '/editais' : hrefEdital(atual.id_publico)}
+      adiamento={
+        atual === null
+          ? undefined
+          : {ate: adiamentos.de(atual), aoMudar: ate => mudarAdiamento(atual, ate)}
+      }
     />
   );
   if (visiveis.length === 0) {
@@ -287,6 +305,7 @@ function FilaComPrevia({dados, aba, triagem, estreita}: PropsFila) {
             aoSelecionar={estreita ? undefined : selecionar}
             hrefDe={e => hrefEdital(e.id_publico)}
             triagem={triagem}
+            adiadoAte={adiamentos.de}
           />
         }
         previa={previa}
@@ -302,12 +321,13 @@ function FilaComPrevia({dados, aba, triagem, estreita}: PropsFila) {
 type PropsConteudo = {
   dados: DadosPainel;
   triagem: UsoTriagem;
+  adiamentos: UsoAdiamentos;
   prioridade: UsoPrioridade;
   /** Recarregando com a ordem nova: a fila atual fica na tela, marcada como ocupada. */
   atualizando: boolean;
 };
 
-function Conteudo({dados, triagem, prioridade, atualizando}: PropsConteudo) {
+function Conteudo({dados, triagem, adiamentos, prioridade, atualizando}: PropsConteudo) {
   // A aba da fila vai na URL (`?fila=acompanhando`): voltar do edital cai na mesma aba.
   const [consulta, setConsulta] = useSearchParams();
   const pedida = consulta.get(FILA);
@@ -362,7 +382,14 @@ function Conteudo({dados, triagem, prioridade, atualizando}: PropsConteudo) {
           <TalvezInteresseDaFila agora={new Date()} />
         ) : (
           // A chave zera a marcação ao trocar de aba.
-          <FilaComPrevia key={aba} dados={dados} aba={aba} triagem={triagem} estreita={estreita} />
+          <FilaComPrevia
+            key={aba}
+            dados={dados}
+            aba={aba}
+            triagem={triagem}
+            adiamentos={adiamentos}
+            estreita={estreita}
+          />
         )}
       </VStack>
     </VStack>
@@ -402,6 +429,7 @@ function PainelCarregado() {
   );
   // Um só para a página: o "Desfazer" de uma linha que já sumiu ainda passa por aqui.
   const triagem = useTriagem();
+  const adiamentos = useAdiamentos();
   return (
     <Layout
       header={
@@ -430,6 +458,7 @@ function PainelCarregado() {
             <Conteudo
               dados={carga.dados}
               triagem={triagem}
+              adiamentos={adiamentos}
               prioridade={prioridade}
               atualizando={atualizando}
             />

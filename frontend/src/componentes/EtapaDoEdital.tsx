@@ -1,7 +1,5 @@
 import {type ReactNode, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
-import {Dialog, DialogHeader} from '@astryxdesign/core/Dialog';
-import {Layout, LayoutContent, LayoutFooter} from '@astryxdesign/core/Layout';
 import {RadioList, RadioListItem} from '@astryxdesign/core/RadioList';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Heading, Text} from '@astryxdesign/core/Text';
@@ -14,6 +12,7 @@ import {
   type ResultadoEtapa,
   type UsoEtapas,
 } from '../dados/useEtapas';
+import {DialogoFormulario} from './DialogoFormulario';
 import {useAvisoDesfazer} from './TriagemEdital';
 
 type Motivo = NonNullable<Acompanhamento['motivo']>;
@@ -101,24 +100,15 @@ function DialogoPerdemos({aoRegistrar, aoFechar}: PropsDialogo) {
       />
     </VStack>
   );
-  // A moldura do diálogo de formulário do Astryx (`DialogFormDialog`): título, campos e rodapé.
   return (
-    <Dialog isOpen onOpenChange={aberto => !aberto && aoFechar()} purpose="form">
-      <Layout
-        header={
-          <DialogHeader title="Resultado: perdemos" subtitle="Por que perdemos este edital?" />
-        }
-        content={<LayoutContent>{campos}</LayoutContent>}
-        footer={
-          <LayoutFooter>
-            <HStack gap={2} hAlign="end">
-              <Button label="Cancelar" variant="secondary" onClick={aoFechar} />
-              <Button label="Registrar resultado" variant="primary" onClick={registrar} />
-            </HStack>
-          </LayoutFooter>
-        }
-      />
-    </Dialog>
+    <DialogoFormulario
+      titulo="Resultado: perdemos"
+      subtitulo="Por que perdemos este edital?"
+      rotuloConfirmar="Registrar resultado"
+      aoConfirmar={registrar}
+      aoFechar={aoFechar}>
+      {campos}
+    </DialogoFormulario>
   );
 }
 

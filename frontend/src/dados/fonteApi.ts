@@ -17,10 +17,38 @@ import type {
 
 export class ErroFonte extends Error {
   status?: number;
-  constructor(mensagem: string, status?: number) {
+  /** O `detail` da resposta de erro da API (uma frase em português), quando ela mandou um. */
+  detalhe?: string;
+  constructor(mensagem: string, status?: number, detalhe?: string) {
     super(mensagem);
     this.name = 'ErroFonte';
     this.status = status;
+    this.detalhe = detalhe;
+  }
+}
+
+/** O status do erro, se ele veio da API (`ErroFonte`); senão `undefined`. */
+export const statusDoErro = (erro: unknown): number | undefined =>
+  erro instanceof ErroFonte ? erro.status : undefined;
+
+/**
+ * A frase a mostrar para uma recusa da API: o `detail` dela (que chega em minúscula e sem
+ * ponto) como frase, ou `padrao` quando o erro não trouxe nenhum.
+ */
+export function mensagemDoErro(erro: unknown, padrao: string): string {
+  const detalhe = erro instanceof ErroFonte ? (erro.detalhe ?? '') : '';
+  if (detalhe === '') return padrao;
+  const frase = detalhe.charAt(0).toUpperCase() + detalhe.slice(1);
+  return /[.!?]$/.test(frase) ? frase : `${frase}.`;
+}
+
+// O `detail` de um erro da API quando é texto (o 422 do FastAPI manda uma lista: fica de fora).
+async function detalheDe(resposta: Response): Promise<string | undefined> {
+  try {
+    const corpo = (await resposta.json()) as {detail?: unknown};
+    return typeof corpo.detail === 'string' ? corpo.detail : undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -117,7 +145,13 @@ async function lerPlanilha(id: string): Promise<Planilha | null> {
 
 async function escrever(caminho: string, init: RequestInit): Promise<Response> {
   const resposta = await buscar(caminho, init);
-  if (!resposta.ok) throw new ErroFonte(`A API respondeu ${resposta.status}`, resposta.status);
+  if (!resposta.ok) {
+    throw new ErroFonte(
+      `A API respondeu ${resposta.status}`,
+      resposta.status,
+      await detalheDe(resposta),
+    );
+  }
   return resposta;
 }
 

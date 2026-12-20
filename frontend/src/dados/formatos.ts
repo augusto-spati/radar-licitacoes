@@ -77,6 +77,9 @@ export const formatarData = (iso: string | null): string =>
 export const formatarDia = (dia: string | null): string =>
   dia === null ? '—' : dia.split('-').reverse().join('/');
 
+/** Data sem hora da API ("2026-12-10") como "10/12", para selo e aviso curtos. */
+export const formatarDiaMes = (dia: string): string => dia.split('-').reverse().slice(0, 2).join('/');
+
 /**
  * Prazo do processo em uma linha: "10/12/2026 às 09:30", "de 01/12/2026 a 05/12/2026",
  * "até 3 dias úteis antes da abertura". Data e prazo relativo juntos saem os dois.

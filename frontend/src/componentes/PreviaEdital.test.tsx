@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {useState} from 'react';
-import {act, fireEvent, screen} from '@testing-library/react';
+import {act, cleanup, fireEvent, screen} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 import {Button} from '@astryxdesign/core/Button';
 import {VStack} from '@astryxdesign/core/Stack';
@@ -34,10 +34,19 @@ const historico = (total: number, reguas: Historico['reguas'] = []) =>
   ({total, reguas}) as Historico;
 
 // A prévia com a triagem de verdade (useTriagem sobre a fonte falsa).
+const aoAdiar = vi.fn<(ate: string | null) => void>();
 function Previa({e}: {e: EditalResumo | null}) {
   const triagem = useTriagem();
   const href = e === null ? '/editais' : `/edital/${encodeURIComponent(e.id_publico)}`;
-  return <PreviaEdital edital={e} agora={new Date()} triagem={triagem} hrefCompleto={href} />;
+  return (
+    <PreviaEdital
+      edital={e}
+      agora={new Date()}
+      triagem={triagem}
+      hrefCompleto={href}
+      adiamento={{ate: e?.adiado_ate ?? null, aoMudar: aoAdiar}}
+    />
+  );
 }
 
 const montar = (e: EditalResumo | null, parcial: Partial<Fonte> = {}) =>
@@ -73,13 +82,47 @@ describe('PreviaEdital', () => {
     montar(adutora);
     await pronta();
     expect(screen.getByText('Propostas até')).toBeTruthy();
-    expect(screen.getByText('encerra em 14 dias · 10/12')).toBeTruthy();
+    // O prazo cabe numa linha: a data inteira fica só na linha de apoio.
+    expect(screen.getByText('encerra em 14 dias')).toBeTruthy();
+    expect(screen.queryByText(/· 10\/12$/)).toBeNull();
     expect(screen.getByText('10/12/2026 08:00')).toBeTruthy();
     expect(screen.getByText('Valor estimado')).toBeTruthy();
     expect(screen.getByText('R$ 1,00 mi')).toBeTruthy();
     expect(screen.queryByText('Encaixe com a FR')).toBeNull();
     expect(screen.queryByRole('progressbar')).toBeNull();
     expect(screen.queryByText('Corte provável')).toBeNull();
+  });
+
+  it('"Ver depois" aparece no edital sem triagem e adia pelo atalho', async () => {
+    aoAdiar.mockClear();
+    montar(adutora);
+    await pronta();
+    fireEvent.click(screen.getByRole('button', {name: 'Ver depois'}));
+    fireEvent.click(screen.getByRole('button', {name: '14 dias'}));
+    expect(aoAdiar).toHaveBeenCalledExactlyOnceWith('2026-12-10');
+  });
+
+  it('edital adiado mostra até quando e "Desfazer"', async () => {
+    aoAdiar.mockClear();
+    montar({...adutora, adiado_ate: '2026-12-09'});
+    await pronta();
+    expect(screen.getByText('Adiado até 09/12')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', {name: 'Desfazer'}));
+    expect(aoAdiar).toHaveBeenCalledExactlyOnceWith(null);
+  });
+
+  it('com triagem o "Ver depois" não aparece; ao triar, ele some', async () => {
+    const triagem = {estado: 'avaliando', motivo: null, alterado_por: 'ana', alterado_em: ''} as const;
+    montar({...adutora, triagem});
+    await pronta();
+    expect(screen.queryByRole('button', {name: 'Ver depois'})).toBeNull();
+    cleanup();
+
+    montar(adutora);
+    await pronta();
+    expect(screen.getByRole('button', {name: 'Ver depois'})).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByRole('button', {name: 'Avaliando'})));
+    expect(screen.queryByRole('button', {name: 'Ver depois'})).toBeNull();
   });
 
   it('sem data de encerramento o prazo fica sem a linha de apoio', async () => {

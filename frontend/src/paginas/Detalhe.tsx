@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {useLocation, useParams, useSearchParams} from 'react-router';
-import {ExternalLink} from 'lucide-react';
+import {CalendarPlus, ExternalLink} from 'lucide-react';
 import {BreadcrumbItem, Breadcrumbs} from '@astryxdesign/core/Breadcrumbs';
 import {Button} from '@astryxdesign/core/Button';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
@@ -12,7 +12,9 @@ import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Tab, TabList} from '@astryxdesign/core/TabList';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {TextArea} from '@astryxdesign/core/TextArea';
+import {useToast} from '@astryxdesign/core/Toast';
 import {Aderencia} from '../componentes/Aderencia';
+import {AnotacoesEdital} from '../componentes/AnotacoesEdital';
 import {ChecklistEdital} from '../componentes/ChecklistEdital';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {EtapaDoEdital, useMudarEtapa} from '../componentes/EtapaDoEdital';
@@ -29,6 +31,8 @@ import {SeloFonte} from '../componentes/SeloFonte';
 import {SeloMercado} from '../componentes/SeloMercado';
 import {TokensLinhas} from '../componentes/TokensLinhas';
 import {TriagemEdital} from '../componentes/TriagemEdital';
+import {useMudarAdiamento, VerDepois} from '../componentes/VerDepois';
+import {baixarArquivo} from '../dados/csv';
 import {useFonte} from '../dados/FonteContext';
 import {
   corteProvavel,
@@ -43,6 +47,7 @@ import {
   valorComOrigem,
 } from '../dados/formatos';
 import type {Analise, EditalDetalhe, Historico, PrazoProcesso} from '../dados/tipos';
+import {useAdiamentos} from '../dados/useAdiamentos';
 import {type Carga, useCarga} from '../dados/useCarga';
 import {useEtapas} from '../dados/useEtapas';
 import {type ResultadoTriagem, type UsoTriagem, useTriagem} from '../dados/useTriagem';
@@ -223,6 +228,34 @@ const TIPOS_DE_PRAZO: Record<PrazoProcesso['tipo'], string> = {
   sessao: 'Sessão pública',
 };
 
+// "Pôr na agenda": o `.ics` com os prazos do edital, buscado com a sessão e baixado aqui.
+function PorNaAgenda({id}: {id: string}) {
+  const fonte = useFonte();
+  const mostrar = useToast();
+  const baixar = () =>
+    fonte.agendaDoEdital(id).then(
+      arquivo => baixarArquivo(`prazos-${idNaFonte(id).replace(/[^\w-]+/g, '-')}.ics`, arquivo),
+      () =>
+        void mostrar({
+          type: 'error',
+          body: 'Não foi possível baixar a agenda. Tente de novo.',
+          uniqueID: `agenda-${id}`,
+        }),
+    );
+  return (
+    <HStack gap={2}>
+      <Button
+        label="Pôr na agenda"
+        variant="secondary"
+        size="lg"
+        icon={<Icon icon={CalendarPlus} />}
+        tooltip="Baixa os prazos deste edital num arquivo de calendário (.ics)"
+        clickAction={baixar}
+      />
+    </HStack>
+  );
+}
+
 // Prazos do processo lidos pela IA e o encerramento das propostas, que vem da fonte.
 function Prazos({edital, analise}: {edital: EditalDetalhe; analise: Carga<Analise | null>}) {
   const lidos = analise.estado === 'pronto' && analise.dados !== null ? analise.dados.prazos_processo : [];
@@ -243,6 +276,7 @@ function Prazos({edital, analise}: {edital: EditalDetalhe; analise: Carga<Analis
           {formatarDataHora(edital.data_encerramento_proposta)}
         </MetadataListItem>
       </MetadataList>
+      <PorNaAgenda id={edital.id_publico} />
     </VStack>
   );
 }
@@ -324,14 +358,32 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
   const etapas = useEtapas();
   const mudarEtapa = useMudarEtapa(etapas);
   const etapa = etapas.de(id, edital.acompanhamento ?? null);
+  // "Ver depois" é só para quem ainda não foi triado (a API recusa com 409 e triar o apaga).
+  const adiamentos = useAdiamentos();
+  // Sem aviso de sucesso: o controle fica na tela, com "Adiado até" e "Desfazer".
+  const mudarAdiamento = useMudarAdiamento(adiamentos, false);
+  const triagemAtual = triagem.de(edital);
   const decisao = (
     <VStack gap={6}>
-      <TriagemDoDetalhe edital={edital} triagem={triagem} comEtapa={etapa !== null} />
-      {triagem.de(edital)?.estado === 'participar' && (
+      <VStack gap={3}>
+        <TriagemDoDetalhe edital={edital} triagem={triagem} comEtapa={etapa !== null} />
+        {triagemAtual === null && (
+          <VerDepois
+            edital={edital}
+            adiadoAte={adiamentos.de(edital)}
+            agora={new Date()}
+            aoMudar={ate => mudarAdiamento(edital, ate)}
+          />
+        )}
+      </VStack>
+      {triagemAtual?.estado === 'participar' && (
         <EtapaDoEdital atual={etapa} aoMudar={mudanca => mudarEtapa(id, etapa, mudanca)} />
       )}
     </VStack>
   );
+  // As anotações ficam na coluna lateral; na tela estreita descem para depois das abas, para
+  // não empurrar a análise para longe.
+  const anotacoes = <AnotacoesEdital id={id} />;
   const prazosEDados = (
     <VStack gap={6}>
       <Prazos edital={edital} analise={analise.carga} />
@@ -354,7 +406,7 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
       </TabList>
       {aba === 'analise' && (
         <VStack gap={6}>
-          <Aderencia carga={analise.carga} onTentarDeNovo={analise.tentarDeNovo} />
+          <Aderencia id={id} carga={analise.carga} onTentarDeNovo={analise.tentarDeNovo} />
           {edital.aderencia && <PontuacaoAderencia aderencia={edital.aderencia} />}
           <VStack gap={2}>
             <Heading level={2}>Objeto</Heading>
@@ -366,6 +418,7 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
       {aba === 'planilha' && <PlanilhaEdital id={id} />}
       {aba === 'impugnacao' && <ContestaveisDoEdital id={id} />}
       {aba === 'checklist' && <ChecklistEdital id={id} />}
+      {estreita && anotacoes}
       {estreita && prazosEDados}
     </VStack>
   );
@@ -378,6 +431,7 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
           <LayoutPanel label="Decisão, prazos e dados" width={380} hasDivider padding={6}>
             <VStack gap={6}>
               {decisao}
+              {anotacoes}
               {prazosEDados}
             </VStack>
           </LayoutPanel>
@@ -389,7 +443,8 @@ function Conteudo({edital}: {edital: EditalDetalhe}) {
 
 // A partir do template `work-item-detail`: trilha de volta, o objeto como título, a faixa de
 // fatos, as abas (análise, preços e concorrência, planilha, impugnação, checklist) e, ao lado,
-// a decisão (triagem e etapa), os prazos e os dados do edital.
+// a decisão (triagem, "ver depois" e etapa), as anotações, os prazos (com "pôr na agenda") e os
+// dados do edital.
 export function Detalhe() {
   const fonte = useFonte();
   const id = useIdDoEdital();

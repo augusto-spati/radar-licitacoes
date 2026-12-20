@@ -13,6 +13,7 @@ import type {Fonte} from '../dados/fonte';
 import {FonteContext} from '../dados/FonteContext';
 import {ATRIBUICAO_DIARIOS} from '../dados/formatos';
 import type {
+  Analise,
   CartaoAcompanhamento,
   Criterio,
   EditalDetalhe,
@@ -319,3 +320,36 @@ export function simularDialogo() {
   });
   afterEach(() => vi.unstubAllGlobals());
 }
+
+/** Simula o download pelo link temporário: devolve o Blob baixado, o link clicado e o clique. */
+export function prepararDownload() {
+  const criar = vi.fn<(blob: Blob) => string>(() => 'blob:editais');
+  const soltar = vi.fn();
+  const clique = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  Object.assign(URL, {createObjectURL: criar, revokeObjectURL: soltar});
+  return {
+    soltar,
+    clique,
+    blob: () => criar.mock.calls[0]![0],
+    nome: () => (clique.mock.contexts[0] as HTMLAnchorElement).download,
+  };
+}
+
+/** Análise "a verificar" lida de um documento, sem itens: cada teste põe os seus em `parcial`. */
+export const analiseSemItens = (idPublico: string, parcial: Partial<Analise> = {}): Analise => ({
+  id_publico: idPublico,
+  modelo: 'amazon.nova-lite-v1:0',
+  versao_prompt: 'v1',
+  criada_em: '2026-11-27T12:05:00+00:00',
+  veredito: 'verificar',
+  incompleta: false,
+  aviso: 'Segundo o que foi extraído do edital por IA.',
+  documentos_lidos: 1,
+  documentos_disponiveis: 1,
+  itens: [],
+  riscos: [],
+  prazos_processo: [],
+  documentos: [],
+  contestacoes: [],
+  ...parcial,
+});

@@ -7,6 +7,7 @@ import ptBR from '@astryxdesign/core/locales/pt-BR.generated.js';
 import {Theme} from '@astryxdesign/core/theme';
 import {neutralTheme} from '@astryxdesign/theme-neutral/built';
 import {Carregando} from './componentes/EstadoCarga';
+import {PaletaComandos} from './componentes/PaletaComandos';
 import {Shell} from './componentes/Shell';
 import {rotas} from './rotas';
 
@@ -18,6 +19,8 @@ export function LinkDoRoteador({href = '/', ...resto}: PropsDoLink) {
 }
 
 const MARCA = 'Radar FR';
+// As páginas que a paleta de comandos (Ctrl K) oferece: as do menu, na ordem dele.
+const PAGINAS_DO_MENU = rotas.filter(rota => rota.noMenu);
 
 /** Título da aba por rota ("Edital · Radar FR"): leitor de tela, abas e histórico distinguem as páginas. */
 export function tituloDaRota(pathname: string): string {
@@ -54,6 +57,8 @@ export function App() {
                   </Routes>
                 </Suspense>
               </Shell>
+              {/* Fora do Shell (a moldura não muda): a paleta abre por cima de qualquer tela. */}
+              <PaletaComandos paginas={PAGINAS_DO_MENU} />
             </LinkProvider>
           </HashRouter>
         </LayerProvider>

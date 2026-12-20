@@ -7,7 +7,12 @@ import {ToggleButton, ToggleButtonGroup} from '@astryxdesign/core/ToggleButton';
 import {borderVars, colorVars, spacingVars} from '@astryxdesign/core/theme/tokens.stylex';
 import {ROTULOS_TRIAGEM, quemTriou} from '../dados/formatos';
 import type {EstadoTriagem, Triagem} from '../dados/tipos';
-import type {ResultadoTriagem} from '../dados/useTriagem';
+import {
+  ehFalhaDeTriagem,
+  type FalhaDeTriagem,
+  type ResultadoTriagem,
+  TRIAGEM_COM_ETAPA,
+} from '../dados/useTriagem';
 
 type Props = {
   idPublico: string;
@@ -21,9 +26,10 @@ type Props = {
 };
 
 const DESFAZER_MS = 10_000;
-const FALHAS: Record<'erro' | 'limite', string> = {
+const FALHAS: Record<FalhaDeTriagem, string> = {
   erro: 'Não foi possível salvar a triagem. Ela voltou ao que era.',
   limite: 'Muitas alterações seguidas. Espere alguns segundos e tente de novo.',
+  etapa: TRIAGEM_COM_ETAPA,
 };
 
 const estilos = stylex.create({
@@ -132,7 +138,7 @@ export function useMudarTriagem({idPublico, triagem, aoMudar}: Props) {
   const chave = `triagem-${idPublico}`;
   const conferir = (resultado: ResultadoTriagem) => {
     // 'obsoleto' (resposta superada por um toque mais novo) não avisa: quem manda é o último.
-    if (resultado === 'erro' || resultado === 'limite') aviso.falhou(chave, FALHAS[resultado]);
+    if (ehFalhaDeTriagem(resultado)) aviso.falhou(chave, FALHAS[resultado]);
   };
 
   const mudar = (novo: EstadoTriagem | null) => {

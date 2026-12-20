@@ -22,7 +22,7 @@ function Fato({rotulo, valor, apoio}: {rotulo: string; valor: string; apoio?: st
       <Text type="supporting" color="secondary">
         {rotulo}
       </Text>
-      <Text type="body" weight="semibold">
+      <Text type="body" weight="semibold" textWrap="nowrap">
         {valor}
       </Text>
       {apoio !== undefined && (
@@ -40,9 +40,11 @@ export function FatosEdital({edital, agora, corte}: Props) {
   return (
     <Card variant="muted" padding={4}>
       <Grid columns={COLUNAS} gap={4}>
+        {/* A data inteira vai na linha de apoio: o valor fica só com o "encerra em N dias", que
+            cabe numa linha mesmo na coluna de 130 px (a prévia do Hoje e o celular). */}
         <Fato
           rotulo="Propostas até"
-          valor={formatarPrazo(encerra, agora, edital.prazo_a_confirmar)}
+          valor={formatarPrazo(encerra, agora, edital.prazo_a_confirmar).split(' · ')[0]}
           apoio={encerra === null ? undefined : formatarDataHora(encerra)}
         />
         <Fato rotulo="Valor estimado" valor={valorDoEdital(edital)} />

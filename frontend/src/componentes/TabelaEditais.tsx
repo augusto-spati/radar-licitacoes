@@ -36,10 +36,11 @@ import {
   valorDoEdital,
 } from '../dados/formatos';
 import type {EditalResumo, EstadoTriagem, Triagem} from '../dados/tipos';
-import type {UsoTriagem} from '../dados/useTriagem';
+import {ehFalhaDeTriagem, TRIAGEM_COM_ETAPA, type UsoTriagem} from '../dados/useTriagem';
 import {SeloAConferir, SeloAderencia} from './SeloAderencia';
 import {SeloAlterado} from './SeloAlterado';
 import {TokensLinhas} from './TokensLinhas';
+import {SeloAdiado} from './VerDepois';
 
 /** Uma linha da tabela: o edital, a posição na ordem do servidor e a triagem atual. */
 type Linha = {
@@ -119,6 +120,25 @@ const RAJADA = 10;
 const PAUSA_MS = 220;
 const pausa = () => new Promise(resolve => setTimeout(resolve, PAUSA_MS));
 const DESFAZER_LOTE_MS = 10_000;
+
+/** O que não foi gravado num lote: os editais e, deles, quantos a etapa registrada travou. */
+type Falhas = {ids: Set<string>; comEtapa: number};
+
+/**
+ * O aviso do lote que falhou. Edital com etapa registrada não adianta tentar de novo: a frase
+ * diz o que fazer (sozinho, a mesma do aviso da triagem de um edital só).
+ */
+function textoDasFalhas({ids, comEtapa}: Falhas): string {
+  const total = ids.size;
+  if (comEtapa === total && total === 1) return TRIAGEM_COM_ETAPA;
+  const gravados = `${total} ${total === 1 ? 'não foi gravado' : 'não foram gravados'}`;
+  if (comEtapa === 0) return `${gravados}. Tente de novo.`;
+  const travados =
+    comEtapa === total
+      ? 'todos têm etapa registrada'
+      : `${comEtapa} ${comEtapa === 1 ? 'tem' : 'têm'} etapa registrada`;
+  return `${gravados}: ${travados}. Desfaça a etapa no edital antes de mudar a triagem.`;
+}
 
 function statusDoPrazo({edital: e}: Linha, agora: Date) {
   if (e.data_encerramento_proposta === null) return null;
@@ -251,6 +271,7 @@ export function TabelaEditais({
               <Token label="novo" size="sm" color="blue" />
             )}
             <SeloAlterado mudouEm={e.mudou_em} agora={agora} />
+            {t === null && <SeloAdiado ate={e.adiado_ate} />}
           </HStack>
         </VStack>
       ),
@@ -332,20 +353,17 @@ export function TabelaEditais({
   const aplicar = async (
     alvos: {edital: EditalResumo; estado: EstadoTriagem | null; motivo?: string | null}[],
   ) => {
-    const falhas = new Set<string>();
+    const falhas: Falhas = {ids: new Set(), comEtapa: 0};
     for (const [i, alvo] of alvos.entries()) {
       if (i > 0 && alvos.length > RAJADA) await pausa();
       const resultado = await triagem.mudar(alvo.edital, alvo.estado, alvo.motivo);
-      if (resultado === 'erro' || resultado === 'limite') falhas.add(alvo.edital.id_publico);
+      if (ehFalhaDeTriagem(resultado)) falhas.ids.add(alvo.edital.id_publico);
+      if (resultado === 'etapa') falhas.comEtapa += 1;
     }
     return falhas;
   };
-  const avisarFalhas = (falhas: Set<string>) =>
-    mostrar({
-      type: 'error',
-      body: `${falhas.size} ${falhas.size === 1 ? 'não foi gravado' : 'não foram gravados'}. Tente de novo.`,
-      uniqueID: 'lote',
-    });
+  const avisarFalhas = (falhas: Falhas) =>
+    mostrar({type: 'error', body: textoDasFalhas(falhas), uniqueID: 'lote'});
   const triarSelecionados = async (estado: EstadoTriagem | null) => {
     const alvos = linhas.filter(l => selectionState.selectedKeys.has(l.id));
     const anteriores = alvos.map(l => ({
@@ -354,8 +372,8 @@ export function TabelaEditais({
       motivo: l.triagem?.motivo ?? null,
     }));
     const falhas = await aplicar(alvos.map(l => ({edital: l.edital, estado})));
-    setSelecionados(falhas);
-    if (falhas.size > 0) {
+    setSelecionados(falhas.ids);
+    if (falhas.ids.size > 0) {
       avisarFalhas(falhas);
       return;
     }
@@ -371,7 +389,7 @@ export function TabelaEditais({
           onClick={() => {
             fechar();
             void aplicar(anteriores).then(naoVoltaram => {
-              if (naoVoltaram.size > 0) avisarFalhas(naoVoltaram);
+              if (naoVoltaram.ids.size > 0) avisarFalhas(naoVoltaram);
             });
           }}
         />

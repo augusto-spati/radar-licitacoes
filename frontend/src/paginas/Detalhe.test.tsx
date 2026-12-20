@@ -3,7 +3,15 @@ import {act, cleanup, fireEvent, screen, within} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import type {Fonte} from '../dados/fonte';
 import type {Analise, EditalDetalhe, Historico, ReferenciaPreco} from '../dados/tipos';
-import {edital, fonteFalsa, municipioMercado, renderizar, simularDialogo} from '../testes/apoio';
+import {
+  analiseSemItens,
+  edital,
+  fonteFalsa,
+  municipioMercado,
+  prepararDownload,
+  renderizar,
+  simularDialogo,
+} from '../testes/apoio';
 import {Detalhe} from './Detalhe';
 
 afterEach(cleanup);
@@ -264,15 +272,7 @@ describe('Detalhe', () => {
 });
 
 const analise = (parcial: Partial<Analise> = {}): Analise => ({
-  id_publico: ID,
-  modelo: 'amazon.nova-lite-v1:0',
-  versao_prompt: 'v1',
-  criada_em: '2026-11-27T12:05:00+00:00',
-  veredito: 'verificar',
-  incompleta: false,
-  aviso: 'Segundo o que foi extraído do edital por IA.',
-  documentos_lidos: 1,
-  documentos_disponiveis: 1,
+  ...analiseSemItens(ID),
   itens: [
     {
       campo: 'capital_social_minimo',
@@ -1547,5 +1547,145 @@ describe('Detalhe: etapa e checklist', () => {
     await titulo();
     expect(abaAberta('Checklist')).toBeTruthy();
     expect(await screen.findByLabelText('Novo item')).toBeTruthy();
+  });
+});
+
+describe('Detalhe: ver depois, agenda e anotações', () => {
+  simularDialogo();
+  const noAviso = () => within(screen.getByRole('region', {hidden: true}));
+  const clicar = (nome: string) =>
+    act(async () => fireEvent.click(screen.getByRole('button', {name: nome})));
+
+  it('edital sem triagem tem "Ver depois"; adiado mostra até quando e "Desfazer"', async () => {
+    vi.useFakeTimers({toFake: ['Date']});
+    vi.setSystemTime(new Date('2026-11-26T12:00:00-03:00'));
+    try {
+      const adiar = vi.fn<Fonte['adiar']>(async (_id, ate) => ({ate, por: 'ana', em: ''}));
+      const desfazerAdiar = vi.fn<Fonte['desfazerAdiar']>(async () => undefined);
+      abrirFonte({obter: async () => edital(), adiar, desfazerAdiar});
+      await titulo();
+      await clicar('Ver depois');
+      await clicar('7 dias');
+      expect(adiar).toHaveBeenCalledExactlyOnceWith(ID, '2026-12-03');
+      expect(screen.getByText('Adiado até 03/12')).toBeTruthy();
+      // O controle já diz e desfaz: no edital não há aviso de sucesso por cima.
+      expect(screen.queryByText('Adiado até 03/12.')).toBeNull();
+      await clicar('Desfazer');
+      expect(desfazerAdiar).toHaveBeenCalledExactlyOnceWith(ID);
+      expect(screen.getByRole('button', {name: 'Ver depois'})).toBeTruthy();
+      cleanup();
+
+      // A falha avisa.
+      abrirFonte({
+        obter: async () => edital(),
+        adiar: async () => {
+          throw new Error('A API respondeu 500');
+        },
+      });
+      await titulo();
+      await clicar('Ver depois');
+      await clicar('3 dias');
+      expect(
+        await noAviso().findByText('Não foi possível salvar o "ver depois". Ele voltou ao que era.'),
+      ).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('edital que já veio adiado mostra "Adiado até"', async () => {
+    abrir(async () => edital({adiado_ate: '2026-12-09'}));
+    await titulo();
+    expect(screen.getByText('Adiado até 09/12')).toBeTruthy();
+    expect(screen.queryByRole('button', {name: 'Ver depois'})).toBeNull();
+  });
+
+  it('com triagem o "Ver depois" não aparece (nem o "Adiado até"), e some ao triar', async () => {
+    const triagem = {estado: 'avaliando', motivo: null, alterado_por: 'ana', alterado_em: ''} as const;
+    abrir(async () => edital({triagem, adiado_ate: '2026-12-09'}));
+    await titulo();
+    expect(screen.queryByRole('button', {name: 'Ver depois'})).toBeNull();
+    expect(screen.queryByText(/^Adiado até/)).toBeNull();
+    cleanup();
+
+    abrirFonte({obter: async () => edital(), triar: ecoar()});
+    await titulo();
+    expect(screen.getByRole('button', {name: 'Ver depois'})).toBeTruthy();
+    await clicar('Avaliando');
+    expect(screen.queryByRole('button', {name: 'Ver depois'})).toBeNull();
+  });
+
+  it('"Pôr na agenda" busca o .ics na fonte e baixa com o nome do edital', async () => {
+    const {clique, blob, nome} = prepararDownload();
+    const arquivo = new Blob(['BEGIN:VCALENDAR'], {type: 'text/calendar'});
+    const agendaDoEdital = vi.fn<Fonte['agendaDoEdital']>(async () => arquivo);
+    abrirFonte({obter: async () => edital(), agendaDoEdital});
+    await titulo();
+    await clicar('Pôr na agenda');
+    expect(agendaDoEdital).toHaveBeenCalledExactlyOnceWith(ID);
+    expect(clique).toHaveBeenCalledTimes(1);
+    expect(blob()).toBe(arquivo);
+    expect(nome()).toBe('prazos-13127340000120-1-000036-2025.ics');
+    clique.mockRestore();
+  });
+
+  it('falha ao baixar a agenda avisa e não baixa nada', async () => {
+    const {clique} = prepararDownload();
+    abrirFonte({
+      obter: async () => edital(),
+      agendaDoEdital: async () => {
+        throw new Error('A API respondeu 500');
+      },
+    });
+    await titulo();
+    await clicar('Pôr na agenda');
+    expect(
+      await noAviso().findByText('Não foi possível baixar a agenda. Tente de novo.'),
+    ).toBeTruthy();
+    expect(clique).not.toHaveBeenCalled();
+    clique.mockRestore();
+  });
+
+  it('as anotações do edital aparecem na página e dá para anotar', async () => {
+    const anotar = vi.fn<Fonte['anotar']>(async (_id, texto) => ({
+      id: 7,
+      texto,
+      por: 'ana',
+      em: '2026-11-28T10:15:00-03:00',
+      minha: true,
+    }));
+    const anotacoes = vi.fn<Fonte['anotacoes']>(async () => []);
+    abrirFonte({obter: async () => edital(), anotacoes, anotar});
+    await titulo();
+    expect(await screen.findByRole('heading', {level: 2, name: 'Anotações'})).toBeTruthy();
+    expect(anotacoes).toHaveBeenCalledWith(ID);
+    fireEvent.change(screen.getByLabelText('Nova anotação'), {target: {value: 'Ligar para o órgão'}});
+    await clicar('Anotar');
+    expect(anotar).toHaveBeenCalledExactlyOnceWith(ID, 'Ligar para o órgão');
+    expect(screen.getByText('ana · 28/11/2026 10:15')).toBeTruthy();
+  });
+
+  it('na aba Análise, "Está errado" registra a contestação deste edital', async () => {
+    const contestar = vi.fn<Fonte['contestar']>(async (_id, c) => ({
+      campo: c.campo,
+      trecho: c.trecho ?? '',
+      tipo: c.tipo,
+      texto: c.texto ?? null,
+      por: 'ana',
+      em: '2026-11-29T09:00:00-03:00',
+    }));
+    abrirFonte({obter: async () => edital(), analise: async () => analise(), contestar});
+    await titulo();
+    fireEvent.click(await screen.findByRole('button', {name: 'Está errado: Capital social mínimo'}));
+    const dialogo = within(screen.getByRole('dialog', {hidden: true}));
+    await act(async () =>
+      fireEvent.click(dialogo.getByText('Registrar').closest('button') as HTMLElement),
+    );
+    expect(contestar).toHaveBeenCalledExactlyOnceWith(ID, {
+      campo: 'capital_social_minimo',
+      trecho: 'capital social mínimo de R$ 100.000,00',
+      tipo: 'errado',
+      texto: null,
+    });
   });
 });

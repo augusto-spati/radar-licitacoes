@@ -1,13 +1,24 @@
 import {useCallback, useRef, useState} from 'react';
-import {ErroFonte} from './fonteApi';
+import {statusDoErro} from './fonteApi';
 import {useFonte} from './FonteContext';
 import type {EditalResumo, EstadoTriagem, Triagem} from './tipos';
 
 /**
  * `obsoleto`: a resposta chegou depois que um toque mais novo no mesmo edital já está em
  * andamento ou deu certo; ela não mexe na tela e quem chamou não deve avisar nada.
+ * `etapa`: a API recusou (409) porque o edital tem etapa registrada (proposta enviada ou
+ * resultado); a triagem só muda depois de desfazer a etapa.
  */
-export type ResultadoTriagem = 'ok' | 'erro' | 'limite' | 'obsoleto';
+export type ResultadoTriagem = 'ok' | 'erro' | 'limite' | 'etapa' | 'obsoleto';
+
+/** Os resultados que são falha de gravação: a tela voltou ao que era e quem chamou avisa. */
+export type FalhaDeTriagem = Extract<ResultadoTriagem, 'erro' | 'limite' | 'etapa'>;
+export const ehFalhaDeTriagem = (r: ResultadoTriagem): r is FalhaDeTriagem =>
+  r === 'erro' || r === 'limite' || r === 'etapa';
+
+/** O aviso do 409 da triagem de um edital com etapa registrada. */
+export const TRIAGEM_COM_ETAPA =
+  'Este edital tem etapa registrada: desfaça a etapa no edital antes de mudar a triagem.';
 
 export type UsoTriagem = {
   /** Triagem a mostrar: a do último toque neste edital, se houver, senão a que veio do edital. */
@@ -20,7 +31,7 @@ export type UsoTriagem = {
   ): Promise<ResultadoTriagem>;
 };
 
-const STATUS_LIMITE = 429;
+const FALHAS_POR_STATUS: Record<number, FalhaDeTriagem> = {409: 'etapa', 429: 'limite'};
 
 /** Por edital: o número da última chamada, as que estão no ar e a mais nova que deu certo. */
 type Controle = {ultima: number; abertas: Set<number>; firme: number};
@@ -81,7 +92,7 @@ export function useTriagem(): UsoTriagem {
         c.abertas.delete(numero);
         if (!manda()) return 'obsoleto';
         gravar(anterior);
-        return erro instanceof ErroFonte && erro.status === STATUS_LIMITE ? 'limite' : 'erro';
+        return FALHAS_POR_STATUS[statusDoErro(erro) ?? 0] ?? 'erro';
       }
     },
     [fonte],

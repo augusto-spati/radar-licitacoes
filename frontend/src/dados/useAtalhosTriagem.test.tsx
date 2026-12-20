@@ -5,11 +5,20 @@ import {useAtalhosTriagem} from './useAtalhosTriagem';
 
 const IDS = ['pncp~1', 'pncp~2', 'pncp~3'];
 
-function montar(ids: readonly string[], selecionado: string | null) {
+function montar(ids: readonly string[], selecionado: string | null, comAdiar = true) {
   const aoSelecionar = vi.fn<(id: string) => void>();
   const aoTriar = vi.fn();
-  renderHook(() => useAtalhosTriagem({ids, selecionado, aoSelecionar, aoTriar}));
-  return {aoSelecionar, aoTriar};
+  const aoAdiar = vi.fn();
+  renderHook(() =>
+    useAtalhosTriagem({
+      ids,
+      selecionado,
+      aoSelecionar,
+      aoTriar,
+      aoAdiar: comAdiar ? aoAdiar : undefined,
+    }),
+  );
+  return {aoSelecionar, aoTriar, aoAdiar};
 }
 
 const tecla = (key: string, alvo: Element | Document = document) => fireEvent.keyDown(alvo, {key});
@@ -38,6 +47,36 @@ describe('useAtalhosTriagem', () => {
     expect(aoTriar).toHaveBeenCalledTimes(1);
     expect(aoTriar).toHaveBeenLastCalledWith('nao_vamos');
   });
+
+  it('d adia o marcado, uma vez só com a tecla segurada', () => {
+    const {aoAdiar, aoTriar, aoSelecionar} = montar(IDS, 'pncp~2');
+    tecla('d');
+    fireEvent.keyDown(document, {key: 'd', repeat: true});
+    fireEvent.keyDown(document, {key: 'd', repeat: true});
+    expect(aoAdiar).toHaveBeenCalledTimes(1);
+    tecla('D');
+    expect(aoAdiar).toHaveBeenCalledTimes(2);
+    expect(aoTriar).not.toHaveBeenCalled();
+    expect(aoSelecionar).not.toHaveBeenCalled();
+  });
+
+  it('d não faz nada sem marcado, sem "ver depois" (edital triado) nem num campo de texto', () => {
+    const semMarcado = montar(IDS, null);
+    tecla('d');
+    expect(semMarcado.aoAdiar).not.toHaveBeenCalled();
+    cleanup();
+
+    const triado = montar(IDS, 'pncp~2', false);
+    tecla('d');
+    expect(triado.aoAdiar).not.toHaveBeenCalled();
+    cleanup();
+
+    const noCampo = montar(IDS, 'pncp~2');
+    const campo = document.body.appendChild(document.createElement('textarea'));
+    tecla('d', campo);
+    expect(noCampo.aoAdiar).not.toHaveBeenCalled();
+  });
+
   it('k no primeiro e j no último não fazem nada', () => {
     const primeiro = montar(IDS, 'pncp~1');
     tecla('k');
