@@ -55,6 +55,7 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
     ("planilha", "GET", "/api/planilhas/{id_publico:path}", f"/api/planilhas/{ID_PUB}", {}),
     ("analise", "GET", "/api/analises/{id_publico:path}", f"/api/analises/{ID_PUB}", {}),
     ("saude_ia", "GET", "/api/saude-ia", "/api/saude-ia", {}),
+    ("saude_coletas", "GET", "/api/saude-coletas", "/api/saude-coletas", {}),
     ("mercado", "GET", "/api/mercado", "/api/mercado", {"params": {"uf": "SP"}}),
     (
         "mercado_edital",
@@ -202,6 +203,10 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     assert respostas["contestaveis"].json()["analisado"] is True
     assert respostas["precos"].json()["referencias"]
     assert respostas["saude_ia"].json()["janelas"][1]["fontes"][0]["editais"] == 1
+    sanepar = next(
+        f for f in respostas["saude_coletas"].json()["fontes"] if f["fonte"] == "sanepar"
+    )
+    assert (sanepar["situacao"], sanepar["problema"]) == ("falhou", "outro")
     assert respostas["planilha"].json()["total_linhas"] == 2
     assert len(respostas["vai_sair"].json()["itens"]) == 1
     assert respostas["mercado"].json()["total"] == 2

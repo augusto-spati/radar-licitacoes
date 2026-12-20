@@ -29,7 +29,7 @@ from radar.analise import (
 )
 from radar.api.identidade import nome_de_exibicao
 from radar.api.modelos_propostas import PropostaOut, propostas_out
-from radar.coleta import AvisoDiario, FalhaColeta, ListaContratos
+from radar.coleta import AvisoDiario, FalhaColeta, ListaContratos, SaudeFonte
 from radar.editais import (
     Aderencia,
     CampoMudanca,
@@ -1093,6 +1093,48 @@ def painel_out(
             FalhaColetaOut(fonte=Fonte(f.fonte), motivo=f.motivo, dados_de=iso_com_fuso(f.dados_de))
             for f in falhas
         ],
+    )
+
+
+class SaudeFonteOut(BaseModel):
+    """A coleta de uma fonte. `problema` é a categoria da falha, nunca o texto do erro.
+
+    `situacao` e `problema` falam da última leitura terminada; `ultima_execucao` e
+    `ultimo_status`, da rodada mais recente (que pode estar em andamento). `registros` só vem
+    quando ela concluiu. `pendentes`: páginas ou retratos coletados que ainda não viraram edital.
+    """
+
+    fonte: Fonte
+    situacao: Literal["em_dia", "atrasada", "falhou", "sem_leitura"]
+    dados_de: str | None
+    ultima_execucao: str | None
+    ultimo_status: Literal["concluida", "falha", "em_andamento"] | None
+    problema: Literal["conexao", "resposta_invalida", "tempo_esgotado", "outro"] | None
+    registros: int | None
+    pendentes: int
+
+
+class SaudeColetasOut(BaseModel):
+    """Saúde das coletas: uma linha por fonte, na ordem do enum `Fonte`."""
+
+    fontes: list[SaudeFonteOut]
+
+
+def saude_coletas_out(fontes: list[SaudeFonte]) -> SaudeColetasOut:
+    return SaudeColetasOut(
+        fontes=[
+            SaudeFonteOut(
+                fonte=Fonte(f.fonte),
+                situacao=f.situacao,
+                dados_de=iso_com_fuso(f.dados_de),
+                ultima_execucao=iso_com_fuso(f.ultima_execucao),
+                ultimo_status=f.ultimo_status,
+                problema=f.problema,
+                registros=f.registros,
+                pendentes=f.pendentes,
+            )
+            for f in fontes
+        ]
     )
 
 

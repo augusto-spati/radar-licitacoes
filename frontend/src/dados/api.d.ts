@@ -341,6 +341,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saude-coletas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Saude Coletas
+         * @description Saúde das coletas: todas as fontes do enum `Fonte`, inclusive a que nunca rodou.
+         *
+         *     Lê `coleta_janela`, `coleta_retrato` e `pagina_bruta`. Do erro sai só a categoria
+         *     (`problema`), nunca o texto: ele traz o endereço e pedaços da página da fonte.
+         */
+        get: operations["saude_coletas_api_saude_coletas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saude-ia": {
         parameters: {
             query?: never;
@@ -1863,6 +1886,42 @@ export interface components {
             unidade: string;
         };
         /**
+         * SaudeColetasOut
+         * @description Saúde das coletas: uma linha por fonte, na ordem do enum `Fonte`.
+         */
+        SaudeColetasOut: {
+            /** Fontes */
+            fontes: components["schemas"]["SaudeFonteOut"][];
+        };
+        /**
+         * SaudeFonteOut
+         * @description A coleta de uma fonte. `problema` é a categoria da falha, nunca o texto do erro.
+         *
+         *     `situacao` e `problema` falam da última leitura terminada; `ultima_execucao` e
+         *     `ultimo_status`, da rodada mais recente (que pode estar em andamento). `registros` só vem
+         *     quando ela concluiu. `pendentes`: páginas ou retratos coletados que ainda não viraram edital.
+         */
+        SaudeFonteOut: {
+            /** Dados De */
+            dados_de: string | null;
+            fonte: components["schemas"]["Fonte"];
+            /** Pendentes */
+            pendentes: number;
+            /** Problema */
+            problema: ("conexao" | "resposta_invalida" | "tempo_esgotado" | "outro") | null;
+            /** Registros */
+            registros: number | null;
+            /**
+             * Situacao
+             * @enum {string}
+             */
+            situacao: "em_dia" | "atrasada" | "falhou" | "sem_leitura";
+            /** Ultima Execucao */
+            ultima_execucao: string | null;
+            /** Ultimo Status */
+            ultimo_status: ("concluida" | "falha" | "em_andamento") | null;
+        };
+        /**
          * SaudeIAOut
          * @description Saúde da IA tirada das análises gravadas (só a mais nova de cada edital).
          */
@@ -2489,6 +2548,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    saude_coletas_api_saude_coletas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaudeColetasOut"];
                 };
             };
         };

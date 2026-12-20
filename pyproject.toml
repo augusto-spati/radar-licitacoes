@@ -99,6 +99,7 @@ forbidden_modules = [
     "radar.coleta.tcepe",
     "radar.coleta.sanepar_resultados",
     "radar.coleta.retencao",
+    "radar.coleta.saude",
     "radar.editais.filtro",
     "radar.editais.mercado",
     "radar.editais.historico",

@@ -4733,6 +4733,123 @@
         "title": "RiscoOut",
         "type": "object"
       },
+      "SaudeColetasOut": {
+        "description": "Saúde das coletas: uma linha por fonte, na ordem do enum `Fonte`.",
+        "properties": {
+          "fontes": {
+            "items": {
+              "$ref": "#/components/schemas/SaudeFonteOut"
+            },
+            "title": "Fontes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fontes"
+        ],
+        "title": "SaudeColetasOut",
+        "type": "object"
+      },
+      "SaudeFonteOut": {
+        "description": "A coleta de uma fonte. `problema` é a categoria da falha, nunca o texto do erro.\n\n`situacao` e `problema` falam da última leitura terminada; `ultima_execucao` e\n`ultimo_status`, da rodada mais recente (que pode estar em andamento). `registros` só vem\nquando ela concluiu. `pendentes`: páginas ou retratos coletados que ainda não viraram edital.",
+        "properties": {
+          "dados_de": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dados De"
+          },
+          "fonte": {
+            "$ref": "#/components/schemas/Fonte"
+          },
+          "pendentes": {
+            "title": "Pendentes",
+            "type": "integer"
+          },
+          "problema": {
+            "anyOf": [
+              {
+                "enum": [
+                  "conexao",
+                  "resposta_invalida",
+                  "tempo_esgotado",
+                  "outro"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problema"
+          },
+          "registros": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registros"
+          },
+          "situacao": {
+            "enum": [
+              "em_dia",
+              "atrasada",
+              "falhou",
+              "sem_leitura"
+            ],
+            "title": "Situacao",
+            "type": "string"
+          },
+          "ultima_execucao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultima Execucao"
+          },
+          "ultimo_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "concluida",
+                  "falha",
+                  "em_andamento"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultimo Status"
+          }
+        },
+        "required": [
+          "fonte",
+          "situacao",
+          "dados_de",
+          "ultima_execucao",
+          "ultimo_status",
+          "problema",
+          "registros",
+          "pendentes"
+        ],
+        "title": "SaudeFonteOut",
+        "type": "object"
+      },
       "SaudeIAOut": {
         "description": "Saúde da IA tirada das análises gravadas (só a mais nova de cada edital).",
         "properties": {
@@ -6058,6 +6175,25 @@
           }
         },
         "summary": "Gravar Preferencias"
+      }
+    },
+    "/api/saude-coletas": {
+      "get": {
+        "description": "Saúde das coletas: todas as fontes do enum `Fonte`, inclusive a que nunca rodou.\n\nLê `coleta_janela`, `coleta_retrato` e `pagina_bruta`. Do erro sai só a categoria\n(`problema`), nunca o texto: ele traz o endereço e pedaços da página da fonte.",
+        "operationId": "saude_coletas_api_saude_coletas_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaudeColetasOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Saude Coletas"
       }
     },
     "/api/saude-ia": {

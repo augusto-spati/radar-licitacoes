@@ -51,6 +51,7 @@ from radar.api.modelos import (
     PrecosOut,
     PreferenciasIn,
     PreferenciasOut,
+    SaudeColetasOut,
     SaudeIAOut,
     StatusOut,
     TalvezOut,
@@ -70,6 +71,7 @@ from radar.api.modelos import (
     planilha_out,
     precos_out,
     resumo_out,
+    saude_coletas_out,
     saude_ia_out,
     talvez_out,
     triagem_out,
@@ -83,6 +85,7 @@ from radar.coleta import (
     falhas_de_coleta,
     listar_avisos,
     objetos_dos_editais,
+    saude_das_coletas,
     ultima_atualizacao,
 )
 from radar.comum import criar_engine, fabrica_sessao, obter_config
@@ -711,6 +714,15 @@ def criar_app(
             raise HTTPException(status_code=503, detail="análise indisponível")
         saude = saude_da_ia(sessao, relogio(), modelo_padrao, versao_atual)
         return saude_ia_out(saude)
+
+    @app.get("/api/saude-coletas")
+    def saude_coletas(sessao: SessaoDep, identidade: IdentidadeDep) -> SaudeColetasOut:
+        """Saúde das coletas: todas as fontes do enum `Fonte`, inclusive a que nunca rodou.
+
+        Lê `coleta_janela`, `coleta_retrato` e `pagina_bruta`. Do erro sai só a categoria
+        (`problema`), nunca o texto: ele traz o endereço e pedaços da página da fonte.
+        """
+        return saude_coletas_out(saude_das_coletas(sessao, relogio(), [f.value for f in Fonte]))
 
     @app.put("/api/triagem/{id_publico:path}")
     def marcar_triagem(
