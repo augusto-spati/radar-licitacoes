@@ -3,6 +3,7 @@ import {useLocation} from 'react-router';
 import {AppShell} from '@astryxdesign/core/AppShell';
 import {Link} from '@astryxdesign/core/Link';
 import {SideNav, SideNavHeading, SideNavItem, SideNavSection} from '@astryxdesign/core/SideNav';
+import {HStack} from '@astryxdesign/core/Stack';
 import {useFonte} from '../dados/FonteContext';
 import {formatarHora} from '../dados/formatos';
 import type {Status} from '../dados/tipos';
@@ -26,9 +27,12 @@ function Selo() {
   const texto = textoDoSelo(carga);
   if (texto === null) return null;
   return (
-    <Link href="/saude" type="supporting" color="secondary">
-      {texto}
-    </Link>
+    // O rodapé do menu não tem o recuo dos itens: os 8 px daqui alinham o selo com o texto deles.
+    <HStack paddingInline={2}>
+      <Link href="/saude" type="supporting" color="secondary">
+        {texto}
+      </Link>
+    </HStack>
   );
 }
 

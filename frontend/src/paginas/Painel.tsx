@@ -5,14 +5,15 @@ import {Card} from '@astryxdesign/core/Card';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {Grid} from '@astryxdesign/core/Grid';
 import {useMediaQuery} from '@astryxdesign/core/hooks';
-import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
+import {Layout, LayoutContent} from '@astryxdesign/core/Layout';
 import {Link} from '@astryxdesign/core/Link';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Table, type TableColumn} from '@astryxdesign/core/Table';
-import {Heading, Text} from '@astryxdesign/core/Text';
+import {Text} from '@astryxdesign/core/Text';
 import {spacingVars} from '@astryxdesign/core/theme/tokens.stylex';
 import {AvisoColeta} from '../componentes/AvisoColeta';
+import {CabecalhoPagina} from '../componentes/CabecalhoPagina';
 import {ContadorPainel} from '../componentes/ContadorPainel';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {FilaEditais} from '../componentes/FilaEditais';
@@ -65,17 +66,26 @@ const ehAba = (valor: string | null): valor is Aba => NOMES_DE_ABA.some(nome => 
 
 // As abas da fila e as seções do painel que cada uma junta, na ordem em que aparecem.
 // O link para a Lista não leva número: o recorte de lá não é o mesmo das seções somadas.
-type DefinicaoAba = {chaves: Chave[]; vazio: string; hrefLista: string; rotuloLista: string};
+type DefinicaoAba = {
+  chaves: Chave[];
+  vazio: string;
+  /** O que fazer com a fila vazia. */
+  oQueFazer: string;
+  hrefLista: string;
+  rotuloLista: string;
+};
 const ABAS: Record<Exclude<Aba, 'talvez'>, DefinicaoAba> = {
   decidir: {
     chaves: ['decidir', 'mais_adiante'],
     vazio: 'Nada para decidir agora.',
+    oQueFazer: 'Os editais novos entram aqui a cada coleta. Os adiados voltam no dia marcado.',
     hrefLista: '/editais?triagem=sem',
     rotuloLista: 'Ver todos os sem triagem na lista',
   },
   acompanhando: {
     chaves: ['reta_final', 'acompanhando'],
     vazio: 'Nada em acompanhamento.',
+    oQueFazer: 'Marque um edital como Avaliando ou Vamos participar para ele aparecer aqui.',
     hrefLista: `/editais?${TRIADOS}`,
     rotuloLista: 'Ver os triados na lista',
   },
@@ -170,19 +180,22 @@ function TalvezInteresseDaFila({agora}: {agora: Date}) {
   }
   return (
     <VStack gap={3}>
-      <Text type="supporting" color="secondary">
+      <Text color="secondary">
         {`Fora das palavras do filtro, parecidos com o que já foi triado. ${origemTalvez(dados)}`}
       </Text>
       <Table
+        aria-label="Talvez interesse"
         data={dados.itens}
         columns={colunasTalvez(agora)}
         idKey={item => item.edital.id_publico}
         density="compact"
         verticalAlign="top"
         emptyState={
-          <Text type="body" color="secondary">
-            Nada parecido fora do filtro agora.
-          </Text>
+          <EmptyState
+            isCompact
+            title="Nada parecido fora do filtro agora"
+            description="A lista é refeita a cada coleta, com o que for triado até lá."
+          />
         }
       />
     </VStack>
@@ -210,7 +223,9 @@ const estilos = stylex.create({
 function LadoALado({fila, previa}: {fila: ReactNode; previa: ReactNode | null}) {
   return (
     <HStack gap={4} vAlign="start">
-      <Card padding={0} xstyle={estilos.fila}>
+      {/* A linha da fila já tem 8 px de recuo: com mais 8 do cartão, o texto fica a 16 px da
+          borda, como na prévia ao lado. */}
+      <Card padding={2} xstyle={estilos.fila}>
         {fila}
       </Card>
       {previa !== null && (
@@ -236,7 +251,7 @@ type PropsFila = {
 // continua na fila (a regra da API), com o selo "adiado até".
 function FilaComPrevia({dados, aba, triagem, adiamentos, estreita}: PropsFila) {
   const agora = new Date();
-  const {chaves, vazio, hrefLista, rotuloLista} = ABAS[aba];
+  const {chaves, vazio, oQueFazer, hrefLista, rotuloLista} = ABAS[aba];
   const {editais, total} = daAba(dados, chaves);
   const adiadoAgora = (e: EditalResumo) => adiamentos.aqui(e) !== null && !ficaNaFila(e, agora);
   const visiveis = editais.filter(e => triagem.de(e)?.estado !== 'nao_vamos' && !adiadoAgora(e));
@@ -296,7 +311,7 @@ function FilaComPrevia({dados, aba, triagem, adiamentos, estreita}: PropsFila) {
     />
   );
   if (visiveis.length === 0) {
-    return <LadoALado fila={<EmptyState isCompact title={vazio} />} previa={previa} />;
+    return <LadoALado fila={<EmptyState isCompact title={vazio} description={oQueFazer} />} previa={previa} />;
   }
   return (
     <VStack gap={3}>
@@ -362,9 +377,7 @@ function Conteudo({dados, triagem, adiamentos, prioridade, atualizando}: PropsCo
         <ContadorPainel valor={contadores.abertos} rotulo="abertos ao todo" href="/editais" />
       </Grid>
       {dados.perfil_exemplo && (
-        <Text type="supporting" color="secondary">
-          Aderência indisponível: perfil não carregado.
-        </Text>
+        <Text color="secondary">Aderência indisponível: perfil não carregado.</Text>
       )}
       <HStack gap={3} vAlign="center" wrap="wrap">
         <SegmentedControl
@@ -439,14 +452,7 @@ function PainelCarregado() {
   return (
     <Layout
       header={
-        <LayoutHeader hasDivider padding={6}>
-          <VStack gap={0}>
-            <Heading level={1}>Hoje</Heading>
-            <Text type="body" color="secondary">
-              {HOJE_POR_EXTENSO.format(new Date())}
-            </Text>
-          </VStack>
-        </LayoutHeader>
+        <CabecalhoPagina titulo="Hoje" subtitulo={HOJE_POR_EXTENSO.format(new Date())} />
       }
       content={
         // Sem rolagem própria: quem rola é a página, e é nela que a prévia fica presa.

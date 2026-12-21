@@ -1,14 +1,14 @@
 import {useState} from 'react';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Divider} from '@astryxdesign/core/Divider';
-import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
-import {List, ListItem} from '@astryxdesign/core/List';
+import {Layout, LayoutContent} from '@astryxdesign/core/Layout';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {StatusDot, type StatusDotVariant} from '@astryxdesign/core/StatusDot';
 import {proportional, Table} from '@astryxdesign/core/Table';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {Timestamp} from '@astryxdesign/core/Timestamp';
+import {CabecalhoPagina} from '../componentes/CabecalhoPagina';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {useFonte} from '../dados/FonteContext';
 import {formatarDataHora, NOMES_FONTE} from '../dados/formatos';
@@ -165,7 +165,7 @@ function Coletas({fontes}: {fontes: SaudeFonte[]}) {
         idKey="fonte"
         verticalAlign="top"
       />
-      <Text type="supporting" color="secondary">
+      <Text color="secondary">
         Pendentes é o que já foi coletado e ainda não virou edital na lista.
       </Text>
     </VStack>
@@ -185,6 +185,30 @@ function resumoDaIa(m: MetricasIa): string {
   ].join(' · ');
 }
 
+// Mesma tabela das fontes de cima (e a mesma primeira coluna): as duas seções alinham entre si
+// e com a margem da página. Em lista, o texto ficava 8 px para dentro.
+const COLUNAS_DA_IA = [
+  {
+    key: 'fonte',
+    header: 'Fonte',
+    width: proportional(14, {minWidth: 140}),
+    renderCell: (m: MetricasIa) => nomeNaIa(m.fonte),
+  },
+  {
+    key: 'analises',
+    header: 'Como foram as análises',
+    width: proportional(36, {minWidth: 300}),
+    renderCell: (m: MetricasIa) => resumoDaIa(m),
+  },
+  {
+    key: 'editais',
+    header: 'Editais analisados',
+    align: 'end' as const,
+    width: proportional(13, {minWidth: 130}),
+    renderCell: (m: MetricasIa) => contar(m.editais, 'edital', 'editais'),
+  },
+];
+
 function FontesDaIa({saude}: {saude: SaudeIa}) {
   const [dias, setDias] = useState(String(saude.janelas[0]?.dias ?? ''));
   const janela = saude.janelas.find(j => String(j.dias) === dias);
@@ -200,25 +224,15 @@ function FontesDaIa({saude}: {saude: SaudeIa}) {
           Nenhum edital analisado no período.
         </Text>
       ) : (
-        <List density="compact" hasDividers>
-          {janela.fontes.map(m => (
-            <ListItem
-              key={m.fonte}
-              label={nomeNaIa(m.fonte)}
-              description={
-                <Text type="supporting" color="secondary">
-                  {resumoDaIa(m)}
-                </Text>
-              }
-              endContent={
-                <Text type="body">{contar(m.editais, 'edital', 'editais')}</Text>
-              }
-            />
-          ))}
-        </List>
+        <Table
+          aria-label="Análise por IA, por fonte"
+          data={janela.fontes}
+          columns={COLUNAS_DA_IA}
+          idKey="fonte"
+        />
       )}
       {saude.editais_versao_antiga > 0 && (
-        <Text type="supporting" color="secondary">
+        <Text color="secondary">
           {`${contar(saude.editais_versao_antiga, 'edital foi analisado', 'editais foram analisados')} com uma versão anterior das instruções da IA.`}
         </Text>
       )}
@@ -263,14 +277,10 @@ export function Saude() {
   return (
     <Layout
       header={
-        <LayoutHeader hasDivider padding={6}>
-          <VStack gap={0}>
-            <Heading level={1}>Saúde das coletas</Heading>
-            <Text type="body" color="secondary">
-              Se cada fonte de editais foi lida e de quando é o dado mais novo.
-            </Text>
-          </VStack>
-        </LayoutHeader>
+        <CabecalhoPagina
+          titulo="Saúde das coletas"
+          subtitulo="Se cada fonte de editais foi lida e de quando é o dado mais novo."
+        />
       }
       content={
         <LayoutContent padding={6}>

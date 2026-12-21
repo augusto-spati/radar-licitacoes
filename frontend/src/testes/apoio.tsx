@@ -261,6 +261,13 @@ export function renderizar(
   );
 }
 
+/** Renderiza um componente solto (sem rota nem dados): fonte falsa padrão, endereço "/". */
+export const montarSolto = (tela: ReactElement) => renderizar(tela, {fonte: fonteFalsa()});
+
+/** `a` vem antes de `b` na ordem do documento (a ordem em que a tela é lida). */
+export const vemAntes = (a: Element, b: Element): boolean =>
+  (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+
 /** Resposta JSON (da API ou do Cognito) para um `fetch` simulado. */
 export const respostaJson = (corpo: unknown, status = 200) =>
   new Response(JSON.stringify(corpo), {status, headers: {'Content-Type': 'application/json'}});

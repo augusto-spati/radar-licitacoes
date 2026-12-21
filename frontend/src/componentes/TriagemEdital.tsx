@@ -62,8 +62,12 @@ const estilos = stylex.create({
     flexWrap: 'nowrap',
   },
   opcao: {flexGrow: 1, flexBasis: 0, minWidth: 'fit-content'},
-  // Padding lateral de 8 px (o lg usa 12 px): é o que deixa as três caberem em 360 px.
-  compacto: {paddingInline: spacingVars['--spacing-2']},
+  // Padding lateral de 8 px (o lg usa 12 px): é o que deixa as três caberem em 360 px. O
+  // `calc` é de propósito: o StyleX dá a mesma classe a toda regra igual, e a nossa sai fora
+  // das camadas do Astryx. Escrita como `paddingInline: --spacing-2`, ela era a mesma classe
+  // da célula compacta do Table e passava por cima do recuo da primeira coluna, que deixava de
+  // alinhar com a margem da página em todas as tabelas.
+  compacto: {paddingInline: `calc(1 * ${spacingVars['--spacing-2']})`},
   // Marcada, a opção fica cheia na cor de destaque, com o texto na cor feita para ela (como o
   // botão primário da prioridade). O --color-accent-muted de antes, no modo escuro, era um
   // cinza quase igual ao da opção desmarcada. Cores forçadas repetem a regra do ToggleButton

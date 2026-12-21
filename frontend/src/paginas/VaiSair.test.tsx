@@ -95,7 +95,7 @@ describe('VaiSair', () => {
     montar(ITENS);
     await screen.findByText(/Obras de Setorização/);
 
-    fireEvent.click(screen.getByRole('button', {name: 'Baixar CSV'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Exportar CSV'}));
 
     expect(criar).toHaveBeenCalledOnce();
     expect(clique).toHaveBeenCalledOnce();
@@ -106,7 +106,7 @@ describe('VaiSair', () => {
   it('sem itens, diz que não há nada previsto e desliga o CSV', async () => {
     montar([]);
     expect(await screen.findByText('Nada previsto com esses filtros')).toBeTruthy();
-    const botao = screen.getByRole('button', {name: 'Baixar CSV'});
+    const botao = screen.getByRole('button', {name: 'Exportar CSV'});
     expect(botao.getAttribute('aria-disabled') === 'true' || botao.hasAttribute('disabled')).toBe(
       true,
     );

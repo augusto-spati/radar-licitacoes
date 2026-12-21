@@ -14,11 +14,11 @@ type Props = {
   onLinha?: (linha: Linha | null) => void;
 };
 
-// Filtros numa linha só, que quebra no celular: os botões de linha de serviço e a UF num
-// multisseletor.
+// Os botões de linha de serviço e a UF num multisseletor. Entram soltos na `BarraFiltros`, que
+// é quem os põe em linha e quebra quando falta largura.
 export function FiltrosEditais({linha = null, ufs, onLinha, onUfs}: Props) {
   return (
-    <HStack gap={3} vAlign="center" wrap="wrap">
+    <>
       {onLinha !== undefined && (
         <ToggleButtonGroup
           label="Linha de serviço"
@@ -43,6 +43,6 @@ export function FiltrosEditais({linha = null, ufs, onLinha, onUfs}: Props) {
         hasClear
         size="lg"
       />
-    </HStack>
+    </>
   );
 }

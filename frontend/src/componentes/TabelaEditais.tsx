@@ -1,8 +1,5 @@
 import {useState} from 'react';
-import * as stylex from '@stylexjs/stylex';
-import {Download} from 'lucide-react';
 import {Button} from '@astryxdesign/core/Button';
-import {Icon} from '@astryxdesign/core/Icon';
 import {Link} from '@astryxdesign/core/Link';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {
@@ -19,7 +16,6 @@ import {
 import {Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
 import {useToast} from '@astryxdesign/core/Toast';
-import {spacingVars} from '@astryxdesign/core/theme/tokens.stylex';
 import {baixarCsv, numeroCsv, paraCsv, textoCsv} from '../dados/csv';
 import {
   DIAS_RETA_FINAL,
@@ -55,9 +51,6 @@ type Ordem = Array<{sortKey: string; direction: 'ascending' | 'descending'}>;
 
 /** A ordenação escolhida no cabeçalho, como fica na URL (`?ordenar=valor&sentido=desc`). */
 export type Ordenacao = {coluna: string; sentido: 'asc' | 'desc'} | null;
-
-// Alvo de toque de 44 px, como na triagem: --spacing-11 (2,75rem) sobre o lg de 36 px.
-const estilos = stylex.create({alvo: {minHeight: spacingVars['--spacing-11']}});
 
 const ORDEM_VEREDITO = {apto: 0, verificar: 1, inapto: 2} as const;
 const ORDEM_TRIAGEM = {participar: 0, avaliando: 1, nao_vamos: 2} as const;
@@ -204,6 +197,33 @@ function linhaCsv({prioridade, edital: e, triagem}: Linha, agora: Date, comAdere
   ];
 }
 
+/** As linhas na ordem em que a tabela as mostra: a do servidor ou a do cabeçalho escolhido. */
+function linhasEmOrdem(editais: EditalResumo[], triagem: UsoTriagem, escolhida: Ordenacao): Linha[] {
+  return ordenar(
+    editais.map((e, i) => ({id: e.id_publico, prioridade: i + 1, edital: e, triagem: triagem.de(e)})),
+    paraOrdem(escolhida),
+  );
+}
+
+type Exportacao = {
+  editais: EditalResumo[];
+  triagem: UsoTriagem;
+  ordenacao: Ordenacao;
+  agora: Date;
+  comAderencia: boolean;
+};
+
+/** Baixa o CSV dos editais como estão na tela: os mesmos, na mesma ordem (todas as páginas). */
+export function exportarEditais({editais, triagem, ordenacao, agora, comAderencia}: Exportacao) {
+  baixarCsv(
+    'editais.csv',
+    paraCsv(
+      CABECALHO_CSV,
+      linhasEmOrdem(editais, triagem, ordenacao).map(l => linhaCsv(l, agora, comAderencia)),
+    ),
+  );
+}
+
 type Props = {
   /** Na ordem do servidor (a prioridade), já sem os descartados quando for o caso. */
   editais: EditalResumo[];
@@ -245,10 +265,7 @@ export function TabelaEditais({
     sort: ordem,
     onSortChange: nova => aoOrdenar(paraOrdenacao(nova)),
   });
-  const linhas = ordenar(
-    editais.map((e, i) => ({id: e.id_publico, prioridade: i + 1, edital: e, triagem: triagem.de(e)})),
-    ordem,
-  );
+  const linhas = linhasEmOrdem(editais, triagem, escolhida);
 
   const colunas: TableColumn<Linha>[] = [
     {
@@ -316,19 +333,11 @@ export function TabelaEditais({
       key: 'triagem',
       header: 'Triagem',
       sortable: true,
-      width: proportional(11, {minWidth: 96}),
+      // Última coluna: leva o recuo da margem da página (24 px), e "sem triagem" não quebra.
+      width: proportional(13, {minWidth: 112}),
       renderCell: l => rotuloTriagem(l.triagem),
     },
   ];
-  const exportar = () =>
-    baixarCsv(
-      'editais.csv',
-      paraCsv(
-        CABECALHO_CSV,
-        linhas.map(l => linhaCsv(l, agora, comAderencia)),
-      ),
-    );
-
   // Página atual da tabela; se os editais diminuem (triagem, filtro), volta para a última.
   const paginas = Math.max(1, Math.ceil(linhas.length / POR_PAGINA));
   const pagina = Math.min(paginaPedida, paginas);
@@ -418,19 +427,9 @@ export function TabelaEditais({
   };
   return (
     <VStack gap={3}>
-      <HStack gap={3} vAlign="center" wrap="wrap">
-        <Button
-          label="Exportar CSV"
-          variant="secondary"
-          size="lg"
-          onClick={exportar}
-          xstyle={estilos.alvo}
-          icon={<Icon icon={Download} />}
-        />
-        <Text type="supporting" color="secondary">
-          {`Ordenar pelo cabeçalho reordena só os ${linhas.length} editais carregados. O CSV sai como está na tela.`}
-        </Text>
-      </HStack>
+      <Text color="secondary">
+        {`Ordenar pelo cabeçalho reordena só os ${linhas.length} editais carregados. O CSV sai como está na tela.`}
+      </Text>
       {selectionState.selectedKeys.size > 0 && (
         <TableSelectionToolbar
           selection={selectionState}

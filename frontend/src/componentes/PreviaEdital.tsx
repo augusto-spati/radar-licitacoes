@@ -126,12 +126,7 @@ function Conteudo(props: Props & {edital: EditalResumo}) {
         </Link>
       </VStack>
       <FatosEdital edital={edital} agora={agora} corte={corte} />
-      <ResumoDaAnalise carga={analise.carga} />
-      {frase !== null && (
-        <Text type="body" color="secondary">
-          {frase}
-        </Text>
-      )}
+      {/* A decisão vem antes do resumo da análise: numa janela baixa ela aparece sem rolar. */}
       <TriagemEdital
         idPublico={id}
         triagem={triagem.de(edital)}
@@ -147,11 +142,17 @@ function Conteudo(props: Props & {edital: EditalResumo}) {
           aoMudar={adiamento.aoMudar}
         />
       )}
+      <ResumoDaAnalise carga={analise.carga} />
+      {frase !== null && (
+        <Text type="body" color="secondary">
+          {frase}
+        </Text>
+      )}
     </VStack>
   );
 }
 
-/** Prévia do edital marcado na fila: fatos, resumo da análise e a decisão, sem sair da página. */
+/** Prévia do edital marcado na fila: fatos, a decisão e o resumo da análise, sem sair da página. */
 export function PreviaEdital(props: Props) {
   const {edital} = props;
   if (edital === null) {

@@ -7,7 +7,7 @@ import {VStack} from '@astryxdesign/core/Stack';
 import type {Fonte} from '../dados/fonte';
 import type {Analise, EditalResumo, Historico, ItemAnalise} from '../dados/tipos';
 import {useTriagem} from '../dados/useTriagem';
-import {edital, fixarRelogio, fonteFalsa, pendente, renderizar} from '../testes/apoio';
+import {edital, fixarRelogio, fonteFalsa, pendente, renderizar, vemAntes} from '../testes/apoio';
 import {PreviaEdital} from './PreviaEdital';
 
 // 26/11/2026 12:00 em Brasília.
@@ -55,6 +55,17 @@ const pronta = () => screen.findByRole('group', {name: 'Triagem'});
 const NAO_ANALISADO = 'Este edital ainda não foi analisado.';
 
 describe('PreviaEdital', () => {
+  it('a triagem e o "Ver depois" vêm antes do resumo da análise', async () => {
+    montar(adutora, {
+      analise: async () => analise('verificar', [item('verificar', 'Atestado de rede')]),
+    });
+    const triagem = await pronta();
+    const resumo = await screen.findByRole('heading', {name: 'Análise: A verificar'});
+    const verDepois = screen.getByRole('button', {name: 'Ver depois'});
+    expect(vemAntes(triagem, verDepois)).toBe(true);
+    expect(vemAntes(verDepois, resumo)).toBe(true);
+  });
+
   it('sem edital mostra "Nada selecionado" e não busca nada', () => {
     const chamada = vi.fn<Fonte['analise']>(async () => null);
     montar(null, {analise: chamada, historico: chamada as Fonte['historico']});

@@ -1,13 +1,13 @@
 import {useSearchParams} from 'react-router';
-import {Button} from '@astryxdesign/core/Button';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
-import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
+import {Layout, LayoutContent} from '@astryxdesign/core/Layout';
 import {Link} from '@astryxdesign/core/Link';
-import {HStack, VStack} from '@astryxdesign/core/Stack';
+import {VStack} from '@astryxdesign/core/Stack';
 import {Table, proportional} from '@astryxdesign/core/Table';
-import {Heading, Text} from '@astryxdesign/core/Text';
-import {ToggleButton, ToggleButtonGroup} from '@astryxdesign/core/ToggleButton';
+import {Text} from '@astryxdesign/core/Text';
 import {AbasProspeccao} from '../componentes/AbasProspeccao';
+import {BarraFiltros, BotaoCsv, FiltroMeses} from '../componentes/BarraFiltros';
+import {CabecalhoPagina} from '../componentes/CabecalhoPagina';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {FiltrosEditais} from '../componentes/FiltrosEditais';
 import {trocarNaConsulta} from '../dados/consulta';
@@ -99,18 +99,20 @@ const valorComOriginal = (c: ContratoAVencer) => (
 );
 
 // Piso de cada coluna: no celular a tabela rola na horizontal (região de rolagem do Table)
-// em vez de quebrar o texto letra a letra; no desktop as colunas dividem a largura.
+// em vez de quebrar o texto letra a letra; no desktop as colunas dividem a largura. Pesos
+// iguais aos pisos (em décimos): com peso menor que o piso, a tabela pedia 1.160 px e a coluna
+// "Fonte" ficava fora da tela em 1366 px.
 const COLUNAS = [
   {
     key: 'vigencia_fim_efetiva',
     header: 'Vence em',
-    width: proportional(1, {minWidth: 116}),
+    width: proportional(13.2, {minWidth: 132}),
     renderCell: (c: ContratoAVencer) => <VencimentoComSelo c={c} />,
   },
   {
     key: 'orgao_nome',
     header: 'Órgão',
-    width: proportional(2, {minWidth: 180}),
+    width: proportional(18, {minWidth: 180}),
     renderCell: (c: ContratoAVencer) => (
       <DuasLinhas principal={c.orgao_nome} apoio={localidade(c.municipio, c.uf)} />
     ),
@@ -118,7 +120,7 @@ const COLUNAS = [
   {
     key: 'fornecedor_nome',
     header: 'Fornecedor atual',
-    width: proportional(2, {minWidth: 170}),
+    width: proportional(17, {minWidth: 170}),
     renderCell: (c: ContratoAVencer) => (
       <DuasLinhas
         principal={c.fornecedor_nome ?? 'nome não informado'}
@@ -126,24 +128,24 @@ const COLUNAS = [
       />
     ),
   },
-  {key: 'objeto', header: 'Objeto', width: proportional(2, {minWidth: 200})},
+  {key: 'objeto', header: 'Objeto', width: proportional(20, {minWidth: 200})},
   {
     key: 'valor_original',
     header: 'Valor',
-    width: proportional(1, {minWidth: 112}),
+    width: proportional(11.2, {minWidth: 112}),
     renderCell: valorComOriginal,
   },
   {
     key: 'aditivos',
     header: 'Aditivos',
-    width: proportional(1, {minWidth: 96}),
+    width: proportional(9.6, {minWidth: 96}),
     renderCell: (c: ContratoAVencer) => (c.termos_consultados ? String(c.aditivos) : 'não lidos'),
   },
   // Fonte do contrato: o PNCP ou, para a Compesa (que não publica no PNCP), o TCE-PE.
   {
     key: 'link_pncp',
     header: 'Fonte',
-    width: proportional(1, {minWidth: 112}),
+    width: proportional(12.8, {minWidth: 128}),
     renderCell: (c: ContratoAVencer) => {
       const destino = linkHttp(c.link_pncp);
       return destino === null ? (
@@ -234,32 +236,25 @@ export function ContratosAVencer() {
   return (
     <Layout
       header={
-        <LayoutHeader padding={6}>
-          <VStack gap={3}>
-            <Heading level={1}>Contratos a vencer</Heading>
-            <AbasProspeccao atual="/contratos" />
-          </VStack>
-        </LayoutHeader>
+        <CabecalhoPagina
+          titulo="Contratos a vencer"
+          subtitulo="Contratos de serviço e obra publicados no PNCP que vencem na janela, e os rescindidos há até 12 meses."
+          abas={<AbasProspeccao atual="/contratos" />}
+        />
       }
       content={
         <LayoutContent padding={6}>
-          <VStack gap={6}>
-            <Text type="supporting" color="secondary">
-              Contratos de serviço e obra publicados no PNCP que vencem na janela, e os
-              rescindidos há até 12 meses. A data conta os aditivos já lidos; órgãos que não
-              publicam contratos no PNCP ficam de fora.
-            </Text>
-            <ToggleButtonGroup
-              label="Vencem em até"
-              value={String(meses)}
-              onChange={v => mudar('meses', typeof v === 'string' ? [v] : [])}>
-              <HStack gap={1} wrap="wrap">
-                {JANELAS_CONTRATOS.map(j => (
-                  <ToggleButton key={j} label={`${j} meses`} value={String(j)} size="lg" />
-                ))}
-              </HStack>
-            </ToggleButtonGroup>
-            <FiltrosEditais ufs={ufs} onUfs={u => mudar('uf', u)} />
+          <VStack gap={4}>
+            <BarraFiltros
+              acoes={<BotaoCsv isDisabled={contratos.length === 0} aoExportar={exportar} />}>
+              <FiltroMeses
+                rotulo="Vencem em até"
+                opcoes={JANELAS_CONTRATOS}
+                valor={meses}
+                aoMudar={v => mudar('meses', v)}
+              />
+              <FiltrosEditais ufs={ufs} onUfs={u => mudar('uf', u)} />
+            </BarraFiltros>
             {carga.estado === 'carregando' && (
               <Carregando rotulo="Carregando contratos" alturas={[48, 240]} />
             )}
@@ -271,19 +266,10 @@ export function ContratosAVencer() {
               />
             )}
             {carga.estado === 'pronto' && (
-              <VStack gap={4}>
-                <HStack gap={3} align="center" wrap="wrap">
-                  <Text type="supporting" color="secondary">
-                    {contagem(contratos.length, total)}
-                  </Text>
-                  <Button
-                    label="Exportar CSV"
-                    variant="secondary"
-                    isDisabled={contratos.length === 0}
-                    onClick={exportar}
-                  />
-                </HStack>
+              <VStack gap={2}>
+                <Text color="secondary">{contagem(contratos.length, total)}</Text>
                 <Table
+                  aria-label="Contratos a vencer"
                   data={contratos}
                   columns={COLUNAS}
                   idKey="id_pncp"
@@ -297,6 +283,10 @@ export function ContratosAVencer() {
                     />
                   }
                 />
+                <Text color="secondary">
+                  A data conta os aditivos já lidos; órgãos que não publicam contratos no PNCP
+                  ficam de fora.
+                </Text>
               </VStack>
             )}
           </VStack>
