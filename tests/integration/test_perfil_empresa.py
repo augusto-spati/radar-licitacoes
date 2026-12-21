@@ -21,7 +21,9 @@ from test_api import (
 )
 
 from radar.analise import (
+    MARCA_PERFIL_NAO_LISTA,
     MOTIVO_SEM_DADO_NO_PERFIL,
+    PERFIL_SEM_ATESTADO_QUE_CASE,
     AnaliseEdital,
     DadosPerfil,
     PerfilEmpresa,
@@ -446,6 +448,7 @@ def _analise(
     id_na_fonte: str,
     itens: list[tuple[str, str]],
     motivo: str = SEM_DADO,
+    perfil: str = "não informado",
     criada_em: datetime = datetime(2026, 11, 27, 12, tzinfo=UTC),
     versao: str = "abc123def456",
     modelo: str = MODELO,
@@ -462,7 +465,10 @@ def _analise(
             exigencias={},
             comparacao={
                 "veredito": "verificar",
-                "itens": [{"campo": c, "situacao": s, "motivo": motivo} for c, s in itens],
+                "itens": [
+                    {"campo": c, "situacao": s, "motivo": motivo, "perfil": perfil}
+                    for c, s in itens
+                ],
             },
             trechos=0,
             trechos_invalidos=0,
@@ -618,6 +624,156 @@ def test_a_comparacao_grava_o_motivo_que_as_pendencias_procuram() -> None:
 
     assert capital.situacao == "verificar"
     assert capital.motivo.startswith(MOTIVO_SEM_DADO_NO_PERFIL)
+
+
+def _abertos(sessao: Session, *numeros: str) -> None:
+    registrar(sessao, [_registro(n, "Conserto de vazamento") for n in numeros])
+
+
+def test_qualificacao_que_o_perfil_nao_lista_e_pendencia(ana: TestClient, sessao: Session) -> None:
+    _abertos(sessao, "a/2026", "b/2026")
+    _analise(
+        sessao,
+        "a/2026",
+        [("qualificacao_pessoal", "verificar")],
+        motivo="o perfil não lista: certificacao_abendi",
+        perfil="registro_crea",
+    )
+    # Qualificação genérica a conferir: o perfil tem o dado, não é pendência.
+    _analise(
+        sessao,
+        "b/2026",
+        [("qualificacao_pessoal", "verificar")],
+        motivo="certificação sem nome no edital: confira",
+        perfil="registro_crea",
+    )
+
+    assert ana.get("/api/perfil/pendencias").json() == [
+        {"campo": "qualificacao_pessoal", "rotulo": "Qualificação do profissional", "editais": 1}
+    ]
+
+
+def test_documento_que_o_perfil_nao_lista_e_pendencia(ana: TestClient, sessao: Session) -> None:
+    _abertos(sessao, "a/2026", "b/2026", "c/2026", "d/2026")
+    _analise(
+        sessao,
+        "a/2026",
+        [("documentos", "verificar")],
+        motivo="o perfil não lista: atestado_visita (dá para tirar)",
+    )
+    # A marca no meio do motivo (vem depois de outro motivo, ou do conflito entre trechos).
+    _analise(
+        sessao,
+        "b/2026",
+        [("documentos", "verificar")],
+        motivo=(
+            "faturamento ou rentabilidade mínimos: confira o valor no trecho; "
+            "o perfil não lista: atestado_visita (dá para tirar)"
+        ),
+    )
+    _analise(
+        sessao,
+        "c/2026",
+        [("documentos", "verificar")],
+        motivo="faturamento ou rentabilidade mínimos: confira o valor no trecho",
+    )
+    # Só documento de rotina faltando, sem disputa: a comparação grava `informativo`.
+    _analise(
+        sessao,
+        "d/2026",
+        [("documentos", "informativo")],
+        motivo="o perfil não lista documentos de rotina, que qualquer empresa regular tira: x",
+    )
+
+    assert ana.get("/api/perfil/pendencias").json() == [
+        {"campo": "documentos", "rotulo": "Documentos de habilitação", "editais": 2}
+    ]
+
+
+def test_atestado_sem_nenhum_do_perfil_que_case_e_pendencia(
+    ana: TestClient, sessao: Session
+) -> None:
+    _abertos(sessao, "a/2026", "b/2026", "c/2026")
+    aproximado = "casamento por termo é aproximado: confira"
+    _analise(
+        sessao,
+        "a/2026",
+        [("atestados", "verificar")],
+        motivo=aproximado,
+        perfil="nenhum atestado do perfil casa",
+    )
+    # Casa com um atestado do perfil, só que por termo (aproximado): não falta nada no perfil.
+    _analise(
+        sessao,
+        "b/2026",
+        [("atestados", "verificar")],
+        motivo=aproximado,
+        perfil="Pesquisa de vazamentos (1500 km)",
+    )
+    # A marca dos atestados só vale no campo `atestados`.
+    _analise(
+        sessao,
+        "c/2026",
+        [("consorcio", "verificar")],
+        motivo="o trecho não fala do assunto com clareza: confira",
+        perfil="nenhum atestado do perfil casa",
+    )
+
+    assert ana.get("/api/perfil/pendencias").json() == [
+        {"campo": "atestados", "rotulo": "Atestado técnico", "editais": 1}
+    ]
+
+
+def test_a_comparacao_grava_as_marcas_que_as_pendencias_procuram() -> None:
+    from radar.analise import Exigencias, carregar_perfil
+    from radar.analise.comparacao import DOCUMENTOS_DE_ROTINA, comparar
+    from radar.analise.exigencias import (
+        DOCUMENTOS,
+        DOCUMENTOS_POR_TRECHO,
+        Atestado,
+        CategoriaEvidencia,
+    )
+
+    documento = next(
+        d for d in DOCUMENTOS if d not in DOCUMENTOS_DE_ROTINA and d not in DOCUMENTOS_POR_TRECHO
+    )
+    perfil = carregar_perfil(RAIZ / "config" / "perfil.toml").model_copy(
+        update={"documentos": [], "qualificacoes": ["registro_crea"]}
+    )
+    exigencias = Exigencias(
+        documentos=[CategoriaEvidencia(valor=documento, trecho="documento exigido", pagina=1)],
+        qualificacao_pessoal=[
+            CategoriaEvidencia(valor="certificacao_abendi", trecho="certificação ABENDI", pagina=1)
+        ],
+        atestados=[
+            Atestado(
+                descricao="Serviço de mergulho em reservatório",
+                quantidade=None,
+                unidade=None,
+                trecho="atestado de serviço de mergulho em reservatório",
+                pagina=1,
+            ),
+            Atestado(
+                descricao="Pesquisa de vazamentos não visíveis",
+                quantidade=None,
+                unidade=None,
+                trecho="atestado de pesquisa de vazamentos não visíveis",
+                pagina=1,
+            ),
+        ],
+    )
+
+    itens = comparar(exigencias, perfil, False).itens
+
+    [documentos] = [i for i in itens if i.campo == "documentos"]
+    [qualificacao] = [i for i in itens if i.campo == "qualificacao_pessoal"]
+    sem_par, com_par = [i for i in itens if i.campo == "atestados"]
+    assert MARCA_PERFIL_NAO_LISTA == "o perfil não lista"
+    assert PERFIL_SEM_ATESTADO_QUE_CASE == "nenhum atestado do perfil casa"
+    assert documentos.situacao == "verificar" and MARCA_PERFIL_NAO_LISTA in documentos.motivo
+    assert qualificacao.situacao == "verificar" and MARCA_PERFIL_NAO_LISTA in qualificacao.motivo
+    assert (sem_par.situacao, sem_par.perfil) == ("verificar", PERFIL_SEM_ATESTADO_QUE_CASE)
+    assert com_par.perfil != PERFIL_SEM_ATESTADO_QUE_CASE
 
 
 def test_pendencias_sem_analise_nenhuma(ana: TestClient, sessao: Session) -> None:

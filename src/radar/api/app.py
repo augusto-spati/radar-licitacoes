@@ -1271,11 +1271,12 @@ def criar_app(
 
     @app.get("/api/perfil/pendencias")
     def pendencias_perfil(sessao: SessaoDep, identidade: IdentidadeDep) -> list[PendenciaPerfilOut]:
-        """O que os editais abertos pedem e o perfil não informa, por campo, do mais pedido para
-        o menos: `editais` conta os abertos (a base do Painel, sem os "Não vamos") cuja análise
-        mais nova tem o campo em `verificar` com o motivo "o perfil não informa". `verificar`
-        por outro motivo (documentos divergentes, trecho ambíguo) não entra. Não depende de
-        haver perfil gravado."""
+        """O que os editais abertos pedem e falta no perfil, por campo, do mais pedido para o
+        menos: `editais` conta os abertos (a base do Painel, sem os "Não vamos") cuja análise
+        mais nova tem o campo em `verificar` porque o perfil não informa o dado, não lista a
+        qualificação ou o documento exigido, ou não tem atestado que case com o serviço.
+        `verificar` por outro motivo (documentos divergentes, trecho ambíguo, atestado que casa
+        só por termo) não entra. Não depende de haver perfil gravado."""
         abertos = filtrar(sessao, criterios, relogio(), limite=None)
         chaves = [(e.fonte, e.id_na_fonte) for e in abertos]
         return [pendencia_out(p) for p in pendencias_do_perfil(sessao, chaves, modelo_padrao)]

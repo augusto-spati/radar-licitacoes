@@ -34,7 +34,11 @@ from sqlalchemy import select, tuple_, update
 from sqlalchemy.dialects.postgresql import distinct_on, insert
 from sqlalchemy.orm import Session
 
-from radar.analise.comparacao import MOTIVO_SEM_DADO_NO_PERFIL
+from radar.analise.comparacao import (
+    MARCA_PERFIL_NAO_LISTA,
+    MOTIVO_SEM_DADO_NO_PERFIL,
+    PERFIL_SEM_ATESTADO_QUE_CASE,
+)
 from radar.analise.modelos import AnaliseEdital, PerfilEmpresa, PerfilEmpresaHistorico
 from radar.analise.perfil import DadosPerfil, Perfil, carregar_perfil_de
 from radar.analise.perfil_resumo import gravar_perfil_resumo
@@ -206,15 +210,14 @@ def marcar_recomparado(sessao: Session, alterado_em: datetime, agora: datetime) 
 def pendencias_do_perfil(
     sessao: Session, chaves: Collection[tuple[str, str]], modelo: str | None
 ) -> list[Pendencia]:
-    """O que os editais de `chaves` pedem e o perfil não informa: por `campo`, quantos editais
-    têm, na análise mais nova do `modelo`, item com `situacao = 'verificar'` cujo `motivo` começa
-    com `MOTIVO_SEM_DADO_NO_PERFIL` (o motivo pode ter sufixo: conflito, consórcio, campo não
-    medido). Do mais pedido para o menos (empate: ordem do nome do campo).
+    """O que os editais de `chaves` pedem e falta no perfil: por `campo`, quantos editais têm, na
+    análise mais nova do `modelo`, item com `situacao = 'verificar'` que seja falta do perfil
+    (`_falta_no_perfil`). Do mais pedido para o menos (empate: ordem do nome do campo).
 
     `verificar` por outro motivo não é pendência do perfil: divergência entre documentos, trecho
-    ambíguo, valor exigido sem número, atestado a conferir. Quem chama escolhe os editais (a
-    API passa os abertos: `analise` não conhece `edital`). Não depende de haver perfil no
-    banco: vem das análises.
+    ambíguo, valor exigido sem número, atestado que casa só por termo. Quem chama escolhe os
+    editais (a API passa os abertos: `analise` não conhece `edital`). Não depende de haver
+    perfil no banco: vem das análises.
     """
     if modelo is None or not chaves:
         return []
@@ -244,15 +247,32 @@ def pendencias_do_perfil(
     ]
 
 
+def _falta_no_perfil(item: dict[str, Any]) -> bool:
+    """O item da comparação diz que falta algo no perfil. As três marcas são as constantes com
+    que `comparacao.py` escreve o item:
+
+    - o `motivo` começa com `MOTIVO_SEM_DADO_NO_PERFIL` (o perfil não tem o dado; o motivo pode
+      ter sufixo: conflito, consórcio, campo não medido);
+    - o `motivo` contém `MARCA_PERFIL_NAO_LISTA` (qualificação ou documento exigido que o perfil
+      não lista; nos documentos a frase pode vir depois de outro motivo);
+    - em `atestados`, o `perfil` do item é `PERFIL_SEM_ATESTADO_QUE_CASE`.
+    """
+    motivo = item.get("motivo")
+    if isinstance(motivo, str) and (
+        motivo.startswith(MOTIVO_SEM_DADO_NO_PERFIL) or MARCA_PERFIL_NAO_LISTA in motivo
+    ):
+        return True
+    return item.get("campo") == "atestados" and item.get("perfil") == PERFIL_SEM_ATESTADO_QUE_CASE
+
+
 def _campos_em_verificar(itens: Any) -> set[str]:
-    """Os campos com algum item em `verificar` por falta de dado no perfil (um edital conta uma
-    vez por campo). O JSONB é lido com cuidado: item fora do formato é ignorado."""
+    """Os campos com algum item em `verificar` por falta no perfil (um edital conta uma vez por
+    campo). O JSONB é lido com cuidado: item fora do formato é ignorado."""
     campos: set[str] = set()
     for item in itens if isinstance(itens, list) else []:
         if not isinstance(item, dict) or item.get("situacao") != "verificar":
             continue
-        motivo = item.get("motivo")
-        if not isinstance(motivo, str) or not motivo.startswith(MOTIVO_SEM_DADO_NO_PERFIL):
+        if not _falta_no_perfil(item):
             continue
         campo = item.get("campo")
         if isinstance(campo, str) and campo.strip():

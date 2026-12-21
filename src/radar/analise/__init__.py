@@ -37,7 +37,9 @@ from radar.analise.cache import (
     versao_prompt,
 )
 from radar.analise.comparacao import (
+    MARCA_PERFIL_NAO_LISTA,
     MOTIVO_SEM_DADO_NO_PERFIL,
+    PERFIL_SEM_ATESTADO_QUE_CASE,
     Comparacao,
     ItemComparacao,
     conter,
@@ -389,7 +391,9 @@ __all__ = [
     "avaliar",
     "carregar_config_ia",
     "AUTOR_IMPORTACAO",
+    "MARCA_PERFIL_NAO_LISTA",
     "MOTIVO_SEM_DADO_NO_PERFIL",
+    "PERFIL_SEM_ATESTADO_QUE_CASE",
     "AlteracaoPerfil",
     "DadosPerfil",
     "Pendencia",
