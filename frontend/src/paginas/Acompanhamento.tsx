@@ -1,12 +1,14 @@
+import {useState} from 'react';
 import {useSearchParams} from 'react-router';
 import {Button} from '@astryxdesign/core/Button';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {useMediaQuery} from '@astryxdesign/core/hooks';
-import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
+import {Layout, LayoutContent} from '@astryxdesign/core/Layout';
 import {Link} from '@astryxdesign/core/Link';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
-import {HStack, VStack} from '@astryxdesign/core/Stack';
-import {Heading, Text} from '@astryxdesign/core/Text';
+import {VStack} from '@astryxdesign/core/Stack';
+import {Text} from '@astryxdesign/core/Text';
+import {CabecalhoPagina} from '../componentes/CabecalhoPagina';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {useMudarEtapa} from '../componentes/EtapaDoEdital';
 import {ListaEtapas, QuadroEtapas} from '../componentes/QuadroEtapas';
@@ -56,31 +58,54 @@ function Descartados() {
   );
 }
 
-function Conteudo({quadro, emLista}: {quadro: Quadro; emLista: boolean}) {
+type PropsConteudo = {
+  quadro: Quadro;
+  emLista: boolean;
+  /** Um edital saiu de "Resultado" e o servidor confirmou: os prazos dele voltam a valer. */
+  aoSairDoResultado: () => void;
+};
+
+function Conteudo({quadro, emLista, aoSairDoResultado}: PropsConteudo) {
   const agora = new Date();
   // Abaixo de 1024 px quatro colunas não cabem lado a lado. Sem `matchMedia` vale o desktop.
   const estreita = useMediaQuery('(max-width: 1023px)');
   const etapas = useEtapas();
-  const mudar = useMudarEtapa(etapas);
+  // A API só manda os prazos de quem ainda não tem resultado. Quem sai de "Resultado" (o
+  // "Desfazer" ou a volta pelo menu) precisa dos prazos de novo: recarrega em silêncio.
+  const mudar = useMudarEtapa({
+    de: etapas.de,
+    mudar: async (id, atual, mudanca) => {
+      // A etapa que está na tela (a do último toque): o "Desfazer" passa a de antes dele.
+      const saiDoResultado =
+        etapas.de(id, atual)?.etapa === 'resultado' && mudanca?.etapa !== 'resultado';
+      const resultado = await etapas.mudar(id, atual, mudanca);
+      if (saiDoResultado && resultado === 'ok') aoSairDoResultado();
+      return resultado;
+    },
+  });
   const atuais = etapasAtuais(quadro, etapas);
+  // Resultado registrado nesta tela tira os prazos do edital da faixa na hora, sem esperar a
+  // próxima carga; desfeito, eles voltam.
+  const comResultado = new Set(
+    atuais.find(etapa => etapa.chave === 'resultado')?.editais.map(cartao => cartao.id_publico),
+  );
+  const semana = quadro.semana.filter(prazo => !comResultado.has(prazo.id_publico));
   const aoMudar: Parameters<typeof QuadroEtapas>[0]['aoMudar'] = (cartao, mudanca) =>
     mudar(cartao.id_publico, cartao.acompanhamento, mudanca);
 
   if (atuais.every(etapa => etapa.editais.length === 0)) {
     return (
-      <VStack gap={4}>
-        <EmptyState
-          title="Nenhum edital em acompanhamento"
-          description="Marque um edital como Avaliando ou Vamos participar para ele aparecer aqui."
-          actions={<Button label="Ir para o Hoje" variant="primary" href="/" />}
-        />
-        <Descartados />
-      </VStack>
+      // Com o quadro vazio, a frase dos descartados não aparece: ficaria solta sob o aviso.
+      <EmptyState
+        title="Nenhum edital em acompanhamento"
+        description="Marque um edital como Avaliando ou Vamos participar para ele aparecer aqui."
+        actions={<Button label="Ir para o Hoje" variant="primary" href="/" />}
+      />
     );
   }
   return (
     <VStack gap={6}>
-      <SemanaDePrazos prazos={quadro.semana} agora={agora} estreita={estreita} />
+      <SemanaDePrazos prazos={semana} agora={agora} estreita={estreita} />
       {emLista ? (
         <ListaEtapas etapas={atuais} agora={agora} estreita={estreita} aoMudar={aoMudar} />
       ) : (
@@ -96,7 +121,14 @@ function Conteudo({quadro, emLista}: {quadro: Quadro; emLista: boolean}) {
 // pelo menu do cartão, com aviso e "Desfazer".
 export function Acompanhamento() {
   const fonte = useFonte();
-  const {carga, tentarDeNovo} = useCarga(() => fonte.acompanhamento(), 'acompanhamento');
+  // `recarga` muda quando um edital sai de "Resultado": recarrega com o quadro na tela.
+  const [recarga, setRecarga] = useState(0);
+  const {carga, tentarDeNovo} = useCarga(
+    () => fonte.acompanhamento(),
+    'acompanhamento',
+    true,
+    String(recarga),
+  );
   const [consulta, setConsulta] = useSearchParams();
   const emLista = consulta.get(VISAO) === LISTA;
   const trocarVisao = (valor: string) =>
@@ -112,14 +144,10 @@ export function Acompanhamento() {
   return (
     <Layout
       header={
-        <LayoutHeader hasDivider padding={6}>
-          <HStack gap={4} vAlign="center" hAlign="between" wrap="wrap">
-            <VStack gap={0}>
-              <Heading level={1}>Acompanhamento</Heading>
-              <Text type="body" color="secondary">
-                Os editais que você marcou, da avaliação ao resultado
-              </Text>
-            </VStack>
+        <CabecalhoPagina
+          titulo="Acompanhamento"
+          subtitulo="Os editais que você marcou, da avaliação ao resultado."
+          acoes={
             <SegmentedControl
               label="Visão"
               size="lg"
@@ -128,8 +156,8 @@ export function Acompanhamento() {
               <SegmentedControlItem value={QUADRO} label="Quadro" />
               <SegmentedControlItem value={LISTA} label="Lista" />
             </SegmentedControl>
-          </HStack>
-        </LayoutHeader>
+          }
+        />
       }
       content={
         <LayoutContent padding={6}>
@@ -143,7 +171,13 @@ export function Acompanhamento() {
               onTentarDeNovo={tentarDeNovo}
             />
           )}
-          {carga.estado === 'pronto' && <Conteudo quadro={carga.dados} emLista={emLista} />}
+          {carga.estado === 'pronto' && (
+            <Conteudo
+              quadro={carga.dados}
+              emLista={emLista}
+              aoSairDoResultado={() => setRecarga(n => n + 1)}
+            />
+          )}
         </LayoutContent>
       }
     />

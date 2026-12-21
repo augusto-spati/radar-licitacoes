@@ -44,6 +44,7 @@ from radar.editais.modelos import (
     Triagem,
 )
 from radar.editais.prioridade import Prioridade
+from radar.editais.texto import tem_caractere_invalido
 from radar.editais.triagem import TriagemResumo
 
 FUSO = ZoneInfo("America/Sao_Paulo")
@@ -179,9 +180,14 @@ def id_publico(fonte: str, id_na_fonte: str) -> str:
 
 
 def separar_id_publico(valor: str) -> tuple[Fonte, str] | None:
-    """O inverso de `id_publico`; None se a fonte for desconhecida ou o id vier vazio."""
+    """O inverso de `id_publico`; None se a fonte for desconhecida ou o id vier vazio.
+
+    Também None com NUL ou substituto solto no id (chegam pela URL, `%00`): nenhum edital tem
+    id assim, e o Postgres estoura `DataError` ao comparar em vez de não achar."""
     fonte, separador, id_na_fonte = valor.partition(SEPARADOR_ID)
     if not separador or not id_na_fonte or fonte not in Fonte.__members__:
+        return None
+    if tem_caractere_invalido(id_na_fonte):
         return None
     return Fonte(fonte), id_na_fonte
 

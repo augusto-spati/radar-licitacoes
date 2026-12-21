@@ -4,7 +4,7 @@ import {Grid} from '@astryxdesign/core/Grid';
 import {Link} from '@astryxdesign/core/Link';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Heading, Text} from '@astryxdesign/core/Text';
-import {colorVars} from '@astryxdesign/core/theme/tokens.stylex';
+import {borderVars, colorVars} from '@astryxdesign/core/theme/tokens.stylex';
 import {formatarDia, hojeEmBrasilia, somarDias} from '../dados/formatos';
 import type {PrazoDaSemana} from '../dados/tipos';
 
@@ -27,8 +27,13 @@ const TIPOS: Record<PrazoDaSemana['tipo'], string> = {
 };
 
 const estilos = stylex.create({
-  // Hoje leva o contorno na cor de destaque.
-  hoje: {borderColor: colorVars['--color-accent']},
+  // Hoje leva o contorno na cor de destaque. A largura e o traço vão juntos: o cartão apagado
+  // (dia sem prazo) não tem borda, e só a cor não desenhava nada.
+  hoje: {
+    borderWidth: borderVars['--border-width'],
+    borderStyle: 'solid',
+    borderColor: colorVars['--color-accent'],
+  },
 });
 
 const diaMes = (dia: string): string => formatarDia(dia).slice(0, 5);

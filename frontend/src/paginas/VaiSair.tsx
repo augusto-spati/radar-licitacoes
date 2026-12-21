@@ -1,12 +1,13 @@
-import {Button} from '@astryxdesign/core/Button';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
-import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
+import {Layout, LayoutContent} from '@astryxdesign/core/Layout';
 import {Link} from '@astryxdesign/core/Link';
-import {HStack, VStack} from '@astryxdesign/core/Stack';
+import {VStack} from '@astryxdesign/core/Stack';
 import {proportional, Table, type TableColumn} from '@astryxdesign/core/Table';
-import {Heading, Text} from '@astryxdesign/core/Text';
-import {ToggleButton, ToggleButtonGroup} from '@astryxdesign/core/ToggleButton';
+import {Text} from '@astryxdesign/core/Text';
+import {ToggleButton} from '@astryxdesign/core/ToggleButton';
 import {AbasProspeccao} from '../componentes/AbasProspeccao';
+import {BarraFiltros, BotaoCsv, FiltroMeses} from '../componentes/BarraFiltros';
+import {CabecalhoPagina} from '../componentes/CabecalhoPagina';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {FiltrosEditais} from '../componentes/FiltrosEditais';
 import {baixarCsv} from '../dados/csv';
@@ -26,12 +27,13 @@ function lerMeses(valor: string | null): number {
 }
 
 // Pesos iguais aos pisos (em décimos), com sobra para órgão e objeto: mês, valor e situação
-// ficam na largura deles e o texto ganha o resto.
+// ficam na largura deles e o texto ganha o resto. A primeira e a última coluna contam com o
+// recuo da margem da página (24 px de cada lado).
 const COLUNAS: TableColumn<ItemVaiSair>[] = [
   {
     key: 'data_desejada',
     header: 'Mês',
-    width: proportional(8, {minWidth: 80}),
+    width: proportional(9.6, {minWidth: 96}),
     renderCell: i => formatarMesAno(i.data_desejada),
   },
   {
@@ -76,7 +78,7 @@ const COLUNAS: TableColumn<ItemVaiSair>[] = [
   {
     key: 'publicado',
     header: 'Situação',
-    width: proportional(11, {minWidth: 110}),
+    width: proportional(12.6, {minWidth: 126}),
     // "Possível edital" (casamento na dúvida) também leva ao edital: quem decide é a pessoa.
     renderCell: i =>
       i.edital_id === null || i.casamento === null ? (
@@ -110,44 +112,36 @@ export function VaiSair() {
   return (
     <Layout
       header={
-        <LayoutHeader padding={6}>
-          <VStack gap={3}>
-            <AbasProspeccao atual="/vai-sair" />
-            <Heading level={1}>Vai sair</Heading>
-            <Text type="supporting" color="secondary">
-              O que os órgãos planejam contratar, pelo Plano de Contratações Anual publicado no PNCP.
-            </Text>
-          </VStack>
-        </LayoutHeader>
+        <CabecalhoPagina
+          titulo="Vai sair"
+          subtitulo="O que os órgãos planejam contratar, pelo Plano de Contratações Anual publicado no PNCP."
+          abas={<AbasProspeccao atual="/vai-sair" />}
+        />
       }
       content={
         <LayoutContent padding={6}>
-          <VStack gap={6}>
-            <ToggleButtonGroup
-              label="Período"
-              value={String(meses)}
-              onChange={v => mudar('meses', typeof v === 'string' ? [v] : [])}>
-              <HStack gap={1} wrap="wrap">
-                {PERIODOS.map(p => (
-                  <ToggleButton key={p} label={`${p} meses`} value={String(p)} size="lg" />
-                ))}
-              </HStack>
-            </ToggleButtonGroup>
-            <FiltrosEditais {...linhaEUfs} />
-            <HStack gap={2} wrap="wrap" align="center">
+          <VStack gap={4}>
+            <BarraFiltros
+              acoes={
+                <BotaoCsv
+                  isDisabled={itens.length === 0}
+                  aoExportar={() => baixarCsv(`vai-sair-${meses}-meses.csv`, csvVaiSair(itens))}
+                />
+              }>
+              <FiltroMeses
+                rotulo="Período"
+                opcoes={PERIODOS}
+                valor={meses}
+                aoMudar={v => mudar('meses', v)}
+              />
+              <FiltrosEditais {...linhaEUfs} />
               <ToggleButton
-                label="Só os que ainda não viraram edital"
+                label="Ainda sem edital"
                 size="lg"
                 isPressed={soPrevistos}
                 onPressedChange={marcado => mudar('previstos', marcado ? ['true'] : [])}
               />
-              <Button
-                label="Baixar CSV"
-                variant="secondary"
-                isDisabled={itens.length === 0}
-                onClick={() => baixarCsv(`vai-sair-${meses}-meses.csv`, csvVaiSair(itens))}
-              />
-            </HStack>
+            </BarraFiltros>
             {carga.estado === 'carregando' && (
               <Carregando rotulo="Carregando o que vai sair" alturas={[48, 48, 48]} />
             )}
@@ -160,16 +154,17 @@ export function VaiSair() {
             )}
             {carga.estado === 'pronto' && (
               <VStack gap={2}>
-                <Text type="supporting" color="secondary">
+                <Text color="secondary">
                   {`${carga.dados.total} itens · PCA lido em ${formatarDataHora(carga.dados.lido_em)}`}
                 </Text>
                 {carga.dados.truncado && (
-                  <Text type="supporting">
+                  <Text>
                     {`Mostrando os ${itens.length} primeiros de ${carga.dados.total}, pela data desejada: ` +
                       'diminua o período ou filtre por linha e UF para ver o resto.'}
                   </Text>
                 )}
                 <Table
+                  aria-label="Itens do PCA"
                   data={itens}
                   columns={COLUNAS}
                   idKey="id"

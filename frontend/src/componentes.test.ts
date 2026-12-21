@@ -21,6 +21,8 @@ const COMPONENTES = [
   'AnotacoesEdital.tsx',
   'AvisoColeta.tsx',
   'AvisoDesatualizado.tsx',
+  'BarraFiltros.tsx',
+  'CabecalhoPagina.tsx',
   'ChecklistEdital.tsx',
   'ConcorrentesProvaveis.tsx',
   'ContadorPainel.tsx',

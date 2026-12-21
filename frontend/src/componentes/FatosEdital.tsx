@@ -38,7 +38,9 @@ function Fato({rotulo, valor, apoio}: {rotulo: string; valor: string; apoio?: st
 export function FatosEdital({edital, agora, corte}: Props) {
   const encerra = edital.data_encerramento_proposta;
   return (
-    <Card variant="muted" padding={4}>
+    // `gray`, não `muted`: no tema escuro a cor apagada é a mesma do cartão da prévia do Hoje, e
+    // a faixa de fatos sumia dentro dele.
+    <Card variant="gray" padding={4}>
       <Grid columns={COLUNAS} gap={4}>
         {/* A data inteira vai na linha de apoio: o valor fica só com o "encerra em N dias", que
             cabe numa linha mesmo na coluna de 130 px (a prévia do Hoje e o celular). */}

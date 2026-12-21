@@ -851,7 +851,7 @@ describe('Painel', () => {
       expect(
         await screen.findByText(/Ainda sem triagem: comparados com os editais que o filtro pega/),
       ).toBeTruthy();
-      expect(screen.getByText('Nada parecido fora do filtro agora.')).toBeTruthy();
+      expect(screen.getByText('Nada parecido fora do filtro agora')).toBeTruthy();
       cleanup();
 
       await abrirCom(async () => talvez({metodo: 'sementes', rotulos: 2, itens: []}));

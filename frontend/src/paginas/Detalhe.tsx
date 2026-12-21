@@ -6,7 +6,7 @@ import {Button} from '@astryxdesign/core/Button';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {useMediaQuery} from '@astryxdesign/core/hooks';
 import {Icon} from '@astryxdesign/core/Icon';
-import {Layout, LayoutContent, LayoutHeader, LayoutPanel} from '@astryxdesign/core/Layout';
+import {Layout, LayoutContent, LayoutPanel} from '@astryxdesign/core/Layout';
 import {MetadataList, MetadataListItem} from '@astryxdesign/core/MetadataList';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Tab, TabList} from '@astryxdesign/core/TabList';
@@ -16,6 +16,7 @@ import {useToast} from '@astryxdesign/core/Toast';
 import {Aderencia, useContestacoesNovas} from '../componentes/Aderencia';
 import {AnotacoesEdital} from '../componentes/AnotacoesEdital';
 import {ChecklistEdital} from '../componentes/ChecklistEdital';
+import {CabecalhoPagina} from '../componentes/CabecalhoPagina';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {EtapaDoEdital, useMudarEtapa} from '../componentes/EtapaDoEdital';
 import {FatosEdital} from '../componentes/FatosEdital';
@@ -85,43 +86,42 @@ function Cabecalho({edital}: {edital?: EditalDetalhe}) {
   // O link de reserva por fonte já vem da API em `link_origem`.
   const destino = linkHttp(edital?.link_origem);
   return (
-    <LayoutHeader padding={6}>
-      <VStack gap={3}>
+    <CabecalhoPagina
+      trilha={
         <Breadcrumbs label="Caminho" variant="supporting">
           <BreadcrumbItem href={hrefLista}>Editais</BreadcrumbItem>
           <BreadcrumbItem isCurrent>{edital?.orgao_nome ?? 'Edital'}</BreadcrumbItem>
         </Breadcrumbs>
-        {edital && (
-          <HStack gap={4} vAlign="start" wrap="wrap">
-            <VStack gap={2}>
-              <Heading level={1} maxLines={2}>
-                {edital.objeto}
-              </Heading>
-              <HStack gap={2} vAlign="center" wrap="wrap">
-                <Text type="body" color="secondary">
-                  {`${localidadeDoEdital(edital)} · ${edital.modalidade_nome}`}
-                </Text>
-                <SeloFonte fonte={edital.fonte} />
-                {edital.veredito !== null && (
-                  <SeloAderencia veredito={edital.veredito} motivo={edital.motivo_verificar} />
-                )}
-                {edital.linhas.length > 0 && <TokensLinhas linhas={edital.linhas} />}
-              </HStack>
-            </VStack>
-            {destino !== null && (
-              <Button
-                label="Abrir no sistema de origem"
-                variant="secondary"
-                href={destino}
-                target="_blank"
-                rel="noopener noreferrer"
-                endContent={<Icon icon={ExternalLink} size="sm" />}
-              />
+      }
+      titulo={edital?.objeto}
+      maxLinhas={2}
+      subtitulo={
+        edital && (
+          <HStack gap={2} vAlign="center" wrap="wrap">
+            <Text color="secondary">
+              {`${localidadeDoEdital(edital)} · ${edital.modalidade_nome}`}
+            </Text>
+            <SeloFonte fonte={edital.fonte} />
+            {edital.veredito !== null && (
+              <SeloAderencia veredito={edital.veredito} motivo={edital.motivo_verificar} />
             )}
+            {edital.linhas.length > 0 && <TokensLinhas linhas={edital.linhas} />}
           </HStack>
-        )}
-      </VStack>
-    </LayoutHeader>
+        )
+      }
+      acoes={
+        destino !== null && (
+          <Button
+            label="Abrir no sistema de origem"
+            variant="secondary"
+            href={destino}
+            target="_blank"
+            rel="noopener noreferrer"
+            endContent={<Icon icon={ExternalLink} size="sm" />}
+          />
+        )
+      }
+    />
   );
 }
 

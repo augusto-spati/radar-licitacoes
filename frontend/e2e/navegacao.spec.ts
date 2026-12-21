@@ -41,6 +41,30 @@ test('abre um edital filtrado e a trilha volta com o filtro', async ({page}) => 
   await confereListaDeRedes(page);
 });
 
+// O texto da primeira coluna de toda tabela começa na mesma linha do título da página (a tabela
+// vai de borda a borda e a célula é que guarda a margem), no cabeçalho e no corpo.
+for (const [rota, tabela] of [
+  ['/vai-sair', 'Itens do PCA'],
+  ['/contratos', 'Contratos a vencer'],
+  ['/saude', 'Fontes'],
+] as const) {
+  test(`a tabela de ${rota} alinha com a margem da página`, async ({page}) => {
+    await congelarRelogio(page);
+    await page.goto(`/#${rota}`);
+    const corpo = page.getByRole('table', {name: tabela}).locator('tbody td').first();
+    await expect(corpo).toBeVisible();
+    const xDoTexto = (alvo: Element) => {
+      const faixa = document.createRange();
+      faixa.selectNodeContents(alvo);
+      return Math.round(faixa.getBoundingClientRect().x);
+    };
+    const titulo = await page.getByRole('heading', {level: 1}).evaluate(xDoTexto);
+    const cabecalho = page.getByRole('table', {name: tabela}).locator('thead th').first();
+    expect(await cabecalho.evaluate(xDoTexto), 'cabeçalho da primeira coluna').toBe(titulo);
+    expect(await corpo.evaluate(xDoTexto), 'primeira célula do corpo').toBe(titulo);
+  });
+}
+
 test('as páginas de prospecção são ligadas por abas', async ({page}) => {
   await congelarRelogio(page);
   await page.goto('/#/vai-sair');

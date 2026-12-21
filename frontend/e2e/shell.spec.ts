@@ -96,3 +96,18 @@ test('o selo de atualização do menu leva à Saúde das coletas', async ({page}
   await menu.getByRole('link', {name: /^atualizado às /}).click();
   await expect(page).toHaveURL(/#\/saude$/);
 });
+
+test('o tema escolhido no menu vale na hora e continua depois de recarregar', async ({page}, info) => {
+  const menu = await abrirMenu(page, info);
+  const seletor = menu.getByRole('combobox', {name: 'Tema'});
+  await expect(seletor).toContainText('Tema: automático');
+  await seletor.click();
+  await page.getByRole('option', {name: 'Tema: escuro'}).click();
+  await expect(seletor).toContainText('Tema: escuro');
+  expect(await page.evaluate(() => localStorage.getItem('radar.tema'))).toBe('dark');
+
+  await page.reload();
+  await expect(page.getByRole('heading', {level: 1, name: 'Hoje'})).toBeVisible();
+  const depois = await abrirMenu(page, info);
+  await expect(depois.getByRole('combobox', {name: 'Tema'})).toContainText('Tema: escuro');
+});

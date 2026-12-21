@@ -80,7 +80,7 @@ describe('Acompanhamento', () => {
   it('mostra o título, as quatro colunas com contador e os cartões de cada etapa', async () => {
     await abrir(CHEIO);
     expect(screen.getByRole('heading', {level: 1, name: 'Acompanhamento'})).toBeTruthy();
-    expect(screen.getByText('Os editais que você marcou, da avaliação ao resultado')).toBeTruthy();
+    expect(screen.getByText('Os editais que você marcou, da avaliação ao resultado.')).toBeTruthy();
     expect(screen.getAllByRole('heading', {level: 2}).map(h => h.textContent)).toEqual([
       'Próximos 7 dias',
       'Avaliando',
@@ -106,7 +106,7 @@ describe('Acompanhamento', () => {
     const barra = rede.getByRole('progressbar');
     expect(barra.getAttribute('aria-valuenow')).toBe('4');
     expect(barra.getAttribute('aria-valuemax')).toBe('6');
-    expect(rede.getByText('Edital alterado')).toBeTruthy();
+    expect(rede.getByText('alterado')).toBeTruthy();
     expect(rede.getByRole('link', {name: 'Rede de esgoto'}).getAttribute('href')).toBe(
       '/edital/pncp~Rede%20de%20esgoto',
     );
@@ -273,6 +273,8 @@ describe('Acompanhamento', () => {
     expect(await screen.findByText('Nenhum edital em acompanhamento')).toBeTruthy();
     expect(screen.getByRole('link', {name: 'Ir para o Hoje'}).getAttribute('href')).toBe('/');
     expect(screen.queryByRole('region', {name: 'Próximos 7 dias'})).toBeNull();
+    // A frase dos descartados não fica solta embaixo do aviso de vazio.
+    expect(screen.queryByText(/Os descartados ficam na/)).toBeNull();
   });
 
   it('mostra o esqueleto enquanto carrega e, se falhar, deixa tentar de novo', async () => {
@@ -305,5 +307,52 @@ describe('Acompanhamento', () => {
     });
     const semana = within(screen.getByRole('region', {name: 'Próximos 7 dias'}));
     expect(semana.getByText('09:00 · Sessão')).toBeTruthy();
+  });
+
+  const prazoDa = (c: CartaoAcompanhamento): Quadro['semana'][number] => ({
+    id_publico: c.id_publico,
+    objeto: c.objeto,
+    orgao_nome: c.orgao_nome,
+    tipo: 'sessao',
+    quando: '2026-11-27T09:00:00',
+    ate: null,
+    dia_inteiro: false,
+    a_conferir: false,
+  });
+  const faixa = () => within(screen.getByRole('region', {name: 'Próximos 7 dias'}));
+
+  it('registrar o resultado tira o prazo do edital da faixa na hora, e o Desfazer devolve', async () => {
+    const acompanhamento = vi.fn(async () => ({...CHEIO, semana: [prazoDa(ADUTORA), prazoDa(REDE)]}));
+    await abrir(CHEIO, {acompanhamento});
+    expect(faixa().getAllByText('09:00 · Sessão')).toHaveLength(2);
+
+    await escolher('Adutora', 'Resultado: vencemos');
+    expect(faixa().getAllByText('09:00 · Sessão')).toHaveLength(1);
+    expect(faixa().getByRole('link', {name: 'Rede de esgoto'})).toBeTruthy();
+    expect(faixa().queryByRole('link', {name: 'Adutora'})).toBeNull();
+    // Registrar não recarrega: o prazo continua guardado para o "Desfazer".
+    expect(acompanhamento).toHaveBeenCalledTimes(1);
+
+    await act(async () =>
+      fireEvent.click(aviso().getByText('Desfazer').closest('button') as HTMLElement),
+    );
+    expect(faixa().getAllByText('09:00 · Sessão')).toHaveLength(2);
+  });
+
+  it('tirar um edital de "Resultado" recarrega o quadro sem tirá-lo da tela, para os prazos dele voltarem', async () => {
+    // Na primeira carga a API não manda os prazos do Poço (ele tem resultado); na segunda, manda.
+    const acompanhamento = vi
+      .fn<Fonte['acompanhamento']>()
+      .mockResolvedValueOnce(CHEIO)
+      .mockResolvedValue({...CHEIO, semana: [prazoDa(POCO)]});
+    await abrir(CHEIO, {acompanhamento});
+    expect(faixa().queryByText('09:00 · Sessão')).toBeNull();
+
+    await escolher('Poço', 'Desfazer o resultado');
+    expect(await faixa().findByText('09:00 · Sessão')).toBeTruthy();
+    expect(acompanhamento).toHaveBeenCalledTimes(2);
+    // O toque vale sobre a carga nova (que ainda traz o Poço em "Resultado").
+    expect(cartoesDa('Proposta enviada')).toEqual(['Adutora', 'Poço']);
+    expect(screen.queryByRole('status', {name: 'Carregando o acompanhamento'})).toBeNull();
   });
 });

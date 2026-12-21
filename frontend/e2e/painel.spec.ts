@@ -37,6 +37,19 @@ test('a prévia mostra o edital marcado na fila', async ({page}, info) => {
   await expect(page.getByRole('button', {name: 'Vamos participar'})).toHaveCount(1);
 });
 
+// A decisão é o que importa na prévia: em 1366 x 768, com a página no topo, a triagem e o
+// "Ver depois" aparecem sem rolar (vêm antes do resumo da análise).
+test('na prévia do Hoje a triagem aparece sem rolar em 1366 x 768', async ({page}, info) => {
+  test.skip(info.project.name === 'celular', 'no celular não há prévia');
+  await page.setViewportSize({width: 1366, height: 768});
+  await page.goto('/');
+  await expect(filaDoHoje(page).first()).toBeVisible();
+  for (const nome of ['Avaliando', 'Vamos participar', 'Não vamos', 'Ver depois']) {
+    await expect(page.getByRole('button', {name: nome, exact: true})).toBeInViewport({ratio: 1});
+  }
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
 // Numa janela baixa a prévia, presa na rolagem, não pode passar da altura da janela: rola por
 // dentro, e a decisão não fica abaixo da dobra esperando o fim da fila.
 test('numa janela baixa a prévia cabe na janela e rola por dentro', async ({page}, info) => {

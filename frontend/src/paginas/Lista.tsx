@@ -1,14 +1,16 @@
 import {Button} from '@astryxdesign/core/Button';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
-import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
+import {Layout, LayoutContent} from '@astryxdesign/core/Layout';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Tab, TabList} from '@astryxdesign/core/TabList';
-import {Heading, Text} from '@astryxdesign/core/Text';
+import {Text} from '@astryxdesign/core/Text';
 import {AvisoDesatualizado} from '../componentes/AvisoDesatualizado';
+import {BarraFiltros, BotaoCsv} from '../componentes/BarraFiltros';
+import {CabecalhoPagina} from '../componentes/CabecalhoPagina';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {FiltrosEditais} from '../componentes/FiltrosEditais';
 import {OrdemCriterios} from '../componentes/OrdemCriterios';
-import {type Ordenacao, TabelaEditais} from '../componentes/TabelaEditais';
+import {type Ordenacao, exportarEditais, TabelaEditais} from '../componentes/TabelaEditais';
 import {
   AcoesDeVisao,
   AvisoFiltroRecusado,
@@ -253,10 +255,11 @@ export function Lista() {
   return (
     <Layout
       header={
-        <LayoutHeader padding={6}>
-          <VStack gap={3}>
-            <Heading level={1}>Editais</Heading>
-            <TabList value={visao} onChange={trocarAba} hasDivider>
+        <CabecalhoPagina
+          titulo="Editais"
+          subtitulo="As licitações abertas que o radar encontrou, para filtrar, triar e exportar."
+          abas={
+            <TabList value={visao} onChange={trocarAba}>
               {abas.map(v => (
                 <Tab key={v.valor} value={v.valor} label={v.rotulo} />
               ))}
@@ -264,8 +267,8 @@ export function Lista() {
                 <Tab key={`${SALVA}${v.nome}`} value={`${SALVA}${v.nome}`} label={v.nome} />
               ))}
             </TabList>
-          </VStack>
-        </LayoutHeader>
+          }
+        />
       }
       content={
         <LayoutContent padding={6}>
@@ -278,21 +281,29 @@ export function Lista() {
             )}
             {visao === OUTRO_RECORTE && recorte.length > 0 && (
               <HStack gap={3} vAlign="center" wrap="wrap">
-                <Text type="supporting" color="secondary">
-                  {recorte.join(' · ')}
-                </Text>
+                <Text color="secondary">{recorte.join(' · ')}</Text>
                 <Button label="Mostrar todos" variant="secondary" onClick={() => trocarRecorte({})} />
               </HStack>
             )}
-            <HStack gap={3} vAlign="center" wrap="wrap">
+            <BarraFiltros
+              acoes={
+                <>
+                  <AcoesDeVisao
+                    uso={{...visoes, salvar: salvarEAbrir}}
+                    consulta={aceitos.toString()}
+                    ativa={salvaAtiva}
+                  />
+                  <BotaoCsv
+                    isDisabled={visiveis.length === 0}
+                    aoExportar={() =>
+                      exportarEditais({editais: visiveis, triagem, ordenacao, agora, comAderencia})
+                    }
+                  />
+                </>
+              }>
               <FiltrosEditais {...linhaEUfs} />
               <OrdemCriterios ordem={prioridade.ordem} aoPorEmPrimeiro={prioridade.porEmPrimeiro} />
-              <AcoesDeVisao
-                uso={{...visoes, salvar: salvarEAbrir}}
-                consulta={aceitos.toString()}
-                ativa={salvaAtiva}
-              />
-            </HStack>
+            </BarraFiltros>
             {carga.estado === 'carregando' && (
               <Carregando rotulo="Carregando editais" alturas={[48, 48, 48, 48]} />
             )}
