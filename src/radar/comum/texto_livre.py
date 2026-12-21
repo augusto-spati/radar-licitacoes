@@ -1,4 +1,8 @@
-"""Texto livre que a empresa escreve (anotação, item do checklist, contestação, observação).
+"""Texto livre que a empresa escreve (anotação, item do checklist, contestação, observação,
+texto do perfil).
+
+Fica em `comum` porque dois módulos independentes precisam da mesma regra: `editais` (as ações
+no edital) e `analise` (o perfil da empresa, gravado em JSONB, que recusa os mesmos caracteres).
 
 Um lugar só para o que nenhum desses campos guarda: o caractere NUL, que o Postgres recusa em
 `text` (o driver estoura `DataError`), e o substituto solto (metade de um par UTF-16, que chega

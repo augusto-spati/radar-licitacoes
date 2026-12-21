@@ -1352,10 +1352,9 @@ def analisar(
         carregar_config_arbitragem,
         carregar_config_ia,
         carregar_config_verificacao,
-        carregar_perfil_de,
         criar_armazem,
-        gravar_perfil_resumo,
         guarda_teto,
+        preparar_perfil_da_rodada,
     )
 
     configurar_logs()
@@ -1388,7 +1387,6 @@ def analisar(
     except ValueError as erro:
         typer.echo(f"config da arbitragem de conflitos inválida: {erro}", err=True)
         raise typer.Exit(code=2) from erro
-    perfil = carregar_perfil_de(ambiente.config_perfil)
     criterios = carregar_criterios(config)
     analisados = falhas = adiados = sem_documentos = 0
     teto = False
@@ -1414,9 +1412,10 @@ def analisar(
                     ok = True
                     return
                 try:
-                    # Resumo do perfil para o painel: gravação curta, antes de alvos e rede.
-                    gravar_perfil_resumo(sessao, perfil, _agora())
-                    sessao.commit()
+                    # O perfil da rodada (o do banco, se há; senão a origem configurada), com
+                    # a carga inicial e a recomparação pendente, e o resumo dele para o painel:
+                    # tudo antes de alvos e rede (`radar.analise.perfil_banco`).
+                    perfil = preparar_perfil_da_rodada(sessao, ambiente.config_perfil, _agora())
                     alvos, pulados = _alvos_analise(
                         sessao,
                         criterios,
@@ -3394,17 +3393,18 @@ def avaliar_amostra(
 
 @app.command()
 def recomparar() -> None:
-    """Refaz o veredito de todas as análises com o perfil atual (sem IA, sem custo)."""
-    from radar.analise import carregar_perfil_de, gravar_perfil_resumo
-    from radar.analise import recomparar as recomparar_analises
+    """Refaz o veredito de todas as análises com o perfil atual (sem IA, sem custo).
+
+    O perfil é o do banco, se há; senão o de `RADAR_CONFIG_PERFIL`.
+    """
+    from radar.analise import recomparar_com_perfil_vigente
 
     configurar_logs()
-    perfil = carregar_perfil_de(obter_config().config_perfil)
     sessao = _criar_sessao()
     try:
-        total, mudaram = recomparar_analises(sessao, perfil)
-        gravar_perfil_resumo(sessao, perfil, _agora())
-        sessao.commit()
+        total, mudaram = recomparar_com_perfil_vigente(
+            sessao, obter_config().config_perfil, _agora()
+        )
     finally:
         sessao.close()
     typer.echo(f"recomparar: {total} análises, {mudaram} mudaram de veredito")
@@ -3636,10 +3636,10 @@ def evals_relatorio(
         Exigencias,
         RelatorioGravadas,
         carregar_config_ia,
-        carregar_perfil_de,
         gabaritos_conferidos,
         gravadas_para_texto,
         obter_analise,
+        perfil_vigente,
         relatorio_gravadas,
     )
 
@@ -3654,10 +3654,11 @@ def evals_relatorio(
     if not gabaritos:
         typer.echo(gravadas_para_texto(RelatorioGravadas(conjunto=conjunto), modelo), nl=False)
         return
-    perfil = carregar_perfil_de(ambiente.config_perfil)
     analises: dict[str, AnaliseParaEval] = {}
     sessao = _criar_sessao()
     try:
+        # O mesmo perfil das análises gravadas: o do banco, se há; senão a origem configurada.
+        perfil = perfil_vigente(sessao, ambiente.config_perfil)
         for gabarito in gabaritos:
             chave = separar_id_publico(gabarito.edital)
             lida = None if chave is None else obter_analise(sessao, *chave, modelo)

@@ -2,19 +2,26 @@
 
 O perfil real é dado privado da empresa e não vai para o repositório (público) nem para a
 imagem: na nuvem ele fica no bucket privado de documentos (`s3://<bucket>/perfil/perfil.toml`)
-e `RADAR_CONFIG_PERFIL` aponta para lá. Trocou o perfil, rode `radar recomparar`: os vereditos
-gravados foram calculados com o perfil antigo.
+e `RADAR_CONFIG_PERFIL` aponta para lá. Desde a migração 0035 o perfil também mora no banco
+(`radar.analise.perfil_banco`, que diz qual dos dois vale): gravado pela tela, tem precedência
+sobre essa origem. Trocou o perfil do arquivo, rode `radar recomparar`: os vereditos gravados
+foram calculados com o perfil antigo (o do banco é recomparado pelo `radar analisar`).
+
+`DadosPerfil` é o esquema único: valida o TOML, o JSON gravado no banco e o corpo da API (que o
+expõe tipado no OpenAPI). `Perfil` só acrescenta `exemplo`, que nunca vem de fora do arquivo.
 """
 
 import logging
+import math
 import tomllib
 from decimal import Decimal
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, Self
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from radar.analise.exigencias import DOCUMENTOS, INDICES, QUALIFICACOES
+from radar.comum.texto_livre import FRASE_CARACTERE_INVALIDO, tem_caractere_invalido
 
 logger = logging.getLogger(__name__)
 
@@ -37,11 +44,19 @@ SECOES_ADERENCIA = (
 
 
 class AtestadoPerfil(BaseModel):
+    # O serviço atestado, como a tela mostra.
     descricao: str
     # Palavras (sem acento, minúsculas) que casam com a descrição exigida no edital.
     termos: list[str]
     quantidade: Decimal
     unidade: str
+
+    @field_validator("descricao")
+    @classmethod
+    def _descricao(cls, descricao: str) -> str:
+        if not descricao.strip():
+            raise ValueError("diga qual é o serviço do atestado")
+        return descricao
 
 
 class BasePerfil(BaseModel):
@@ -111,17 +126,42 @@ class IndicesPerfil(BaseModel):
     eg: Decimal | None = None  # endividamento geral
 
 
-class Perfil(BaseModel):
+def _ponto_invalido(valor: Any, caminho: str) -> str | None:
+    """ "<caminho>: <frase>" do primeiro texto (valor ou chave) com caractere que o banco não
+    guarda (`radar.comum.texto_livre`) ou do primeiro número não finito; None se não há. O JSONB
+    recusa os dois, e a recusa do banco seria um erro 500."""
+    if isinstance(valor, str):
+        return f"{caminho}: {FRASE_CARACTERE_INVALIDO}" if tem_caractere_invalido(valor) else None
+    if isinstance(valor, float):
+        return None if math.isfinite(valor) else f"{caminho}: número inválido"
+    if isinstance(valor, dict):
+        for chave, item in valor.items():
+            # Chave ruim: o caminho para no dicionário (a chave não é mostrável).
+            if isinstance(chave, str) and tem_caractere_invalido(chave):
+                return f"{caminho}: {FRASE_CARACTERE_INVALIDO}"
+            achado = _ponto_invalido(item, f"{caminho}.{chave}" if caminho else str(chave))
+            if achado:
+                return achado
+    elif isinstance(valor, list | tuple):
+        for indice, item in enumerate(valor):
+            achado = _ponto_invalido(item, f"{caminho}.{indice}" if caminho else str(indice))
+            if achado:
+                return achado
+    return None
+
+
+class DadosPerfil(BaseModel):
+    """O perfil sem `exemplo`: o que a tela edita, a API devolve e o banco guarda."""
+
     porte: Literal["me", "epp", "demais"]
-    capital_social: Decimal | None = None
+    capital_social: Decimal | None = Field(default=None, ge=0)
+    # Sem mínimo: patrimônio líquido negativo existe (passivo a descoberto).
     patrimonio_liquido: Decimal | None = None
     garantia_maxima_percentual: Decimal
     faz_visita_tecnica: bool
     depende_de_consorcio: bool
     documentos: list[str]
     atestados: list[AtestadoPerfil] = []
-    # Só o perfil de exemplo do repositório põe true; o painel avisa que o veredito é de exemplo.
-    exemplo: bool = False
     uf_sede: str | None = Field(default=None, pattern=r"^[A-Z]{2}$")
     valor_maximo_obra: Decimal | None = None
     aderencia: AderenciaPerfil | None = None
@@ -132,9 +172,54 @@ class Perfil(BaseModel):
     # Itens de QUALIFICACOES que a empresa cumpre (CREA, ABENDI, responsável técnico...).
     qualificacoes: list[str] | None = None
 
+    @model_validator(mode="before")
+    @classmethod
+    def _sem_o_que_o_banco_nao_guarda(cls, bruto: Any) -> Any:
+        achado = _ponto_invalido(bruto, "")
+        if achado:
+            raise ValueError(achado)
+        return bruto
+
+    @field_validator("documentos")
+    @classmethod
+    def _documentos(cls, documentos: list[str]) -> list[str]:
+        invalidos = sorted(set(documentos) - set(DOCUMENTOS))
+        if invalidos:
+            raise ValueError(f"documentos desconhecidos no perfil: {', '.join(invalidos)}")
+        return documentos
+
+    @field_validator("qualificacoes")
+    @classmethod
+    def _qualificacoes(cls, qualificacoes: list[str] | None) -> list[str] | None:
+        fora = sorted(set(qualificacoes or []) - set(QUALIFICACOES))
+        if fora:
+            raise ValueError(f"qualificações desconhecidas no perfil: {', '.join(fora)}")
+        return qualificacoes
+
+
+class Perfil(DadosPerfil):
+    # Só o perfil de exemplo do repositório põe true; o painel avisa que o veredito é de exemplo.
+    # Nunca vem da tela nem do banco: gravar pela API é sempre `exemplo = false`.
+    exemplo: bool = False
+
+    @classmethod
+    def real(cls, dados: DadosPerfil) -> Self:
+        """O perfil de trabalho a partir dos dados da tela ou do banco (nunca de exemplo)."""
+        return cls.model_validate({**dados.model_dump(), "exemplo": False})
+
+
+def dados_do_perfil(perfil: Perfil) -> DadosPerfil:
+    """O perfil sem `exemplo`, para a tela e o banco."""
+    return DadosPerfil.model_validate(perfil.model_dump(exclude={"exemplo"}))
+
+
+def perfil_dos_dados(dados: DadosPerfil) -> Perfil:
+    """O caminho de volta de `dados_do_perfil`; o resultado nunca é de exemplo."""
+    return Perfil.real(dados)
+
 
 def carregar_perfil(caminho: Path) -> Perfil:
-    """Lê `[empresa]` e `[[atestados]]`; documento fora de DOCUMENTOS é erro."""
+    """Lê `[empresa]` e `[[atestados]]`; documento fora de DOCUMENTOS é erro (do `Perfil`)."""
     return ler_perfil(caminho.read_bytes())
 
 
@@ -155,12 +240,6 @@ def ler_perfil(conteudo: bytes) -> Perfil:
     """O perfil a partir do texto TOML."""
     dados = tomllib.loads(conteudo.decode("utf-8"))
     empresa = dict(dados.get("empresa", {}))
-    invalidos = sorted(set(empresa.get("documentos", [])) - set(DOCUMENTOS))
-    if invalidos:
-        raise ValueError(f"documentos desconhecidos no perfil: {', '.join(invalidos)}")
-    fora = sorted(set(empresa.get("qualificacoes") or []) - set(QUALIFICACOES))
-    if fora:
-        raise ValueError(f"qualificações desconhecidas no perfil: {', '.join(fora)}")
     # Sem extra="forbid": o perfil privado não pode quebrar por campo a mais. Só os nomes no log.
     desconhecidos = sorted(set(empresa) - set(Perfil.model_fields))
     if desconhecidos:

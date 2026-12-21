@@ -10,6 +10,7 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     DateTime,
+    Identity,
     Index,
     Integer,
     Numeric,
@@ -21,6 +22,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy import false as sa_false
+from sqlalchemy import true as sa_true
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, REAL
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -135,6 +137,42 @@ class PerfilResumo(Base):
     # ainda sem a migração 0026.
     aderencia: Mapped[dict[str, Any] | None] = mapped_column(JSONB, deferred=True)
     atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class PerfilEmpresa(Base):
+    """O perfil da empresa, numa linha só (`id` é sempre true). Dado privado: a tela grava (API,
+    papel `radar_api`) e as tarefas leem; o `perfil_resumo` continua sendo o recorte não sensível.
+
+    `dados` é o `Perfil` em JSON (números decimais como texto). `alterado_por` é o e-mail de quem
+    gravou (a API só devolve a parte antes do `@`) ou "importado do arquivo" na carga inicial.
+    `recomparado_em` nulo ou anterior a `alterado_em`: os vereditos gravados ainda são do perfil
+    anterior, e o próximo `radar analisar` começa recomparando.
+    """
+
+    __tablename__ = "perfil_empresa"
+    __table_args__ = (CheckConstraint("id", name="ck_perfil_empresa_uma_linha"),)
+
+    id: Mapped[bool] = mapped_column(
+        Boolean, primary_key=True, default=True, server_default=sa_true(), autoincrement=False
+    )
+    dados: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    alterado_por: Mapped[str] = mapped_column(Text)
+    alterado_por_sub: Mapped[str] = mapped_column(Text)
+    alterado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    recomparado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class PerfilEmpresaHistorico(Base):
+    """A versão anterior do perfil a cada gravação (só acrescenta: ninguém apaga pela API)."""
+
+    __tablename__ = "perfil_empresa_historico"
+    __table_args__ = (Index("ix_perfil_empresa_historico_alterado_em", "alterado_em", "id"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    dados: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    alterado_por: Mapped[str] = mapped_column(Text)
+    alterado_por_sub: Mapped[str] = mapped_column(Text)
+    alterado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class RespostaLLM(Base):

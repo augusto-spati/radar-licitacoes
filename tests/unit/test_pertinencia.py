@@ -149,7 +149,7 @@ PERFIL = Perfil(
     garantia_maxima_percentual=Decimal("10"),
     faz_visita_tecnica=False,
     depende_de_consorcio=False,
-    documentos=["licenca_ambiental"],
+    documentos=["certidao_federal"],
     atestados=[
         AtestadoPerfil(descricao="rede", termos=["rede"], quantidade=Decimal("1"), unidade="km")
     ],

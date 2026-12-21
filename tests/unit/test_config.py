@@ -95,3 +95,30 @@ def test_exigir_identidade_vem_da_env(monkeypatch: pytest.MonkeyPatch) -> None:
     assert obter_config().exigir_identidade is False
     monkeypatch.setenv("RADAR_EXIGIR_IDENTIDADE", "true")
     assert obter_config().exigir_identidade is True
+
+
+def test_editores_do_perfil_vazio_libera_todos(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("RADAR_EDITORES_PERFIL", raising=False)
+    config = obter_config()
+    assert config.editores_do_perfil() == frozenset()
+    assert config.pode_editar_perfil("qualquer@exemplo.com")
+
+
+@pytest.mark.parametrize("valor", ["", " ", ",", " , "])
+def test_editores_do_perfil_so_com_separadores_e_vazio(
+    monkeypatch: pytest.MonkeyPatch, valor: str
+) -> None:
+    monkeypatch.setenv("RADAR_EDITORES_PERFIL", valor)
+    assert obter_config().pode_editar_perfil("qualquer@exemplo.com")
+
+
+def test_editores_do_perfil_compara_sem_maiusculas_e_sem_espacos(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("RADAR_EDITORES_PERFIL", " Ana@Exemplo.com ,bia@exemplo.com,")
+    config = obter_config()
+    assert config.editores_do_perfil() == frozenset({"ana@exemplo.com", "bia@exemplo.com"})
+    assert config.pode_editar_perfil("ANA@exemplo.com ")
+    assert config.pode_editar_perfil("bia@exemplo.com")
+    assert not config.pode_editar_perfil("caio@exemplo.com")
+    assert not config.pode_editar_perfil("ana")

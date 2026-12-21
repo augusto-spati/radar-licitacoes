@@ -33,6 +33,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.sql.selectable import LateralFromClause
 
 from radar.comum.prazos import SITUACAO_DATA_A_CONFIRMAR
+from radar.comum.texto_livre import tem_caractere_invalido
 from radar.editais.modelos import (
     MODALIDADE_DISPENSA,
     MODO_DISPENSA_COM_DISPUTA,
@@ -44,7 +45,6 @@ from radar.editais.modelos import (
     Triagem,
 )
 from radar.editais.prioridade import Prioridade
-from radar.editais.texto import tem_caractere_invalido
 from radar.editais.triagem import TriagemResumo
 
 FUSO = ZoneInfo("America/Sao_Paulo")

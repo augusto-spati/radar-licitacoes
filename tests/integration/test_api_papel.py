@@ -33,6 +33,14 @@ ALVO = "00394460000141-1-000123/2026"
 ID_PUB = f"pncp~{ALVO}"
 ORDEM = {"ordem": ["local", "valor", "aderencia", "prazo"]}
 PRIORIDADE = {"prioridade": ["local", "prazo", "aderencia", "valor"]}
+PERFIL: dict[str, Any] = {
+    "porte": "epp",
+    "capital_social": "800000",
+    "garantia_maxima_percentual": "5",
+    "faz_visita_tecnica": True,
+    "depende_de_consorcio": False,
+    "documentos": ["certidao_federal"],
+}
 
 # (nome, método, rota do app, url, argumentos do TestClient): a tabela que o teste do
 # papel percorre. Rota nova no app sem linha aqui quebra test_papel_cobre_todas_as_rotas.
@@ -175,6 +183,21 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
     ("visoes", "GET", "/api/visoes", "/api/visoes", {}),
     ("visao_delete", "DELETE", "/api/visoes/{nome:path}", "/api/visoes/novos", {}),
     ("visoes_depois", "GET", "/api/visoes", "/api/visoes", {}),
+    # O perfil da empresa: vazio, gravado duas vezes (a segunda põe a primeira no histórico,
+    # com o SELECT ... FOR UPDATE da linha única), lido, o histórico e as pendências (que leem
+    # edital, triagem e analise_edital).
+    ("perfil_vazio", "GET", "/api/perfil", "/api/perfil", {}),
+    ("perfil_put", "PUT", "/api/perfil", "/api/perfil", {"json": {"dados": PERFIL}}),
+    (
+        "perfil_put_de_novo",
+        "PUT",
+        "/api/perfil",
+        "/api/perfil",
+        {"json": {"dados": {**PERFIL, "capital_social": "900000"}}},
+    ),
+    ("perfil", "GET", "/api/perfil", "/api/perfil", {}),
+    ("perfil_historico", "GET", "/api/perfil/historico", "/api/perfil/historico", {}),
+    ("perfil_pendencias", "GET", "/api/perfil/pendencias", "/api/perfil/pendencias", {}),
     (
         "talvez",
         "GET",
@@ -338,6 +361,11 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     ]
     assert [v["nome"] for v in respostas["visoes_depois"].json()] == ["Obras de SP"]
     assert [c["id_pncp"] for c in respostas["contratos"].json()["contratos"]] == ["x-1/2026"]
+    assert respostas["perfil_vazio"].json()["dados"] is None
+    assert respostas["perfil"].json()["dados"]["capital_social"] == "900000"
+    assert respostas["perfil"].json()["recalculo_pendente"] is True
+    assert [a["por"] for a in respostas["perfil_historico"].json()] == ["ana", "ana"]
+    assert respostas["perfil_pendencias"].json() == []
     assert respostas["preferencias"].json()["disponiveis"] == [
         "prazo",
         "aderencia",

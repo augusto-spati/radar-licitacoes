@@ -10,3 +10,5 @@ api_papel_proprio = true
 # Vazio = emails_com_acesso; precisa estar entre as identidades SES (sandbox).
 resumo_agendado = false
 emails_resumo   = []
+# Quem grava o perfil da empresa pela tela (PUT /api/perfil). Vazio = todo usuario logado.
+emails_editores_perfil = []

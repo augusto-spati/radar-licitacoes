@@ -483,6 +483,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/perfil": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Perfil
+         * @description O perfil da empresa gravado no banco (`dados` nulo enquanto não há), quem alterou por
+         *     último e se os vereditos ainda esperam o recálculo. Todo usuário logado lê;
+         *     `pode_editar` diz se quem pede pode gravar.
+         */
+        get: operations["perfil_api_perfil_get"];
+        /**
+         * Gravar Perfil Da Empresa
+         * @description Grava o perfil inteiro; o último a gravar vence e a versão anterior vai para o
+         *     histórico. Os vereditos não mudam na hora: `recalculo_pendente` fica verdadeiro até a
+         *     próxima análise (dias úteis, 09:00) recompará-los. Gravar o perfil igual ao atual não
+         *     muda nada.
+         *
+         *     `exemplo` não é campo do perfil gravado pela tela (o que vier é ignorado). 403 para
+         *     quem não é editor. 422 com `detail` em português, no formato `"<campo>: <motivo>"`
+         *     (`capital_social: tem de ser maior ou igual a 0`, `atestados.0.descricao: campo
+         *     obrigatório`).
+         */
+        put: operations["gravar_perfil_da_empresa_api_perfil_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/perfil/historico": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Historico Perfil
+         * @description As 20 alterações mais recentes do perfil, da mais nova para a mais velha: só quem e
+         *     quando, nunca os dados.
+         */
+        get: operations["historico_perfil_api_perfil_historico_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/perfil/pendencias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pendencias Perfil
+         * @description O que os editais abertos pedem e a análise deixou em "verificar", por campo, do mais
+         *     pedido para o menos: `editais` conta os abertos (a base do Painel, sem os "Não vamos")
+         *     cuja análise mais nova tem o campo em `verificar`. Não depende de haver perfil gravado.
+         */
+        get: operations["pendencias_perfil_api_perfil_pendencias_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/planilhas/{id_publico}": {
         parameters: {
             query?: never;
@@ -798,6 +875,100 @@ export interface components {
             /** Portas */
             portas: components["schemas"]["PortaAderenciaOut"][];
         };
+        /**
+         * AderenciaPerfil
+         * @description Bloco opcional `[aderencia]`: o que a pontuação 0-100 usa do perfil (tudo opcional).
+         */
+        "AderenciaPerfil-Input": {
+            /**
+             * Ajustes
+             * @default {}
+             */
+            ajustes: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+            /**
+             * Bases
+             * @default []
+             */
+            bases: components["schemas"]["BasePerfil"][];
+            /**
+             * Linhas
+             * @default {}
+             */
+            linhas: {
+                [key: string]: number;
+            };
+            /**
+             * Pesos
+             * @default {}
+             */
+            pesos: {
+                [key: string]: number;
+            };
+            /** Raio Km */
+            raio_km?: number | null;
+            /**
+             * Tipos Cliente
+             * @default []
+             */
+            tipos_cliente: ("estatal_saneamento" | "autarquia_saneamento" | "consorcio_publico" | "prefeitura" | "outro")[];
+            /** Valor Consorcio Max */
+            valor_consorcio_max?: number | string | null;
+            /** Valor Max */
+            valor_max?: number | string | null;
+            /** Valor Min */
+            valor_min?: number | string | null;
+        };
+        /**
+         * AderenciaPerfil
+         * @description Bloco opcional `[aderencia]`: o que a pontuação 0-100 usa do perfil (tudo opcional).
+         */
+        "AderenciaPerfil-Output": {
+            /**
+             * Ajustes
+             * @default {}
+             */
+            ajustes: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+            /**
+             * Bases
+             * @default []
+             */
+            bases: components["schemas"]["BasePerfil"][];
+            /**
+             * Linhas
+             * @default {}
+             */
+            linhas: {
+                [key: string]: number;
+            };
+            /**
+             * Pesos
+             * @default {}
+             */
+            pesos: {
+                [key: string]: number;
+            };
+            /** Raio Km */
+            raio_km?: number | null;
+            /**
+             * Tipos Cliente
+             * @default []
+             */
+            tipos_cliente: ("estatal_saneamento" | "autarquia_saneamento" | "consorcio_publico" | "prefeitura" | "outro")[];
+            /** Valor Consorcio Max */
+            valor_consorcio_max?: string | null;
+            /** Valor Max */
+            valor_max?: string | null;
+            /** Valor Min */
+            valor_min?: string | null;
+        };
         /** AdiamentoOut */
         AdiamentoOut: {
             /** Ate */
@@ -814,6 +985,13 @@ export interface components {
              * Format: date
              */
             ate: string;
+        };
+        /** AlteracaoPerfilOut */
+        AlteracaoPerfilOut: {
+            /** Em */
+            em: string;
+            /** Por */
+            por: string;
         };
         /** AnaliseOut */
         AnaliseOut: {
@@ -866,6 +1044,28 @@ export interface components {
             por: string;
             /** Texto */
             texto: string;
+        };
+        /** AtestadoPerfil */
+        "AtestadoPerfil-Input": {
+            /** Descricao */
+            descricao: string;
+            /** Quantidade */
+            quantidade: number | string;
+            /** Termos */
+            termos: string[];
+            /** Unidade */
+            unidade: string;
+        };
+        /** AtestadoPerfil */
+        "AtestadoPerfil-Output": {
+            /** Descricao */
+            descricao: string;
+            /** Quantidade */
+            quantidade: string;
+            /** Termos */
+            termos: string[];
+            /** Unidade */
+            unidade: string;
         };
         /**
          * AvisoDiarioOut
@@ -926,6 +1126,24 @@ export interface components {
             licenca_url: string;
             /** Nota */
             nota: string;
+        };
+        /**
+         * BasePerfil
+         * @description Base de operação: município e UF (coordenadas da tabela do IBGE) ou lat/lon.
+         */
+        BasePerfil: {
+            /** Lat */
+            lat?: number | null;
+            /** Lon */
+            lon?: number | null;
+            /** Municipio */
+            municipio?: string | null;
+            /** Nome */
+            nome: string;
+            /** Raio Km */
+            raio_km?: number | null;
+            /** Uf */
+            uf?: string | null;
         };
         /** BdiDeclaradoOut */
         BdiDeclaradoOut: {
@@ -1364,6 +1582,84 @@ export interface components {
             /** Rotulo */
             rotulo: string;
         };
+        /**
+         * DadosPerfil
+         * @description O perfil sem `exemplo`: o que a tela edita, a API devolve e o banco guarda.
+         */
+        "DadosPerfil-Input": {
+            aderencia?: components["schemas"]["AderenciaPerfil-Input"] | null;
+            /**
+             * Atestados
+             * @default []
+             */
+            atestados: components["schemas"]["AtestadoPerfil-Input"][];
+            /** Capital Social */
+            capital_social?: number | string | null;
+            /** Depende De Consorcio */
+            depende_de_consorcio: boolean;
+            /** Documentos */
+            documentos: string[];
+            /** Faz Visita Tecnica */
+            faz_visita_tecnica: boolean;
+            /** Garantia Maxima Percentual */
+            garantia_maxima_percentual: number | string;
+            /** @default {} */
+            indices_contabeis: components["schemas"]["IndicesPerfil-Input"];
+            /** Patrimonio Liquido */
+            patrimonio_liquido?: number | string | null;
+            /**
+             * Porte
+             * @enum {string}
+             */
+            porte: "me" | "epp" | "demais";
+            /** Qualificacoes */
+            qualificacoes?: string[] | null;
+            /** Subcontratacao Percentual */
+            subcontratacao_percentual?: number | string | null;
+            /** Uf Sede */
+            uf_sede?: string | null;
+            /** Valor Maximo Obra */
+            valor_maximo_obra?: number | string | null;
+        };
+        /**
+         * DadosPerfil
+         * @description O perfil sem `exemplo`: o que a tela edita, a API devolve e o banco guarda.
+         */
+        "DadosPerfil-Output": {
+            aderencia?: components["schemas"]["AderenciaPerfil-Output"] | null;
+            /**
+             * Atestados
+             * @default []
+             */
+            atestados: components["schemas"]["AtestadoPerfil-Output"][];
+            /** Capital Social */
+            capital_social?: string | null;
+            /** Depende De Consorcio */
+            depende_de_consorcio: boolean;
+            /** Documentos */
+            documentos: string[];
+            /** Faz Visita Tecnica */
+            faz_visita_tecnica: boolean;
+            /** Garantia Maxima Percentual */
+            garantia_maxima_percentual: string;
+            /** @default {} */
+            indices_contabeis: components["schemas"]["IndicesPerfil-Output"];
+            /** Patrimonio Liquido */
+            patrimonio_liquido?: string | null;
+            /**
+             * Porte
+             * @enum {string}
+             */
+            porte: "me" | "epp" | "demais";
+            /** Qualificacoes */
+            qualificacoes?: string[] | null;
+            /** Subcontratacao Percentual */
+            subcontratacao_percentual?: string | null;
+            /** Uf Sede */
+            uf_sede?: string | null;
+            /** Valor Maximo Obra */
+            valor_maximo_obra?: string | null;
+        };
         /** DocumentoAnaliseOut */
         DocumentoAnaliseOut: {
             /** Baixado */
@@ -1660,6 +1956,34 @@ export interface components {
             nome: string;
             /** Porte */
             porte: string | null;
+        };
+        /**
+         * IndicesPerfil
+         * @description Índices contábeis do último balanço (`[empresa.indices_contabeis]`); todos opcionais.
+         */
+        "IndicesPerfil-Input": {
+            /** Eg */
+            eg?: number | string | null;
+            /** Lc */
+            lc?: number | string | null;
+            /** Lg */
+            lg?: number | string | null;
+            /** Sg */
+            sg?: number | string | null;
+        };
+        /**
+         * IndicesPerfil
+         * @description Índices contábeis do último balanço (`[empresa.indices_contabeis]`); todos opcionais.
+         */
+        "IndicesPerfil-Output": {
+            /** Eg */
+            eg?: string | null;
+            /** Lc */
+            lc?: string | null;
+            /** Lg */
+            lg?: string | null;
+            /** Sg */
+            sg?: string | null;
         };
         /** ItemAnaliseOut */
         ItemAnaliseOut: {
@@ -2054,6 +2378,31 @@ export interface components {
             objeto: string | null;
             triagem: components["schemas"]["EstadoTriagem"] | null;
         };
+        /** PendenciaPerfilOut */
+        PendenciaPerfilOut: {
+            /** Campo */
+            campo: string;
+            /** Editais */
+            editais: number;
+            /** Rotulo */
+            rotulo: string;
+        };
+        /** PerfilIn */
+        PerfilIn: {
+            dados: components["schemas"]["DadosPerfil-Input"];
+        };
+        /** PerfilOut */
+        PerfilOut: {
+            /** Alterado Em */
+            alterado_em: string | null;
+            /** Alterado Por */
+            alterado_por: string | null;
+            dados: components["schemas"]["DadosPerfil-Output"] | null;
+            /** Pode Editar */
+            pode_editar: boolean;
+            /** Recalculo Pendente */
+            recalculo_pendente: boolean;
+        };
         /**
          * PlanilhaOut
          * @description Tabela de custos do edital: a planilha orçamentária inteira, com curva ABC e totais.
@@ -2308,6 +2657,11 @@ export interface components {
             etapas: components["schemas"]["EtapaDoQuadroOut"][];
             /** Semana */
             semana: components["schemas"]["PrazoDaSemanaOut"][];
+        };
+        /** RecusaPerfilOut */
+        RecusaPerfilOut: {
+            /** Detail */
+            detail: string;
         };
         /** ReferenciaOut */
         ReferenciaOut: {
@@ -3398,6 +3752,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    perfil_api_perfil_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerfilOut"];
+                };
+            };
+        };
+    };
+    gravar_perfil_da_empresa_api_perfil_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PerfilIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerfilOut"];
+                };
+            };
+            /** @description Quem pede não é editor do perfil */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecusaPerfilOut"];
+                };
+            };
+            /** @description Campo inválido: `<campo>: <motivo>` */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecusaPerfilOut"];
+                };
+            };
+        };
+    };
+    historico_perfil_api_perfil_historico_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlteracaoPerfilOut"][];
+                };
+            };
+        };
+    };
+    pendencias_perfil_api_perfil_pendencias_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendenciaPerfilOut"][];
                 };
             };
         };
