@@ -5,11 +5,11 @@ import {ErroFonte, fonteApi} from './fonteApi';
 import {ErroSessao, obterToken, sair} from './sessao';
 
 const guardarSessao = (expiraEm: number, refreshToken?: string) =>
-  sessionStorage.setItem('radar.sessao', JSON.stringify({idToken: 'id-1', refreshToken, expiraEm}));
+  localStorage.setItem('radar.sessao', JSON.stringify({idToken: 'id-1', refreshToken, expiraEm}));
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  sessionStorage.clear();
+  localStorage.clear();
   window.location.hash = '';
 });
 
@@ -34,7 +34,7 @@ describe('sessão na fonteApi', () => {
     expect(erro).toBeInstanceOf(ErroFonte);
     expect((erro as ErroFonte).status).toBe(401);
     expect(window.location.hash).toBe('#/entrar');
-    expect(sessionStorage.getItem('radar.sessao')).toBeNull();
+    expect(localStorage.getItem('radar.sessao')).toBeNull();
   });
 });
 
@@ -49,14 +49,14 @@ describe('obterToken', () => {
       AuthFlow: 'REFRESH_TOKEN_AUTH',
       AuthParameters: {REFRESH_TOKEN: 'refresh-1'},
     });
-    expect(sessionStorage.getItem('radar.sessao')).toContain('refresh-1');
+    expect(localStorage.getItem('radar.sessao')).toContain('refresh-1');
   });
 
   it('refresh recusado (NotAuthorizedException) encerra a sessão', async () => {
     guardarSessao(Date.now() - 1, 'refresh-1');
     simularFetch(respostaJson({__type: 'NotAuthorizedException'}, 400));
     expect(await obterToken()).toBeNull();
-    expect(sessionStorage.getItem('radar.sessao')).toBeNull();
+    expect(localStorage.getItem('radar.sessao')).toBeNull();
   });
 
   it('falha de rede no refresh mantém a sessão e mostra o erro', async () => {
@@ -64,7 +64,7 @@ describe('obterToken', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
     const erro = await obterToken().catch((e: unknown) => e);
     expect(erro).toBeInstanceOf(ErroSessao);
-    expect(sessionStorage.getItem('radar.sessao')).toContain('refresh-1');
+    expect(localStorage.getItem('radar.sessao')).toContain('refresh-1');
     expect(await fonteApi.status().catch((e: unknown) => e)).toBeInstanceOf(ErroFonte);
   });
 
@@ -86,6 +86,6 @@ describe('sair', () => {
       'AWSCognitoIdentityProviderService.RevokeToken',
     );
     expect(corpoEnviado(mock, 0)).toMatchObject({Token: 'refresh-1'});
-    expect(sessionStorage.getItem('radar.sessao')).toBeNull();
+    expect(localStorage.getItem('radar.sessao')).toBeNull();
   });
 });

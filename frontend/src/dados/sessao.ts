@@ -1,7 +1,8 @@
 // Login sem senha no Cognito: o e-mail pede um código (USER_AUTH + EMAIL_OTP) e o
 // código devolve os tokens. Chama a API JSON do Cognito direto com `fetch`: o app
 // client é público (sem segredo), então não precisa de assinatura nem de SDK.
-// Os tokens ficam no sessionStorage (somem ao fechar a aba).
+// Os tokens ficam no localStorage: a sessão sobrevive a fechar a aba e o navegador,
+// e o refresh token (10 anos, o máximo do Cognito) renova o id token sozinho.
 
 const CHAVE = 'radar.sessao';
 // Renova um pouco antes de vencer, para a chamada não chegar com token expirado.
@@ -73,12 +74,12 @@ function guardar({IdToken, RefreshToken, ExpiresIn}: AuthenticationResult, refre
     refreshToken: RefreshToken ?? refreshAnterior,
     expiraEm: Date.now() + ExpiresIn * 1000,
   };
-  sessionStorage.setItem(CHAVE, JSON.stringify(tokens));
+  localStorage.setItem(CHAVE, JSON.stringify(tokens));
 }
 
 function ler(): Tokens | null {
   try {
-    return JSON.parse(sessionStorage.getItem(CHAVE) ?? 'null') as Tokens | null;
+    return JSON.parse(localStorage.getItem(CHAVE) ?? 'null') as Tokens | null;
   } catch {
     return null;
   }
@@ -142,6 +143,6 @@ export async function obterToken(): Promise<string | null> {
 export function sair(): null {
   const refreshToken = ler()?.refreshToken;
   if (refreshToken) chamar('RevokeToken', {Token: refreshToken}).catch(() => undefined);
-  sessionStorage.removeItem(CHAVE);
+  localStorage.removeItem(CHAVE);
   return null;
 }

@@ -92,7 +92,7 @@ resource "aws_cognito_user_pool_client" "front" {
   auth_session_validity  = 5
   id_token_validity      = 1
   access_token_validity  = 1
-  refresh_token_validity = 30
+  refresh_token_validity = 3650 # 10 anos, o maximo do Cognito: entrar uma vez por navegador
 
   token_validity_units {
     id_token      = "hours"
