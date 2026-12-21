@@ -31,11 +31,15 @@ export const filaDoHoje = (page: Page): Locator => page.getByRole('main').getByR
 export const linksDaTabela = (page: Page): Locator =>
   page.getByRole('table', {name: 'Editais'}).getByRole('link');
 
-/** A lista aberta com o filtro de linha "Redes" na URL e o botão dele marcado. */
+/** O seletor de linha de serviço da barra de filtros. */
+export const seletorDeLinha = (page: Page): Locator =>
+  page.getByRole('combobox', {name: 'Linha de serviço'});
+
+/** A lista aberta com o filtro de linha "Redes" na URL e o seletor de linha mostrando-o. */
 export async function confereListaDeRedes(page: Page): Promise<void> {
   await expect(page).toHaveURL(/#\/editais\?linha=redes$/);
   await expect(page.getByRole('heading', {level: 1, name: 'Editais'})).toBeVisible();
-  await expect(page.getByRole('button', {name: 'Redes'})).toHaveAttribute('aria-pressed', 'true');
+  await expect(seletorDeLinha(page)).toContainText('Redes');
 }
 
 /** Uma aba (da lista, do edital ou da prospecção); as abas-link da prospecção são links. */

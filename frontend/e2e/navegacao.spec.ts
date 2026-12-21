@@ -1,6 +1,12 @@
 import {expect, test} from '@playwright/test';
 import exemplo from '../src/dados/exemplo.json' with {type: 'json'};
-import {aba, confereListaDeRedes, linksDaTabela} from './linha';
+import {
+  aba,
+  confereListaDeRedes,
+  escolherNoMenu,
+  linksDaTabela,
+  seletorDeLinha,
+} from './linha';
 import {congelarRelogio} from './relogio';
 
 const AGORA = new Date('2026-11-26T12:00:00-03:00');
@@ -10,7 +16,7 @@ test('abre um edital filtrado e a trilha volta com o filtro', async ({page}) => 
   await page.goto('/#/editais');
   await expect(page.getByRole('heading', {level: 1, name: 'Editais'})).toBeVisible();
 
-  await page.getByRole('button', {name: 'Redes'}).click();
+  await escolherNoMenu(seletorDeLinha(page), page.getByRole('option', {name: 'Redes'}));
   await expect(page).toHaveURL(/#\/editais\?linha=redes$/);
 
   // A primeira linha filtrada é o primeiro aberto com a linha "redes" da fixture (já em ordem
