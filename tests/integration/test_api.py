@@ -400,7 +400,7 @@ def test_analise_com_barra_no_id(cliente: TestClient, sessao: Session) -> None:
     assert corpo["veredito"] == "apto"
     assert corpo["id_publico"] == "pncp~78200482000110-1-000298/2026"
     assert corpo["criada_em"] == "2026-11-27T09:00:00-03:00"
-    assert "segundo o que foi extraído" in corpo["aviso"].lower()
+    assert "extraídas do edital por ia" in corpo["aviso"].lower()
     assert (corpo["documentos_lidos"], corpo["documentos_disponiveis"]) == (1, 1)
     assert corpo["itens"][0]["pagina"] == 4
     assert corpo["itens"][0]["documento"] == "edital.pdf"
