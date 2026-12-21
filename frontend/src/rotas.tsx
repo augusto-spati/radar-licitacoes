@@ -15,8 +15,8 @@ export type Rota = {
 };
 
 // "Hoje" e a lista são a porta de entrada e vêm no pacote inicial (sem ida e volta a
-// mais). Acompanhamento, detalhe, login, contratos a vencer, mercado, "Vai sair", diários e saúde
-// viram pedaços próprios do build (import dinâmico): quem abre a lista não baixa os outros. O App põe o
+// mais). Acompanhamento, detalhe, login, contratos a vencer, mercado, "Vai sair", diários, perfil
+// e saúde viram pedaços próprios do build (import dinâmico): quem abre a lista não baixa os outros. O App põe o
 // <Suspense> em volta.
 const Acompanhamento = lazy(() =>
   import('./paginas/Acompanhamento').then(m => ({default: m.Acompanhamento})),
@@ -29,6 +29,7 @@ const ContratosAVencer = lazy(() =>
 );
 const Mercado = lazy(() => import('./paginas/Mercado').then(m => ({default: m.Mercado})));
 const Diarios = lazy(() => import('./paginas/Diarios').then(m => ({default: m.Diarios})));
+const Perfil = lazy(() => import('./paginas/Perfil').then(m => ({default: m.Perfil})));
 const Saude = lazy(() => import('./paginas/Saude').then(m => ({default: m.Saude})));
 
 // Lista fechada das rotas. É o único arquivo que importa páginas e também alimenta o menu
@@ -58,6 +59,8 @@ export const rotas: readonly Rota[] = [
     grupo: 'prospeccao',
     elemento: Diarios,
   },
+  // Os dados da empresa com que cada edital é comparado (moram no banco e são editados aqui).
+  {caminho: '/perfil', nome: 'Perfil da empresa', noMenu: true, grupo: 'sistema', elemento: Perfil},
   // Se cada fonte foi lida e de quando é o dado (o selo do rodapé do menu também leva aqui).
   {caminho: '/saude', nome: 'Saúde das coletas', noMenu: true, grupo: 'sistema', elemento: Saude},
   // Quem ainda não entrou não vê o menu: a tela de login ocupa a página inteira.

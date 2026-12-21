@@ -16,6 +16,7 @@ import type {
   Analise,
   CartaoAcompanhamento,
   Criterio,
+  DadosPerfil,
   EditalDetalhe,
   MunicipioMercado,
 } from '../dados/tipos';
@@ -125,6 +126,22 @@ export function fonteFalsa(parcial: Partial<Fonte> = {}): Fonte {
     visoes: async () => [],
     salvarVisao: async (nome, consulta) => ({nome, consulta}),
     apagarVisao: async () => undefined,
+    perfil: async () => ({
+      dados: null,
+      alterado_por: null,
+      alterado_em: null,
+      recalculo_pendente: false,
+      pode_editar: true,
+    }),
+    salvarPerfil: async dados => ({
+      dados: dados as DadosPerfil,
+      alterado_por: 'ana',
+      alterado_em: QUANDO,
+      recalculo_pendente: true,
+      pode_editar: true,
+    }),
+    pendenciasDoPerfil: async () => [],
+    historicoDoPerfil: async () => [],
     ...parcial,
   };
 }

@@ -976,6 +976,9 @@ describe('fonteApi: fase 2', () => {
     ['checklist', () => fonteApi.checklist(ID), `/api/checklist/${ID}`],
     ['anotacoes', () => fonteApi.anotacoes(ID), `/api/anotacoes/${ID}`],
     ['visoes', () => fonteApi.visoes(), '/api/visoes'],
+    ['perfil', () => fonteApi.perfil(), '/api/perfil'],
+    ['pendenciasDoPerfil', () => fonteApi.pendenciasDoPerfil(), '/api/perfil/pendencias'],
+    ['historicoDoPerfil', () => fonteApi.historicoDoPerfil(), '/api/perfil/historico'],
     ['listar adiados', () => fonteApi.listar({adiados: true}), '/api/editais?adiados=true'],
   ] as const)('%s lê %s', async (_nome, chamar, caminho) => {
     const mock = simularFetch(respostaJson({ok: true}));
@@ -1091,5 +1094,123 @@ describe('fonteApi: fase 2', () => {
   it('agendaDoEdital com 404 vira ErroFonte', async () => {
     simularFetch(respostaJson({detail: 'edital não encontrado'}, 404));
     await expect(fonteApi.agendaDoEdital(ID)).rejects.toMatchObject({status: 404});
+  });
+});
+
+describe('fonteExemplo: perfil da empresa', () => {
+  const com = (id: string, encerra: string) =>
+    edital({id_publico: `pncp~${id}`, data_encerramento_proposta: encerra});
+  const abertos = {
+    atualizado_em: '2026-11-26T09:00:00-03:00',
+    editais: [com('analisado', '2026-12-10T08:00:00'), com('outro', '2026-12-12T08:00:00')],
+  };
+  const nova = () => criarFonteExemplo(() => agora, abertos);
+
+  it('traz um perfil de exemplo, editável e sem recálculo pendente', async () => {
+    const perfil = await nova().perfil();
+    expect(perfil).toMatchObject({
+      alterado_por: 'exemplo',
+      recalculo_pendente: false,
+      pode_editar: true,
+    });
+    expect(perfil.dados?.porte).toBe('demais');
+    // Tudo fictício: as bases e os atestados dizem que são de exemplo.
+    expect(perfil.dados?.aderencia?.bases.every(b => b.nome.includes('exemplo'))).toBe(true);
+    expect(perfil.dados?.atestados.length).toBeGreaterThan(0);
+  });
+
+  it('as pendências saem da análise dos editais abertos: o que o perfil de exemplo não informa', async () => {
+    expect(await nova().pendenciasDoPerfil()).toEqual([
+      {campo: 'subcontratacao', rotulo: 'Subcontratação', editais: 1},
+    ]);
+    // Com o único edital analisado já encerrado, não há o que pedir.
+    const encerrado = criarFonteExemplo(() => agora, {
+      ...abertos,
+      editais: [com('analisado', '2026-11-20T08:00:00')],
+    });
+    expect(await encerrado.pendenciasDoPerfil()).toEqual([]);
+  });
+
+  it('salvarPerfil guarda em memória, com os decimais em texto, e pede o recálculo', async () => {
+    const f = nova();
+    const antes = await f.perfil();
+    if (antes.dados === null) throw new Error('o exemplo tem perfil');
+    const salvo = await f.salvarPerfil({...antes.dados, capital_social: 2500000.5, uf_sede: 'SC'});
+    expect(salvo).toMatchObject({
+      alterado_por: 'local',
+      alterado_em: agora.toISOString(),
+      recalculo_pendente: true,
+      pode_editar: true,
+    });
+    expect(salvo.dados?.capital_social).toBe('2500000.5');
+    expect(await f.perfil()).toEqual(salvo);
+    // O que não foi mexido continua igual, inclusive o bloco de aderência.
+    expect(salvo.dados?.aderencia).toEqual(antes.dados.aderencia);
+    // Outra fonte de exemplo não vê a gravação (cada uma tem a sua memória).
+    expect((await nova().perfil()).dados?.uf_sede).toBe(antes.dados.uf_sede);
+  });
+
+  it('o histórico começa com a carga do exemplo e ganha quem salvou, do mais novo para o mais velho', async () => {
+    const f = nova();
+    const {dados} = await f.perfil();
+    if (dados === null) throw new Error('o exemplo tem perfil');
+    expect((await f.historicoDoPerfil()).map(a => a.por)).toEqual(['exemplo']);
+    await f.salvarPerfil({...dados, uf_sede: 'PR'});
+    expect(await f.historicoDoPerfil()).toEqual([
+      {por: 'local', em: agora.toISOString()},
+      {por: 'exemplo', em: expect.any(String)},
+    ]);
+  });
+
+  it.each([
+    [{capital_social: '-1'}, 'capital_social: tem de ser maior ou igual a 0'],
+    [{subcontratacao_percentual: '100.5'}, 'subcontratacao_percentual: tem de ser menor ou igual a 100'],
+    [
+      {atestados: [{descricao: '  ', termos: [], quantidade: '1', unidade: 'km'}]},
+      'atestados.0.descricao: diga qual é o serviço do atestado',
+    ],
+  ])('recusa %j com 422 e a frase da API', async (mudanca, detalhe) => {
+    const f = nova();
+    const {dados} = await f.perfil();
+    if (dados === null) throw new Error('o exemplo tem perfil');
+    await expect(f.salvarPerfil({...dados, ...mudanca})).rejects.toMatchObject({
+      status: 422,
+      detalhe,
+    });
+    expect((await f.perfil()).recalculo_pendente).toBe(false);
+  });
+});
+
+describe('fonteApi: perfil da empresa', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const DADOS = {
+    porte: 'me' as const,
+    garantia_maxima_percentual: '5',
+    faz_visita_tecnica: true,
+    depende_de_consorcio: false,
+    documentos: [],
+    atestados: [],
+    indices_contabeis: {},
+    capital_social: '123456789012345.67',
+  };
+
+  it('salvarPerfil manda o perfil inteiro em `dados`, com o decimal em texto, por PUT', async () => {
+    const mock = simularFetch(respostaJson({gravado: true}));
+    expect(await fonteApi.salvarPerfil(DADOS)).toEqual({gravado: true});
+    expect(mock).toHaveBeenCalledWith('/api/perfil', {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({dados: DADOS}),
+    });
+    expect(JSON.stringify({dados: DADOS})).toContain('"capital_social":"123456789012345.67"');
+  });
+
+  it.each([
+    [422, 'capital_social: tem de ser maior ou igual a 0'],
+    [403, 'você não tem permissão para editar o perfil da empresa'],
+  ])('a recusa %i do PUT leva o detalhe em texto', async (status, detalhe) => {
+    simularFetch(respostaJson({detail: detalhe}, status));
+    await expect(fonteApi.salvarPerfil(DADOS)).rejects.toMatchObject({status, detalhe});
   });
 });

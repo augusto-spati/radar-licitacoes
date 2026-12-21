@@ -17,6 +17,7 @@ Antes de criar um componente: `astryx search`, depois `src/componentes/`; compon
     - `/mercado`: mapa de prospecção, indicadores de água (SINISA) por município
     - `/diarios`: avisos dos diários oficiais (Querido Diário, CC-BY 4.0)
   - Seção **Sistema** do menu (`grupo: 'sistema'`), a última:
+    - `/perfil`: Perfil da empresa (antes da Saúde): no topo, o que os editais abertos pedem e o perfil não informa, com atalho para a seção; depois o formulário em seções (dados gerais, índices, atestados, qualificações e documentos, garantia e condições, encaixe). "Salvar" grava o perfil inteiro: o que a tela não edita (pesos, linhas, ajustes, faixas de valor e tipos de cliente da aderência) vai como veio (`src/dados/perfil.ts`). Sem permissão, só leitura
     - `/saude`: Saúde das coletas: situação de cada fonte (em dia, atrasada, falhou, sem leitura), o último dado e a saúde da IA; o selo "atualizado às…" do rodapé do menu leva para lá
   - `/entrar`: login por código no e-mail (Cognito, `src/dados/sessao.ts`); com a fonte de exemplo é só visual. É a única rota com `semMoldura`: página inteira própria, sem o menu nem a paleta de comandos
   - `*`: 404 ("Página não encontrada", com link para a lista (`/editais`)); captura o resto, fica por último e fora do menu

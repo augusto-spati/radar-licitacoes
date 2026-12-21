@@ -1,6 +1,7 @@
 import type {
   Acompanhamento,
   Adiamento,
+  AlteracaoPerfil,
   Analise,
   Anotacao,
   Checklist,
@@ -10,6 +11,7 @@ import type {
   AvisosDiario,
   Contestaveis,
   Criterio,
+  DadosPerfilIn,
   EditalDetalhe,
   EstadoTriagem,
   EtapaIn,
@@ -23,6 +25,8 @@ import type {
   MercadoEdital,
   OrdenacaoMercado,
   Painel,
+  PendenciaPerfil,
+  Perfil,
   Planilha,
   Precos,
   Preferencias,
@@ -154,6 +158,14 @@ export interface Fonte {
   salvarVisao(nome: string, consulta: string): Promise<Visao>;
   /** Apaga a visão com esse nome; a que não existe não é erro. */
   apagarVisao(nome: string): Promise<void>;
+  /** O perfil da empresa (`dados` nulo enquanto ninguém gravou) e se quem pede pode editar. */
+  perfil(): Promise<Perfil>;
+  /** Grava o perfil inteiro; 403 para quem não é editor, 422 com `"<campo>: <motivo>"`. */
+  salvarPerfil(dados: DadosPerfilIn): Promise<Perfil>;
+  /** O que os editais abertos pedem e o perfil não informa, do mais pedido para o menos. */
+  pendenciasDoPerfil(): Promise<PendenciaPerfil[]>;
+  /** As últimas alterações do perfil (quem e quando), da mais nova para a mais velha. */
+  historicoDoPerfil(): Promise<AlteracaoPerfil[]>;
 }
 
 // VITE_FONTE='api' usa a API; qualquer outro valor (ou nenhum) usa o exemplo.

@@ -18,6 +18,12 @@ import {
   saudeIaExemplo,
   textoValido,
 } from './exemploAcoes';
+import {
+  PERFIL_FICTICIO,
+  PERFIL_FICTICIO_EM,
+  pendenciasExemplo,
+  perfilGravadoExemplo,
+} from './exemploPerfil';
 import type {Fonte, Filtros} from './fonte';
 import {
   ATRIBUICAO_DIARIOS,
@@ -35,6 +41,7 @@ import {
 import type {
   Acompanhamento,
   Adiamento,
+  AlteracaoPerfil,
   Analise,
   Anotacao,
   CartaoAcompanhamento,
@@ -47,6 +54,7 @@ import type {
   ItemChecklist,
   Lista,
   Painel,
+  Perfil,
   PrazoDaSemana,
   Preferencias,
   Quadro,
@@ -432,6 +440,15 @@ export function criarFonteExemplo(
   const anotacoes = new Map<string, Anotacao[]>();
   const contestacoes = new Map<string, Contestacao[]>();
   let visoes: Visao[] = [];
+  // O perfil da empresa (fictício) e quem o alterou, do mais novo para o mais velho.
+  let perfilDaEmpresa: Perfil = {
+    dados: PERFIL_FICTICIO,
+    alterado_por: 'exemplo',
+    alterado_em: PERFIL_FICTICIO_EM,
+    recalculo_pendente: false,
+    pode_editar: true,
+  };
+  let alteracoesDoPerfil: AlteracaoPerfil[] = [{por: 'exemplo', em: PERFIL_FICTICIO_EM}];
   let proximaAnotacao = 1;
   const hoje = () => hojeEmBrasilia(agora());
   // O adiamento vale até a véspera do dia de volta; vencido, fica sem efeito.
@@ -756,6 +773,27 @@ export function criarFonteExemplo(
       visoes = jaTem ? visoes.map(v => (mesma(v) ? nova : v)) : [...visoes, nova];
       return nova;
     },
+    perfil: async () => perfilDaEmpresa,
+    salvarPerfil: async dados => {
+      const em = agora().toISOString();
+      // Como na API: os vereditos só mudam na próxima análise.
+      perfilDaEmpresa = {
+        dados: perfilGravadoExemplo(dados),
+        alterado_por: QUEM,
+        alterado_em: em,
+        recalculo_pendente: true,
+        pode_editar: true,
+      };
+      alteracoesDoPerfil = [{por: QUEM, em}, ...alteracoesDoPerfil];
+      return perfilDaEmpresa;
+    },
+    pendenciasDoPerfil: async () =>
+      pendenciasExemplo(
+        dados.editais
+          .filter(e => estaAberto(e, agora()) && temAnalise(e.id_publico))
+          .map(e => analiseExemplo(e.id_publico).itens),
+      ),
+    historicoDoPerfil: async () => [...alteracoesDoPerfil],
     apagarVisao: async nome => {
       visoes = visoes.filter(v => chaveDeVisao(v.nome) !== chaveDeVisao(nome));
     },

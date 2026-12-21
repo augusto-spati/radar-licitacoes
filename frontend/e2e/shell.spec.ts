@@ -37,6 +37,7 @@ const ITENS_DO_MENU = [
   'Contratos a vencer',
   'Mercado',
   'Diários oficiais',
+  'Perfil da empresa',
   'Saúde das coletas',
 ];
 
