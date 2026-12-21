@@ -9,6 +9,8 @@ export type Rota = {
   noMenu: boolean;
   /** Seção do menu lateral; sem grupo, o item fica no topo. `sistema` é a última seção. */
   grupo?: 'prospeccao' | 'sistema';
+  /** Página inteira própria, sem o menu nem a paleta de comandos (o login). */
+  semMoldura?: true;
   elemento: ComponentType;
 };
 
@@ -58,7 +60,8 @@ export const rotas: readonly Rota[] = [
   },
   // Se cada fonte foi lida e de quando é o dado (o selo do rodapé do menu também leva aqui).
   {caminho: '/saude', nome: 'Saúde das coletas', noMenu: true, grupo: 'sistema', elemento: Saude},
-  {caminho: '/entrar', nome: 'Entrar', noMenu: false, elemento: Entrar},
+  // Quem ainda não entrou não vê o menu: a tela de login ocupa a página inteira.
+  {caminho: '/entrar', nome: 'Entrar', noMenu: false, semMoldura: true, elemento: Entrar},
   // Captura todo o resto (fica por último, fora do menu).
   {caminho: '*', nome: 'Página não encontrada', noMenu: false, elemento: NaoEncontrada},
 ];

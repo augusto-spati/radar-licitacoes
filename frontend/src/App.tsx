@@ -36,6 +36,30 @@ function TituloDaAba() {
   return null;
 }
 
+/** As páginas, dentro da moldura; a rota marcada com `semMoldura` (o login) fica sozinha na tela. */
+function Paginas() {
+  const {pathname} = useLocation();
+  const semMoldura = rotas.some(r => r.semMoldura && matchPath(r.caminho, pathname) !== null);
+  // As páginas chegam sob demanda (lazy em rotas.tsx); o Shell fica na tela.
+  const paginas = (
+    <Suspense fallback={<Carregando rotulo="Carregando página" alturas={[48, 320]} />}>
+      <Routes>
+        {rotas.map(({caminho, elemento: Elemento}) => (
+          <Route key={caminho} path={caminho} element={<Elemento />} />
+        ))}
+      </Routes>
+    </Suspense>
+  );
+  if (semMoldura) return paginas;
+  return (
+    <>
+      <Shell>{paginas}</Shell>
+      {/* Fora do Shell (a moldura não muda): a paleta abre por cima de qualquer tela. */}
+      <PaletaComandos paginas={PAGINAS_DO_MENU} />
+    </>
+  );
+}
+
 // O catálogo pt-BR traduz também os textos internos do Astryx
 // ("pular para o conteúdo", botão do menu no celular).
 export function App() {
@@ -47,18 +71,7 @@ export function App() {
           <HashRouter>
             <TituloDaAba />
             <LinkProvider component={LinkDoRoteador}>
-              <Shell>
-                {/* As páginas chegam sob demanda (lazy em rotas.tsx); o Shell fica na tela. */}
-                <Suspense fallback={<Carregando rotulo="Carregando página" alturas={[48, 320]} />}>
-                  <Routes>
-                    {rotas.map(({caminho, elemento: Elemento}) => (
-                      <Route key={caminho} path={caminho} element={<Elemento />} />
-                    ))}
-                  </Routes>
-                </Suspense>
-              </Shell>
-              {/* Fora do Shell (a moldura não muda): a paleta abre por cima de qualquer tela. */}
-              <PaletaComandos paginas={PAGINAS_DO_MENU} />
+              <Paginas />
             </LinkProvider>
           </HashRouter>
         </LayerProvider>
