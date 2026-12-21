@@ -1,5 +1,15 @@
 import {expect, type Page, type TestInfo, test} from '@playwright/test';
-import {aba, abrirMenu, botao, filaDoHoje, irPorHash, larguraDaPagina, linksDaTabela} from './linha';
+import {
+  aba,
+  abrirMenu,
+  botao,
+  escolherNoMenu,
+  filaDoHoje,
+  irPorHash,
+  larguraDaPagina,
+  linksDaTabela,
+  seletorDeLinha,
+} from './linha';
 import {congelarRelogio} from './relogio';
 
 test.beforeEach(async ({page}) => {
@@ -173,7 +183,7 @@ test('salvar uma visão filtrada e reabrir por ela', async ({page}, info) => {
   await cabe(page, info, 'visão salva');
 
   // Tira os filtros: a aba da visão desmarca, e clicar nela os traz de volta.
-  await botao(page, 'Todas').click();
+  await escolherNoMenu(seletorDeLinha(page), page.getByRole('option', {name: 'Todas as linhas'}));
   await page.getByRole('button', {name: /^Limpar/}).click();
   await expect(page).toHaveURL(/#\/editais\?ordenar=valor&sentido=desc$/);
   await expect(aba(page, 'Abertos')).toHaveAttribute('aria-current', 'true');
@@ -182,7 +192,7 @@ test('salvar uma visão filtrada e reabrir por ela', async ({page}, info) => {
   await expect(page).toHaveURL(
     /#\/editais\?linha=redes&uf=SP&visao_salva=Redes\+em\+SP&ordenar=valor&sentido=desc$/,
   );
-  await expect(botao(page, 'Redes')).toHaveAttribute('aria-pressed', 'true');
+  await expect(seletorDeLinha(page)).toContainText('Redes');
   await expect(aba(page, 'Redes em SP')).toHaveAttribute('aria-current', 'true');
   await expect(linksDaTabela(page)).toHaveCount(filtradas);
 
