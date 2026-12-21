@@ -1,9 +1,11 @@
 import {EmptyState} from '@astryxdesign/core/EmptyState';
-import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
+import {Layout, LayoutContent} from '@astryxdesign/core/Layout';
 import {Link} from '@astryxdesign/core/Link';
 import {VStack} from '@astryxdesign/core/Stack';
 import {proportional, Table} from '@astryxdesign/core/Table';
-import {Heading, Text} from '@astryxdesign/core/Text';
+import {Text} from '@astryxdesign/core/Text';
+import {AbasProspeccao} from '../componentes/AbasProspeccao';
+import {CabecalhoPagina} from '../componentes/CabecalhoPagina';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {useFonte} from '../dados/FonteContext';
 import {LINHAS, ehLinha} from '../dados/formatos';
@@ -75,11 +77,12 @@ function Links({aviso}: {aviso: AvisoDiario}) {
 }
 
 // Pesos iguais aos pisos (em décimos), com sobra para o texto; datas e links na largura deles.
+// A primeira e a última coluna contam com o recuo da margem da página (24 px de cada lado).
 const COLUNAS = [
   {
     key: 'data',
     header: 'Diário',
-    width: proportional(9, {minWidth: 90}),
+    width: proportional(10.6, {minWidth: 106}),
     renderCell: (a: AvisoDiario) => dataCurta(a.data_diario),
   },
   {
@@ -109,7 +112,7 @@ const COLUNAS = [
   {
     key: 'links',
     header: 'Links',
-    width: proportional(7, {minWidth: 70}),
+    width: proportional(8.6, {minWidth: 86}),
     renderCell: (a: AvisoDiario) => <Links aviso={a} />,
   },
 ];
@@ -117,10 +120,12 @@ const COLUNAS = [
 function Conteudo({dados}: {dados: AvisosDiario}) {
   return (
     <VStack gap={4}>
-      <Text type="body" color="secondary">
-        {`Avisos de contratação publicados nos diários oficiais municipais nos últimos ${dados.dias} dias. Não são editais: confira no diário (o texto dele não é reproduzido aqui). Quando o mesmo ato já está no radar, o link leva ao edital.`}
+      <Text color="secondary">
+        Não são editais: confira no diário (o texto dele não é reproduzido aqui). Quando o mesmo
+        ato já está no radar, o link leva ao edital.
       </Text>
       <Table
+        aria-label="Avisos dos diários"
         data={dados.avisos}
         columns={COLUNAS}
         idKey="id"
@@ -135,11 +140,11 @@ function Conteudo({dados}: {dados: AvisosDiario}) {
         }
       />
       {dados.cortada && (
-        <Text type="supporting" color="secondary">
+        <Text color="secondary">
           {`Mostrando os ${dados.avisos.length} mais recentes: há mais avisos no período.`}
         </Text>
       )}
-      <Text type="supporting" color="secondary">
+      <Text color="secondary">
         {`${dados.atribuicao} (`}
         <Link href={dados.licenca_url} isExternalLink newTabLabel="(abre em nova aba)">
           termos da licença
@@ -165,9 +170,11 @@ export function Diarios() {
   return (
     <Layout
       header={
-        <LayoutHeader hasDivider padding={6}>
-          <Heading level={1}>Diários oficiais</Heading>
-        </LayoutHeader>
+        <CabecalhoPagina
+          titulo="Diários oficiais"
+          subtitulo={`Avisos de contratação publicados nos diários oficiais municipais nos últimos ${DIAS_DIARIOS} dias.`}
+          abas={<AbasProspeccao atual="/diarios" />}
+        />
       }
       content={
         <LayoutContent padding={6}>

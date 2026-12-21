@@ -1,7 +1,7 @@
 // Apoio dos testes de tela: fonte simulada, edital de exemplo e render com
 // roteador em memória. Não é arquivo *.test.* para poder ser importado.
 import type {ReactElement, ReactNode} from 'react';
-import {cleanup, render, renderHook} from '@testing-library/react';
+import {act, cleanup, fireEvent, render, renderHook, screen, within} from '@testing-library/react';
 import {afterEach, beforeEach, vi} from 'vitest';
 import {MemoryRouter, Route, Routes, useLocation} from 'react-router';
 import {LayerProvider} from '@astryxdesign/core/Layer';
@@ -12,7 +12,13 @@ import {LinkDoRoteador} from '../App';
 import type {Fonte} from '../dados/fonte';
 import {FonteContext} from '../dados/FonteContext';
 import {ATRIBUICAO_DIARIOS} from '../dados/formatos';
-import type {Criterio, EditalDetalhe, MunicipioMercado} from '../dados/tipos';
+import type {
+  Analise,
+  CartaoAcompanhamento,
+  Criterio,
+  EditalDetalhe,
+  MunicipioMercado,
+} from '../dados/tipos';
 
 /** Relógio parado em `agora` em cada teste (só o Date; os timers seguem reais), com limpeza da tela. */
 export function fixarRelogio(agora: Date) {
@@ -27,6 +33,8 @@ export function fixarRelogio(agora: Date) {
 }
 
 const TODOS_OS_CRITERIOS: Criterio[] = ['prazo', 'aderencia', 'valor', 'local'];
+// Quando a fonte falsa diz que gravou.
+const QUANDO = '2026-11-26T12:00:00-03:00';
 
 export function fonteFalsa(parcial: Partial<Fonte> = {}): Fonte {
   return {
@@ -46,7 +54,7 @@ export function fonteFalsa(parcial: Partial<Fonte> = {}): Fonte {
       estado,
       motivo: motivo ?? null,
       alterado_por: 'ana',
-      alterado_em: '2026-11-26T12:00:00-03:00',
+      alterado_em: QUANDO,
     }),
     limparTriagem: async () => undefined,
     painel: async () => ({
@@ -85,6 +93,38 @@ export function fonteFalsa(parcial: Partial<Fonte> = {}): Fonte {
     mercado: async () => ({total: 0, municipios: []}),
     mercadoDoEdital: async () => null,
     avisosDiario: async dias => ({...ATRIBUICAO_DIARIOS, dias, cortada: false, avisos: []}),
+    saudeColetas: async () => ({fontes: []}),
+    saudeIa: async () => null,
+    acompanhamento: async () => ({etapas: [], semana: []}),
+    marcarEtapa: async (_id, {etapa, resultado = null, motivo = null, observacao = null}) => ({
+      etapa,
+      resultado,
+      motivo,
+      observacao,
+      alterado_por: 'ana',
+      alterado_em: QUANDO,
+    }),
+    limparEtapa: async () => undefined,
+    checklist: async () => ({itens: [], sugestoes: []}),
+    marcarItem: async (_id, item, feito) => ({item, feito, por: 'ana', em: QUANDO}),
+    tirarItem: async () => undefined,
+    adiar: async (_id, ate) => ({ate, por: 'ana', em: QUANDO}),
+    desfazerAdiar: async () => undefined,
+    anotacoes: async () => [],
+    anotar: async (_id, texto) => ({id: 1, texto, por: 'ana', em: QUANDO, minha: true}),
+    apagarAnotacao: async () => undefined,
+    contestar: async (_id, {campo, trecho = '', tipo, texto = null}) => ({
+      campo,
+      trecho,
+      tipo,
+      texto,
+      por: 'ana',
+      em: QUANDO,
+    }),
+    agendaDoEdital: async () => new Blob([], {type: 'text/calendar'}),
+    visoes: async () => [],
+    salvarVisao: async (nome, consulta) => ({nome, consulta}),
+    apagarVisao: async () => undefined,
     ...parcial,
   };
 }
@@ -120,6 +160,36 @@ export function edital(parcial: Partial<EditalDetalhe> = {}): EditalDetalhe {
     proponentes: [],
     ...parcial,
   };
+}
+
+/** Cartão do Acompanhamento com esse objeto (o id sai do objeto), sem etapa nem checklist. */
+export const cartaoAcompanhamento = (
+  objeto: string,
+  parcial: Partial<CartaoAcompanhamento> = {},
+): CartaoAcompanhamento => ({
+  ...edital({objeto, id_publico: `pncp~${objeto}`}),
+  acompanhamento: null,
+  checklist_feitos: 0,
+  checklist_total: 0,
+  alterado: false,
+  ...parcial,
+});
+
+/**
+ * Abre o menu "Ações" do cartão (ou da linha) desse edital e devolve as consultas dentro dele.
+ * O menu de cada cartão fica no DOM mesmo fechado (é um popover, que o jsdom não abre): os
+ * itens saem do menu que o botão controla (`aria-controls`) e com `hidden: true`.
+ */
+export async function abrirMenuDoCartao(objeto: string) {
+  const gatilho = screen.getByRole('button', {name: `Ações: ${objeto}`});
+  await act(async () => fireEvent.click(gatilho));
+  return within(document.getElementById(gatilho.getAttribute('aria-controls') ?? '') as HTMLElement);
+}
+
+/** Abre o menu do cartão (ou da linha) e escolhe a ação. */
+export async function escolherNoMenuDoCartao(objeto: string, acao: string) {
+  const menu = await abrirMenuDoCartao(objeto);
+  await act(async () => fireEvent.click(menu.getByRole('menuitem', {name: acao, hidden: true})));
 }
 
 /** Indicadores FICTÍCIOS de um município (o repositório é público). */
@@ -191,6 +261,13 @@ export function renderizar(
   );
 }
 
+/** Renderiza um componente solto (sem rota nem dados): fonte falsa padrão, endereço "/". */
+export const montarSolto = (tela: ReactElement) => renderizar(tela, {fonte: fonteFalsa()});
+
+/** `a` vem antes de `b` na ordem do documento (a ordem em que a tela é lida). */
+export const vemAntes = (a: Element, b: Element): boolean =>
+  (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+
 /** Resposta JSON (da API ou do Cognito) para um `fetch` simulado. */
 export const respostaJson = (corpo: unknown, status = 200) =>
   new Response(JSON.stringify(corpo), {status, headers: {'Content-Type': 'application/json'}});
@@ -231,3 +308,55 @@ export function pendente<T>() {
   });
   return {promessa, resolver, rejeitar};
 }
+
+/**
+ * O jsdom não tem `showModal`/`close` do `<dialog>` nem `CSS.escape`, e o `Dialog` do Astryx usa
+ * os três. Chame no topo do arquivo de teste que abre um diálogo.
+ */
+export function simularDialogo() {
+  beforeEach(() => {
+    vi.stubGlobal('CSS', {escape: (texto: string) => texto.replace(/[^\w-]/g, c => `\\${c}`)});
+    const dialogo = HTMLDialogElement.prototype;
+    dialogo.showModal = function mostrar(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    dialogo.close = function fechar(this: HTMLDialogElement) {
+      this.removeAttribute('open');
+      this.dispatchEvent(new Event('close'));
+    };
+  });
+  afterEach(() => vi.unstubAllGlobals());
+}
+
+/** Simula o download pelo link temporário: devolve o Blob baixado, o link clicado e o clique. */
+export function prepararDownload() {
+  const criar = vi.fn<(blob: Blob) => string>(() => 'blob:editais');
+  const soltar = vi.fn();
+  const clique = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  Object.assign(URL, {createObjectURL: criar, revokeObjectURL: soltar});
+  return {
+    soltar,
+    clique,
+    blob: () => criar.mock.calls[0]![0],
+    nome: () => (clique.mock.contexts[0] as HTMLAnchorElement).download,
+  };
+}
+
+/** Análise "a verificar" lida de um documento, sem itens: cada teste põe os seus em `parcial`. */
+export const analiseSemItens = (idPublico: string, parcial: Partial<Analise> = {}): Analise => ({
+  id_publico: idPublico,
+  modelo: 'amazon.nova-lite-v1:0',
+  versao_prompt: 'v1',
+  criada_em: '2026-11-27T12:05:00+00:00',
+  veredito: 'verificar',
+  incompleta: false,
+  aviso: 'Segundo o que foi extraído do edital por IA.',
+  documentos_lidos: 1,
+  documentos_disponiveis: 1,
+  itens: [],
+  riscos: [],
+  prazos_processo: [],
+  documentos: [],
+  contestacoes: [],
+  ...parcial,
+});

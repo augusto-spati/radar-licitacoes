@@ -1,14 +1,22 @@
 import type {
+  Acompanhamento,
+  Adiamento,
   Analise,
+  Anotacao,
+  Checklist,
+  Contestacao,
+  ContestacaoIn,
   ContratosAVencer,
   AvisosDiario,
   Contestaveis,
   Criterio,
   EditalDetalhe,
   EstadoTriagem,
+  EtapaIn,
   FiltroTriagem,
   FiltroVeredito,
   Historico,
+  ItemChecklist,
   Linha,
   Lista,
   Mercado,
@@ -18,14 +26,24 @@ import type {
   Planilha,
   Precos,
   Preferencias,
+  Quadro,
+  SaudeColetas,
+  SaudeIa,
   Status,
   TalvezInteresse,
   Triagem,
   UF,
   VaiSair,
+  Visao,
 } from './tipos';
 import {fonteApi} from './fonteApi';
 import {fonteExemplo} from './fonteExemplo';
+
+/**
+ * Quantos editais `listar` traz no máximo: o padrão de `limite` de `GET /api/editais` (o front
+ * não manda outro). Uma lista com esse tamanho pode ter sido cortada.
+ */
+export const LIMITE_DA_LISTA = 200;
 
 export type Filtros = {
   linha?: Linha;
@@ -41,6 +59,8 @@ export type Filtros = {
   naoVamos?: boolean;
   /** Prioridade dos critérios (só os disponíveis); sem ela, a ordem padrão do servidor. */
   ordem?: Criterio[];
+  /** Só os que têm "ver depois" valendo (`adiado_ate` preenchido). */
+  adiados?: boolean;
 };
 
 /**
@@ -98,6 +118,42 @@ export interface Fonte {
   contratosAVencer(f: FiltrosContratos): Promise<ContratosAVencer>;
   /** Avisos dos diários oficiais dos últimos `dias` dias (não são editais). */
   avisosDiario(dias: number): Promise<AvisosDiario>;
+  /** Saúde das coletas: uma linha por fonte, inclusive a que nunca rodou. */
+  saudeColetas(): Promise<SaudeColetas>;
+  /** Saúde da IA (7 e 30 dias, por fonte); null quando a API está sem modelo de IA. */
+  saudeIa(): Promise<SaudeIa | null>;
+  /** O quadro de acompanhamento: quatro etapas e os prazos dos próximos 7 dias. */
+  acompanhamento(): Promise<Quadro>;
+  /** Grava (ou troca) a etapa depois de "Vamos participar"; 409 se a triagem não é essa. */
+  marcarEtapa(id: string, etapa: EtapaIn): Promise<Acompanhamento>;
+  /** Desfaz a etapa: o edital volta a "Vamos participar". */
+  limparEtapa(id: string): Promise<void>;
+  /** Itens do checklist e sugestões da análise; null se o edital não existe. */
+  checklist(id: string): Promise<Checklist | null>;
+  /** Põe o item no checklist ou troca a marca dele (item de até 120 caracteres). */
+  marcarItem(id: string, item: string, feito: boolean): Promise<ItemChecklist>;
+  /** Tira o item do checklist; o que não está lá não é erro. */
+  tirarItem(id: string, item: string): Promise<void>;
+  /** "Ver depois": adia o edital sem triagem até o dia `ate` ("aaaa-mm-dd", de amanhã a 60 dias). */
+  adiar(id: string, ate: string): Promise<Adiamento>;
+  /** Desfaz o "ver depois": o edital volta para a fila agora. */
+  desfazerAdiar(id: string): Promise<void>;
+  /** Anotações da empresa no edital, da mais antiga para a mais nova; null se ele não existe. */
+  anotacoes(id: string): Promise<Anotacao[] | null>;
+  /** Acrescenta uma anotação (até 1000 caracteres). */
+  anotar(id: string, texto: string): Promise<Anotacao>;
+  /** Apaga a anotação (só quem escreveu; 403 para os outros). */
+  apagarAnotacao(id: string, idAnotacao: number): Promise<void>;
+  /** "A análise está errada": registra o ponto contestado; não muda o veredito. */
+  contestar(id: string, contestacao: ContestacaoIn): Promise<Contestacao>;
+  /** Os prazos do edital em iCalendar (`.ics`), para baixar ("pôr na agenda"). */
+  agendaDoEdital(id: string): Promise<Blob>;
+  /** As visões salvas de quem usa, na ordem em que foram criadas. */
+  visoes(): Promise<Visao[]>;
+  /** Salva o recorte com um nome (até 40 caracteres); `consulta` é a query string dos filtros. */
+  salvarVisao(nome: string, consulta: string): Promise<Visao>;
+  /** Apaga a visão com esse nome; a que não existe não é erro. */
+  apagarVisao(nome: string): Promise<void>;
 }
 
 // VITE_FONTE='api' usa a API; qualquer outro valor (ou nenhum) usa o exemplo.

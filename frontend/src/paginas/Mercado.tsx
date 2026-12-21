@@ -1,12 +1,15 @@
 import {useSearchParams} from 'react-router';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
-import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
+import {Layout, LayoutContent} from '@astryxdesign/core/Layout';
 import {Link} from '@astryxdesign/core/Link';
 import {MultiSelector} from '@astryxdesign/core/MultiSelector';
-import {HStack, VStack} from '@astryxdesign/core/Stack';
+import {VStack} from '@astryxdesign/core/Stack';
 import {proportional, Table, type TableColumn, useTableSortable} from '@astryxdesign/core/Table';
-import {Heading, Text} from '@astryxdesign/core/Text';
+import {Text} from '@astryxdesign/core/Text';
 import {ToggleButton} from '@astryxdesign/core/ToggleButton';
+import {AbasProspeccao} from '../componentes/AbasProspeccao';
+import {BarraFiltros} from '../componentes/BarraFiltros';
+import {CabecalhoPagina} from '../componentes/CabecalhoPagina';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import type {FiltrosMercado} from '../dados/fonte';
 import {useFonte} from '../dados/FonteContext';
@@ -48,18 +51,19 @@ function comValores(atual: URLSearchParams, chave: string, valores: string[]) {
   return nova;
 }
 
-// Pesos iguais aos pisos (em décimos), com sobra para município, prestador e delegação; os
-// indicadores ficam na largura deles (cabeçalho com a seta de ordenar).
+// O piso de cada coluna cabe o rótulo inteiro com a seta de ordenar ao lado ("Hidrometração"
+// e "Perdas" quebravam letra a letra). Pesos iguais aos pisos (em décimos): a tabela nunca
+// precisa de mais que a soma deles (1.098 px), que cabe na tela de 1366 px sem rolar.
 const COLUNAS: TableColumn<MunicipioMercado>[] = [
   {
     key: 'municipio',
-    width: proportional(14, {minWidth: 140}),
+    width: proportional(12.4, {minWidth: 124}),
     header: 'Município',
     renderCell: m => `${m.municipio}/${m.uf}`,
   },
   {
     key: 'prestador',
-    width: proportional(18, {minWidth: 160}),
+    width: proportional(12.4, {minWidth: 124}),
     header: 'Prestador',
     renderCell: m => nomePrestador(m),
   },
@@ -73,7 +77,7 @@ const COLUNAS: TableColumn<MunicipioMercado>[] = [
   },
   {
     key: 'perdas_distribuicao',
-    width: proportional(8, {minWidth: 80}),
+    width: proportional(10, {minWidth: 100}),
     header: 'Perdas',
     align: 'end',
     sortable: true,
@@ -81,7 +85,7 @@ const COLUNAS: TableColumn<MunicipioMercado>[] = [
   },
   {
     key: 'perdas_por_ligacao',
-    width: proportional(11, {minWidth: 110}),
+    width: proportional(11.6, {minWidth: 116}),
     header: 'Por ligação',
     align: 'end',
     sortable: true,
@@ -89,7 +93,7 @@ const COLUNAS: TableColumn<MunicipioMercado>[] = [
   },
   {
     key: 'hidrometracao',
-    width: proportional(13, {minWidth: 130}),
+    width: proportional(15.2, {minWidth: 152}),
     header: 'Hidrometração',
     align: 'end',
     sortable: true,
@@ -97,7 +101,7 @@ const COLUNAS: TableColumn<MunicipioMercado>[] = [
   },
   {
     key: 'populacao_atendida',
-    width: proportional(11, {minWidth: 110}),
+    width: proportional(11.6, {minWidth: 116}),
     header: 'População atendida',
     align: 'end',
     sortable: true,
@@ -105,14 +109,14 @@ const COLUNAS: TableColumn<MunicipioMercado>[] = [
   },
   {
     key: 'termino_delegacao',
-    width: proportional(15, {minWidth: 140}),
+    width: proportional(12.8, {minWidth: 128}),
     header: 'Fim da delegação',
     sortable: true,
     renderCell: m => textoDelegacao(m) ?? '—',
   },
   {
     key: 'editais_total',
-    width: proportional(11, {minWidth: 110}),
+    width: proportional(12.8, {minWidth: 128}),
     header: 'Editais vistos',
     align: 'end',
     renderCell: m => `${m.editais_total} (${m.editais_abertos} abertos)`,
@@ -128,7 +132,7 @@ function fontesDe(municipios: MunicipioMercado[]): string {
 /** Atribuição: a fonte oficial com link, e a nota separada como cálculo do Radar. */
 function Atribuicao({fonte}: {fonte: string}) {
   return (
-    <Text type="supporting" color="secondary">
+    <Text color="secondary">
       {`Fonte: ${fonte} — Ministério das Cidades (`}
       <Link href={LINK_SINISA} target="_blank" rel="noopener noreferrer">
         resultados do SINISA
@@ -171,25 +175,20 @@ export function Mercado() {
   return (
     <Layout
       header={
-        <LayoutHeader hasDivider padding={6}>
-          <VStack gap={1}>
-            <Heading level={1}>Mercado</Heading>
-            <Text type="supporting" color="secondary">
-              Indicadores de água por município: perdas na distribuição, perdas por ligação,
-              hidrometração e fim da delegação, com os editais que o radar já viu em cada um.
-            </Text>
-            <Atribuicao
-              fonte={carga.estado === 'pronto' ? fontesDe(carga.dados.municipios) : 'SINISA'}
-            />
-          </VStack>
-        </LayoutHeader>
+        <CabecalhoPagina
+          titulo="Mercado"
+          subtitulo="Indicadores de água por município: perdas na distribuição, perdas por ligação, hidrometração e fim da delegação, com os editais que o radar já viu em cada um."
+          abas={<AbasProspeccao atual="/mercado" />}
+        />
       }
       content={
         <LayoutContent padding={6}>
           <VStack gap={4}>
-            <HStack gap={2} wrap="wrap" vAlign="center">
+            <BarraFiltros>
               <MultiSelector
                 label="UFs do mercado"
+                isLabelHidden
+                size="lg"
                 placeholder="Todas as UFs do filtro"
                 options={UFS}
                 value={ufs}
@@ -199,16 +198,17 @@ export function Mercado() {
               />
               <ToggleButton
                 label={`Delegação vence em até ${ANOS_VENCIMENTO} anos`}
+                size="lg"
                 isPressed={vencendo}
                 onPressedChange={marcado => mudar('vence', marcado ? [String(ANOS_VENCIMENTO)] : [])}
               />
-              {vencendo && (
-                <Text type="supporting" color="secondary">
-                  {'Contado a partir de hoje sobre as datas do ano-base do SINISA; datas ' +
-                    'genéricas do prestador ficam de fora.'}
-                </Text>
-              )}
-            </HStack>
+            </BarraFiltros>
+            {vencendo && (
+              <Text color="secondary">
+                {'Contado a partir de hoje sobre as datas do ano-base do SINISA; datas ' +
+                  'genéricas do prestador ficam de fora.'}
+              </Text>
+            )}
             {carga.estado === 'carregando' && (
               <Carregando rotulo="Carregando mercado" alturas={[40, 320]} />
             )}
@@ -220,12 +220,13 @@ export function Mercado() {
             )}
             {carga.estado === 'pronto' && (
               <VStack gap={2}>
-                <Text type="supporting" color="secondary">
+                <Text color="secondary">
                   {carga.dados.total > carga.dados.municipios.length
                     ? `${carga.dados.municipios.length} de ${carga.dados.total} municípios`
                     : `${carga.dados.total} municípios`}
                 </Text>
                 <Table<MunicipioMercado>
+                  aria-label="Municípios"
                   data={carga.dados.municipios}
                   columns={COLUNAS}
                   idKey="codigo_ibge"
@@ -242,6 +243,10 @@ export function Mercado() {
                 />
               </VStack>
             )}
+            {/* A nota de fonte fecha o conteúdo, com a série das linhas carregadas. */}
+            <Atribuicao
+              fonte={carga.estado === 'pronto' ? fontesDe(carga.dados.municipios) : 'SINISA'}
+            />
           </VStack>
         </LayoutContent>
       }

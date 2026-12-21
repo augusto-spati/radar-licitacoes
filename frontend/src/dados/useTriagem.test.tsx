@@ -55,6 +55,24 @@ describe('useTriagem', () => {
     expect(result.current.de(comTriagem)).toEqual(anterior);
   });
 
+  it('409 (edital com etapa registrada) volta e devolve "etapa"', async () => {
+    const anterior = servidor('participar');
+    const comTriagem = edital({triagem: anterior});
+    const recusar = () => Promise.reject(new ErroFonte('A API respondeu 409', 409));
+    const {result} = montar({triar: recusar, limparTriagem: recusar});
+    let r = '';
+    await act(async () => {
+      r = await result.current.mudar(comTriagem, 'nao_vamos');
+    });
+    expect(r).toBe('etapa');
+    expect(result.current.de(comTriagem)).toEqual(anterior);
+    await act(async () => {
+      r = await result.current.mudar(comTriagem, null);
+    });
+    expect(r).toBe('etapa');
+    expect(result.current.de(comTriagem)).toEqual(anterior);
+  });
+
   // Dois toques seguidos no mesmo edital (Avaliando e logo Vamos participar), com as
   // respostas de triar na ordem dada.
   function tocarDuasVezes(primeira: Promise<Triagem>, segunda: Promise<Triagem>) {
@@ -141,6 +159,24 @@ describe('useTriagem', () => {
       expect(result.current.de(comTriagem)).toEqual(anterior);
     }
     expect(resultados).toEqual(['erro', 'limite']);
+  });
+
+  it('avisa `aoTriar` quando a API grava a triagem; não ao limpar nem quando ela falha', async () => {
+    const aoTriar = vi.fn();
+    const triar = vi
+      .fn<Fonte['triar']>()
+      .mockResolvedValueOnce(servidor('avaliando'))
+      .mockRejectedValueOnce(new ErroFonte('falhou', 500));
+    const {result} = renderizarHook(() => useTriagem(aoTriar), {triar});
+    await act(async () => {
+      await result.current.mudar(base, 'avaliando');
+    });
+    expect(aoTriar).toHaveBeenCalledExactlyOnceWith(base.id_publico);
+    await act(async () => {
+      await result.current.mudar(base, null);
+      await result.current.mudar(base, 'participar');
+    });
+    expect(aoTriar).toHaveBeenCalledTimes(1);
   });
 
   it('null limpa a triagem com limparTriagem', async () => {

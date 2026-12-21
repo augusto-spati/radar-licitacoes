@@ -41,6 +41,15 @@ ESCRITA_API = {
     "preferencia_usuario": {"SELECT", "INSERT", "UPDATE"},
     # 0029: mapa de prospecção, só leitura.
     "indicador_municipio": {"SELECT"},
+    # 0032: etapa depois de "Vamos participar" e checklist do edital.
+    "acompanhamento": {"SELECT", "INSERT", "UPDATE", "DELETE"},
+    "checklist_item": {"SELECT", "INSERT", "UPDATE", "DELETE"},
+    # 0033: ver depois, anotações (sem edição) e contestação da análise (sem apagar).
+    "edital_adiado": {"SELECT", "INSERT", "UPDATE", "DELETE"},
+    "edital_anotacao": {"SELECT", "INSERT", "DELETE"},
+    "analise_contestacao": {"SELECT", "INSERT", "UPDATE"},
+    # 0034: visões salvas da lista, por usuário.
+    "visao_salva": {"SELECT", "INSERT", "UPDATE", "DELETE"},
 }
 # Leitura acrescentada depois da 0016 (0027: talvez interesse).
 LEITURA_NOVA = ("talvez_interesse",)

@@ -315,6 +315,183 @@ class Triagem(Base):
     alterado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+# O que vem depois de "Vamos participar" (a triagem não ganha estado): tabela `acompanhamento`.
+ETAPAS_ACOMPANHAMENTO = ("proposta_enviada", "resultado")
+RESULTADOS_ACOMPANHAMENTO = ("vencemos", "perdemos")
+MOTIVOS_PERDA = (
+    "preco",
+    "inabilitacao",
+    "desclassificacao",
+    "prazo_perdido",
+    "cancelada",
+    "outro",
+)
+OBSERVACAO_MAX = 200
+ITEM_CHECKLIST_MAX = 120
+
+
+class Acompanhamento(Base):
+    """Etapa do edital depois de "Vamos participar": proposta enviada ou resultado.
+
+    Uma linha por edital, da empresa (como a triagem) e sem FK para `edital`. Sem linha, o
+    edital está na etapa da triagem. `resultado` só existe na etapa `resultado`; `motivo` (lista
+    fechada) só em `perdemos`; `observacao` (texto livre curto) só na etapa `resultado`.
+    """
+
+    __tablename__ = "acompanhamento"
+    __table_args__ = (
+        CheckConstraint(
+            f"etapa IN ({_lista_sql(ETAPAS_ACOMPANHAMENTO)})", name="ck_acompanhamento_etapa"
+        ),
+        CheckConstraint(
+            f"resultado IS NULL OR resultado IN ({_lista_sql(RESULTADOS_ACOMPANHAMENTO)})",
+            name="ck_acompanhamento_resultado",
+        ),
+        CheckConstraint(
+            "(etapa = 'resultado') = (resultado IS NOT NULL)",
+            name="ck_acompanhamento_resultado_so_na_etapa",
+        ),
+        CheckConstraint(
+            f"motivo IS NULL OR motivo IN ({_lista_sql(MOTIVOS_PERDA)})",
+            name="ck_acompanhamento_motivo",
+        ),
+        CheckConstraint(
+            "motivo IS NULL OR resultado = 'perdemos'",
+            name="ck_acompanhamento_motivo_so_perdemos",
+        ),
+        CheckConstraint(
+            f"observacao IS NULL OR char_length(observacao) <= {OBSERVACAO_MAX}",
+            name="ck_acompanhamento_observacao_curta",
+        ),
+        CheckConstraint(
+            "observacao IS NULL OR etapa = 'resultado'",
+            name="ck_acompanhamento_observacao_so_resultado",
+        ),
+    )
+
+    fonte: Mapped[str] = mapped_column(Text, primary_key=True)
+    id_na_fonte: Mapped[str] = mapped_column(Text, primary_key=True)
+    etapa: Mapped[str] = mapped_column(Text)
+    resultado: Mapped[str | None] = mapped_column(Text)
+    motivo: Mapped[str | None] = mapped_column(Text)
+    observacao: Mapped[str | None] = mapped_column(Text)
+    alterado_por: Mapped[str] = mapped_column(Text)
+    alterado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ChecklistItem(Base):
+    """Item do checklist de um edital: lista livre da empresa, sem FK para `edital`.
+
+    `criado_em` só entra na inserção: é a ordem da lista (marcar e desmarcar não a muda).
+    """
+
+    __tablename__ = "checklist_item"
+    __table_args__ = (
+        CheckConstraint(
+            f"char_length(item) BETWEEN 1 AND {ITEM_CHECKLIST_MAX}",
+            name="ck_checklist_item_tamanho",
+        ),
+    )
+
+    fonte: Mapped[str] = mapped_column(Text, primary_key=True)
+    id_na_fonte: Mapped[str] = mapped_column(Text, primary_key=True)
+    item: Mapped[str] = mapped_column(Text, primary_key=True)
+    feito: Mapped[bool] = mapped_column(Boolean)
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    alterado_por: Mapped[str] = mapped_column(Text)
+    alterado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+# Ações no edital (UI nova, fase 2): ver depois, anotações e "a análise está errada".
+ANOTACAO_MAX = 1000
+CAMPO_CONTESTACAO_MAX = 80
+TRECHO_CONTESTACAO_MAX = 500
+TEXTO_CONTESTACAO_MAX = 500
+TIPOS_CONTESTACAO = ("errado", "faltou")
+
+
+class EditalAdiado(Base):
+    """ "Ver depois": o edital sem triagem fica fora da fila de decisão até o dia `ate`.
+
+    Uma linha por edital, da empresa (como a triagem) e sem FK para `edital`. A linha vencida
+    fica guardada e não vale nada: quem decide é a consulta (`radar.editais.filtro`).
+    """
+
+    __tablename__ = "edital_adiado"
+
+    fonte: Mapped[str] = mapped_column(Text, primary_key=True)
+    id_na_fonte: Mapped[str] = mapped_column(Text, primary_key=True)
+    # Dia de Brasília em que o edital volta para a fila (nesse dia ele já está de volta).
+    ate: Mapped[date] = mapped_column(Date)
+    por: Mapped[str] = mapped_column(Text)
+    em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class EditalAnotacao(Base):
+    """Anotação livre da empresa num edital. Sem FK para `edital`.
+
+    `por` é o e-mail de quem escreveu (a API só mostra a parte antes do `@`); `por_sub` é o
+    `sub` do JWT, que decide quem pode apagar.
+    """
+
+    __tablename__ = "edital_anotacao"
+    __table_args__ = (
+        CheckConstraint(
+            f"char_length(texto) BETWEEN 1 AND {ANOTACAO_MAX}", name="ck_edital_anotacao_tamanho"
+        ),
+        Index("ix_edital_anotacao_edital", "fonte", "id_na_fonte", "em"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    fonte: Mapped[str] = mapped_column(Text)
+    id_na_fonte: Mapped[str] = mapped_column(Text)
+    texto: Mapped[str] = mapped_column(Text)
+    por: Mapped[str] = mapped_column(Text)
+    por_sub: Mapped[str] = mapped_column(Text)
+    em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class AnaliseContestacao(Base):
+    """ "A análise está errada": registro da empresa sobre um ponto da análise por IA.
+
+    Ancorado no edital, no `campo` e no `trecho` (nunca no id da análise): a análise refeita
+    continua mostrando o registro. `errado`: o que a análise leu não confere; `faltou`: o edital
+    exige algo que ela não trouxe. Não muda veredito; sem FK para `edital`.
+    """
+
+    __tablename__ = "analise_contestacao"
+    __table_args__ = (
+        CheckConstraint(
+            f"char_length(campo) BETWEEN 1 AND {CAMPO_CONTESTACAO_MAX}",
+            name="ck_analise_contestacao_campo",
+        ),
+        CheckConstraint(
+            f"char_length(trecho) <= {TRECHO_CONTESTACAO_MAX}",
+            name="ck_analise_contestacao_trecho",
+        ),
+        CheckConstraint(
+            f"tipo IN ({_lista_sql(TIPOS_CONTESTACAO)})", name="ck_analise_contestacao_tipo"
+        ),
+        CheckConstraint(
+            f"texto IS NULL OR char_length(texto) BETWEEN 1 AND {TEXTO_CONTESTACAO_MAX}",
+            name="ck_analise_contestacao_texto",
+        ),
+        Index("ix_analise_contestacao_edital", "fonte", "id_na_fonte", "em"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    fonte: Mapped[str] = mapped_column(Text)
+    id_na_fonte: Mapped[str] = mapped_column(Text)
+    campo: Mapped[str] = mapped_column(Text)
+    # Vazio quando o ponto não tem trecho (item sem trecho, ou `faltou` só com o texto).
+    trecho: Mapped[str] = mapped_column(Text)
+    tipo: Mapped[str] = mapped_column(Text)
+    texto: Mapped[str | None] = mapped_column(Text)
+    por: Mapped[str] = mapped_column(Text)
+    por_sub: Mapped[str] = mapped_column(Text)
+    em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 CRITERIOS = ("prazo", "aderencia", "valor", "local")
 
 
@@ -332,6 +509,38 @@ class PreferenciaUsuario(Base):
     sub: Mapped[str] = mapped_column(Text, primary_key=True)
     prioridade: Mapped[list[str]] = mapped_column(ARRAY(Text))
     atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+# Visões salvas da lista (UI nova, fase 2).
+NOME_VISAO_MAX = 40
+CONSULTA_VISAO_MAX = 500
+
+
+class VisaoSalva(Base):
+    """Um recorte da lista que o usuário guardou com um nome; dele (`sub` do JWT), como a
+    preferência, e não da empresa.
+
+    `chave` é o nome sem distinção de maiúsculas (`radar.editais.visoes`): com o `sub`, garante
+    um nome só por usuário. `nome` é a grafia mostrada. `consulta` é a query string da lista,
+    validada e normalizada pela API.
+    """
+
+    __tablename__ = "visao_salva"
+    __table_args__ = (
+        CheckConstraint("char_length(chave) >= 1", name="ck_visao_salva_chave"),
+        CheckConstraint(
+            f"char_length(nome) BETWEEN 1 AND {NOME_VISAO_MAX}", name="ck_visao_salva_nome"
+        ),
+        CheckConstraint(
+            f"char_length(consulta) <= {CONSULTA_VISAO_MAX}", name="ck_visao_salva_consulta"
+        ),
+    )
+
+    sub: Mapped[str] = mapped_column(Text, primary_key=True)
+    chave: Mapped[str] = mapped_column(Text, primary_key=True)
+    nome: Mapped[str] = mapped_column(Text)
+    consulta: Mapped[str] = mapped_column(Text)
+    criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class ResumoEnviado(Base):

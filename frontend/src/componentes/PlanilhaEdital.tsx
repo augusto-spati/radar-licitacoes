@@ -50,7 +50,8 @@ const COLUNAS = [
   {
     key: 'item',
     header: 'Item',
-    width: proportional(5.6, {minWidth: 56}),
+    // A primeira e a última coluna levam o recuo da margem da página (24 px) no lugar dos 8 px.
+    width: proportional(7.2, {minWidth: 72}),
     renderCell: (l: LinhaPlanilha) => numero(l.item ?? '—'),
   },
   {key: 'descricao', header: 'Descrição', width: proportional(44, {minWidth: 180})},
@@ -91,7 +92,7 @@ const COLUNAS = [
   {
     key: 'classe',
     header: 'ABC',
-    width: proportional(5.6, {minWidth: 56}),
+    width: proportional(7.2, {minWidth: 72}),
     renderCell: (l: LinhaPlanilha) => l.classe ?? TIPOS[l.tipo],
   },
 ];

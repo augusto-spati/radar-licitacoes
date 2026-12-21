@@ -43,6 +43,7 @@ from radar.editais.filtro import (
     _aberto,
     _campos_resumo,
     _casamentos,
+    _coluna_adiado,
     _colunas_analise,
     _modalidade_aceita,
     _origem,
@@ -462,6 +463,7 @@ def listar_talvez(
         select(
             *_COLUNAS_RESUMO,
             *_COLUNAS_TRIAGEM,
+            _coluna_adiado(agora),
             *colunas,
             *_rotulos(_casamentos(criterios)),
             topo.c.score,

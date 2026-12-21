@@ -8,7 +8,7 @@ from enum import StrEnum
 from typing import Annotated, Literal, Self, cast
 from zoneinfo import ZoneInfo
 
-from pydantic import BaseModel, StringConstraints, model_validator
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 from radar.analise import (
     ZIP_SEM_DOCUMENTO_UTIL,
@@ -29,11 +29,13 @@ from radar.analise import (
 )
 from radar.api.identidade import nome_de_exibicao
 from radar.api.modelos_propostas import PropostaOut, propostas_out
-from radar.coleta import AvisoDiario, FalhaColeta, ListaContratos
+from radar.coleta import AvisoDiario, FalhaColeta, ListaContratos, SaudeFonte
 from radar.editais import (
+    AcompanhamentoResumo,
     Aderencia,
     CampoMudanca,
     Concorrencia,
+    Contestacao,
     ContratoVencido,
     EditalDetalhe,
     EditalResumo,
@@ -125,6 +127,38 @@ def triagem_out(triagem: TriagemResumo) -> TriagemOut:
         estado=EstadoTriagem(triagem.estado),
         motivo=triagem.motivo,
         alterado_por=nome_de_exibicao(triagem.alterado_por),
+        alterado_em=alterado_em,
+    )
+
+
+MotivoPerda = Literal[
+    "preco", "inabilitacao", "desclassificacao", "prazo_perdido", "cancelada", "outro"
+]
+
+
+class AcompanhamentoOut(BaseModel):
+    """A etapa do edital depois de "Vamos participar". Sem ela (nulo), vale a da triagem."""
+
+    etapa: Literal["proposta_enviada", "resultado"]
+    # Só na etapa `resultado`.
+    resultado: Literal["vencemos", "perdemos"] | None
+    # Só em `perdemos`, e opcional.
+    motivo: MotivoPerda | None
+    observacao: str | None
+    # Só a parte antes do `@`, como na triagem.
+    alterado_por: str
+    alterado_em: str
+
+
+def acompanhamento_out(acompanhamento: AcompanhamentoResumo) -> AcompanhamentoOut:
+    alterado_em = iso_com_fuso(acompanhamento.alterado_em)
+    assert alterado_em is not None
+    return AcompanhamentoOut(
+        etapa=acompanhamento.etapa,  # type: ignore[arg-type]
+        resultado=acompanhamento.resultado,  # type: ignore[arg-type]
+        motivo=acompanhamento.motivo,  # type: ignore[arg-type]
+        observacao=acompanhamento.observacao,
+        alterado_por=nome_de_exibicao(acompanhamento.alterado_por),
         alterado_em=alterado_em,
     )
 
@@ -223,6 +257,13 @@ class EditalResumoOut(BaseModel):
     # Última mudança relevante que o radar percebeu (prazo, valor, objeto, modalidade, documento
     # novo, situação anormal), com fuso; nula se nunca houve. O selo "alterado" vale 7 dias.
     mudou_em: str | None = None
+    # "Ver depois" valendo: o dia (AAAA-MM-DD, Brasília) em que o edital volta para a fila de
+    # decisão; nulo sem adiamento ou com a data já alcançada. O adiado que encerra em até 7 dias
+    # continua na fila (Decidir e `triagem=sem`) mesmo com a data aqui.
+    adiado_ate: str | None = None
+    # Etapa depois de "Vamos participar"; nula sem etapa gravada. Com ela a triagem não muda
+    # (409): a etapa tem de ser desfeita antes. (`| None = None`: opcional no api.d.ts.)
+    etapa: Literal["proposta_enviada", "resultado"] | None = None
     # Nulo quando a API está sem config/aderencia.toml (ou no painel, que não calcula).
     aderencia: AderenciaOut | None = None
 
@@ -252,6 +293,8 @@ class EditalDetalheOut(EditalResumoOut):
     mudancas: list[MudancaOut] = []
     # Propostas de todas as proponentes (Sanepar, depois do resultado); vazio sem dados.
     proponentes: list[PropostaOut] = []
+    # Etapa depois de "Vamos participar" (proposta enviada, resultado); nula sem etapa gravada.
+    acompanhamento: AcompanhamentoOut | None = None
 
 
 class ListaOut(BaseModel):
@@ -265,6 +308,10 @@ class FiltroVeredito(StrEnum):
     verificar = "verificar"
     inapto = "inapto"
     sem_analise = "sem_analise"
+
+
+# Filtro "encerra em até N dias" da lista: o mesmo tipo na rota e na consulta das visões salvas.
+EncerraEmDias = Annotated[int, Field(ge=0, le=365)]
 
 
 class StatusOut(BaseModel):
@@ -344,6 +391,8 @@ def resumo_out(edital: EditalResumo, aderencia: Aderencia | None = None) -> Edit
         municipio_do_edital=edital.municipio_do_edital,
         orcamento_sigiloso=edital.orcamento_sigiloso,
         mudou_em=iso_com_fuso(edital.mudou_em),
+        adiado_ate=None if edital.adiado_ate is None else edital.adiado_ate.isoformat(),
+        etapa=edital.etapa,  # type: ignore[arg-type]
         aderencia=aderencia_out(aderencia),
     )
 
@@ -367,6 +416,7 @@ def detalhe_out(
     mudancas: list[MudancaLida] | None = None,
     proponentes: Sequence[Proposta] = (),
     aderencia: Aderencia | None = None,
+    acompanhamento: AcompanhamentoResumo | None = None,
 ) -> EditalDetalheOut:
     return EditalDetalheOut(
         **resumo_out(edital, aderencia).model_dump(),
@@ -377,6 +427,7 @@ def detalhe_out(
         data_abertura_proposta=_iso(edital.data_abertura_proposta),
         mudancas=[mudanca_out(m) for m in mudancas or []],
         proponentes=propostas_out(proponentes),
+        acompanhamento=None if acompanhamento is None else acompanhamento_out(acompanhamento),
     )
 
 
@@ -461,6 +512,36 @@ class PrazoProcessoOut(BaseModel):
     medido: bool = True
 
 
+class ContestacaoOut(BaseModel):
+    """ "A análise está errada": o que alguém da empresa apontou num ponto da análise. Ancorada
+    no `campo` e no `trecho` (não na análise): continua aparecendo quando a análise é refeita.
+    Não muda o veredito."""
+
+    # O campo do item, do risco ou do prazo contestado (`capital_social_minimo`, `atestados`...).
+    campo: str
+    # O trecho do edital do ponto contestado (até 500 caracteres; vazio se o ponto não tem).
+    trecho: str
+    # `errado`: o que a análise leu não confere; `faltou`: o edital exige e ela não trouxe.
+    tipo: Literal["errado", "faltou"]
+    texto: str | None
+    # Só a parte antes do `@`, como na triagem.
+    por: str
+    em: str
+
+
+def contestacao_out(contestacao: Contestacao) -> ContestacaoOut:
+    em = iso_com_fuso(contestacao.em)
+    assert em is not None
+    return ContestacaoOut(
+        campo=contestacao.campo,
+        trecho=contestacao.trecho,
+        tipo=contestacao.tipo,  # type: ignore[arg-type]
+        texto=contestacao.texto,
+        por=nome_de_exibicao(contestacao.por),
+        em=em,
+    )
+
+
 class AnaliseOut(BaseModel):
     id_publico: str
     modelo: str
@@ -479,6 +560,11 @@ class AnaliseOut(BaseModel):
     riscos: list[RiscoOut]
     prazos_processo: list[PrazoProcessoOut]
     documentos: list[DocumentoAnaliseOut]
+    # O que a empresa apontou como errado ou faltando nesta análise (da mais antiga para a mais
+    # nova); vale para o edital, qualquer que seja a rodada da análise. `default_factory` (e não
+    # `= []`): sem `default` no OpenAPI o campo sai opcional no api.d.ts, e o front que ainda
+    # não o conhece continua compilando.
+    contestacoes: list[ContestacaoOut] = Field(default_factory=list)
 
 
 def _local(lida: AnaliseLida, pagina: object) -> tuple[str | None, int | None]:
@@ -546,7 +632,9 @@ def _ficha_out(
     return riscos_out, prazos_out
 
 
-def analise_out(lida: AnaliseLida, medidos: frozenset[str]) -> AnaliseOut:
+def analise_out(
+    lida: AnaliseLida, medidos: frozenset[str], contestacoes: Sequence[Contestacao] = ()
+) -> AnaliseOut:
     """O veredito gravado, salvo `inapto` ou `apto` que um campo sem acerto medido decidia:
     esse vira `verificar` já na leitura (o `radar recomparar` regrava)."""
     analise = lida.analise
@@ -580,6 +668,7 @@ def analise_out(lida: AnaliseLida, medidos: frozenset[str]) -> AnaliseOut:
             )
             for d in lida.documentos
         ],
+        contestacoes=[contestacao_out(c) for c in contestacoes],
     )
 
 
@@ -1093,6 +1182,48 @@ def painel_out(
             FalhaColetaOut(fonte=Fonte(f.fonte), motivo=f.motivo, dados_de=iso_com_fuso(f.dados_de))
             for f in falhas
         ],
+    )
+
+
+class SaudeFonteOut(BaseModel):
+    """A coleta de uma fonte. `problema` é a categoria da falha, nunca o texto do erro.
+
+    `situacao` e `problema` falam da última leitura terminada; `ultima_execucao` e
+    `ultimo_status`, da rodada mais recente (que pode estar em andamento). `registros` só vem
+    quando ela concluiu. `pendentes`: páginas ou retratos coletados que ainda não viraram edital.
+    """
+
+    fonte: Fonte
+    situacao: Literal["em_dia", "atrasada", "falhou", "sem_leitura"]
+    dados_de: str | None
+    ultima_execucao: str | None
+    ultimo_status: Literal["concluida", "falha", "em_andamento"] | None
+    problema: Literal["conexao", "resposta_invalida", "tempo_esgotado", "outro"] | None
+    registros: int | None
+    pendentes: int
+
+
+class SaudeColetasOut(BaseModel):
+    """Saúde das coletas: uma linha por fonte, na ordem do enum `Fonte`."""
+
+    fontes: list[SaudeFonteOut]
+
+
+def saude_coletas_out(fontes: list[SaudeFonte]) -> SaudeColetasOut:
+    return SaudeColetasOut(
+        fontes=[
+            SaudeFonteOut(
+                fonte=Fonte(f.fonte),
+                situacao=f.situacao,
+                dados_de=iso_com_fuso(f.dados_de),
+                ultima_execucao=iso_com_fuso(f.ultima_execucao),
+                ultimo_status=f.ultimo_status,
+                problema=f.problema,
+                registros=f.registros,
+                pendentes=f.pendentes,
+            )
+            for f in fontes
+        ]
     )
 
 
