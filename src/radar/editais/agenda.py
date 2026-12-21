@@ -89,6 +89,8 @@ class Evento:
     # STATUS:CANCELLED (edital suspenso, revogado, anulado...): o evento sai do calendário de
     # quem importou, em vez de ficar lá com a data velha.
     cancelado: bool = False
+    # Chave de `ROTULOS_PRAZO` (vazio em evento montado à mão): o quadro de acompanhamento lê.
+    tipo: str = ""
 
 
 def situacao_anormal(situacao: str | None) -> bool:
@@ -229,6 +231,7 @@ def eventos_do_edital(
                 url=link,
                 alarmes=() if cancelado else ALARMES_ENCERRAMENTO,
                 cancelado=cancelado,
+                tipo="encerramento",
             )
         )
     vistos: dict[str, int] = {}
@@ -258,6 +261,7 @@ def eventos_do_edital(
                 url=link,
                 fim=fim if fim is not None and fim >= dia else None,
                 cancelado=cancelado,
+                tipo=tipo,
             )
         )
     return eventos

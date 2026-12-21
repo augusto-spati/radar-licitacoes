@@ -1,4 +1,4 @@
-"""A API inteira roda como o papel `radar_api`: só lê o que tem grant e só escreve em triagem."""
+"""A API inteira roda como o papel `radar_api`: só lê e só escreve no que tem grant."""
 
 from collections.abc import Callable
 from datetime import timedelta
@@ -55,6 +55,7 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
     ("planilha", "GET", "/api/planilhas/{id_publico:path}", f"/api/planilhas/{ID_PUB}", {}),
     ("analise", "GET", "/api/analises/{id_publico:path}", f"/api/analises/{ID_PUB}", {}),
     ("saude_ia", "GET", "/api/saude-ia", "/api/saude-ia", {}),
+    ("saude_coletas", "GET", "/api/saude-coletas", "/api/saude-coletas", {}),
     ("mercado", "GET", "/api/mercado", "/api/mercado", {"params": {"uf": "SP"}}),
     (
         "mercado_edital",
@@ -80,10 +81,100 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
     ),
     # Depois do PUT: o edital triado entra na agenda (lê edital, triagem e analise_edital).
     ("agenda", "GET", "/api/agenda.ics", "/api/agenda.ics", {}),
+    # Com a triagem `participar`: a etapa, o quadro (lê edital, triagem, acompanhamento,
+    # checklist_item e analise_edital) e o checklist. O DELETE da etapa vem antes do da triagem.
+    (
+        "etapa_put",
+        "PUT",
+        "/api/acompanhamento/{id_publico:path}",
+        f"/api/acompanhamento/{ID_PUB}",
+        {"json": {"etapa": "resultado", "resultado": "perdemos", "motivo": "preco"}},
+    ),
+    (
+        "checklist_put",
+        "PUT",
+        "/api/checklist/{id_publico:path}",
+        f"/api/checklist/{ID_PUB}",
+        {"json": {"item": "Garantia de proposta", "feito": True}},
+    ),
+    ("checklist", "GET", "/api/checklist/{id_publico:path}", f"/api/checklist/{ID_PUB}", {}),
+    ("quadro", "GET", "/api/acompanhamento", "/api/acompanhamento", {}),
+    (
+        "checklist_delete",
+        "DELETE",
+        "/api/checklist/{id_publico:path}",
+        f"/api/checklist/{ID_PUB}",
+        {"params": {"item": "Garantia de proposta"}},
+    ),
+    (
+        "etapa_delete",
+        "DELETE",
+        "/api/acompanhamento/{id_publico:path}",
+        f"/api/acompanhamento/{ID_PUB}",
+        {},
+    ),
     ("delete", "DELETE", "/api/triagem/{id_publico:path}", f"/api/triagem/{ID_PUB}", {}),
+    # Sem triagem de novo: o ver depois (lê triagem, escreve edital_adiado), a lista dos adiados,
+    # as anotações, a contestação (que a rota da análise lê) e a agenda de um edital.
+    (
+        "adiar_put",
+        "PUT",
+        "/api/adiar/{id_publico:path}",
+        f"/api/adiar/{ID_PUB}",
+        {"json": {"ate": (AGORA.date() + timedelta(days=3)).isoformat()}},
+    ),
+    ("lista_adiados", "GET", "/api/editais", "/api/editais", {"params": {"adiados": "true"}}),
+    ("adiar_delete", "DELETE", "/api/adiar/{id_publico:path}", f"/api/adiar/{ID_PUB}", {}),
+    (
+        "anotacao_post",
+        "POST",
+        "/api/anotacoes/{id_publico:path}",
+        f"/api/anotacoes/{ID_PUB}",
+        {"json": {"texto": "Ligar para o órgão"}},
+    ),
+    ("anotacoes", "GET", "/api/anotacoes/{id_publico:path}", f"/api/anotacoes/{ID_PUB}", {}),
+    (
+        "contestacao_post",
+        "POST",
+        "/api/contestacoes/{id_publico:path}",
+        f"/api/contestacoes/{ID_PUB}",
+        {"json": {"campo": "capital_social_minimo", "trecho": "capital", "tipo": "errado"}},
+    ),
+    (
+        "analise_contestada",
+        "GET",
+        "/api/analises/{id_publico:path}",
+        f"/api/analises/{ID_PUB}",
+        {},
+    ),
+    (
+        "agenda_edital",
+        "GET",
+        "/api/agenda/{id_publico:path}.ics",
+        f"/api/agenda/{ID_PUB}.ics",
+        {},
+    ),
     ("preferencias", "GET", "/api/preferencias", "/api/preferencias", {}),
     ("vai_sair", "GET", "/api/vai-sair", "/api/vai-sair", {}),
     ("preferencias_put", "PUT", "/api/preferencias", "/api/preferencias", {"json": PRIORIDADE}),
+    # As visões salvas do usuário (só visao_salva): grava duas, lista, apaga uma e lista de novo.
+    (
+        "visao_put",
+        "PUT",
+        "/api/visoes/{nome:path}",
+        "/api/visoes/Obras%20de%20SP",
+        {"json": {"consulta": "triagem=sem&uf=SP"}},
+    ),
+    (
+        "visao_put_outra",
+        "PUT",
+        "/api/visoes/{nome:path}",
+        "/api/visoes/Novos",
+        {"json": {"consulta": "novos=true"}},
+    ),
+    ("visoes", "GET", "/api/visoes", "/api/visoes", {}),
+    ("visao_delete", "DELETE", "/api/visoes/{nome:path}", "/api/visoes/novos", {}),
+    ("visoes_depois", "GET", "/api/visoes", "/api/visoes", {}),
     (
         "talvez",
         "GET",
@@ -99,7 +190,9 @@ CHAMADAS: list[tuple[str, str, str, str, dict[str, Any]]] = [
         {"params": {"meses": 12, "uf": ["SP"]}},
     ),
 ]
-EXERCITADAS = {(metodo, rota) for _, metodo, rota, _, _ in CHAMADAS}
+# O DELETE da anotação precisa do id que o POST devolve: o teste o chama à parte.
+ROTA_APAGAR_ANOTACAO = ("DELETE", "/api/anotacoes/{id_publico:path}/{id_anotacao}")
+EXERCITADAS = {(metodo, rota) for _, metodo, rota, _, _ in CHAMADAS} | {ROTA_APAGAR_ANOTACAO}
 
 
 def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -> None:  # noqa: F811
@@ -195,18 +288,55 @@ def test_api_inteira_roda_como_radar_api(sessao: Session, config_filtro: Path) -
     }
 
     status = {nome: r.status_code for nome, r in respostas.items()}
-    assert all(s in (200, 204) for s in status.values()), status
+    assert all(s in (200, 201, 204) for s in status.values()), status
     assert sessao.scalar(text("SELECT current_user")) == "radar_api"
     assert respostas["historico"].json()["total"] >= 1
     assert len(respostas["avisos_diario"].json()["avisos"]) == 1
     assert respostas["contestaveis"].json()["analisado"] is True
     assert respostas["precos"].json()["referencias"]
     assert respostas["saude_ia"].json()["janelas"][1]["fontes"][0]["editais"] == 1
+    sanepar = next(
+        f for f in respostas["saude_coletas"].json()["fontes"] if f["fonte"] == "sanepar"
+    )
+    assert (sanepar["situacao"], sanepar["problema"]) == ("falhou", "outro")
     assert respostas["planilha"].json()["total_linhas"] == 2
     assert len(respostas["vai_sair"].json()["itens"]) == 1
     assert respostas["mercado"].json()["total"] == 2
     assert respostas["preferencias_put"].json()["prioridade"][0] == "local"
     assert respostas["agenda"].text.count("BEGIN:VEVENT") == 1
+    [cartao] = respostas["quadro"].json()["etapas"][3]["editais"]
+    assert (cartao["id_publico"], cartao["checklist_feitos"]) == (ID_PUB, 1)
+    assert cartao["acompanhamento"]["motivo"] == "preco"
+    assert [i["item"] for i in respostas["checklist"].json()["itens"]] == ["Garantia de proposta"]
+    assert respostas["checklist"].json()["sugestoes"] == [
+        {
+            "campo": "capital_social_minimo",
+            "exigido": "R$ 250.000,00",
+            "texto": "Capital social mínimo: R$ 250.000,00",
+        }
+    ]
+    assert [e["id_publico"] for e in respostas["lista_adiados"].json()["editais"]] == [ID_PUB]
+    [anotacao] = respostas["anotacoes"].json()
+    assert (anotacao["texto"], anotacao["por"], anotacao["minha"]) == (
+        "Ligar para o órgão",
+        "ana",
+        True,
+    )
+    # O DELETE da anotação vem depois, com o id que o POST devolveu.
+    apagada = cliente.delete(f"/api/anotacoes/{ID_PUB}/{anotacao['id']}")
+    assert apagada.status_code == 204
+    assert cliente.get(f"/api/anotacoes/{ID_PUB}").json() == []
+    assert respostas["analise"].json()["contestacoes"] == []
+    assert [c["campo"] for c in respostas["analise_contestada"].json()["contestacoes"]] == [
+        "capital_social_minimo"
+    ]
+    assert respostas["agenda_edital"].text.count("BEGIN:VEVENT") == 1
+    # Relógio parado: criadas no mesmo instante, saem pela ordem do nome.
+    assert respostas["visoes"].json() == [
+        {"nome": "Novos", "consulta": "novos=true"},
+        {"nome": "Obras de SP", "consulta": "uf=SP&triagem=sem"},
+    ]
+    assert [v["nome"] for v in respostas["visoes_depois"].json()] == ["Obras de SP"]
     assert [c["id_pncp"] for c in respostas["contratos"].json()["contratos"]] == ["x-1/2026"]
     assert respostas["preferencias"].json()["disponiveis"] == [
         "prazo",

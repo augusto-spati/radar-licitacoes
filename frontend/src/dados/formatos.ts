@@ -1,6 +1,8 @@
 import type {
+  Acompanhamento,
   Criterio,
   EditalResumo,
+  EtapaDoQuadro,
   EstadoTriagem,
   FiltroTriagem,
   FiltroVeredito,
@@ -8,6 +10,7 @@ import type {
   Linha,
   PrazoProcesso,
   MunicipioMercado,
+  Regua,
   Triagem,
   UF,
 } from './tipos';
@@ -73,6 +76,9 @@ export const formatarData = (iso: string | null): string =>
  * travessão. */
 export const formatarDia = (dia: string | null): string =>
   dia === null ? '—' : dia.split('-').reverse().join('/');
+
+/** Data sem hora da API ("2026-12-10") como "10/12", para selo e aviso curtos. */
+export const formatarDiaMes = (dia: string): string => dia.split('-').reverse().slice(0, 2).join('/');
 
 /**
  * Prazo do processo em uma linha: "10/12/2026 às 09:30", "de 01/12/2026 a 05/12/2026",
@@ -293,6 +299,37 @@ export const quemTriou = (t: Triagem): string =>
     ? ROTULOS_TRIAGEM[t.estado]
     : `${ROTULOS_TRIAGEM[t.estado]} (${t.alterado_por}) · ${formatarDataHora(t.alterado_em)}`;
 
+/** As quatro colunas do Acompanhamento: as duas triagens e as duas etapas depois delas. */
+export const ROTULOS_ETAPA: Record<EtapaDoQuadro['chave'], string> = {
+  avaliando: ROTULOS_TRIAGEM.avaliando,
+  participar: ROTULOS_TRIAGEM.participar,
+  proposta_enviada: 'Proposta enviada',
+  resultado: 'Resultado',
+};
+
+export const ROTULOS_RESULTADO: Record<NonNullable<Acompanhamento['resultado']>, string> = {
+  vencemos: 'Vencemos',
+  perdemos: 'Perdemos',
+};
+
+/** Por que perdemos: a lista fechada da API, na ordem em que a tela oferece. */
+export const MOTIVOS_PERDA: Record<NonNullable<Acompanhamento['motivo']>, string> = {
+  preco: 'Preço',
+  inabilitacao: 'Inabilitação',
+  desclassificacao: 'Desclassificação',
+  prazo_perdido: 'Prazo perdido',
+  cancelada: 'Licitação cancelada',
+  outro: 'Outro',
+};
+
+/** "Vamos participar" (sem etapa), "Proposta enviada", "Resultado: vencemos" ou "Resultado: perdemos". */
+export function textoDaEtapa(a: Pick<Acompanhamento, 'etapa' | 'resultado'> | null): string {
+  if (a === null) return ROTULOS_ETAPA.participar;
+  return a.resultado === null
+    ? ROTULOS_ETAPA[a.etapa]
+    : `Resultado: ${ROTULOS_RESULTADO[a.resultado].toLowerCase()}`;
+}
+
 export const ehUF = (v: string): v is UF => Object.hasOwn(ORDEM_UFS, v);
 
 export const nomeLinha = (linha: string): string => (ehLinha(linha) ? LINHAS[linha] : linha);
@@ -387,6 +424,10 @@ export function somarMeses(dia: string, meses: number): string {
   const ultimo = new Date(Date.UTC(alvoAno, alvoMes, 0)).getUTCDate();
   return `${alvoAno}-${dois(alvoMes)}-${dois(Math.min(d, ultimo))}`;
 }
+
+/** "aaaa-mm-dd" mais `dias` de calendário (negativo volta). */
+export const somarDias = (dia: string, dias: number): string =>
+  new Date(Date.parse(`${dia}T00:00:00Z`) + dias * UM_DIA_MS).toISOString().slice(0, 10);
 
 /** Percentual que a API já manda de 0 a 100 ("48.5") em inteiro ("49%"); nulo vira travessão. */
 export function formatarPercentual100(v: string | null): string {
@@ -532,3 +573,29 @@ export const ATRIBUICAO_DIARIOS = {
   nota:
     'Só campos extraídos do diário (tipo, números, datas e órgão): o texto dele não é reproduzido; o objeto mostrado é o do edital casado.',
 } as const;
+
+/** A régua de desconto que vale para o edital: a primeira de uma linha dele, com mediana e casos. */
+export function reguaDoEdital<R extends Pick<Regua, 'linha' | 'mediana' | 'poucos_casos'>>(
+  linhas: readonly string[],
+  reguas: readonly R[],
+): R | undefined {
+  return reguas.find(
+    r => r.linha !== null && linhas.includes(r.linha) && r.mediana !== null && !r.poucos_casos,
+  );
+}
+
+/**
+ * Valor estimado menos o desconto mediano de quem vence no órgão: usa a primeira régua de
+ * uma linha do edital que tenha mediana e casos suficientes. Sem valor ou sem régua, null.
+ */
+export function corteProvavel(
+  valorEstimado: string | null,
+  linhas: readonly string[],
+  reguas: readonly Pick<Regua, 'linha' | 'mediana' | 'poucos_casos'>[],
+): number | null {
+  const valor = valorEstimado === null || valorEstimado.trim() === '' ? NaN : Number(valorEstimado);
+  if (!Number.isFinite(valor)) return null;
+  const regua = reguaDoEdital(linhas, reguas);
+  const mediana = regua?.mediana == null ? NaN : Number(regua.mediana);
+  return Number.isFinite(mediana) ? valor * (1 - mediana) : null;
+}

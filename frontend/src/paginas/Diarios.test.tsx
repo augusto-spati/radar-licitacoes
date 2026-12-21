@@ -83,6 +83,12 @@ describe('Diarios', () => {
     expect(screen.getByRole('link', {name: /queridodiario\.ok\.org\.br/})).toBeTruthy();
   });
 
+  it('a aba "Diários oficiais" vem marcada entre as de prospecção', async () => {
+    mostrar([]);
+    expect(await screen.findByRole('link', {name: 'Diários oficiais', current: true})).toBeTruthy();
+    expect(screen.getByRole('link', {name: 'Vai sair'}).getAttribute('href')).toBe('/vai-sair');
+  });
+
   it('erro ao carregar oferece tentar de novo', async () => {
     renderizar(<Diarios />, {
       fonte: fonteFalsa({

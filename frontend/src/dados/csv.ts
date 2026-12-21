@@ -32,9 +32,9 @@ export function numeroCsv(valor: string | null, casas = 2): string {
   return Number.isFinite(n) ? n.toFixed(casas).replace('.', ',') : '';
 }
 
-/** Baixa `conteudo` como arquivo, gerado no próprio navegador (nada vai ao servidor). */
-export function baixarCsv(nome: string, conteudo: string): void {
-  const url = URL.createObjectURL(new Blob([conteudo], {type: 'text/csv;charset=utf-8'}));
+/** Baixa o `arquivo` com esse nome, por um link temporário criado no navegador. */
+export function baixarArquivo(nome: string, arquivo: Blob): void {
+  const url = URL.createObjectURL(arquivo);
   const ancora = document.createElement('a');
   ancora.href = url;
   ancora.download = nome;
@@ -42,3 +42,7 @@ export function baixarCsv(nome: string, conteudo: string): void {
   // Revogar na hora pode cancelar o download em navegadores antigos.
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
+
+/** Baixa `conteudo` como arquivo, gerado no próprio navegador (nada vai ao servidor). */
+export const baixarCsv = (nome: string, conteudo: string): void =>
+  baixarArquivo(nome, new Blob([conteudo], {type: 'text/csv;charset=utf-8'}));

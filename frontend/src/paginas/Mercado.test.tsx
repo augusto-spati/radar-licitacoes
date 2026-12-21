@@ -112,4 +112,12 @@ describe('Mercado', () => {
     });
     expect(await screen.findByText('Não foi possível carregar o mercado')).toBeTruthy();
   });
+
+  it('a aba "Mercado" vem marcada entre as de prospecção', async () => {
+    abrir(async () => resposta());
+    const abas = within(screen.getByRole('navigation', {name: 'Tabs'}));
+    expect(abas.getByRole('link', {current: true}).getAttribute('href')).toBe('/mercado');
+    expect(abas.getAllByRole('link')).toHaveLength(4);
+    expect(await screen.findByRole('table')).toBeTruthy();
+  });
 });

@@ -4,6 +4,85 @@
  */
 
 export interface paths {
+    "/api/acompanhamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Acompanhamento
+         * @description O quadro de acompanhamento: quatro etapas e os prazos dos próximos 7 dias.
+         *
+         *     `avaliando` e `participar` vêm da triagem dos editais abertos (e dos "Vamos participar"
+         *     encerrados há até uma semana); `proposta_enviada` e `resultado`, da etapa gravada, e
+         *     incluem os editais já encerrados (`resultado`, só os dos últimos 90 dias). Cada edital
+         *     aparece numa etapa só.
+         */
+        get: operations["acompanhamento_api_acompanhamento_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/acompanhamento/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Marcar Etapa
+         * @description Grava (ou troca) a etapa depois de "Vamos participar"; o último a gravar vence.
+         *
+         *     409 se a triagem do edital não é "Vamos participar".
+         */
+        put: operations["marcar_etapa_api_acompanhamento__id_publico__put"];
+        post?: never;
+        /**
+         * Desmarcar Etapa
+         * @description Desfaz a etapa: o edital volta a "Vamos participar" (idempotente).
+         */
+        delete: operations["desmarcar_etapa_api_acompanhamento__id_publico__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/adiar/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Adiar Edital
+         * @description "Ver depois": tira o edital sem triagem da fila de decisão até o dia `ate` (nesse
+         *     dia ele já voltou). O último a gravar vence.
+         *
+         *     `ate` vai de amanhã a 60 dias à frente (422 fora disso). 409 se o edital já foi triado;
+         *     triar depois apaga o adiamento. O edital que encerra em até 7 dias não sai da fila.
+         */
+        put: operations["adiar_edital_api_adiar__id_publico__put"];
+        post?: never;
+        /**
+         * Desfazer Adiar
+         * @description Desfaz o "ver depois": o edital volta para a fila agora (idempotente).
+         */
+        delete: operations["desfazer_adiar_api_adiar__id_publico__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/agenda.ics": {
         parameters: {
             query?: never;
@@ -21,6 +100,30 @@ export interface paths {
          *     por URL no calendário (o app de calendário não manda o token).
          */
         get: operations["agenda_api_agenda_ics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agenda/{id_publico}.ics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Agenda Do Edital
+         * @description Os prazos de um edital em iCalendar (o "pôr na agenda"), triado ou não.
+         *
+         *     Os mesmos eventos que ele tem em `/api/agenda.ics` (mesmo `UID`: importar os dois não
+         *     duplica): o encerramento e os prazos que a análise leu. Edital sem prazo conhecido
+         *     devolve um calendário válido sem eventos; o que saiu dos abertos, eventos cancelados.
+         */
+        get: operations["agenda_do_edital_api_agenda__id_publico__ics_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -49,6 +152,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/anotacoes/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ler Anotacoes
+         * @description As anotações da empresa no edital, da mais antiga para a mais nova.
+         */
+        get: operations["ler_anotacoes_api_anotacoes__id_publico__get"];
+        put?: never;
+        /**
+         * Escrever Anotacao
+         * @description Acrescenta uma anotação (até 1000 caracteres). 409 se quem escreve já tem 50 no
+         *     edital (pode apagar das suas) ou se o edital já tem 300 no total.
+         */
+        post: operations["escrever_anotacao_api_anotacoes__id_publico__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/anotacoes/{id_publico}/{id_anotacao}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Apagar Anotacao Do Edital
+         * @description Apaga a anotação; só quem escreveu (403 para os outros). A que já não existe (ou cujo
+         *     número nem poderia existir) também devolve 204.
+         */
+        delete: operations["apagar_anotacao_do_edital_api_anotacoes__id_publico___id_anotacao__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/avisos-diario": {
         parameters: {
             query?: never;
@@ -72,6 +221,36 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/checklist/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ler Checklist
+         * @description Os itens do checklist do edital e as sugestões tiradas da análise (modelo padrão).
+         */
+        get: operations["ler_checklist_api_checklist__id_publico__get"];
+        /**
+         * Marcar Item Do Checklist
+         * @description Põe o item na lista ou troca a marca dele; o último a gravar vence.
+         *
+         *     409 se o item é novo e a lista já tem 100 itens.
+         */
+        put: operations["marcar_item_do_checklist_api_checklist__id_publico__put"];
+        post?: never;
+        /**
+         * Tirar Item Do Checklist
+         * @description Tira o item da lista; item que não está lá também devolve 204.
+         */
+        delete: operations["tirar_item_do_checklist_api_checklist__id_publico__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/concorrentes": {
         parameters: {
             query?: never;
@@ -88,6 +267,30 @@ export interface paths {
         get: operations["concorrencia_api_concorrentes_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contestacoes/{id_publico}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Contestar Analise
+         * @description "A análise está errada": registra que a análise errou ou deixou passar um ponto.
+         *
+         *     Ancorada em `campo` e `trecho`, não na análise: aparece em `contestacoes` de
+         *     `GET /api/analises/{id}` também depois de a análise ser refeita. Não muda o veredito.
+         *     A mesma pessoa no mesmo ponto só troca o texto. 409 se o edital já tem 100.
+         */
+        post: operations["contestar_analise_api_contestacoes__id_publico__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -149,6 +352,10 @@ export interface paths {
         /**
          * Listar
          * @description Sem `triagem`, esconde "Não vamos" (`nao_vamos=true` traz de volta).
+         *
+         *     `triagem=sem` é a fila de decisão: não traz o edital adiado ("ver depois") até a data
+         *     de volta, salvo o que encerra em até 7 dias. `adiados=true` traz só os que têm
+         *     adiamento valendo (`adiado_ate` preenchido), estejam ou não fora da fila.
          *
          *     `ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os
          *     critérios disponíveis na ordem padrão. `ordenar=aderencia`: maior nota de aderência
@@ -264,6 +471,8 @@ export interface paths {
          *
          *     A base traz os "Não vamos" (a Lista os esconde por padrão): a seção deles precisa.
          *     `ordem` só ordena dentro de cada seção: a base não tem corte, os contadores não mudam.
+         *     O edital adiado ("ver depois") fica fora de Decidir, de Mais adiante e dos contadores
+         *     `decidir` e `novos` até a data de volta, salvo se encerra em até 7 dias.
          */
         get: operations["painel_api_painel_get"];
         put?: never;
@@ -334,6 +543,29 @@ export interface paths {
          * @description Grava a ordem dos quatro critérios (mesmo os indisponíveis agora); o último vence.
          */
         put: operations["gravar_preferencias_api_preferencias_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude-coletas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Saude Coletas
+         * @description Saúde das coletas: todas as fontes do enum `Fonte`, inclusive a que nunca rodou.
+         *
+         *     Lê `coleta_janela`, `coleta_retrato` e `pagina_bruta`. Do erro sai só a categoria
+         *     (`problema`), nunca o texto: ele traz o endereço e pedaços da página da fonte.
+         */
+        get: operations["saude_coletas_api_saude_coletas_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -415,12 +647,17 @@ export interface paths {
         /**
          * Marcar Triagem
          * @description Grava (ou troca) a triagem; o último a gravar vence. Quem vem só do token.
+         *
+         *     409 se o edital tem etapa de acompanhamento (proposta enviada ou resultado) e o estado
+         *     pedido não é `participar`: a etapa tem de ser desfeita antes.
          */
         put: operations["marcar_triagem_api_triagem__id_publico__put"];
         post?: never;
         /**
          * Desmarcar Triagem
          * @description Volta o edital a "sem triagem" (idempotente para edital existente).
+         *
+         *     409 se o edital tem etapa de acompanhamento (como no PUT com outro estado).
          */
         delete: operations["desmarcar_triagem_api_triagem__id_publico__delete"];
         options?: never;
@@ -452,10 +689,99 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/visoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Visoes
+         * @description As visões salvas de quem pede (nunca as de outro usuário), na ordem em que foram
+         *     criadas.
+         */
+        get: operations["visoes_api_visoes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/visoes/{nome}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Salvar Visao Da Lista
+         * @description Salva um recorte da lista com um nome; com um nome que o usuário já tem, troca a
+         *     consulta e mantém o lugar.
+         *
+         *     O nome vai aparado, de 1 a 40 caracteres; maiúsculas e minúsculas não distinguem
+         *     ("Obras SP" e "obras sp" são a mesma visão, com a grafia da última gravação). A barra
+         *     vale, crua ou como `%2F`. `consulta` é a query string dos filtros de `GET /api/editais`
+         *     (`linha`, `uf`, `encerra_em_dias`, `novos`, `veredito`, `triagem`, `nao_vamos`,
+         *     `adiados`), com as mesmas regras de lá, e volta normalizada; vazia é a lista sem filtro.
+         *     Chave ou valor fora disso é 422. 409 se o nome é novo e o usuário já tem 10.
+         */
+        put: operations["salvar_visao_da_lista_api_visoes__nome__put"];
+        post?: never;
+        /**
+         * Apagar Visao Da Lista
+         * @description Apaga a visão do usuário com esse nome (sem distinguir maiúsculas); a que não existe
+         *     também devolve 204.
+         */
+        delete: operations["apagar_visao_da_lista_api_visoes__nome__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AcompanhamentoIn */
+        AcompanhamentoIn: {
+            /**
+             * Etapa
+             * @enum {string}
+             */
+            etapa: "proposta_enviada" | "resultado";
+            /** Motivo */
+            motivo?: ("preco" | "inabilitacao" | "desclassificacao" | "prazo_perdido" | "cancelada" | "outro") | null;
+            /** Observacao */
+            observacao?: string | null;
+            /** Resultado */
+            resultado?: ("vencemos" | "perdemos") | null;
+        };
+        /**
+         * AcompanhamentoOut
+         * @description A etapa do edital depois de "Vamos participar". Sem ela (nulo), vale a da triagem.
+         */
+        AcompanhamentoOut: {
+            /** Alterado Em */
+            alterado_em: string;
+            /** Alterado Por */
+            alterado_por: string;
+            /**
+             * Etapa
+             * @enum {string}
+             */
+            etapa: "proposta_enviada" | "resultado";
+            /** Motivo */
+            motivo: ("preco" | "inabilitacao" | "desclassificacao" | "prazo_perdido" | "cancelada" | "outro") | null;
+            /** Observacao */
+            observacao: string | null;
+            /** Resultado */
+            resultado: ("vencemos" | "perdemos") | null;
+        };
         /**
          * AderenciaOut
          * @description Encaixe com a empresa, 0 a 100, sem IA, calculado na leitura (aderencia.toml + perfil).
@@ -472,10 +798,29 @@ export interface components {
             /** Portas */
             portas: components["schemas"]["PortaAderenciaOut"][];
         };
+        /** AdiamentoOut */
+        AdiamentoOut: {
+            /** Ate */
+            ate: string;
+            /** Em */
+            em: string;
+            /** Por */
+            por: string;
+        };
+        /** AdiarIn */
+        AdiarIn: {
+            /**
+             * Ate
+             * Format: date
+             */
+            ate: string;
+        };
         /** AnaliseOut */
         AnaliseOut: {
             /** Aviso */
             aviso: string;
+            /** Contestacoes */
+            contestacoes?: components["schemas"]["ContestacaoOut"][];
             /** Criada Em */
             criada_em: string | null;
             /** Documentos */
@@ -503,6 +848,24 @@ export interface components {
             veredito: "apto" | "inapto" | "verificar";
             /** Versao Prompt */
             versao_prompt: string;
+        };
+        /** AnotacaoIn */
+        AnotacaoIn: {
+            /** Texto */
+            texto: string;
+        };
+        /** AnotacaoOut */
+        AnotacaoOut: {
+            /** Em */
+            em: string;
+            /** Id */
+            id: number;
+            /** Minha */
+            minha: boolean;
+            /** Por */
+            por: string;
+            /** Texto */
+            texto: string;
         };
         /**
          * AvisoDiarioOut
@@ -593,11 +956,88 @@ export interface components {
             verificar: number;
         };
         /**
+         * CartaoAcompanhamentoOut
+         * @description O resumo do edital (sem a nota de aderência, como no painel) e o que o quadro mostra.
+         */
+        CartaoAcompanhamentoOut: {
+            acompanhamento: components["schemas"]["AcompanhamentoOut"] | null;
+            aderencia?: components["schemas"]["AderenciaOut"] | null;
+            /** Adiado Ate */
+            adiado_ate?: string | null;
+            /** Alterado */
+            alterado: boolean;
+            /** Checklist Feitos */
+            checklist_feitos: number;
+            /** Checklist Total */
+            checklist_total: number;
+            /** Data Encerramento Proposta */
+            data_encerramento_proposta: string | null;
+            /** Etapa */
+            etapa?: ("proposta_enviada" | "resultado") | null;
+            fonte: components["schemas"]["Fonte"];
+            /** Id Publico */
+            id_publico: string;
+            /** Linhas */
+            linhas: string[];
+            /** Link Origem */
+            link_origem: string | null;
+            /** Modalidade Id */
+            modalidade_id: number | null;
+            /** Modalidade Nome */
+            modalidade_nome: string;
+            /** Motivo Verificar */
+            motivo_verificar: string | null;
+            /** Mudou Em */
+            mudou_em?: string | null;
+            /** Municipio */
+            municipio: string | null;
+            /**
+             * Municipio Do Edital
+             * @default false
+             */
+            municipio_do_edital: boolean;
+            /** Objeto */
+            objeto: string;
+            /**
+             * Orcamento Sigiloso
+             * @default false
+             */
+            orcamento_sigiloso: boolean;
+            /** Orgao Nome */
+            orgao_nome: string;
+            /**
+             * Prazo A Confirmar
+             * @default false
+             */
+            prazo_a_confirmar: boolean;
+            /** Primeiro Visto Em */
+            primeiro_visto_em: string | null;
+            triagem: components["schemas"]["TriagemOut"] | null;
+            /** Uf */
+            uf: string | null;
+            /**
+             * Valor Do Edital
+             * @default false
+             */
+            valor_do_edital: boolean;
+            /** Valor Estimado */
+            valor_estimado: string | null;
+            /** Veredito */
+            veredito: ("apto" | "inapto" | "verificar") | null;
+        };
+        /**
          * CasamentoPca
          * @description O item virou edital? `publicado`: objeto parecido de verdade; `possivel`: na dúvida.
          * @enum {string}
          */
         CasamentoPca: "publicado" | "possivel";
+        /** ChecklistOut */
+        ChecklistOut: {
+            /** Itens */
+            itens: components["schemas"]["ItemChecklistOut"][];
+            /** Sugestoes */
+            sugestoes: components["schemas"]["SugestaoChecklistOut"][];
+        };
         /** ClasseAbcOut */
         ClasseAbcOut: {
             /**
@@ -710,6 +1150,51 @@ export interface components {
             novos: number;
             /** Reta Final */
             reta_final: number;
+        };
+        /**
+         * ContestacaoIn
+         * @description `campo` e `trecho` são os do ponto da análise (item, risco ou prazo). Trecho mais longo
+         *     que 500 caracteres vai cortado em 500 por quem chama. Em `faltou`, pelo menos o trecho do
+         *     edital ou o texto.
+         */
+        ContestacaoIn: {
+            /** Campo */
+            campo: string;
+            /** Texto */
+            texto?: string | null;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "errado" | "faltou";
+            /**
+             * Trecho
+             * @default
+             */
+            trecho: string;
+        };
+        /**
+         * ContestacaoOut
+         * @description "A análise está errada": o que alguém da empresa apontou num ponto da análise. Ancorada
+         *     no `campo` e no `trecho` (não na análise): continua aparecendo quando a análise é refeita.
+         *     Não muda o veredito.
+         */
+        ContestacaoOut: {
+            /** Campo */
+            campo: string;
+            /** Em */
+            em: string;
+            /** Por */
+            por: string;
+            /** Texto */
+            texto: string | null;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "errado" | "faltou";
+            /** Trecho */
+            trecho: string;
         };
         /** ContestaveisOut */
         ContestaveisOut: {
@@ -901,13 +1386,18 @@ export interface components {
         };
         /** EditalDetalheOut */
         EditalDetalheOut: {
+            acompanhamento?: components["schemas"]["AcompanhamentoOut"] | null;
             aderencia?: components["schemas"]["AderenciaOut"] | null;
+            /** Adiado Ate */
+            adiado_ate?: string | null;
             /** Data Abertura Proposta */
             data_abertura_proposta: string | null;
             /** Data Encerramento Proposta */
             data_encerramento_proposta: string | null;
             /** Data Publicacao */
             data_publicacao: string | null;
+            /** Etapa */
+            etapa?: ("proposta_enviada" | "resultado") | null;
             fonte: components["schemas"]["Fonte"];
             /** Id Publico */
             id_publico: string;
@@ -981,8 +1471,12 @@ export interface components {
         /** EditalResumoOut */
         EditalResumoOut: {
             aderencia?: components["schemas"]["AderenciaOut"] | null;
+            /** Adiado Ate */
+            adiado_ate?: string | null;
             /** Data Encerramento Proposta */
             data_encerramento_proposta: string | null;
+            /** Etapa */
+            etapa?: ("proposta_enviada" | "resultado") | null;
             fonte: components["schemas"]["Fonte"];
             /** Id Publico */
             id_publico: string;
@@ -1039,6 +1533,16 @@ export interface components {
          * @enum {string}
          */
         EstadoTriagem: "avaliando" | "participar" | "nao_vamos";
+        /** EtapaDoQuadroOut */
+        EtapaDoQuadroOut: {
+            /**
+             * Chave
+             * @enum {string}
+             */
+            chave: "avaliando" | "participar" | "proposta_enviada" | "resultado";
+            /** Editais */
+            editais: components["schemas"]["CartaoAcompanhamentoOut"][];
+        };
         /** EvidenciaOut */
         EvidenciaOut: {
             /** Campo */
@@ -1189,6 +1693,24 @@ export interface components {
              * @enum {string}
              */
             verificacao: "" | "confirmada" | "divergente";
+        };
+        /** ItemChecklistIn */
+        ItemChecklistIn: {
+            /** Feito */
+            feito: boolean;
+            /** Item */
+            item: string;
+        };
+        /** ItemChecklistOut */
+        ItemChecklistOut: {
+            /** Em */
+            em: string;
+            /** Feito */
+            feito: boolean;
+            /** Item */
+            item: string;
+            /** Por */
+            por: string;
         };
         /** ItemTalvezOut */
         ItemTalvezOut: {
@@ -1642,6 +2164,35 @@ export interface components {
             /** Rotulo */
             rotulo: string;
         };
+        /**
+         * PrazoDaSemanaOut
+         * @description Um prazo dos próximos 7 dias de um edital acompanhado.
+         *
+         *     `quando`: data e hora de Brasília sem fuso (como as datas do edital) ou, com `dia_inteiro`,
+         *     só a data; `ate` é o último dia de um período (visita "de 01/12 a 05/12"). `a_conferir`:
+         *     data lida pela IA no edital, sem acerto medido.
+         */
+        PrazoDaSemanaOut: {
+            /** A Conferir */
+            a_conferir: boolean;
+            /** Ate */
+            ate: string | null;
+            /** Dia Inteiro */
+            dia_inteiro: boolean;
+            /** Id Publico */
+            id_publico: string;
+            /** Objeto */
+            objeto: string;
+            /** Orgao Nome */
+            orgao_nome: string;
+            /** Quando */
+            quando: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "encerramento" | "sessao" | "visita_tecnica" | "impugnacao" | "esclarecimento";
+        };
         /** PrazoOut */
         PrazoOut: {
             /** Aviso */
@@ -1750,6 +2301,13 @@ export interface components {
             valor: string | null;
             /** Valor Estimado */
             valor_estimado: string | null;
+        };
+        /** QuadroOut */
+        QuadroOut: {
+            /** Etapas */
+            etapas: components["schemas"]["EtapaDoQuadroOut"][];
+            /** Semana */
+            semana: components["schemas"]["PrazoDaSemanaOut"][];
         };
         /** ReferenciaOut */
         ReferenciaOut: {
@@ -1863,6 +2421,42 @@ export interface components {
             unidade: string;
         };
         /**
+         * SaudeColetasOut
+         * @description Saúde das coletas: uma linha por fonte, na ordem do enum `Fonte`.
+         */
+        SaudeColetasOut: {
+            /** Fontes */
+            fontes: components["schemas"]["SaudeFonteOut"][];
+        };
+        /**
+         * SaudeFonteOut
+         * @description A coleta de uma fonte. `problema` é a categoria da falha, nunca o texto do erro.
+         *
+         *     `situacao` e `problema` falam da última leitura terminada; `ultima_execucao` e
+         *     `ultimo_status`, da rodada mais recente (que pode estar em andamento). `registros` só vem
+         *     quando ela concluiu. `pendentes`: páginas ou retratos coletados que ainda não viraram edital.
+         */
+        SaudeFonteOut: {
+            /** Dados De */
+            dados_de: string | null;
+            fonte: components["schemas"]["Fonte"];
+            /** Pendentes */
+            pendentes: number;
+            /** Problema */
+            problema: ("conexao" | "resposta_invalida" | "tempo_esgotado" | "outro") | null;
+            /** Registros */
+            registros: number | null;
+            /**
+             * Situacao
+             * @enum {string}
+             */
+            situacao: "em_dia" | "atrasada" | "falhou" | "sem_leitura";
+            /** Ultima Execucao */
+            ultima_execucao: string | null;
+            /** Ultimo Status */
+            ultimo_status: ("concluida" | "falha" | "em_andamento") | null;
+        };
+        /**
          * SaudeIAOut
          * @description Saúde da IA tirada das análises gravadas (só a mais nova de cada edital).
          */
@@ -1900,6 +2494,18 @@ export interface components {
         StatusOut: {
             /** Atualizado Em */
             atualizado_em: string | null;
+        };
+        /**
+         * SugestaoChecklistOut
+         * @description Uma exigência que a análise leu no edital, pronta para virar item do checklist.
+         */
+        SugestaoChecklistOut: {
+            /** Campo */
+            campo: string;
+            /** Exigido */
+            exigido: string;
+            /** Texto */
+            texto: string;
         };
         /** TalvezOut */
         TalvezOut: {
@@ -1987,6 +2593,18 @@ export interface components {
             /** Versao */
             versao: string;
         };
+        /** VisaoIn */
+        VisaoIn: {
+            /** Consulta */
+            consulta: string;
+        };
+        /** VisaoOut */
+        VisaoOut: {
+            /** Consulta */
+            consulta: string;
+            /** Nome */
+            nome: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -1996,6 +2614,154 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    acompanhamento_api_acompanhamento_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuadroOut"];
+                };
+            };
+        };
+    };
+    marcar_etapa_api_acompanhamento__id_publico__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcompanhamentoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcompanhamentoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    desmarcar_etapa_api_acompanhamento__id_publico__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adiar_edital_api_adiar__id_publico__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdiarIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdiamentoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    desfazer_adiar_api_adiar__id_publico__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     agenda_api_agenda_ics_get: {
         parameters: {
             query?: never;
@@ -2012,6 +2778,37 @@ export interface operations {
                 };
                 content: {
                     "text/calendar": string;
+                };
+            };
+        };
+    };
+    agenda_do_edital_api_agenda__id_publico__ics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -2035,6 +2832,102 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AnaliseOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ler_anotacoes_api_anotacoes__id_publico__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnotacaoOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    escrever_anotacao_api_anotacoes__id_publico__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnotacaoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnotacaoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apagar_anotacao_do_edital_api_anotacoes__id_publico___id_anotacao__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+                id_anotacao: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -2079,6 +2972,103 @@ export interface operations {
             };
         };
     };
+    ler_checklist_api_checklist__id_publico__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    marcar_item_do_checklist_api_checklist__id_publico__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemChecklistIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemChecklistOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tirar_item_do_checklist_api_checklist__id_publico__delete: {
+        parameters: {
+            query: {
+                item: string;
+            };
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     concorrencia_api_concorrentes_get: {
         parameters: {
             query?: {
@@ -2100,6 +3090,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConcorrenciaPropostasOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    contestar_analise_api_contestacoes__id_publico__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_publico: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContestacaoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContestacaoOut"];
                 };
             };
             /** @description Validation Error */
@@ -2189,6 +3214,7 @@ export interface operations {
                 veredito?: components["schemas"]["FiltroVeredito"][] | null;
                 triagem?: components["schemas"]["FiltroTriagem"][] | null;
                 nao_vamos?: boolean;
+                adiados?: boolean;
                 ordem?: components["schemas"]["Criterio"][] | null;
                 ordenar?: components["schemas"]["OrdenarLista"];
             };
@@ -2493,6 +3519,26 @@ export interface operations {
             };
         };
     };
+    saude_coletas_api_saude_coletas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaudeColetasOut"];
+                };
+            };
+        };
+    };
     saude_ia_api_saude_ia_get: {
         parameters: {
             query?: never;
@@ -2652,6 +3698,90 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["VaiSairOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    visoes_api_visoes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisaoOut"][];
+                };
+            };
+        };
+    };
+    salvar_visao_da_lista_api_visoes__nome__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nome: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisaoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisaoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apagar_visao_da_lista_api_visoes__nome__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nome: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

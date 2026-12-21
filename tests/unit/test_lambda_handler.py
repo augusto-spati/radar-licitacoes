@@ -76,7 +76,12 @@ def test_handler_id_com_barra(
     recebidos: list[tuple[str, str]] = []
 
     def falso(
-        sessao: object, fonte: str, id_na_fonte: str, criterios: object, modelo: object
+        sessao: object,
+        fonte: str,
+        id_na_fonte: str,
+        criterios: object,
+        modelo: object,
+        agora: object = None,
     ) -> None:
         recebidos.append((fonte, id_na_fonte))
 
@@ -272,3 +277,33 @@ def test_handler_preferencias_sem_claims_401(
 
     assert resposta["statusCode"] == 401
     assert registro == []
+
+
+@pytest.mark.parametrize(
+    "raw_path",
+    [
+        "/api/visoes/%C3%81gua%20SP%2FPR",
+        "/api/visoes/%C3%81gua%20SP/PR",
+        "/api/visoes/Água SP/PR",
+    ],
+)
+def test_handler_put_visao_nome_com_acento_espaco_e_barra(
+    modulo: ModuleType, monkeypatch: pytest.MonkeyPatch, raw_path: str
+) -> None:
+    from radar.editais import Visao
+
+    monkeypatch.setenv("RADAR_EXIGIR_IDENTIDADE", "true")
+    m = importlib.reload(modulo)
+    registro: list[tuple[str, str, str]] = []
+
+    def falso(sessao: object, sub: str, nome: str, consulta: str, agora: datetime) -> Visao:
+        registro.append((sub, nome, consulta))
+        return Visao(nome, consulta)
+
+    monkeypatch.setattr("radar.api.app.salvar_visao", falso)
+
+    resposta = m.handler(_evento(raw_path, "PUT", {"consulta": "uf=SP"}, CLAIMS), None)
+
+    assert resposta["statusCode"] == 200
+    assert registro == [("s", "Água SP/PR", "uf=SP")]
+    assert json.loads(resposta["body"]) == {"nome": "Água SP/PR", "consulta": "uf=SP"}

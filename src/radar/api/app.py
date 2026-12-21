@@ -1,4 +1,6 @@
-"""Aplicação FastAPI sob /api: leitura dos editais e escrita só da triagem."""
+"""Aplicação FastAPI sob /api: leitura dos editais; escrita só do que é da empresa ou do usuário
+(triagem, acompanhamento, checklist, ver depois, anotações, contestação da análise,
+preferências e visões salvas)."""
 
 import logging
 import tomllib
@@ -33,11 +35,14 @@ from radar.analise import (
 from radar.api.contestaveis import ContestaveisOut, contestaveis_out
 from radar.api.identidade import Identidade, identidade_do_evento
 from radar.api.modelos import (
+    AcompanhamentoOut,
     AnaliseOut,
     AvisosDiarioOut,
+    ContestacaoOut,
     ContratosAVencerOut,
     Criterio,
     EditalDetalheOut,
+    EncerraEmDias,
     FiltroTriagem,
     FiltroVeredito,
     HistoricoOut,
@@ -51,14 +56,17 @@ from radar.api.modelos import (
     PrecosOut,
     PreferenciasIn,
     PreferenciasOut,
+    SaudeColetasOut,
     SaudeIAOut,
     StatusOut,
     TalvezOut,
     TriagemIn,
     TriagemOut,
     VaiSairOut,
+    acompanhamento_out,
     analise_out,
     aviso_diario_out,
+    contestacao_out,
     contratos_a_vencer_out,
     detalhe_out,
     historico_out,
@@ -70,11 +78,38 @@ from radar.api.modelos import (
     planilha_out,
     precos_out,
     resumo_out,
+    saude_coletas_out,
     saude_ia_out,
     talvez_out,
     triagem_out,
 )
+from radar.api.modelos_acoes import (
+    AdiamentoOut,
+    AdiarIn,
+    AnotacaoIn,
+    AnotacaoOut,
+    ContestacaoIn,
+    adiamento_out,
+    anotacao_out,
+)
+from radar.api.modelos_acompanhamento import (
+    AcompanhamentoIn,
+    ChecklistOut,
+    ItemChecklistIn,
+    ItemChecklistOut,
+    QuadroOut,
+    checklist_out,
+    item_checklist_out,
+    quadro_out,
+)
 from radar.api.modelos_propostas import ConcorrenciaPropostasOut, concorrencia_out
+from radar.api.modelos_visoes import (
+    VisaoIn,
+    VisaoOut,
+    modelo_da_consulta,
+    normalizar_consulta,
+    visao_out,
+)
 from radar.coleta import (
     ATRIBUICAO_QUERIDO_DIARIO,
     LICENCA_URL,
@@ -83,43 +118,71 @@ from radar.coleta import (
     falhas_de_coleta,
     listar_avisos,
     objetos_dos_editais,
+    saude_das_coletas,
     ultima_atualizacao,
 )
 from radar.comum import criar_engine, fabrica_sessao, obter_config
 from radar.editais import (
     Aderencia,
+    AnotacaoDeOutro,
+    AnotacoesCheias,
+    AnotacoesDoEditalCheias,
     CacheDescontos,
+    ChecklistCheio,
+    ContestacoesCheias,
     EditalResumo,
+    EditalTriado,
+    EtapaSemParticipar,
     Fonte,
     Parametros,
     Prioridade,
     Recorte,
+    TriagemComEtapa,
+    VisoesCheias,
     acompanhados_fora_dos_abertos,
     aderencias,
+    adiar,
+    anotacoes,
+    anotar,
+    apagar_anotacao,
     apagar_triagem,
+    apagar_visao,
     carregar_criterios,
     carregar_parametros,
+    checklist,
     concorrentes,
+    contestacoes,
+    contestar,
     criterios_disponiveis,
+    desfazer_adiamento,
     eventos_da_agenda,
     filtrar,
     gerar_ics,
+    gravar_etapa,
     gravar_prioridade,
     gravar_triagem,
     historico_do_edital,
     ler_config_aderencia,
+    ler_etapa,
     ler_prioridade,
+    limpar_etapa,
     listar_mercado,
     listar_talvez,
+    listar_visoes,
+    marcar_item,
     mercado_do_edital,
     mudancas_do_edital,
+    normalizar_nome_visao,
     obter_edital,
     ordenar_por_aderencia,
     propostas_do_edital,
+    quadro,
     resolver_prioridade,
+    salvar_visao,
     selecionar_acompanhados,
     separar_id_publico,
     separar_painel,
+    tirar_item,
 )
 from radar.pca import ultima_leitura_pca, vai_sair
 from radar.precos import planilha_do_edital, referencias
@@ -130,6 +193,25 @@ TETO_ORDENAR_ENCAIXE = 1000
 logger = logging.getLogger(__name__)
 # Janela do "talvez interesse" sem `[embeddings]` legível no ia.toml (o padrão de lá).
 JANELA_TALVEZ_PADRAO = 30
+# Respostas 409 da triagem com o acompanhamento (a regra está em `radar.editais`).
+DETALHE_TRIAGEM_COM_ETAPA = (
+    "o edital tem etapa de acompanhamento registrada (proposta enviada ou resultado): "
+    "desfaça a etapa antes de mudar a triagem"
+)
+DETALHE_ETAPA_SEM_PARTICIPAR = (
+    'a etapa só pode ser registrada em edital marcado como "Vamos participar"'
+)
+DETALHE_CHECKLIST_CHEIO = "o checklist do edital já tem 100 itens: tire algum antes de pôr outro"
+DETALHE_ADIAR_TRIADO = (
+    "o edital já foi triado: ver depois é só para edital sem triagem (limpe a triagem antes)"
+)
+DETALHE_ANOTACOES_CHEIAS = (
+    "você já tem 50 anotações neste edital: apague alguma das suas antes de escrever outra"
+)
+DETALHE_ANOTACOES_DO_EDITAL_CHEIAS = "o edital já tem 300 anotações: não cabe mais nenhuma"
+DETALHE_ANOTACAO_DE_OUTRO = "só quem escreveu a anotação pode apagá-la"
+DETALHE_CONTESTACOES_CHEIAS = "o edital já tem 100 contestações da análise registradas"
+DETALHE_VISOES_CHEIAS = "você já tem 10 visões salvas: exclua alguma antes de salvar outra"
 
 
 def _agora() -> datetime:
@@ -280,6 +362,9 @@ def criar_app(
     else:
         Linha = StrEnum("Linha", {nome: nome for nome in criterios.linhas})
         UF = StrEnum("UF", {uf: uf for uf in criterios.ufs})
+    # Os filtros da lista como modelo, para validar a consulta das visões salvas com os mesmos
+    # enums e limites da rota `GET /api/editais`.
+    consulta_da_visao = modelo_da_consulta(Linha, UF)
     app = FastAPI(title="Radar de licitações", docs_url=None, redoc_url=None)
 
     def sessao_da_requisicao() -> Iterator[Session]:
@@ -332,15 +417,20 @@ def criar_app(
         uf: Annotated[list[UF] | None, Query()] = None,
         todos: bool = False,
         limite: Annotated[int, Query(ge=1, le=500)] = 200,
-        encerra_em_dias: Annotated[int | None, Query(ge=0, le=365)] = None,
+        encerra_em_dias: Annotated[EncerraEmDias | None, Query()] = None,
         novos: bool = False,
         veredito: Annotated[list[FiltroVeredito] | None, Query()] = None,
         triagem: Annotated[list[FiltroTriagem] | None, Query()] = None,
         nao_vamos: bool = False,
+        adiados: bool = False,
         ordem: Annotated[list[Criterio] | None, Query()] = None,
         ordenar: OrdenarLista = OrdenarLista.prioridade,
     ) -> ListaOut:
         """Sem `triagem`, esconde "Não vamos" (`nao_vamos=true` traz de volta).
+
+        `triagem=sem` é a fila de decisão: não traz o edital adiado ("ver depois") até a data
+        de volta, salvo o que encerra em até 7 dias. `adiados=true` traz só os que têm
+        adiamento valendo (`adiado_ate` preenchido), estejam ou não fora da fila.
 
         `ordem` (repetível) é a prioridade, aplicada antes do `limite`; sem ela, os
         critérios disponíveis na ordem padrão. `ordenar=aderencia`: maior nota de aderência
@@ -361,6 +451,7 @@ def criar_app(
             vereditos=frozenset(v.value for v in veredito or []),
             triagens=frozenset(t.value for t in triagem or []),
             incluir_nao_vamos=nao_vamos,
+            adiados=adiados,
         )
         por_aderencia = ordenar == OrdenarLista.aderencia and config_aderencia is not None
         editais = filtrar(
@@ -394,6 +485,8 @@ def criar_app(
 
         A base traz os "Não vamos" (a Lista os esconde por padrão): a seção deles precisa.
         `ordem` só ordena dentro de cada seção: a base não tem corte, os contadores não mudam.
+        O edital adiado ("ver depois") fica fora de Decidir, de Mais adiante e dos contadores
+        `decidir` e `novos` até a data de volta, salvo se encerra em até 7 dias.
         """
         agora = relogio()
         resumo = ler_perfil_resumo(sessao)
@@ -444,6 +537,35 @@ def criar_app(
             content=gerar_ics(eventos, agora),
             media_type="text/calendar; charset=utf-8",
             headers={"Content-Disposition": 'attachment; filename="radar.ics"'},
+        )
+
+    @app.get(
+        "/api/agenda/{id_publico:path}.ics",
+        response_class=Response,
+        responses={200: {"content": {"text/calendar": {"schema": {"type": "string"}}}}},
+    )
+    def agenda_do_edital(id_publico: str, sessao: SessaoDep) -> Response:
+        """Os prazos de um edital em iCalendar (o "pôr na agenda"), triado ou não.
+
+        Os mesmos eventos que ele tem em `/api/agenda.ics` (mesmo `UID`: importar os dois não
+        duplica): o encerramento e os prazos que a análise leu. Edital sem prazo conhecido
+        devolve um calendário válido sem eventos; o que saiu dos abertos, eventos cancelados.
+        """
+        chave = separar_id_publico(id_publico)
+        edital = None if chave is None else obter_edital(sessao, *chave, criterios, modelo_padrao)
+        if edital is None:
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        eventos = eventos_da_agenda(
+            sessao,
+            [edital],
+            modelo_padrao,
+            config.url_painel,
+            prazos_medidos=medido("prazo_processo", medidos),
+        )
+        return Response(
+            content=gerar_ics(eventos, relogio()),
+            media_type="text/calendar; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="radar-edital.ics"'},
         )
 
     @app.get("/api/vai-sair")
@@ -554,7 +676,11 @@ def criar_app(
     def detalhe(id_publico: str, sessao: SessaoDep) -> EditalDetalheOut:
         """`id_publico` é `<fonte>~<id_na_fonte>`; o id da fonte pode ter `/` (ou `%2F`)."""
         chave = separar_id_publico(id_publico)
-        edital = None if chave is None else obter_edital(sessao, *chave, criterios, modelo_padrao)
+        edital = (
+            None
+            if chave is None
+            else obter_edital(sessao, *chave, criterios, modelo_padrao, agora=relogio())
+        )
         if edital is None:
             raise HTTPException(status_code=404, detail="edital não encontrado")
         calculada = notas(sessao, [edital], ler_perfil_resumo(sessao))
@@ -563,6 +689,7 @@ def criar_app(
             mudancas_do_edital(sessao, edital.fonte, edital.id_na_fonte),
             propostas_do_edital(sessao, edital.fonte, edital.id_na_fonte),
             calculada.get((edital.fonte, edital.id_na_fonte)),
+            ler_etapa(sessao, edital.fonte, edital.id_na_fonte),
         )
 
     @app.get("/api/concorrentes")
@@ -640,9 +767,9 @@ def criar_app(
             raise HTTPException(status_code=503, detail="análise indisponível")
         chave = separar_id_publico(id_publico)
         lida = None if chave is None else obter_analise(sessao, *chave, modelo_padrao)
-        if lida is None:
+        if lida is None or chave is None:
             raise HTTPException(status_code=404, detail="análise não encontrada")
-        return analise_out(lida, medidos)
+        return analise_out(lida, medidos, contestacoes(sessao, *chave))
 
     @app.get("/api/mercado")
     def mercado(
@@ -712,19 +839,35 @@ def criar_app(
         saude = saude_da_ia(sessao, relogio(), modelo_padrao, versao_atual)
         return saude_ia_out(saude)
 
+    @app.get("/api/saude-coletas")
+    def saude_coletas(sessao: SessaoDep, identidade: IdentidadeDep) -> SaudeColetasOut:
+        """Saúde das coletas: todas as fontes do enum `Fonte`, inclusive a que nunca rodou.
+
+        Lê `coleta_janela`, `coleta_retrato` e `pagina_bruta`. Do erro sai só a categoria
+        (`problema`), nunca o texto: ele traz o endereço e pedaços da página da fonte.
+        """
+        return saude_coletas_out(saude_das_coletas(sessao, relogio(), [f.value for f in Fonte]))
+
     @app.put("/api/triagem/{id_publico:path}")
     def marcar_triagem(
         id_publico: str, corpo: TriagemIn, sessao: SessaoDep, identidade: IdentidadeDep
     ) -> TriagemOut:
-        """Grava (ou troca) a triagem; o último a gravar vence. Quem vem só do token."""
+        """Grava (ou troca) a triagem; o último a gravar vence. Quem vem só do token.
+
+        409 se o edital tem etapa de acompanhamento (proposta enviada ou resultado) e o estado
+        pedido não é `participar`: a etapa tem de ser desfeita antes.
+        """
         chave = separar_id_publico(id_publico)
-        gravada = (
-            None
-            if chave is None
-            else gravar_triagem(
-                sessao, *chave, corpo.estado.value, corpo.motivo, identidade.email, relogio()
+        try:
+            gravada = (
+                None
+                if chave is None
+                else gravar_triagem(
+                    sessao, *chave, corpo.estado.value, corpo.motivo, identidade.email, relogio()
+                )
             )
-        )
+        except TriagemComEtapa as erro:
+            raise HTTPException(status_code=409, detail=DETALHE_TRIAGEM_COM_ETAPA) from erro
         if gravada is None:
             raise HTTPException(status_code=404, detail="edital não encontrado")
         sessao.commit()
@@ -733,12 +876,270 @@ def criar_app(
 
     @app.delete("/api/triagem/{id_publico:path}", status_code=204, response_class=Response)
     def desmarcar_triagem(id_publico: str, sessao: SessaoDep, identidade: IdentidadeDep) -> None:
-        """Volta o edital a "sem triagem" (idempotente para edital existente)."""
+        """Volta o edital a "sem triagem" (idempotente para edital existente).
+
+        409 se o edital tem etapa de acompanhamento (como no PUT com outro estado)."""
         chave = separar_id_publico(id_publico)
-        if chave is None or not apagar_triagem(sessao, *chave):
+        try:
+            apagado = chave is not None and apagar_triagem(sessao, *chave)
+        except TriagemComEtapa as erro:
+            raise HTTPException(status_code=409, detail=DETALHE_TRIAGEM_COM_ETAPA) from erro
+        if not apagado:
             raise HTTPException(status_code=404, detail="edital não encontrado")
         sessao.commit()
         _log_triagem(id_publico, None, identidade)
+
+    @app.get("/api/acompanhamento")
+    def acompanhamento(sessao: SessaoDep, identidade: IdentidadeDep) -> QuadroOut:
+        """O quadro de acompanhamento: quatro etapas e os prazos dos próximos 7 dias.
+
+        `avaliando` e `participar` vêm da triagem dos editais abertos (e dos "Vamos participar"
+        encerrados há até uma semana); `proposta_enviada` e `resultado`, da etapa gravada, e
+        incluem os editais já encerrados (`resultado`, só os dos últimos 90 dias). Cada edital
+        aparece numa etapa só.
+        """
+        lido = quadro(
+            sessao,
+            criterios,
+            relogio(),
+            modelo_padrao,
+            prazos_medidos=medido("prazo_processo", medidos),
+        )
+        return quadro_out(lido)
+
+    @app.put("/api/acompanhamento/{id_publico:path}")
+    def marcar_etapa(
+        id_publico: str, corpo: AcompanhamentoIn, sessao: SessaoDep, identidade: IdentidadeDep
+    ) -> AcompanhamentoOut:
+        """Grava (ou troca) a etapa depois de "Vamos participar"; o último a gravar vence.
+
+        409 se a triagem do edital não é "Vamos participar".
+        """
+        chave = separar_id_publico(id_publico)
+        try:
+            gravada = (
+                None
+                if chave is None
+                else gravar_etapa(
+                    sessao,
+                    *chave,
+                    corpo.etapa,
+                    corpo.resultado,
+                    corpo.motivo,
+                    corpo.observacao,
+                    identidade.email,
+                    relogio(),
+                )
+            )
+        except EtapaSemParticipar as erro:
+            raise HTTPException(status_code=409, detail=DETALHE_ETAPA_SEM_PARTICIPAR) from erro
+        except ValueError as erro:
+            raise HTTPException(status_code=422, detail=str(erro)) from erro
+        if gravada is None:
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        sessao.commit()
+        _log_acompanhamento(id_publico, gravada.etapa, identidade)
+        return acompanhamento_out(gravada)
+
+    @app.delete("/api/acompanhamento/{id_publico:path}", status_code=204, response_class=Response)
+    def desmarcar_etapa(id_publico: str, sessao: SessaoDep, identidade: IdentidadeDep) -> None:
+        """Desfaz a etapa: o edital volta a "Vamos participar" (idempotente)."""
+        chave = separar_id_publico(id_publico)
+        if chave is None or not limpar_etapa(sessao, *chave):
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        sessao.commit()
+        _log_acompanhamento(id_publico, None, identidade)
+
+    @app.get("/api/checklist/{id_publico:path}")
+    def ler_checklist(
+        id_publico: str, sessao: SessaoDep, identidade: IdentidadeDep
+    ) -> ChecklistOut:
+        """Os itens do checklist do edital e as sugestões tiradas da análise (modelo padrão)."""
+        chave = separar_id_publico(id_publico)
+        lido = None if chave is None else checklist(sessao, *chave, modelo_padrao)
+        if lido is None:
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        return checklist_out(lido)
+
+    @app.put("/api/checklist/{id_publico:path}")
+    def marcar_item_do_checklist(
+        id_publico: str, corpo: ItemChecklistIn, sessao: SessaoDep, identidade: IdentidadeDep
+    ) -> ItemChecklistOut:
+        """Põe o item na lista ou troca a marca dele; o último a gravar vence.
+
+        409 se o item é novo e a lista já tem 100 itens.
+        """
+        chave = separar_id_publico(id_publico)
+        try:
+            gravado = (
+                None
+                if chave is None
+                else marcar_item(
+                    sessao, *chave, corpo.item, corpo.feito, identidade.email, relogio()
+                )
+            )
+        except ChecklistCheio as erro:
+            raise HTTPException(status_code=409, detail=DETALHE_CHECKLIST_CHEIO) from erro
+        except ValueError as erro:
+            raise HTTPException(status_code=422, detail=str(erro)) from erro
+        if gravado is None:
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        sessao.commit()
+        _log_checklist(id_publico, identidade)
+        return item_checklist_out(gravado)
+
+    @app.delete("/api/checklist/{id_publico:path}", status_code=204, response_class=Response)
+    def tirar_item_do_checklist(
+        id_publico: str,
+        item: Annotated[str, Query(min_length=1)],
+        sessao: SessaoDep,
+        identidade: IdentidadeDep,
+    ) -> None:
+        """Tira o item da lista; item que não está lá também devolve 204."""
+        chave = separar_id_publico(id_publico)
+        try:
+            tirado = chave is not None and tirar_item(sessao, *chave, item)
+        except ValueError as erro:
+            raise HTTPException(status_code=422, detail=str(erro)) from erro
+        if not tirado:
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        sessao.commit()
+        _log_checklist(id_publico, identidade)
+
+    @app.put("/api/adiar/{id_publico:path}")
+    def adiar_edital(
+        id_publico: str, corpo: AdiarIn, sessao: SessaoDep, identidade: IdentidadeDep
+    ) -> AdiamentoOut:
+        """ "Ver depois": tira o edital sem triagem da fila de decisão até o dia `ate` (nesse
+        dia ele já voltou). O último a gravar vence.
+
+        `ate` vai de amanhã a 60 dias à frente (422 fora disso). 409 se o edital já foi triado;
+        triar depois apaga o adiamento. O edital que encerra em até 7 dias não sai da fila.
+        """
+        chave = separar_id_publico(id_publico)
+        try:
+            gravado = (
+                None
+                if chave is None
+                else adiar(sessao, *chave, corpo.ate, identidade.email, relogio())
+            )
+        except EditalTriado as erro:
+            raise HTTPException(status_code=409, detail=DETALHE_ADIAR_TRIADO) from erro
+        except ValueError as erro:
+            raise HTTPException(status_code=422, detail=str(erro)) from erro
+        if gravado is None:
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        sessao.commit()
+        _log_acao("edital_adiado", id_publico, identidade)
+        return adiamento_out(gravado)
+
+    @app.delete("/api/adiar/{id_publico:path}", status_code=204, response_class=Response)
+    def desfazer_adiar(id_publico: str, sessao: SessaoDep, identidade: IdentidadeDep) -> None:
+        """Desfaz o "ver depois": o edital volta para a fila agora (idempotente)."""
+        chave = separar_id_publico(id_publico)
+        if chave is None or not desfazer_adiamento(sessao, *chave):
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        sessao.commit()
+        _log_acao("adiamento_desfeito", id_publico, identidade)
+
+    @app.get("/api/anotacoes/{id_publico:path}")
+    def ler_anotacoes(
+        id_publico: str, sessao: SessaoDep, identidade: IdentidadeDep
+    ) -> list[AnotacaoOut]:
+        """As anotações da empresa no edital, da mais antiga para a mais nova."""
+        chave = separar_id_publico(id_publico)
+        lidas = None if chave is None else anotacoes(sessao, *chave)
+        if lidas is None:
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        return [anotacao_out(a, identidade.sub) for a in lidas]
+
+    @app.post("/api/anotacoes/{id_publico:path}", status_code=201)
+    def escrever_anotacao(
+        id_publico: str, corpo: AnotacaoIn, sessao: SessaoDep, identidade: IdentidadeDep
+    ) -> AnotacaoOut:
+        """Acrescenta uma anotação (até 1000 caracteres). 409 se quem escreve já tem 50 no
+        edital (pode apagar das suas) ou se o edital já tem 300 no total."""
+        chave = separar_id_publico(id_publico)
+        try:
+            gravada = (
+                None
+                if chave is None
+                else anotar(
+                    sessao, *chave, corpo.texto, identidade.email, identidade.sub, relogio()
+                )
+            )
+        except AnotacoesCheias as erro:
+            raise HTTPException(status_code=409, detail=DETALHE_ANOTACOES_CHEIAS) from erro
+        except AnotacoesDoEditalCheias as erro:
+            raise HTTPException(
+                status_code=409, detail=DETALHE_ANOTACOES_DO_EDITAL_CHEIAS
+            ) from erro
+        except ValueError as erro:
+            raise HTTPException(status_code=422, detail=str(erro)) from erro
+        if gravada is None:
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        sessao.commit()
+        _log_acao("anotacao_escrita", id_publico, identidade)
+        return anotacao_out(gravada, identidade.sub)
+
+    @app.delete(
+        "/api/anotacoes/{id_publico:path}/{id_anotacao}",
+        status_code=204,
+        response_class=Response,
+    )
+    def apagar_anotacao_do_edital(
+        id_publico: str, id_anotacao: int, sessao: SessaoDep, identidade: IdentidadeDep
+    ) -> None:
+        """Apaga a anotação; só quem escreveu (403 para os outros). A que já não existe (ou cujo
+        número nem poderia existir) também devolve 204."""
+        chave = separar_id_publico(id_publico)
+        try:
+            apagada = chave is not None and apagar_anotacao(
+                sessao, *chave, id_anotacao, identidade.sub
+            )
+        except AnotacaoDeOutro as erro:
+            raise HTTPException(status_code=403, detail=DETALHE_ANOTACAO_DE_OUTRO) from erro
+        if not apagada:
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        sessao.commit()
+        _log_acao("anotacao_apagada", id_publico, identidade)
+
+    @app.post("/api/contestacoes/{id_publico:path}", status_code=201)
+    def contestar_analise(
+        id_publico: str, corpo: ContestacaoIn, sessao: SessaoDep, identidade: IdentidadeDep
+    ) -> ContestacaoOut:
+        """ "A análise está errada": registra que a análise errou ou deixou passar um ponto.
+
+        Ancorada em `campo` e `trecho`, não na análise: aparece em `contestacoes` de
+        `GET /api/analises/{id}` também depois de a análise ser refeita. Não muda o veredito.
+        A mesma pessoa no mesmo ponto só troca o texto. 409 se o edital já tem 100.
+        """
+        chave = separar_id_publico(id_publico)
+        try:
+            gravada = (
+                None
+                if chave is None
+                else contestar(
+                    sessao,
+                    *chave,
+                    corpo.campo,
+                    corpo.trecho,
+                    corpo.tipo,
+                    corpo.texto,
+                    identidade.email,
+                    identidade.sub,
+                    relogio(),
+                )
+            )
+        except ContestacoesCheias as erro:
+            raise HTTPException(status_code=409, detail=DETALHE_CONTESTACOES_CHEIAS) from erro
+        except ValueError as erro:
+            raise HTTPException(status_code=422, detail=str(erro)) from erro
+        if gravada is None:
+            raise HTTPException(status_code=404, detail="edital não encontrado")
+        sessao.commit()
+        _log_acao("analise_contestada", id_publico, identidade)
+        return contestacao_out(gravada)
 
     @app.get("/api/preferencias")
     def preferencias(sessao: SessaoDep, identidade: IdentidadeDep) -> PreferenciasOut:
@@ -760,6 +1161,46 @@ def criar_app(
         )
         return _preferencias_out(gravada, ler_perfil_resumo(sessao))
 
+    @app.get("/api/visoes")
+    def visoes(sessao: SessaoDep, identidade: IdentidadeDep) -> list[VisaoOut]:
+        """As visões salvas de quem pede (nunca as de outro usuário), na ordem em que foram
+        criadas."""
+        return [visao_out(v) for v in listar_visoes(sessao, identidade.sub)]
+
+    @app.put("/api/visoes/{nome:path}")
+    def salvar_visao_da_lista(
+        nome: str, corpo: VisaoIn, sessao: SessaoDep, identidade: IdentidadeDep
+    ) -> VisaoOut:
+        """Salva um recorte da lista com um nome; com um nome que o usuário já tem, troca a
+        consulta e mantém o lugar.
+
+        O nome vai aparado, de 1 a 40 caracteres; maiúsculas e minúsculas não distinguem
+        ("Obras SP" e "obras sp" são a mesma visão, com a grafia da última gravação). A barra
+        vale, crua ou como `%2F`. `consulta` é a query string dos filtros de `GET /api/editais`
+        (`linha`, `uf`, `encerra_em_dias`, `novos`, `veredito`, `triagem`, `nao_vamos`,
+        `adiados`), com as mesmas regras de lá, e volta normalizada; vazia é a lista sem filtro.
+        Chave ou valor fora disso é 422. 409 se o nome é novo e o usuário já tem 10.
+        """
+        try:
+            limpo = normalizar_nome_visao(nome)
+            consulta = normalizar_consulta(corpo.consulta, consulta_da_visao)
+            gravada = salvar_visao(sessao, identidade.sub, limpo, consulta, relogio())
+        except VisoesCheias as erro:
+            raise HTTPException(status_code=409, detail=DETALHE_VISOES_CHEIAS) from erro
+        except ValueError as erro:
+            raise HTTPException(status_code=422, detail=str(erro)) from erro
+        sessao.commit()
+        _log_visao("visao_salva", identidade)
+        return visao_out(gravada)
+
+    @app.delete("/api/visoes/{nome:path}", status_code=204, response_class=Response)
+    def apagar_visao_da_lista(nome: str, sessao: SessaoDep, identidade: IdentidadeDep) -> None:
+        """Apaga a visão do usuário com esse nome (sem distinguir maiúsculas); a que não existe
+        também devolve 204."""
+        apagar_visao(sessao, identidade.sub, nome)
+        sessao.commit()
+        _log_visao("visao_apagada", identidade)
+
     return app
 
 
@@ -769,3 +1210,26 @@ def _log_triagem(id_publico: str, estado: str | None, identidade: Identidade) ->
         "triagem_alterada",
         extra={"id_publico": id_publico, "estado": estado, "sub": identidade.sub},
     )
+
+
+def _log_acompanhamento(id_publico: str, etapa: str | None, identidade: Identidade) -> None:
+    # Só a etapa e o `sub`: resultado, motivo e observação são dado da empresa.
+    logger.info(
+        "acompanhamento_alterado",
+        extra={"id_publico": id_publico, "etapa": etapa, "sub": identidade.sub},
+    )
+
+
+def _log_checklist(id_publico: str, identidade: Identidade) -> None:
+    # O texto do item é dado da empresa: não vai para o log.
+    logger.info("checklist_alterado", extra={"id_publico": id_publico, "sub": identidade.sub})
+
+
+def _log_acao(evento: str, id_publico: str, identidade: Identidade) -> None:
+    # Só o edital e o `sub`: data de volta, anotação e contestação são dado da empresa.
+    logger.info(evento, extra={"id_publico": id_publico, "sub": identidade.sub})
+
+
+def _log_visao(evento: str, identidade: Identidade) -> None:
+    # Só o `sub`: o nome e a consulta da visão são do usuário e não vão para o log.
+    logger.info(evento, extra={"sub": identidade.sub})

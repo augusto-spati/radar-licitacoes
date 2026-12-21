@@ -48,6 +48,22 @@ describe('Entrar (protótipo, fonte de exemplo)', () => {
   });
 });
 
+describe('Entrar (a tela)', () => {
+  it('tem um h1 só, a marca com o que o sistema faz e o botão de enviar', () => {
+    abrir();
+    expect(screen.getAllByRole('heading', {level: 1}).map(h => h.textContent)).toEqual(['Entrar']);
+    expect(screen.getByText('Radar FR')).toBeTruthy();
+    expect(
+      screen.getByText('Os editais de saneamento que valem a pena, antes do prazo acabar.'),
+    ).toBeTruthy();
+    expect(screen.getByText(/receba um código para entrar/)).toBeTruthy();
+    expect(screen.getByRole('button', {name: 'Enviar código'})).toBeTruthy();
+    // É uma página inteira: traz o próprio marco principal e nenhum menu.
+    expect(screen.getByRole('main')).toBeTruthy();
+    expect(screen.queryByRole('navigation')).toBeNull();
+  });
+});
+
 describe('Entrar (login real, Cognito)', () => {
   it('pede o código por EMAIL_OTP, confirma e guarda o id token', async () => {
     vi.stubEnv('VITE_FONTE', 'api');

@@ -117,6 +117,7 @@ from radar.coleta.sanepar_resultados import (
     pagina_encerradas,
     url_detalhe,
 )
+from radar.coleta.saude import SaudeFonte, saude_das_coletas
 from radar.coleta.tcepe import ClienteTcepe, ErroTcepe, NumeroSemBusca, criar_http_tcepe
 from radar.coleta.trava import liberar_trava, obter_trava, trava_fonte
 
@@ -194,6 +195,7 @@ __all__ = [
     "ResumoColeta",
     "ResumoHistorico",
     "ResumoRetrato",
+    "SaudeFonte",
     "auditar",
     "carregar_historico",
     "coletar_fatia",
@@ -225,6 +227,7 @@ __all__ = [
     "planejar_janelas",
     "prefiltrar",
     "retratos_sem_processar",
+    "saude_das_coletas",
     "trava_fonte",
     "ultima_atualizacao",
     "ultimo_retrato",

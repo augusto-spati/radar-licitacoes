@@ -215,6 +215,51 @@ def test_detalhe_inexistente_404(cliente: TestClient) -> None:
     assert resposta.json() == {"detail": "edital não encontrado"}
 
 
+# Toda rota com `{id_publico:path}`, com o corpo que passaria na validação: o NUL (`%00`) e o
+# substituto solto chegam ao id depois de decodificada a URL.
+_ROTAS_COM_ID: list[tuple[str, str, dict[str, Any]]] = [
+    ("GET", "/api/editais/{id}", {}),
+    ("GET", "/api/historicos/{id}", {}),
+    ("GET", "/api/precos/{id}", {}),
+    ("GET", "/api/planilhas/{id}", {}),
+    ("GET", "/api/analises/{id}", {}),
+    ("GET", "/api/mercado/editais/{id}", {}),
+    ("GET", "/api/contestaveis/{id}", {}),
+    ("GET", "/api/agenda/{id}.ics", {}),
+    ("PUT", "/api/triagem/{id}", {"json": {"estado": "participar"}}),
+    ("DELETE", "/api/triagem/{id}", {}),
+    ("PUT", "/api/acompanhamento/{id}", {"json": {"etapa": "proposta_enviada"}}),
+    ("DELETE", "/api/acompanhamento/{id}", {}),
+    ("GET", "/api/checklist/{id}", {}),
+    ("PUT", "/api/checklist/{id}", {"json": {"item": "Garantia", "feito": True}}),
+    ("DELETE", "/api/checklist/{id}", {"params": {"item": "Garantia"}}),
+    ("PUT", "/api/adiar/{id}", {"json": {"ate": "2026-12-01"}}),
+    ("DELETE", "/api/adiar/{id}", {}),
+    ("GET", "/api/anotacoes/{id}", {}),
+    ("POST", "/api/anotacoes/{id}", {"json": {"texto": "Ligar para o órgão"}}),
+    ("DELETE", "/api/anotacoes/{id}/1", {}),
+    (
+        "POST",
+        "/api/contestacoes/{id}",
+        {"json": {"campo": "capital_social_minimo", "trecho": "capital", "tipo": "errado"}},
+    ),
+]
+
+
+@pytest.mark.parametrize("id_ruim", ["pncp~a%00b", "pncp~%00", "pncp~a%ED%A0%80b"])
+@pytest.mark.parametrize(("metodo", "rota", "argumentos"), _ROTAS_COM_ID)
+def test_id_com_caractere_invalido_nao_derruba(
+    cliente_escrita: TestClient, metodo: str, rota: str, argumentos: dict[str, Any], id_ruim: str
+) -> None:
+    """Antes o NUL ia até o Postgres e a rota respondia 500 (`psycopg.DataError`)."""
+    resposta = cliente_escrita.request(metodo, rota.format(id=id_ruim), **argumentos)
+
+    # O DELETE idempotente (anotação que não existe) continua 204; as outras não acham o edital.
+    assert resposta.status_code in (404, 204), (metodo, rota, resposta.status_code, resposta.text)
+    if metodo != "DELETE":
+        assert resposta.status_code == 404
+
+
 def test_valor_sai_como_string_decimal(cliente: TestClient, sessao: Session) -> None:
     registrar(
         sessao,

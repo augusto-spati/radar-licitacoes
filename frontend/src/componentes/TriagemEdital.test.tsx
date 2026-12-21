@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import {act, cleanup, fireEvent, screen, within} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
+import {VStack} from '@astryxdesign/core/Stack';
 import {ErroFonte} from '../dados/fonteApi';
 import {useTriagem} from '../dados/useTriagem';
 import type {ResultadoTriagem} from '../dados/useTriagem';
 import type {EditalResumo, Triagem} from '../dados/tipos';
 import {edital, fixarRelogio, fonteFalsa, renderizar} from '../testes/apoio';
-import {CartaoEdital} from './CartaoEdital';
+import {FilaEditais} from './FilaEditais';
 import {TriagemEdital} from './TriagemEdital';
 
 const FALHA = 'Não foi possível salvar a triagem. Ela voltou ao que era.';
@@ -157,28 +158,43 @@ describe('TriagemEdital', () => {
   });
 });
 
-// O cartão com a triagem de verdade (useTriagem sobre a fonte falsa).
-function CartaoTriado({e}: {e: EditalResumo}) {
+// A linha da fila (como link, sem prévia) e a triagem de verdade (useTriagem sobre a fonte falsa).
+function LinhaTriada({e}: {e: EditalResumo}) {
   const uso = useTriagem();
-  return <CartaoEdital edital={e} href="/edital/x" agora={new Date()} triagem={uso} />;
+  return (
+    <VStack gap={2}>
+      <FilaEditais
+        editais={[e]}
+        agora={new Date()}
+        comAderencia={false}
+        selecionado={null}
+        hrefDe={() => '/edital/x'}
+      />
+      <TriagemEdital
+        idPublico={e.id_publico}
+        triagem={uso.de(e)}
+        aoMudar={(estado, motivo) => uso.mudar(e, estado, motivo)}
+      />
+    </VStack>
+  );
 }
 
-describe('CartaoEdital com triagem', () => {
+describe('FilaEditais com triagem', () => {
   fixarRelogio(new Date('2026-11-28T12:00:00-03:00'));
   const recente = {primeiro_visto_em: '2026-11-27T10:00:00-03:00'};
 
-  it('cartão: botões fora do link (nenhum botão dentro do link do cartão)', () => {
-    renderizar(<CartaoTriado e={edital(recente)} />, {fonte: fonteFalsa()});
-    const link = screen.getByRole('link', {name: /^Abrir edital:/});
+  it('linha: botões fora do link (nenhum botão dentro do link da linha)', () => {
+    renderizar(<LinhaTriada e={edital(recente)} />, {fonte: fonteFalsa()});
+    const link = screen.getByRole('link');
+    expect(link.getAttribute('href')).toBe('/edital/x');
     expect(within(link).queryAllByRole('button')).toHaveLength(0);
+    expect(within(link).getByText('novo')).toBeTruthy();
     expect(screen.getByRole('button', {name: 'Avaliando'})).toBeTruthy();
   });
 
-  it('cartão: selo novo some quando o edital tem triagem', async () => {
-    renderizar(<CartaoTriado e={edital(recente)} />, {fonte: fonteFalsa()});
-    expect(screen.getByText('novo')).toBeTruthy();
+  it('tocar em Avaliando grava e mostra quem triou', async () => {
+    renderizar(<LinhaTriada e={edital(recente)} />, {fonte: fonteFalsa()});
     await act(async () => fireEvent.click(screen.getByRole('button', {name: 'Avaliando'})));
-    expect(screen.queryByText('novo')).toBeNull();
     expect(screen.getByText(/^Avaliando \(ana\)/)).toBeTruthy();
   });
 
@@ -188,7 +204,7 @@ describe('CartaoEdital com triagem', () => {
       .fn()
       .mockReturnValueOnce(new Promise<Triagem>((_ok, no) => (falhar = no)))
       .mockResolvedValueOnce(triagem('participar'));
-    renderizar(<CartaoTriado e={edital(recente)} />, {fonte: fonteFalsa({triar})});
+    renderizar(<LinhaTriada e={edital(recente)} />, {fonte: fonteFalsa({triar})});
     await act(async () => fireEvent.click(screen.getByRole('button', {name: 'Avaliando'})));
     await act(async () => fireEvent.click(screen.getByRole('button', {name: 'Vamos participar'})));
     await act(async () => falhar(new ErroFonte('falhou', 500)));
@@ -204,7 +220,7 @@ describe('CartaoEdital com triagem', () => {
       .fn()
       .mockReturnValueOnce(new Promise<Triagem>(ok => (gravar = ok)))
       .mockRejectedValueOnce(new ErroFonte('falhou', 500));
-    renderizar(<CartaoTriado e={edital(recente)} />, {fonte: fonteFalsa({triar})});
+    renderizar(<LinhaTriada e={edital(recente)} />, {fonte: fonteFalsa({triar})});
     await act(async () => fireEvent.click(screen.getByRole('button', {name: 'Avaliando'})));
     await act(async () => fireEvent.click(screen.getByRole('button', {name: 'Vamos participar'})));
     expect(await aviso().findByText(FALHA)).toBeTruthy();
@@ -218,16 +234,11 @@ describe('CartaoEdital com triagem', () => {
     ).toBe('false');
   });
 
-  it('cartão sem triagem: sem botões, e edital já triado não leva o selo novo', () => {
-    renderizar(
-      <CartaoEdital
-        edital={edital({...recente, triagem: triagem('avaliando')})}
-        href="/edital/x"
-        agora={new Date()}
-      />,
-      {fonte: fonteFalsa()},
-    );
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+  it('edital que já chegou triado não leva o selo novo', () => {
+    renderizar(<LinhaTriada e={edital({...recente, triagem: triagem('avaliando')})} />, {
+      fonte: fonteFalsa(),
+    });
     expect(screen.queryByText('novo')).toBeNull();
+    expect(screen.getByText(/^Avaliando \(ana\)/)).toBeTruthy();
   });
 });

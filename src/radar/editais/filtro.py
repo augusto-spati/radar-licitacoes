@@ -3,7 +3,7 @@
 import tomllib
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Literal
@@ -36,12 +36,15 @@ from radar.comum.prazos import SITUACAO_DATA_A_CONFIRMAR
 from radar.editais.modelos import (
     MODALIDADE_DISPENSA,
     MODO_DISPENSA_COM_DISPUTA,
+    Acompanhamento,
     Edital,
+    EditalAdiado,
     Fonte,
     Situacao,
     Triagem,
 )
 from radar.editais.prioridade import Prioridade
+from radar.editais.texto import tem_caractere_invalido
 from radar.editais.triagem import TriagemResumo
 
 FUSO = ZoneInfo("America/Sao_Paulo")
@@ -78,7 +81,9 @@ class Recorte:
     """Recorte da Lista: prazo em dias de calendário, novos, vereditos e triagem.
 
     `vereditos` e `triagens` vazios = todos, mas o padrão esconde "Não vamos"
-    (`incluir_nao_vamos` traz de volta quando não há `triagens`).
+    (`incluir_nao_vamos` traz de volta quando não há `triagens`). A triagem `sem` é a fila de
+    decisão: não traz o edital adiado ("ver depois") que está fora dela (`fora_da_fila`).
+    `adiados`: só os que têm adiamento valendo (`adiado_ate` preenchido).
     """
 
     encerra_em_dias: int | None = None
@@ -86,6 +91,7 @@ class Recorte:
     vereditos: frozenset[str] = frozenset()
     triagens: frozenset[str] = frozenset()
     incluir_nao_vamos: bool = False
+    adiados: bool = False
 
 
 @dataclass(frozen=True)
@@ -174,9 +180,14 @@ def id_publico(fonte: str, id_na_fonte: str) -> str:
 
 
 def separar_id_publico(valor: str) -> tuple[Fonte, str] | None:
-    """O inverso de `id_publico`; None se a fonte for desconhecida ou o id vier vazio."""
+    """O inverso de `id_publico`; None se a fonte for desconhecida ou o id vier vazio.
+
+    Também None com NUL ou substituto solto no id (chegam pela URL, `%00`): nenhum edital tem
+    id assim, e o Postgres estoura `DataError` ao comparar em vez de não achar."""
     fonte, separador, id_na_fonte = valor.partition(SEPARADOR_ID)
     if not separador or not id_na_fonte or fonte not in Fonte.__members__:
+        return None
+    if tem_caractere_invalido(id_na_fonte):
         return None
     return Fonte(fonte), id_na_fonte
 
@@ -207,6 +218,12 @@ class EditalResumo:
     orcamento_sigiloso: bool = field(default=False, kw_only=True)
     # Última mudança gravada em `edital_mudanca` (o selo "Alterado" do front).
     mudou_em: datetime | None = field(default=None, kw_only=True)
+    # "Ver depois" valendo: o dia de Brasília em que o edital volta para a fila. Nulo sem
+    # adiamento, com a data já alcançada ou em leitura feita sem `agora`.
+    adiado_ate: date | None = field(default=None, kw_only=True)
+    # Etapa depois de "Vamos participar" (`proposta_enviada` ou `resultado`), da linha de
+    # `acompanhamento`; nula sem etapa gravada. Com ela a triagem não muda (`TriagemComEtapa`).
+    etapa: str | None = field(default=None, kw_only=True)
 
     @property
     def id_publico(self) -> str:
@@ -415,19 +432,39 @@ def _colunas_analise(modelo: str | None) -> tuple[list[Any], LateralFromClause |
     return [*colunas, *_colunas_dados(ultima)], ultima
 
 
+# A triagem e a etapa que vem depois dela: quem lê o resumo por `_origem` leva as duas (o
+# "talvez interesse" inclusive, que reusa esta lista e `_campos_resumo`).
 _COLUNAS_TRIAGEM: list[Any] = [
     Triagem.estado.label("triagem_estado"),
     Triagem.motivo.label("triagem_motivo"),
     Triagem.alterado_por.label("triagem_alterado_por"),
     Triagem.alterado_em.label("triagem_alterado_em"),
+    Acompanhamento.etapa.label("etapa"),
 ]
 
 
 def _origem(lateral: LateralFromClause | None) -> FromClause:
-    """`edital` com a triagem (LEFT JOIN pela chave) e, se houver, o lateral da análise."""
-    origem: FromClause = Edital.__table__.outerjoin(
-        Triagem.__table__,
-        and_(Triagem.fonte == Edital.fonte, Triagem.id_na_fonte == Edital.id_na_fonte),
+    """`edital` com a triagem, o adiamento e a etapa de acompanhamento (LEFT JOIN pela chave
+    primária de cada uma: no máximo uma linha por edital, em tabelas pequenas) e, se houver, o
+    lateral da análise."""
+    origem: FromClause = (
+        Edital.__table__.outerjoin(
+            Triagem.__table__,
+            and_(Triagem.fonte == Edital.fonte, Triagem.id_na_fonte == Edital.id_na_fonte),
+        )
+        .outerjoin(
+            EditalAdiado.__table__,
+            and_(
+                EditalAdiado.fonte == Edital.fonte, EditalAdiado.id_na_fonte == Edital.id_na_fonte
+            ),
+        )
+        .outerjoin(
+            Acompanhamento.__table__,
+            and_(
+                Acompanhamento.fonte == Edital.fonte,
+                Acompanhamento.id_na_fonte == Edital.id_na_fonte,
+            ),
+        )
     )
     return origem if lateral is None else origem.outerjoin(lateral, true())
 
@@ -439,6 +476,46 @@ def limite_encerra_em(agora: datetime, dias: int) -> datetime:
     """
     hoje = agora.astimezone(FUSO).date()
     return datetime.combine(hoje, time()) + timedelta(days=dias + 1)
+
+
+def _hoje(agora: datetime) -> date:
+    return agora.astimezone(FUSO).date()
+
+
+def _coluna_adiado(agora: datetime | None) -> Any:
+    """`adiado_ate`: o dia de volta do "ver depois" enquanto ele vale (`ate` depois de hoje, em
+    Brasília). A regra mora na consulta: passada a data o edital volta sozinho, sem job, e a
+    linha vencida não vale nada. Sem `agora` (leitura que não mostra o adiamento), nulo."""
+    if agora is None:
+        return null().label("adiado_ate")
+    return case((EditalAdiado.ate > _hoje(agora), EditalAdiado.ate), else_=null()).label(
+        "adiado_ate"
+    )
+
+
+def _na_fila(agora: datetime) -> ColumnElement[bool]:
+    """O contrário de `fora_da_fila`, em SQL: sem adiamento, com a data de volta alcançada ou
+    encerrando em até `DIAS_RETA_FINAL` dias. Prazo nulo (data a confirmar) não é reta final:
+    a comparação dá nulo e o adiado continua fora."""
+    return or_(
+        EditalAdiado.ate.is_(None),
+        EditalAdiado.ate <= _hoje(agora),
+        Edital.data_encerramento_proposta < limite_encerra_em(agora, DIAS_RETA_FINAL),
+    )
+
+
+def fora_da_fila(edital: EditalResumo, agora: datetime) -> bool:
+    """O edital está adiado ("ver depois") e por isso fora da fila de decisão: das seções
+    Decidir e Mais adiante do painel, dos contadores delas e do filtro `triagem=sem`.
+
+    Salvo se encerra em até `DIAS_RETA_FINAL` dias de calendário: aí ele volta, mesmo com a data
+    de volta no futuro (adiar não pode fazer perder o prazo). A mesma regra de `_na_fila`, para
+    o contador do painel e a Lista filtrada darem o mesmo número.
+    """
+    if edital.adiado_ate is None:
+        return False
+    prazo = edital.data_encerramento_proposta
+    return prazo is None or prazo >= limite_encerra_em(agora, DIAS_RETA_FINAL)
 
 
 def _condicoes_recorte(
@@ -461,10 +538,12 @@ def _condicoes_recorte(
         estados = [t for t in recorte.triagens if t != "sem"]
         escolhas: list[ColumnElement[bool]] = [Triagem.estado.in_(estados)] if estados else []
         if "sem" in recorte.triagens:
-            escolhas.append(Triagem.estado.is_(None))
+            escolhas.append(and_(Triagem.estado.is_(None), _na_fila(agora)))
         condicoes.append(or_(*escolhas))
     elif not recorte.incluir_nao_vamos:
         condicoes.append(Triagem.estado.is_distinct_from("nao_vamos"))
+    if recorte.adiados:
+        condicoes.append(EditalAdiado.ate > _hoje(agora))
     return condicoes
 
 
@@ -474,6 +553,8 @@ def _campos_resumo(linha: Any, criterios: Criterios) -> dict[str, Any]:
     campos["motivo_verificar"] = linha._mapping["motivo_verificar"]
     mapa = linha._mapping
     campos.update({chave: mapa[chave] for chave in _CHAVES_DADOS})
+    campos["adiado_ate"] = mapa["adiado_ate"]
+    campos["etapa"] = mapa["etapa"]
     campos["triagem"] = (
         None
         if mapa["triagem_estado"] is None
@@ -628,7 +709,13 @@ def _montar_consulta(
     veredito = null() if lateral is None else lateral.c.veredito
     # Só as colunas do EditalResumo: `bruto` e `busca` são pesados e não são lidos aqui.
     consulta = (
-        select(*_COLUNAS_RESUMO, *_COLUNAS_TRIAGEM, *colunas, *_rotulos(casamentos))
+        select(
+            *_COLUNAS_RESUMO,
+            *_COLUNAS_TRIAGEM,
+            _coluna_adiado(agora),
+            *colunas,
+            *_rotulos(casamentos),
+        )
         .select_from(_origem(lateral))
         .where(or_(*entra) if entra else false())
         .where(Edital.uf.in_(criterios.ufs))
@@ -695,16 +782,19 @@ def obter_edital(
     id_na_fonte: str,
     criterios: Criterios,
     modelo_analise: str | None = None,
+    agora: datetime | None = None,
 ) -> EditalDetalhe | None:
     """Um edital pela chave, com as linhas que casam (mesma regra de `filtrar`).
 
-    Não aplica UF, modalidade nem prazo: quem pede um edital pela chave o recebe.
+    Não aplica UF, modalidade nem prazo: quem pede um edital pela chave o recebe. `adiado_ate`
+    só vem com `agora` (quem não mostra o "ver depois" não precisa passar).
     """
     colunas, lateral = _colunas_analise(modelo_analise)
     consulta = (
         select(
             *_COLUNAS_RESUMO,
             *_COLUNAS_TRIAGEM,
+            _coluna_adiado(agora),
             *colunas,
             *_COLUNAS_DETALHE,
             *_rotulos(_casamentos(criterios)),
@@ -721,23 +811,32 @@ def obter_editais_nas_ufs(
     chaves: list[tuple[str, str]],
     criterios: Criterios,
     modelo_analise: str | None = None,
+    com_etapa_de_qualquer_uf: bool = False,
 ) -> list[EditalDetalhe]:
     """Os editais das `chaves` nas UFs dos critérios, numa consulta só, sem filtro de aberto,
-    linha ou modalidade (como `obter_edital`)."""
+    linha ou modalidade (como `obter_edital`).
+
+    `com_etapa_de_qualquer_uf`: o edital com etapa de acompanhamento vem também de UF fora dos
+    critérios (o quadro: a triagem dele fica presa enquanto houver etapa, e é lá que se desfaz).
+    """
     if not chaves:
         return []
+    na_uf: ColumnElement[bool] = Edital.uf.in_(criterios.ufs)
+    if com_etapa_de_qualquer_uf:
+        na_uf = or_(na_uf, Acompanhamento.etapa.is_not(None))
     colunas, lateral = _colunas_analise(modelo_analise)
     consulta = (
         select(
             *_COLUNAS_RESUMO,
             *_COLUNAS_TRIAGEM,
+            _coluna_adiado(None),
             *colunas,
             *_COLUNAS_DETALHE,
             *_rotulos(_casamentos(criterios)),
         )
         .select_from(_origem(lateral))
         .where(tuple_(Edital.fonte, Edital.id_na_fonte).in_(chaves))
-        .where(Edital.uf.in_(criterios.ufs))
+        .where(na_uf)
         .order_by(Edital.data_encerramento_proposta.asc().nulls_last(), Edital.id_na_fonte)
     )
     return [_detalhe(linha, criterios) for linha in sessao.execute(consulta)]
@@ -791,6 +890,7 @@ def listar_abertos(
         select(
             *_COLUNAS_RESUMO,
             *_COLUNAS_TRIAGEM,
+            _coluna_adiado(None),
             *colunas,
             *_COLUNAS_DETALHE,
             *_rotulos(_casamentos(criterios)),

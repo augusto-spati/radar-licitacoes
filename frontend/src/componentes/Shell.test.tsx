@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import {cleanup, screen} from '@testing-library/react';
+import {cleanup, screen, within} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {fonteFalsa, renderizar} from '../testes/apoio';
 import {Shell} from './Shell';
@@ -10,7 +10,8 @@ describe('selo do Shell', () => {
   it('mostra a hora da última atualização em Brasília, lendo o status uma vez', async () => {
     const status = vi.fn(async () => ({atualizado_em: '2026-11-26T16:09:37Z'}));
     renderizar(<Shell>conteúdo</Shell>, {fonte: fonteFalsa({status})});
-    expect(await screen.findByText('atualizado às 13:09')).toBeTruthy();
+    const selo = await screen.findByRole('link', {name: 'atualizado às 13:09'});
+    expect(selo.getAttribute('href')).toBe('/saude');
     expect(status).toHaveBeenCalledTimes(1);
   });
 
@@ -26,5 +27,56 @@ describe('selo do Shell', () => {
     renderizar(<Shell>conteúdo</Shell>, {fonte: fonteFalsa({status})});
     expect(await screen.findByText('—')).toBeTruthy();
     expect(screen.queryByText('sem atualização')).toBeNull();
+  });
+});
+
+describe('menu lateral do Shell', () => {
+  it('tem Hoje, Editais e Acompanhamento no topo, a seção Prospecção e, no fim, Sistema e o selo', async () => {
+    renderizar(<Shell>conteúdo</Shell>, {fonte: fonteFalsa()});
+    const nav = screen.getByRole('navigation');
+    await within(nav).findByText('sem atualização');
+    const nomes = within(nav)
+      .getAllByRole('link')
+      .map(link => link.textContent);
+    expect(nomes).toEqual([
+      'Radar FR',
+      'Hoje',
+      'Editais',
+      'Acompanhamento',
+      'Vai sair',
+      'Contratos a vencer',
+      'Mercado',
+      'Diários oficiais',
+      'Saúde das coletas',
+      'sem atualização',
+    ]);
+    expect(within(nav).getByText('Prospecção')).toBeTruthy();
+    expect(within(nav).getByText('Sistema')).toBeTruthy();
+  });
+
+  it('marca Hoje em / e Editais com um edital aberto', () => {
+    renderizar(<Shell>conteúdo</Shell>, {fonte: fonteFalsa()});
+    expect(screen.getByRole('link', {name: 'Hoje'}).getAttribute('aria-current')).toBe('page');
+    cleanup();
+    renderizar(<Shell>conteúdo</Shell>, {fonte: fonteFalsa(), endereco: '/edital/pncp~1', padrao: '/edital/:id'});
+    expect(screen.getByRole('link', {name: 'Editais'}).getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('link', {name: 'Hoje'}).getAttribute('aria-current')).toBeNull();
+  });
+
+  it('marca Acompanhamento em /acompanhamento', () => {
+    renderizar(<Shell>conteúdo</Shell>, {
+      fonte: fonteFalsa(),
+      endereco: '/acompanhamento?visao=lista',
+      padrao: '/acompanhamento',
+    });
+    const item = screen.getByRole('link', {name: 'Acompanhamento'});
+    expect(item.getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('link', {name: 'Editais'}).getAttribute('aria-current')).toBeNull();
+  });
+
+  it('marca Saúde das coletas em /saude', () => {
+    renderizar(<Shell>conteúdo</Shell>, {fonte: fonteFalsa(), endereco: '/saude', padrao: '/saude'});
+    const item = screen.getByRole('link', {name: 'Saúde das coletas'});
+    expect(item.getAttribute('aria-current')).toBe('page');
   });
 });

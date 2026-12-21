@@ -10,6 +10,7 @@ from radar.editais.filtro import (
     DIAS_RETA_FINAL,
     FUSO,
     EditalResumo,
+    fora_da_fila,
     limite_encerra_em,
 )
 
@@ -56,6 +57,10 @@ def separar_painel(
     contador e a Lista filtrada darem o mesmo número. Cada edital cai numa seção só; o triado
     nunca vai para Decidir/Mais adiante, e "Não vamos" só aparece na última seção. Cada seção
     mantém a ordem da entrada; os "Não vamos" recentes seguem por `alterado_em`.
+
+    O edital adiado ("ver depois") que está fora da fila (`fora_da_fila`) não entra em Decidir,
+    em Mais adiante nem em `novos`, como não entra na Lista com `triagem=sem`; continua contado
+    em `abertos` (a Lista sem recorte o mostra, com `adiado_ate`).
     """
     corte_reta = limite_encerra_em(agora, DIAS_RETA_FINAL)
     corte_decidir = limite_encerra_em(agora, DIAS_DECIDIR)
@@ -75,6 +80,8 @@ def separar_painel(
             else:
                 acompanhando.append(edital)
             continue
+        if fora_da_fila(edital, agora):
+            continue
         if considerar_veredito and edital.veredito == "inapto":
             continue
         (decidir if prazo is not None and prazo < corte_decidir else adiante).append(edital)
@@ -90,7 +97,10 @@ def separar_painel(
         secoes=secoes,
         reta_final=len(reta),
         decidir=len(decidir),
-        novos=sum(e.triagem is None and eh_novo(e.primeiro_visto_em, agora) for e in editais),
+        novos=sum(
+            e.triagem is None and not fora_da_fila(e, agora) and eh_novo(e.primeiro_visto_em, agora)
+            for e in editais
+        ),
         abertos=len(editais) - len(nao_vamos),
     )
 

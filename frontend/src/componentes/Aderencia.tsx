@@ -1,19 +1,30 @@
+import {createContext, type ReactNode, useContext, useState} from 'react';
+import {Flag} from 'lucide-react';
 import {Banner} from '@astryxdesign/core/Banner';
+import {Button} from '@astryxdesign/core/Button';
 import {Collapsible} from '@astryxdesign/core/Collapsible';
+import {Icon} from '@astryxdesign/core/Icon';
 import {Link} from '@astryxdesign/core/Link';
 import {List, ListItem} from '@astryxdesign/core/List';
-import {VStack} from '@astryxdesign/core/Stack';
+import {RadioList, RadioListItem} from '@astryxdesign/core/RadioList';
+import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Heading, Text} from '@astryxdesign/core/Text';
+import {TextArea} from '@astryxdesign/core/TextArea';
+import {useToast} from '@astryxdesign/core/Toast';
 import {Token} from '@astryxdesign/core/Token';
+import {mensagemDoErro} from '../dados/fonteApi';
+import {useFonte} from '../dados/FonteContext';
 import {formatarDataHora, linkHttp, nomeCampo, textoDoPrazo} from '../dados/formatos';
 import type {
   Analise,
+  Contestacao,
   DocumentoAnalise,
   ItemAnalise,
   PrazoProcesso,
   RiscoAnalise,
 } from '../dados/tipos';
 import type {Carga} from '../dados/useCarga';
+import {DialogoFormulario} from './DialogoFormulario';
 import {Carregando, ErroAoCarregar} from './EstadoCarga';
 
 type Veredito = Analise['veredito'];
@@ -101,8 +112,179 @@ const VERIFICACOES: Record<Exclude<ItemAnalise['verificacao'], ''>, string> = {
 // Selo do que a IA leu sem acerto medido: nunca aparece como dado firme.
 const A_CONFERIR = <Token label="A conferir" size="sm" color="gray" />;
 
+// "A análise está errada": os mesmos limites do back (radar.editais.modelos).
+const MAX_TRECHO = 500;
+const MAX_TEXTO = 500;
+type Tipo = Contestacao['tipo'];
+const TIPOS: Record<Tipo, string> = {
+  errado: 'A leitura está errada',
+  faltou: 'Faltou uma exigência',
+};
+const ehTipo = (v: string): v is Tipo => Object.hasOwn(TIPOS, v);
+const NAO_MUDA_O_VEREDITO =
+  'Viu um erro na leitura? "Está errado" registra o ponto para a conferência; o veredito não muda.';
+const FALHA_AO_CONTESTAR = 'Não foi possível registrar. Tente de novo.';
+
+/**
+ * O trecho do item como vai na contestação: a API recusa acima de 500 caracteres, então ele é
+ * cortado (e aparado, como ela grava). É também a âncora que casa a contestação com o item.
+ */
+export const trechoContestado = (trecho: string | null): string =>
+  (trecho ?? '').trim().slice(0, MAX_TRECHO).trim();
+
+const ehDoItem = (c: Contestacao, item: ItemAnalise): boolean =>
+  c.campo === item.campo && c.trecho === trechoContestado(item.trecho);
+
+// Uma pessoa contestando de novo o mesmo ponto só troca o texto (como na API).
+const mesmoPonto = (a: Contestacao, b: Contestacao): boolean =>
+  a.campo === b.campo && a.trecho === b.trecho && a.tipo === b.tipo && a.por === b.por;
+
+/** Quem apontou, quando e o quê, em uma linha. */
+const textoDaContestacao = (c: Contestacao): string =>
+  `${c.por}, ${formatarDataHora(c.em)}: ${TIPOS[c.tipo]}${c.texto ? ` — ${c.texto}` : ''}`;
+
+type Contestar = {de: (item: ItemAnalise) => Contestacao[]; abrir: (item: ItemAnalise) => void};
+// Sem provedor (a análise mostrada fora do edital), as exigências ficam só de leitura.
+const ContextoContestar = createContext<Contestar | null>(null);
+
+type PropsDialogoContestar = {
+  item: ItemAnalise;
+  /** Grava; devolve a frase da falha, ou null quando deu certo. */
+  aoEnviar: (tipo: Tipo, texto: string | null) => Promise<string | null>;
+  aoFechar: () => void;
+};
+
+function DialogoContestar({item, aoEnviar, aoFechar}: PropsDialogoContestar) {
+  const [tipo, setTipo] = useState<Tipo>('errado');
+  const [texto, setTexto] = useState('');
+  const [recusa, setRecusa] = useState<string | null>(null);
+  const [gravando, setGravando] = useState(false);
+  const enviar = async () => {
+    const limpo = texto.trim();
+    if (limpo.length > MAX_TEXTO) {
+      setRecusa(`O texto pode ter até ${MAX_TEXTO} caracteres (este tem ${limpo.length}).`);
+      return;
+    }
+    // A API não aceita "faltou" sem dizer o quê (nem trecho nem texto).
+    if (tipo === 'faltou' && limpo === '' && trechoContestado(item.trecho) === '') {
+      setRecusa('Diga qual exigência faltou.');
+      return;
+    }
+    setGravando(true);
+    const falha = await aoEnviar(tipo, limpo === '' ? null : limpo);
+    setGravando(false);
+    if (falha === null) aoFechar();
+    else setRecusa(falha);
+  };
+  return (
+    <DialogoFormulario
+      titulo="A análise está errada"
+      subtitulo={`${nomeCampo(item.campo)}. Fica registrado para a conferência; o veredito não muda.`}
+      rotuloConfirmar="Registrar"
+      aoConfirmar={() => void enviar()}
+      aoFechar={aoFechar}
+      ocupado={gravando}>
+      <VStack gap={4}>
+        <RadioList
+          label="O que está errado?"
+          value={tipo}
+          onChange={valor => setTipo(ehTipo(valor) ? valor : 'errado')}>
+          {(Object.keys(TIPOS) as Tipo[]).map(t => (
+            <RadioListItem key={t} value={t} label={TIPOS[t]} />
+          ))}
+        </RadioList>
+        <TextArea
+          label="O que você viu"
+          isOptional
+          value={texto}
+          onChange={novo => {
+            setTexto(novo);
+            setRecusa(null);
+          }}
+          maxLength={MAX_TEXTO}
+          htmlMaxLength={MAX_TEXTO}
+          rows={3}
+          width="100%"
+          status={recusa === null ? undefined : {type: 'error', message: recusa}}
+        />
+      </VStack>
+    </DialogoFormulario>
+  );
+}
+
+/** As contestações feitas nesta tela e como acrescentar uma (a que a API acabou de gravar). */
+export type ContestacoesNovas = {lista: Contestacao[]; juntar: (gravada: Contestacao) => void};
+
+/**
+ * O estado das contestações feitas agora. Mora em quem carrega a análise (a página do edital),
+ * não na aba: a análise é carregada uma vez, e o que foi apontado não pode sumir ao trocar de
+ * aba e voltar.
+ */
+export function useContestacoesNovas(): ContestacoesNovas {
+  const [lista, setLista] = useState<Contestacao[]>([]);
+  const juntar = (gravada: Contestacao) =>
+    setLista(atual => [...atual.filter(c => !mesmoPonto(c, gravada)), gravada]);
+  return {lista, juntar};
+}
+
+type PropsContestacoes = {
+  id: string;
+  analise: Analise;
+  novas: ContestacoesNovas;
+  children: ReactNode;
+};
+
+/**
+ * Dá às exigências a ação "Está errado" e as contestações já registradas (as da análise e as
+ * feitas agora), e mostra, no fim, as que não casam com nenhuma exigência.
+ */
+function ContestacoesDaAnalise({id, analise, novas: {lista: novas, juntar}, children}: PropsContestacoes) {
+  const fonte = useFonte();
+  const mostrar = useToast();
+  const [contestando, setContestando] = useState<ItemAnalise | null>(null);
+  const antigas = (analise.contestacoes ?? []).filter(c => !novas.some(n => mesmoPonto(n, c)));
+  const todas = [...antigas, ...novas];
+  const outras = todas.filter(c => !analise.itens.some(item => ehDoItem(c, item)));
+
+  const enviar = (item: ItemAnalise) => (tipo: Tipo, texto: string | null) =>
+    fonte.contestar(id, {campo: item.campo, trecho: trechoContestado(item.trecho), tipo, texto}).then(
+      gravada => {
+        juntar(gravada);
+        mostrar({body: 'Registrado para a conferência. O veredito não muda.', uniqueID: `contestar-${id}`});
+        return null;
+      },
+      // O teto de contestações (409) chega com a frase da API.
+      (erro: unknown) => mensagemDoErro(erro, FALHA_AO_CONTESTAR),
+    );
+
+  return (
+    <ContextoContestar
+      value={{de: item => todas.filter(c => ehDoItem(c, item)), abrir: setContestando}}>
+      {children}
+      {outras.length > 0 && (
+        <VStack gap={1}>
+          <Heading level={3}>Outras observações sobre a análise</Heading>
+          {outras.map((c, i) => (
+            <Text key={i} type="supporting">
+              {`${nomeCampo(c.campo)} · ${textoDaContestacao(c)}`}
+            </Text>
+          ))}
+        </VStack>
+      )}
+      {contestando !== null && (
+        <DialogoContestar
+          item={contestando}
+          aoEnviar={enviar(contestando)}
+          aoFechar={() => setContestando(null)}
+        />
+      )}
+    </ContextoContestar>
+  );
+}
+
 function Exigencia({item}: {item: ItemAnalise}) {
   const {rotulo, cor} = SITUACOES[item.situacao];
+  const contestar = useContext(ContextoContestar);
   return (
     <ListItem
       align="start"
@@ -120,6 +302,23 @@ function Exigencia({item}: {item: ItemAnalise}) {
               {VERIFICACOES[item.verificacao]}
             </Text>
           ) : null}
+          {contestar?.de(item).map((c, i) => (
+            <Text key={i} type="supporting" weight="semibold">
+              {`Apontado por ${textoDaContestacao(c)}`}
+            </Text>
+          ))}
+          {contestar !== null && (
+            <HStack gap={2}>
+              <Button
+                label={`Está errado: ${nomeCampo(item.campo)}`}
+                variant="ghost"
+                size="sm"
+                icon={<Icon icon={Flag} size="sm" />}
+                onClick={() => contestar.abrir(item)}>
+                Está errado
+              </Button>
+            </HStack>
+          )}
         </VStack>
       }
     />
@@ -171,6 +370,11 @@ function Resultado({analise}: {analise: Analise}) {
         description={`${analise.aviso}${incompleta}`}
         collapsible={false}
       />
+      {analise.itens.length > 0 && (
+        <Text type="supporting" color="secondary">
+          {NAO_MUDA_O_VEREDITO}
+        </Text>
+      )}
       {medidos.length === 0 ? (
         <Text type="body" color="secondary">
           {aConferir === 0
@@ -338,10 +542,17 @@ function RiscosPagamento({analise}: {analise: Analise}) {
   );
 }
 
-type Props = {carga: Carga<Analise | null>; onTentarDeNovo: () => void};
+type Props = {
+  /** O `id_publico` do edital, para registrar "a análise está errada". */
+  id: string;
+  carga: Carga<Analise | null>;
+  onTentarDeNovo: () => void;
+  /** As contestações feitas nesta tela (`useContestacoesNovas`, em quem carrega a análise). */
+  novas: ContestacoesNovas;
+};
 
 /** Bloco "Aderência à FR" do detalhe: o resultado da análise por IA, quando há. */
-export function Aderencia({carga, onTentarDeNovo}: Props) {
+export function Aderencia({id, carga, onTentarDeNovo, novas}: Props) {
   return (
     <VStack gap={2}>
       <Heading level={2}>Aderência à FR</Heading>
@@ -360,7 +571,9 @@ export function Aderencia({carga, onTentarDeNovo}: Props) {
           </Text>
         ) : (
           <VStack gap={4}>
-            <Resultado analise={carga.dados} />
+            <ContestacoesDaAnalise id={id} analise={carga.dados} novas={novas}>
+              <Resultado analise={carga.dados} />
+            </ContestacoesDaAnalise>
             <RiscosPagamento analise={carga.dados} />
           </VStack>
         ))}

@@ -77,7 +77,7 @@ describe('VaiSair', () => {
     expect(endereco()).toContain('meses=24');
     await vi.waitFor(() => expect(pedidos.at(-1)?.meses).toBe(24));
 
-    fireEvent.click(screen.getByRole('button', {name: 'Só os que ainda não viraram edital'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Ainda sem edital'}));
     expect(endereco()).toContain('previstos=true');
     await vi.waitFor(() => expect(pedidos.at(-1)?.previstos).toBe(true));
   });
@@ -95,7 +95,7 @@ describe('VaiSair', () => {
     montar(ITENS);
     await screen.findByText(/Obras de Setorização/);
 
-    fireEvent.click(screen.getByRole('button', {name: 'Baixar CSV'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Exportar CSV'}));
 
     expect(criar).toHaveBeenCalledOnce();
     expect(clique).toHaveBeenCalledOnce();
@@ -106,9 +106,15 @@ describe('VaiSair', () => {
   it('sem itens, diz que não há nada previsto e desliga o CSV', async () => {
     montar([]);
     expect(await screen.findByText('Nada previsto com esses filtros')).toBeTruthy();
-    const botao = screen.getByRole('button', {name: 'Baixar CSV'});
+    const botao = screen.getByRole('button', {name: 'Exportar CSV'});
     expect(botao.getAttribute('aria-disabled') === 'true' || botao.hasAttribute('disabled')).toBe(
       true,
     );
+  });
+
+  it('a aba "Vai sair" vem marcada entre as de prospecção', async () => {
+    montar([]);
+    expect(await screen.findByRole('link', {name: 'Vai sair', current: true})).toBeTruthy();
+    expect(screen.getByRole('link', {name: 'Mercado'}).getAttribute('aria-current')).toBeNull();
   });
 });

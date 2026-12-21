@@ -95,45 +95,45 @@ function Orgao({k}: {k: Contrato}) {
 
 // Empresa e órgão dividem o espaço; os números ficam na largura deles, sem quebrar.
 const COLUNAS: TableColumn<Concorrente>[] = [
-  {key: 'nome', header: 'Empresa', width: proportional(3, {minWidth: 160}), renderCell: c => c.nome},
+  {key: 'nome', header: 'Empresa', width: proportional(16, {minWidth: 160}), renderCell: c => c.nome},
   {
     key: 'vitorias',
     header: 'Vitórias',
     align: 'end',
-    width: proportional(1, {minWidth: 64}),
+    width: proportional(6.4, {minWidth: 64}),
     renderCell: c => numero(String(c.vitorias)),
   },
   {
     key: 'desconto_mediano',
     header: 'Desconto mediano',
     align: 'end',
-    width: proportional(1.2, {minWidth: 84}),
+    width: proportional(8.4, {minWidth: 84}),
     renderCell: c => numero(mediana(c)),
   },
   {
     key: 'orgao',
     header: 'Último contrato',
-    width: proportional(3, {minWidth: 140}),
+    width: proportional(14, {minWidth: 140}),
     renderCell: c => <Orgao k={c.ultimo} />,
   },
   {
     key: 'data',
     header: 'Resultado',
-    width: proportional(1.2, {minWidth: 84}),
+    width: proportional(8.4, {minWidth: 84}),
     renderCell: c => numero(c.ultimo.data === null ? '—' : formatarData(c.ultimo.data)),
   },
   {
     key: 'homologado',
     header: 'Homologado',
     align: 'end',
-    width: proportional(1.2, {minWidth: 92}),
+    width: proportional(9.2, {minWidth: 92}),
     renderCell: c => numero(formatarValor(c.ultimo.valor_homologado)),
   },
   {
     key: 'desconto',
     header: 'Desconto',
     align: 'end',
-    width: proportional(1, {minWidth: 72}),
+    width: proportional(8.8, {minWidth: 88}),
     renderCell: c => numero(c.ultimo.desconto === null ? '—' : formatarPercentual(c.ultimo.desconto)),
   },
 ];
