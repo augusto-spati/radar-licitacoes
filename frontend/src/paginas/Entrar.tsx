@@ -9,6 +9,7 @@ import {Heading, Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {colorVars} from '@astryxdesign/core/theme/tokens.stylex';
 import {confirmarCodigo, enviarCodigo, loginReal, type Desafio} from '../dados/sessao';
+import {useEscuro} from '../dados/tema';
 
 const MARCA = 'Radar FR';
 const FRASE = 'Os editais de saneamento que valem a pena, antes do prazo acabar.';
@@ -19,24 +20,21 @@ const APOIO = [
   'A análise das exigências de cada edital, com o documento e a página de onde saiu.',
 ];
 
-const ESCURO = '@media (prefers-color-scheme: dark)';
 
 const estilos = stylex.create({
   // A página inteira é do login: sem moldura, ocupa a altura da janela.
   pagina: {minHeight: '100dvh', backgroundColor: colorVars['--color-background-body']},
   // Painel da marca, só com tokens do tema. No claro, a cor de destaque com o texto feito para
   // ela. No escuro esse par é quase branco, e meia tela clara desfaz o tema escuro: lá o painel
-  // usa a cor de superfície (a do menu do sistema), com o texto primário. O tema segue o
-  // claro/escuro do sistema, que é o que a consulta de mídia lê.
-  marca: {
-    backgroundColor: {
-      default: colorVars['--color-accent'],
-      [ESCURO]: colorVars['--color-background-surface'],
-    },
-    color: {
-      default: colorVars['--color-on-accent'],
-      [ESCURO]: colorVars['--color-text-primary'],
-    },
+  // usa a cor de superfície (a do menu do sistema), com o texto primário. Qual dos dois vale
+  // vem de `useEscuro`, que respeita o tema escolhido no menu e, no automático, o do sistema.
+  marcaClara: {
+    backgroundColor: colorVars['--color-accent'],
+    color: colorVars['--color-on-accent'],
+  },
+  marcaEscura: {
+    backgroundColor: colorVars['--color-background-surface'],
+    color: colorVars['--color-text-primary'],
   },
   metade: {flexGrow: 1, flexBasis: 0, minWidth: 0},
 });
@@ -56,6 +54,7 @@ export function Entrar() {
   const [desafio, setDesafio] = useState<Desafio | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aguardando, setAguardando] = useState(false);
+  const corDaMarca = useEscuro() ? estilos.marcaEscura : estilos.marcaClara;
   // Sem `matchMedia` vale o desktop.
   const estreita = useMediaQuery('(max-width: 899px)');
 
@@ -173,7 +172,7 @@ export function Entrar() {
   if (estreita) {
     return (
       <VStack role="main" xstyle={estilos.pagina}>
-        <VStack gap={1} padding={6} xstyle={estilos.marca}>
+        <VStack gap={1} padding={6} xstyle={corDaMarca}>
           {marca}
           <Text color="inherit">{FRASE}</Text>
         </VStack>
@@ -185,7 +184,7 @@ export function Entrar() {
   }
   return (
     <HStack role="main" vAlign="stretch" xstyle={estilos.pagina}>
-      <VStack padding={10} hAlign="center" xstyle={[estilos.metade, estilos.marca]}>
+      <VStack padding={10} hAlign="center" xstyle={[estilos.metade, corDaMarca]}>
         <VStack gap={10} height="100%" width="100%" maxWidth={480}>
           {marca}
           <VStack gap={8} vAlign="center" height="100%">

@@ -33,3 +33,10 @@ Estão no `frontend/CLAUDE.md`: toda página com moldura usa `CabecalhoPagina` e
 - **Backend**: `test_id_com_caractere_invalido_nao_derruba`, nas 21 rotas com `{id_publico:path}`.
 - **Front**: `CabecalhoPagina` e `BarraFiltros`; o login sem menu e as outras páginas com ele (`App.test.tsx`); a ordem da prévia; a faixa de prazos ao registrar e desfazer resultado.
 - **E2E**: `/entrar` sem menu e, depois de entrar, o Hoje com ele; foco visível no login; a primeira coluna das tabelas na linha do título; a triagem da prévia sem rolar em 1366×768. Os prints do menu foram regerados (o selo do rodapé mudou de lugar).
+
+## Seletor de tema
+
+O sistema seguia só o tema do computador e não havia onde trocar. O rodapé do menu ganhou um seletor com três opções (automático, claro e escuro). A escolha fica no armazenamento local do navegador (`radar.tema`), não na conta: vale por aparelho. O `App` passa o modo ao `Theme` do Astryx e o expõe por `TemaContext`; o painel da marca do login usa `useEscuro`, que respeita a escolha e, no automático, o sistema (antes lia só a consulta de mídia e ficaria claro com o tema escuro escolhido à mão). O login não mostra o seletor.
+
+Na mesma passada: o selo "novo" ganhou cor própria (era o mesmo azul das linhas de serviço), "Edital alterado" virou "alterado" no quadro, como na fila e na tabela, e o filtro "Só os que ainda não viraram edital" do Vai sair virou "Ainda sem edital", para a barra caber numa linha.
+

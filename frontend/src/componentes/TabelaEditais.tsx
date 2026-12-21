@@ -292,7 +292,7 @@ export function TabelaEditais({
             </Text>
             {e.municipio_do_edital && <SeloAConferir dado="local" />}
             {t === null && ehNovo(e.primeiro_visto_em, agora) && (
-              <Token label="novo" size="sm" color="blue" />
+              <Token label="novo" size="sm" color="teal" />
             )}
             <SeloAlterado mudouEm={e.mudou_em} agora={agora} />
             {t === null && <SeloAdiado ate={adiadoAte(e)} />}

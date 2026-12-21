@@ -9,6 +9,7 @@ import {neutralTheme} from '@astryxdesign/theme-neutral/built';
 import {Carregando} from './componentes/EstadoCarga';
 import {PaletaComandos} from './componentes/PaletaComandos';
 import {Shell} from './componentes/Shell';
+import {TemaContext, useTemaGuardado} from './dados/tema';
 import {rotas} from './rotas';
 
 type PropsDoLink = Omit<ComponentProps<typeof Link>, 'to'> & {href?: string};
@@ -63,15 +64,19 @@ function Paginas() {
 // O catálogo pt-BR traduz também os textos internos do Astryx
 // ("pular para o conteúdo", botão do menu no celular).
 export function App() {
+  // O tema escolhido no menu (claro, escuro ou o do sistema), guardado neste navegador.
+  const tema = useTemaGuardado();
   return (
     <InternationalizationProvider locale="pt-BR" messages={{'pt-BR': ptBR}}>
-      <Theme theme={neutralTheme}>
+      <Theme theme={neutralTheme} mode={tema.tema}>
         {/* Os avisos (useToast) saem no viewport deste provedor, não no de reserva. */}
         <LayerProvider>
           <HashRouter>
             <TituloDaAba />
             <LinkProvider component={LinkDoRoteador}>
-              <Paginas />
+              <TemaContext value={tema}>
+                <Paginas />
+              </TemaContext>
             </LinkProvider>
           </HashRouter>
         </LayerProvider>

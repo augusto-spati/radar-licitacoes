@@ -69,7 +69,7 @@ function Selos({edital, agora, comAderencia, triado, adiadoAte}: PropsSelos) {
       {edital.valor_do_edital && <SeloAConferir dado="valor" />}
       {edital.municipio_do_edital && <SeloAConferir dado="local" />}
       {!triado && ehNovo(edital.primeiro_visto_em, agora) && (
-        <Token label="novo" size="sm" color="blue" />
+        <Token label="novo" size="sm" color="teal" />
       )}
       <SeloAlterado mudouEm={edital.mudou_em} agora={agora} />
       {/* Adiado que continua na fila: voltou pela regra dos 7 dias. Triar apaga o adiamento. */}

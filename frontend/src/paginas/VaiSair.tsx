@@ -136,7 +136,7 @@ export function VaiSair() {
               />
               <FiltrosEditais {...linhaEUfs} />
               <ToggleButton
-                label="Só os que ainda não viraram edital"
+                label="Ainda sem edital"
                 size="lg"
                 isPressed={soPrevistos}
                 onPressedChange={marcado => mudar('previstos', marcado ? ['true'] : [])}

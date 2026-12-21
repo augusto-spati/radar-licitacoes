@@ -106,7 +106,7 @@ describe('Acompanhamento', () => {
     const barra = rede.getByRole('progressbar');
     expect(barra.getAttribute('aria-valuenow')).toBe('4');
     expect(barra.getAttribute('aria-valuemax')).toBe('6');
-    expect(rede.getByText('Edital alterado')).toBeTruthy();
+    expect(rede.getByText('alterado')).toBeTruthy();
     expect(rede.getByRole('link', {name: 'Rede de esgoto'}).getAttribute('href')).toBe(
       '/edital/pncp~Rede%20de%20esgoto',
     );

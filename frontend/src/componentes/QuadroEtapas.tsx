@@ -90,7 +90,7 @@ function Situacao({cartao}: {cartao: CartaoAcompanhamento}) {
           color={resultado === 'vencemos' ? 'green' : 'red'}
         />
       )}
-      {cartao.alterado && <Token label="Edital alterado" size="sm" color="orange" />}
+      {cartao.alterado && <Token label="alterado" size="sm" color="orange" />}
     </HStack>
   );
 }

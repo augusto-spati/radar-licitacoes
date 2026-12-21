@@ -2,10 +2,12 @@ import type {ReactNode} from 'react';
 import {useLocation} from 'react-router';
 import {AppShell} from '@astryxdesign/core/AppShell';
 import {Link} from '@astryxdesign/core/Link';
+import {Selector} from '@astryxdesign/core/Selector';
 import {SideNav, SideNavHeading, SideNavItem, SideNavSection} from '@astryxdesign/core/SideNav';
-import {HStack} from '@astryxdesign/core/Stack';
+import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {useFonte} from '../dados/FonteContext';
 import {formatarHora} from '../dados/formatos';
+import {ROTULOS_TEMA, ehTema, useTema} from '../dados/tema';
 import type {Status} from '../dados/tipos';
 import {type Carga, useCarga} from '../dados/useCarga';
 import {type Rota, rotas} from '../rotas';
@@ -33,6 +35,34 @@ function Selo() {
         {texto}
       </Link>
     </HStack>
+  );
+}
+
+const OPCOES_DE_TEMA = Object.entries(ROTULOS_TEMA).map(([value, label]) => ({value, label}));
+
+// Claro, escuro ou o do sistema: a escolha vale para este navegador.
+function SeletorDeTema() {
+  const {tema, mudar} = useTema();
+  return (
+    <Selector
+      label="Tema"
+      isLabelHidden
+      variant="ghost"
+      size="sm"
+      value={tema}
+      onChange={valor => mudar(ehTema(valor) ? valor : 'system')}
+      options={OPCOES_DE_TEMA}
+    />
+  );
+}
+
+/** Rodapé do menu: o tema e o selo de atualização. */
+function Rodape() {
+  return (
+    <VStack gap={1}>
+      <SeletorDeTema />
+      <Selo />
+    </VStack>
   );
 }
 
@@ -72,7 +102,7 @@ export function Shell({children}: Props) {
       sideNav={
         <SideNav
           header={<SideNavHeading heading="Radar FR" headingHref="/" />}
-          footer={<Selo />}>
+          footer={<Rodape />}>
           <SideNavSection title="Navegação principal" isHeaderHidden>
             {itens(principais, pathname)}
           </SideNavSection>

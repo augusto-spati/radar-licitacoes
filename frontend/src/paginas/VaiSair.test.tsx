@@ -77,7 +77,7 @@ describe('VaiSair', () => {
     expect(endereco()).toContain('meses=24');
     await vi.waitFor(() => expect(pedidos.at(-1)?.meses).toBe(24));
 
-    fireEvent.click(screen.getByRole('button', {name: 'Só os que ainda não viraram edital'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Ainda sem edital'}));
     expect(endereco()).toContain('previstos=true');
     await vi.waitFor(() => expect(pedidos.at(-1)?.previstos).toBe(true));
   });
