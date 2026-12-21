@@ -34,6 +34,7 @@ from sqlalchemy import select, tuple_, update
 from sqlalchemy.dialects.postgresql import distinct_on, insert
 from sqlalchemy.orm import Session
 
+from radar.analise.comparacao import MOTIVO_SEM_DADO_NO_PERFIL
 from radar.analise.modelos import AnaliseEdital, PerfilEmpresa, PerfilEmpresaHistorico
 from radar.analise.perfil import DadosPerfil, Perfil, carregar_perfil_de
 from radar.analise.perfil_resumo import gravar_perfil_resumo
@@ -205,13 +206,15 @@ def marcar_recomparado(sessao: Session, alterado_em: datetime, agora: datetime) 
 def pendencias_do_perfil(
     sessao: Session, chaves: Collection[tuple[str, str]], modelo: str | None
 ) -> list[Pendencia]:
-    """O que os editais de `chaves` pedem e a análise não conseguiu decidir: por `campo`, quantos
-    editais têm item com `situacao = 'verificar'` na análise mais nova do `modelo`, do mais
-    pedido para o menos (empate: ordem do nome do campo).
+    """O que os editais de `chaves` pedem e o perfil não informa: por `campo`, quantos editais
+    têm, na análise mais nova do `modelo`, item com `situacao = 'verificar'` cujo `motivo` começa
+    com `MOTIVO_SEM_DADO_NO_PERFIL` (o motivo pode ter sufixo: conflito, consórcio, campo não
+    medido). Do mais pedido para o menos (empate: ordem do nome do campo).
 
-    Quem chama escolhe os editais (a API passa os abertos: `analise` não conhece `edital`). Não
-    depende de haver perfil no banco: vem das análises. `verificar` é o que a comparação grava
-    quando o perfil não informa o dado, e também quando o próprio edital é ambíguo.
+    `verificar` por outro motivo não é pendência do perfil: divergência entre documentos, trecho
+    ambíguo, valor exigido sem número, atestado a conferir. Quem chama escolhe os editais (a
+    API passa os abertos: `analise` não conhece `edital`). Não depende de haver perfil no
+    banco: vem das análises.
     """
     if modelo is None or not chaves:
         return []
@@ -242,11 +245,14 @@ def pendencias_do_perfil(
 
 
 def _campos_em_verificar(itens: Any) -> set[str]:
-    """Os campos com algum item em `verificar` (um edital conta uma vez por campo). O JSONB é
-    lido com cuidado: item fora do formato é ignorado."""
+    """Os campos com algum item em `verificar` por falta de dado no perfil (um edital conta uma
+    vez por campo). O JSONB é lido com cuidado: item fora do formato é ignorado."""
     campos: set[str] = set()
     for item in itens if isinstance(itens, list) else []:
         if not isinstance(item, dict) or item.get("situacao") != "verificar":
+            continue
+        motivo = item.get("motivo")
+        if not isinstance(motivo, str) or not motivo.startswith(MOTIVO_SEM_DADO_NO_PERFIL):
             continue
         campo = item.get("campo")
         if isinstance(campo, str) and campo.strip():

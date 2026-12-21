@@ -21,6 +21,7 @@ from test_api import (
 )
 
 from radar.analise import (
+    MOTIVO_SEM_DADO_NO_PERFIL,
     AnaliseEdital,
     DadosPerfil,
     PerfilEmpresa,
@@ -437,10 +438,14 @@ def test_log_leva_o_sub_e_os_nomes_dos_campos_nunca_os_valores(
 # ---------- pendências ----------
 
 
+SEM_DADO = "o perfil não informa"
+
+
 def _analise(
     sessao: Session,
     id_na_fonte: str,
     itens: list[tuple[str, str]],
+    motivo: str = SEM_DADO,
     criada_em: datetime = datetime(2026, 11, 27, 12, tzinfo=UTC),
     versao: str = "abc123def456",
     modelo: str = MODELO,
@@ -457,7 +462,7 @@ def _analise(
             exigencias={},
             comparacao={
                 "veredito": "verificar",
-                "itens": [{"campo": c, "situacao": s} for c, s in itens],
+                "itens": [{"campo": c, "situacao": s, "motivo": motivo} for c, s in itens],
             },
             trechos=0,
             trechos_invalidos=0,
@@ -530,12 +535,19 @@ def test_pendencias_ignoram_o_nao_vamos_e_item_malformado(ana: TestClient, sessa
         ],
     )
     _analise(sessao, "a/2026", [("consorcio", "verificar"), ("", "verificar")])
+    malformados = [
+        {"campo": "consorcio", "situacao": "verificar", "motivo": SEM_DADO},
+        7,
+        {"campo": "me_epp", "situacao": "verificar", "motivo": 5},
+        {"campo": "visita_tecnica", "situacao": "verificar"},
+        {"campo": 3, "situacao": "verificar", "motivo": SEM_DADO},
+        {"situacao": "verificar", "motivo": SEM_DADO},
+    ]
     sessao.execute(
         text(
-            "UPDATE analise_edital SET comparacao = comparacao || "
-            """'{"itens": [{"campo": "consorcio", "situacao": "verificar"}, 7, {"campo": 3, """
-            """"situacao": "verificar"}, {"situacao": "verificar"}]}'::jsonb"""
-        )
+            "UPDATE analise_edital SET comparacao = jsonb_build_object('itens', CAST(:i AS jsonb))"
+        ),
+        {"i": json.dumps(malformados)},
     )
     _analise(sessao, "fora/2026", [("me_epp", "verificar")])
     assert ana.put("/api/triagem/pncp~fora/2026", json={"estado": "nao_vamos"}).status_code == 200
@@ -543,6 +555,69 @@ def test_pendencias_ignoram_o_nao_vamos_e_item_malformado(ana: TestClient, sessa
     assert ana.get("/api/perfil/pendencias").json() == [
         {"campo": "consorcio", "rotulo": "Consórcio", "editais": 1}
     ]
+
+
+def test_pendencias_contam_so_o_que_o_perfil_nao_informa(ana: TestClient, sessao: Session) -> None:
+    registrar(
+        sessao,
+        [
+            _registro("a/2026", "Conserto de vazamento"),
+            _registro("b/2026", "Conserto de vazamento"),
+            _registro("c/2026", "Conserto de vazamento"),
+            _registro("d/2026", "Conserto de vazamento"),
+        ],
+    )
+    _analise(sessao, "a/2026", [("capital_social_minimo", "verificar")])
+    # O edital é que é ambíguo, não o perfil que está incompleto: não é pendência.
+    _analise(
+        sessao,
+        "b/2026",
+        [("capital_social_minimo", "verificar")],
+        motivo="o trecho não fala do assunto com clareza: confira",
+    )
+    _analise(
+        sessao,
+        "c/2026",
+        [("capital_social_minimo", "verificar")],
+        motivo="valor exigido sem número",
+    )
+    # Com sufixo (campo ainda não medido, consórcio, divergência): continua sendo falta de dado.
+    _analise(
+        sessao,
+        "d/2026",
+        [("capital_social_minimo", "verificar"), ("indice_lg", "verificar")],
+        motivo=f"{MOTIVO_SEM_DADO_NO_PERFIL} (campo ainda não medido: confira no edital)",
+    )
+
+    assert MOTIVO_SEM_DADO_NO_PERFIL == SEM_DADO
+    assert ana.get("/api/perfil/pendencias").json() == [
+        {"campo": "capital_social_minimo", "rotulo": "Capital social mínimo", "editais": 2},
+        {"campo": "indice_lg", "rotulo": "Liquidez geral (LG)", "editais": 1},
+    ]
+
+
+def test_a_comparacao_grava_o_motivo_que_as_pendencias_procuram() -> None:
+    from decimal import Decimal
+
+    from radar.analise import Exigencias, carregar_perfil
+    from radar.analise.comparacao import comparar
+    from radar.analise.exigencias import ValorEvidencia
+
+    perfil = carregar_perfil(RAIZ / "config" / "perfil.toml").model_copy(
+        update={"capital_social": None}
+    )
+    exigencias = Exigencias(
+        capital_social_minimo=ValorEvidencia(
+            numero=Decimal("250000"), trecho="capital social mínimo de R$ 250.000,00", pagina=1
+        )
+    )
+
+    [capital] = [
+        i for i in comparar(exigencias, perfil, False).itens if i.campo == "capital_social_minimo"
+    ]
+
+    assert capital.situacao == "verificar"
+    assert capital.motivo.startswith(MOTIVO_SEM_DADO_NO_PERFIL)
 
 
 def test_pendencias_sem_analise_nenhuma(ana: TestClient, sessao: Session) -> None:

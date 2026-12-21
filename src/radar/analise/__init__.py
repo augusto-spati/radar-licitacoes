@@ -36,7 +36,13 @@ from radar.analise.cache import (
     chave_cache,
     versao_prompt,
 )
-from radar.analise.comparacao import Comparacao, ItemComparacao, conter, veredito_dos_itens
+from radar.analise.comparacao import (
+    MOTIVO_SEM_DADO_NO_PERFIL,
+    Comparacao,
+    ItemComparacao,
+    conter,
+    veredito_dos_itens,
+)
 from radar.analise.comparacao import Situacao as SituacaoItem
 from radar.analise.conferencia import (
     AnaliseAmostra,
@@ -383,6 +389,7 @@ __all__ = [
     "avaliar",
     "carregar_config_ia",
     "AUTOR_IMPORTACAO",
+    "MOTIVO_SEM_DADO_NO_PERFIL",
     "AlteracaoPerfil",
     "DadosPerfil",
     "Pendencia",

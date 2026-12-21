@@ -84,7 +84,7 @@ class PendenciaPerfilOut(BaseModel):
     # O campo da comparação da análise (`capital_social_minimo`, `atestados`, `indice_lg`...).
     campo: str
     rotulo: str
-    # Quantos editais abertos têm o campo em "verificar".
+    # Quantos editais abertos têm o campo em "verificar" porque o perfil não informa o dado.
     editais: int
 
 

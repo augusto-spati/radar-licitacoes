@@ -8420,7 +8420,7 @@
     },
     "/api/perfil/pendencias": {
       "get": {
-        "description": "O que os editais abertos pedem e a análise deixou em \"verificar\", por campo, do mais\npedido para o menos: `editais` conta os abertos (a base do Painel, sem os \"Não vamos\")\ncuja análise mais nova tem o campo em `verificar`. Não depende de haver perfil gravado.",
+        "description": "O que os editais abertos pedem e o perfil não informa, por campo, do mais pedido para\no menos: `editais` conta os abertos (a base do Painel, sem os \"Não vamos\") cuja análise\nmais nova tem o campo em `verificar` com o motivo \"o perfil não informa\". `verificar`\npor outro motivo (documentos divergentes, trecho ambíguo) não entra. Não depende de\nhaver perfil gravado.",
         "operationId": "pendencias_perfil_api_perfil_pendencias_get",
         "responses": {
           "200": {

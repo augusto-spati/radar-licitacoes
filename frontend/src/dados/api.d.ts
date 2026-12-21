@@ -547,9 +547,11 @@ export interface paths {
         };
         /**
          * Pendencias Perfil
-         * @description O que os editais abertos pedem e a análise deixou em "verificar", por campo, do mais
-         *     pedido para o menos: `editais` conta os abertos (a base do Painel, sem os "Não vamos")
-         *     cuja análise mais nova tem o campo em `verificar`. Não depende de haver perfil gravado.
+         * @description O que os editais abertos pedem e o perfil não informa, por campo, do mais pedido para
+         *     o menos: `editais` conta os abertos (a base do Painel, sem os "Não vamos") cuja análise
+         *     mais nova tem o campo em `verificar` com o motivo "o perfil não informa". `verificar`
+         *     por outro motivo (documentos divergentes, trecho ambíguo) não entra. Não depende de
+         *     haver perfil gravado.
          */
         get: operations["pendencias_perfil_api_perfil_pendencias_get"];
         put?: never;
