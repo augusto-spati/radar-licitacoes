@@ -113,6 +113,12 @@ const tres = [
 const [REDE, PERDAS, HIDRO] = tres.map(e => e.objeto);
 const abrirTres = (consulta = '', parcial: Partial<Fonte> = {}) => abrir(consulta, resposta(tres), parcial);
 
+// Abre o seletor de linha de serviço e escolhe a opção.
+const escolherLinha = async (rotulo: string) => {
+  await act(async () => fireEvent.click(screen.getByRole('combobox', {name: 'Linha de serviço'})));
+  await act(async () => fireEvent.click(screen.getByRole('option', {name: rotulo})));
+};
+
 describe('Lista', () => {
   it('sem parâmetros marca a aba "Abertos" e mostra a tabela na ordem da fonte', async () => {
     abrir('', resposta([edital({objeto: 'Rede de esgoto'}), ...tres.slice(1)]));
@@ -203,13 +209,12 @@ describe('Lista', () => {
     const listar = abrir('?uf=SP');
     await tabela();
 
-    const grupo = screen.getByRole('group', {name: 'Linha de serviço'});
-    fireEvent.click(within(grupo).getByRole('button', {name: 'Perdas'}));
+    await escolherLinha('Perdas');
 
     await ultimaChamada(listar, {linha: 'perdas', ufs: ['SP']});
     expect(endereco()).toBe('/editais?uf=SP&linha=perdas');
 
-    fireEvent.click(within(grupo).getByRole('button', {name: 'Todas'}));
+    await escolherLinha('Todas as linhas');
     await ultimaChamada(listar, {ufs: ['SP']});
     expect(endereco()).toBe('/editais?uf=SP');
   });
@@ -235,7 +240,7 @@ describe('Lista', () => {
     expect(screen.queryByLabelText('Carregando editais')).toBeNull();
     await act(async () => esperas.shift()!.resolver());
 
-    fireEvent.click(botao('Redes'));
+    await escolherLinha('Redes');
     expect(await screen.findByLabelText('Carregando editais')).toBeTruthy();
     expect(screen.queryByRole('table')).toBeNull();
     await act(async () => esperas.shift()!.resolver());
@@ -944,7 +949,7 @@ describe('Lista: visões salvas', () => {
     await irParaAba('Redes SP');
     expect(endereco()).toBe('/editais?linha=redes&uf=SP&visao_salva=Redes+SP');
     await tabela();
-    fireEvent.click(botao('Perdas'));
+    await escolherLinha('Perdas');
     expect(endereco()).toBe('/editais?uf=SP&linha=perdas');
   });
 
