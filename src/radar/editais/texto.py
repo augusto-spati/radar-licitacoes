@@ -10,9 +10,14 @@ controle valem: quebra de linha e tabulação fazem parte de uma anotação. O n
 FRASE_CARACTERE_INVALIDO = "o texto tem caractere inválido"
 
 
+def tem_caractere_invalido(texto: str) -> bool:
+    """Se `texto` tem NUL ou substituto solto: o que o banco não guarda nem compara."""
+    return any(c == "\x00" or "\ud800" <= c <= "\udfff" for c in texto)
+
+
 def recusar_caractere_invalido(texto: str) -> str:
     """Devolve `texto` como veio. ValueError, com mensagem para a tela, se ele tiver NUL ou
     substituto solto."""
-    if any(c == "\x00" or "\ud800" <= c <= "\udfff" for c in texto):
+    if tem_caractere_invalido(texto):
         raise ValueError(FRASE_CARACTERE_INVALIDO)
     return texto
