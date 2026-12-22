@@ -274,14 +274,63 @@ def test_recomparar_refaz_veredito_com_perfil_novo_sem_ia(sessao: Session, tmp_p
     analisar_edital(sessao, ALVO, _dep(Rede({1: PDF_TEXTO}), tmp_path, ProvedorFalso()), AGORA)
     menor = PERFIL.model_copy(update={"capital_social": Decimal("100000")})
 
-    assert recomparar(sessao, menor) == (1, 1)
+    assert recomparar(sessao, menor) == (1, 1, 0)
     sessao.expire_all()
     [analise] = sessao.scalars(select(AnaliseEdital)).all()
     assert analise.veredito == "inapto"
     [capital] = [i for i in analise.comparacao["itens"] if i["campo"] == "capital_social_minimo"]
     assert capital["situacao"] == "nao_atende"
-    assert recomparar(sessao, menor) == (1, 0)  # idempotente
-    assert recomparar(sessao, PERFIL) == (1, 1)
+    assert recomparar(sessao, menor) == (1, 0, 0)  # idempotente
+    assert recomparar(sessao, PERFIL) == (1, 1, 0)
+
+
+def test_recomparar_pula_a_analise_que_nao_valida_e_segue(
+    sessao: Session, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    import logging
+
+    from radar.analise import recomparar
+
+    analisar_edital(sessao, ALVO, _dep(Rede({1: PDF_TEXTO}), tmp_path, ProvedorFalso()), AGORA)
+    [boa] = sessao.scalars(select(AnaliseEdital)).all()
+    quebrada = AnaliseEdital(
+        fonte="pncp",
+        id_na_fonte="quebrada/2026",
+        modelo=MODELO,
+        versao_prompt="v",
+        hash_documentos="h",
+        veredito="apto",
+        incompleta=False,
+        # Formato antigo que o esquema de hoje recusa, com um texto que não pode ir ao log.
+        exigencias={"capital_social_minimo": "segredo do edital antigo"},
+        comparacao={"veredito": "apto", "itens": []},
+        trechos=0,
+        trechos_invalidos=0,
+        achados_descartados=0,
+        truncado=False,
+        tokens_entrada=1,
+        tokens_saida=1,
+        custo_usd=0,
+    )
+    sessao.add(quebrada)
+    sessao.flush()
+    id_quebrada = quebrada.id
+    menor = PERFIL.model_copy(update={"capital_social": Decimal("100000")})
+
+    with caplog.at_level(logging.WARNING, logger="radar"):
+        resultado = recomparar(sessao, menor)
+
+    assert resultado == (2, 1, 1)
+    assert (resultado.analises, resultado.mudaram, resultado.puladas) == (2, 1, 1)
+    sessao.expire_all()
+    assert sessao.get(AnaliseEdital, boa.id).veredito == "inapto"  # type: ignore[union-attr]
+    intacta = sessao.get(AnaliseEdital, id_quebrada)
+    assert intacta is not None and intacta.comparacao == {"veredito": "apto", "itens": []}
+    [aviso] = [r for r in caplog.records if r.getMessage() == "recomparacao_pulada"]
+    assert aviso.__dict__["analise_id"] == id_quebrada
+    assert aviso.__dict__["erro"] == "ValidationError"
+    for registro in caplog.records:
+        assert "segredo" not in " ".join(str(v) for v in registro.__dict__.values())
 
 
 def _zip(arquivos: dict[str, bytes]) -> bytes:

@@ -196,6 +196,7 @@
             "items": {
               "$ref": "#/components/schemas/BasePerfil"
             },
+            "maxItems": 100,
             "title": "Bases",
             "type": "array"
           },
@@ -206,6 +207,10 @@
               "type": "number"
             },
             "default": {},
+            "maxProperties": 50,
+            "propertyNames": {
+              "maxLength": 200
+            },
             "title": "Linhas",
             "type": "object"
           },
@@ -221,6 +226,7 @@
             "anyOf": [
               {
                 "exclusiveMinimum": 0.0,
+                "maximum": 20000.0,
                 "type": "number"
               },
               {
@@ -241,12 +247,15 @@
               ],
               "type": "string"
             },
+            "maxItems": 50,
             "title": "Tipos Cliente",
             "type": "array"
           },
           "valor_consorcio_max": {
             "anyOf": [
               {
+                "maximum": 10000000000000.0,
+                "minimum": 0.0,
                 "type": "number"
               },
               {
@@ -261,6 +270,8 @@
           "valor_max": {
             "anyOf": [
               {
+                "maximum": 10000000000000.0,
+                "minimum": 0.0,
                 "type": "number"
               },
               {
@@ -275,6 +286,8 @@
           "valor_min": {
             "anyOf": [
               {
+                "maximum": 10000000000000.0,
+                "minimum": 0.0,
                 "type": "number"
               },
               {
@@ -307,6 +320,7 @@
             "items": {
               "$ref": "#/components/schemas/BasePerfil"
             },
+            "maxItems": 100,
             "title": "Bases",
             "type": "array"
           },
@@ -317,6 +331,10 @@
               "type": "number"
             },
             "default": {},
+            "maxProperties": 50,
+            "propertyNames": {
+              "maxLength": 200
+            },
             "title": "Linhas",
             "type": "object"
           },
@@ -332,6 +350,7 @@
             "anyOf": [
               {
                 "exclusiveMinimum": 0.0,
+                "maximum": 20000.0,
                 "type": "number"
               },
               {
@@ -352,6 +371,7 @@
               ],
               "type": "string"
             },
+            "maxItems": 50,
             "title": "Tipos Cliente",
             "type": "array"
           },
@@ -614,12 +634,15 @@
       "AtestadoPerfil-Input": {
         "properties": {
           "descricao": {
+            "maxLength": 2000,
             "title": "Descricao",
             "type": "string"
           },
           "quantidade": {
             "anyOf": [
               {
+                "maximum": 1000000000000.0,
+                "minimum": 0.0,
                 "type": "number"
               },
               {
@@ -630,12 +653,15 @@
           },
           "termos": {
             "items": {
+              "maxLength": 200,
               "type": "string"
             },
+            "maxItems": 50,
             "title": "Termos",
             "type": "array"
           },
           "unidade": {
+            "maxLength": 200,
             "title": "Unidade",
             "type": "string"
           }
@@ -652,6 +678,7 @@
       "AtestadoPerfil-Output": {
         "properties": {
           "descricao": {
+            "maxLength": 2000,
             "title": "Descricao",
             "type": "string"
           },
@@ -661,12 +688,15 @@
           },
           "termos": {
             "items": {
+              "maxLength": 200,
               "type": "string"
             },
+            "maxItems": 50,
             "title": "Termos",
             "type": "array"
           },
           "unidade": {
+            "maxLength": 200,
             "title": "Unidade",
             "type": "string"
           }
@@ -936,6 +966,7 @@
           "municipio": {
             "anyOf": [
               {
+                "maxLength": 200,
                 "type": "string"
               },
               {
@@ -945,6 +976,7 @@
             "title": "Municipio"
           },
           "nome": {
+            "maxLength": 200,
             "title": "Nome",
             "type": "string"
           },
@@ -952,6 +984,7 @@
             "anyOf": [
               {
                 "exclusiveMinimum": 0.0,
+                "maximum": 20000.0,
                 "type": "number"
               },
               {
@@ -2374,12 +2407,14 @@
             "items": {
               "$ref": "#/components/schemas/AtestadoPerfil-Input"
             },
+            "maxItems": 500,
             "title": "Atestados",
             "type": "array"
           },
           "capital_social": {
             "anyOf": [
               {
+                "maximum": 10000000000000.0,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -2398,8 +2433,10 @@
           },
           "documentos": {
             "items": {
+              "maxLength": 200,
               "type": "string"
             },
+            "maxItems": 50,
             "title": "Documentos",
             "type": "array"
           },
@@ -2410,6 +2447,8 @@
           "garantia_maxima_percentual": {
             "anyOf": [
               {
+                "maximum": 100.0,
+                "minimum": 0.0,
                 "type": "number"
               },
               {
@@ -2425,6 +2464,8 @@
           "patrimonio_liquido": {
             "anyOf": [
               {
+                "maximum": 10000000000000.0,
+                "minimum": -10000000000000.0,
                 "type": "number"
               },
               {
@@ -2449,8 +2490,10 @@
             "anyOf": [
               {
                 "items": {
+                  "maxLength": 200,
                   "type": "string"
                 },
+                "maxItems": 50,
                 "type": "array"
               },
               {
@@ -2490,6 +2533,8 @@
           "valor_maximo_obra": {
             "anyOf": [
               {
+                "maximum": 10000000000000.0,
+                "minimum": 0.0,
                 "type": "number"
               },
               {
@@ -2530,6 +2575,7 @@
             "items": {
               "$ref": "#/components/schemas/AtestadoPerfil-Output"
             },
+            "maxItems": 500,
             "title": "Atestados",
             "type": "array"
           },
@@ -2550,8 +2596,10 @@
           },
           "documentos": {
             "items": {
+              "maxLength": 200,
               "type": "string"
             },
+            "maxItems": 50,
             "title": "Documentos",
             "type": "array"
           },
@@ -2591,8 +2639,10 @@
             "anyOf": [
               {
                 "items": {
+                  "maxLength": 200,
                   "type": "string"
                 },
+                "maxItems": 50,
                 "type": "array"
               },
               {
@@ -3619,6 +3669,8 @@
           "eg": {
             "anyOf": [
               {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
                 "type": "number"
               },
               {
@@ -3633,6 +3685,8 @@
           "lc": {
             "anyOf": [
               {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
                 "type": "number"
               },
               {
@@ -3647,6 +3701,8 @@
           "lg": {
             "anyOf": [
               {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
                 "type": "number"
               },
               {
@@ -3661,6 +3717,8 @@
           "sg": {
             "anyOf": [
               {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
                 "type": "number"
               },
               {
@@ -5056,6 +5114,18 @@
       },
       "PerfilIn": {
         "properties": {
+          "alterado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alterado Em"
+          },
           "dados": {
             "$ref": "#/components/schemas/DadosPerfil-Input"
           }
@@ -8348,7 +8418,7 @@
         "summary": "Perfil"
       },
       "put": {
-        "description": "Grava o perfil inteiro; o último a gravar vence e a versão anterior vai para o\nhistórico. Os vereditos não mudam na hora: `recalculo_pendente` fica verdadeiro até a\npróxima análise (dias úteis, 09:00) recompará-los. Gravar o perfil igual ao atual não\nmuda nada.\n\n`exemplo` não é campo do perfil gravado pela tela (o que vier é ignorado). 403 para\nquem não é editor. 422 com `detail` em português, no formato `\"<campo>: <motivo>\"`\n(`capital_social: tem de ser maior ou igual a 0`, `atestados.0.descricao: campo\nobrigatório`).",
+        "description": "Grava o perfil inteiro; o último a gravar vence e a versão anterior vai para o\nhistórico. Os vereditos não mudam na hora: `recalculo_pendente` fica verdadeiro até a\npróxima análise (dias úteis, 09:00) recompará-los. Gravar o perfil igual ao atual não\nmuda nada.\n\n`exemplo` não é campo do perfil gravado pela tela (o que vier é ignorado). 403 para\nquem não é editor. Com `alterado_em` no corpo (o do perfil que a tela carregou), 409 se\no perfil gravado já é outro; sem ele, vale o último a gravar. 422 com `detail` em\nportuguês, no formato `\"<campo>: <motivo>\"`\n(`capital_social: tem de ser maior ou igual a 0`, `atestados.0.descricao: campo\nobrigatório`).",
         "operationId": "gravar_perfil_da_empresa_api_perfil_put",
         "requestBody": {
           "content": {
@@ -8380,6 +8450,16 @@
               }
             },
             "description": "Quem pede não é editor do perfil"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecusaPerfilOut"
+                }
+              }
+            },
+            "description": "O perfil mudou desde `alterado_em`"
           },
           "422": {
             "content": {

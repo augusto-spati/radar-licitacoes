@@ -13,15 +13,20 @@ from typing import TYPE_CHECKING, Annotated, Any
 from zoneinfo import ZoneInfo
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
-from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exception_handlers import (
+    http_exception_handler,
+    request_validation_exception_handler,
+)
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
+from starlette.exceptions import HTTPException as HTTPExceptionDaBase
 
 from radar.analise import (
     Catalogo,
     CatalogoInvalido,
     ConfigIA,
+    PerfilAlteradoPorOutro,
     ResumoDoPerfil,
     carregar_catalogo,
     carregar_config_embeddings,
@@ -110,6 +115,8 @@ from radar.api.modelos_acompanhamento import (
     quadro_out,
 )
 from radar.api.modelos_perfil import (
+    DETALHE_ALTERADO_POR_OUTRO,
+    DETALHE_JSON_INVALIDO,
     DETALHE_SEM_PERMISSAO,
     RESPOSTAS_PUT_PERFIL,
     AlteracaoPerfilOut,
@@ -443,6 +450,20 @@ def criar_app(
                 status_code=422, content={"detail": frase_de_validacao(erro.errors())}
             )
         return await request_validation_exception_handler(request, erro)
+
+    @app.exception_handler(HTTPExceptionDaBase)
+    async def corpo_ilegivel(request: Request, erro: HTTPExceptionDaBase) -> Response:
+        """Corpo que o leitor de JSON nem consegue abrir (milhares de níveis aninhados estouram
+        a pilha dele) sai do FastAPI como 400 em inglês; no `PUT /api/perfil` vira o mesmo 422
+        em português do JSON quebrado. O 400 só nasce da leitura do corpo: nenhuma rota daqui
+        responde 400. Todo o resto segue o tratamento padrão."""
+        if (
+            erro.status_code == 400
+            and request.method == "PUT"
+            and request.url.path == "/api/perfil"
+        ):
+            return JSONResponse(status_code=422, content={"detail": DETALHE_JSON_INVALIDO})
+        return await http_exception_handler(request, erro)
 
     @app.get("/api/status")
     def status(sessao: SessaoDep) -> StatusOut:
@@ -1256,13 +1277,24 @@ def criar_app(
         muda nada.
 
         `exemplo` não é campo do perfil gravado pela tela (o que vier é ignorado). 403 para
-        quem não é editor. 422 com `detail` em português, no formato `"<campo>: <motivo>"`
+        quem não é editor. Com `alterado_em` no corpo (o do perfil que a tela carregou), 409 se
+        o perfil gravado já é outro; sem ele, vale o último a gravar. 422 com `detail` em
+        português, no formato `"<campo>: <motivo>"`
         (`capital_social: tem de ser maior ou igual a 0`, `atestados.0.descricao: campo
         obrigatório`).
         """
-        gravado, alterados = gravar_perfil(
-            sessao, corpo.dados, identidade.email, identidade.sub, relogio()
-        )
+        try:
+            gravado, alterados = gravar_perfil(
+                sessao,
+                corpo.dados,
+                identidade.email,
+                identidade.sub,
+                relogio(),
+                visto_em=corpo.alterado_em,
+            )
+        except PerfilAlteradoPorOutro as erro:
+            sessao.rollback()
+            raise HTTPException(status_code=409, detail=DETALHE_ALTERADO_POR_OUTRO) from erro
         sessao.commit()
         if alterados:
             # `sub` e os NOMES dos campos: o perfil é dado da empresa, nenhum valor vai ao log.

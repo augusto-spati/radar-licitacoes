@@ -14,7 +14,7 @@ from datetime import datetime
 from decimal import Decimal
 from functools import partial
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, NamedTuple, Protocol
 
 from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
@@ -1038,28 +1038,48 @@ def obter_analise(sessao: Session, fonte: str, id_na_fonte: str, modelo: str) ->
     return AnaliseLida(analise=analise, documentos=documentos)
 
 
-def recomparar(sessao: Session, perfil: Perfil, lote: int = 200) -> tuple[int, int]:
+class Recomparacao(NamedTuple):
+    analises: int
+    mudaram: int
+    # Análises que não deu para recomparar (ficam como estavam).
+    puladas: int
+
+
+def recomparar(sessao: Session, perfil: Perfil, lote: int = 200) -> Recomparacao:
     """Refaz comparação e veredito de todas as análises com `perfil`, sem chamar a IA.
 
     As exigências extraídas ficam gravadas; só a comparação depende do perfil. Devolve
-    (análises, quantas mudaram de veredito). Commita a cada lote (transações curtas).
+    (análises, quantas mudaram de veredito, quantas foram puladas). Commita a cada lote
+    (transações curtas).
+
+    A análise que não recompara (exigências gravadas num formato que o esquema de hoje recusa,
+    por exemplo) é pulada: fica como estava, conta em `puladas` e sai no log só com o id e o
+    tipo do erro (a mensagem traria texto do edital). Uma análise ruim não impede as outras.
     """
     ids = list(sessao.scalars(select(AnaliseEdital.id).order_by(AnaliseEdital.id)))
     sessao.commit()
-    mudaram = 0
+    mudaram = puladas = 0
     for inicio in range(0, len(ids), lote):
         analises = sessao.scalars(
             select(AnaliseEdital).where(AnaliseEdital.id.in_(ids[inicio : inicio + lote]))
         ).all()
         for analise in analises:
-            exigencias = Exigencias.model_validate(analise.exigencias)
-            comparacao = comparar(exigencias, perfil, analise.incompleta)
+            try:
+                exigencias = Exigencias.model_validate(analise.exigencias)
+                comparacao = comparar(exigencias, perfil, analise.incompleta)
+            except Exception as erro:
+                puladas += 1
+                logger.warning(
+                    "recomparacao_pulada",
+                    extra={"analise_id": analise.id, "erro": type(erro).__name__},
+                )
+                continue
             if comparacao.veredito != analise.veredito:
                 mudaram += 1
             analise.veredito = comparacao.veredito
             analise.comparacao = comparacao.model_dump(mode="json")
         sessao.commit()
-    return len(ids), mudaram
+    return Recomparacao(len(ids), mudaram, puladas)
 
 
 def analises_recentes(

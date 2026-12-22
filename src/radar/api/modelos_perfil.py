@@ -12,7 +12,7 @@ pydantic: `frase_de_validacao` traduz o primeiro erro.
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import AwareDatetime, BaseModel
 
 from radar.analise import AlteracaoPerfil, DadosPerfil, Pendencia, PerfilGravado
 from radar.api.identidade import nome_de_exibicao
@@ -20,6 +20,9 @@ from radar.api.modelos import iso_com_fuso
 
 DETALHE_SEM_PERMISSAO = "você não tem permissão para editar o perfil da empresa"
 DETALHE_JSON_INVALIDO = "o corpo não é um JSON válido"
+DETALHE_ALTERADO_POR_OUTRO = (
+    "o perfil foi alterado por outra pessoa; recarregue a página antes de salvar"
+)
 
 
 class RecusaPerfilOut(BaseModel):
@@ -30,12 +33,16 @@ class RecusaPerfilOut(BaseModel):
 # O 403 e o 422 desta rota trazem `detail` em texto (o 422 padrão do FastAPI é uma lista).
 RESPOSTAS_PUT_PERFIL: dict[int | str, dict[str, Any]] = {
     403: {"model": RecusaPerfilOut, "description": "Quem pede não é editor do perfil"},
+    409: {"model": RecusaPerfilOut, "description": "O perfil mudou desde `alterado_em`"},
     422: {"model": RecusaPerfilOut, "description": "Campo inválido: `<campo>: <motivo>`"},
 }
 
 
 class PerfilIn(BaseModel):
     dados: DadosPerfil
+    # Opcional: o `alterado_em` do perfil que a tela carregou. Se vier e o perfil gravado já for
+    # outro, a resposta é 409 em vez de passar por cima da alteração de outra pessoa.
+    alterado_em: AwareDatetime | None = None
 
 
 class PerfilOut(BaseModel):
@@ -101,6 +108,7 @@ _LIMITES = {
     "less_than": ("lt", "tem de ser menor que {}"),
 }
 _NUMERO = "número inválido"
+_DATA_HORA = "data e hora inválidas"
 _FRASES = {
     "missing": "campo obrigatório",
     "decimal_parsing": _NUMERO,
@@ -120,6 +128,11 @@ _FRASES = {
     "dict_type": "formato inválido",
     "model_type": "formato inválido",
     "model_attributes_type": "formato inválido",
+    "datetime_type": _DATA_HORA,
+    "datetime_parsing": _DATA_HORA,
+    "datetime_from_date_parsing": _DATA_HORA,
+    "datetime_object_invalid": _DATA_HORA,
+    "timezone_aware": _DATA_HORA,
 }
 
 
@@ -130,6 +143,10 @@ def _motivo(erro: Mapping[str, Any]) -> str:
     if tipo in _LIMITES:
         chave, frase = _LIMITES[tipo]
         return frase.format(contexto.get(chave))
+    if tipo == "string_too_long":
+        return f"no máximo {contexto.get('max_length')} caracteres"
+    if tipo == "too_long":
+        return f"no máximo {contexto.get('max_length')} itens"
     if tipo == "literal_error":
         # "'me', 'epp' or 'demais'" vira "me, epp, demais".
         esperado = str(contexto.get("expected", "")).replace("'", "").replace(" or ", ", ")

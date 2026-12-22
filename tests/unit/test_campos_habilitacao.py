@@ -476,5 +476,5 @@ def test_perfil_sem_os_campos_novos_continua_valendo() -> None:
 
 def test_perfil_recusa_qualificacao_desconhecida() -> None:
     ruim = PERFIL_TOML.replace('"responsavel_tecnico"', '"mestrado"')
-    with pytest.raises(ValueError, match="qualificações desconhecidas"):
+    with pytest.raises(ValueError, match=r"qualificacoes \(value_error\)"):
         ler_perfil(ruim.encode())

@@ -40,9 +40,9 @@ from radar.analise.comparacao import (
     PERFIL_SEM_ATESTADO_QUE_CASE,
 )
 from radar.analise.modelos import AnaliseEdital, PerfilEmpresa, PerfilEmpresaHistorico
-from radar.analise.perfil import DadosPerfil, Perfil, carregar_perfil_de
+from radar.analise.perfil import DadosPerfil, Perfil, carregar_perfil_de, validar_perfil_lido
 from radar.analise.perfil_resumo import gravar_perfil_resumo
-from radar.analise.pipeline import recomparar
+from radar.analise.pipeline import Recomparacao, recomparar
 from radar.comum.rotulos import rotulo_campo_analise
 
 logger = logging.getLogger(__name__)
@@ -84,7 +84,7 @@ def _pendente(linha: PerfilEmpresa) -> bool:
 
 def _gravado(linha: PerfilEmpresa) -> PerfilGravado:
     return PerfilGravado(
-        dados=DadosPerfil.model_validate(linha.dados),
+        dados=validar_perfil_lido(DadosPerfil, linha.dados, "banco"),
         alterado_por=linha.alterado_por,
         alterado_em=linha.alterado_em,
         recalculo_pendente=_pendente(linha),
@@ -129,8 +129,17 @@ def _inserir(sessao: Session, valores: dict[str, Any]) -> bool:
     return inserida is not None
 
 
+class PerfilAlteradoPorOutro(Exception):
+    """Quem grava partiu de uma versão do perfil que não é mais a gravada."""
+
+
 def gravar_perfil(
-    sessao: Session, dados: DadosPerfil, por: str, por_sub: str, agora: datetime
+    sessao: Session,
+    dados: DadosPerfil,
+    por: str,
+    por_sub: str,
+    agora: datetime,
+    visto_em: datetime | None = None,
 ) -> tuple[PerfilGravado, list[str]]:
     """Grava o perfil inteiro e devolve o gravado e os nomes dos campos que mudaram. Sem commit.
 
@@ -139,6 +148,10 @@ def gravar_perfil(
     travada (`FOR UPDATE`), então duas gravações simultâneas entram em fila e as duas ficam no
     histórico. Gravar o perfil igual ao que já está não muda nada (nem autor, nem histórico,
     nem pede recálculo).
+
+    Com `visto_em` (o `alterado_em` da versão que a tela carregou), só grava se essa ainda é a
+    versão gravada; senão `PerfilAlteradoPorOutro`, conferido com a linha já travada. Sem ele,
+    vale o último a gravar.
     """
     novo = _em_json(dados)
     valores = {
@@ -150,6 +163,8 @@ def gravar_perfil(
     }
     linha = _linha(sessao, travar=True)
     if linha is None:
+        if visto_em is not None:
+            raise PerfilAlteradoPorOutro  # a tela viu um perfil e a tabela está vazia
         if _inserir(sessao, valores):
             criada = _linha(sessao)
             assert criada is not None
@@ -158,6 +173,8 @@ def gravar_perfil(
         # Outra gravação criou a linha entre o SELECT e o INSERT: agora ela existe.
         linha = _linha(sessao, travar=True)
         assert linha is not None
+    if visto_em is not None and linha.alterado_em != visto_em:
+        raise PerfilAlteradoPorOutro
     alterados = _campos_alterados(linha.dados, novo)
     if not alterados:
         return _gravado(linha), []
@@ -286,8 +303,7 @@ def _campos_em_verificar(itens: Any) -> set[str]:
 def perfil_vigente(sessao: Session, origem: str) -> Perfil:
     """O perfil que vale: o do banco, se há; senão o de `origem` (`RADAR_CONFIG_PERFIL`). A
     ordem está no cabeçalho do módulo."""
-    linha = _linha(sessao)
-    return carregar_perfil_de(origem) if linha is None else _do_banco(linha)
+    return _perfil_de(_linha(sessao), origem)
 
 
 def importar_perfil_da_origem(sessao: Session, origem: str, agora: datetime) -> bool:
@@ -314,43 +330,72 @@ def importar_perfil_da_origem(sessao: Session, origem: str, agora: datetime) -> 
     return importou
 
 
-def recomparar_com_perfil_vigente(sessao: Session, origem: str, agora: datetime) -> tuple[int, int]:
+def recomparar_com_perfil_vigente(sessao: Session, origem: str, agora: datetime) -> Recomparacao:
     """Refaz os vereditos de todas as análises com o perfil que vale, grava o `perfil_resumo` e,
-    se o perfil é o do banco, `recomparado_em`. Devolve (análises, quantas mudaram). Commita."""
-    total, mudaram, _ = _recomparar(sessao, origem, agora)
-    return total, mudaram
+    se o perfil é o do banco, `recomparado_em`. Devolve (análises, quantas mudaram, quantas
+    foram puladas). Commita.
+
+    Análise pulada (`pipeline.recomparar`) não segura a pendência: `recomparado_em` é gravado
+    mesmo assim, senão a rodada recompararia tudo todo dia por causa de uma análise que nunca
+    vai validar. O número de puladas vai no retorno e no log.
+    """
+    return _recomparar(sessao, _linha(sessao), origem, agora)[0]
 
 
 def _do_banco(linha: PerfilEmpresa) -> Perfil:
-    return Perfil.real(DadosPerfil.model_validate(linha.dados))
+    return Perfil.real(validar_perfil_lido(DadosPerfil, linha.dados, "banco"))
 
 
-def _recomparar(sessao: Session, origem: str, agora: datetime) -> tuple[int, int, Perfil]:
-    linha = _linha(sessao)
+def _perfil_de(linha: PerfilEmpresa | None, origem: str) -> Perfil:
+    return carregar_perfil_de(origem) if linha is None else _do_banco(linha)
+
+
+def _recomparar(
+    sessao: Session, linha: PerfilEmpresa | None, origem: str, agora: datetime
+) -> tuple[Recomparacao, Perfil]:
     # Lidos antes da recomparação, que commita por lote e expira a linha: se alguém salvar
     # outro perfil no meio, `marcar_recomparado` não casa e a pendência continua.
     alterado_em = None if linha is None else linha.alterado_em
-    perfil = carregar_perfil_de(origem) if linha is None else _do_banco(linha)
-    total, mudaram = recomparar(sessao, perfil)
+    perfil = _perfil_de(linha, origem)
+    resultado = recomparar(sessao, perfil)
     if alterado_em is not None:
         marcar_recomparado(sessao, alterado_em, agora)
     gravar_perfil_resumo(sessao, perfil, agora)
     sessao.commit()
-    return total, mudaram, perfil
+    return resultado, perfil
 
 
 def preparar_perfil_da_rodada(sessao: Session, origem: str, agora: datetime) -> Perfil:
     """O começo do `radar analisar`: faz a carga inicial se couber, recompara se o perfil do
     banco mudou desde a última recomparação, grava o `perfil_resumo` e devolve o perfil da
-    rodada. Commita."""
+    rodada. Commita.
+
+    Perfil que não valida (`PerfilInvalido`) derruba a rodada: sem perfil não há o que comparar.
+    Já a recomparação que falha por inteiro (banco, erro inesperado) não derruba: o tipo do erro
+    vai para o log, a pendência fica aberta para a próxima rodada e esta segue com o perfil
+    vigente. Análise pulada dentro da recomparação não é falha (`recomparar_com_perfil_vigente`).
+    """
     if importar_perfil_da_origem(sessao, origem, agora):
         sessao.commit()
     linha = _linha(sessao)
+    perfil = _perfil_de(linha, origem)
     if linha is not None and _pendente(linha):
-        total, mudaram, perfil = _recomparar(sessao, origem, agora)
-        logger.info("perfil_recomparado", extra={"analises": total, "mudaram": mudaram})
-        return perfil
-    perfil = carregar_perfil_de(origem) if linha is None else _do_banco(linha)
+        try:
+            resultado, perfil = _recomparar(sessao, linha, origem, agora)
+        except Exception as erro:
+            sessao.rollback()
+            # Só o tipo: a mensagem pode trazer dado do perfil ou texto do edital.
+            logger.error("perfil_recomparacao_falhou", extra={"erro": type(erro).__name__})
+        else:
+            logger.info(
+                "perfil_recomparado",
+                extra={
+                    "analises": resultado.analises,
+                    "mudaram": resultado.mudaram,
+                    "puladas": resultado.puladas,
+                },
+            )
+            return perfil
     gravar_perfil_resumo(sessao, perfil, agora)
     sessao.commit()
     return perfil

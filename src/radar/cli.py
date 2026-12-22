@@ -3395,19 +3395,24 @@ def avaliar_amostra(
 def recomparar() -> None:
     """Refaz o veredito de todas as análises com o perfil atual (sem IA, sem custo).
 
-    O perfil é o do banco, se há; senão o de `RADAR_CONFIG_PERFIL`.
+    O perfil é o do banco, se há; senão o de `RADAR_CONFIG_PERFIL`. Análise que não recompara
+    é pulada e contada; a pendência de recálculo do perfil fecha mesmo assim.
     """
     from radar.analise import recomparar_com_perfil_vigente
 
     configurar_logs()
     sessao = _criar_sessao()
     try:
-        total, mudaram = recomparar_com_perfil_vigente(
-            sessao, obter_config().config_perfil, _agora()
-        )
+        resultado = recomparar_com_perfil_vigente(sessao, obter_config().config_perfil, _agora())
     finally:
         sessao.close()
-    typer.echo(f"recomparar: {total} análises, {mudaram} mudaram de veredito")
+    # Pulada: análise que não recompara (exigências num formato antigo); fica como estava e o
+    # log diz qual (`recomparacao_pulada`, com o id e o tipo do erro).
+    puladas = f", {resultado.puladas} puladas" if resultado.puladas else ""
+    typer.echo(
+        f"recomparar: {resultado.analises} análises, {resultado.mudaram} mudaram de veredito"
+        f"{puladas}"
+    )
 
 
 # ---------- Resumo diário por e-mail ----------

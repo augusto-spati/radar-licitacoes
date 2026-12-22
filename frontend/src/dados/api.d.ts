@@ -505,7 +505,9 @@ export interface paths {
          *     muda nada.
          *
          *     `exemplo` não é campo do perfil gravado pela tela (o que vier é ignorado). 403 para
-         *     quem não é editor. 422 com `detail` em português, no formato `"<campo>: <motivo>"`
+         *     quem não é editor. Com `alterado_em` no corpo (o do perfil que a tela carregou), 409 se
+         *     o perfil gravado já é outro; sem ele, vale o último a gravar. 422 com `detail` em
+         *     português, no formato `"<campo>: <motivo>"`
          *     (`capital_social: tem de ser maior ou igual a 0`, `atestados.0.descricao: campo
          *     obrigatório`).
          */
@@ -2392,6 +2394,8 @@ export interface components {
         };
         /** PerfilIn */
         PerfilIn: {
+            /** Alterado Em */
+            alterado_em?: string | null;
             dados: components["schemas"]["DadosPerfil-Input"];
         };
         /** PerfilOut */
@@ -3803,6 +3807,15 @@ export interface operations {
             };
             /** @description Quem pede não é editor do perfil */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecusaPerfilOut"];
+                };
+            };
+            /** @description O perfil mudou desde `alterado_em` */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

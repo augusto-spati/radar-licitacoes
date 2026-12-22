@@ -793,3 +793,133 @@ def test_pendencias_sem_config_ia(
     cliente = TestClient(criar_app(fabrica, config_filtro, identidade_fixa=ANA))
 
     assert cliente.get("/api/perfil/pendencias").json() == []
+
+
+# ---------- limites: 422 em português, nunca 500 ----------
+
+
+@pytest.mark.parametrize(
+    ("mudanca", "detalhe"),
+    [
+        (
+            {"capital_social": "1e999999999"},
+            "capital_social: tem de ser menor ou igual a 10000000000000",
+        ),
+        ({"capital_social": "1e-999999999"}, "capital_social: número inválido"),
+        (
+            {"garantia_maxima_percentual": "101"},
+            "garantia_maxima_percentual: tem de ser menor ou igual a 100",
+        ),
+        (
+            {
+                "atestados": [
+                    {"descricao": "x" * 2001, "termos": [], "quantidade": 1, "unidade": "km"}
+                ]
+            },
+            "atestados.0.descricao: no máximo 2000 caracteres",
+        ),
+        (
+            {
+                "atestados": [
+                    {"descricao": "x", "termos": ["t"] * 51, "quantidade": 1, "unidade": "km"}
+                ]
+            },
+            "atestados.0.termos: no máximo 50 itens",
+        ),
+        (
+            {"aderencia": {"ajustes": {"geografia": {f"k{i}": 1 for i in range(51)}}}},
+            "aderencia.ajustes: ajuste grande demais em geografia",
+        ),
+    ],
+)
+def test_fora_dos_limites_da_422(
+    ana: TestClient, sessao: Session, mudanca: dict[str, Any], detalhe: str
+) -> None:
+    resposta = _gravar(ana, **mudanca)
+
+    assert resposta.status_code == 422, resposta.text
+    assert resposta.json() == {"detail": detalhe}
+    assert sessao.scalar(select(func.count()).select_from(PerfilEmpresa)) == 0
+
+
+@pytest.mark.parametrize("niveis", [30, 400, 5000, 200000])
+def test_ajuste_com_milhares_de_niveis_da_422_e_nao_500(ana: TestClient, niveis: int) -> None:
+    fundo = '{"a":' * niveis + "1" + "}" * niveis
+    corpo = json.dumps({"dados": DADOS})[:-2] + ',"aderencia":{"ajustes":{"geografia":' + fundo
+    corpo += "}}}}"
+
+    resposta = ana.put("/api/perfil", content=corpo, headers={"content-type": "application/json"})
+
+    assert resposta.status_code == 422, resposta.text
+    assert isinstance(resposta.json()["detail"], str)
+
+
+# ---------- edição concorrente ----------
+
+
+def test_put_com_alterado_em_igual_ao_gravado_grava(ana: TestClient) -> None:
+    primeira = _gravar(ana).json()
+
+    resposta = ana.put(
+        "/api/perfil",
+        json={"dados": {**DADOS, "capital_social": "1"}, "alterado_em": primeira["alterado_em"]},
+    )
+
+    assert resposta.status_code == 200, resposta.text
+    assert resposta.json()["dados"]["capital_social"] == "1"
+
+
+def test_put_com_alterado_em_velho_da_409_e_nao_grava(
+    ana: TestClient, bia: TestClient, sessao: Session
+) -> None:
+    visto_pela_ana = _gravar(ana).json()["alterado_em"]
+    assert _gravar(bia, capital_social="900000").status_code == 200
+
+    resposta = ana.put(
+        "/api/perfil",
+        json={"dados": {**DADOS, "capital_social": "1"}, "alterado_em": visto_pela_ana},
+    )
+
+    assert resposta.status_code == 409
+    assert resposta.json() == {
+        "detail": "o perfil foi alterado por outra pessoa; recarregue a página antes de salvar"
+    }
+    assert _ler(ana)["dados"]["capital_social"] == "900000"
+    assert sessao.scalar(select(func.count()).select_from(PerfilEmpresaHistorico)) == 1
+
+
+def test_put_com_alterado_em_e_tabela_vazia_da_409(ana: TestClient) -> None:
+    resposta = ana.put("/api/perfil", json={"dados": DADOS, "alterado_em": AGORA.isoformat()})
+
+    assert resposta.status_code == 409
+
+
+def test_put_sem_alterado_em_continua_valendo_o_ultimo(ana: TestClient, bia: TestClient) -> None:
+    assert _gravar(ana).status_code == 200
+    assert _gravar(bia, capital_social="900000").status_code == 200
+    assert _gravar(ana, capital_social="1").status_code == 200
+
+
+@pytest.mark.parametrize("valor", ["ontem", "2026-11-26T12:00:00", [], True])
+def test_put_com_alterado_em_malformado_da_422(ana: TestClient, valor: Any) -> None:
+    resposta = ana.put("/api/perfil", json={"dados": DADOS, "alterado_em": valor})
+
+    assert resposta.status_code == 422
+    assert resposta.json() == {"detail": "alterado_em: data e hora inválidas"}
+
+
+def test_perfil_gravado_que_deixou_de_validar_nao_poe_valor_no_erro(
+    ana: TestClient, sessao: Session
+) -> None:
+    from radar.analise import PerfilInvalido
+
+    assert _gravar(ana).status_code == 200
+    sessao.execute(
+        text('UPDATE perfil_empresa SET dados = dados || \'{"capital_social": "-987654321"}\'')
+    )
+
+    with pytest.raises(PerfilInvalido) as erro:
+        ler_perfil_gravado(sessao)
+
+    assert "capital_social (greater_than_equal)" in str(erro.value)
+    assert "987654321" not in str(erro.value)

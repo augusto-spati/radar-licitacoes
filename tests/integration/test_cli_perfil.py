@@ -1,13 +1,14 @@
 """O perfil nas tarefas: o do banco tem precedência, a carga inicial vem da origem configurada e
 o `radar analisar` recompara quando o perfil mudou."""
 
+import json
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, sessionmaker
 from test_cli_analisar import (
     AGORA,
@@ -373,3 +374,120 @@ def test_evals_relatorio_usa_o_perfil_do_banco(
     resultado = runner.invoke(cli.app, ["evals", "relatorio", "--raiz", str(raiz)])
 
     assert resultado.exit_code == 0, resultado.output
+
+
+# ---------- perfil inválido e recomparação que falha ----------
+
+
+def test_perfil_do_arquivo_invalido_nao_poe_o_valor_na_saida(
+    rede: tuple[Fabrica, Rede],  # noqa: F811
+    config_filtro: Path,  # noqa: F811
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import traceback
+
+    fabrica, _ = rede
+    _popular(fabrica)
+    _arquivo_real(tmp_path, monkeypatch, capital=-987654321)
+
+    resultado = _analisar(config_filtro)
+
+    assert resultado.exit_code != 0
+    assert resultado.exception is not None
+    saida = resultado.output + "".join(traceback.format_exception(resultado.exception))
+    assert "capital_social (greater_than_equal)" in saida
+    assert "987654321" not in saida
+    assert "input_value" not in saida
+    assert _linha(fabrica) is None
+
+
+def _eventos(resultado: Any, evento: str) -> list[dict[str, Any]]:
+    """As linhas de log (JSON, uma por evento) da saída do comando: o `configurar_logs` troca os
+    handlers, então o `caplog` não as vê."""
+    linhas = [linha for linha in resultado.output.splitlines() if linha.startswith("{")]
+    lidas = [json.loads(linha) for linha in linhas]
+    return [lida for lida in lidas if lida.get("evento") == evento]
+
+
+def _quebrar_semeada(fabrica: Fabrica) -> None:
+    with fabrica() as sessao:
+        sessao.execute(
+            update(AnaliseEdital)
+            .where(AnaliseEdital.id_na_fonte == SEMEADA)
+            .values(exigencias={"capital_social_minimo": "segredo do edital antigo"})
+        )
+        sessao.commit()
+
+
+def test_analise_antiga_que_nao_valida_e_pulada_e_a_pendencia_fecha(
+    rede: tuple[Fabrica, Rede],  # noqa: F811
+    config_filtro: Path,  # noqa: F811
+) -> None:
+    fabrica, _ = rede
+    _popular(fabrica)
+    _semear_analise(fabrica)
+    _quebrar_semeada(fabrica)
+    _gravar_no_banco(fabrica, _dados(capital_social=Decimal("100000")))
+
+    resultado = _analisar(config_filtro)
+
+    assert resultado.exit_code == 0, resultado.output
+    # A rodada seguiu e analisou os editais abertos.
+    assert "2 analisados" in resultado.output
+    with fabrica() as sessao:
+        gravado = ler_perfil_gravado(sessao)
+    assert gravado is not None and gravado.recalculo_pendente is False
+    [fim] = _eventos(resultado, "perfil_recomparado")
+    assert (fim["analises"], fim["puladas"]) == (1, 1)
+    [pulada] = _eventos(resultado, "recomparacao_pulada")
+    assert pulada["erro"] == "ValidationError"
+    assert "segredo" not in resultado.output
+
+
+def test_recomparacao_que_falha_inteira_nao_derruba_a_rodada(
+    rede: tuple[Fabrica, Rede],  # noqa: F811
+    config_filtro: Path,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import radar.analise.perfil_banco as perfil_banco
+
+    def estoura(*_: object, **__: object) -> None:
+        raise RuntimeError("segredo do perfil")
+
+    fabrica, _ = rede
+    _popular(fabrica)
+    _gravar_no_banco(fabrica, _dados(capital_social=Decimal("100000"), uf_sede="PR"))
+    monkeypatch.setattr(perfil_banco, "recomparar", estoura)
+
+    resultado = _analisar(config_filtro)
+
+    assert resultado.exit_code == 0, resultado.output
+    assert "2 analisados" in resultado.output
+    with fabrica() as sessao:
+        gravado = ler_perfil_gravado(sessao)
+        resumo = ler_perfil_resumo(sessao)
+    # A pendência fica aberta para a próxima rodada; a rodada usou o perfil do banco.
+    assert gravado is not None and gravado.recalculo_pendente is True
+    assert resumo is not None and resumo.uf_sede == "PR"
+    [falha] = _eventos(resultado, "perfil_recomparacao_falhou")
+    assert falha["erro"] == "RuntimeError"
+    assert "excecao" not in falha
+    assert "segredo" not in resultado.output
+
+
+def test_radar_recomparar_pula_relata_e_fecha_a_pendencia(
+    rede: tuple[Fabrica, Rede],  # noqa: F811
+) -> None:
+    fabrica, _ = rede
+    _semear_analise(fabrica)
+    _quebrar_semeada(fabrica)
+    _gravar_no_banco(fabrica, _dados(capital_social=Decimal("100000")))
+
+    resultado = runner.invoke(cli.app, ["recomparar"])
+
+    assert resultado.exit_code == 0, resultado.output
+    assert "1 análises, 0 mudaram de veredito, 1 puladas" in resultado.output
+    with fabrica() as sessao:
+        gravado = ler_perfil_gravado(sessao)
+    assert gravado is not None and gravado.recalculo_pendente is False
