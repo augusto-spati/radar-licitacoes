@@ -4,8 +4,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from pydantic import ValidationError
 
+from radar.analise import PerfilInvalido
 from radar.analise.comparacao import Comparacao, comparar
 from radar.analise.exigencias import Atestado, CategoriaEvidencia, Exigencias, ValorEvidencia
 from radar.analise.perfil import AtestadoPerfil, Perfil, carregar_perfil
@@ -246,7 +246,7 @@ def test_documento_invalido_no_perfil(tmp_path: Path) -> None:
         'depende_de_consorcio = false\ndocumentos = ["alvara"]\n',
         encoding="utf-8",
     )
-    with pytest.raises(ValueError, match="alvara"):
+    with pytest.raises(ValueError, match=r"documentos \(value_error\)"):
         carregar_perfil(arquivo)
 
 
@@ -292,7 +292,7 @@ def test_perfil_campos_da_sede_e_capacidade(tmp_path: Path) -> None:
 
 
 def test_uf_sede_invalida_e_erro(tmp_path: Path) -> None:
-    with pytest.raises(ValidationError):
+    with pytest.raises(PerfilInvalido, match="uf_sede"):
         _perfil_toml(tmp_path, 'uf_sede = "Paraná"\n')
 
 

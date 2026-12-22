@@ -50,6 +50,9 @@ ESCRITA_API = {
     "analise_contestacao": {"SELECT", "INSERT", "UPDATE"},
     # 0034: visões salvas da lista, por usuário.
     "visao_salva": {"SELECT", "INSERT", "UPDATE", "DELETE"},
+    # 0035: o perfil da empresa (uma linha, nunca apagada) e o histórico dele (só acrescenta).
+    "perfil_empresa": {"SELECT", "INSERT", "UPDATE"},
+    "perfil_empresa_historico": {"SELECT", "INSERT"},
 }
 # Leitura acrescentada depois da 0016 (0027: talvez interesse).
 LEITURA_NOVA = ("talvez_interesse",)

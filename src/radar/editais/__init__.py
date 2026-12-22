@@ -1,5 +1,6 @@
 """Módulo editais."""
 
+from radar.comum.texto_livre import recusar_caractere_invalido
 from radar.editais.acoes import (
     Adiamento,
     Anotacao,
@@ -229,7 +230,6 @@ from radar.editais.talvez import (
 from radar.editais.talvez import (
     pontuar as pontuar_talvez,
 )
-from radar.editais.texto import recusar_caractere_invalido
 from radar.editais.triagem import (
     EstadoTriagem,
     TriagemComEtapa,

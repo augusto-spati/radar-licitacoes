@@ -1,5 +1,7 @@
 # PERFIL DE EXEMPLO: valores fictícios, não são dados de nenhuma empresa real.
 # O perfil real da empresa fica fora do repositório: aponte RADAR_CONFIG_PERFIL para ele.
+# Com perfil gravado no banco (tela "Perfil da empresa"), vale o do banco e este arquivo deixa de
+# ser lido; com a tabela vazia, o `radar analisar` importa o arquivo que não for de exemplo.
 # documentos: itens de DOCUMENTOS (radar.analise.exigencias). Atestados: `termos` são palavras
 # (sem acento, minúsculas) que casam com a descrição exigida; unidade em km, m, un, leitura...
 # Opcionais (sem o dado, a exigência correspondente do edital fica "verificar", nunca "atende"):

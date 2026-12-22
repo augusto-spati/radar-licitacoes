@@ -134,6 +134,17 @@ variable "emails_resumo" {
   }
 }
 
+variable "emails_editores_perfil" {
+  description = "Quem pode gravar o perfil da empresa pela tela (PUT /api/perfil). Vazio = todo usuario logado edita; os outros so leem."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for e in var.emails_editores_perfil : can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", e))])
+    error_message = "Todos os itens de emails_editores_perfil devem ser e-mails validos."
+  }
+}
+
 variable "agendar_pca" {
   description = "Liga a agenda semanal do PCA do PNCP (radar coletar pca)."
   type        = bool

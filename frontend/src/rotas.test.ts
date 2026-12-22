@@ -12,13 +12,14 @@ describe('rotas', () => {
       '/contratos',
       '/mercado',
       '/diarios',
+      '/perfil',
       '/saude',
       '/entrar',
       '*',
     ]);
   });
 
-  it('o menu tem Hoje, Editais e Acompanhamento; em Prospecção, Vai sair, Contratos, Mercado e Diários; em Sistema, a Saúde', () => {
+  it('o menu tem Hoje, Editais e Acompanhamento; em Prospecção, Vai sair, Contratos, Mercado e Diários; em Sistema, o Perfil e a Saúde', () => {
     const noMenu = rotas.filter(rota => rota.noMenu);
     expect(noMenu.filter(r => r.grupo === undefined).map(r => [r.caminho, r.nome])).toEqual([
       ['/', 'Hoje'],
@@ -32,6 +33,7 @@ describe('rotas', () => {
       ['/diarios', 'Diários oficiais'],
     ]);
     expect(noMenu.filter(r => r.grupo === 'sistema').map(r => [r.caminho, r.nome])).toEqual([
+      ['/perfil', 'Perfil da empresa'],
       ['/saude', 'Saúde das coletas'],
     ]);
     // Todo item do menu está numa das três seções que o Shell mostra.

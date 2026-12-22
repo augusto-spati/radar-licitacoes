@@ -1,6 +1,6 @@
 """Aplicação FastAPI sob /api: leitura dos editais; escrita só do que é da empresa ou do usuário
 (triagem, acompanhamento, checklist, ver depois, anotações, contestação da análise,
-preferências e visões salvas)."""
+preferências, visões salvas e o perfil da empresa)."""
 
 import logging
 import tomllib
@@ -13,21 +13,33 @@ from typing import TYPE_CHECKING, Annotated, Any
 from zoneinfo import ZoneInfo
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi.exception_handlers import (
+    http_exception_handler,
+    request_validation_exception_handler,
+)
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
+from starlette.exceptions import HTTPException as HTTPExceptionDaBase
 
 from radar.analise import (
     Catalogo,
     CatalogoInvalido,
     ConfigIA,
+    PerfilAlteradoPorOutro,
     ResumoDoPerfil,
     carregar_catalogo,
     carregar_config_embeddings,
     carregar_config_ia,
     carregar_config_verificacao,
+    gravar_perfil,
+    historico_do_perfil,
     ler_campos_medidos,
+    ler_perfil_gravado,
     ler_perfil_resumo,
     medido,
     obter_analise,
+    pendencias_do_perfil,
     saude_da_ia,
     versao_prompt_atual,
     versao_prompt_configurada,
@@ -101,6 +113,20 @@ from radar.api.modelos_acompanhamento import (
     checklist_out,
     item_checklist_out,
     quadro_out,
+)
+from radar.api.modelos_perfil import (
+    DETALHE_ALTERADO_POR_OUTRO,
+    DETALHE_JSON_INVALIDO,
+    DETALHE_SEM_PERMISSAO,
+    RESPOSTAS_PUT_PERFIL,
+    AlteracaoPerfilOut,
+    PendenciaPerfilOut,
+    PerfilIn,
+    PerfilOut,
+    alteracao_perfil_out,
+    frase_de_validacao,
+    pendencia_out,
+    perfil_out,
 )
 from radar.api.modelos_propostas import ConcorrenciaPropostasOut, concorrencia_out
 from radar.api.modelos_visoes import (
@@ -405,6 +431,39 @@ def criar_app(
         raise HTTPException(status_code=401, detail="identidade ausente")
 
     IdentidadeDep = Annotated[Identidade, Depends(identidade_da_requisicao)]
+
+    def editor_do_perfil(identidade: IdentidadeDep) -> Identidade:
+        """Quem pode gravar o perfil (`RADAR_EDITORES_PERFIL`; vazia, todo logado). É
+        dependência, e não um `if` na rota, para o 403 sair antes da validação do corpo."""
+        if not config.pode_editar_perfil(identidade.email):
+            raise HTTPException(status_code=403, detail=DETALHE_SEM_PERMISSAO)
+        return identidade
+
+    EditorDoPerfilDep = Annotated[Identidade, Depends(editor_do_perfil)]
+
+    @app.exception_handler(RequestValidationError)
+    async def corpo_invalido(request: Request, erro: RequestValidationError) -> Response:
+        """O 422 do `PUT /api/perfil` é uma frase em português com o campo (a tela a mostra);
+        as outras rotas ficam com a lista padrão do FastAPI."""
+        if request.method == "PUT" and request.url.path == "/api/perfil":
+            return JSONResponse(
+                status_code=422, content={"detail": frase_de_validacao(erro.errors())}
+            )
+        return await request_validation_exception_handler(request, erro)
+
+    @app.exception_handler(HTTPExceptionDaBase)
+    async def corpo_ilegivel(request: Request, erro: HTTPExceptionDaBase) -> Response:
+        """Corpo que o leitor de JSON nem consegue abrir (milhares de níveis aninhados estouram
+        a pilha dele) sai do FastAPI como 400 em inglês; no `PUT /api/perfil` vira o mesmo 422
+        em português do JSON quebrado. O 400 só nasce da leitura do corpo: nenhuma rota daqui
+        responde 400. Todo o resto segue o tratamento padrão."""
+        if (
+            erro.status_code == 400
+            and request.method == "PUT"
+            and request.url.path == "/api/perfil"
+        ):
+            return JSONResponse(status_code=422, content={"detail": DETALHE_JSON_INVALIDO})
+        return await http_exception_handler(request, erro)
 
     @app.get("/api/status")
     def status(sessao: SessaoDep) -> StatusOut:
@@ -1200,6 +1259,65 @@ def criar_app(
         apagar_visao(sessao, identidade.sub, nome)
         sessao.commit()
         _log_visao("visao_apagada", identidade)
+
+    @app.get("/api/perfil")
+    def perfil(sessao: SessaoDep, identidade: IdentidadeDep) -> PerfilOut:
+        """O perfil da empresa gravado no banco (`dados` nulo enquanto não há), quem alterou por
+        último e se os vereditos ainda esperam o recálculo. Todo usuário logado lê;
+        `pode_editar` diz se quem pede pode gravar."""
+        return perfil_out(ler_perfil_gravado(sessao), config.pode_editar_perfil(identidade.email))
+
+    @app.put("/api/perfil", responses=RESPOSTAS_PUT_PERFIL)
+    def gravar_perfil_da_empresa(
+        corpo: PerfilIn, sessao: SessaoDep, identidade: EditorDoPerfilDep
+    ) -> PerfilOut:
+        """Grava o perfil inteiro; o último a gravar vence e a versão anterior vai para o
+        histórico. Os vereditos não mudam na hora: `recalculo_pendente` fica verdadeiro até a
+        próxima análise (dias úteis, 09:00) recompará-los. Gravar o perfil igual ao atual não
+        muda nada.
+
+        `exemplo` não é campo do perfil gravado pela tela (o que vier é ignorado). 403 para
+        quem não é editor. Com `alterado_em` no corpo (o do perfil que a tela carregou), 409 se
+        o perfil gravado já é outro; sem ele, vale o último a gravar. 422 com `detail` em
+        português, no formato `"<campo>: <motivo>"`
+        (`capital_social: tem de ser maior ou igual a 0`, `atestados.0.descricao: campo
+        obrigatório`).
+        """
+        try:
+            gravado, alterados = gravar_perfil(
+                sessao,
+                corpo.dados,
+                identidade.email,
+                identidade.sub,
+                relogio(),
+                visto_em=corpo.alterado_em,
+            )
+        except PerfilAlteradoPorOutro as erro:
+            sessao.rollback()
+            raise HTTPException(status_code=409, detail=DETALHE_ALTERADO_POR_OUTRO) from erro
+        sessao.commit()
+        if alterados:
+            # `sub` e os NOMES dos campos: o perfil é dado da empresa, nenhum valor vai ao log.
+            logger.info("perfil_alterado", extra={"sub": identidade.sub, "campos": alterados})
+        return perfil_out(gravado, True)
+
+    @app.get("/api/perfil/pendencias")
+    def pendencias_perfil(sessao: SessaoDep, identidade: IdentidadeDep) -> list[PendenciaPerfilOut]:
+        """O que os editais abertos pedem e falta no perfil, por campo, do mais pedido para o
+        menos: `editais` conta os abertos (a base do Painel, sem os "Não vamos") cuja análise
+        mais nova tem o campo em `verificar` porque o perfil não informa o dado, não lista a
+        qualificação ou o documento exigido, ou não tem atestado que case com o serviço.
+        `verificar` por outro motivo (documentos divergentes, trecho ambíguo, atestado que casa
+        só por termo) não entra. Não depende de haver perfil gravado."""
+        abertos = filtrar(sessao, criterios, relogio(), limite=None)
+        chaves = [(e.fonte, e.id_na_fonte) for e in abertos]
+        return [pendencia_out(p) for p in pendencias_do_perfil(sessao, chaves, modelo_padrao)]
+
+    @app.get("/api/perfil/historico")
+    def historico_perfil(sessao: SessaoDep, identidade: IdentidadeDep) -> list[AlteracaoPerfilOut]:
+        """As 20 alterações mais recentes do perfil, da mais nova para a mais velha: só quem e
+        quando, nunca os dados."""
+        return [alteracao_perfil_out(a) for a in historico_do_perfil(sessao)]
 
     return app
 

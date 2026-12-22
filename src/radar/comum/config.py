@@ -33,7 +33,8 @@ class Config(BaseSettings):
     # para o config copiado (o pacote instalado não fica ao lado de config/).
     config_servicos: Path = RAIZ_REPOSITORIO / "config" / "servicos.toml"
     # O perfil do repositório só tem valores de exemplo; o real fica fora dele (arquivo local
-    # ou s3://<bucket privado>/perfil/perfil.toml).
+    # ou s3://<bucket privado>/perfil/perfil.toml). O perfil gravado no banco tem precedência
+    # sobre esta origem (`radar.analise.perfil_banco`).
     config_perfil: str = str(RAIZ_REPOSITORIO / "config" / "perfil.toml")
     # Catálogo fechado dos pontos contestáveis. Sem valor, o arquivo ao lado de `config_filtro`
     # (nas imagens o config/ inteiro é copiado para o mesmo lugar).
@@ -60,6 +61,9 @@ class Config(BaseSettings):
     resumo_remetente: str | None = None
     # Endereço do painel (o site do CloudFront), para os links do e-mail e da agenda.
     url_painel: str | None = None
+    # Quem grava o perfil da empresa pela tela: e-mails separados por vírgula. Vazio: qualquer
+    # usuário logado. Como os outros e-mails, vem do terraform.tfvars, nunca do repositório.
+    editores_perfil: str = ""
 
     def destinatarios_do_resumo(self) -> list[str]:
         """Os destinatários em minúsculas, sem repetição e na ordem dada."""
@@ -69,6 +73,18 @@ class Config(BaseSettings):
             if email and email not in vistos:
                 vistos.append(email)
         return vistos
+
+    def editores_do_perfil(self) -> frozenset[str]:
+        """Os e-mails que gravam o perfil, em minúsculas e aparados; vazio = todos os logados."""
+        return frozenset(
+            email for parte in self.editores_perfil.split(",") if (email := parte.strip().lower())
+        )
+
+    def pode_editar_perfil(self, email: str) -> bool:
+        """Sem lista de editores, todo logado edita; com ela, só quem está nela (sem
+        diferenciar maiúsculas nem espaços em volta)."""
+        editores = self.editores_do_perfil()
+        return not editores or email.strip().lower() in editores
 
 
 def obter_config() -> Config:

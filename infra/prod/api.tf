@@ -101,6 +101,8 @@ resource "aws_lambda_function" "api" {
       RADAR_EXIGIR_IDENTIDADE   = "true"
       # Links do `GET /api/agenda.ics` para o painel (os mesmos do anexo do resumo diario).
       RADAR_URL_PAINEL = "https://${aws_cloudfront_distribution.site.domain_name}"
+      # Quem grava o perfil da empresa pela tela. Vazio = todo usuario logado.
+      RADAR_EDITORES_PERFIL = join(",", [for e in var.emails_editores_perfil : lower(e)])
     }
   }
 

@@ -94,3 +94,12 @@ export type ContestacaoIn = Omit<components['schemas']['ContestacaoIn'], 'trecho
 };
 // Visões salvas da lista: um nome e a consulta (query string dos filtros), por usuário.
 export type Visao = components['schemas']['VisaoOut'];
+// Perfil da empresa (mora no banco): o que a API devolve e o que a tela grava, as pendências
+// (o que os editais abertos pedem e o perfil não informa) e quem alterou.
+export type Perfil = components['schemas']['PerfilOut'];
+export type DadosPerfil = components['schemas']['DadosPerfil-Output'];
+export type DadosPerfilIn = components['schemas']['DadosPerfil-Input'];
+export type AtestadoPerfil = components['schemas']['AtestadoPerfil-Output'];
+export type BasePerfil = components['schemas']['BasePerfil'];
+export type PendenciaPerfil = components['schemas']['PendenciaPerfilOut'];
+export type AlteracaoPerfil = components['schemas']['AlteracaoPerfilOut'];

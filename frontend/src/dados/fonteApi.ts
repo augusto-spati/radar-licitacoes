@@ -252,6 +252,13 @@ export const fonteApi: Fonte = {
   salvarVisao: (nome, consulta) =>
     gravar(`/api/visoes/${encodeURIComponent(nome)}`, 'PUT', {consulta}),
   apagarVisao: nome => apagar(`/api/visoes/${encodeURIComponent(nome)}`),
+  perfil: () => lerJson('/api/perfil'),
+  // O 403, o 409 e o 422 desta rota trazem `detail` em texto: vão no `detalhe` do ErroFonte.
+  // Sem perfil gravado não há `alterado_em` a conferir, e o campo não vai.
+  salvarPerfil: (dados, alteradoEm) =>
+    gravar('/api/perfil', 'PUT', alteradoEm === null ? {dados} : {dados, alterado_em: alteradoEm}),
+  pendenciasDoPerfil: () => lerJson('/api/perfil/pendencias'),
+  historicoDoPerfil: () => lerJson('/api/perfil/historico'),
   vaiSair: ({meses, ufs, linha, previstos}) => {
     const params = new URLSearchParams({meses: String(meses)});
     for (const uf of ufs ?? []) params.append('uf', uf);

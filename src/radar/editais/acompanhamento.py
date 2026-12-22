@@ -21,6 +21,8 @@ from sqlalchemy import and_, column, delete, func, select, table, tuple_
 from sqlalchemy.dialects.postgresql import JSONB, insert
 from sqlalchemy.orm import Session
 
+from radar.comum.rotulos import rotulo_campo_analise
+from radar.comum.texto_livre import recusar_caractere_invalido
 from radar.editais.agenda import (
     ESTADOS_ACOMPANHADOS,
     complementos_da_agenda,
@@ -49,7 +51,6 @@ from radar.editais.modelos import (
     Edital,
     Triagem,
 )
-from radar.editais.texto import recusar_caractere_invalido
 from radar.editais.triagem import edital_existe
 
 Etapa = Literal["proposta_enviada", "resultado"]
@@ -71,28 +72,6 @@ DIAS_SEMANA = DIAS_RETA_FINAL
 # O selo "edital alterado" do cartão vale o mesmo que o do front (`mudou_em` da lista).
 DIAS_ALTERADO = 7
 SUGESTOES_MAX = 20
-# Nome legível dos campos da comparação (`radar.analise.comparacao`), para a sugestão dizer de
-# qual exigência é o valor. Os mesmos nomes da tela da análise (`CAMPOS` em
-# frontend/src/dados/formatos.ts); `editais` não importa `analise`. Campo novo sem nome aqui sai
-# pelo próprio nome, sem os sublinhados (`_rotulo_campo`).
-ROTULOS_CAMPO_ANALISE = {
-    "capital_social_minimo": "Capital social mínimo",
-    "patrimonio_liquido_minimo": "Patrimônio líquido mínimo",
-    "garantia_proposta_percentual": "Garantia da proposta",
-    "garantia_contratual_percentual": "Garantia contratual",
-    "visita_tecnica": "Visita técnica",
-    "consorcio": "Consórcio",
-    "me_epp": "Participação de ME/EPP",
-    "prazo_execucao_dias": "Prazo de execução",
-    "documentos": "Documentos de habilitação",
-    "atestados": "Atestado técnico",
-    "subcontratacao": "Subcontratação",
-    "qualificacao_pessoal": "Qualificação do profissional",
-    "indice_lg": "Liquidez geral (LG)",
-    "indice_lc": "Liquidez corrente (LC)",
-    "indice_sg": "Solvência geral (SG)",
-    "indice_eg": "Endividamento geral (EG)",
-}
 # Teto de itens por edital: a lista é livre, mas não é depósito.
 ITENS_CHECKLIST_MAX = 100
 
@@ -499,17 +478,6 @@ def _exigidos(sessao: Session, fonte: str, id_na_fonte: str, modelo: str) -> lis
     return itens if isinstance(itens, list) else []
 
 
-def _rotulo_campo(campo: str) -> str:
-    """Nome legível do campo da análise; o desconhecido sai pelo próprio nome ("indice_xy" vira
-    "Índice XY", "novo_campo" vira "Novo campo")."""
-    if campo in ROTULOS_CAMPO_ANALISE:
-        return ROTULOS_CAMPO_ANALISE[campo]
-    if campo.startswith("indice_") and len(campo) > len("indice_"):
-        return f"Índice {campo.removeprefix('indice_').upper()}"
-    solto = campo.replace("_", " ").strip()
-    return solto[:1].upper() + solto[1:]
-
-
 def _sugestoes(exigidos: Sequence[Any], ja_na_lista: set[str]) -> list[SugestaoChecklist]:
     """Uma sugestão por item da análise com `exigido`: o texto é "<nome do campo>: <exigido>"
     (o exigido sozinho, "R$ 250.000,00", não diz de qual exigência é), sem repetir e sem o que
@@ -525,7 +493,7 @@ def _sugestoes(exigidos: Sequence[Any], ja_na_lista: set[str]) -> list[SugestaoC
             continue
         campo = item.get("campo")
         campo = campo.strip() if isinstance(campo, str) else ""
-        rotulo = _rotulo_campo(campo)
+        rotulo = rotulo_campo_analise(campo)
         texto = f"{rotulo}: {exigido}" if rotulo else exigido
         if len(texto) > ITEM_CHECKLIST_MAX:
             texto = texto[: ITEM_CHECKLIST_MAX - 1].rstrip() + "…"

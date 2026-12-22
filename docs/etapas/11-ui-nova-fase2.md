@@ -49,11 +49,25 @@ Nenhuma tem FK para `edital` (sobrevivem à reimportação, como a `triagem`). O
 
 ## O que ficou de fora
 
-- **Perfil da empresa.** Depende de decidir onde o perfil passa a morar (banco ou S3), porque muda quem lê dado privado.
+- **Perfil da empresa.** Dependia de decidir onde o perfil passa a morar; entrou depois (veja a seção "Perfil da empresa").
 - **Preferência "receber o resumo".** O e-mail da manhã (etapa 9) continua ligado por variável do Terraform.
 - **Teste em telefone de verdade.** O projeto "celular" do e2e é um navegador de desktop a 390 px, sem toque: o menu do cartão e o campo de data não são exercitados como num telefone.
 - **NUL no id do edital na URL** ainda dá 500 nas rotas antigas (`separar_id_publico`).
 - **Índice em `pagina_bruta.processada_em`.** A Saúde conta as páginas pendentes; sem índice pode ficar lenta em produção. Medir com `EXPLAIN ANALYZE` antes de decidir.
+
+## Perfil da empresa (acrescentado em 21/12/2026)
+
+Era o item que ficou de fora: dependia de decidir onde o perfil mora. A decisão foi o banco (Task 7 do plano).
+
+- **A tela** (`/perfil`, seção "Sistema", antes da Saúde). No topo, o que os editais abertos pedem e a FR ainda não informou (`GET /api/perfil/pendencias`): cada linha com o campo, quantos editais e o atalho para a seção do formulário onde o dado é preenchido, mais a barra de quanto do perfil já está informado. Abaixo, o formulário em seis seções: dados gerais, índices contábeis, atestados técnicos, qualificações e documentos, garantia e condições, encaixe (valor máximo de obra e bases). O rodapé, preso à janela, diz quem alterou por último, abre o histórico e tem o "Salvar".
+- **Salvar grava o perfil inteiro** (`PUT /api/perfil`). O que a tela não edita (pesos, linhas, ajustes, faixas de valor e tipos de cliente da aderência, coordenadas de uma base) sai exatamente como veio, e só o campo cujo texto mudou é convertido. Dinheiro e decimais aparecem com vírgula e vão em texto, sem passar por número de ponto flutuante.
+- **Os vereditos não mudam na hora.** A Lambda não recompara: gravar marca o recálculo como pendente e a tela avisa que ele acontece na próxima análise, às 09:00.
+- **Recusas.** O 422 vem como `"<campo>: <motivo>"` e aparece junto do campo (ou num aviso, quando a tela não tem o campo). Quem não está em `RADAR_EDITORES_PERFIL` (ou recebe 403) vê o formulário só para leitura.
+- **Banco × arquivo.** Com linha em `perfil_empresa`, vale o banco e o `perfil.toml` do S3 deixa de ser lido. Com a tabela vazia, vale o arquivo de `RADAR_CONFIG_PERFIL`, como antes. O perfil de exemplo do repositório nunca é importado.
+- **Subida.** A migration `0035` vai ao Neon antes do merge, com aval (a API nova lê `perfil_empresa`). Depois do merge, a primeira rodada das 09:00 importa o perfil do S3 para o banco e recompara tudo. Até essa rodada a tela mostra o perfil em branco: quem salvar antes dela cria a linha e o arquivo não é mais importado, por isso a tela pede para esperar. A variável dos editores é opcional e exige `terraform apply`, também com aval.
+- **Sair com alteração por salvar pede confirmação.** O `HashRouter` não bloqueia navegação, então a guarda fica no `App`: a página avisa que tem rascunho (`RascunhoContext`, em `src/dados/rascunho.ts`) e, quando o endereço muda (menu, paleta, link ou botão voltar), o `App` mantém a página desenhada no endereço anterior e pergunta "Sair sem salvar?". Ficar devolve o endereço; sair solta a navegação. Fechar ou recarregar a aba continua com o aviso do navegador. Enquanto o diálogo está aberto, o menu já marca a página de destino.
+- **Gravação.** Durante o `PUT` o formulário fica travado e um segundo clique não grava de novo. A tela manda o `alterado_em` do perfil que carregou: se outra pessoa gravou no meio, a API responde 409 e a tela oferece "Recarregar o perfil", sem descartar o rascunho sozinha.
+- **Limites.** As listas de qualificações e de documentos não saem como enum no OpenAPI; o front as repete em `src/dados/perfil.ts` e um teste as compara com `exigencias.py`.
 
 ## Revisão
 

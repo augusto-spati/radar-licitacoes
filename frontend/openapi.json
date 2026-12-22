@@ -179,6 +179,239 @@
         "title": "AderenciaOut",
         "type": "object"
       },
+      "AderenciaPerfil-Input": {
+        "description": "Bloco opcional `[aderencia]`: o que a pontuação 0-100 usa do perfil (tudo opcional).",
+        "properties": {
+          "ajustes": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "default": {},
+            "title": "Ajustes",
+            "type": "object"
+          },
+          "bases": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BasePerfil"
+            },
+            "maxItems": 100,
+            "title": "Bases",
+            "type": "array"
+          },
+          "linhas": {
+            "additionalProperties": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "default": {},
+            "maxProperties": 50,
+            "propertyNames": {
+              "maxLength": 200
+            },
+            "title": "Linhas",
+            "type": "object"
+          },
+          "pesos": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "default": {},
+            "title": "Pesos",
+            "type": "object"
+          },
+          "raio_km": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 20000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raio Km"
+          },
+          "tipos_cliente": {
+            "default": [],
+            "items": {
+              "enum": [
+                "estatal_saneamento",
+                "autarquia_saneamento",
+                "consorcio_publico",
+                "prefeitura",
+                "outro"
+              ],
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Tipos Cliente",
+            "type": "array"
+          },
+          "valor_consorcio_max": {
+            "anyOf": [
+              {
+                "maximum": 10000000000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Consorcio Max"
+          },
+          "valor_max": {
+            "anyOf": [
+              {
+                "maximum": 10000000000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Max"
+          },
+          "valor_min": {
+            "anyOf": [
+              {
+                "maximum": 10000000000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Min"
+          }
+        },
+        "title": "AderenciaPerfil",
+        "type": "object"
+      },
+      "AderenciaPerfil-Output": {
+        "description": "Bloco opcional `[aderencia]`: o que a pontuação 0-100 usa do perfil (tudo opcional).",
+        "properties": {
+          "ajustes": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "default": {},
+            "title": "Ajustes",
+            "type": "object"
+          },
+          "bases": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BasePerfil"
+            },
+            "maxItems": 100,
+            "title": "Bases",
+            "type": "array"
+          },
+          "linhas": {
+            "additionalProperties": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "default": {},
+            "maxProperties": 50,
+            "propertyNames": {
+              "maxLength": 200
+            },
+            "title": "Linhas",
+            "type": "object"
+          },
+          "pesos": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "default": {},
+            "title": "Pesos",
+            "type": "object"
+          },
+          "raio_km": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 20000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raio Km"
+          },
+          "tipos_cliente": {
+            "default": [],
+            "items": {
+              "enum": [
+                "estatal_saneamento",
+                "autarquia_saneamento",
+                "consorcio_publico",
+                "prefeitura",
+                "outro"
+              ],
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Tipos Cliente",
+            "type": "array"
+          },
+          "valor_consorcio_max": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Consorcio Max"
+          },
+          "valor_max": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Max"
+          },
+          "valor_min": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Min"
+          }
+        },
+        "title": "AderenciaPerfil",
+        "type": "object"
+      },
       "AdiamentoOut": {
         "properties": {
           "ate": {
@@ -214,6 +447,24 @@
           "ate"
         ],
         "title": "AdiarIn",
+        "type": "object"
+      },
+      "AlteracaoPerfilOut": {
+        "properties": {
+          "em": {
+            "title": "Em",
+            "type": "string"
+          },
+          "por": {
+            "title": "Por",
+            "type": "string"
+          }
+        },
+        "required": [
+          "por",
+          "em"
+        ],
+        "title": "AlteracaoPerfilOut",
         "type": "object"
       },
       "AnaliseOut": {
@@ -378,6 +629,85 @@
           "minha"
         ],
         "title": "AnotacaoOut",
+        "type": "object"
+      },
+      "AtestadoPerfil-Input": {
+        "properties": {
+          "descricao": {
+            "maxLength": 2000,
+            "title": "Descricao",
+            "type": "string"
+          },
+          "quantidade": {
+            "anyOf": [
+              {
+                "maximum": 1000000000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantidade"
+          },
+          "termos": {
+            "items": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Termos",
+            "type": "array"
+          },
+          "unidade": {
+            "maxLength": 200,
+            "title": "Unidade",
+            "type": "string"
+          }
+        },
+        "required": [
+          "descricao",
+          "termos",
+          "quantidade",
+          "unidade"
+        ],
+        "title": "AtestadoPerfil",
+        "type": "object"
+      },
+      "AtestadoPerfil-Output": {
+        "properties": {
+          "descricao": {
+            "maxLength": 2000,
+            "title": "Descricao",
+            "type": "string"
+          },
+          "quantidade": {
+            "title": "Quantidade",
+            "type": "string"
+          },
+          "termos": {
+            "items": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Termos",
+            "type": "array"
+          },
+          "unidade": {
+            "maxLength": 200,
+            "title": "Unidade",
+            "type": "string"
+          }
+        },
+        "required": [
+          "descricao",
+          "termos",
+          "quantidade",
+          "unidade"
+        ],
+        "title": "AtestadoPerfil",
         "type": "object"
       },
       "AvisoDiarioOut": {
@@ -602,6 +932,84 @@
           "avisos"
         ],
         "title": "AvisosDiarioOut",
+        "type": "object"
+      },
+      "BasePerfil": {
+        "description": "Base de operação: município e UF (coordenadas da tabela do IBGE) ou lat/lon.",
+        "properties": {
+          "lat": {
+            "anyOf": [
+              {
+                "maximum": 90.0,
+                "minimum": -90.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": -180.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "municipio": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio"
+          },
+          "nome": {
+            "maxLength": 200,
+            "title": "Nome",
+            "type": "string"
+          },
+          "raio_km": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 20000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raio Km"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          }
+        },
+        "required": [
+          "nome"
+        ],
+        "title": "BasePerfil",
         "type": "object"
       },
       "BdiDeclaradoOut": {
@@ -1981,6 +2389,313 @@
         "title": "CriterioAderenciaOut",
         "type": "object"
       },
+      "DadosPerfil-Input": {
+        "description": "O perfil sem `exemplo`: o que a tela edita, a API devolve e o banco guarda.",
+        "properties": {
+          "aderencia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AderenciaPerfil-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "atestados": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AtestadoPerfil-Input"
+            },
+            "maxItems": 500,
+            "title": "Atestados",
+            "type": "array"
+          },
+          "capital_social": {
+            "anyOf": [
+              {
+                "maximum": 10000000000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capital Social"
+          },
+          "depende_de_consorcio": {
+            "title": "Depende De Consorcio",
+            "type": "boolean"
+          },
+          "documentos": {
+            "items": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Documentos",
+            "type": "array"
+          },
+          "faz_visita_tecnica": {
+            "title": "Faz Visita Tecnica",
+            "type": "boolean"
+          },
+          "garantia_maxima_percentual": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Garantia Maxima Percentual"
+          },
+          "indices_contabeis": {
+            "$ref": "#/components/schemas/IndicesPerfil-Input",
+            "default": {}
+          },
+          "patrimonio_liquido": {
+            "anyOf": [
+              {
+                "maximum": 10000000000000.0,
+                "minimum": -10000000000000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patrimonio Liquido"
+          },
+          "porte": {
+            "enum": [
+              "me",
+              "epp",
+              "demais"
+            ],
+            "title": "Porte",
+            "type": "string"
+          },
+          "qualificacoes": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qualificacoes"
+          },
+          "subcontratacao_percentual": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subcontratacao Percentual"
+          },
+          "uf_sede": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf Sede"
+          },
+          "valor_maximo_obra": {
+            "anyOf": [
+              {
+                "maximum": 10000000000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Maximo Obra"
+          }
+        },
+        "required": [
+          "porte",
+          "garantia_maxima_percentual",
+          "faz_visita_tecnica",
+          "depende_de_consorcio",
+          "documentos"
+        ],
+        "title": "DadosPerfil",
+        "type": "object"
+      },
+      "DadosPerfil-Output": {
+        "description": "O perfil sem `exemplo`: o que a tela edita, a API devolve e o banco guarda.",
+        "properties": {
+          "aderencia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AderenciaPerfil-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "atestados": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AtestadoPerfil-Output"
+            },
+            "maxItems": 500,
+            "title": "Atestados",
+            "type": "array"
+          },
+          "capital_social": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capital Social"
+          },
+          "depende_de_consorcio": {
+            "title": "Depende De Consorcio",
+            "type": "boolean"
+          },
+          "documentos": {
+            "items": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Documentos",
+            "type": "array"
+          },
+          "faz_visita_tecnica": {
+            "title": "Faz Visita Tecnica",
+            "type": "boolean"
+          },
+          "garantia_maxima_percentual": {
+            "title": "Garantia Maxima Percentual",
+            "type": "string"
+          },
+          "indices_contabeis": {
+            "$ref": "#/components/schemas/IndicesPerfil-Output",
+            "default": {}
+          },
+          "patrimonio_liquido": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patrimonio Liquido"
+          },
+          "porte": {
+            "enum": [
+              "me",
+              "epp",
+              "demais"
+            ],
+            "title": "Porte",
+            "type": "string"
+          },
+          "qualificacoes": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qualificacoes"
+          },
+          "subcontratacao_percentual": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subcontratacao Percentual"
+          },
+          "uf_sede": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf Sede"
+          },
+          "valor_maximo_obra": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Maximo Obra"
+          }
+        },
+        "required": [
+          "porte",
+          "garantia_maxima_percentual",
+          "faz_visita_tecnica",
+          "depende_de_consorcio",
+          "documentos"
+        ],
+        "title": "DadosPerfil",
+        "type": "object"
+      },
       "DocumentoAnaliseOut": {
         "properties": {
           "baixado": {
@@ -2946,6 +3661,128 @@
           "na_faixa"
         ],
         "title": "IncumbenteOut",
+        "type": "object"
+      },
+      "IndicesPerfil-Input": {
+        "description": "Índices contábeis do último balanço (`[empresa.indices_contabeis]`); todos opcionais.",
+        "properties": {
+          "eg": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eg"
+          },
+          "lc": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lc"
+          },
+          "lg": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lg"
+          },
+          "sg": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sg"
+          }
+        },
+        "title": "IndicesPerfil",
+        "type": "object"
+      },
+      "IndicesPerfil-Output": {
+        "description": "Índices contábeis do último balanço (`[empresa.indices_contabeis]`); todos opcionais.",
+        "properties": {
+          "eg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eg"
+          },
+          "lc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lc"
+          },
+          "lg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lg"
+          },
+          "sg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sg"
+          }
+        },
+        "title": "IndicesPerfil",
         "type": "object"
       },
       "ItemAnaliseOut": {
@@ -4252,6 +5089,106 @@
         "title": "ParecidoOut",
         "type": "object"
       },
+      "PendenciaPerfilOut": {
+        "properties": {
+          "campo": {
+            "title": "Campo",
+            "type": "string"
+          },
+          "editais": {
+            "title": "Editais",
+            "type": "integer"
+          },
+          "rotulo": {
+            "title": "Rotulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campo",
+          "rotulo",
+          "editais"
+        ],
+        "title": "PendenciaPerfilOut",
+        "type": "object"
+      },
+      "PerfilIn": {
+        "properties": {
+          "alterado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alterado Em"
+          },
+          "dados": {
+            "$ref": "#/components/schemas/DadosPerfil-Input"
+          }
+        },
+        "required": [
+          "dados"
+        ],
+        "title": "PerfilIn",
+        "type": "object"
+      },
+      "PerfilOut": {
+        "properties": {
+          "alterado_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alterado Em"
+          },
+          "alterado_por": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alterado Por"
+          },
+          "dados": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DadosPerfil-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pode_editar": {
+            "title": "Pode Editar",
+            "type": "boolean"
+          },
+          "recalculo_pendente": {
+            "title": "Recalculo Pendente",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dados",
+          "alterado_por",
+          "alterado_em",
+          "recalculo_pendente",
+          "pode_editar"
+        ],
+        "title": "PerfilOut",
+        "type": "object"
+      },
       "PlanilhaOut": {
         "description": "Tabela de custos do edital: a planilha orçamentária inteira, com curva ABC e totais.\n\nSem planilha lida, `linhas` vem vazia e `total_linhas` é 0 (`status` diz o estado da\nleitura, nulo se o edital nunca foi processado). ABC, totais e BDI são da planilha\ninteira e só dos itens; só `linhas` é paginado (`por_pagina` por página).",
         "properties": {
@@ -5117,6 +6054,19 @@
           "semana"
         ],
         "title": "QuadroOut",
+        "type": "object"
+      },
+      "RecusaPerfilOut": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "RecusaPerfilOut",
         "type": "object"
       },
       "ReferenciaOut": {
@@ -7447,6 +8397,128 @@
           }
         },
         "summary": "Painel"
+      }
+    },
+    "/api/perfil": {
+      "get": {
+        "description": "O perfil da empresa gravado no banco (`dados` nulo enquanto não há), quem alterou por\núltimo e se os vereditos ainda esperam o recálculo. Todo usuário logado lê;\n`pode_editar` diz se quem pede pode gravar.",
+        "operationId": "perfil_api_perfil_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Perfil"
+      },
+      "put": {
+        "description": "Grava o perfil inteiro; o último a gravar vence e a versão anterior vai para o\nhistórico. Os vereditos não mudam na hora: `recalculo_pendente` fica verdadeiro até a\npróxima análise (dias úteis, 09:00) recompará-los. Gravar o perfil igual ao atual não\nmuda nada.\n\n`exemplo` não é campo do perfil gravado pela tela (o que vier é ignorado). 403 para\nquem não é editor. Com `alterado_em` no corpo (o do perfil que a tela carregou), 409 se\no perfil gravado já é outro; sem ele, vale o último a gravar. 422 com `detail` em\nportuguês, no formato `\"<campo>: <motivo>\"`\n(`capital_social: tem de ser maior ou igual a 0`, `atestados.0.descricao: campo\nobrigatório`).",
+        "operationId": "gravar_perfil_da_empresa_api_perfil_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerfilIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecusaPerfilOut"
+                }
+              }
+            },
+            "description": "Quem pede não é editor do perfil"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecusaPerfilOut"
+                }
+              }
+            },
+            "description": "O perfil mudou desde `alterado_em`"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecusaPerfilOut"
+                }
+              }
+            },
+            "description": "Campo inválido: `<campo>: <motivo>`"
+          }
+        },
+        "summary": "Gravar Perfil Da Empresa"
+      }
+    },
+    "/api/perfil/historico": {
+      "get": {
+        "description": "As 20 alterações mais recentes do perfil, da mais nova para a mais velha: só quem e\nquando, nunca os dados.",
+        "operationId": "historico_perfil_api_perfil_historico_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AlteracaoPerfilOut"
+                  },
+                  "title": "Response Historico Perfil Api Perfil Historico Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Historico Perfil"
+      }
+    },
+    "/api/perfil/pendencias": {
+      "get": {
+        "description": "O que os editais abertos pedem e falta no perfil, por campo, do mais pedido para o\nmenos: `editais` conta os abertos (a base do Painel, sem os \"Não vamos\") cuja análise\nmais nova tem o campo em `verificar` porque o perfil não informa o dado, não lista a\nqualificação ou o documento exigido, ou não tem atestado que case com o serviço.\n`verificar` por outro motivo (documentos divergentes, trecho ambíguo, atestado que casa\nsó por termo) não entra. Não depende de haver perfil gravado.",
+        "operationId": "pendencias_perfil_api_perfil_pendencias_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PendenciaPerfilOut"
+                  },
+                  "title": "Response Pendencias Perfil Api Perfil Pendencias Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Pendencias Perfil"
       }
     },
     "/api/planilhas/{id_publico}": {

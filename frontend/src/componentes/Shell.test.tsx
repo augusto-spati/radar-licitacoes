@@ -47,6 +47,7 @@ describe('menu lateral do Shell', () => {
       'Contratos a vencer',
       'Mercado',
       'Diários oficiais',
+      'Perfil da empresa',
       'Saúde das coletas',
       'sem atualização',
     ]);
@@ -78,5 +79,13 @@ describe('menu lateral do Shell', () => {
     renderizar(<Shell>conteúdo</Shell>, {fonte: fonteFalsa(), endereco: '/saude', padrao: '/saude'});
     const item = screen.getByRole('link', {name: 'Saúde das coletas'});
     expect(item.getAttribute('aria-current')).toBe('page');
+  });
+
+  it('marca Perfil da empresa em /perfil, antes da Saúde das coletas', () => {
+    renderizar(<Shell>conteúdo</Shell>, {fonte: fonteFalsa(), endereco: '/perfil', padrao: '/perfil'});
+    const item = screen.getByRole('link', {name: 'Perfil da empresa'});
+    expect(item.getAttribute('aria-current')).toBe('page');
+    expect(item.getAttribute('href')).toBe('/perfil');
+    expect(screen.getByRole('link', {name: 'Saúde das coletas'}).getAttribute('aria-current')).toBeNull();
   });
 });

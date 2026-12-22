@@ -678,3 +678,16 @@ def test_dae_roda_no_github_com_role_so_de_leitura_da_url() -> None:
     assert len(re.findall(r'- cron: "\d+ \d+ \* \* \*"', workflow)) == 4
     assert "scripts/coleta_recente.py dae_jundiai --horas 12" in workflow
     assert "dae_jundiai" not in _tf("coletor.tf").split("command")[1].split("]")[0]
+
+
+def test_editores_do_perfil_vem_de_variavel_sem_email_no_repo() -> None:
+    api = re.sub(r"\s+", " ", _tf("api.tf"))
+    assert (
+        'RADAR_EDITORES_PERFIL = join(",", [for e in var.emails_editores_perfil : lower(e)])' in api
+    )
+    variaveis = re.sub(r"\s+", " ", _tf("variables.tf"))
+    bloco = variaveis[variaveis.index('variable "emails_editores_perfil"') :]
+    bloco = bloco[: bloco.index("validation")]
+    assert "type = list(string)" in bloco and "default = []" in bloco
+    # Nenhum e-mail literal: a lista vem do terraform.tfvars (não versionado).
+    assert not re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", _tf("api.tf"))

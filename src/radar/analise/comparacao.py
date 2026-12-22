@@ -50,7 +50,17 @@ class Comparacao(BaseModel):
     itens: list[ItemComparacao]
 
 
-_SEM_DADO = "o perfil não informa"
+# O motivo de todo item que fica em `verificar` porque o perfil não tem o dado (pode vir seguido
+# de um sufixo entre parênteses: conflito, consórcio, campo não medido). As pendências do perfil
+# (`perfil_banco.pendencias_do_perfil`) reconhecem o item pelo começo do motivo.
+MOTIVO_SEM_DADO_NO_PERFIL = "o perfil não informa"
+# As outras duas marcas de "falta no perfil" que as pendências reconhecem. O texto gravado não
+# muda (as análises existentes precisam continuar casando).
+# No `motivo` de `qualificacao_pessoal` e de `documentos`, em qualquer posição: o perfil tem a
+# lista, mas não o item exigido.
+MARCA_PERFIL_NAO_LISTA = "o perfil não lista"
+# No `perfil` do item de `atestados`: nenhum atestado do perfil casa com o serviço exigido.
+PERFIL_SEM_ATESTADO_QUE_CASE = "nenhum atestado do perfil casa"
 
 
 def _reais(valor: Decimal | None) -> str:
@@ -180,8 +190,9 @@ def _monetario(
         )  # fmt: skip
     if do_perfil is None:
         return _item(
-            campo, "verificar", texto_exigido, _reais(None), "o perfil não informa", exigido
-        )
+            campo, "verificar", texto_exigido, _reais(None), MOTIVO_SEM_DADO_NO_PERFIL,
+            exigido,
+        )  # fmt: skip
     if do_perfil >= exigido.numero and exigido.teto_do_edital:
         # O teto saiu do valor que o modelo leu no edital, que pode ser o de um lote.
         return _item(
@@ -297,7 +308,9 @@ def _subcontratacao(exigido: Subcontratacao, perfil: Perfil) -> ItemComparacao:
     if exigido.valor == "parcial":
         texto_exigido = "parcial, sem teto informado" if teto is None else f"até {_numero(teto)}%"
     if precisa is None:
-        return _item(campo, "verificar", texto_exigido, "não informado", _SEM_DADO, exigido)
+        return _item(
+            campo, "verificar", texto_exigido, "não informado", MOTIVO_SEM_DADO_NO_PERFIL, exigido
+        )
     texto_perfil = (
         "não subcontrata" if precisa == 0 else f"subcontrata {_numero(precisa)}% do contrato"
     )
@@ -330,13 +343,15 @@ def _qualificacao(exigidas: list[CategoriaEvidencia], perfil: Perfil) -> ItemCom
     exigido = ", ".join(q.valor for q in exigidas)
     primeira = exigidas[0]
     if perfil.qualificacoes is None:
-        return _item(campo, "verificar", exigido, "não informado", _SEM_DADO, primeira)
+        return _item(
+            campo, "verificar", exigido, "não informado", MOTIVO_SEM_DADO_NO_PERFIL, primeira
+        )
     do_perfil = ", ".join(perfil.qualificacoes) or "nenhuma"
     faltam = [q.valor for q in exigidas if q.valor not in perfil.qualificacoes]
     if faltam:
         return _item(
             campo, "verificar", exigido, do_perfil,
-            f"o perfil não lista: {', '.join(faltam)}", primeira,
+            f"{MARCA_PERFIL_NAO_LISTA}: {', '.join(faltam)}", primeira,
         )  # fmt: skip
     genericas = [q for q in exigidas if q.valor in _QUALIFICACOES_GENERICAS]
     if genericas:
@@ -389,7 +404,9 @@ def _indice(
             "conflito: o edital traz valores diferentes; ficou o mais restritivo", exigido,
         )  # fmt: skip
     if do_perfil is None:
-        return _item(campo, "verificar", texto_exigido, texto_perfil, _SEM_DADO, exigido)
+        return _item(
+            campo, "verificar", texto_exigido, texto_perfil, MOTIVO_SEM_DADO_NO_PERFIL, exigido
+        )
     if do_perfil == exigido.numero and exigido.operador in (">", "<"):
         return _item(
             campo, "verificar", texto_exigido, texto_perfil,
@@ -454,7 +471,7 @@ def _documentos(exigidos: list[CategoriaEvidencia], perfil: Perfil) -> ItemCompa
     primeiro = exigidos[0]
     motivos = []
     if faltam:
-        motivos.append(f"o perfil não lista: {', '.join(faltam)} (dá para tirar)")
+        motivos.append(f"{MARCA_PERFIL_NAO_LISTA}: {', '.join(faltam)} (dá para tirar)")
     if a_conferir:
         motivos.append("faturamento ou rentabilidade mínimos: confira o valor no trecho")
     em_duvida = [v for v in valores if any(d.duvida for d in exigidos if d.valor == v)]
@@ -476,7 +493,7 @@ def _documentos(exigidos: list[CategoriaEvidencia], perfil: Perfil) -> ItemCompa
         situacao: Situacao = "verificar" if _em_disputa(exigidos) else "informativo"
         return _item(
             "documentos", situacao, exigido, ", ".join(perfil.documentos),
-            f"o perfil não lista {rotina}", primeiro,
+            f"{MARCA_PERFIL_NAO_LISTA} {rotina}", primeiro,
         )  # fmt: skip
     return _item(
         "documentos", "atende", exigido, ", ".join(perfil.documentos),
@@ -509,7 +526,7 @@ def _atestado(exigido: Atestado, perfil: Perfil) -> ItemComparacao:
             casam.append((atestado.descricao, atestado.quantidade * fator, unidade))
     if not casam:
         return _item(
-            "atestados", "verificar", texto_exigido, "nenhum atestado do perfil casa",
+            "atestados", "verificar", texto_exigido, PERFIL_SEM_ATESTADO_QUE_CASE,
             "casamento por termo é aproximado: confira", exigido,
         )  # fmt: skip
 

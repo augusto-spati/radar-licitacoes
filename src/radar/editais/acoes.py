@@ -19,6 +19,7 @@ from sqlalchemy import and_, delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from radar.comum.texto_livre import recusar_caractere_invalido
 from radar.editais.filtro import FUSO
 from radar.editais.modelos import (
     ANOTACAO_MAX,
@@ -31,7 +32,6 @@ from radar.editais.modelos import (
     EditalAnotacao,
     Triagem,
 )
-from radar.editais.texto import recusar_caractere_invalido
 from radar.editais.triagem import edital_existe
 
 # Até quando dá para adiar, em dias de calendário de Brasília a partir de hoje.
