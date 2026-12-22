@@ -1135,7 +1135,10 @@ describe('fonteExemplo: perfil da empresa', () => {
     const f = nova();
     const antes = await f.perfil();
     if (antes.dados === null) throw new Error('o exemplo tem perfil');
-    const salvo = await f.salvarPerfil({...antes.dados, capital_social: 2500000.5, uf_sede: 'SC'});
+    const salvo = await f.salvarPerfil(
+      {...antes.dados, capital_social: 2500000.5, uf_sede: 'SC'},
+      antes.alterado_em,
+    );
     expect(salvo).toMatchObject({
       alterado_por: 'local',
       alterado_em: agora.toISOString(),
@@ -1150,12 +1153,33 @@ describe('fonteExemplo: perfil da empresa', () => {
     expect((await nova().perfil()).dados?.uf_sede).toBe(antes.dados.uf_sede);
   });
 
+  it('com o `alterado_em` de um perfil que já mudou, recusa com 409 e não grava', async () => {
+    const relogio = {agora};
+    const f = criarFonteExemplo(() => relogio.agora, abertos);
+    const visto = await f.perfil();
+    if (visto.dados === null) throw new Error('o exemplo tem perfil');
+    // Outra pessoa grava no meio (aqui, a mesma fonte, um minuto depois).
+    relogio.agora = new Date(agora.getTime() + 60_000);
+    const dela = await f.salvarPerfil({...visto.dados, uf_sede: 'PR'}, visto.alterado_em);
+    await expect(
+      f.salvarPerfil({...visto.dados, uf_sede: 'SC'}, visto.alterado_em),
+    ).rejects.toMatchObject({
+      status: 409,
+      detalhe: 'o perfil foi alterado por outra pessoa; recarregue a página antes de salvar',
+    });
+    expect((await f.perfil()).dados?.uf_sede).toBe('PR');
+    // Com o `alterado_em` novo, grava; sem ele (nulo), vale o último a gravar.
+    await f.salvarPerfil({...visto.dados, uf_sede: 'SC'}, dela.alterado_em);
+    await f.salvarPerfil({...visto.dados, uf_sede: 'RS'}, null);
+    expect((await f.perfil()).dados?.uf_sede).toBe('RS');
+  });
+
   it('o histórico começa com a carga do exemplo e ganha quem salvou, do mais novo para o mais velho', async () => {
     const f = nova();
     const {dados} = await f.perfil();
     if (dados === null) throw new Error('o exemplo tem perfil');
     expect((await f.historicoDoPerfil()).map(a => a.por)).toEqual(['exemplo']);
-    await f.salvarPerfil({...dados, uf_sede: 'PR'});
+    await f.salvarPerfil({...dados, uf_sede: 'PR'}, null);
     expect(await f.historicoDoPerfil()).toEqual([
       {por: 'local', em: agora.toISOString()},
       {por: 'exemplo', em: expect.any(String)},
@@ -1173,7 +1197,7 @@ describe('fonteExemplo: perfil da empresa', () => {
     const f = nova();
     const {dados} = await f.perfil();
     if (dados === null) throw new Error('o exemplo tem perfil');
-    await expect(f.salvarPerfil({...dados, ...mudanca})).rejects.toMatchObject({
+    await expect(f.salvarPerfil({...dados, ...mudanca}, null)).rejects.toMatchObject({
       status: 422,
       detalhe,
     });
@@ -1196,12 +1220,21 @@ describe('fonteApi: perfil da empresa', () => {
   };
 
   it('salvarPerfil manda o perfil inteiro em `dados`, com o decimal em texto, por PUT', async () => {
-    const mock = simularFetch(respostaJson({gravado: true}));
-    expect(await fonteApi.salvarPerfil(DADOS)).toEqual({gravado: true});
+    const mock = simularFetch(respostaJson({gravado: true}), respostaJson({gravado: true}));
+    // Perfil ainda vazio: não há `alterado_em` para conferir, e o campo não vai.
+    expect(await fonteApi.salvarPerfil(DADOS, null)).toEqual({gravado: true});
     expect(mock).toHaveBeenCalledWith('/api/perfil', {
       method: 'PUT',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({dados: DADOS}),
+    });
+    // Com perfil carregado, vai o `alterado_em` dele: a API recusa se já for outro.
+    const VISTO = '2026-11-26T12:00:00-03:00';
+    await fonteApi.salvarPerfil(DADOS, VISTO);
+    expect(mock).toHaveBeenLastCalledWith('/api/perfil', {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({dados: DADOS, alterado_em: VISTO}),
     });
     expect(JSON.stringify({dados: DADOS})).toContain('"capital_social":"123456789012345.67"');
   });
@@ -1209,8 +1242,9 @@ describe('fonteApi: perfil da empresa', () => {
   it.each([
     [422, 'capital_social: tem de ser maior ou igual a 0'],
     [403, 'você não tem permissão para editar o perfil da empresa'],
+    [409, 'o perfil foi alterado por outra pessoa; recarregue a página antes de salvar'],
   ])('a recusa %i do PUT leva o detalhe em texto', async (status, detalhe) => {
     simularFetch(respostaJson({detail: detalhe}, status));
-    await expect(fonteApi.salvarPerfil(DADOS)).rejects.toMatchObject({status, detalhe});
+    await expect(fonteApi.salvarPerfil(DADOS, null)).rejects.toMatchObject({status, detalhe});
   });
 });

@@ -42,6 +42,8 @@ type Props = {
   erros: ErrosPerfil;
   /** Sem permissão: os campos aparecem, mas nada pode ser alterado. */
   somenteLeitura: boolean;
+  /** Gravando: os campos e os botões das listas não aceitam mudança até a resposta chegar. */
+  travado: boolean;
   /** Recebe o título de cada seção, para a página rolar a tela até ele. */
   aoMontarTitulo: (secao: SecaoPerfil, titulo: HTMLHeadingElement | null) => void;
 };
@@ -99,6 +101,7 @@ function colunaEditavel<T extends Record<string, string>>(coluna: Coluna<T>): Li
     header: titulo,
     width: largura,
     renderInput: ({item, label, isLabelHidden, status, statusVariant, isDisabled, updateItem}) => {
+      // `isDisabled` vem da lista: ela trava inteira enquanto o perfil é gravado.
       const comuns = {label, isLabelHidden, status, statusVariant, isDisabled};
       const mudar = (valor: string | null) => updateItem({...item, [chave]: valor ?? ''}, chave);
       return tipo === 'uf' ? (
@@ -122,7 +125,7 @@ function colunaEditavel<T extends Record<string, string>>(coluna: Coluna<T>): Li
   };
 }
 
-type PropsLista<T> = Pick<Props, 'erros' | 'somenteLeitura'> & {
+type PropsLista<T> = Pick<Props, 'erros' | 'somenteLeitura' | 'travado'> & {
   rotulo: string;
   /** Como o Astryx chama cada linha ("Adicionar atestado"). */
   nomeDoItem: string;
@@ -141,7 +144,7 @@ type PropsLista<T> = Pick<Props, 'erros' | 'somenteLeitura'> & {
  */
 function ListaDoPerfil<T extends Record<string, string> & {id: string}>(props: PropsLista<T>) {
   const {rotulo, nomeDoItem, prefixo, colunas, linhas, criar, vazio, aoMudar} = props;
-  const {erros, somenteLeitura} = props;
+  const {erros, somenteLeitura, travado} = props;
   if (somenteLeitura) {
     return linhas.length === 0 ? (
       <Text color="secondary">{vazio}</Text>
@@ -169,6 +172,8 @@ function ListaDoPerfil<T extends Record<string, string> & {id: string}>(props: P
       getItemKey={linha => linha.id}
       createItem={criar}
       columns={colunas.map(colunaEditavel)}
+      isDisabled={travado}
+      status={statusDe(erros, prefixo)}
       getItemStatus={(_linha, n) => statusDe(erros, `${prefixo}.${n}`)}
       getFieldStatus={(_linha, chave, n) => statusDe(erros, `${prefixo}.${n}.${chave}`)}
     />
@@ -195,7 +200,7 @@ const naOrdem = (antes: readonly string[], agora: readonly string[]): string[] =
   ...agora.filter(v => !antes.includes(v)),
 ];
 
-type PropsMarcados = Pick<Props, 'somenteLeitura'> & {
+type PropsMarcados = Pick<Props, 'somenteLeitura' | 'travado'> & {
   rotulo: string;
   descricao: string;
   catalogo: Record<string, string>;
@@ -217,6 +222,7 @@ function Marcados(props: PropsMarcados) {
       density="compact"
       isRequired={obrigatorio}
       isReadOnly={props.somenteLeitura}
+      isDisabled={props.travado}
       status={erro}>
       {opcoesDaLista(catalogo, marcados).map(({valor, rotulo: nome}) => (
         <CheckboxListItem key={valor} value={valor} label={nome} />
@@ -225,7 +231,7 @@ function Marcados(props: PropsMarcados) {
   );
 }
 
-type PropsEscolha = Pick<Props, 'somenteLeitura'> & {
+type PropsEscolha = Pick<Props, 'somenteLeitura' | 'travado'> & {
   rotulo: string;
   valor: SimNao;
   erro: ReturnType<typeof statusDe>;
@@ -233,7 +239,7 @@ type PropsEscolha = Pick<Props, 'somenteLeitura'> & {
 };
 
 /** Pergunta de sim ou não, obrigatória; no perfil em branco nenhuma das duas vem marcada. */
-function SimOuNao({rotulo, valor, erro, somenteLeitura, aoMudar}: PropsEscolha) {
+function SimOuNao({rotulo, valor, erro, somenteLeitura, travado, aoMudar}: PropsEscolha) {
   return (
     <RadioList
       label={rotulo}
@@ -241,7 +247,7 @@ function SimOuNao({rotulo, valor, erro, somenteLeitura, aoMudar}: PropsEscolha) 
       onChange={novo => aoMudar(ehSimNao(novo) ? novo : '')}
       orientation="horizontal"
       isRequired
-      isDisabled={somenteLeitura}
+      isDisabled={somenteLeitura || travado}
       status={erro}>
       <RadioListItem value="sim" label="Sim" />
       <RadioListItem value="nao" label="Não" />
@@ -257,8 +263,10 @@ const EM_DUAS = {minWidth: 280, max: 2};
  * O formulário do perfil da empresa, em seções, sobre o rascunho (`dados/perfil.ts`). Não grava
  * nem valida: mostra os campos, os erros que a página lhe passa e devolve o rascunho alterado.
  */
-export function FormularioPerfil({rascunho, aoMudar, erros, somenteLeitura, aoMontarTitulo}: Props) {
+export function FormularioPerfil(props: Props) {
+  const {rascunho, aoMudar, erros, somenteLeitura, travado, aoMontarTitulo} = props;
   const comuns = {aoMontarTitulo};
+  const modo = {somenteLeitura, travado};
   const erro = (chave: string) => statusDe(erros, chave);
   /** Um campo de número (dinheiro, índice ou percentual), em texto com vírgula. */
   const decimal = (
@@ -274,6 +282,7 @@ export function FormularioPerfil({rascunho, aoMudar, erros, somenteLeitura, aoMo
       onChange={texto => aoMudar(trocar(texto), chave)}
       inputMode="decimal"
       isReadOnly={somenteLeitura}
+      isDisabled={travado}
       status={erro(chave)}
       {...extras}
     />
@@ -290,6 +299,7 @@ export function FormularioPerfil({rascunho, aoMudar, erros, somenteLeitura, aoMo
             placeholder="Escolha"
             isRequired
             isReadOnly={somenteLeitura}
+            isDisabled={travado}
             status={erro('porte')}
           />
           <Selector
@@ -300,6 +310,7 @@ export function FormularioPerfil({rascunho, aoMudar, erros, somenteLeitura, aoMo
             placeholder="Escolha"
             hasClear
             isReadOnly={somenteLeitura}
+            isDisabled={travado}
             status={erro('uf_sede')}
           />
           {decimal('Capital social (R$)', rascunho.capital_social, 'capital_social', texto => ({
@@ -344,7 +355,7 @@ export function FormularioPerfil({rascunho, aoMudar, erros, somenteLeitura, aoMo
           vazio="Nenhum atestado informado."
           aoMudar={atestados => aoMudar({...rascunho, atestados}, 'atestados')}
           erros={erros}
-          somenteLeitura={somenteLeitura}
+          {...modo}
         />
       </Secao>
 
@@ -357,7 +368,7 @@ export function FormularioPerfil({rascunho, aoMudar, erros, somenteLeitura, aoMo
             marcados={rascunho.qualificacoes}
             erro={erro('qualificacoes')}
             aoMudar={qualificacoes => aoMudar({...rascunho, qualificacoes}, 'qualificacoes')}
-            somenteLeitura={somenteLeitura}
+            {...modo}
           />
           <Marcados
             rotulo="Documentos de habilitação"
@@ -367,7 +378,7 @@ export function FormularioPerfil({rascunho, aoMudar, erros, somenteLeitura, aoMo
             obrigatorio
             erro={erro('documentos')}
             aoMudar={documentos => aoMudar({...rascunho, documentos}, 'documentos')}
-            somenteLeitura={somenteLeitura}
+            {...modo}
           />
         </Grid>
       </Secao>
@@ -393,7 +404,7 @@ export function FormularioPerfil({rascunho, aoMudar, erros, somenteLeitura, aoMo
             valor={rascunho.faz_visita_tecnica}
             erro={erro('faz_visita_tecnica')}
             aoMudar={valor => aoMudar({...rascunho, faz_visita_tecnica: valor}, 'faz_visita_tecnica')}
-            somenteLeitura={somenteLeitura}
+            {...modo}
           />
           <SimOuNao
             rotulo="Depende de consórcio para participar?"
@@ -402,7 +413,7 @@ export function FormularioPerfil({rascunho, aoMudar, erros, somenteLeitura, aoMo
             aoMudar={valor =>
               aoMudar({...rascunho, depende_de_consorcio: valor}, 'depende_de_consorcio')
             }
-            somenteLeitura={somenteLeitura}
+            {...modo}
           />
         </Grid>
       </Secao>
@@ -431,7 +442,7 @@ export function FormularioPerfil({rascunho, aoMudar, erros, somenteLeitura, aoMo
             vazio="Nenhuma base informada."
             aoMudar={bases => aoMudar({...rascunho, bases}, 'aderencia.bases')}
             erros={erros}
-            somenteLeitura={somenteLeitura}
+            {...modo}
           />
         </VStack>
       </Secao>

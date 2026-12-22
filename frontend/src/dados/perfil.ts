@@ -428,6 +428,9 @@ function campoDaTela(caminho: string): string | null {
   if (LISTAS.has(a)) return a;
   if (CAMPOS_SIMPLES.has(a)) return b === undefined ? a : null;
   if (a === 'indices_contabeis') return INDICES.some(i => i === b) ? caminho : null;
+  // O limite de itens de uma lista inteira (`atestados: no máximo 100 itens`).
+  if (b === undefined && a === 'atestados') return a;
+  if (c === undefined && a === 'aderencia' && b === 'bases') return caminho;
   if (a === 'atestados' && ehIndice(b)) {
     if (c === undefined) return `atestados.${b}`;
     return CAMPOS_DO_ATESTADO.has(c) ? `atestados.${b}.${c}` : null;

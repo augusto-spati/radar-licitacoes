@@ -6,6 +6,10 @@ import {erroApi} from './exemploAcoes';
 import {nomeCampo} from './formatos';
 import type {DadosPerfil, DadosPerfilIn, ItemAnalise, PendenciaPerfil} from './tipos';
 
+// A mesma frase do 409 de `PUT /api/perfil` (radar.api.modelos_perfil).
+export const DETALHE_PERFIL_ALTERADO =
+  'o perfil foi alterado por outra pessoa; recarregue a página antes de salvar';
+
 /** Quando o perfil de exemplo "foi carregado" (a primeira linha do histórico). */
 export const PERFIL_FICTICIO_EM = '2026-11-20T10:00:00-03:00';
 

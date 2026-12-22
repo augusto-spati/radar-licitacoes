@@ -14,7 +14,7 @@ import {CabecalhoPagina} from '../componentes/CabecalhoPagina';
 import {Carregando, ErroAoCarregar} from '../componentes/EstadoCarga';
 import {FormularioPerfil} from '../componentes/FormularioPerfil';
 import {PendenciasPerfil} from '../componentes/PendenciasPerfil';
-import {ErroFonte, statusDoErro} from '../dados/fonteApi';
+import {ErroFonte, mensagemDoErro, statusDoErro} from '../dados/fonteApi';
 import {useFonte} from '../dados/FonteContext';
 import {formatarDataHora} from '../dados/formatos';
 import {
@@ -29,6 +29,7 @@ import {
   rascunhoMudou,
   secaoDoCampo,
 } from '../dados/perfil';
+import {useRascunhoPendente} from '../dados/rascunho';
 import type {Perfil as PerfilDaApi} from '../dados/tipos';
 import {useCarga} from '../dados/useCarga';
 
@@ -40,6 +41,7 @@ const estilos = stylex.create({
   avisos: {scrollMarginTop: `calc(${spacingVars['--spacing-12']} + ${spacingVars['--spacing-6']})`},
   // A linha de quem alterou encolhe e quebra; o "Salvar" fica sempre na mesma linha.
   autor: {minWidth: 0, flexShrink: 1},
+  salvar: {flexShrink: 0},
   rodape: {
     position: 'sticky',
     bottom: 0,
@@ -120,11 +122,25 @@ function useAvisoAoSair(ligado: boolean) {
   }, [ligado]);
 }
 
-const naoSalvo = (motivo: string) => (
-  <Banner status="error" title="O perfil não foi salvo" description={motivo} collapsible={false} />
+const naoSalvo = (motivo: string, acao?: ReactNode) => (
+  <Banner
+    status="error"
+    title="O perfil não foi salvo"
+    description={motivo}
+    endContent={acao}
+    collapsible={false}
+  />
 );
 
-function Editor({carregado}: {carregado: PerfilDaApi}) {
+const ALTERADO_POR_OUTRO = 'O perfil foi alterado por outra pessoa.';
+
+type PropsEditor = {
+  carregado: PerfilDaApi;
+  /** Busca o perfil de novo e remonta o formulário (o rascunho desta tela se perde). */
+  aoRecarregar: () => void;
+};
+
+function Editor({carregado, aoRecarregar}: PropsEditor) {
   const fonte = useFonte();
   // O que a API tem (muda a cada gravação) e o rascunho que saiu dele.
   const [gravado, setGravado] = useState(carregado);
@@ -133,6 +149,10 @@ function Editor({carregado}: {carregado: PerfilDaApi}) {
   const [erros, setErros] = useState<ErrosPerfil>({});
   const [falha, setFalha] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
+  // O estado só muda no próximo desenho: dois cliques no mesmo instante passariam por ele.
+  const gravando = useRef(false);
+  // O `PUT` respondeu 409: outra pessoa gravou depois que esta tela carregou o perfil.
+  const [conflito, setConflito] = useState<string | null>(null);
   const [salvou, setSalvou] = useState(false);
   // O `PUT` respondeu 403: quem está usando deixou de ser editor depois que a tela abriu.
   const [proibido, setProibido] = useState(false);
@@ -149,7 +169,10 @@ function Editor({carregado}: {carregado: PerfilDaApi}) {
 
   const somenteLeitura = !gravado.pode_editar || proibido;
   const mudou = !somenteLeitura && rascunhoMudou(rascunho, inicial);
+  // Fechar ou recarregar a aba (o navegador pergunta) e trocar de página dentro do app (o App
+  // pergunta, por `RascunhoContext`).
   useAvisoAoSair(mudou);
+  useRascunhoPendente(mudou);
 
   const guardarTitulo = useCallback((secao: SecaoPerfil, titulo: HTMLHeadingElement | null) => {
     if (titulo === null) titulos.current.delete(secao);
@@ -179,8 +202,9 @@ function Editor({carregado}: {carregado: PerfilDaApi}) {
   };
 
   const salvar = async () => {
-    if (salvando || !mudou) return;
+    if (gravando.current || !mudou) return;
     setFalha(null);
+    setConflito(null);
     setSalvou(false);
     const resultado = dadosDoRascunho(rascunho, gravado.dados);
     if ('erros' in resultado) {
@@ -188,9 +212,11 @@ function Editor({carregado}: {carregado: PerfilDaApi}) {
       return;
     }
     setErros({});
+    gravando.current = true;
     setSalvando(true);
     try {
-      const resposta = await fonte.salvarPerfil(resultado.dados);
+      // O `alterado_em` do perfil que esta tela tem: se o gravado já for outro, a API recusa.
+      const resposta = await fonte.salvarPerfil(resultado.dados, gravado.alterado_em);
       const novo = rascunhoDe(resposta.dados);
       setGravado(resposta);
       setInicial(novo);
@@ -202,6 +228,9 @@ function Editor({carregado}: {carregado: PerfilDaApi}) {
       if (status === 403) {
         setProibido(true);
         mostrarAviso();
+      } else if (status === 409) {
+        setConflito(mensagemDoErro(erro, ALTERADO_POR_OUTRO));
+        mostrarAviso();
       } else {
         const detalhe = status === 422 && erro instanceof ErroFonte ? erro.detalhe : undefined;
         const {campo, motivo} = erroDoPerfil(detalhe);
@@ -211,6 +240,7 @@ function Editor({carregado}: {carregado: PerfilDaApi}) {
         } else apontar({[campo]: motivo});
       }
     } finally {
+      gravando.current = false;
       setSalvando(false);
     }
   };
@@ -246,22 +276,22 @@ function Editor({carregado}: {carregado: PerfilDaApi}) {
               <Historico versao={em} />
             </>
           )}
+          {/* Deste lado, que quebra a linha: ao lado do botão, no celular, ele o espremia. */}
+          {mudou && (
+            <Text type="supporting" color="secondary" weight="semibold">
+              Alterações não salvas
+            </Text>
+          )}
         </HStack>
         {!somenteLeitura && (
-          <HStack gap={3} vAlign="center">
-            {mudou && (
-              <Text type="supporting" color="secondary">
-                Alterações não salvas
-              </Text>
-            )}
-            <Button
-              label="Salvar"
-              variant="primary"
-              isDisabled={!mudou}
-              isLoading={salvando}
-              onClick={() => void salvar()}
-            />
-          </HStack>
+          <Button
+            label="Salvar"
+            variant="primary"
+            isDisabled={!mudou}
+            isLoading={salvando}
+            onClick={() => void salvar()}
+            xstyle={estilos.salvar}
+          />
         )}
       </HStack>
     </LayoutFooter>
@@ -303,6 +333,11 @@ function Editor({carregado}: {carregado: PerfilDaApi}) {
           />
         )}
         {falha !== null && naoSalvo(falha)}
+        {conflito !== null &&
+          naoSalvo(
+            `${conflito} Recarregue o perfil para ver o que mudou: as alterações desta tela serão perdidas.`,
+            <Button label="Recarregar o perfil" variant="secondary" onClick={aoRecarregar} />,
+          )}
         {marcados > 0 &&
           naoSalvo(
             marcados === 1 ? 'Confira o campo marcado.' : `Confira os ${marcados} campos marcados.`,
@@ -314,6 +349,7 @@ function Editor({carregado}: {carregado: PerfilDaApi}) {
           aoMudar={mudar}
           erros={erros}
           somenteLeitura={somenteLeitura}
+          travado={salvando}
           aoMontarTitulo={guardarTitulo}
         />
       </VStack>
@@ -328,7 +364,22 @@ function Editor({carregado}: {carregado: PerfilDaApi}) {
 export function Perfil() {
   const fonte = useFonte();
   const {carga, tentarDeNovo} = useCarga(() => fonte.perfil(), 'perfil');
-  if (carga.estado === 'pronto') return <Editor carregado={carga.dados} />;
+  const [recargas, setRecargas] = useState(0);
+  if (carga.estado === 'pronto') {
+    // A chave remonta o formulário (o rascunho é do perfil que ele carregou): na hora em que
+    // alguém pede para recarregar e de novo quando chega um perfil com outra data. Sem ela, uma
+    // resposta rápida chegaria ao formulário antigo, que manteria o rascunho velho.
+    return (
+      <Editor
+        key={`${recargas}-${carga.dados.alterado_em ?? ''}`}
+        carregado={carga.dados}
+        aoRecarregar={() => {
+          setRecargas(n => n + 1);
+          tentarDeNovo();
+        }}
+      />
+    );
+  }
   return (
     <Moldura>
       {carga.estado === 'carregando' ? (

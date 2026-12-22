@@ -69,3 +69,32 @@ test('a paleta de comandos oferece o Perfil da empresa', async ({page}) => {
   await paleta.getByRole('option', {name: 'Perfil da empresa', exact: true}).click();
   await expect(page).toHaveURL(/#\/perfil$/);
 });
+
+test('Perfil da empresa: sair pelo menu com alteração não salva pede confirmação', async ({page}, info) => {
+  await page.goto('/#/perfil');
+  const capital = page.getByRole('textbox', {name: 'Capital social (R$)'});
+  await capital.fill('9.999');
+  const pergunta = page.getByText('Sair sem salvar?');
+  const irParaEditais = async () => {
+    const menu = await abrirMenu(page, info);
+    await menu.getByRole('link', {name: 'Editais', exact: true}).click();
+  };
+
+  // Ficar: o endereço volta para o perfil e o que foi digitado continua lá.
+  await irParaEditais();
+  await expect(pergunta).toBeVisible();
+  expect(await larguraDaPagina(page), 'diálogo').toBeLessThanOrEqual(
+    info.project.use.viewport?.width ?? 0,
+  );
+  await botao(page, 'Continuar editando').click();
+  await expect(pergunta).toBeHidden();
+  await expect(page).toHaveURL(/#\/perfil$/);
+  await expect(capital).toHaveValue('9.999');
+
+  // Sair: a página pedida abre.
+  await irParaEditais();
+  await expect(pergunta).toBeVisible();
+  await botao(page, 'Sair sem salvar').click();
+  await expect(page).toHaveURL(/#\/editais$/);
+  await expect(page.getByRole('heading', {level: 1, name: 'Editais'})).toBeVisible();
+});

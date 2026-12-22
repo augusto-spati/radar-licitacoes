@@ -19,6 +19,7 @@ import {
   textoValido,
 } from './exemploAcoes';
 import {
+  DETALHE_PERFIL_ALTERADO,
   PERFIL_FICTICIO,
   PERFIL_FICTICIO_EM,
   pendenciasExemplo,
@@ -774,7 +775,11 @@ export function criarFonteExemplo(
       return nova;
     },
     perfil: async () => perfilDaEmpresa,
-    salvarPerfil: async dados => {
+    salvarPerfil: async (dados, alteradoEm) => {
+      // Quem carregou um perfil que já não é o gravado não passa por cima (409).
+      if (alteradoEm !== null && alteradoEm !== perfilDaEmpresa.alterado_em) {
+        throw erroApi(409, DETALHE_PERFIL_ALTERADO);
+      }
       const em = agora().toISOString();
       // Como na API: os vereditos só mudam na próxima análise.
       perfilDaEmpresa = {

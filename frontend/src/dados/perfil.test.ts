@@ -286,6 +286,15 @@ describe('recusa da API (422)', () => {
     ['aderencia.bases.1: base Filial: informe municipio e uf, ou lat e lon', 'aderencia.bases.1', 'Base Filial: informe municipio e uf, ou lat e lon.'],
     ['aderencia.bases.0.uf: formato inválido', 'aderencia.bases.0.uf', 'Formato inválido.'],
     ['porte: valor fora da lista (me, epp, demais)', 'porte', 'Valor fora da lista (me, epp, demais).'],
+    // Os limites de tamanho do back (texto, lista e número).
+    ['atestados.0.descricao: no máximo 300 caracteres', 'atestados.0.descricao', 'No máximo 300 caracteres.'],
+    ['atestados.1.termos.4: no máximo 60 caracteres', 'atestados.1.termos', 'No máximo 60 caracteres.'],
+    ['atestados.0.termos: no máximo 30 itens', 'atestados.0.termos', 'No máximo 30 itens.'],
+    ['atestados: no máximo 100 itens', 'atestados', 'No máximo 100 itens.'],
+    ['aderencia.bases: no máximo 20 itens', 'aderencia.bases', 'No máximo 20 itens.'],
+    ['aderencia.bases.2.nome: no máximo 60 caracteres', 'aderencia.bases.2.nome', 'No máximo 60 caracteres.'],
+    ['documentos: no máximo 50 itens', 'documentos', 'No máximo 50 itens.'],
+    ['subcontratacao_percentual: tem de ser menor ou igual a 100', 'subcontratacao_percentual', 'Tem de ser menor ou igual a 100.'],
   ])('%s cai no campo %s', (detalhe, campo, motivo) => {
     expect(erroDoPerfil(detalhe)).toEqual({campo, motivo});
   });

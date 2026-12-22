@@ -160,8 +160,12 @@ export interface Fonte {
   apagarVisao(nome: string): Promise<void>;
   /** O perfil da empresa (`dados` nulo enquanto ninguém gravou) e se quem pede pode editar. */
   perfil(): Promise<Perfil>;
-  /** Grava o perfil inteiro; 403 para quem não é editor, 422 com `"<campo>: <motivo>"`. */
-  salvarPerfil(dados: DadosPerfilIn): Promise<Perfil>;
+  /**
+   * Grava o perfil inteiro. `alteradoEm` é o `alterado_em` do perfil que a tela carregou (nulo
+   * se ainda não havia perfil): se o gravado já for outro, 409. 403 para quem não é editor, 422
+   * com `"<campo>: <motivo>"`.
+   */
+  salvarPerfil(dados: DadosPerfilIn, alteradoEm: string | null): Promise<Perfil>;
   /** O que os editais abertos pedem e o perfil não informa, do mais pedido para o menos. */
   pendenciasDoPerfil(): Promise<PendenciaPerfil[]>;
   /** As últimas alterações do perfil (quem e quando), da mais nova para a mais velha. */

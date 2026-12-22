@@ -232,16 +232,61 @@ describe('Perfil da empresa: formulário', () => {
     });
   });
 
-  it('enquanto grava, o botão espera; um segundo toque não grava de novo', async () => {
+  it('dois toques no mesmo instante mandam uma gravação só', async () => {
     const gravacao = pendente<PerfilDaApi>();
     const salvarPerfil = vi.fn(() => gravacao.promessa);
     mostrar({salvarPerfil});
     await escrever(await campo(CAPITAL), '2.000.000');
-    await clicar(botaoSalvar());
+    // Os dois cliques chegam antes de a tela redesenhar: quem segura o segundo não é o estado.
+    await act(async () => {
+      fireEvent.click(botaoSalvar());
+      fireEvent.click(botaoSalvar());
+    });
     await clicar(botaoSalvar());
     expect(salvarPerfil).toHaveBeenCalledTimes(1);
     await act(async () => gravacao.resolver(perfilDaApi({recalculo_pendente: true})));
     expect(await screen.findByText('Perfil salvo')).toBeTruthy();
+  });
+
+  it('enquanto grava, o formulário fica travado; depois volta a aceitar edição', async () => {
+    const gravacao = pendente<PerfilDaApi>();
+    mostrar({salvarPerfil: () => gravacao.promessa});
+    const capital = await campo(CAPITAL);
+    await escrever(capital, '2.000.000');
+    await clicar(botaoSalvar());
+    // Travado de verdade: o campo não aceita digitação (não é só a aparência).
+    const fechado = (c: HTMLInputElement) => c.disabled || c.readOnly;
+    expect(fechado(await campo(CAPITAL))).toBe(true);
+    expect(fechado(naLinha(ATESTADOS, 1, 'Quantidade'))).toBe(true);
+    expect(desligado(screen.getByRole('button', {name: /^(Add|Adicionar) atestado$/}))).toBe(true);
+    expect(desligado(screen.getByRole('checkbox', {name: 'Registro no CAU'}))).toBe(true);
+    expect(
+      within(screen.getByRole('radiogroup', {name: /Faz visita técnica/}))
+        .getAllByRole<HTMLInputElement>('radio')
+        .every(desligado),
+    ).toBe(true);
+    await act(async () =>
+      gravacao.resolver(perfilDaApi({dados: {...dadosDeTeste(), capital_social: '2000000'}})),
+    );
+    expect(await screen.findByText('Perfil salvo')).toBeTruthy();
+    expect(desligado(await campo(CAPITAL))).toBe(false);
+    expect((await campo(CAPITAL)).value).toBe('2.000.000');
+  });
+
+  it('manda o `alterado_em` do perfil carregado e, na gravação seguinte, o da última resposta', async () => {
+    const salvarPerfil = vi.fn(async (dados: DadosPerfil, visto: string | null) =>
+      perfilDaApi({dados, alterado_em: visto === null ? null : '2026-11-27T08:00:00-03:00'}),
+    );
+    mostrar({salvarPerfil: salvarPerfil as unknown as Fonte['salvarPerfil']});
+    await escrever(await campo(CAPITAL), '2');
+    await clicar(botaoSalvar());
+    await screen.findByText('Perfil salvo');
+    await escrever(await campo(CAPITAL), '3');
+    await clicar(botaoSalvar());
+    expect(salvarPerfil.mock.calls.map(chamada => chamada[1])).toEqual([
+      '2026-11-26T12:00:00-03:00',
+      '2026-11-27T08:00:00-03:00',
+    ]);
   });
 
   it('número mal escrito não chega à API: o erro aparece no campo', async () => {
@@ -307,6 +352,49 @@ describe('Perfil da empresa: recusas da API', () => {
     expect(capital.value).toBe('2');
   });
 
+  it('o 409 (outra pessoa alterou) avisa, mantém o rascunho e oferece recarregar o perfil', async () => {
+    const perfil = vi
+      .fn<Fonte['perfil']>()
+      .mockResolvedValueOnce(perfilDaApi())
+      .mockResolvedValueOnce(
+        perfilDaApi({
+          dados: {...dadosDeTeste(), capital_social: '777'},
+          alterado_por: 'bia',
+          alterado_em: '2026-11-27T09:00:00-03:00',
+        }),
+      );
+    mostrar({
+      perfil,
+      salvarPerfil: recusando(
+        409,
+        'o perfil foi alterado por outra pessoa; recarregue a página antes de salvar',
+      ),
+    });
+    const capital = await campo(CAPITAL);
+    await escrever(capital, '2');
+    await clicar(botaoSalvar());
+    expect(await screen.findByText('O perfil não foi salvo')).toBeTruthy();
+    expect(screen.getByText(/foi alterado por outra pessoa/)).toBeTruthy();
+    expect(screen.getByText(/as alterações desta tela serão perdidas/i)).toBeTruthy();
+    // Nada é descartado sozinho: o que foi digitado continua na tela.
+    expect((await campo(CAPITAL)).value).toBe('2');
+    expect(perfil).toHaveBeenCalledTimes(1);
+
+    await clicar(screen.getByRole('button', {name: 'Recarregar o perfil'}));
+    await waitFor(async () => expect((await campo(CAPITAL)).value).toBe('777'));
+    expect(screen.getByText(/Última alteração: bia, /)).toBeTruthy();
+    expect(screen.queryByText('O perfil não foi salvo')).toBeNull();
+    expect(desligado(botaoSalvar())).toBe(true);
+  });
+
+  it('o 422 de limite numa lista inteira aparece no aviso da lista', async () => {
+    mostrar({salvarPerfil: recusando(422, 'atestados: no máximo 100 itens')});
+    await escrever(await campo(CAPITAL), '2');
+    await clicar(botaoSalvar());
+    expect(await screen.findByText('No máximo 100 itens.')).toBeTruthy();
+    expect(screen.getByText(/Confira o campo marcado/)).toBeTruthy();
+  });
+
   it('o 403 ao salvar deixa o formulário só de leitura, com a frase que explica', async () => {
     mostrar({
       salvarPerfil: recusando(403, 'você não tem permissão para editar o perfil da empresa'),
@@ -360,6 +448,20 @@ describe('Perfil da empresa: perfil vazio', () => {
     expect(bloco.getByRole('button', {name: 'Preencher em Índices contábeis'})).toBeTruthy();
     // Ninguém alterou ainda: o rodapé não inventa autor.
     expect(screen.queryByText(/Última alteração/)).toBeNull();
+  });
+
+  it('sem `alterado_em` na leitura (ninguém gravou ainda), a gravação vai sem ele', async () => {
+    const salvarPerfil = vi.fn(async (dados: DadosPerfil, visto: string | null) =>
+      perfilDaApi({dados, alterado_em: visto}),
+    );
+    mostrar({
+      perfil: async () => perfilDaApi({alterado_por: null, alterado_em: null}),
+      salvarPerfil: salvarPerfil as unknown as Fonte['salvarPerfil'],
+    });
+    await escrever(await campo(CAPITAL), '10');
+    await clicar(botaoSalvar());
+    expect(salvarPerfil).toHaveBeenCalledTimes(1);
+    expect(salvarPerfil.mock.calls[0][1]).toBeNull();
   });
 
   it('salvar sem os obrigatórios aponta cada um e não chama a API', async () => {
